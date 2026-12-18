@@ -206,6 +206,12 @@ describe('the Doctrine data model', () => {
       'theDelianLeague' as DoctrineId,
       'theTurnpikeTrusts' as DoctrineId,
       'thePeaceOfLodi' as DoctrineId,
+      // Retired by the Expansionist build of 2026-12-18.
+      'theHighlandClans' as DoctrineId,
+      'theCensors' as DoctrineId,
+      'theContentedCity' as DoctrineId,
+      'theCuratorOfWaters' as DoctrineId,
+      'humanSacrifice' as DoctrineId,
     ];
     for (const id of fromDecks) {
       expect(STATECRAFT.doctrines[id], id).toBeDefined();

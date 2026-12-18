@@ -258,6 +258,15 @@
           "kind": "rulePercent",
           "rule": "growthCarryover",
           "percent": 20
+        },
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "engineer",
+          "count": "buildingsOfKind",
+          "building": "granary",
+          "within": "city",
+          "onCountedBuilding": true
         }
       ]
     },
@@ -455,6 +464,15 @@
           "kind": "rulePercent",
           "rule": "growthSurplus",
           "percent": 15
+        },
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "engineer",
+          "count": "buildingsOfKind",
+          "building": "aqueduct",
+          "within": "city",
+          "onCountedBuilding": true
         }
       ]
     },
@@ -1615,9 +1633,8 @@
     },
     "harbour": {
       "name": "Harbour",
-      "category": "food",
+      "category": "gold",
       "size": "medium",
-      "publicWork": true,
       "food": 1,
       "production": 3,
       "gold": 0,
@@ -1911,6 +1928,15 @@
         {
           "kind": "cityRenownPercent",
           "percent": 15
+        },
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "engineer",
+          "count": "buildingsOfKind",
+          "building": "garden",
+          "within": "city",
+          "onCountedBuilding": true
         }
       ]
     },
@@ -2397,7 +2423,18 @@
           }
         }
       ],
-      "irrigates": true
+      "irrigates": true,
+      "effects": [
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "engineer",
+          "count": "buildingsOfKind",
+          "building": "cistern",
+          "within": "city",
+          "onCountedBuilding": true
+        }
+      ]
     },
     "assemblyHall": {
       "name": "Assembly Hall",
@@ -3052,6 +3089,15 @@
         {
           "kind": "cityRenownPercent",
           "percent": 15
+        },
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "engineer",
+          "count": "buildingsOfKind",
+          "building": "tetzcotzinco",
+          "within": "city",
+          "onCountedBuilding": true
         },
         {
           "kind": "percentYields",

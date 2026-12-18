@@ -247,7 +247,7 @@ describe('the Expansionist batch E2: the words', () => {
       'new cities start with a quarter of the citizens of your largest city, rounded down',
     ]);
     expect(said('theImperialHighways')).toEqual([
-      '+3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%)',
+      '+3% to Great Work points sent by your towns per connected city (at most +45%)',
     ]);
   });
 });

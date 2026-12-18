@@ -416,7 +416,14 @@ describe('a hex line that asks a work’s age', () => {
     town.workedTiles = hexes.slice(0, 3).map((tile) => ({ col: tile.col, row: tile.row }));
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const line = doctrineDef('theGeorgics' as DoctrineId).effects[1]!;
+    // The Georgics' line from before the Expansionist build of 2026-12-18. The
+    // row pays on every improved hex now, so the old line is written here.
+    const line: CardEffect = {
+      kind: 'pays',
+      where: 'hex',
+      production: 1,
+      on: { test: 'all', of: [{ test: 'improved' }, { test: 'standingSince', turns: 20 }] },
+    };
     // Two works stood for 30 turns and one for 10, so +1 production on two hexes. With no
     // clock the arm read every hex as too young and priced the line at nothing.
     expect(ownPrice(line, ctx)).toBeCloseTo(2 * voiceWeight(ctx, 'production'), 8);

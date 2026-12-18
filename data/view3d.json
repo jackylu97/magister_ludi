@@ -878,6 +878,12 @@
         "size": 0.42,
         "jitter": 0.08
       },
+      "millPond": {
+        "color": "brook",
+        "shade": 0.12,
+        "size": 0.56,
+        "jitter": 0.02
+      },
       "waystation": {
         "color": "timber",
         "shade": -0.06,

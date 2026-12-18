@@ -99,6 +99,7 @@ import {
   cardCityCostRows,
   cardHappiness,
   cardMeterFlag,
+  cardCitizenRelief,
   cardMeterRule,
   cardProspectCityCost,
   cardRuleIsScoped,
@@ -511,12 +512,30 @@ export function explainHappiness(state: GameState, playerId: number): MeterContr
      * the alternative (a share of a remainder) would make one line's value
      * depend on the order the other happened to be pushed in.
      */
+    let relieved = relief > 0 ? relief : 0;
     if (city.puppet === true) {
       const share = Math.max(0, Math.min(100, WAR.puppetHappinessPercent)) / 100;
       const relief = citizens * (1 - share);
       if (relief > 0) {
         list.push({ source: `${city.name} · puppet`, part: 'gain', value: relief });
+        relieved += relief;
       }
+    }
+    /**
+     * **A card forgives a share of what the citizens cost** (`citizenRelief`,
+     * the Expansionist build of 2026-12-18: The Vici, Bread and Circuses). A
+     * gain line for each row against the town's citizen line, as the two
+     * reliefs above are. A row with `above` reaches only the charged citizens
+     * past that many. All the reliefs together never pass the citizen line, so
+     * a town is never paid for its citizens.
+     */
+    for (const row of cardCitizenRelief(state, city)) {
+      const reached = Math.max(0, city.population - Math.max(free, row.above));
+      const share = (rules.demandPerPop * reached * demand * row.percent) / 100;
+      const value = Math.min(share, Math.max(0, citizens - relieved));
+      if (value <= 0) continue;
+      list.push({ source: `${city.name} · ${row.source}`, part: 'gain', value });
+      relieved += value;
     }
   }
 

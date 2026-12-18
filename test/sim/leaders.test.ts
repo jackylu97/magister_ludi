@@ -543,7 +543,12 @@ describe('the Tetzcotzinco', () => {
   it('keeps the Garden’s own effects beside it', () => {
     const garden = buildingDef('garden').effects ?? [];
     const mine = buildingDef('tetzcotzinco').effects ?? [];
-    for (const effect of garden) expect(mine).toContainEqual(effect);
+    // A row that counts the Garden itself (its engineer renown, the
+    // Expansionist build of 2026-12-18) counts the Tetzcotzinco here.
+    for (const effect of garden) {
+      const own = 'building' in effect && effect.building === 'garden' ? { ...effect, building: 'tetzcotzinco' } : effect;
+      expect(mine).toContainEqual(own);
+    }
   });
 });
 

@@ -2,6 +2,7 @@ import { improvementDef, type ImprovementId } from '../sim/improvementData';
 import { aRow, improvementGroundError, improvementOpenTo } from '../sim/improvements';
 import { getTileAt, offsetToAxial, tileIndex, tileNeighbors, wrappedDistance } from '../sim/map';
 import { type GameState, citiesOf, tileOwnerField } from '../sim/state';
+import { uniqueWorkLimit } from '../sim/cities';
 import { groundFactsFor, tileConditionHolds } from '../sim/statecraft/evaluator';
 import type { ActionPreviewCell } from './actionPreview';
 
@@ -10,12 +11,20 @@ interface Site extends ActionPreviewCell {
   townId: number | null;
 }
 
-/** The towns that already hold this work on some hex, by town id. */
-function townsHolding(state: GameState, id: ImprovementId): Set<number> {
-  const towns = new Set<number>();
+/**
+ * The towns of this seat that already hold as many of this work as they may
+ * (`uniqueWorkLimit`: one, or two under The Master Builders), by town id.
+ */
+function townsHolding(state: GameState, ownerId: number, id: ImprovementId): Set<number> {
+  const counts = new Map<number, number>();
   for (const [index, tile] of state.map.tiles.entries()) {
     const townId = state.tileOwner[index];
-    if (tile.improvement === id && townId != null) towns.add(townId);
+    if (tile.improvement === id && townId != null) counts.set(townId, (counts.get(townId) ?? 0) + 1);
+  }
+  const limit = uniqueWorkLimit(state, ownerId);
+  const towns = new Set<number>();
+  for (const [townId, held] of counts) {
+    if (held >= limit) towns.add(townId);
   }
   return towns;
 }
@@ -27,7 +36,7 @@ function sitesWithTowns(state: GameState, ownerId: number, id: ImprovementId): S
   const sites: Site[] = [];
   const owners = tileOwnerField(state);
   const towns = new Map(state.cities.map(city => [tileIndex(state.map, city.col, city.row), city]));
-  const townsWithWork = townsHolding(state, id);
+  const townsWithWork = townsHolding(state, ownerId, id);
   for (const [index, tile] of state.map.tiles.entries()) {
     const owner = owners.at(index);
     if (owner !== ownerId && !def.tended && def.beyondBorders === undefined) continue;
@@ -76,7 +85,7 @@ export function noSitesReason(state: GameState, ownerId: number, id: Improvement
   const towns = citiesOf(state, ownerId);
   if (towns.length === 0) return `${lead} You have no town yet.`;
   if (def.onePerTown) {
-    const holding = townsHolding(state, id);
+    const holding = townsHolding(state, ownerId, id);
     if (towns.every(town => holding.has(town.id))) return `${lead} Each of your towns already has one.`;
   }
   return lead;
@@ -132,7 +141,7 @@ export function findSitesRow(
   const tile = getTileAt(state.map, at.col, at.row);
   const here = tile === undefined ? null : improvementGroundError(state, ownerId, tile, id);
   const eye = offsetToAxial(at.col, at.row);
-  const holding = townsHolding(state, id);
+  const holding = townsHolding(state, ownerId, id);
   const towns = citiesOf(state, ownerId)
     .map(city => ({ city, away: wrappedDistance(state.map, eye, offsetToAxial(city.col, city.row)) }))
     .sort((a, b) => a.away - b.away || a.city.id - b.city.id)

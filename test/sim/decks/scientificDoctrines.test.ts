@@ -1609,10 +1609,13 @@ describe('The Two Capitals (batch DT17)', () => {
       expect(townWrit(state, third)).toBe(plain[1]! + 1);
     });
 
-    it('charges The Mandarinate on both towns, because its text says each of your towns', () => {
+    it('charges an unscoped row on both towns, because its text says each of your towns', () => {
       const { state, capital, second, third } = board();
       const plain = [townWrit(state, capital), townWrit(state, second), townWrit(state, third)];
       expect(plain[0]).toBe(0);
+      // The Mandarinate's cost row from before the Expansionist build of
+      // 2026-12-18, which took the cost off the card.
+      lend('theMandarinate', [{ kind: 'meterRule', rule: 'cityCost', delta: 1 }]);
       hold(state, 'theMandarinate');
       expect(townWrit(state, capital)).toBe(1);
       expect(townWrit(state, second)).toBe(plain[1]! + 1);

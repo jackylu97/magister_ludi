@@ -151,6 +151,22 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
       'Details: a city\'s production goes into whatever is at the front of its queue, and it stays with that thing. Put something else in front and the work already done waits where you left it, so nothing is wasted by changing your mind. When a thing is finished, the production left over goes to the next thing in the queue at once, so one turn can finish several things. Spare food fills a growth basket; when it is full the city gains a citizen. A granary keeps part of the basket after each growth. Border expansion picks the best available hex each time. A captured city keeps its buildings and counts against the new owner\'s authority. Your oldest city is your capital; if it is captured, the next oldest becomes the capital.',
     ],
   ),
+  // The Expansionist build of 2026-12-18: "connected" is a game term, and
+  // every card clause that means the `connected` scope links here
+  // (`connectedWord` in `src/sim/statecraft/describers.ts`). The first
+  // paragraph is the definition a keyword's hover card shows.
+  written(
+    'concept',
+    'connected',
+    'Connected',
+    'towns joined to your capital by road',
+    '⊶',
+    [
+      'A connected town is joined to your capital by road.',
+      'A town is connected when an unbroken line of road runs from it to your capital, through your own land or land that nobody owns. A road through another empire\'s land does not count. Cards that name connected towns pay or count only these towns. Your capital itself is not a connected town.',
+      'Details: a card can make other towns count as connected for your cards. The Pilgrim Roads does this for your towns that follow your religion.',
+    ],
+  ),
   written(
     'concept',
     'meters',

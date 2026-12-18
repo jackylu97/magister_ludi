@@ -567,8 +567,16 @@ export type CityScope =
   | { test: 'trueCapital' }
   /** A legacy can pay every city except the capital, even under The Two Capitals. */
   | { test: 'notTrueCapital' }
-  /** The town is at least this large. */
-  | { test: 'populationAtLeast'; value: number }
+  /**
+   * The town is at least this large.
+   *
+   * Under The Lustrum (`citizensCountTwice`) the town counts as twice its size
+   * for this test and its mirror. `trueSize` reads the real size instead. A
+   * row that changes what a town or a citizen costs carries it, because The
+   * Lustrum changes what cards count and not what towns cost (the build list
+   * of 2026-12-18).
+   */
+  | { test: 'populationAtLeast'; value: number; trueSize?: true }
   /**
    * The town is **at most** this large — Hearth Songs, whose songs are sung in
    * the villages and not in the capital.
@@ -580,7 +588,7 @@ export type CityScope =
    * less" and one that pays "size 4 or more" both reach a town of exactly four —
    * which is the reading the printed words take.
    */
-  | { test: 'populationAtMost'; value: number }
+  | { test: 'populationAtMost'; value: number; trueSize?: true }
   /**
    * A hex **touching the town's own** carries this improvement — The Pilgrim's
    * Purse, whose money is made by standing next door to the shrine.
@@ -908,6 +916,20 @@ export type CityScope =
    * it leaves the capital out of its own list.
    */
   | { test: 'connected' }
+  /**
+   * **A town within `range` hexes of its owner's capital** (Empire Without
+   * End, the Expansionist build of 2026-12-18), centre to centre on the
+   * wrapped board. The capital itself is not admitted. The range is
+   * lengthened by the owner's `townRangeReach` rows, as every ability that
+   * counts or pays towns within a range is.
+   */
+  | { test: 'nearCapital'; range: number }
+  /**
+   * **A town holding at least this many public works** (The Water Tribunal,
+   * the Expansionist build of 2026-12-18), counted as the cards count them
+   * (`publicWorksInTown`: mill ponds and The Roman Plan included). Inclusive.
+   */
+  | { test: 'publicWorksAtLeast'; atLeast: number }
   /**
    * **A town that is not joined to its capital by road** (batch DT6, All Roads
    * Lead to Rome). The capital is not admitted either, so this is not the plain
@@ -2788,6 +2810,12 @@ export type CountKind =
    * towns' own `buildings` lists, so pay follows the stones: a captured
    * town's Granary counts for its new owner from the turn it changes hands.
    * Narrowed to one town by `within: 'city'`, as `empireBuildings` is.
+   *
+   * Since the Expansionist build of 2026-12-18 a mill pond counts too
+   * (`ImprovementDef.publicWork`), and under The Roman Plan a connected town
+   * counts the public works of the capital (`publicWorksInTown`). With
+   * `admits` and no `within`, only the towns the scope admits are counted
+   * (The Royal Road: the public works in the capital).
    */
   | 'publicWorks'
   /**
@@ -3393,7 +3421,41 @@ export type CountKind =
    * the happiness walk (`cardHappiness`) pays each town once for each census.
    * With no town in hand it then answers nought, as `publicWorks` does.
    */
-  | 'censusesLed';
+  | 'censusesLed'
+  /**
+   * **The other towns of this empire within a range of this town** (the
+   * Expansionist build of 2026-12-18, The Daughter Towns). A town's question,
+   * so it needs a town. The range is the row's `range`, lengthened by the
+   * empire's `townRangeReach` rules (`townsInRange`). The town itself never
+   * counts.
+   */
+  | 'townsInRange'
+  /**
+   * **The other towns within a range of this town that hold the row's
+   * `building`** (The Ever-Normal Granaries). One for each such town, as
+   * `buildingsOfKind` counts one for each town. The same range as
+   * `townsInRange`. The town itself never counts.
+   */
+  | 'buildingsInRange'
+  /**
+   * **The different kinds of public work in this town and in the other towns
+   * within a range of it** (The Travelling Masons). A kind is a public work
+   * building, or the mill pond, as `publicWorkKindsInTown` reads a town. The
+   * same range as `townsInRange`.
+   */
+  | 'publicWorkKindsInRange'
+  /**
+   * **The different kinds of improvement on the hexes this town works** (The
+   * Three-Field System). A kind is the improvement row; a hex with no work
+   * counts nothing. The town centre is not a worked hex.
+   */
+  | 'distinctWorkedImprovements'
+  /**
+   * **How many hexes this town stands from the capital** (The Planted Towns),
+   * the shortest distance on the map from centre to centre. Nought in the
+   * capital and in an empire with no capital.
+   */
+  | 'hexesFromCapital';
 
 /**
  * **The ledgers of what an empire did first.** Each is one `GameState.firsts`
@@ -4147,7 +4209,17 @@ export type MeterRuleId =
    * `noMinimum` discounts down to nothing, then the other deltas with the two-sided
    * floor above. A set price replaces all of them.
    */
-  | 'cityCost';
+  | 'cityCost'
+  /**
+   * **A share of what a town's citizens cost in happiness is forgiven** (the
+   * Expansionist build of 2026-12-18: The Vici, Bread and Circuses). `percent`
+   * is the share. The row's `scope` names the towns; `above` forgives only the
+   * citizens above that many. Read by `cardCitizenRelief` and written by
+   * `explainHappiness` as a gain line beside the town's citizen cost, as the
+   * justices and the puppet relief are. The reliefs of one town never forgive
+   * more than the town's citizens cost.
+   */
+  | 'citizenRelief';
 
 /** A verb whose behaviour a card changes outright. */
 export type ActionRuleId =
@@ -4440,6 +4512,14 @@ export type ActionRuleId =
    */
   | 'secondGoldBuildings'
   /**
+   * **A town may hold two of each improvement that is one in each town**
+   * (The Master Builders, the Expansionist build of 2026-12-18). Read in one
+   * place, `uniqueWorkLimit` (`cities.ts`), which the worker's build, the
+   * repair and a town's take of a hex ask. A second work stays when the card
+   * goes, as a town that gains one through a border change keeps both.
+   */
+  | 'secondUniqueImprovements'
+  /**
    * **The named building may be raised in every town** — Caravanserai Cities
    * (batch C7).
    *
@@ -4727,6 +4807,55 @@ export type BehaviorRuleId =
   | 'routesCountAsGoldBuildings'
   | 'treasuryCountsTwice'
   | 'faithfulTownsCountAsConnected'
+  // The Expansionist build of 2026-12-18. The first three change what a card
+  // counts; none changes what a town or a citizen costs.
+  /**
+   * **Each town counts as two towns** for this empire's cards (The Municipal
+   * Charters): the town counts, the commission goals that count towns, the
+   * empire conditions on the number of towns, and a gain paid for each town.
+   * Read through `cardTownWeight`.
+   */
+  | 'townsCountTwice'
+  /**
+   * **Each town counts as having twice its citizens** for this empire's cards
+   * (The Lustrum): the citizen counts and the size tests of a scope, except a
+   * size test marked `trueSize`. Read through `cardTownSize`.
+   */
+  | 'citizensCountTwice'
+  /**
+   * **A connected town counts as holding each public work of the capital**
+   * for this empire's cards (The Roman Plan). A kind the town holds itself
+   * counts once. Read in `publicWorkKindsInTown`.
+   */
+  | 'connectedTownsShareCapitalWorks'
+  /**
+   * **Each public work also pays its own yields to every other connected town
+   * of the empire within the row's `range`** (The Same Track). The building
+   * row's own yields only, never what cards add to it. Read in
+   * `sharedWorkLines` (`explainCardCityYields`).
+   */
+  | 'publicWorksPayConnectedNeighbours'
+  /**
+   * **A levy that pays production also pays half of it to every other
+   * connected town within the row's `range` of the levying town** (The
+   * Corvée Doctrine). Read in `levyAt` (`levies.ts`) through
+   * `cardRangedRule`.
+   */
+  | 'levyPaysConnectedNeighbours'
+  /**
+   * **A great engineer's rush also pays its production to the front build of
+   * every other connected town within the row's `range`** (The Builder
+   * Kings). Read in `greatPersonActAt` (`greatPeople.ts`) through
+   * `cardRangedRule`.
+   */
+  | 'engineerRushPaysConnectedNeighbours'
+  /**
+   * **Every ability that counts or pays towns within a range reaches the
+   * row's `range` hexes further** (Empire Without End). Read in one place,
+   * `townRangeReach`. It does not reach Outposts or anything that claims or
+   * places things.
+   */
+  | 'townRangeReach'
   | 'capturedCountAsFounded'
   | 'convertCapturedTown'
   | 'empireBuildingCountsAsWonderCompletion'
@@ -6945,6 +7074,13 @@ export interface CardPaysEffect extends CardYieldBag {
    * two are different questions, and a row could carry both.
    */
   admits?: CityScope;
+  /**
+   * **How far, in hexes, a count of other towns reaches** (the Expansionist
+   * build of 2026-12-18): `townsInRange`, `buildingsInRange` and
+   * `publicWorkKindsInRange`. Measured from town centre to town centre, and
+   * lengthened by the empire's `townRangeReach` rules (Empire Without End).
+   */
+  range?: number;
   /** Count only entries above this many in the selected scope. */
   countAbove?: number;
   /**
@@ -7242,7 +7378,14 @@ export interface CardPaysEffect extends CardYieldBag {
  */
 interface CardPercentYieldsEffect {
   kind: 'percentYields';
-  yield: CityYieldKey | 'all';
+  /**
+   * The voice, or every voice, or **`'largest'`: the voice the town makes most
+   * of** (The Staple Towns, the Expansionist build of 2026-12-18). That voice
+   * is read before any `'largest'` row's own percentage, from the town's flats
+   * with its other percentages applied (`stapleVoice`). On a tie the first
+   * voice in the order food, production, gold, science, culture, faith wins.
+   */
+  yield: CityYieldKey | 'all' | 'largest';
   percent: number;
   scope?: CityScope;
   stage?: ModifierStage;
@@ -8346,6 +8489,8 @@ export interface RiderBuildingTest {
   empireBuilding?: boolean;
   /** This row. */
   building?: BuildingId;
+  /** A public work (`BuildingDef.publicWork`): The Office of Works. */
+  publicWork?: true;
 }
 
 /** What a newly founded city is founded *with*. */
@@ -8435,6 +8580,14 @@ interface CardFoundingRiderEffect {
    * and only when there is room for it (the triage's reading 45).
    */
   unit?: UnitTypeId | 'bestMelee';
+  /**
+   * **The new town starts with each public work the capital holds at that
+   * moment** (The Colonial Charters, the Expansionist build of 2026-12-18).
+   * The buildings the capital has raised, read when the town is founded and
+   * added through the founding's own buildings. A building that only a card
+   * says the capital holds is not copied, and neither is a mill pond.
+   */
+  capitalPublicWorks?: true;
 }
 
 /** A payout scaled by a count. See `CountKind` and `CardPayout`. */
@@ -8735,6 +8888,12 @@ interface CardMeterRuleEffect {
    */
   noMinimum?: true;
   /**
+   * **`citizenRelief` only: the citizens above this many** are the ones whose
+   * cost is shared out (Bread and Circuses: "citizens above ten"). Absent
+   * reaches every citizen the town is charged for.
+   */
+  above?: number;
+  /**
    * **Which towns the rewrite reaches** — `rule: 'cityCost'` only, and required
    * there in spirit if not in the type: a row naming none reprices every town,
    * which is a real sentence and the honest reading of an unnamed argument.
@@ -8747,6 +8906,7 @@ interface CardMeterRuleEffect {
    * freeze — and a scope on a realm's constant is a question with no town to ask
    * it of. `cardMeterRule` therefore never looks at this field, which is what
    * keeps the empire-wide fold exactly as fast and exactly as simple as it was.
+   * `citizenRelief` (2026-12-18) reads it too, in `cardCitizenRelief`.
    */
   scope?: CityScope;
 }
@@ -10264,6 +10424,13 @@ interface CardCityRenownPercentEffect {
 export interface RenownShareRows {
   category?: BuildingCategory;
   wonder?: true;
+  /**
+   * **Every public work** (The Office of Works, the Expansionist build of
+   * 2026-12-18). A share over public works keeps each line's family, so
+   * "public works give twice their renown" feeds the families their renown
+   * feeds (`cityRenownRows`).
+   */
+  publicWork?: true;
 }
 
 /**
@@ -10621,6 +10788,12 @@ export type CommissionFigure =
   | 'authoritySurplus'
   | 'dealPartners'
   | 'publicWorks'
+  /**
+   * The towns this empire holds (the Expansionist build of 2026-12-18:
+   * Commission: The Three Tribes and The Dodecapolis). Under The Municipal
+   * Charters each town counts twice.
+   */
+  | 'townsHeld'
   /** Gold in the treasury. The Strongroom. */
   | 'treasury'
   /** Copies held of the one luxury this empire holds most of, deals included. */
@@ -12060,7 +12233,22 @@ export function techIsChartered(tech: TechId): boolean {
   return charteredTechIds().includes(tech);
 }
 
-/** The active charter that opens an improvement, or null for an ordinary work. */
+/**
+ * The active charter that opens an improvement, or null for an ordinary work.
+ *
+ * A work only a small-set card opens (the Expansionist build of 2026-12-18:
+ * the mill pond) names that card, so a refusal in the small game names the
+ * card to draft. The full decks are asked first, so a work both open keeps the
+ * full deck's card. A small-set card has no Compendium page, so the
+ * Compendium prints its name without a keyword ref.
+ */
 export function cardThatOpensImprovement(improvement: ImprovementId): OrderId | null {
-  return charterThatOpensImprovement(improvement);
+  const charter = charterThatOpensImprovement(improvement);
+  if (charter !== null) return charter;
+  for (const id of SMALL_SET_ORDER_IDS) {
+    const def = orderDef(id);
+    if (def.retired === true) continue;
+    if (charterImprovements(def.charter).includes(improvement)) return id;
+  }
+  return null;
 }

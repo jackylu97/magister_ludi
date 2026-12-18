@@ -165,8 +165,9 @@ describe('the keyword on the card', () => {
 
   it('says a charter as what it opens', () => {
     expect(said('theFishTraps' as OrderId)).toEqual([
-      'Charter', 'Build Fish Traps. +2 food, +1 production on coast or lake.',
-      'Build Wild Orchard. +2 food, +2 gold in forest or jungle.',
+      'Charter',
+      'Build Fish Weir. +3 food, +1 production on coast or lake. +1 food per adjacent water hex. Beside a water hex carrying a resource. One in each city.',
+      'Build Orchard. +2 food, +2 gold in forest or jungle. +1 gold per adjacent forest or jungle hex. One in each city.',
     ]);
     const paired = describeCard('theDesertAndTheSnow').map(line => line.text).join(' ');
     expect(paired).toContain('[[improvement:nazcaLines|Nazca Lines]]');

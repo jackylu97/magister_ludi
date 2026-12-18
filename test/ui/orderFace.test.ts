@@ -89,8 +89,14 @@ const LIVE_CARDS: readonly OrderFaceCardId[] = [
  * charter technology's gifts and for clauses that share a count or their
  * cities (the ruling at the end of `docs/plans/ui-critique-2026-10-16.md`),
  * and two more until the estimate was measured again.
+ *
+ * The Gathering Grounds joined it in the Expansionist build of 2026-12-18.
+ * It opens two works, and each work's words grew: a yield for each hex
+ * beside it, one in each town, and the fish weir's sea resource. The small
+ * set deals the two works as two cards (The Fish Weirs, The Orchards), which
+ * fit. The full-deck card waits for the user's decision.
  */
-const TOO_LONG: readonly string[] = [];
+const TOO_LONG: readonly string[] = ['theFishTraps'];
 
 describe('the first figure, the red ink and the initial', () => {
   it('lifts the first figure the describers print, with the yield word after it', () => {

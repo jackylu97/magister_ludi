@@ -489,7 +489,6 @@
     },
     "theSculptedLandscape": {
       "name": "The Sculpted Landscape",
-      "small": true,
       "decks": [
         "expansionist",
         "magisterial"
@@ -1840,7 +1839,6 @@
     },
     "theFarmingGarrisons": {
       "name": "The Farming Garrisons",
-      "small": true,
       "decks": [
         "dominion",
         "expansionist"
@@ -2292,7 +2290,6 @@
     },
     "theCapitalsExample": {
       "name": "The Capital's Example",
-      "small": true,
       "decks": [],
       "band": 1,
       "line": "none",
@@ -2542,7 +2539,6 @@
     },
     "theFoundersStores": {
       "name": "The Founders' Stores",
-      "small": true,
       "decks": [
         "expansionist",
         "commerce"

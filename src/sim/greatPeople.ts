@@ -54,6 +54,7 @@ import {
   cityAt,
   claimTile,
   nearestOwnedCity,
+  payConnectedNeighbours,
   payOccasionRiders,
   refreshCityDerived,
   refreshRingDerived,
@@ -1175,9 +1176,13 @@ export function greatPersonActAt(
       const city = actCityFor(state, unit);
       done.city = city;
       if (city) {
-        city.hammerBasket += paid(PEOPLE.engineerHammers * era);
+        const hammers = paid(PEOPLE.engineerHammers * era);
+        city.hammerBasket += hammers;
         settleProductionWindfall(state, city);
         refreshCityDerived(state, city);
+        // The Builder Kings: the same production to each connected town within
+        // range of this one (`payConnectedNeighbours`).
+        payConnectedNeighbours(state, city, hammers, 'engineerRushPaysConnectedNeighbours');
       }
       break;
     }

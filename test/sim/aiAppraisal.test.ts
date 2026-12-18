@@ -112,6 +112,7 @@ import {
 import { levyReading } from '../../src/ai/campaign';
 import type { Want } from '../../src/ai/wants';
 import aiJson from '../../data/ai.json';
+import { lendDoctrineEffects } from './statecraftHelpers';
 
 import { BUILDING_IDS, type BuildingId, buildingDef } from '../../src/sim/buildingData';
 import { LIVE_GREAT_PERSON_IDS, greatPersonDef } from '../../src/sim/greatPeopleData';
@@ -3489,11 +3490,21 @@ describe('the two missing signs (batch X5)', () => {
     //
     // **Batch DT19b:** a settler costs its town a citizen only under The Planted Towns
     // (`trainedSettlerCostsCitizen`), so this seat holds that rule.
+    //
+    // The Expansionist build of 2026-12-18 took the rule off The Planted Towns,
+    // so the row is lent the rule for this test.
+    const restore = lendDoctrineEffects('thePlantedTowns' as DoctrineId, [{ kind: 'rule', rule: 'trainedSettlerCostsCitizen' }]);
     const { state, player, cities } = realm(2, 6);
     for (const city of cities) city.buildings.push('granary');
     player.statecraft.doctrines.push('thePlantedTowns' as DoctrineId);
     bumpRevision(state);
-    const decision = decisionOfType(state, player.id, 'setCityProduction');
+    const decision = (() => {
+      try {
+        return decisionOfType(state, player.id, 'setCityProduction');
+      } finally {
+        restore();
+      }
+    })();
     expect(decision).not.toBeNull();
     const settler = decision!.candidates.find((row) => row.label === 'Settler');
     expect(settler).not.toBeUndefined();

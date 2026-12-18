@@ -20,9 +20,9 @@ export const APPROVED_WORK_VIEWS = {
   totemPole: { col: 3, row: 6, label: 'Totem Pole', note: 'Carved cedar and painted wings stand in a forest clearing.' },
   hillfort: { col: 6, row: 6, label: 'Hillfort', note: 'The earth banks follow the hillside beneath the palisade.' },
   baray: { col: 9, row: 6, label: 'Baray', note: 'The double sluice faces the river.' },
-  wildOrchard: { col: 3, row: 9, label: 'Wild Orchard', note: 'Three fruit trees surround a picking ladder and two baskets.' },
+  wildOrchard: { col: 3, row: 9, label: 'Orchard', note: 'Three fruit trees surround a picking ladder and two baskets.' },
   paradiseGarden: { col: 6, row: 9, label: 'Paradise Garden', note: 'Water channels meet at the fountain between four planted beds.' },
-  fishTraps: { col: 9, row: 9, label: 'Fish Traps', note: 'Willow fences lead into a reed basket at sea level.' },
+  fishTraps: { col: 9, row: 9, label: 'Fish Weir', note: 'Willow fences lead into a reed basket at sea level.' },
 } satisfies Record<ApprovedWorkId, { col: number; row: number; label: string; note: string }>;
 
 export function createApprovedWorksFixture() {

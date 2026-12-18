@@ -331,10 +331,10 @@ describe('the Expansionist deck, as entered', () => {
 
 describe('the Expansionist deck — the sheet', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
-    expect(sheetDoctrines('expansionist').length).toBe(21);
+    expect(sheetDoctrines('expansionist').length).toBe(20);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('expansionist').filter((row) => row.band === band).length),
-    ).toEqual([4, 5, 6, 6]);
+    ).toEqual([4, 5, 5, 6]);
     expectSheetDoctrinesMatchData('expansionist');
   });
 
@@ -681,7 +681,7 @@ describe('the tended works', () => {
   it('opens a tended work only to a seat holding its charter, and names the card when it refuses', () => {
     const { state, worker, tile } = woodedWorker();
     expect(improvementErrorAt(state, 0, tile, 'wildOrchard')).toBe(
-      'A wild orchard needs the card The Gathering Grounds',
+      'An orchard needs the card The Gathering Grounds',
     );
     hold(state, 'theFishTraps' as OrderId);
     expect(cardUnlocksImprovement(state, 0, 'wildOrchard')).toBe(true);

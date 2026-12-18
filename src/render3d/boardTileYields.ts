@@ -43,7 +43,7 @@ const GROUND_SELECTORS = new Set([
   'hasResource', 'hills', 'feature', 'anyFeature', 'improved', 'unimproved', 'tended', 'any',
   'water', 'river', 'wonderTown', 'townCentre', 'improvement', 'anyImprovement', 'greatWork',
   'terrain', 'resourceKind', 'resource', 'freshwater', 'adjacentMountain', 'yields', 'road',
-  'standingSince', 'beside', 'all', 'workLine',
+  'standingSince', 'beside', 'all', 'workLine', 'uniqueImprovement',
 ]);
 
 function groundSelector(on: TileCondition): boolean {

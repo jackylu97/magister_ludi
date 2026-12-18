@@ -19,7 +19,7 @@
  *   - The Spice Exchange at half rate with no cap.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { grantsABead } from '../../src/sim/buildingData';
 import { foundCityAt, ownedTiles, refreshCityDerived } from '../../src/sim/cities';
@@ -50,6 +50,7 @@ import { computeFreshwater, neighborInDirection, setRiverEdge } from '../../src/
 import { cityBuildingLine, explainCityBuildings, foldCity, productionModifiers } from '../../src/sim/yields/town';
 import { cityContext, foldTile } from '../../src/sim/yields/hex';
 import { at, bareState } from './improvementHelpers';
+import { lendDoctrineEffects } from './statecraftHelpers';
 
 /** One town of the given size for seat 0, with an empty queue. */
 function town(state: GameState, col: number, row: number, population = 4): City {
@@ -386,6 +387,12 @@ describe('The Age of Improvement, widened to every card', () => {
   };
 
   it('doubles what Doctrines, wonders and great people pay on improved hexes', () => {
+    // Bound to the Soil's farm line from before the Expansionist build of
+    // 2026-12-18 (it pays on unique improvements now), lent for this test.
+    const restore = lendDoctrineEffects('boundToTheSoil' as DoctrineId, [
+      { kind: 'pays', where: 'hex', on: { test: 'improvement', improvement: 'farm' }, food: 1, production: 1 },
+    ]);
+    onTestFinished(restore);
     const { state, city, farm, wet, camp, mine } = board();
     expect(wet.freshwater).toBe(true);
     const before = { farm: bag(state, city, farm), wet: bag(state, city, wet), camp: bag(state, city, camp), mine: bag(state, city, mine) };

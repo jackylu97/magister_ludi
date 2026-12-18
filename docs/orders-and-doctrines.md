@@ -205,7 +205,9 @@ governments, so Tier IV opened at 29.
 - **A retired Doctrine** keeps its row in the deck file, so a save that holds it reads the
   same, and is on no sheet, in no offer and not in the table below. Dominion has three, which
   the user removed from the sheet: The Servian Reforms (Dominion batch D9), and Weight of
-  Numbers and Total Mobilisation (batch DT1).
+  Numbers and Total Mobilisation (batch DT1). Expansionist has five, retired by the build of
+  2026-12-18: The Highland Clans, The Censors, The Contented City, The Curator of Waters and
+  Human Sacrifice.
 
 | Doctrine | Decks | Tier | Offered with | Effect |
 |---|---|---|---|---|
@@ -224,27 +226,26 @@ governments, so Tier IV opened at 29.
 | The Landsturm | Dominion | IV | tier 26 | When a war begins, each city of five or more citizens raises a melee unit, at most once every twenty turns. It costs no upkeep. Melee units gain +3 strength, doubled beside a great general. |
 | The Fortress Empire | Dominion | IV | tier 26 | Units gain +5 strength when fortified. Each city gains +5% science and production for each fortified military unit inside its borders, at most +30%. |
 | The Scourge of God | Dominion | IV | tier 26 | Units that have pillaged in the last five turns gain +6 strength. Pillaging gives your capital +100% production for five turns, which does not stack. |
-| Bound to the Soil | Expansionist | I | tier 4 | Workers gain +1 charge. Farms gain +1 food and +1 production. |
-| The Gift of the River | Expansionist | I | tier 4 | Worked tiles beside a river gain +1 food and +1 production. Towns away from fresh water cost 1 more happiness. |
-| The Highland Clans | Expansionist | I | tier 4 | Towns on hills cost 1 less authority. Hills beside a town gain +1 food. |
+| Bound to the Soil | Expansionist | I | tier 4 | Workers gain +1 charge. Unique improvements gain +2 food and +3 production. |
+| The Gift of the River | Expansionist | I | tier 4 | Worked tiles beside a river gain +1 food and +1 production. |
 | The Commanderies | Expansionist | I | tier 4 | Each of your towns costs 1 less authority, minimum one. Your borders grow 30% more slowly. |
-| The Georgics | Expansionist | II | tier 10 | Your works count as having stood twice as long. Improvements that have stood for twenty turns gain +1 production. |
-| Synoecism | Expansionist | II | tier 10 | Your towns of six or more citizens grow 30% faster. Towns you founded cost 1 more authority, including those you already hold. |
-| The Curator of Waters | Expansionist | II | tier 10 | Public works give +2 happiness and are built 50% faster. |
-| Human Sacrifice | Expansionist | II | tier 10 | Your towns may levy every two turns instead of every five. Your capital may levy a citizen to perform a rite across your empire. |
-| The Censors | Expansionist | II | tier 10 | When the world takes a census, each of your towns gains a citizen. If you lead the census, each of your towns also gains +1 happiness for the rest of the game. |
+| The Ministry of Works | Expansionist | I | tier 4 | The first time you hold each kind of public work, gain 100 renown toward great engineers. Public works give twice their renown. |
+| The Georgics | Expansionist | II | tier 10 | Every improved tile gains +1 food and +1 gold. |
+| Synoecism | Expansionist | II | tier 10 | Your towns of six or more citizens grow 30% faster. |
+| Empire Without End | Expansionist | II | tier 10 | Abilities that count towns within a range reach 3 hexes further. Towns within six hexes of your capital gain +3 production and +2 culture. |
+| The Royal Road | Expansionist | II | tier 10 | Connected towns gain +1 production for each public work in your capital. |
+| The Corvée | Expansionist | II | tier 10 | A levy in one town also pays every connected town within six hexes half as much. |
 | Crop Rotation | Expansionist | III | tier 18 | Worked improvements yield twice their own bonus. Worked unimproved tiles yield nothing. |
-| The Contented City | Expansionist | III | tier 18 | Your citizens ask 25% less happiness. Your towns make 25% less gold. |
-| The Builder Kings | Expansionist | III | tier 18 | +25% production toward wonders. Manufactories gain +2 production for each wonder in the town working them. |
-| Empire Without End | Expansionist | III | tier 18 | +1 authority for each town you hold. |
-| All Roads Lead to Rome | Expansionist | III | tier 18 | Your capital gains +3% production and gold for each town joined to it by road, at most +45%. Each town not joined to it costs 2 more authority. |
-| The Planted Towns | Expansionist | III | tier 18 | Towns you found start with four citizens and a Monument. Training a settler also costs its town a citizen. |
+| The Builder Kings | Expansionist | III | tier 18 | When a great engineer rushes a build, every connected town within six hexes gains the same production. |
+| All Roads Lead to Rome | Expansionist | III | tier 18 | Your capital gains +3% production and gold for each connected town. |
+| The Planted Towns | Expansionist | III | tier 18 | Towns you found from now on supply 4 happiness and gain +1 culture for every 3 hexes from your capital. |
+| The Free Imperial Cities | Expansionist | III | tier 18 | Your towns of ten or more citizens cost no authority. |
 | The Physiocrats | Expansionist | IV | tier 26 | Every improved tile gains +2 food, +2 production and +2 gold. |
 | The Hydraulic Empire | Expansionist | IV | tier 26 | Worked tiles with fresh water gain +1 food and +1 production for each public work in their town. |
-| The Cathedral Lodges | Expansionist | IV | tier 26 | The yields of every hex with a Manufactory are doubled. +30% production toward wonders, in every city with a Manufactory. +30% to Great Work points sent by your towns, in every city with a Manufactory. |
+| The Cathedral Lodges | Expansionist | IV | tier 26 | Manufactories and the hexes beside them pay twice their yields. |
 | The High Towns | Expansionist | IV | tier 26 | Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it. |
-| The Mandarinate | Expansionist | IV | tier 26 | Each point of spare authority gives +1% science and culture, at most +30%. Each of your towns costs 1 more authority. |
-| The Inward Roads | Expansionist | IV | tier 26 | Towns joined to your capital by road gain +20% science and culture. Your caravans may not travel to other empires. |
+| The Mandarinate | Expansionist | IV | tier 26 | Each point of spare authority gives +1% science and culture. |
+| The Inward Roads | Expansionist | IV | tier 26 | Connected towns gain +20% science and culture. |
 | The Karum of Kanesh | Commerce | I | tier 4 | For every three trading posts you hold, you may run one more trade route. |
 | The Apoikia | Commerce | I | tier 4 | Your other towns gain +100% production toward gold buildings your capital holds. |
 | The Trapezitai | Commerce | I | tier 4 | You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first. |
@@ -431,7 +432,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Smallholdings | 0 | ● | S | Worked farms and pastures gain +1 food and +1 gold. |
 | Granary Levies | 0 | ● | S | When a city grows in population, gain 15 production |
 | The Patient Harvest | 0 | ○ | S | Towns keep 30% of their food when they grow. |
-| The Gathering Grounds | 0 | ◆ | S | Workers may build fish traps on coast and lake tiles (+2 food, +1 production) and orchards in forest and jungle (+2 food, +2 gold). |
+| The Gathering Grounds | 0 | ◆ | S | Workers may build one fish weir in each town, on a coast or lake tile beside a sea resource (+3 food, +1 production, and +1 food more for each water tile beside it), and one orchard in each town, in forest or jungle (+2 food, +2 gold, and +1 gold more for each forest or jungle hex beside it). |
 | Sweet Water | 0 | ● | S | Tiles beside a river or lake gain +1 food. |
 | The Seed Grain | 0 | ◆ | S | Towns you found start with one extra citizen. |
 | The Rope Stretchers | 0 | ● | P | Each town gains +1 science for every three improved tiles in its borders. |
@@ -449,8 +450,8 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Dark Earth | 1 | ◆ | S | Farms that have stood 20 turns gain +2 food. |
 | The Three Sisters | 1 | ● | S | Farms beside a plantation or pasture gain +2 food and +2 production. |
 | The Hard Country | 1 | ● | S | Worked desert and tundra tiles gain +1 food and +1 production. |
-| Outposts | 1 | ◆ | S | Workers may plant an outpost on an unowned hex within three hexes of your border. It claims its hex and the ring around it. |
-| The Road Towns | 1 | ● | P | Towns joined to your capital by road gain +4 production and +1 happiness. |
+| Outposts | 1 | ◆ | S | Workers may plant one outpost for each town, on an unowned hex within three hexes of its border. It claims its hex and the ring around it. |
+| The Road Towns | 1 | ● | P | Connected towns gain +4 production and +1 happiness. |
 | The Grain Census | 1 | ◆ | P | Gains +1 production and +1 gold each time a town grows past its largest size. |
 | Commission: Break the Sod | 1 | ● | S | Goal: work 12 improved tiles. Reward: farms gain +1 food. |
 | The Land Hunger | 1 | ● | S | Towns build settlers 50% faster. Your gold buys 50% more settlers. |
@@ -458,7 +459,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Staked Claims | 1 | ○ | S | Each town you found claims every unowned hex within two hexes of it. |
 | The Fyrd | 2 | ● | S | Military units gain +1 combat strength in your territory for every 2 yields on the tile they occupy, up to +6 strength. |
 | The Stepwells | 2 | ◆ | S | Workers may dig one stepwell in each town, on flat land with no fresh water: +2 food and +1 renown toward great engineers, and the hexes beside it have fresh water. |
-| The Mansiones | 2 | ● | P | Towns joined to your capital by road gain +2 culture for each public work. |
+| The Mansiones | 2 | ● | P | Connected towns gain +2 culture for each public work. |
 | Commission: Bread and Water | 2 | ◆ | S | Goal: hold 12 public works. Reward: each public work gives its town +1 food and +1 production. |
 | Commission: The Reclaimed Lands | 2 | ◆ | S | Goal: build 8 unique improvements. Reward: unique improvements gain +1 food and +1 production. |
 | The Seven Fat Years | 2 | ◆ | S | On draft: each of your towns gains a citizen. |
@@ -483,7 +484,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Barays | 3 | ◆ | S | Workers may dig one baray in each town, on flat land beside a river: +2 food, and +2 production for each farm beside it. |
 | Commission: The Engineers' Yards | 3 | ● | S | Goal: hold two manufactories. Reward: improvements beside a manufactory gain +3 production. |
 | Seasonal Levies | 3 | ● | S | After a town levies a citizen, it gains +60% food for ten turns. |
-| The Polders | 3 | ◆ | S | Workers may build a polder on a coast tile beside three of your land tiles. A polder is a farm. |
+| The Polders | 3 | ◆ | S | Workers may build one polder in each town, on a coast tile beside three of your land tiles: +3 food and +2 production, and +1 food more for each farm beside it. |
 | A Court of Engineers | 3 | ◆ | S | Gain +50% renown, but great-person offers contain only great engineers. |
 | Old Workings | 3 | ● | S | Mines, quarries and lumber mills gain +3 production. |
 | The Megalopolis | 3 | ○ | P | Each town gains +2 science and +2 production for each citizen above ten. |
@@ -503,9 +504,9 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Corvée | 3 | ◆ | S | A town may spend one citizen for production equal to the food it took to grow that citizen, paid to your nearest other town building a world wonder (once every 5 turns). |
 | The Philosophers' Peaks | 3 | ● | P | Each town gains +4 science for every mountain in its borders, at most +12. |
 | Commission: The Measure of the Land | 4 | ◆ | S | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. |
-| The Mother City | 4 | ○ | P | Your capital gains +1 production and +1 culture for each citizen in the towns joined to it by road. |
+| The Mother City | 4 | ○ | P | Your capital gains +1 production and +1 culture for each citizen in your connected towns. |
 | The Domesday Survey | 4 | ◆ | S | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. |
-| The Imperial Highways | 4 | ◆ | S | +3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%). |
+| The Imperial Highways | 4 | ◆ | S | +3% to Great Work points sent by your towns per connected town (at most +45%). |
 | The Keeps | 4 | ○ | S | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. |
 | The Kermis | 2 | ● | P | Each town gains +1 food and +1 production for every three points of spare happiness. |
 | The Centuriation | 1 | ◆ | S | Your gold buys 100% more hexes. |

@@ -56,7 +56,7 @@ import {
 } from '../cities';
 // `explainBuildingYield` is the one reading of a building's row, and a
 // building's package starts from it (batch R2b, `explainBuildingPackage`).
-import { explainBuildingYield, foldCity, queueCategory } from '../yields/town';
+import { explainBuildingYield, explainCity, foldCity, queueCategory } from '../yields/town';
 import { foldEmpireRates } from '../yields/empire';
 // War Feeds Itself reads the harvest here. The tile yield calculation also reads card effects.
 import { foldTile, yieldContextFor } from '../yields/hex';
@@ -100,12 +100,13 @@ import {
   improvementAge,
   mapRange,
   neighborTiles,
+  offsetToAxial,
   tileHex,
   tileIndex,
   wrappedDistance,
 } from '../map';
 import { authorityOf, happinessOf } from '../meters';
-import type { ModifierStage } from '../yields/stages';
+import { type ModifierStage, applyStages, foldStageSums } from '../yields/stages';
 import {
   beliefPoolOf,
   RELIGION,
@@ -2015,10 +2016,11 @@ function empireConditionHolds(
 ): boolean {
   const test = when.test;
   switch (test) {
+    // The Municipal Charters: each town counts as two for the cards.
     case 'cityCountAtMost':
-      return cityCount(state, playerId) <= when.value;
+      return cityCount(state, playerId) * cardTownWeight(state, playerId) <= when.value;
     case 'cityCountAtLeast':
-      return cityCount(state, playerId) >= when.value;
+      return cityCount(state, playerId) * cardTownWeight(state, playerId) >= when.value;
     case 'authorityNegative':
       // Imported lazily through the function-level cycle documented at the top.
       return authorityReading(state, playerId) < 0;
@@ -2889,11 +2891,12 @@ export function cityScopeAdmits(
       // and never a terrain — see the scope.
       return cityTile(state.map, city).hills;
     case 'populationAtLeast':
-      return city.population >= scope.value;
+      // The size the cards read (The Lustrum), unless the row asks the real one.
+      return (scope.trueSize === true ? city.population : cardTownSize(state, city)) >= scope.value;
     case 'populationAtMost':
       // Inclusive, exactly as its mirror is: "size 4 or less" reaches a town of
       // four, which is what the printed words say.
-      return city.population <= scope.value;
+      return (scope.trueSize === true ? city.population : cardTownSize(state, city)) <= scope.value;
     case 'holding': {
       // Asked across all three kinds, because a card may name a bonus resource
       // and a luxury in one breath (Quarrymen's Guild: stone or marble).
@@ -3054,6 +3057,15 @@ export function cityScopeAdmits(
       if (!cardBehaviorRule(state, city.ownerId, 'faithfulTownsCountAsConnected')) return false;
       if (capitalCityOf(state, city.ownerId)?.id === city.id) return false;
       return cityScopeAdmits(state, city, { test: 'ownersFaith', keeps: true });
+    }
+    case 'publicWorksAtLeast':
+      return publicWorksInTown(state, city) >= scope.atLeast;
+    case 'nearCapital': {
+      // Empire Without End: the capital is not admitted; the reach lengthens
+      // the range (`townsInRange`, the one reading of a range of towns).
+      const capital = capitalCityOf(state, city.ownerId);
+      if (capital === undefined || capital.id === city.id) return false;
+      return townsInRange(state, city.ownerId, capital, scope.range).some((town) => town.id === city.id);
     }
     case 'notConnected':
       // All Roads Lead to Rome (batch DT6). The capital is what the others are
@@ -3222,9 +3234,9 @@ function scopeNote(scope?: CityScope): string | null {
   const test = scope.test;
   switch (test) {
     case 'connected':
-      return 'joined to your capital';
+      return 'connected';
     case 'notConnected':
-      return 'not joined to your capital';
+      return 'not connected';
     case 'coastal':
       return 'coastal city';
     case 'freshwater':
@@ -3393,6 +3405,10 @@ function scopeNote(scope?: CityScope): string | null {
     case 'ownersFaith':
       // "Devout", the card word the describers print for this scope.
       return scope.keeps ? 'devout' : 'does not follow your religion';
+    case 'nearCapital':
+      return 'near your capital';
+    case 'publicWorksAtLeast':
+      return `${scope.atLeast}+ public works`;
     default: {
       const unhandled: never = test;
       void unhandled;
@@ -3465,7 +3481,8 @@ export function countCitiesAdmitted(state: GameState, playerId: number, scope: C
   for (const town of citiesOf(state, playerId)) {
     if (cityScopeAdmits(state, town, scope, playerId)) total += 1;
   }
-  return total;
+  // The Municipal Charters: each town counts as two for the cards.
+  return total * cardTownWeight(state, playerId);
 }
 
 /**
@@ -3655,7 +3672,8 @@ function rawCountOf(
       // The same sweep with the other kind. See `improvedResources`.
       return improvedResources(state, playerId, 'strategic', effect, city);
     case 'cities':
-      return cityCount(state, playerId);
+      // The Municipal Charters: each town counts as two for the cards.
+      return cityCount(state, playerId) * cardTownWeight(state, playerId);
     case 'population': {
       // **"In a city" is the same question of narrower ground** (the Republic's
       // culture per five citizens). `within: 'city'` is the modifier on the
@@ -3668,32 +3686,37 @@ function rawCountOf(
       // Fairs): only the citizens of the towns the scope admits count, asked
       // through the ordinary scope question. A row with no scope counts every
       // town, which is what every row written before it meant.
+      // Each town's size as the cards read it (`cardTownSize`, The Lustrum).
       const admits = effect.admits;
       if (effect.within === 'city') {
         if (city === undefined) return 0;
         if (admits !== undefined && !cityScopeAdmits(state, city, admits, playerId)) return 0;
-        return city.population;
+        return cardTownSize(state, city);
       }
       let total = 0;
       for (const town of state.cities) {
         if (town.ownerId !== playerId) continue;
         if (admits !== undefined && !cityScopeAdmits(state, town, admits, playerId)) continue;
-        total += town.population;
+        total += cardTownSize(state, town);
       }
       return total;
     }
     case 'capitalPopulation': {
       // A row outside the Orders and Doctrines names the true capital (batch DT17).
-      if (effect.scope?.test === 'trueCapital') return capitalCityOf(state, playerId)?.population ?? 0;
+      const trueCapital = capitalCityOf(state, playerId);
+      if (effect.scope?.test === 'trueCapital') return trueCapital === undefined ? 0 : cardTownSize(state, trueCapital);
       // A `where: 'capital'` line is paid in each capital for that town's own
       // citizens. Any other row asks about the empire, so under The Two Capitals it
       // counts the citizens of both.
       const capitals = cardCapitalIds(state, playerId);
       if (effect.where === 'capital' && city !== undefined && capitals.includes(city.id)) {
-        return city.population;
+        return cardTownSize(state, city);
       }
       let total = 0;
-      for (const id of capitals) total += cityById(state, id)?.population ?? 0;
+      for (const id of capitals) {
+        const capital = cityById(state, id);
+        if (capital !== undefined) total += cardTownSize(state, capital);
+      }
       return total;
     }
     case 'puppetPopulation': {
@@ -4588,9 +4611,64 @@ function rawCountOf(
       if (test === undefined) return 0;
       return countCitiesAdmitted(state, playerId, test);
     }
-    case 'publicWorks':
+    case 'publicWorks': {
       if (effect.within === 'city') return city ? publicWorksInTown(state, city) : 0;
-      return citiesOf(state, playerId).reduce((sum, town) => sum + publicWorksInTown(state, town), 0);
+      // `admits` narrows the towns counted (The Royal Road: the capital's).
+      const admits = effect.admits;
+      let total = 0;
+      for (const town of citiesOf(state, playerId)) {
+        if (admits !== undefined && !cityScopeAdmits(state, town, admits, playerId)) continue;
+        total += publicWorksInTown(state, town);
+      }
+      return total;
+    }
+    case 'townsInRange':
+      // The Daughter Towns. Each town counts as two under The Municipal Charters.
+      if (!city) return 0;
+      return townsInRange(state, playerId, city, effect.range ?? 0).length * cardTownWeight(state, playerId);
+    case 'buildingsInRange': {
+      // The Ever-Normal Granaries: one for each other town in range that holds
+      // the building, as `buildingsOfKind` counts one for each town.
+      const wanted = effect.building;
+      if (!city || wanted === undefined) return 0;
+      let total = 0;
+      for (const town of townsInRange(state, playerId, city, effect.range ?? 0)) {
+        if (townHoldsBuilding(state, town, wanted)) total += 1;
+      }
+      return total;
+    }
+    case 'publicWorkKindsInRange': {
+      // The Travelling Masons: the kinds in this town and in the other towns
+      // in range, each kind once. An array, searched, because this is an
+      // outcome and nothing here iterates a keyed collection for one.
+      if (!city) return 0;
+      const kinds: string[] = [];
+      for (const town of [city, ...townsInRange(state, playerId, city, effect.range ?? 0)]) {
+        for (const kind of publicWorkKindsInTown(state, town)) {
+          if (!kinds.includes(kind)) kinds.push(kind);
+        }
+      }
+      return kinds.length;
+    }
+    case 'distinctWorkedImprovements': {
+      // The Three-Field System: `distinctWorkedFeatures`' walk, with the work on
+      // each hex kept instead of its feature.
+      if (!city) return 0;
+      const kinds: string[] = [];
+      for (const cell of city.workedTiles) {
+        const work = getTileAt(state.map, cell.col, cell.row)?.improvement;
+        if (work === undefined || kinds.includes(work)) continue;
+        kinds.push(work);
+      }
+      return kinds.length;
+    }
+    case 'hexesFromCapital': {
+      // The Planted Towns: centre to centre, on the wrapped board.
+      if (!city) return 0;
+      const capital = capitalCityOf(state, playerId);
+      if (capital === undefined || capital.id === city.id) return 0;
+      return wrappedDistance(state.map, offsetToAxial(city.col, city.row), offsetToAxial(capital.col, capital.row));
+    }
     case 'censusesLed': {
       // Doctrine batch DT13, The Censors: read from the census's own record, so
       // nothing is stored beside it. A census taken while the seat held the
@@ -4871,6 +4949,13 @@ export const CITY_SCOPED_COUNTS: readonly CountKind[] = [
   // Devotion batch DV3: how far a town's current build has come. Only a town
   // has a queue.
   'frontRowTenths',
+  // The Expansionist build of 2026-12-18: each is measured from one town (the
+  // towns around it, the works it works, its distance from the capital).
+  'townsInRange',
+  'buildingsInRange',
+  'publicWorkKindsInRange',
+  'distinctWorkedImprovements',
+  'hexesFromCapital',
 ];
 
 /**
@@ -5119,6 +5204,10 @@ export function explainCardCityYields(state: GameState, city: City): CardYieldLi
   // improved hex of each luxury. Flat lines like the three passes above.
   for (const line of capitalLuxuryHexLines(state, city)) list.push(line);
 
+  // The Same Track: what the public works of the towns around pay this town
+  // again. Flat lines like the passes above.
+  for (const line of sharedWorkLines(state, city)) list.push(line);
+
   // **The rises a tier-26 government gives the seated cards** (batch G1), taken
   // here, before a foreign empire's grant joins the list: a foreign card is not
   // seated in this town's owner's council, even when the owner holds a card of
@@ -5194,6 +5283,39 @@ function capitalLuxuryHexLines(state: GameState, city: City): CardYieldLine[] {
     if (found === undefined) continue;
     const line = emptyLine(holder.card, `${holder.source} · ${resourceDef(id).name}`);
     for (const voice of VOICES) line[voice] = found.yields[voice];
+    if (paysSomething(line)) lines.push(line);
+  }
+  return lines;
+}
+
+/**
+ * **What The Same Track pays a connected town** (the
+ * `publicWorksPayConnectedNeighbours` rule, the Expansionist build of
+ * 2026-12-18): one line for each other town of the empire within the rule's
+ * range, holding the yields its public work buildings pay by their own rows.
+ *
+ * - **The town that receives must be connected**; the town that gives need
+ *   not be (the build list's note). The capital is not a connected town, so it
+ *   receives nothing.
+ * - **A building's own row only** (`explainBuildingYield`), never what a card
+ *   adds to it. A building a card says the giver holds pays as a built one does
+ *   (`townBuildings`). A mill pond is a hex and not a building, so it pays
+ *   nothing here.
+ * - Towns in founding order, buildings in the giver's own order, so the list
+ *   reads the same each time.
+ */
+function sharedWorkLines(state: GameState, city: City): CardYieldLine[] {
+  const rule = cardRangedRule(state, city.ownerId, 'publicWorksPayConnectedNeighbours');
+  if (rule === null || !cityScopeAdmits(state, city, { test: 'connected' })) return [];
+  const lines: CardYieldLine[] = [];
+  for (const giver of townsInRange(state, city.ownerId, city, rule.range)) {
+    const line = emptyLine(rule.card, `${rule.source} · ${giver.name}`);
+    for (const id of townBuildings(state, giver)) {
+      if (!isPublicWork(id)) continue;
+      for (const row of explainBuildingYield(id)) {
+        for (const voice of VOICES) line[voice] += row[voice];
+      }
+    }
     if (paysSomething(line)) lines.push(line);
   }
   return lines;
@@ -7936,6 +8058,8 @@ export function cardEmpireIncomeShares(state: GameState, playerId: number): Card
   const shares: CardIncomeShare[] = [];
   for (const { source, card, effect } of effectsOfKind(state, playerId, 'percentYields')) {
     if (effect.empireIncome !== true || effect.percent === 0) continue;
+    // The empire's income has no voice it makes most of: a town does.
+    if (effect.yield === 'largest') continue;
     const keys = effect.yield === 'all' ? VOICES : [effect.yield];
     for (const key of keys) shares.push({ card, source, yield: key, percent: effect.percent });
   }
@@ -7967,7 +8091,18 @@ export function explainCardPercentYields(state: GameState, city: City): CardPerc
     if (percent === 0) continue;
     const stage: ModifierStage = effect.stage ?? 'city';
     const note = scopeNote(effect.scope);
-    const keys = effect.yield === 'all' ? VOICES : [effect.yield];
+    // The Staple Towns: the voice the town makes most of, read with no
+    // `'largest'` row in the list (`stapleVoice`). While that reading runs, such
+    // rows are left out, which is what ends the recursion.
+    let keys: readonly CityYieldKey[];
+    if (effect.yield === 'largest') {
+      if (stapleDepth > 0) continue;
+      const voice = stapleVoice(state, city);
+      if (voice === null) continue;
+      keys = [voice];
+    } else {
+      keys = effect.yield === 'all' ? VOICES : [effect.yield];
+    }
     for (const key of keys) {
       list.push(targeted.record(effect, { card, source: label(source, note), yield: key, percent, stage }));
     }
@@ -8013,6 +8148,41 @@ export function explainCardPercentYields(state: GameState, city: City): CardPerc
 
   list.push(...targeted.rises);
   return list;
+}
+
+/**
+ * **How deep the staple reading is** (The Staple Towns). Above zero while
+ * `stapleVoice` reads a town, and `explainCardPercentYields` then leaves out
+ * every `'largest'` row. A counter rather than a flag, as `conditionDepth` is.
+ */
+let stapleDepth = 0;
+
+/**
+ * **The voice this town makes most of**, for a `percentYields` row whose
+ * `yield` is `'largest'` (The Staple Towns), or `null` when it makes nothing.
+ *
+ * Read before the row's own percentage, as the card says: the town's flats
+ * (`explainCity`) with every other percentage applied, both stages, and no
+ * build in view, so production carries no bonus toward one item. On a tie
+ * the first voice in `VOICES` order wins, so the answer is the same each time.
+ */
+export function stapleVoice(state: GameState, city: City): CityYieldKey | null {
+  stapleDepth += 1;
+  try {
+    const reading = explainCity(state, city);
+    let best: CityYieldKey | null = null;
+    let most = 0;
+    for (const voice of VOICES) {
+      const made = applyStages(reading.flats[voice], foldStageSums(reading.percents, voice));
+      if (made > most) {
+        most = made;
+        best = voice;
+      }
+    }
+    return best;
+  } finally {
+    stapleDepth -= 1;
+  }
 }
 
 /**
@@ -8738,6 +8908,9 @@ export function cardHappiness(state: GameState, playerId: number): CardMeterLine
       if (cityScopeAdmits(state, city, effect.scope)) towns += 1;
     }
     if (towns === 0) continue;
+    // The Municipal Charters: each town counts as two, for a gain only. A town's
+    // happiness cost is not a card's count (the build list of 2026-12-18).
+    if (each > 0) towns *= cardTownWeight(state, playerId);
     list.push(targeted.record(effect, { card, source: label(source, `${towns} cities`), amount: each * towns }));
   }
 
@@ -8926,7 +9099,11 @@ export function cardAuthority(state: GameState, playerId: number): CardMeterLine
     // names no scope — the reading every line written before the field had. The
     // scope narrows the *count* and never the meter: capacity is capacity, and a
     // card that wants a town cheaper to hold says so with a `meterRule`.
-    const towns = effect.per === 'city' ? scopedCityCount(state, playerId, effect.scope) : 1;
+    // The Municipal Charters: each town counts as two, for a gain only.
+    const towns =
+      effect.per === 'city'
+        ? scopedCityCount(state, playerId, effect.scope) * (each > 0 ? cardTownWeight(state, playerId) : 1)
+        : 1;
     if (towns === 0) continue;
     // **The ceiling is on the writ, not on the towns** — The Great Chancery pays
     // two a town to a ceiling of twelve, which is six towns and not twelve. So
@@ -9065,6 +9242,34 @@ export function cardMeterRule(
  */
 export function cardCityCostRows(state: GameState, city: City): CityCostRows {
   return walkCityCostRows(state, city.ownerId, (scope) => cityScopeAdmits(state, city, scope));
+}
+
+/** One `citizenRelief` row that reaches a town. See `cardCitizenRelief`. */
+export interface CitizenReliefRow {
+  card: CardId;
+  source: string;
+  /** The share of the citizens' cost forgiven, in whole percent, at most 100. */
+  percent: number;
+  /** Only the citizens above this many are reached. Nought reaches them all. */
+  above: number;
+}
+
+/**
+ * **The `citizenRelief` rows of this town's owner whose scope admits the town**
+ * (the Expansionist build of 2026-12-18: The Vici, Bread and Circuses), in the
+ * law's order. `explainHappiness` (`meters.ts`) turns each into a gain line
+ * against the town's citizen cost, as it does for the justices and a puppet.
+ */
+export function cardCitizenRelief(state: GameState, city: City): CitizenReliefRow[] {
+  const rows: CitizenReliefRow[] = [];
+  for (const { card, source, effect } of effectsOfKind(state, city.ownerId, 'meterRule')) {
+    if (effect.rule !== 'citizenRelief') continue;
+    const percent = Math.min(100, effect.percent ?? 0);
+    if (percent <= 0) continue;
+    if (!cityScopeAdmits(state, city, effect.scope)) continue;
+    rows.push({ card, source, percent, above: Math.max(0, effect.above ?? 0) });
+  }
+  return rows;
 }
 
 /**
@@ -10999,6 +11204,7 @@ export function buildingPassesTest(building: BuildingId, test: RiderBuildingTest
     return false;
   }
   if (test.empireBuilding !== undefined && isEmpireBuilding(building) !== test.empireBuilding) return false;
+  if (test.publicWork === true && !isPublicWork(building)) return false;
   return true;
 }
 
@@ -13457,9 +13663,160 @@ export function townHoldsBuilding(state: GameState, city: City, id: BuildingId):
   return townBuildings(state, city).includes(id);
 }
 
-/** Card yields and commission goals both count the public works a town holds. */
+/**
+ * **The public works a town holds, for the cards**: card yields and commission
+ * goals both count them.
+ *
+ * The public work buildings it holds (`townBuildings`), and since the
+ * Expansionist build of 2026-12-18 two more things:
+ *   - each hex of the town that carries a work marked `publicWork` (the mill
+ *     pond), see `publicWorkHexesIn`;
+ *   - under The Roman Plan, each kind of public work the capital holds and a
+ *     connected town does not (`romanPlanKinds`).
+ */
 export function publicWorksInTown(state: GameState, town: City): number {
-  return townBuildings(state, town).filter(isPublicWork).length;
+  return (
+    townBuildings(state, town).filter(isPublicWork).length +
+    publicWorkHexesIn(state, town).length +
+    romanPlanKinds(state, town).length
+  );
+}
+
+/**
+ * **The kinds of public work a town holds, for the cards**: each public work
+ * building once, the improvement row of each public work hex once, and the
+ * kinds The Roman Plan lends a connected town. The Travelling Masons counts
+ * these.
+ */
+export function publicWorkKindsInTown(state: GameState, town: City): string[] {
+  const kinds = ownPublicWorkKinds(state, town);
+  for (const kind of romanPlanKinds(state, town)) kinds.push(kind);
+  return kinds;
+}
+
+/** The kinds a town holds itself: its public work buildings and works, each once. */
+function ownPublicWorkKinds(state: GameState, town: City): string[] {
+  const kinds: string[] = [];
+  for (const id of townBuildings(state, town)) {
+    if (isPublicWork(id) && !kinds.includes(id)) kinds.push(id);
+  }
+  for (const work of publicWorkHexesIn(state, town)) {
+    if (!kinds.includes(work)) kinds.push(work);
+  }
+  return kinds;
+}
+
+/**
+ * **What The Roman Plan lends a town**: each kind of public work the capital
+ * holds that the town does not hold itself, when the town is connected and its
+ * owner holds the rule (`connectedTownsShareCapitalWorks`). The capital itself
+ * is lent nothing. A kind the town holds counts once (the build list of
+ * 2026-12-18).
+ */
+function romanPlanKinds(state: GameState, town: City): string[] {
+  if (!cardBehaviorRule(state, town.ownerId, 'connectedTownsShareCapitalWorks')) return [];
+  const capital = capitalCityOf(state, town.ownerId);
+  if (capital === undefined || capital.id === town.id) return [];
+  if (!cityScopeAdmits(state, town, { test: 'connected' })) return [];
+  const own = ownPublicWorkKinds(state, town);
+  return ownPublicWorkKinds(state, capital).filter((kind) => !own.includes(kind));
+}
+
+/**
+ * **The improvement rows of this town's hexes that count as public works**
+ * (`ImprovementDef.publicWork`, the mill pond), one entry per hex. The walk of
+ * the board is kept per turn on the ground clock, as the meters keep the
+ * happiness works (`explainHappiness`), so a town asks a map lookup and not a
+ * sweep. A pillaged work does not count.
+ */
+export function publicWorkHexesIn(state: GameState, town: City): readonly ImprovementId[] {
+  const byTown = slateMemo(state, 'ground', 'publicWorkHexes', 'towns', () => {
+    const found = new Map<number, ImprovementId[]>();
+    const tiles = state.map.tiles;
+    for (let index = 0; index < tiles.length; index++) {
+      const work = tiles[index]!.improvement;
+      if (work === undefined || improvementDef(work).publicWork !== true) continue;
+      const owner = state.tileOwner[index];
+      if (owner === null || owner === undefined) continue;
+      const list = found.get(owner) ?? [];
+      list.push(work);
+      found.set(owner, list);
+    }
+    return found;
+  });
+  return byTown.get(town.id) ?? [];
+}
+
+/**
+ * **How much further this empire's abilities that count or pay towns within a
+ * range reach**, in hexes: the sum of its `townRangeReach` rows (Empire
+ * Without End). Every such ability asks `townsInRange`, which adds this.
+ */
+export function townRangeReach(state: GameState, playerId: number): number {
+  let reach = 0;
+  for (const { effect } of effectsOfKind(state, playerId, 'rule')) {
+    if (effect.rule === 'townRangeReach') reach += effect.range ?? 0;
+  }
+  return reach;
+}
+
+/**
+ * **The other towns of this empire within `base` hexes of this one**, the
+ * reach lengthened by `townRangeReach`. Centre to centre on the wrapped board,
+ * in founding order (`citiesOf`). The town itself is never in the list. The
+ * one reading for The Daughter Towns, The Ever-Normal Granaries, The
+ * Travelling Masons, The Same Track, The Builder Kings and The Corvée.
+ */
+export function townsInRange(state: GameState, playerId: number, from: City, base: number): City[] {
+  const reach = base + townRangeReach(state, playerId);
+  const eye = offsetToAxial(from.col, from.row);
+  return citiesOf(state, playerId).filter(
+    (town) => town.id !== from.id && wrappedDistance(state.map, eye, offsetToAxial(town.col, town.row)) <= reach,
+  );
+}
+
+/**
+ * **The first row of this empire's law that declares this rule, with its
+ * range**, or `null`. For the rules that pay towns within a range (The Same
+ * Track, The Corvée, The Builder Kings), which need the row's figure and its
+ * card's name as well as the yes or no.
+ */
+export function cardRangedRule(
+  state: GameState,
+  playerId: number,
+  rule: BehaviorRuleId,
+): { card: CardId; source: string; range: number } | null {
+  for (const { card, source, effect } of effectsOfKind(state, playerId, 'rule')) {
+    if (effect.rule !== rule) continue;
+    return { card, source, range: effect.range ?? 0 };
+  }
+  return null;
+}
+
+/**
+ * **The connected towns within a ranged rule's reach of this town**, other
+ * than the town itself, in founding order. "Connected" is the `connected`
+ * scope, so the capital is not among them (the build list of 2026-12-18: the
+ * town that receives must be connected; the town that gives need not be).
+ */
+export function connectedTownsInRange(state: GameState, from: City, range: number): City[] {
+  return townsInRange(state, from.ownerId, from, range).filter((town) =>
+    cityScopeAdmits(state, town, { test: 'connected' }),
+  );
+}
+
+/** **How many towns each town counts as, for the cards**: two under The Municipal Charters. */
+export function cardTownWeight(state: GameState, playerId: number): number {
+  return cardBehaviorRule(state, playerId, 'townsCountTwice') ? 2 : 1;
+}
+
+/**
+ * **A town's size, for the cards**: its citizens, twice over under The
+ * Lustrum (`citizensCountTwice`). Never what the town costs: the meters, the
+ * levies and growth read `City.population` itself.
+ */
+export function cardTownSize(state: GameState, city: City): number {
+  return cardBehaviorRule(state, city.ownerId, 'citizensCountTwice') ? city.population * 2 : city.population;
 }
 
 /**
@@ -14821,8 +15178,9 @@ export function cardRenownLines(state: GameState, playerId: number): CardRenownL
           // names none — `cardAuthority`'s reading one ledger over, through the
           // same `scopedCityCount`, so "the provinces that keep two culture
           // houses" is one sweep however a card asks for it. The trickle stays
-          // an empire fact; the scope narrows the *count*.
-          scopedCityCount(state, playerId, effect.scope)
+          // an empire fact; the scope narrows the *count*. Each town counts as
+          // two under The Municipal Charters, for a gain only.
+          scopedCityCount(state, playerId, effect.scope) * (each > 0 ? cardTownWeight(state, playerId) : 1)
         : per === 'wonder'
           ? countOf(state, playerId, card, {
               kind: 'pays',
@@ -15707,6 +16065,13 @@ export function cardFoundingRider(
       rider.claimRadius = Math.max(rider.claimRadius ?? 0, Math.floor(effect.claimRadius));
     }
     if (effect.unit !== undefined) (rider.units ??= []).push(effect.unit);
+    // The Colonial Charters (the Expansionist build of 2026-12-18): each public
+    // work the capital has raised, read now, in the capital's own order.
+    if (effect.capitalPublicWorks === true) {
+      for (const id of capitalCityOf(state, playerId)?.buildings ?? []) {
+        if (isPublicWork(id) && !rider.buildings.includes(id)) rider.buildings.push(id);
+      }
+    }
     if (escort !== null && effect.rank !== undefined) {
       rider.ranks.push({ unitId: escort.id, rank: effect.rank });
     }

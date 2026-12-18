@@ -24,7 +24,7 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * 2026-12-16), seat 0 begins its Projection on turn 109 and wins on turn 115,
  * so the turn moved from 93 to 107 and the window is turns 107 to 111.
  */
-export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 107 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 117, 'six-standard': 101 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

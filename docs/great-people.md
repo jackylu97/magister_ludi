@@ -340,7 +340,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Tiruvalluvar | Artist | ○ situational | 8 turns of culture and 2 happiness for 10 turns | Landmark (+4 culture) | +2 culture on every hex with a Plantation |  |
 | Auvaiyar | Artist | ○ situational | 8 turns of culture and 2 happiness for 10 turns | Landmark (+4 culture) | while you are at peace: +3 culture in every city |  |
 | Hero of Alexandria | Engineer | ◆ strong | 60 production × age | Manufactory (+4 production) | +1 science per building in your cities that supplies production |  |
-| Gyōki | Engineer | ○ situational | 60 production × age | Manufactory (+4 production) | +2 production in every city joined to your capital by road |  |
+| Gyōki | Engineer | ○ situational | 60 production × age | Manufactory (+4 production) | +2 production in every connected city |  |
 | al-Hasan ibn Sulayman | Engineer | ○ situational | 60 production × age | Manufactory (+4 production) | +2 production, +2 gold in every city with a Harbour |  |
 | Zheng Guo | Engineer | ◆ strong | 60 production × age | Manufactory (+4 production) | +1 food on every hex with a Farm, in every city without fresh water |  |
 | Anāthapiṇḍika | Merchant | ◆ strong | 8 turns of gold | Customs House (+4 gold) | +1 gold per 50 gold in the treasury (at most +20 gold) |  |
@@ -408,7 +408,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Li Qingzhao | Artist | ○ situational | 8 turns of culture and 2 happiness for 10 turns | Landmark (+4 culture) | +4 culture per unique luxury |  |
 | Hildegard of Bingen | Artist | ◆ strong | 8 turns of culture and 2 happiness for 10 turns | Landmark (+4 culture) | +2 food, +2 production, +2 science, +2 culture, +2 faith in every city with a Cathedral |  |
 | Filippo Brunelleschi | Engineer | ◆ strong | 60 production × age | Manufactory (+4 production) | +25% production toward buildings and +25% production toward wonders, in your capital |  |
-| Guo Shoujing | Engineer | ○ situational | 60 production × age | Manufactory (+4 production) | +2 food, +2 gold in every city joined to your capital by road |  |
+| Guo Shoujing | Engineer | ○ situational | 60 production × age | Manufactory (+4 production) | +2 food, +2 gold in every connected city |  |
 
 ### Æra V — The Magister
 

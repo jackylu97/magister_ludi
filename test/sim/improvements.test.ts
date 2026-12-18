@@ -216,6 +216,8 @@ describe('the improvement table', () => {
       'townKeep',
       'polder',
       'outpost',
+      // The mill pond (The Mill Ponds, the Expansionist build of 2026-12-18).
+      'millPond',
       // The Physic Garden (Scientific batch S4): an ordinary worker row whose
       // technology, Herbals, only the Herbalists' Charter opens.
       'physicGarden',

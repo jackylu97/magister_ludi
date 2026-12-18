@@ -115,12 +115,12 @@
   ],
   "theConsularRoads": [
    {
-    "raw": "+5 science, +5 culture in every city joined to your capital by road with a unit standing in it",
-    "text": "+5 science, +5 culture in every city joined to your capital by road with a unit standing in it"
+    "raw": "+5 science, +5 culture in every [[concept:connected|connected]] city with a unit standing in it",
+    "text": "+5 science, +5 culture in every connected city with a unit standing in it"
    },
    {
-    "raw": "unrest ends at once in every city joined to your capital by road with a unit standing in it",
-    "text": "unrest ends at once in every city joined to your capital by road with a unit standing in it"
+    "raw": "unrest ends at once in every [[concept:connected|connected]] city with a unit standing in it",
+    "text": "unrest ends at once in every connected city with a unit standing in it"
    }
   ],
   "theUniversalMonarchy": [
@@ -257,18 +257,14 @@
     "text": "newly created workers gain +1 charge"
    },
    {
-    "raw": "+1 food, +1 production on every hex with a [[improvement:farm|Farm]]",
-    "text": "+1 food, +1 production on every hex with a Farm"
+    "raw": "+2 food, +3 production on every hex with a [[improvement:setUniqueImprovements|unique improvement]]",
+    "text": "+2 food, +3 production on every hex with a unique improvement"
    }
   ],
   "theGiftOfTheRiver": [
    {
     "raw": "+1 food, +1 production on every hex beside a river",
     "text": "+1 food, +1 production on every hex beside a river"
-   },
-   {
-    "raw": "-1 happiness in every city without fresh water",
-    "text": "-1 happiness in every city without fresh water"
    }
   ],
   "theHighlandClans": [
@@ -291,24 +287,26 @@
     "text": "-30% border expansion"
    }
   ],
-  "theGeorgics": [
+  "theOfficeOfWorksDoctrine": [
    {
-    "raw": "your improvements, tended works and [[improvement:setGreatPersonWorks|great people's works]] count as having stood twice as long for your cards",
-    "text": "your improvements, tended works and great people's works count as having stood twice as long for your cards"
+    "raw": "completing a building (a [[building:setPublicWorks|public work]], the first time you complete each kind) grants +100 renown, favouring a great engineer",
+    "text": "completing a building (a public work, the first time you complete each kind) grants +100 renown, favouring a great engineer"
    },
    {
-    "raw": "+1 production on every improved hex that has stood at least 20 turns",
-    "text": "+1 production on every improved hex that has stood at least 20 turns"
+    "raw": "[[building:setPublicWorks|public works]] give +100% renown",
+    "text": "public works give +100% renown"
+   }
+  ],
+  "theGeorgics": [
+   {
+    "raw": "+1 food, +1 gold on every improved hex",
+    "text": "+1 food, +1 gold on every improved hex"
    }
   ],
   "synoecism": [
    {
     "raw": "+30% food surplus stored toward growth, in every city of 6 or more citizens",
     "text": "+30% food surplus stored toward growth, in every city of 6 or more citizens"
-   },
-   {
-    "raw": "the authority a city you founded costs rises by 1",
-    "text": "the authority a city you founded costs rises by 1"
    }
   ],
   "theCuratorOfWaters": [
@@ -363,42 +361,52 @@
   ],
   "theBuilderKings": [
    {
-    "raw": "+25% production toward wonders",
-    "text": "+25% production toward wonders"
-   },
-   {
-    "raw": "+2 production on every hex with a [[improvement:manufactory|Manufactory]], for each wonder standing in its town",
-    "text": "+2 production on every hex with a Manufactory, for each wonder standing in its town"
+    "raw": "when a great engineer rushes a build, every other [[concept:connected|connected]] city within 6 hexes gains the same production",
+    "text": "when a great engineer rushes a build, every other connected city within 6 hexes gains the same production"
    }
   ],
   "empireWithoutEnd": [
    {
-    "raw": "+1 authority capacity per city",
-    "text": "+1 authority capacity per city"
+    "raw": "abilities that count cities within a range reach 3 hexes further",
+    "text": "abilities that count cities within a range reach 3 hexes further"
+   },
+   {
+    "raw": "+3 production, +2 culture in every city within 6 hexes of your capital",
+    "text": "+3 production, +2 culture in every city within 6 hexes of your capital"
+   }
+  ],
+  "theRoyalRoad": [
+   {
+    "raw": "+1 production in every [[concept:connected|connected]] city per [[building:setPublicWorks|public work]] in your capital",
+    "text": "+1 production in every connected city per public work in your capital"
+   }
+  ],
+  "theCorveeDoctrine": [
+   {
+    "raw": "a levy in one city also pays every other [[concept:connected|connected]] city within 6 hexes half as much",
+    "text": "a levy in one city also pays every other connected city within 6 hexes half as much"
    }
   ],
   "allRoadsLeadToRome": [
    {
-    "raw": "+3% production and +3% gold in your capital per city joined to your capital by road (at most +45% each)",
-    "text": "+3% production and +3% gold in your capital per city joined to your capital by road (at most +45% each)"
-   },
-   {
-    "raw": "the authority a city not joined to your capital by road costs rises by 2",
-    "text": "the authority a city not joined to your capital by road costs rises by 2"
+    "raw": "+3% production and +3% gold in your capital per [[concept:connected|connected]] city",
+    "text": "+3% production and +3% gold in your capital per connected city"
    }
   ],
   "thePlantedTowns": [
    {
-    "raw": "new cities start 3 citizens larger",
-    "text": "new cities start 3 citizens larger"
+    "raw": "+4 happiness in every city founded since you took this card",
+    "text": "+4 happiness in every city founded since you took this card"
    },
    {
-    "raw": "new cities are founded with a [[building:monument|Monument]]",
-    "text": "new cities are founded with a Monument"
-   },
+    "raw": "+1 culture in every city founded since you took this card per 3 hexes from your capital",
+    "text": "+1 culture in every city founded since you took this card per 3 hexes from your capital"
+   }
+  ],
+  "theFreeImperialCities": [
    {
-    "raw": "training a settler also costs its city a citizen",
-    "text": "training a settler also costs its city a citizen"
+    "raw": "the authority a city of 10 or more citizens costs is 0",
+    "text": "the authority a city of 10 or more citizens costs is 0"
    }
   ],
   "thePhysiocrats": [
@@ -415,16 +423,8 @@
   ],
   "theCathedralLodges": [
    {
-    "raw": "the yields of every hex with a [[improvement:manufactory|Manufactory]] are doubled",
-    "text": "the yields of every hex with a Manufactory are doubled"
-   },
-   {
-    "raw": "+30% production toward wonders, in every city with a [[improvement:manufactory|Manufactory]]",
-    "text": "+30% production toward wonders, in every city with a Manufactory"
-   },
-   {
-    "raw": "+30% to Great Work points sent by your towns, in every city with a [[improvement:manufactory|Manufactory]]",
-    "text": "+30% to Great Work points sent by your towns, in every city with a Manufactory"
+    "raw": "the yields of every hex with a [[improvement:manufactory|Manufactory]] or beside a [[improvement:manufactory|Manufactory]] are doubled",
+    "text": "the yields of every hex with a Manufactory or beside a Manufactory are doubled"
    }
   ],
   "theHighTowns": [
@@ -443,22 +443,14 @@
   ],
   "theMandarinate": [
    {
-    "raw": "+1% science and +1% culture per spare authority (at most +30% each)",
-    "text": "+1% science and +1% culture per spare authority (at most +30% each)"
-   },
-   {
-    "raw": "the authority a city costs rises by 1",
-    "text": "the authority a city costs rises by 1"
+    "raw": "+1% science and +1% culture per spare authority",
+    "text": "+1% science and +1% culture per spare authority"
    }
   ],
   "theInwardRoads": [
    {
-    "raw": "+20% science and +20% culture in every city joined to your capital by road",
-    "text": "+20% science and +20% culture in every city joined to your capital by road"
-   },
-   {
-    "raw": "your caravans may not travel to other empires, and any route you run to one ends",
-    "text": "your caravans may not travel to other empires, and any route you run to one ends"
+    "raw": "+20% science and +20% culture in every [[concept:connected|connected]] city",
+    "text": "+20% science and +20% culture in every connected city"
    }
   ],
   "theKarumOfKanesh": [
@@ -1747,8 +1739,8 @@
   ],
   "theMansiones": [
    {
-    "raw": "+2 culture in every city joined to your capital by road per [[building:setPublicWorks|public work]] standing there",
-    "text": "+2 culture in every city joined to your capital by road per public work standing there"
+    "raw": "+2 culture in every [[concept:connected|connected]] city per [[building:setPublicWorks|public work]] standing there",
+    "text": "+2 culture in every connected city per public work standing there"
    }
   ],
   "commissionBreadAndWater": [
@@ -1857,12 +1849,12 @@
     "text": "Charter"
    },
    {
-    "raw": "Build [[improvement:fishTraps|Fish Traps]]. +2 food, +1 production on coast or lake.",
-    "text": "Build Fish Traps. +2 food, +1 production on coast or lake."
+    "raw": "Build [[improvement:fishTraps|Fish Weir]]. +3 food, +1 production on coast or lake. +1 food per adjacent water hex. Beside a water hex carrying a resource. One in each city.",
+    "text": "Build Fish Weir. +3 food, +1 production on coast or lake. +1 food per adjacent water hex. Beside a water hex carrying a resource. One in each city."
    },
    {
-    "raw": "Build [[improvement:wildOrchard|Wild Orchard]]. +2 food, +2 gold in forest or jungle.",
-    "text": "Build Wild Orchard. +2 food, +2 gold in forest or jungle."
+    "raw": "Build [[improvement:wildOrchard|Orchard]]. +2 food, +2 gold in forest or jungle. +1 gold per adjacent forest or jungle hex. One in each city.",
+    "text": "Build Orchard. +2 food, +2 gold in forest or jungle. +1 gold per adjacent forest or jungle hex. One in each city."
    }
   ],
   "sweetWater": [
@@ -1951,14 +1943,14 @@
     "text": "Charter"
    },
    {
-    "raw": "Build [[improvement:outpost|Outpost]]. On unowned ground up to 3 hexes beyond your borders. It claims its hex and every unowned hex next to it for your nearest city.",
-    "text": "Build Outpost. On unowned ground up to 3 hexes beyond your borders. It claims its hex and every unowned hex next to it for your nearest city."
+    "raw": "Build [[improvement:outpost|Outpost]]. One in each city. On unowned ground up to 3 hexes beyond your borders. It claims its hex and every unowned hex next to it for your nearest city.",
+    "text": "Build Outpost. One in each city. On unowned ground up to 3 hexes beyond your borders. It claims its hex and every unowned hex next to it for your nearest city."
    }
   ],
   "theRoadTowns": [
    {
-    "raw": "+4 production and +1 happiness in every city joined to your capital by road",
-    "text": "+4 production and +1 happiness in every city joined to your capital by road"
+    "raw": "+4 production and +1 happiness in every [[concept:connected|connected]] city",
+    "text": "+4 production and +1 happiness in every connected city"
    }
   ],
   "theGrainCensus": [
@@ -2021,8 +2013,8 @@
   ],
   "provincialCouncils": [
    {
-    "raw": "the authority a city joined to your capital by road costs falls by 1",
-    "text": "the authority a city joined to your capital by road costs falls by 1"
+    "raw": "the authority a [[concept:connected|connected]] city costs falls by 1",
+    "text": "the authority a connected city costs falls by 1"
    }
   ],
   "expansionistTheGrainDole": [
@@ -2111,8 +2103,8 @@
     "text": "Charter"
    },
    {
-    "raw": "Build [[improvement:polder|Polder]]. Counts as a farm. On a coast hex with 3 of your land hexes beside it. It yields as a farm on grassland.",
-    "text": "Build Polder. Counts as a farm. On a coast hex with 3 of your land hexes beside it. It yields as a farm on grassland."
+    "raw": "Build [[improvement:polder|Polder]]. +3 food, +2 production. +1 food per adjacent Farm. One in each city. On a coast hex with 3 of your land hexes beside it.",
+    "text": "Build Polder. +3 food, +2 production. +1 food per adjacent Farm. One in each city. On a coast hex with 3 of your land hexes beside it."
    }
   ],
   "aCourtOfEngineers": [
@@ -2207,8 +2199,8 @@
   ],
   "theImperialRoads": [
    {
-    "raw": "the authority a city joined to your capital by road costs is 0",
-    "text": "the authority a city joined to your capital by road costs is 0"
+    "raw": "the authority a [[concept:connected|connected]] city costs is 0",
+    "text": "the authority a connected city costs is 0"
    }
   ],
   "theCapitolia": [
@@ -2241,8 +2233,8 @@
   ],
   "theMotherCity": [
    {
-    "raw": "+1 production and +1 culture in your capital per citizen in a city joined to your capital by road",
-    "text": "+1 production and +1 culture in your capital per citizen in a city joined to your capital by road"
+    "raw": "+1 production and +1 culture in your capital per citizen in a [[concept:connected|connected]] city",
+    "text": "+1 production and +1 culture in your capital per citizen in a connected city"
    }
   ],
   "theGeneralLevy": [
@@ -2263,8 +2255,8 @@
   ],
   "theImperialHighways": [
    {
-    "raw": "+3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%)",
-    "text": "+3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%)"
+    "raw": "+3% to Great Work points sent by your towns per [[concept:connected|connected]] city (at most +45%)",
+    "text": "+3% to Great Work points sent by your towns per connected city (at most +45%)"
    }
   ],
   "theKeeps": [
@@ -4967,8 +4959,8 @@
   ],
   "gardenProvinces": [
    {
-    "raw": "+3 food, +3 culture in every city joined to your capital by road with a [[building:monument|Monument]]",
-    "text": "+3 food, +3 culture in every city joined to your capital by road with a Monument"
+    "raw": "+3 food, +3 culture in every [[concept:connected|connected]] city with a [[building:monument|Monument]]",
+    "text": "+3 food, +3 culture in every connected city with a Monument"
    }
   ],
   "thePalaceSchool": [
@@ -5055,8 +5047,8 @@
     "text": "Charter"
    },
    {
-    "raw": "you may build the [[building:cistern|Cistern]]: +2 food; the city counts as standing beside fresh water; the farms this city works are watered as if they stood beside a river; +1 food on every desert hex",
-    "text": "you may build the Cistern: +2 food; the city counts as standing beside fresh water; the farms this city works are watered as if they stood beside a river; +1 food on every desert hex"
+    "raw": "you may build the [[building:cistern|Cistern]]: +2 food; Cistern gives +1 renown per turn toward great engineers; the city counts as standing beside fresh water; the farms this city works are watered as if they stood beside a river; +1 food on every desert hex",
+    "text": "you may build the Cistern: +2 food; Cistern gives +1 renown per turn toward great engineers; the city counts as standing beside fresh water; the farms this city works are watered as if they stood beside a river; +1 food on every desert hex"
    }
   ],
   "theBrickKilns": [
@@ -6089,6 +6081,10 @@
    {
     "raw": "+20% of the stored food kept when a city grows",
     "text": "+20% of the stored food kept when a city grows"
+   },
+   {
+    "raw": "Granary gives +1 renown per turn toward great engineers",
+    "text": "Granary gives +1 renown per turn toward great engineers"
    }
   ],
   "shrine": [],
@@ -6108,6 +6104,10 @@
    {
     "raw": "+15% food surplus stored toward growth",
     "text": "+15% food surplus stored toward growth"
+   },
+   {
+    "raw": "Aqueduct gives +1 renown per turn toward great engineers",
+    "text": "Aqueduct gives +1 renown per turn toward great engineers"
    }
   ],
   "workshop": [
@@ -6470,12 +6470,16 @@
    {
     "raw": "+15% renown in this city",
     "text": "+15% renown in this city"
+   },
+   {
+    "raw": "Garden gives +1 renown per turn toward great engineers",
+    "text": "Garden gives +1 renown per turn toward great engineers"
    }
   ],
   "publicBath": [
    {
-    "raw": "+1 happiness while this city is joined to your capital by road",
-    "text": "+1 happiness while this city is joined to your capital by road"
+    "raw": "+1 happiness while this city is [[concept:connected|connected]]",
+    "text": "+1 happiness while this city is connected"
    }
   ],
   "lighthouse": [],
@@ -6557,7 +6561,12 @@
    }
   ],
   "assayHouse": [],
-  "cistern": [],
+  "cistern": [
+   {
+    "raw": "Cistern gives +1 renown per turn toward great engineers",
+    "text": "Cistern gives +1 renown per turn toward great engineers"
+   }
+  ],
   "assemblyHall": [
    {
     "raw": "you have one more wildcard chair",
@@ -6663,8 +6672,8 @@
   ],
   "postStation": [
    {
-    "raw": "+20% production in every city with [[building:postStation|The Commandery]] joined to your capital by road",
-    "text": "+20% production in every city with The Commandery joined to your capital by road"
+    "raw": "+20% production in every [[concept:connected|connected]] city with [[building:postStation|The Commandery]]",
+    "text": "+20% production in every connected city with The Commandery"
    }
   ],
   "houseOfLearning": [
@@ -6688,6 +6697,10 @@
    {
     "raw": "+15% renown in this city",
     "text": "+15% renown in this city"
+   },
+   {
+    "raw": "The Tetzcotzinco gives +1 renown per turn toward great engineers",
+    "text": "The Tetzcotzinco gives +1 renown per turn toward great engineers"
    },
    {
     "raw": "+15% food in every city with [[building:tetzcotzinco|The Tetzcotzinco]]",
@@ -7918,8 +7931,8 @@
   ],
   "apollodorus": [
    {
-    "raw": "+2 production in every city joined to your capital by road",
-    "text": "+2 production in every city joined to your capital by road"
+    "raw": "+2 production in every [[concept:connected|connected]] city",
+    "text": "+2 production in every connected city"
    }
   ],
   "sostratus": [
@@ -7998,8 +8011,8 @@
   ],
   "guoShoujing": [
    {
-    "raw": "+2 food, +2 gold in every city joined to your capital by road",
-    "text": "+2 food, +2 gold in every city joined to your capital by road"
+    "raw": "+2 food, +2 gold in every [[concept:connected|connected]] city",
+    "text": "+2 food, +2 gold in every connected city"
    }
   ]
  },
@@ -8207,8 +8220,8 @@
   ],
   "pachacuti": [
    {
-    "raw": "+1 happiness and +1 production in every city joined to your capital by road",
-    "text": "+1 happiness and +1 production in every city joined to your capital by road"
+    "raw": "+1 happiness and +1 production in every [[concept:connected|connected]] city",
+    "text": "+1 happiness and +1 production in every connected city"
    },
    {
     "raw": "+1 gold on every hex with a [[improvement:farm|Farm]] beside a mountain, once for each mountain",
@@ -8241,16 +8254,16 @@
   ],
   "cyrusTheGreat": [
    {
-    "raw": "+1 happiness in every city joined to your capital by road",
-    "text": "+1 happiness in every city joined to your capital by road"
+    "raw": "+1 happiness in every [[concept:connected|connected]] city",
+    "text": "+1 happiness in every connected city"
    },
    {
-    "raw": "+1 culture in every city joined to your capital by road per Order in a civic chair",
-    "text": "+1 culture in every city joined to your capital by road per Order in a civic chair"
+    "raw": "+1 culture in every [[concept:connected|connected]] city per Order in a civic chair",
+    "text": "+1 culture in every connected city per Order in a civic chair"
    },
    {
-    "raw": "+1 culture in every city joined to your capital by road per Order in a wildcard chair",
-    "text": "+1 culture in every city joined to your capital by road per Order in a wildcard chair"
+    "raw": "+1 culture in every [[concept:connected|connected]] city per Order in a wildcard chair",
+    "text": "+1 culture in every connected city per Order in a wildcard chair"
    },
    {
     "raw": "new cities start with a [[unit:worker|Worker]] standing in them, free of upkeep",
@@ -8447,8 +8460,8 @@
   ],
   "qhapaqNan": [
    {
-    "raw": "+1 happiness and +1 production in every city joined to your capital by road",
-    "text": "+1 happiness and +1 production in every city joined to your capital by road"
+    "raw": "+1 happiness and +1 production in every [[concept:connected|connected]] city",
+    "text": "+1 happiness and +1 production in every connected city"
    }
   ],
   "goldOfThePeaks": [
@@ -8487,16 +8500,16 @@
   ],
   "cyrusCylinder": [
    {
-    "raw": "+1 happiness in every city joined to your capital by road",
-    "text": "+1 happiness in every city joined to your capital by road"
+    "raw": "+1 happiness in every [[concept:connected|connected]] city",
+    "text": "+1 happiness in every connected city"
    },
    {
-    "raw": "+1 culture in every city joined to your capital by road per Order in a civic chair",
-    "text": "+1 culture in every city joined to your capital by road per Order in a civic chair"
+    "raw": "+1 culture in every [[concept:connected|connected]] city per Order in a civic chair",
+    "text": "+1 culture in every connected city per Order in a civic chair"
    },
    {
-    "raw": "+1 culture in every city joined to your capital by road per Order in a wildcard chair",
-    "text": "+1 culture in every city joined to your capital by road per Order in a wildcard chair"
+    "raw": "+1 culture in every [[concept:connected|connected]] city per Order in a wildcard chair",
+    "text": "+1 culture in every connected city per Order in a wildcard chair"
    }
   ],
   "kingsGardeners": [

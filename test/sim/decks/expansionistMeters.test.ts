@@ -242,7 +242,7 @@ describe('the Expansionist batch E5: The Frontier Militia', () => {
 describe('the Expansionist batch E5: the words', () => {
   it('says what each of the eight cards does', () => {
     expect(said('theSovereignWrit')).toContain('has no ceiling: +10% for every 5 points');
-    expect(said('theImperialRoads')).toContain('joined to your capital by road');
+    expect(said('theImperialRoads')).toContain('connected city');
     expect(said('commissionBreakTheSod')).toContain('work 12 improved tiles at the same time');
     expect(said('theDomesdaySurvey')).toContain('Reward: +1 science on every improved hex');
     expect(said('theFrontierMilitia')).toContain('new cities start with a melee unit');

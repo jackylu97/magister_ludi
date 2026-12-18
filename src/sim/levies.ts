@@ -58,6 +58,7 @@ import {
   buildingProductionCost,
   spendCitizen,
   hangAftermaths,
+  payConnectedNeighbours,
   payOccasionRiders,
   realiseItem,
   refreshCityDerived,
@@ -139,6 +140,8 @@ interface LevyReport {
   hammers?: number;
   /** The town the hammers went to, when it was not the levying town. */
   targetCityId?: number;
+  /** The connected towns The Corvée paid half the production to, in founding order. */
+  sharedWith?: number[];
   unitId?: number;
   /** The rite said over the realm, for the use that says one. */
   rite?: RiteId;
@@ -579,6 +582,13 @@ export function levyAt(state: GameState, city: City, use: LevyUse, rite?: RiteId
     settleProductionWindfall(state, plan.target);
     report.hammers = plan.hammers;
     if (plan.target.id !== city.id) report.targetCityId = plan.target.id;
+    // The Corvée: half the production, rounded down, to each connected town
+    // within range of the levying town. The town the production went to is
+    // paid once, in full.
+    const shared = payConnectedNeighbours(state, city, Math.floor(plan.hammers / 2), 'levyPaysConnectedNeighbours', [
+      plan.target.id,
+    ]);
+    if (shared.length > 0) report.sharedWith = shared;
   }
   const player = playerById(state, city.ownerId);
   if (plan.faith !== undefined && player) {

@@ -121,6 +121,11 @@ describe('a charter that opens no technology', () => {
     const woods = at(state.map, 6, 7);
     water.terrain = 'coast';
     woods.feature = 'forest';
+    // A fish weir needs a sea resource beside it (the Expansionist build of
+    // 2026-12-18).
+    const shoal = at(state.map, 7, 5);
+    shoal.terrain = 'coast';
+    shoal.resource = 'fish';
     bumpRevision(state);
     for (const value of price()) expect(value).toBeGreaterThan(0);
     player.statecraft.orders.push('theFishTraps' as OrderId);

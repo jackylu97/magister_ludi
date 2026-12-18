@@ -216,7 +216,12 @@ describe('the Expansionist batch E4: The Polders', () => {
     expect(worker.chargesLeft).toBe(before - 1);
   });
 
-  it('yields as a farm on grassland, stays water, and counts as a farm for cards', () => {
+  /**
+   * The build of 2026-12-18 made the polder a unique improvement: +3 food and
+   * +2 production on the coast hex, +1 food more for each farm beside it, one
+   * in each town. It no longer yields as a farm or counts as one.
+   */
+  it('pays +3 food and +2 production on the coast, +1 food for each farm beside it, and is not a farm', () => {
     const state = bareState();
     town(state, 0, 3, 5, 3);
     const coast = at(state, 4, 5);
@@ -224,16 +229,20 @@ describe('the Expansionist batch E4: The Polders', () => {
     raiseImprovement(coast, 'polder', state.turn);
     bumpRevision(state);
     const paid = foldTile(coast, yieldContextFor(state, 0));
-    const grass = readTileYield(terrainDef('grassland').yield);
-    const farm = improvementYield('farm');
-    for (const voice of TILE_YIELD_KEYS) expect(paid[voice], voice).toBe(grass[voice] + farm[voice]);
-    // No Irrigation renewal: that one needs fresh water, and the row takes only
-    // the dry renewals of the farm.
-    expect(explainTileYield(coast, yieldContextFor(state, 0)).some((line) => line.source === 'Irrigation')).toBe(
-      false,
-    );
+    const sea = readTileYield(terrainDef('coast').yield);
+    expect(improvementYield('polder')).toMatchObject({ food: 3, production: 2, gold: 0 });
+    expect(paid.food).toBe(sea.food + 3);
+    expect(paid.production).toBe(sea.production + 2);
+    // A farm beside it adds one food.
+    const field = neighborTiles(state.map, tileHex(coast)).find(
+      (tile) => tile.terrain !== 'coast' && !(tile.col === 3 && tile.row === 5),
+    )!;
+    raiseImprovement(field, 'farm', state.turn);
+    bumpRevision(state);
+    expect(foldTile(coast, yieldContextFor(state, 0)).food).toBe(sea.food + 4);
     expect(coast.terrain).toBe('coast');
-    expect(improvementCountsAs('polder', 'farm')).toBe(true);
+    expect(improvementCountsAs('polder', 'farm')).toBe(false);
+    expect(improvementDef('polder').onePerTown).toBe(true);
   });
 });
 
@@ -330,6 +339,9 @@ describe('the Expansionist batch E4: The Fish Traps', () => {
     town(state, 0, 3, 5, 3);
     const lake = at(state, 4, 5);
     lake.terrain = 'lake';
+    // A fish weir needs a sea resource on a hex beside it (the build of 2026-12-18).
+    const shoal = at(state, 5, 5);
+    shoal.terrain = 'lake';
     hold(state, 0, 'theFishTraps');
     const walker = createUnit(state, 0, 'worker', 3, 4);
     bumpRevision(state);
@@ -343,6 +355,9 @@ describe('the Expansionist batch E4: The Fish Traps', () => {
     expect([walker.col, walker.row]).toEqual([lake.col, lake.row]);
     // A second worker already on the lake, with its movement, lays the work.
     const worker = createUnit(state, 0, 'worker', 4, 5);
+    bumpRevision(state);
+    expect(improvementError(state, worker.id, 'fishTraps')).toBe('A fish weir needs a water hex carrying a resource beside it');
+    shoal.resource = 'fish';
     bumpRevision(state);
     expect(improvementError(state, worker.id, 'fishTraps')).toBeNull();
     // The Floating Gardens were retired on 2026-11-27, so the lake takes no
@@ -375,9 +390,10 @@ describe('the Expansionist batch E4: the words', () => {
     expect(said('theKeeps').join(' ')).toContain('Build Keep.');
     expect(said('theKeeps').join(' ')).toContain('One in each city');
     expect(said('theKeeps').join(' ')).not.toContain('strength');
-    expect(said('thePolders').join(' ')).toContain('It yields as a farm on grassland');
+    expect(said('thePolders').join(' ')).toContain('Build Polder. +3 food, +2 production');
+    expect(said('thePolders').join(' ')).toContain('+1 food per adjacent Farm');
     expect(said('outposts').join(' ')).toContain('up to 3 hexes beyond your borders');
-    expect(said('theFishTraps').join(' ')).toContain('Fish Traps');
+    expect(said('theFishTraps').join(' ')).toContain('Fish Weir');
     expect(said('theStakedClaims').join(' ')).toContain('every unowned hex within 2 hexes');
     expect(said('commerceOpenMarket').join(' ')).toContain('claim 12 hexes by outposts, cleared camps or buying');
     expect(said('commerceOpenMarket').join(' ')).toContain('Reward: +25% border expansion');

@@ -510,36 +510,6 @@
         }
       ]
     },
-    "theCollegeTowns": {
-      "name": "The College Towns",
-      "small": true,
-      "decks": [
-        "expansionist",
-        "scientific"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "uncommon",
-      "type": "civic",
-      "flavor": "The students outnumbered the townsmen in some streets.",
-      "text": "Towns with a Library gain +1 science for every three citizens.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "population",
-          "to": "science",
-          "amount": 1,
-          "within": "city",
-          "per": 3,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "library"
-          }
-        }
-      ]
-    },
     "theGoldenMilestone": {
       "name": "The Golden Milestone",
       "small": true,
@@ -552,7 +522,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Every road was measured from one gilded stone.",
-      "text": "Towns joined to your capital by road gain +1 production and +1 culture for each wonder you hold.",
+      "text": "Connected towns gain +1 production and +1 culture for each wonder you hold.",
       "effects": [
         {
           "kind": "pays",
@@ -590,7 +560,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "The legion that built the road also guarded it.",
-      "text": "Garrisoned towns joined to your capital by road gain +3 food and +3 production.",
+      "text": "Garrisoned connected towns gain +3 food and +3 production.",
       "effects": [
         {
           "kind": "pays",
@@ -1696,7 +1666,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "The pilgrims wore the path before anyone paved it.",
-      "text": "Your towns that follow your religion count as joined to your capital by road for your cards.",
+      "text": "Your towns that follow your religion count as connected for your cards.",
       "effects": [
         {
           "kind": "rule",
@@ -3050,58 +3020,6 @@
           "count": "cities",
           "to": "production",
           "amount": 2
-        }
-      ]
-    },
-    "thePloughmen": {
-      "name": "The Ploughmen",
-      "small": true,
-      "decks": [
-        "expansionist"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "economic",
-      "flavor": "A pair of oxen did the work of six men.",
-      "text": "Farms gain +1 production.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "production": 1,
-          "on": {
-            "test": "anyImprovement",
-            "improvements": [
-              "farm",
-              "terraces"
-            ]
-          }
-        }
-      ]
-    },
-    "theCommonGranary": {
-      "name": "The Common Granary",
-      "small": true,
-      "decks": [
-        "expansionist"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "economic",
-      "flavor": "The grain belonged to the town until the spring.",
-      "text": "Towns with a Granary gain +2 food and +1 culture.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "food": 2,
-          "culture": 1,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "granary"
-          }
         }
       ]
     },
@@ -5068,6 +4986,973 @@
       "rarity": "uncommon",
       "type": "wildcard",
       "replaces": "commissionTheReclaimedLands"
+    },
+    "smallTheCapitalsExample": {
+      "name": "The Capital's Example",
+      "decks": [],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "The village masons follow the plans they learned in the capital.",
+      "text": "Your other towns build buildings your capital already has 50% faster.",
+      "note": "This uses the town with your palace.",
+      "effects": [
+        {
+          "kind": "productionBonus",
+          "category": "building",
+          "buildingFilter": "capitalHas",
+          "percent": 50
+        }
+      ],
+      "small": true,
+      "replaces": "theCapitalsExample"
+    },
+    "smallTheMountainSluices": {
+      "name": "The Mountain Sluices",
+      "decks": [
+        "expansionist",
+        "scientific"
+      ],
+      "line": "none",
+      "flavor": "A channel cut in stone carried water to the next working.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "mine",
+              "quarry"
+            ]
+          },
+          "production": 1,
+          "perNeighbour": {
+            "test": "any",
+            "of": [
+              {
+                "test": "terrain",
+                "terrain": "mountain"
+              },
+              {
+                "test": "anyImprovement",
+                "improvements": [
+                  "mine",
+                  "quarry"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "band": 3,
+      "text": "Mines and quarries gain +1 production for each mountain, mine or quarry beside them.",
+      "rarity": "uncommon",
+      "type": "economic",
+      "small": true,
+      "replaces": "theMountainSluices"
+    },
+    "commissionTheThreeTribes": {
+      "name": "Commission: The Three Tribes",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "wildcard",
+      "flavor": "Three peoples, one council fire, and a law they all agreed to keep.",
+      "text": "Goal: hold three towns. Reward: +3 authority.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "townsHeld",
+            "count": 3
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "authority",
+                "amount": 3
+              }
+            ]
+          }
+        ]
+      },
+      "small": true
+    },
+    "theFishWeirs": {
+      "name": "The Fish Weirs",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Stakes in the shallows, and the tide fills the trap twice a day.",
+      "text": "Workers may build one fish weir in each town, on a coast or lake tile beside a sea resource: +3 food and +1 production, and +1 food more for each water tile beside it.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "improvement": "fishTraps"
+        }
+      },
+      "small": true
+    },
+    "theMasterOfWorks": {
+      "name": "The Master of Works",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "He signed every drawing, and every drawing was built.",
+      "text": "Towns build public works 100% faster.",
+      "effects": [
+        {
+          "kind": "productionBonus",
+          "category": "building",
+          "publicWork": true,
+          "percent": 100
+        }
+      ],
+      "small": true
+    },
+    "theOrchards": {
+      "name": "The Orchards",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "The old trees were left standing, and the new ones were planted between them.",
+      "text": "Workers may plant one orchard in each town, in forest or jungle: +2 food and +2 gold, and +1 gold more for each forest or jungle hex beside it.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "improvement": "wildOrchard"
+        }
+      },
+      "small": true
+    },
+    "theTranshumance": {
+      "name": "The Transhumance",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Up to the hills in spring, down to the valley before the snow.",
+      "text": "Pastures and camps gain +1 production and +1 culture.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "pasture",
+              "camp"
+            ]
+          },
+          "production": 1,
+          "culture": 1
+        }
+      ],
+      "small": true
+    },
+    "theWoodwards": {
+      "name": "The Woodwards",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "They knew each tree by its age and each path by who walked it.",
+      "text": "Lumber mills and camps gain +1 production and +1 science.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "lumbermill",
+              "camp"
+            ]
+          },
+          "production": 1,
+          "science": 1
+        }
+      ],
+      "small": true
+    },
+    "theCenturiationGrid": {
+      "name": "The Centuriation",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "The surveyors laid the fields out in squares from the town gate.",
+      "text": "Improved hexes beside a town centre gain +1 food and +1 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "all",
+            "of": [
+              {
+                "test": "improved"
+              },
+              {
+                "test": "beside",
+                "of": {
+                  "test": "townCentre"
+                }
+              }
+            ]
+          },
+          "food": 1,
+          "production": 1
+        }
+      ],
+      "small": true
+    },
+    "smallTheClerksOfWorks": {
+      "name": "The Clerks of Works",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Every stone was counted twice, once when it came and once when it was laid.",
+      "text": "Each public work gives +1 renown toward great engineers each turn.",
+      "effects": [
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "engineer",
+          "count": "publicWorks"
+        }
+      ],
+      "small": true
+    },
+    "theDaughterTowns": {
+      "name": "The Daughter Towns",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Each new town was a day's walk from its mother.",
+      "text": "Each town gains +1 food and +1 production for each other town of yours within six hexes.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "townsInRange",
+          "to": "food",
+          "amount": 1,
+          "range": 6
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "townsInRange",
+          "to": "production",
+          "amount": 1,
+          "range": 6
+        }
+      ],
+      "small": true
+    },
+    "theLandRegistry": {
+      "name": "The Land Registry",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Every new work was written in the book, with its maker and its yield.",
+      "text": "Gains +2 food and +2 production in your capital each time you build a unique improvement.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "tally",
+          "to": "food",
+          "amount": 2,
+          "tally": "uniqueImprovementBuilt",
+          "scope": {
+            "test": "capital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "tally",
+          "to": "production",
+          "amount": 2,
+          "tally": "uniqueImprovementBuilt",
+          "scope": {
+            "test": "capital"
+          }
+        }
+      ],
+      "small": true
+    },
+    "theMasterBuilders": {
+      "name": "The Master Builders",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The second one is easier. The masons already know the ground.",
+      "text": "You may build a second of each unique improvement in each town.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "secondUniqueImprovements"
+        }
+      ],
+      "small": true
+    },
+    "theMillPonds": {
+      "name": "The Mill Ponds",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Dam the stream, and the stream will grind the corn.",
+      "text": "Workers may dig one mill pond in each town, beside a river: +2 food and +2 production. It counts as a public work.",
+      "effects": [],
+      "charter": {
+        "unlocks": {
+          "improvement": "millPond"
+        }
+      },
+      "small": true
+    },
+    "thePublicWorks": {
+      "name": "The Public Works",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "A town is judged by what it built for everyone.",
+      "text": "Each public work gives its town +2 food and +2 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorks",
+          "to": "food",
+          "amount": 2,
+          "within": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorks",
+          "to": "production",
+          "amount": 2,
+          "within": "city"
+        }
+      ],
+      "small": true
+    },
+    "theRoyalFoundations": {
+      "name": "The Royal Foundations",
+      "decks": [
+        "expansionist",
+        "scientific"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "civic",
+      "flavor": "The king laid the first stone, and his name is cut into it.",
+      "text": "+2 authority and +3 culture for each empire building you have built.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "empireBuildings",
+          "to": "authority",
+          "amount": 2
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "empireBuildings",
+          "to": "culture",
+          "amount": 3
+        }
+      ],
+      "small": true
+    },
+    "theRoyalPost": {
+      "name": "The Royal Post",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Fresh horses every twenty miles, and the king's letter never sleeps.",
+      "text": "+1 authority for each connected town.",
+      "effects": [
+        {
+          "kind": "authority",
+          "amount": 1,
+          "per": "city",
+          "scope": {
+            "test": "connected"
+          }
+        }
+      ],
+      "small": true
+    },
+    "theThreeFieldSystem": {
+      "name": "The Three-Field System",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Wheat in one field, beans in the next, and the third one rests.",
+      "text": "A town gains +2 production for each different kind of improvement it works.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "distinctWorkedImprovements",
+          "to": "production",
+          "amount": 2
+        }
+      ],
+      "small": true
+    },
+    "commissionMarbleForBrick": {
+      "name": "Commission: Marble for Brick",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "rare",
+      "type": "wildcard",
+      "flavor": "He found a city of brick and left it a city of marble.",
+      "text": "Goal: hold 10 public works. Reward: a great engineer, and each public work gives its town +2 culture.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "publicWorks",
+            "count": 10
+          }
+        ],
+        "reward": [
+          {
+            "greatPerson": "engineer"
+          },
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "city",
+                "basis": "count",
+                "count": "publicWorks",
+                "to": "culture",
+                "amount": 2,
+                "within": "city"
+              }
+            ]
+          }
+        ]
+      },
+      "small": true
+    },
+    "theEverNormalGranaries": {
+      "name": "The Ever-Normal Granaries",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Buy when the harvest is good, sell when it is poor, and no one starves.",
+      "text": "Each Granary gives +1 food to every other connected town within six hexes.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "buildingsInRange",
+          "to": "food",
+          "amount": 1,
+          "building": "granary",
+          "range": 6,
+          "scope": {
+            "test": "connected"
+          }
+        }
+      ],
+      "small": true
+    },
+    "theItinerary": {
+      "name": "The Itinerary",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Every town, every road and every inn, with the miles between them.",
+      "text": "For every two connected towns, each connected town gains +1 gold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "citiesAdmitted",
+          "to": "gold",
+          "amount": 1,
+          "admits": {
+            "test": "connected"
+          },
+          "per": 2,
+          "scope": {
+            "test": "connected"
+          }
+        }
+      ],
+      "small": true
+    },
+    "thePublicGardens": {
+      "name": "The Public Gardens",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "The fountain was for everyone, and everyone came to it.",
+      "text": "Each public work gives +1 happiness.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorks",
+          "to": "happiness",
+          "amount": 1,
+          "within": "city"
+        }
+      ],
+      "small": true
+    },
+    "theTravellingMasons": {
+      "name": "The Travelling Masons",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "They carried their tools and their secrets from town to town.",
+      "text": "Connected towns gain +1 science and +1 production for each different public work within six hexes.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorkKindsInRange",
+          "to": "science",
+          "amount": 1,
+          "range": 6,
+          "scope": {
+            "test": "connected"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorkKindsInRange",
+          "to": "production",
+          "amount": 1,
+          "range": 6,
+          "scope": {
+            "test": "connected"
+          }
+        }
+      ],
+      "small": true
+    },
+    "theVici": {
+      "name": "The Vici",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "A street, a well and a shrine. Nobody asked for more.",
+      "text": "Your towns of 7 or fewer citizens cost no happiness.",
+      "effects": [
+        {
+          "kind": "meterRule",
+          "rule": "citizenRelief",
+          "percent": 100,
+          "scope": {
+            "test": "populationAtMost",
+            "value": 7,
+            "trueSize": true
+          }
+        }
+      ],
+      "small": true
+    },
+    "theWaterTribunal": {
+      "name": "The Water Tribunal",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Every Thursday at noon the judges sat at the cathedral door and settled the water.",
+      "text": "Improved hexes gain +1 food in towns with three or more public works.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "improved"
+          },
+          "food": 1,
+          "scope": {
+            "test": "publicWorksAtLeast",
+            "atLeast": 3
+          }
+        }
+      ],
+      "small": true
+    },
+    "breadAndCircuses": {
+      "name": "Bread and Circuses",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Give the crowd grain and games, and the crowd forgives a great deal.",
+      "text": "Citizens above ten cost half their happiness.",
+      "effects": [
+        {
+          "kind": "meterRule",
+          "rule": "citizenRelief",
+          "percent": 50,
+          "above": 10
+        }
+      ],
+      "small": true
+    },
+    "commissionTheDodecapolis": {
+      "name": "Commission: The Dodecapolis",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Twelve cities, one festival, and one voice in a war.",
+      "text": "Goal: hold ten towns. Reward: every town gains +3 food, +3 production and +3 culture.",
+      "effects": [],
+      "commission": {
+        "goals": [
+          {
+            "kind": "reached",
+            "figure": "townsHeld",
+            "count": 10
+          }
+        ],
+        "reward": [
+          {
+            "lasting": [
+              {
+                "kind": "pays",
+                "where": "city",
+                "food": 3,
+                "production": 3,
+                "culture": 3
+              }
+            ]
+          }
+        ]
+      },
+      "small": true
+    },
+    "theColonialCharters": {
+      "name": "The Colonial Charters",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "economic",
+      "flavor": "The charter came with plans for the granary and the baths.",
+      "text": "Towns you found start with each public work your capital holds.",
+      "effects": [
+        {
+          "kind": "foundingRider",
+          "capitalPublicWorks": true
+        }
+      ],
+      "small": true
+    },
+    "theProvincialAssemblies": {
+      "name": "The Provincial Assemblies",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "Each town sent two men, and each man brought a complaint.",
+      "text": "Every town gains +1 science and +1 culture for every two towns you hold.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "cities",
+          "to": "science",
+          "amount": 1,
+          "per": 2
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "cities",
+          "to": "culture",
+          "amount": 1,
+          "per": 2
+        }
+      ],
+      "small": true
+    },
+    "theRomanPeace": {
+      "name": "The Roman Peace",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "civic",
+      "flavor": "They make a desert and call it peace, said the enemy. The towns called it peace too.",
+      "text": "While you hold eight or more towns, each of your towns gives +1 happiness.",
+      "effects": [
+        {
+          "kind": "conditionRule",
+          "when": {
+            "test": "cityCountAtLeast",
+            "value": 8
+          },
+          "then": [
+            {
+              "kind": "happiness",
+              "amount": 1,
+              "per": "city"
+            }
+          ]
+        }
+      ],
+      "small": true
+    },
+    "theRomanPlan": {
+      "name": "The Roman Plan",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "Every new town was laid out like the old one, down to the baths.",
+      "text": "For your cards, connected towns count as holding each public work your capital holds.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "connectedTownsShareCapitalWorks"
+        }
+      ],
+      "small": true
+    },
+    "theSameTrack": {
+      "name": "The Same Track",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "One road, one gauge, and the carts ran from town to town without stopping.",
+      "text": "Each public work also pays its yields to every other connected town within six hexes.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "publicWorksPayConnectedNeighbours",
+          "range": 6
+        }
+      ],
+      "small": true
+    },
+    "theStapleTowns": {
+      "name": "The Staple Towns",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "Wool went to one town, wine to another, and the law said so.",
+      "text": "Connected towns gain +15% to the yield they make most of.",
+      "effects": [
+        {
+          "kind": "percentYields",
+          "yield": "largest",
+          "percent": 15,
+          "scope": {
+            "test": "connected"
+          }
+        }
+      ],
+      "small": true
+    },
+    "theLustrum": {
+      "name": "The Lustrum",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 4,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "Every five years the censors counted everyone, and the count always grew.",
+      "text": "For your cards, your towns count as having twice their citizens.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "citizensCountTwice"
+        }
+      ],
+      "small": true
+    },
+    "theMillionCity": {
+      "name": "The Million City",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 4,
+      "line": "none",
+      "rarity": "uncommon",
+      "type": "economic",
+      "flavor": "The city ate the grain of three provinces and gave back everything else.",
+      "text": "Towns of twenty or more citizens gain +20% to every yield.",
+      "effects": [
+        {
+          "kind": "percentYields",
+          "yield": "all",
+          "percent": 20,
+          "scope": {
+            "test": "populationAtLeast",
+            "value": 20
+          }
+        }
+      ],
+      "small": true
+    },
+    "theMunicipalCharters": {
+      "name": "The Municipal Charters",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 4,
+      "line": "none",
+      "rarity": "rare",
+      "type": "civic",
+      "flavor": "A charter, a seal and a council, and the village was a town.",
+      "text": "Each of your towns counts as two towns for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "townsCountTwice"
+        }
+      ],
+      "small": true
     }
   }
 }

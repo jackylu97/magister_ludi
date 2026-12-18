@@ -529,7 +529,7 @@ export function empireIncomeShareWorth(
   effect: Extract<CardEffect, { kind: 'percentYields' }>,
   ctx: ValueContext,
 ): number {
-  if (effect.empireIncome !== true) return 0;
+  if (effect.empireIncome !== true || effect.yield === 'largest') return 0;
   const income = foldEmpireIncome(explainEmpireLines(ctx.state, ctx.playerId));
   const voices: readonly Voice[] = effect.yield === 'all' ? VOICES : [effect.yield as Voice];
   let worth = 0;

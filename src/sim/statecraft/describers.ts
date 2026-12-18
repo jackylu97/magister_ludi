@@ -352,6 +352,17 @@ function suppliesWord(one: boolean): string {
 }
 
 /**
+ * **"Connected", marked as the game term it is** (the Expansionist build of
+ * 2026-12-18, `docs/flags.md` "Connected towns"). A connected town is a town
+ * joined to your capital by road (the `connected` scope). Every clause that
+ * means that scope prints the word through here, so it links to the Concepts
+ * page that says so.
+ */
+export function connectedWord(): string {
+  return ref('concept', 'connected', 'connected');
+}
+
+/**
  * The mark, as a pattern. `kind:id|name`, with the name forbidden the three
  * characters that would let one mark swallow the next.
  */
@@ -2870,6 +2881,9 @@ function describePays(
  * town it is about, so it says "in this city" once, at the end, exactly as it
  * always has.
  */
+/** The town-scoped counts whose words carry their own place. See `countPlace`. */
+const SELF_PLACED_COUNTS: readonly CountKind[] = ['townsInRange', 'buildingsInRange', 'publicWorkKindsInRange', 'hexesFromCapital'];
+
 interface CountPlace {
   /** Trails the payout. `" in every city"`, `" in your capital"`, `""`. */
   paidIn: string;
@@ -2903,6 +2917,10 @@ function countPlace(effect: CardPaysEffect, subject: ClauseSubject): CountPlace 
       : '';
     return { paidIn, counted };
   }
+  // The counts of the Expansionist build of 2026-12-18 that are measured from
+  // the town but reach past it name their own place ("within 6 hexes", "from
+  // your capital"), so "there" would say it twice.
+  if (effect.count !== undefined && SELF_PLACED_COUNTS.includes(effect.count)) return { paidIn, counted: '' };
   if (subject === 'here') return { paidIn, counted: 'in this city' };
   // A route line is counted in the town the trade route left (Commerce batch
   // T2, The Grain Barges). Its clause names no town before the count, so
@@ -2935,6 +2953,13 @@ function describeEffect(
       describePays(effect, out, subject);
       return;
     case 'percentYields': {
+      if (effect.yield === 'largest') {
+        // The Staple Towns (the Expansionist build of 2026-12-18).
+        out.push({
+          text: `${signed(effect.percent)}% to the yield each city makes most of, in ${scopeWordsFor(subject, effect.scope)}`,
+        });
+        return;
+      }
       const voice = effect.yield === 'all' ? 'all yields' : effect.yield;
       // A row that reaches the empire's own income too (batch DT19c, The Contented
       // City) is about more than towns, and it does not touch the bills.
@@ -4036,6 +4061,10 @@ function describeEffect(
           text: `new cities are founded with ${buildingWords(effect.building)}${limit}`,
         });
       }
+      if (effect.capitalPublicWorks === true) {
+        // The Colonial Charters (the Expansionist build of 2026-12-18).
+        out.push({ text: `new cities start with each public work your capital holds${limit}` });
+      }
       if (effect.roads === true) {
         out.push({ text: `new cities are joined to your nearest city by road${limit}` });
       }
@@ -4269,6 +4298,20 @@ function describeEffect(
       // out the capital says "each" instead.
       const costNoun = effect.scope === undefined ? '' : eachWords(effect.scope);
       const costArticle = costNoun.includes('but your capital') ? 'each' : indefinite(costNoun);
+      // **A share of the citizens' cost forgiven** (The Vici, Bread and
+      // Circuses). Said as who pays less, and by how much: "citizens in a city
+      // of 7 citizens or fewer cost no happiness", "citizens above 10 in a city
+      // cost half their happiness".
+      if (effect.rule === 'citizenRelief') {
+        const percent = Math.min(100, effect.percent ?? 0);
+        const above = effect.above ?? 0;
+        const who = above > 0 ? `citizens above ${above} in a city` : 'citizens';
+        const where = effect.scope === undefined || above > 0 ? '' : ` in ${indefinite(costNoun)} ${costNoun}`;
+        const cost =
+          percent >= 100 ? 'cost no happiness' : percent === 50 ? 'cost half their happiness' : `cost ${percent}% less happiness`;
+        out.push({ text: `${who}${where} ${cost}` });
+        return;
+      }
       const words =
         effect.rule === 'cityCost' && effect.scope !== undefined
           ? `the authority ${costArticle} ${costNoun} costs`
@@ -5469,6 +5512,15 @@ function baseCountNoun(effect: CardPaysEffect, place: string): PluralWords {
   if (effect.count === 'slottedOrdersOfSlot' && effect.byChair) {
     return { one: `Order in a ${effect.slot} chair`, many: `Orders in ${effect.slot} chairs` };
   }
+  // **The public works of the towns a scope admits** (the Expansionist build of
+  // 2026-12-18, The Royal Road): "public work in your capital". Asked before
+  // the town table below, because the scope names the town and the place does
+  // not.
+  if (effect.count === 'publicWorks' && effect.admits !== undefined) {
+    const town = eachWords(effect.admits);
+    const where = town.startsWith('your ') ? town : `a ${town}`;
+    return { one: `public work in ${where}`, many: `public works in ${where}` };
+  }
   if (effect.count === 'defensiveBuildings' && effect.category !== undefined) {
     const where = place || 'in this city';
     return { one: `${effect.category} building or fortification ${where}`, many: `${effect.category} buildings or fortifications ${where}` };
@@ -5543,6 +5595,24 @@ function baseCountNoun(effect: CardPaysEffect, place: string): PluralWords {
   if (effect.count === 'publicWorks' && effect.within === 'city') {
     const at = place === '' ? 'in this city' : place;
     return { one: `public work standing ${at}`, many: `public works standing ${at}` };
+  }
+  // **The range counts** (the Expansionist build of 2026-12-18): the towns
+  // within a range, those of them that hold a building, and the kinds of public
+  // work in a town and around it. The range printed is the row's own;
+  // Empire Without End's reach is a clause of its own card.
+  if (effect.count === 'townsInRange' || effect.count === 'buildingsInRange' || effect.count === 'publicWorkKindsInRange') {
+    const within = `within ${effect.range ?? 0} hexes`;
+    if (effect.count === 'townsInRange') {
+      return { one: `other city of yours ${within}`, many: `other cities of yours ${within}` };
+    }
+    if (effect.count === 'buildingsInRange') {
+      const name = effect.building === undefined ? 'the building' : buildingWords(effect.building);
+      return { one: `other city of yours ${within} with ${name}`, many: `other cities of yours ${within} with ${name}` };
+    }
+    return {
+      one: `different kind of public work in this city or your cities ${within}`,
+      many: `different kinds of public work in this city or your cities ${within}`,
+    };
   }
   // **One trade's guildsmen** (Scientific batch S2, The Scholars' Guild).
   if (effect.count === 'guildsmen' && effect.family !== undefined) {
@@ -5962,12 +6032,13 @@ function scopePhrase(scope: CityScope, into: ScopePhrase): void {
       into.qualifiers.push("founded as another empire's capital");
       return;
     case 'connected':
-      // A qualifier and not an adjective: "connected city" is a word the game
-      // never defines, and what the rule stands for is a road that reaches home.
-      into.qualifiers.push('joined to your capital by road');
+      // "Connected" is a game term since the Expansionist build of 2026-12-18:
+      // a town joined to your capital by road. The word links to its Concepts
+      // page (`connectedWord`).
+      into.adjectives.push(connectedWord());
       return;
     case 'notConnected':
-      into.qualifiers.push('not joined to your capital by road');
+      into.qualifiers.push(`that is not ${connectedWord()}`);
       return;
     case 'capital':
     case 'trueCapital':
@@ -6220,6 +6291,15 @@ function scopePhrase(scope: CityScope, into: ScopePhrase): void {
     case 'holyCity':
       into.adjectives.push('holy');
       return;
+    case 'publicWorksAtLeast':
+      // The Water Tribunal (the Expansionist build of 2026-12-18).
+      into.qualifiers.push(`with ${scope.atLeast} or more public works`);
+      return;
+    case 'nearCapital':
+      // Empire Without End. The range printed is the row's own; the reach the
+      // same card adds is a clause of its own.
+      into.qualifiers.push(`within ${scope.range} hexes of your capital`);
+      return;
     default: {
       const unhandled: never = test;
       void unhandled;
@@ -6395,8 +6475,15 @@ function workRowFacts(id: ImprovementId): string[] {
       const neighbour = on.test === 'anyFeature' ? orListWords(on.features) : tileConditionWords(on);
       facts.push(`adjacent ${neighbour} gains ${bagWords(yields)}`);
     }
+    // The fish weir (the Expansionist build of 2026-12-18): the hex it needs
+    // beside it, as the worker is refused without one.
+    if (def.besideTile) {
+      const beside = tileConditionWords(def.besideTile);
+      facts.push(`beside ${indefinite(beside)} ${beside}`);
+    }
     if (def.renown) facts.push(`+${def.renown.amount} ${def.renown.family} renown per turn`);
     if (def.watersAllNeighbours) facts.push('gives adjacent tiles fresh water');
+    if (def.publicWork === true) facts.push('counts as a public work');
     if (def.countsAs) facts.push(`counts as a ${improvementDef(def.countsAs).name.toLowerCase()}`);
   }
   if (def.onePerTown === true) facts.push('one in each city');
@@ -7537,7 +7624,7 @@ const WHERE_WORDS: Record<
   // "joined to your capital" is the `connected` scope's own phrase.
   ownTown: ' in one of your towns',
   ownTownKeepingRite: ' in one of your towns keeping a rite',
-  connectedTown: ' when they start their turn in one of your cities joined to your capital',
+  connectedTown: ` when they start their turn in one of your ${connectedWord()} cities`,
   // "Standing in", the words `inCity`'s condition already uses, so the two
   // readings of the same hex read as one sentence to a player.
   garrison: ' while standing in one of your cities',
@@ -7620,7 +7707,7 @@ const OCCASION_WORDS: Record<WindfallOccasion, string> = {
   // Opening of the Roads.
   sizeRecord: 'a city growing past its largest size',
   census: 'the world taking a census',
-  joinedToCapital: 'a city being joined to your capital by road for the first time',
+  joinedToCapital: `a city becoming ${connectedWord()} for the first time`,
   // Dominion batch D7, The Legions' Labour.
   disband: 'disbanding a unit',
   // Commerce batch T7, The Art Dealers. A charter is drafted too.
@@ -8128,6 +8215,13 @@ const COUNT_WORDS: Record<CountKind, PluralWords> = {
   // Expansionist batch E11, The Public Good. A row narrowed to one town is
   // worded in `countNoun`.
   publicWorks: { one: 'public work you hold', many: 'public works you hold' },
+  // The counts of the Expansionist build of 2026-12-18. The three range counts
+  // are worded with their range in `countNoun`; these are the words with none.
+  townsInRange: { one: 'other city of yours nearby', many: 'other cities of yours nearby' },
+  buildingsInRange: { one: 'other city of yours nearby', many: 'other cities of yours nearby' },
+  publicWorkKindsInRange: { one: 'different kind of public work nearby', many: 'different kinds of public work nearby' },
+  distinctWorkedImprovements: { one: 'different kind of improvement worked', many: 'different kinds of improvement worked' },
+  hexesFromCapital: { one: 'hex from your capital', many: 'hexes from your capital' },
   followingCities: { one: 'city that follows you', many: 'cities that follow you' },
   followingForeign: {
     one: 'foreign city that follows you',
@@ -8579,6 +8673,10 @@ const METER_RULE_WORDS: Record<MeterRuleId, string> = {
   // scope falls back to this sentence whole, which is the honest reading of a
   // rewrite that names no towns.
   cityCost: 'the authority a city costs',
+  // The Vici and Bread and Circuses (the Expansionist build of 2026-12-18).
+  // The `meterRule` arm builds the whole sentence off the scope and `above`;
+  // this is the sentence for a row that names neither.
+  citizenRelief: 'the happiness your citizens cost',
 };
 
 /**
@@ -8720,7 +8818,7 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // The Colleganza (the Commerce Doctrines of 2026-12-16).
   routesCountAsGoldBuildings: 'your cards count each of your trade routes as a gold building of the town it leaves',
   treasuryCountsTwice: 'your cards count your treasury as twice its size',
-  faithfulTownsCountAsConnected: 'your cards count your towns that follow your religion as joined to your capital by road',
+  faithfulTownsCountAsConnected: `your cards count your towns that follow your religion as ${connectedWord()}`,
   capturedCountAsFounded: 'your cards count towns you captured as towns you founded',
   doubleCapturedDestinationRoutes: 'your trade routes to a town you captured pay twice their normal yields',
   homeRoutesPayOrigin:
@@ -8732,6 +8830,17 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // the sentence for a row that names none.
   goldBuysResearch: 'you may pay gold to finish the technology you are researching',
   secondGoldBuildings: 'each of your towns may hold a second copy of each gold building',
+  // The rules of the Expansionist build of 2026-12-18. The four with a range
+  // print it through `figureRuleWords`; these are the sentences for a row that
+  // names none.
+  secondUniqueImprovements: 'each of your towns may hold a second of each unique improvement',
+  townsCountTwice: 'your cards count each of your towns as two towns',
+  citizensCountTwice: 'your cards count your towns as having twice their citizens',
+  connectedTownsShareCapitalWorks: `your cards count each ${connectedWord()} city as holding each public work your capital holds`,
+  publicWorksPayConnectedNeighbours: `each public work also pays its yields to every other ${connectedWord()} city nearby`,
+  levyPaysConnectedNeighbours: `a levy in one city also pays every other ${connectedWord()} city nearby half as much`,
+  engineerRushPaysConnectedNeighbours: `when a great engineer rushes a build, every other ${connectedWord()} city nearby gains the same production`,
+  townRangeReach: 'abilities that count cities within a range reach further',
   // Facts a card declares true of every town. `CityRuleId`.
   freshwater: 'every city of yours counts as being on fresh water',
   // The Bakufu and The Consular Roads (Dominion batch D4). The row's scope
@@ -8956,6 +9065,19 @@ function figureRuleWords(effect: Extract<CardEffect, { kind: 'rule' }>): string 
       }
       return `your treasury may fall to −${effect.credit} with no penalty`;
     }
+    // The ranged rules of the Expansionist build of 2026-12-18.
+    case 'publicWorksPayConnectedNeighbours':
+      if (effect.range === undefined) return null;
+      return `each public work also pays its yields to every other ${connectedWord()} city within ${effect.range} hexes`;
+    case 'levyPaysConnectedNeighbours':
+      if (effect.range === undefined) return null;
+      return `a levy in one city also pays every other ${connectedWord()} city within ${effect.range} hexes half as much`;
+    case 'engineerRushPaysConnectedNeighbours':
+      if (effect.range === undefined) return null;
+      return `when a great engineer rushes a build, every other ${connectedWord()} city within ${effect.range} hexes gains the same production`;
+    case 'townRangeReach':
+      if (effect.range === undefined) return null;
+      return `abilities that count cities within a range reach ${effect.range} ${effect.range === 1 ? 'hex' : 'hexes'} further`;
     case 'goldBuysResearch': {
       // The Longitude Prize: the price is a rate on the science still needed.
       if (effect.value === undefined || effect.value <= 0) return null;
@@ -9065,6 +9187,8 @@ function buildingTestWords(test: RiderBuildingTest): string {
     const name = buildingDef(test.building).name;
     return `${indefinite(name)} ${ref('building', test.building, name)}`;
   }
+  // The Office of Works (the Expansionist build of 2026-12-18).
+  if (test.publicWork === true) return 'a public work';
   const kinds = [test.buildingCategory, test.empireBuilding === true ? 'empire' : undefined].filter(
     (word): word is string => word !== undefined,
   );
@@ -9105,6 +9229,7 @@ function renownRowsWords(rows: RenownShareRows): string {
   const parts: string[] = [];
   if (rows.category !== undefined) parts.push(`${rows.category} buildings`);
   if (rows.wonder === true) parts.push('wonders');
+  if (rows.publicWork === true) parts.push('public works');
   return parts.join(' and ');
 }
 
@@ -9398,6 +9523,9 @@ const COMMISSION_FIGURE_WORDS: Record<
   },
   // Expansionist batch E5, Commission: Break the Sod (the triage's reading 2).
   publicWorks: { goal: n => `hold ${n} public works`, counter: 'public works held', noun: 'your public works' },
+  // Commission: The Three Tribes and The Dodecapolis (the Expansionist build of
+  // 2026-12-18).
+  townsHeld: { goal: n => `hold ${n} cities`, counter: 'cities held', noun: 'your cities' },
   improvedOnlyTilesWorked: {
     goal: (count) => `work ${count} improved tiles at the same time`,
     counter: 'improved tiles worked',

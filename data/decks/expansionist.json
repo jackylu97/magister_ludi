@@ -46,7 +46,6 @@
     },
     "theMountainSluices": {
       "name": "The Mountain Sluices",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -211,13 +210,12 @@
         }
       ],
       "band": 2,
-      "text": "Towns joined to your capital by road gain +2 culture for each public work.",
+      "text": "Connected towns gain +2 culture for each public work.",
       "rarity": "common",
       "type": "civic"
     },
     "commissionBreadAndWater": {
       "name": "Commission: Bread and Water",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -548,7 +546,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Stone walls in the shallows, and the tide does the rest.",
-      "text": "Workers may build fish traps on coast and lake tiles (+2 food, +1 production) and orchards in forest and jungle (+2 food, +2 gold).",
+      "text": "Workers may build one fish weir in each town, on a coast or lake tile beside a sea resource (+3 food, +1 production, and +1 food more for each water tile beside it), and one orchard in each town, in forest or jungle (+2 food, +2 gold, and +1 gold more for each forest or jungle hex beside it).",
       "charter": {
         "unlocks": {
           "improvements": [
@@ -903,7 +901,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "A hut, a fire and a flag, a day ahead of the settlers.",
-      "text": "Workers may plant an outpost on an unowned hex within three hexes of your border. It claims its hex and the ring around it.",
+      "text": "Workers may plant one outpost for each town, on an unowned hex within three hexes of its border. It claims its hex and the ring around it.",
       "effects": [],
       "charter": {
         "unlocks": {
@@ -922,7 +920,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "The road brings the trade, and the trade brings the town.",
-      "text": "Towns joined to your capital by road gain +4 production and +1 happiness.",
+      "text": "Connected towns gain +4 production and +1 happiness.",
       "effects": [
         {
           "kind": "pays",
@@ -993,7 +991,6 @@
     },
     "commissionBreakTheSod": {
       "name": "Commission: Break the Sod",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1110,7 +1107,6 @@
     },
     "theWatercourses": {
       "name": "The Watercourses",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1538,7 +1534,6 @@
     },
     "seasonalLevies": {
       "name": "Seasonal Levies",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1568,6 +1563,7 @@
     },
     "thePolders": {
       "name": "The Polders",
+      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1576,7 +1572,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "God made the sea; we made the land.",
-      "text": "Workers may build a polder on a coast tile beside three of your land tiles. A polder is a farm.",
+      "text": "Workers may build one polder in each town, on a coast tile beside three of your land tiles: +3 food and +2 production, and +1 food more for each farm beside it.",
       "effects": [],
       "charter": {
         "unlocks": {
@@ -1696,7 +1692,6 @@
     },
     "theMillWheels": {
       "name": "The Mill Wheels",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2009,7 +2004,6 @@
     },
     "theMeasureOfTheLand": {
       "name": "Commission: The Measure of the Land",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2060,7 +2054,7 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "All roads lead home.",
-      "text": "Your capital gains +1 production and +1 culture for each citizen in the towns joined to it by road.",
+      "text": "Your capital gains +1 production and +1 culture for each citizen in your connected towns.",
       "effects": [
         {
           "kind": "pays",
@@ -2158,7 +2152,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "Every road in the empire leads to the great work.",
-      "text": "+3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%).",
+      "text": "+3% to Great Work points sent by your towns per connected town (at most +45%).",
       "effects": [
         {
           "kind": "greatWorkBonus",
@@ -2284,7 +2278,7 @@
       "band": 1,
       "line": "none",
       "flavor": "The serf goes with the field, and the field goes on.",
-      "text": "Workers gain +1 charge. Farms gain +1 food and +1 production.",
+      "text": "Workers gain +1 charge. Unique improvements gain +2 food and +3 production.",
       "effects": [
         {
           "kind": "unitStat",
@@ -2298,11 +2292,10 @@
           "kind": "pays",
           "where": "hex",
           "on": {
-            "test": "improvement",
-            "improvement": "farm"
+            "test": "uniqueImprovement"
           },
-          "food": 1,
-          "production": 1
+          "food": 2,
+          "production": 3
         }
       ]
     },
@@ -2314,7 +2307,7 @@
       "band": 1,
       "line": "none",
       "flavor": "The river gives the valley, and the desert keeps the rest.",
-      "text": "Worked tiles beside a river gain +1 food and +1 production. Towns away from fresh water cost 1 more happiness.",
+      "text": "Worked tiles beside a river gain +1 food and +1 production.",
       "effects": [
         {
           "kind": "pays",
@@ -2323,14 +2316,6 @@
           "production": 1,
           "on": {
             "test": "river"
-          }
-        },
-        {
-          "kind": "happiness",
-          "amount": -1,
-          "per": "city",
-          "scope": {
-            "test": "notFreshwater"
           }
         }
       ]
@@ -2373,7 +2358,8 @@
             ]
           }
         }
-      ]
+      ],
+      "retired": true
     },
     "theCommanderies": {
       "name": "The Commanderies",
@@ -2397,6 +2383,39 @@
         }
       ]
     },
+    "theOfficeOfWorksDoctrine": {
+      "name": "The Ministry of Works",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "The office kept the drawings of every public building in the realm.",
+      "text": "The first time you hold each kind of public work, gain 100 renown toward great engineers. Public works give twice their renown.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "buildingCompletion",
+          "oncePerBuildingKind": true,
+          "anyOf": [
+            {
+              "publicWork": true
+            }
+          ],
+          "grant": {
+            "renown": 100,
+            "renownFamily": "engineer"
+          }
+        },
+        {
+          "kind": "cityRenownPercent",
+          "percent": 100,
+          "of": {
+            "publicWork": true
+          }
+        }
+      ]
+    },
     "theGeorgics": {
       "name": "The Georgics",
       "decks": [
@@ -2405,28 +2424,16 @@
       "band": 2,
       "line": "none",
       "flavor": "An old field remembers every season it has been given.",
-      "text": "Your works count as having stood twice as long. Improvements that have stood for twenty turns gain +1 production.",
+      "text": "Every improved tile gains +1 food and +1 gold.",
       "effects": [
-        {
-          "kind": "workAge",
-          "factor": 2
-        },
         {
           "kind": "pays",
           "where": "hex",
-          "production": 1,
           "on": {
-            "test": "all",
-            "of": [
-              {
-                "test": "improved"
-              },
-              {
-                "test": "standingSince",
-                "turns": 20
-              }
-            ]
-          }
+            "test": "improved"
+          },
+          "food": 1,
+          "gold": 1
         }
       ]
     },
@@ -2438,7 +2445,7 @@
       "band": 2,
       "line": "none",
       "flavor": "Many villages walked down the hill and woke as one city.",
-      "text": "Your towns of six or more citizens grow 30% faster. Towns you founded cost 1 more authority, including those you already hold.",
+      "text": "Your towns of six or more citizens grow 30% faster.",
       "effects": [
         {
           "kind": "rulePercent",
@@ -2447,14 +2454,6 @@
           "scope": {
             "test": "populationAtLeast",
             "value": 6
-          }
-        },
-        {
-          "kind": "meterRule",
-          "rule": "cityCost",
-          "delta": 1,
-          "scope": {
-            "test": "notCaptured"
           }
         }
       ]
@@ -2484,7 +2483,8 @@
           "publicWork": true,
           "percent": 50
         }
-      ]
+      ],
+      "retired": true
     },
     "humanSacrifice": {
       "name": "Human Sacrifice",
@@ -2507,7 +2507,8 @@
             "test": "capital"
           }
         }
-      ]
+      ],
+      "retired": true
     },
     "theCensors": {
       "name": "The Censors",
@@ -2537,7 +2538,8 @@
           "to": "happiness",
           "amount": 1
         }
-      ]
+      ],
+      "retired": true
     },
     "cropRotation": {
       "name": "Crop Rotation",
@@ -2587,7 +2589,8 @@
           "yield": "gold",
           "percent": -25
         }
-      ]
+      ],
+      "retired": true
     },
     "theBuilderKings": {
       "name": "The Builder Kings",
@@ -2597,24 +2600,12 @@
       "band": 3,
       "line": "none",
       "flavor": "The king's name is on the stones. The masons' town is under them.",
-      "text": "+25% production toward wonders. Manufactories gain +2 production for each wonder in the town working them.",
+      "text": "When a great engineer rushes a build, every connected town within six hexes gains the same production.",
       "effects": [
         {
-          "kind": "productionBonus",
-          "category": "wonder",
-          "percent": 25
-        },
-        {
-          "kind": "pays",
-          "where": "hex",
-          "basis": "count",
-          "count": "wonders",
-          "within": "city",
-          "on": {
-            "test": "improvement",
-            "improvement": "manufactory"
-          },
-          "production": 2
+          "kind": "rule",
+          "rule": "engineerRushPaysConnectedNeighbours",
+          "range": 6
         }
       ]
     },
@@ -2623,15 +2614,68 @@
       "decks": [
         "expansionist"
       ],
-      "band": 3,
+      "band": 2,
       "line": "none",
       "flavor": "To these I set no bounds of place or time.",
-      "text": "+1 authority for each town you hold.",
+      "text": "Abilities that count towns within a range reach 3 hexes further. Towns within six hexes of your capital gain +3 production and +2 culture.",
       "effects": [
         {
-          "kind": "authority",
+          "kind": "rule",
+          "rule": "townRangeReach",
+          "range": 3
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "production": 3,
+          "culture": 2,
+          "scope": {
+            "test": "nearCapital",
+            "range": 6
+          }
+        }
+      ]
+    },
+    "theRoyalRoad": {
+      "name": "The Royal Road",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "From the capital to the sea in seven days, with a station at every stage.",
+      "text": "Connected towns gain +1 production for each public work in your capital.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "publicWorks",
+          "to": "production",
           "amount": 1,
-          "per": "city"
+          "admits": {
+            "test": "capital"
+          },
+          "scope": {
+            "test": "connected"
+          }
+        }
+      ]
+    },
+    "theCorveeDoctrine": {
+      "name": "The Corvée",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "The road was owed, a few days each year, by every man who walked on it.",
+      "text": "A levy in one town also pays every connected town within six hexes half as much.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "levyPaysConnectedNeighbours",
+          "range": 6
         }
       ]
     },
@@ -2643,7 +2687,7 @@
       "band": 3,
       "line": "none",
       "flavor": "Every milestone on the road counts the distance home.",
-      "text": "Your capital gains +3% production and gold for each town joined to it by road, at most +45%. Each town not joined to it costs 2 more authority.",
+      "text": "Your capital gains +3% production and gold for each connected town.",
       "effects": [
         {
           "kind": "pays",
@@ -2658,8 +2702,7 @@
           },
           "to": "production",
           "percent": 3,
-          "stage": "city",
-          "max": 15
+          "stage": "city"
         },
         {
           "kind": "pays",
@@ -2674,16 +2717,7 @@
           },
           "to": "gold",
           "percent": 3,
-          "stage": "city",
-          "max": 15
-        },
-        {
-          "kind": "meterRule",
-          "rule": "cityCost",
-          "delta": 2,
-          "scope": {
-            "test": "notConnected"
-          }
+          "stage": "city"
         }
       ]
     },
@@ -2695,16 +2729,51 @@
       "band": 3,
       "line": "none",
       "flavor": "The lord draws the streets on parchment, and the people arrive by autumn.",
-      "text": "Towns you found start with four citizens and a Monument. Training a settler also costs its town a citizen.",
+      "text": "Towns you found from now on supply 4 happiness and gain +1 culture for every 3 hexes from your capital.",
       "effects": [
         {
-          "kind": "foundingRider",
-          "population": 3,
-          "building": "monument"
+          "kind": "happiness",
+          "amount": 4,
+          "per": "city",
+          "scope": {
+            "test": "foundedSince",
+            "doctrine": "thePlantedTowns"
+          }
         },
         {
-          "kind": "rule",
-          "rule": "trainedSettlerCostsCitizen"
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "hexesFromCapital",
+          "to": "culture",
+          "amount": 1,
+          "per": 3,
+          "scope": {
+            "test": "foundedSince",
+            "doctrine": "thePlantedTowns"
+          }
+        }
+      ]
+    },
+    "theFreeImperialCities": {
+      "name": "The Free Imperial Cities",
+      "decks": [
+        "expansionist"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "The city answered to the emperor alone, and the emperor was far away.",
+      "text": "Your towns of ten or more citizens cost no authority.",
+      "effects": [
+        {
+          "kind": "meterRule",
+          "rule": "cityCost",
+          "value": 0,
+          "scope": {
+            "test": "populationAtLeast",
+            "value": 10,
+            "trueSize": true
+          }
         }
       ]
     },
@@ -2762,32 +2831,27 @@
       "band": 4,
       "line": "none",
       "flavor": "The masons' lodge outlives the mason, and sometimes the bishop.",
-      "text": "The yields of every hex with a Manufactory are doubled. +30% production toward wonders, in every city with a Manufactory. +30% to Great Work points sent by your towns, in every city with a Manufactory.",
+      "text": "Manufactories and the hexes beside them pay twice their yields.",
       "effects": [
         {
           "kind": "pays",
           "where": "hex",
           "wholePercent": 100,
           "on": {
-            "test": "improvement",
-            "improvement": "manufactory"
-          }
-        },
-        {
-          "kind": "productionBonus",
-          "category": "wonder",
-          "percent": 30,
-          "scope": {
-            "test": "hasImprovement",
-            "improvement": "manufactory"
-          }
-        },
-        {
-          "kind": "greatWorkBonus",
-          "percent": 30,
-          "scope": {
-            "test": "hasImprovement",
-            "improvement": "manufactory"
+            "test": "any",
+            "of": [
+              {
+                "test": "improvement",
+                "improvement": "manufactory"
+              },
+              {
+                "test": "beside",
+                "of": {
+                  "test": "improvement",
+                  "improvement": "manufactory"
+                }
+              }
+            ]
           }
         }
       ]
@@ -2834,7 +2898,7 @@
       "band": 4,
       "line": "none",
       "flavor": "A quiet province leaves the examiner time to read.",
-      "text": "Each point of spare authority gives +1% science and culture, at most +30%. Each of your towns costs 1 more authority.",
+      "text": "Each point of spare authority gives +1% science and culture.",
       "effects": [
         {
           "kind": "pays",
@@ -2843,8 +2907,7 @@
           "count": "authoritySurplus",
           "to": "science",
           "percent": 1,
-          "stage": "empire",
-          "max": 30
+          "stage": "empire"
         },
         {
           "kind": "pays",
@@ -2853,13 +2916,7 @@
           "count": "authoritySurplus",
           "to": "culture",
           "percent": 1,
-          "stage": "empire",
-          "max": 30
-        },
-        {
-          "kind": "meterRule",
-          "rule": "cityCost",
-          "delta": 1
+          "stage": "empire"
         }
       ]
     },
@@ -2871,7 +2928,7 @@
       "band": 4,
       "line": "none",
       "flavor": "The king's runners carry everything on these roads except a merchant.",
-      "text": "Towns joined to your capital by road gain +20% science and culture. Your caravans may not travel to other empires.",
+      "text": "Connected towns gain +20% science and culture.",
       "effects": [
         {
           "kind": "percentYields",
@@ -2888,10 +2945,6 @@
           "scope": {
             "test": "connected"
           }
-        },
-        {
-          "kind": "rule",
-          "rule": "noForeignRoutes"
         }
       ]
     }

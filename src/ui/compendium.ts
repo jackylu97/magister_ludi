@@ -855,6 +855,8 @@ function improvementOpening(id: ImprovementId): CompendiumClause {
     const charter = charterThatOpensImprovement(id);
     if (charter) return { text: `Unlocked by drafting the Order ${ref('order', charter, orderDef(charter).name)}.` };
     const seated = cardThatOpensImprovement(id);
+    // A small-set card has no page here, so its name is printed plain.
+    if (seated && !ORDER_IDS.includes(seated)) return { text: `Unlocked while the Order ${orderDef(seated).name} is in a chair.` };
     if (seated) return { text: `Unlocked while the Order ${ref('order', seated, orderDef(seated).name)} is in a chair.` };
     return { text: 'Unlocked by its retired charter if you already hold it.' };
   }

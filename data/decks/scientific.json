@@ -1786,7 +1786,8 @@
           "percent": -30,
           "scope": {
             "test": "populationAtLeast",
-            "value": 10
+            "value": 10,
+            "trueSize": true
           }
         },
         {

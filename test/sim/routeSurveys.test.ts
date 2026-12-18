@@ -293,7 +293,9 @@ describe('the bots choose the same commands with the surveys kept', () => {
   // Both moved on 2026-12-16, when the recordings were rebuilt after the Shrine
   // gained science and the Commerce notes changed the small set: the duel game
   // sends a route after turn 61, and the standard game after turn 81.
-  for (const [id, turn, turns] of [['six-duel', 61, 1], ['six-standard', 81, 1]] as const) {
+  // The duel game moved to turn 81 on 2026-12-18, when the recordings were
+  // rebuilt after the Expansionist build: turn 61 sends no route now.
+  for (const [id, turn, turns] of [['six-duel', 81, 1], ['six-standard', 81, 1]] as const) {
     it(`${id} from turn ${turn}, ${turns} turn(s)`, () => {
       const play = (on: boolean) =>
         keeping(on, () => {

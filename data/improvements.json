@@ -715,11 +715,11 @@
       "clearsClutter": false
     },
     "fishTraps": {
-      "name": "Fish Traps",
+      "name": "Fish Weir",
       "emoji": "🐟",
       "chargeCost": 1,
       "yields": {
-        "food": 2,
+        "food": 3,
         "production": 1,
         "gold": 0
       },
@@ -728,10 +728,30 @@
         "lake"
       ],
       "clearsClutter": false,
-      "unlockedByCard": true
+      "unlockedByCard": true,
+      "onePerTown": true,
+      "perNeighbour": {
+        "on": {
+          "test": "water"
+        },
+        "yields": {
+          "food": 1
+        }
+      },
+      "besideTile": {
+        "test": "all",
+        "of": [
+          {
+            "test": "water"
+          },
+          {
+            "test": "hasResource"
+          }
+        ]
+      }
     },
     "wildOrchard": {
-      "name": "Wild Orchard",
+      "name": "Orchard",
       "emoji": "🍎",
       "chargeCost": 1,
       "yields": {
@@ -744,7 +764,20 @@
         "jungle"
       ],
       "clearsClutter": false,
-      "unlockedByCard": true
+      "unlockedByCard": true,
+      "onePerTown": true,
+      "perNeighbour": {
+        "on": {
+          "test": "anyFeature",
+          "features": [
+            "forest",
+            "jungle"
+          ]
+        },
+        "yields": {
+          "gold": 1
+        }
+      }
     },
     "burnedCountry": {
       "name": "Burned Country",
@@ -793,20 +826,27 @@
       "chargeCost": 1,
       "unlockedByCard": true,
       "yields": {
-        "food": 0,
-        "production": 0,
+        "food": 3,
+        "production": 2,
         "gold": 0
       },
       "validTerrain": [
         "coast"
       ],
       "landBeside": 3,
-      "yieldsAs": {
-        "terrain": "grassland",
-        "improvement": "farm"
-      },
       "clearsClutter": false,
-      "countsAs": "farm"
+      "onePerTown": true,
+      "perNeighbour": {
+        "on": {
+          "test": "anyImprovement",
+          "improvements": [
+            "farm"
+          ]
+        },
+        "yields": {
+          "food": 1
+        }
+      }
     },
     "outpost": {
       "name": "Outpost",
@@ -827,7 +867,31 @@
       ],
       "beyondBorders": 3,
       "claimsUnowned": 1,
-      "clearsClutter": false
+      "clearsClutter": false,
+      "onePerTown": true
+    },
+    "millPond": {
+      "name": "Mill Pond",
+      "emoji": "💧",
+      "chargeCost": 1,
+      "unlockedByCard": true,
+      "yields": {
+        "food": 2,
+        "production": 2,
+        "gold": 0
+      },
+      "validTerrain": [
+        "grassland",
+        "plains",
+        "desert",
+        "tundra",
+        "snow"
+      ],
+      "requiresHills": false,
+      "requiresRiver": true,
+      "onePerTown": true,
+      "publicWork": true,
+      "clearsClutter": true
     },
     "physicGarden": {
       "name": "Physic Garden",

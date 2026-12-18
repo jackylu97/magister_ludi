@@ -379,6 +379,10 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
     why: 'built: The New Exchange offers a second copy only of a building the town built',
   },
   'statecraft/evaluator.ts › townShelf': { reads: 1, why: 'reading' },
+  // The Colonial Charters (the Expansionist build of 2026-12-18) copy the public
+  // works the capital built. A building a card grants the capital is no stone
+  // to copy.
+  'statecraft/evaluator.ts › cardFoundingRider': { reads: 1, why: 'built: the public works the capital raised' },
   'tech.ts › buildError': { reads: 1, why: 'built: the build list (a parent building)' },
   'tech.ts › oneToARealmError': {
     reads: 2,
@@ -448,6 +452,9 @@ const MOVED_READERS: Record<string, string> = {
   'statecraft/evaluator.ts › townHoldsBuilding': 'the reading',
   'statecraft/evaluator.ts › townShelf': 'the reading',
   'statecraft/evaluator.ts › publicWorksInTown': 'public works a town holds',
+  // The Expansionist build of 2026-12-18.
+  'statecraft/evaluator.ts › ownPublicWorkKinds': 'the kinds of public work a town holds',
+  'statecraft/evaluator.ts › sharedWorkLines': 'the public works The Same Track shares by road',
   'statecraft/evaluator.ts › cardPressureSources': 'a building\'s pressure',
   'trade.ts › explainRouteSlots': 'the route slots',
   'healing.ts › keepHealLines': 'the heal beside a town',
@@ -541,6 +548,6 @@ describe('the Expansionist batch E12: the register of readers', () => {
 describe('the Expansionist batch E12: the row', () => {
 
   it('says what it does in plain words', () => {
-    expect(said(CURA)).toEqual(['every city joined to your capital by road counts as having an Aqueduct']);
+    expect(said(CURA)).toEqual(['every connected city counts as having an Aqueduct']);
   });
 });

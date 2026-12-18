@@ -428,6 +428,9 @@ describe('The Delian League', () => {
       expect(townCost(state, hill)).toBe(1);
       hold(state, 'theDelianLeague');
       expect(townCost(state, hill)).toBe(1);
+      // The Mandarinate's surcharge from before the Expansionist build of
+      // 2026-12-18, which took it off the card.
+      lent.push(lendDoctrineEffects('theMandarinate' as DoctrineId, [{ kind: 'meterRule', rule: 'cityCost', delta: 1 }]));
       hold(state, 'theMandarinate');
       expect(townCost(state, hill)).toBe(2);
     });

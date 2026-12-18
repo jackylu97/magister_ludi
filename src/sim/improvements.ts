@@ -81,6 +81,7 @@ import {
   tileOwnerCityId,
   tileOwnerPlayerId,
   townHoldsWork,
+  uniqueWorkLimit,
   withinReachOfBorders,
 } from './cities';
 import {
@@ -135,12 +136,15 @@ import {
   cardShoreRaids,
   cardUnlocksImprovement,
   farmWaterOf,
+  groundFactsFor,
   payWindfallGrants,
+  tileConditionHolds,
   windfallPayout,
   windfallPayoutIsEmpty,
   timedEffectIsLive,
   religionFounder,
 } from './statecraft/evaluator';
+import { indefinite, tileConditionWords } from './statecraft/describers';
 import { recordScalingOccasion, settleCultureWindfall } from './statecraft/draft';
 import {
   type City,
@@ -458,10 +462,23 @@ export function improvementGroundError(
   }
   const marking = markInsteadOf(tile, improvementId) !== undefined;
   // **One in each town** (The Keeps, Expansionist batch E4; the triage's reading
-  // 31): the town that owns this hex may hold the row on no other hex.
+  // 31): the town that owns this hex may hold the row on no other hex. An
+  // outpost stands beyond the borders, so it counts for the town that would
+  // take its ground (the Expansionist build of 2026-12-18).
   if (def.onePerTown) {
-    const limit = townWorkLimitError(state, tile, improvementId, standing.townsWithWork);
+    const limit = townWorkLimitError(state, tile, improvementId, standing.townsWithWork, ownerId);
     if (limit) return limit;
+  }
+  // **Beside a hex of a kind** (The Fish Weirs, the Expansionist build of
+  // 2026-12-18): one of the six hexes around the site meets the row's
+  // condition, read as the builder sees it, so a resource the builder cannot
+  // see does not count.
+  if (def.besideTile !== undefined) {
+    const ground = groundFactsFor(state, ownerId);
+    const beside = tileNeighbors(state.map, tile);
+    if (!beside.some((next) => tileConditionHolds(next, def.besideTile!, undefined, undefined, state.turn, ground))) {
+      return `${ARow(def)} ${rowNeeds(def)} ${indefinite(tileConditionWords(def.besideTile))} ${tileConditionWords(def.besideTile)} beside it`;
+    }
   }
 
   // **The work's exemption**, asked once and read by every clause below. See the
@@ -1488,13 +1505,32 @@ export function repairGroundError(state: GameState, tile: Tile): string | null {
   return improvementDef(damaged.id).onePerTown ? townWorkLimitError(state, tile, damaged.id) : null;
 }
 
-function townWorkLimitError(state: GameState, tile: Tile, id: ImprovementId, townsWithWork?: ReadonlySet<number>): string | null {
+/**
+ * The refusal when the town this hex counts for already holds as many of the
+ * work as its owner may (`townHoldsWork`), or `null`. The town is the one that
+ * owns the hex. On unowned ground, for a row built beyond the borders (an
+ * outpost), it is the town that would take the ground (`workClaimant`), so the
+ * builder's `ownerId` is needed there (the Expansionist build of 2026-12-18).
+ * `townsWithWork` is the worker map's answer for every town at once: the towns
+ * already at their limit.
+ */
+function townWorkLimitError(
+  state: GameState,
+  tile: Tile,
+  id: ImprovementId,
+  townsWithWork?: ReadonlySet<number>,
+  ownerId?: number,
+): string | null {
   const def = improvementDef(id);
-  const townId = tileOwnerCityId(state, tile.col, tile.row);
+  let townId = tileOwnerCityId(state, tile.col, tile.row);
+  if (townId === null && ownerId !== undefined && def.beyondBorders !== undefined) {
+    townId = workClaimant(state, ownerId, tile)?.id ?? null;
+  }
   if (townId === null) return null;
   const held = townsWithWork?.has(townId) ?? townHoldsWork(state, townId, tile, id);
   if (!held) return null;
-  return `${cityById(state, townId)?.name ?? 'This town'} already has ${aRow(def)}`;
+  const limit = uniqueWorkLimit(state, cityById(state, townId)?.ownerId ?? ownerId ?? -1);
+  return `${cityById(state, townId)?.name ?? 'This town'} already has ${limit === 1 ? aRow(def) : `${limit} of them`}`;
 }
 
 /** A repair restores the original work and spends the worker's remaining movement. */

@@ -79,7 +79,9 @@ describe('Expansionist charter improvements', () => {
     const { state, city, tile } = woodedWorker();
     const [first, second] = neighborTiles(state.map, tileHex(tile));
     raiseImprovement(first!, 'farm', 1);
-    raiseImprovement(second!, 'polder', 1);
+    // A polder is not a farm since the Expansionist build of 2026-12-18, so
+    // the second neighbour is a plain farm.
+    raiseImprovement(second!, 'farm', 1);
     raiseImprovement(tile, 'baray', 1);
     bumpRevision(state);
     const baray = explainTileYield(tile, cityContext(state, city));

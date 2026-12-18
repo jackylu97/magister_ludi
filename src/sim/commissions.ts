@@ -62,6 +62,7 @@ import {
 // through the index, the build warns of a circular import between chunks.
 import { refitSlots } from './statecraft/council';
 import {
+  cardTownWeight,
   countCitiesAdmitted,
   publicWorksInTown,
   countTilesInBorders,
@@ -122,6 +123,9 @@ export function commissionFigure(
       return Math.max(0, authorityOf(state, playerId));
     case 'publicWorks':
       return citiesOf(state, playerId).reduce((sum, city) => sum + publicWorksInTown(state, city), 0);
+    case 'townsHeld':
+      // Each town counts as two under The Municipal Charters.
+      return citiesOf(state, playerId).length * cardTownWeight(state, playerId);
     case 'treasury':
       return player.gold;
     case 'empirePopulation':

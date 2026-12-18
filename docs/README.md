@@ -188,16 +188,78 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     pay (`copiesNeighbours`; `GroundFacts.copiedHexes` finds them: your hexes,
     never a town centre or another Keep), and gives whoever defends its hex
     +5, the citadel's line (`defense`).
-  - The polder goes on coast beside three of your land hexes (`landBeside`) and
-    yields as a farm on grassland (`yieldsAs`): the hex fold replaces the
-    ground's yield and takes the farm's dry renewals. The hex stays water.
+  - The polder goes on coast beside three of your land hexes (`landBeside`).
+    Since the Expansionist build of 2026-12-18 it is a unique improvement, one
+    in each town: +3 food and +2 production, and +1 food for each farm beside
+    it. It no longer yields or counts as a farm. The hex stays water.
   - The outpost goes only on unowned wild ground within three hexes of the
     borders (`beyondBorders`). When it is built, it claims its hex and the
     unowned ring around it for the nearest town (`claimsUnowned`,
     `claimGroundForWork` in `improvements.ts`). A town founded on it takes that
     land (`foundCityAt`), and the outpost goes.
+  - The fish weir (`fishTraps`), the orchard (`wildOrchard`), the polder and
+    the outpost are one in each town (`onePerTown`). An outpost stands outside
+    the borders, so the limit counts it for its nearest town (`workClaimant`).
+    The Master Builders (`secondUniqueImprovements`) raises the limit to two
+    for every such row: `uniqueWorkLimit` and `townWorkCount` in `cities.ts`
+    are the one reading, used by the build, the repair, the UI site list and
+    the bot.
+  - A row may need a hex beside it that passes a tile test (`besideTile`,
+    refused in `improvementGroundError`). The fish weir needs a water hex with
+    a resource beside it.
+  - The mill pond (`millPond`, The Mill Ponds) is a work that counts as a
+    public work (`ImprovementDef.publicWork`). The public-work counts
+    (`publicWorksInTown`, `publicWorkKindsInTown` in `statecraft/evaluator.ts`)
+    read the town's public-work buildings, its mill-pond hexes, and the kinds
+    The Roman Plan gives every town. The Harbour stopped being a public work in
+    the same build, and is a gold building.
   - The Wide Country's tally is `hexClaimed`: hexes claimed by an outpost, a
     cleared camp or buying. Its reward is D6's citizens to the smallest towns.
+- **The Expansionist build of 2026-12-18** (`docs/plans/expansionist-build-2026-12-18.md`)
+  added these rules. The cards are in the small set (`data/smallSet.json`).
+  - **Connected** is one keyword (`connectedWord()` in `describers.ts`, the
+    Compendium's `concept:connected` entry): a town joined to your capital by
+    road. The capital itself is not connected (the `connected` scope).
+  - **Counts in range.** A city count may carry `range` (`CardPaysEffect.range`):
+    `townsInRange`, `buildingsInRange` and `publicWorkKindsInRange` count the
+    town's own and the towns within that many hexes. The `townRangeReach`
+    rule (Empire Without End) adds to every range, the `nearCapital` scope
+    included (`townRangeReach`, `townsInRange` in `statecraft/evaluator.ts`).
+  - **A town counts twice** under The Municipal Charters (`townsCountTwice`,
+    `cardTownWeight`): the town counts, the town-count conditions, the
+    `townsHeld` commission figure, and per-town authority, happiness and
+    renown gains. A per-town cost is not doubled.
+  - **A citizen counts twice** under The Lustrum (`citizensCountTwice`,
+    `cardTownSize`): the population counts and the population scopes. A scope
+    with `trueSize` reads the real size.
+  - **Citizen relief** (`meterRule` `citizenRelief`, `cardCitizenRelief`,
+    read in `meters.ts`): a town gets back a percentage of the happiness its
+    citizens cost, for all of them (The Vici, with a scope) or only for those
+    above a size (`above`, Bread and Circuses). All reliefs together never pass
+    the town's citizen line.
+  - **Production for connected neighbours.** `payConnectedNeighbours`
+    (`cities.ts`) pays production to each connected town within a range: half
+    a levy's production (`levyPaysConnectedNeighbours`, The Corvée Doctrine)
+    and the same production as a great engineer's rush
+    (`engineerRushPaysConnectedNeighbours`, The Builder Kings). It is entry 38
+    of the `refreshCityDerived` register.
+  - **Public works shared by road** (`publicWorksPayConnectedNeighbours`, The
+    Same Track): a connected town is paid the row yields of the public-work
+    buildings of each other town within the range (`sharedWorkLines`, called
+    from `explainCardCityYields`).
+  - **The capital's public works counted in connected towns**
+    (`connectedTownsShareCapitalWorks`, The Roman Plan): for the cards' counts,
+    a connected town holds each kind of public work the capital holds
+    (`romanPlanKinds`).
+  - **The largest voice** (`percentYields` with `yield: 'largest'`, The Staple
+    Towns): the percentage lands on the voice the town makes most of, read
+    from `explainCity` with both stages applied.
+  - **Renown for public works** (`RenownShareRows.publicWork`, The Office of
+    Works Doctrine). The Granary, the Aqueduct, the Cistern and the Garden
+    (and the Tetzcotzinco, which keeps the Garden's effects) each pay +1
+    engineer renown a turn through a `renown` effect on the row, not the
+    row's `renown` field. A building with that field pays gold upkeep
+    (`buildingUpkeep`), and the build list did not ask for upkeep.
 - **What a hex is worth as a place to put a town** is one reading in the same
   three verbs: `explainSite` / `foldSite` (`src/sim/sites.ts`) over the ring's
   hexes through the seat's own eyes, the water, the seams, the coast, the hills

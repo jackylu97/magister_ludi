@@ -230,6 +230,10 @@ export type ImprovementId =
   | 'townKeep'
   | 'polder'
   | 'outpost'
+  // **The mill pond** (The Mill Ponds, the Expansionist build of 2026-12-18):
+  // one in each town, beside a river, and it counts as a public work for the
+  // cards (`ImprovementDef.publicWork`).
+  | 'millPond'
   // **The Physic Garden** (Scientific batch S4, the Herbalists' Charter). An
   // ordinary worker row whose `requiresTech` is a charter technology, Herbals.
   // Only a seat that drafted the charter may research Herbals, so only the
@@ -557,6 +561,22 @@ export interface ImprovementDef {
    * (the triage's reading 31).
    */
   onePerTown?: boolean;
+  /**
+   * True when this work **counts as a public work** for every card and rule
+   * that counts public works (The Mill Ponds, the Expansionist build of
+   * 2026-12-18). Read in one place, `publicWorkHexesIn`
+   * (`statecraft/evaluator.ts`), which `publicWorksInTown` and
+   * `publicWorkKindsInTown` ask. It gives no renown and is no building, so
+   * the rules that read a building row (The Same Track, The Colonial
+   * Charters, the renown of public works) do not see it.
+   */
+  publicWork?: true;
+  /**
+   * A worker may build this only **beside a hex that meets this condition**
+   * (The Fish Weirs: a water hex with a resource the builder can see). Checked
+   * by `improvementGroundError` against the six hexes around the site.
+   */
+  besideTile?: TileCondition;
   /** The worker's map shows legal sites and their neighbouring bonuses. */
   showBuildSites?: true;
   /**

@@ -153,6 +153,7 @@ import {
   tileOwnerCityId,
   tileOwnerField,
   tileOwnerPlayerId,
+  uniqueWorkLimit,
   unitProductionCost,
 } from '../sim/cities';
 // Scientific batch S13: the ground half of a work's gate, asked of a row whose
@@ -2103,6 +2104,13 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
         for (const voice of VOICES) sum += voiceWeight(ctx, voice) * percent * nominal;
         return sum * towns + income;
       }
+      // The Staple Towns: the voice a town makes most of. Not read per town
+      // here; the stand-in is the voice this bot weighs highest.
+      if (effect.yield === 'largest') {
+        let best = 0;
+        for (const voice of VOICES) best = Math.max(best, voiceWeight(ctx, voice));
+        return best * percent * nominal * towns + income;
+      }
       return voiceWeight(ctx, effect.yield as Voice) * percent * nominal * towns + income;
     }
     case 'greatWorkBonus': {
@@ -3053,6 +3061,15 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'faithfulTownsCountAsConnected':
     case 'capturedCountAsFounded':
     case 'widerReach':
+    // The rules of the Expansionist build of 2026-12-18, not priced yet.
+    case 'secondUniqueImprovements':
+    case 'townsCountTwice':
+    case 'citizensCountTwice':
+    case 'connectedTownsShareCapitalWorks':
+    case 'publicWorksPayConnectedNeighbours':
+    case 'levyPaysConnectedNeighbours':
+    case 'engineerRushPaysConnectedNeighbours':
+    case 'townRangeReach':
       return stand;
     default:
       return unreadRule(rule, ctx);
@@ -4962,6 +4979,11 @@ function scoreMeterRule(
       // The current extra bonus is included in the card's yield snapshot.
       // Use the existing fallback only for its future value below the top tier.
       return ctx.today === true ? 0 : ctx.ai.score.unknownEffect;
+    case 'citizenRelief':
+      // The Vici and Bread and Circuses: a share of the citizens' cost
+      // forgiven in the towns the scope admits. Not priced yet; the stand-in
+      // keeps the price finite.
+      return ctx.ai.score.unknownEffect;
     default:
       return unreadMeterRule(rule, ctx);
   }
@@ -6142,6 +6164,7 @@ function meterRuleInBooks(rule: Extract<CardEffect, { kind: 'meterRule' }>['rule
     case 'surplusAuthorityFaith':
     case 'happinessUncapped':
     case 'writUncapped':
+    case 'citizenRelief':
       return true;
     case 'borderFreezeExempt':
     case 'authorityUnitProductionExempt':
@@ -6218,6 +6241,13 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'postsLendLuxuries':
     case 'followerBeliefsPayAbroad':
     case 'collectionPays':
+    // The rules of the Expansionist build of 2026-12-18 that change what the
+    // cards count or pay now, which the books show.
+    case 'townsCountTwice':
+    case 'citizensCountTwice':
+    case 'connectedTownsShareCapitalWorks':
+    case 'publicWorksPayConnectedNeighbours':
+    case 'townRangeReach':
       return 'books';
     case 'cardsFitAnyChair':
       return 'own';
@@ -6315,6 +6345,11 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'workMountains':
     case 'widerWaterReach':
     case 'widerReach':
+    // A second work in a town, and hammers paid by a levy or an engineer, come
+    // later and only when the seat acts. The books cannot see them.
+    case 'secondUniqueImprovements':
+    case 'levyPaysConnectedNeighbours':
+    case 'engineerRushPaysConnectedNeighbours':
       return 'none';
     default:
       return unreadFlagSight(rule);
@@ -8495,7 +8530,7 @@ function availableSiteValue(ctx: ValueContext, id: ImprovementId): number {
       if (value > 0) scores.push(value);
     }
     scores.sort((a, b) => b - a);
-    const limit = def.onePerTown ? 1 : ctx.ai.score.scientific.worksPerTown;
+    const limit = def.onePerTown ? uniqueWorkLimit(state, ctx.playerId) : ctx.ai.score.scientific.worksPerTown;
     for (const score of scores.slice(0, limit)) total += score;
   }
   memo.set(id, total);
@@ -8623,7 +8658,8 @@ function worksForecast(id: ImprovementId, ctx: ValueContext): number {
   const held = onContext(WORKS_MEMO, ctx, () => new Map<ImprovementId, number>());
   const found = held.get(id);
   if (found !== undefined) return found;
-  const perTown = improvementDef(id).onePerTown === true ? 1 : ctx.ai.score.scientific.worksPerTown;
+  const perTown =
+    improvementDef(id).onePerTown === true ? uniqueWorkLimit(ctx.state, ctx.playerId) : ctx.ai.score.scientific.worksPerTown;
   let works = 0;
   for (const city of citiesOf(ctx.state, ctx.playerId)) {
     let ground = 0;

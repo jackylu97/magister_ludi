@@ -30,6 +30,8 @@ useFixtures();
 
 import { describe, expect, it } from 'vitest';
 
+import { lendDoctrineEffects } from './statecraftHelpers';
+
 import { valueContext } from '../../src/ai/bot';
 import { withAiTuning } from '../../src/ai/aiConfig';
 import {
@@ -467,9 +469,16 @@ describe('the land’s Doctrines (batch DT12)', () => {
     const { state, player, cities } = board(1, 40);
     work(state, cities[0]!, ring(state, cities[0]!).slice(0, 2), 'farm', 12);
     expect(scoreEffects([{ kind: 'workAge' }], valueContext(state, player))).toBe(0);
-    player.statecraft.doctrines.push('theGeorgics');
-    bumpRevision(state);
-    expect(scoreEffects([{ kind: 'workAge', factor: 2 }], valueContext(state, player))).toBe(0);
+    // The Georgics held the factor before the Expansionist build of 2026-12-18,
+    // so the row is lent it for this test.
+    const restore = lendDoctrineEffects('theGeorgics' as DoctrineId, [{ kind: 'workAge', factor: 2 }]);
+    try {
+      player.statecraft.doctrines.push('theGeorgics');
+      bumpRevision(state);
+      expect(scoreEffects([{ kind: 'workAge', factor: 2 }], valueContext(state, player))).toBe(0);
+    } finally {
+      restore();
+    }
   });
 
   it('prices The Wildwood Compact’s free works at the seat’s tended-work rate, leaving Rule input 1’ fields out', () => {
@@ -515,7 +524,17 @@ describe('the land’s Doctrines (batch DT12)', () => {
 describe('town counts on a hex, and the census (batch DT13)', () => {
   const rowOf = (id: string, index = 0): CardEffect => doctrineDef(id as DoctrineId).effects[index]!;
   const HYDRAULIC = rowOf('theHydraulicEmpire');
-  const BUILDER_LINE = rowOf('theBuilderKings', 1);
+  // The Builder Kings' Manufactory line from before the Expansionist build of
+  // 2026-12-18, which gave the row a new rule. The shape is still priced here.
+  const BUILDER_LINE: CardEffect = {
+    kind: 'pays',
+    where: 'hex',
+    basis: 'count',
+    count: 'wonders',
+    within: 'city',
+    on: { test: 'improvement', improvement: 'manufactory' },
+    production: 2,
+  };
 
   /** The town works these wet hexes and nothing else. */
   function workWet(state: GameState, city: City, hexes: Tile[]): void {

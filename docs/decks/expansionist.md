@@ -9,10 +9,10 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | Tier 0 | 11 | 0 | 0 | 11 | none |
 | Tier I | 18 | 0 | 0 | 18 | 4 built |
 | Tier II | 23 | 0 | 0 | 23 | 5 built |
-| Tier III | 22 | 0 | 0 | 22 | 6 built |
+| Tier III | 22 | 0 | 0 | 22 | 5 built |
 | Tier IV | 7 | 0 | 0 | 7 | 6 built |
 | Tier V | 1 | 0 | 0 | 1 | none |
-| All | 82 | 0 | 0 | 82 | 21 built |
+| All | 82 | 0 | 0 | 82 | 20 built |
 | Shared | 23 | 0 | 0 | 23 |  |
 
 | Tier | Military | Economic | Civic | Wildcard |
@@ -39,7 +39,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Woodland Bands** | common | implemented | Your units ignore the movement cost of forest, jungle and hills. | Military |
 | **The Founding Furrow** | common | implemented | Founding or capturing a town grants culture equal to five times the number of towns you hold. | Civic |
 | **The Horrea** | uncommon | implemented | Each Granary you hold gives +1 authority. | Civic |
-| **The Gathering Grounds** | uncommon | implemented | Workers may build fish traps on coast and lake tiles (+2 food, +1 production) and orchards in forest and jungle (+2 food, +2 gold). | Economic |
+| **The Gathering Grounds** | uncommon | implemented | Workers may build one fish weir in each town, on a coast or lake tile beside a sea resource (+3 food, +1 production, and +1 food more for each water tile beside it), and one orchard in each town, in forest or jungle (+2 food, +2 gold, and +1 gold more for each forest or jungle hex beside it). | Economic |
 
 ## Tier I
 
@@ -47,10 +47,10 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **Bound to the Soil** | improvement | Workers gain +1 charge. Farms gain +1 food and +1 production. |
-| **The Gift of the River** | tall: waterworks | Worked tiles beside a river gain +1 food and +1 production. Towns away from fresh water cost 1 more happiness. |
-| **The Highland Clans** | wide: highlands | Towns on hills cost 1 less authority. Hills beside a town gain +1 food. |
+| **Bound to the Soil** | improvement | Workers gain +1 charge. Unique improvements gain +2 food and +3 production. |
+| **The Gift of the River** | tall: waterworks | Worked tiles beside a river gain +1 food and +1 production. |
 | **The Commanderies** | wide: well-ordered realm | Each of your towns costs 1 less authority, minimum one. Your borders grow 30% more slowly. |
+| **The Ministry of Works** | tall: public works | The first time you hold each kind of public work, gain 100 renown toward great engineers. Public works give twice their renown. |
 
 **Orders**
 
@@ -61,10 +61,10 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **Dark Earth** | uncommon | implemented | Farms that have stood 20 turns gain +2 food. | Economic |
 | **The Three Sisters** | common | implemented | Farms beside a plantation or pasture gain +2 food and +2 production. | Economic |
 | **The Hard Country** | common | implemented | Worked desert and tundra tiles gain +1 food and +1 production. | Economic |
-| **Outposts** | uncommon | implemented | Workers may plant an outpost on an unowned hex within three hexes of your border. It claims its hex and the ring around it. | Economic |
+| **Outposts** | uncommon | implemented | Workers may plant one outpost for each town, on an unowned hex within three hexes of its border. It claims its hex and the ring around it. | Economic |
 | **Commission: Break the Sod** | common | implemented | Goal: work 12 improved tiles. Reward: farms gain +1 food. | Wildcard |
 | **The Grain Census** | uncommon | implemented | Gains +1 production and +1 gold each time a town grows past its largest size. | Economic |
-| **The Road Towns** | common | implemented | Towns joined to your capital by road gain +4 production and +1 happiness. | Economic |
+| **The Road Towns** | common | implemented | Connected towns gain +4 production and +1 happiness. | Economic |
 | **The Aediles** | uncommon | implemented | Gains +1 production and +1 culture each time you finish a public work. | Civic |
 | **The Land Hunger** | common | implemented | Towns build settlers 50% faster. Your gold buys 50% more settlers. | Economic |
 | **The Staked Claims** | rare | implemented | Each town you found claims every unowned hex within two hexes of it. | Economic |
@@ -81,11 +81,11 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **The Georgics** | improvement | Your works count as having stood twice as long. Improvements that have stood for twenty turns gain +1 production. |
-| **Synoecism** | tall | Your towns of six or more citizens grow 30% faster. Towns you founded cost 1 more authority, including those you already hold. |
-| **The Curator of Waters** | tall: waterworks | Public works give +2 happiness and are built 50% faster. |
-| **Human Sacrifice** | tall: breadbasket | Your towns may levy every two turns instead of every five. Your capital may levy a citizen to perform a rite across your empire. |
-| **The Censors** | wide: well-ordered realm | When the world takes a census, each of your towns gains a citizen. If you lead the census, each of your towns also gains +1 happiness for the rest of the game. |
+| **The Georgics** | improvement | Every improved tile gains +1 food and +1 gold. |
+| **Synoecism** | tall | Your towns of six or more citizens grow 30% faster. |
+| **Empire Without End** | wide | Abilities that count towns within a range reach 3 hexes further. Towns within six hexes of your capital gain +3 production and +2 culture. |
+| **The Royal Road** | wide: road network | Connected towns gain +1 production for each public work in your capital. |
+| **The Corvée** | wide: road network | A levy in one town also pays every connected town within six hexes half as much. |
 
 **Orders**
 
@@ -110,7 +110,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Seven Fat Years** | uncommon | implemented | On draft: each of your towns gains a citizen. | Economic |
 | **Commission: The Reclaimed Lands** | uncommon | implemented | Goal: build 8 unique improvements. Reward: unique improvements gain +1 food and +1 production. | Wildcard |
 | **Commission: Bread and Water** | uncommon | implemented | Goal: hold 12 public works. Reward: each public work gives its town +1 food and +1 production. | Wildcard |
-| **The Mansiones** | common | implemented | Towns joined to your capital by road gain +2 culture for each public work. | Civic |
+| **The Mansiones** | common | implemented | Connected towns gain +2 culture for each public work. | Civic |
 | **The Stepwells** | uncommon | implemented | Workers may dig one stepwell in each town, on flat land with no fresh water: +2 food and +1 renown toward great engineers, and the hexes beside it have fresh water. | Economic |
 | **The Fyrd** | common | implemented | Military units gain +1 combat strength in your territory for every 2 yields on the tile they occupy, up to +6 strength. | Military |
 | **The Kermis** | common | implemented | Each town gains +1 food and +1 production for every three points of spare happiness. | Economic |
@@ -122,11 +122,10 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | Doctrine | Build | Text |
 |---|---|---|
 | **Crop Rotation** | improvement | Worked improvements yield twice their own bonus. Worked unimproved tiles yield nothing. |
-| **The Contented City** | tall | Your citizens ask 25% less happiness. Your towns make 25% less gold. |
-| **The Builder Kings** | tall: great works | +25% production toward wonders. Manufactories gain +2 production for each wonder in the town working them. |
-| **Empire Without End** | wide | +1 authority for each town you hold. |
-| **All Roads Lead to Rome** | wide: road network | Your capital gains +3% production and gold for each town joined to it by road, at most +45%. Each town not joined to it costs 2 more authority. |
-| **The Planted Towns** | flex | Towns you found start with four citizens and a Monument. Training a settler also costs its town a citizen. |
+| **The Free Imperial Cities** | tall | Your towns of ten or more citizens cost no authority. |
+| **The Builder Kings** | tall: great works | When a great engineer rushes a build, every connected town within six hexes gains the same production. |
+| **All Roads Lead to Rome** | wide: road network | Your capital gains +3% production and gold for each connected town. |
+| **The Planted Towns** | flex | Towns you found from now on supply 4 happiness and gain +1 culture for every 3 hexes from your capital. |
 
 **Orders**
 
@@ -136,7 +135,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Philosophers' Peaks** | common | implemented | Each town gains +4 science for every mountain in its borders, at most +12. | Civic |
 | **The Megalopolis** | rare | implemented | Each town gains +2 science and +2 production for each citizen above ten. | Civic |
 | **Seasonal Levies** | common | implemented | After a town levies a citizen, it gains +60% food for ten turns. | Economic |
-| **The Polders** | uncommon | implemented | Workers may build a polder on a coast tile beside three of your land tiles. A polder is a farm. | Economic |
+| **The Polders** | uncommon | implemented | Workers may build one polder in each town, on a coast tile beside three of your land tiles: +3 food and +2 production, and +1 food more for each farm beside it. | Economic |
 | **A Court of Engineers** | uncommon | implemented | Gain +50% renown, but great-person offers contain only great engineers. | Civic |
 | **Old Workings** | common | implemented | Mines, quarries and lumber mills gain +3 production. | Economic |
 | **Commission: The Freedom of the City** | common | implemented | Goal: hold three towns of 15 or more citizens. Reward: each of your towns of 15 or more citizens gains production equal to forty times its population. | Economic |
@@ -163,21 +162,21 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 |---|---|---|
 | **The Physiocrats** | improvement | Every improved tile gains +2 food, +2 production and +2 gold. |
 | **The Hydraulic Empire** | tall: waterworks | Worked tiles with fresh water gain +1 food and +1 production for each public work in their town. |
-| **The Cathedral Lodges** | tall: great works | The yields of every hex with a Manufactory are doubled. +30% production toward wonders, in every city with a Manufactory. +30% to Great Work points sent by your towns, in every city with a Manufactory. |
+| **The Cathedral Lodges** | tall: great works | Manufactories and the hexes beside them pay twice their yields. |
 | **The High Towns** | wide: highlands | Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it. |
-| **The Mandarinate** | wide: well-ordered realm | Each point of spare authority gives +1% science and culture, at most +30%. Each of your towns costs 1 more authority. |
-| **The Inward Roads** | wide: road network | Towns joined to your capital by road gain +20% science and culture. Your caravans may not travel to other empires. |
+| **The Mandarinate** | wide: well-ordered realm | Each point of spare authority gives +1% science and culture. |
+| **The Inward Roads** | wide: road network | Connected towns gain +20% science and culture. |
 
 **Orders**
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
 | **The Water Boards** | uncommon | implemented | Your public works yield twice as much. | Economic |
-| **The Mother City** | rare | implemented | Your capital gains +1 production and +1 culture for each citizen in the towns joined to it by road. | Civic |
+| **The Mother City** | rare | implemented | Your capital gains +1 production and +1 culture for each citizen in your connected towns. | Civic |
 | **The Keeps** | rare | implemented | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. | Economic |
 | **Commission: The Measure of the Land** | uncommon | implemented | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. | Civic |
 | **The Domesday Survey** | uncommon | implemented | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. | Wildcard |
-| **The Imperial Highways** | uncommon | implemented | +3% to Great Work points sent by your towns per city joined to your capital by road (at most +45%). | Economic |
+| **The Imperial Highways** | uncommon | implemented | +3% to Great Work points sent by your towns per connected town (at most +45%). | Economic |
 | **The Age of Improvement** | rare | implemented | The bonuses your cards give to improved tiles are doubled. This includes Doctrines, wonders and great people. | Wildcard |
 
 ## Tier V
@@ -215,6 +214,8 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Hearth Fire** | uncommon | Devotion | I | implemented | Towns you found start with a Shrine. | Economic |
 
 ## Retired rows
+
+The build of 2026-12-18 (`docs/plans/expansionist-build-2026-12-18.md`) retired five Doctrines: The Highland Clans, The Censors, The Contented City, The Curator of Waters and Human Sacrifice. The same build moved Empire Without End to Tier II. The new Orders of that build are in the small set (`data/smallSet.json`), so these tables do not list them.
 
 The November 24 review retired The Tinkers' Guild, The Great Migration and The Theodosian Walls.
 

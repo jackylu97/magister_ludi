@@ -217,7 +217,7 @@ describe('the pass’s two new houses', () => {
     expect(said('publicBath')).toContain('+3 food');
     // One point since batch TT1 (`docs/flags.md` (iiiiiii)), not two.
     expect(said('publicBath')).toContain(
-      '+1 happiness while this city is joined to your capital by road',
+      '+1 happiness while this city is connected',
     );
   });
 });

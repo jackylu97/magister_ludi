@@ -684,6 +684,10 @@ const DRAWN_IMPROVEMENT_PROPS: Partial<
   townKeep: keepTower,
   polder: polderDyke,
   outpost: outpostFlag,
+  // **The mill pond** (The Mill Ponds, the Expansionist build of 2026-12-18).
+  // Placeholder art: the polder's dyke in river blue, a bank holding back
+  // water, until the art pass draws one.
+  millPond: polderDyke,
   // **The Physic Garden** (Scientific batch S4, the Herbalists' Charter).
   // Placeholder art: the pasture's fence ring, drawn smaller and in green so it
   // reads as a hedged garden, until the art pass draws one. It is on the parts

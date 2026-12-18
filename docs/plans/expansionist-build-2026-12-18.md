@@ -104,7 +104,7 @@ The Expansionist Doctrines after the build. "Unchanged" means the live row stays
 | I | The Commanderies | `theCommanderies` | Unchanged. |
 | I | The Gift of the River | `theGiftOfTheRiver` | Worked tiles beside a river gain +1 food and +1 production. |
 | I | Bound to the Soil | `boundToTheSoil` | Workers gain +1 charge. Unique improvements gain +2 food and +3 production. |
-| I | The Office of Works (new) | | The first time you hold each kind of public work, gain 100 renown toward great engineers. Public works give twice their renown. |
+| I | The Ministry of Works (new; first written as The Office of Works, which is a live Order's name) | `theOfficeOfWorksDoctrine` | The first time you hold each kind of public work, gain 100 renown toward great engineers. Public works give twice their renown. |
 | II | Synoecism | `synoecism` | Your towns of six or more citizens grow 30% faster. |
 | II | The Georgics | `theGeorgics` | Every improved tile gains +1 food and +1 gold. |
 | II | Empire Without End (was Tier III) | `empireWithoutEnd` | Abilities that count towns within a range reach 3 hexes further. Towns within six hexes of your capital gain +3 production and +2 culture. |
@@ -139,7 +139,7 @@ Notes:
 
 ## 6. The word "connected"
 
-A **connected town** is a town joined to your capital by road. The capital is connected. Garden Provinces already says "Connected cities".
+A **connected town** is a town joined to your capital by road. Garden Provinces already says "Connected cities". As built, the capital itself is not a connected town, which is what the rule was before the build; the user has not ruled on this.
 
 - Every live small-set card and every Expansionist Doctrine that says "joined to your capital by road" says "connected" in its place. For example The Road Towns: "Connected towns gain +4 production and +1 happiness."
 - The term gets a hover note and a Compendium line, as a keyword does: "A connected town is joined to your capital by road."
@@ -150,3 +150,12 @@ A **connected town** is a town joined to your capital by road. The capital is co
 - Bump the save schema if any state shape changes.
 - Do not record the test games. The orchestrator records them after the build is read.
 - Update the deck sheet `docs/decks/expansionist.md`, `docs/orders-and-doctrines.md` and `docs/README.md` where a sync test or a count needs it.
+
+## Built (2026-12-18)
+
+Everything on this page is built, and no card was left out. Notes:
+
+- The new Tier I Doctrine is named **The Ministry of Works**, because a live Order is called The Office of Works.
+- The capital is not a connected town (see section 6).
+- The Granary, Aqueduct, Garden and Cistern give their renown through a `renown` effect on the row, not the row's `renown` field, because `buildingUpkeep` charges gold upkeep to rows with that field.
+- The six-seat standard recording ends at turn 106 now (one seat completes the Magnum Opus), so its late position moved from turn 107 to turn 101 (`LATE_BOT_TURN` in `test/sim/recordedGameSpecs.ts`).

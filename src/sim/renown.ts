@@ -53,7 +53,7 @@
  * hang forever behind a blocker nobody can answer.
  */
 
-import { type BuildingId, BUILDING_IDS, buildingDef, isWonder } from './buildingData';
+import { type BuildingId, BUILDING_IDS, buildingDef, isPublicWork, isWonder } from './buildingData';
 import type { Family } from './greatPeopleData';
 import { drawGreatPersonOffer } from './greatPeople';
 import { resourceRenown } from './resourceEffects';
@@ -352,6 +352,27 @@ function cityRenownRows(
   const buildingLines = [...lines];
   for (const share of shares) {
     const named = share.of;
+    // **A share over the public works keeps each line's family** (The Office
+    // of Works: "public works give twice their renown"). One line for each
+    // family the reached lines feed, in the order the families first appear,
+    // so the extra renown feeds the families the renown itself feeds.
+    if (named?.publicWork === true) {
+      const families: (Family | null)[] = [];
+      for (let at = 0; at < buildingLines.length; at++) {
+        const family = buildingLines[at]!.family;
+        if (renownShareReaches(rows[at]!, named) && !families.includes(family)) families.push(family);
+      }
+      for (const family of families) {
+        const over = foldRenown(
+          buildingLines.filter((line, at) => line.family === family && renownShareReaches(rows[at]!, named)),
+        );
+        const amount = (over * share.percent) / 100;
+        if (amount === 0) continue;
+        const line: RenownLine = { source: `${share.source} · ${city.name}`, family, amount, perTurn: true };
+        out.push(share.card === undefined ? { line } : { line, card: share.card });
+      }
+      continue;
+    }
     const over =
       named === undefined
         ? base
@@ -378,7 +399,11 @@ function cityRenownRows(
  * `docs/plans/doctrines-build-triage.md`). The fold and the bots both ask this.
  */
 export function renownShareReaches(id: BuildingId, rows: RenownShareRows): boolean {
-  return buildingDef(id).category === rows.category || (rows.wonder === true && isWonder(id));
+  return (
+    buildingDef(id).category === rows.category ||
+    (rows.wonder === true && isWonder(id)) ||
+    (rows.publicWork === true && isPublicWork(id))
+  );
 }
 
 /** The fold of a renown list — everything on it. The only sum of one. */

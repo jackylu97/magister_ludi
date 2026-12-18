@@ -202,7 +202,7 @@ import {
 // Dominion batch D8, from the evaluator for the same reason: the rule that
 // stops an empire founding cities (The Soldiers' Share), and the law's
 // percentages on a unit's cost (The Servian Reforms).
-import { cardBehaviorRule, cardLevyAftermaths, cardUnitCostLines, cityScopeAdmits } from './statecraft/evaluator';
+import { cardBehaviorRule, cardLevyAftermaths, cardRangedRule, cardUnitCostLines, cityScopeAdmits, connectedTownsInRange } from './statecraft/evaluator';
 import { lawIsCut } from './statecraft/evaluator';
 // The New Exchange: may this town raise a second copy of a building.
 import { secondBuildingCopyOpen } from './statecraft/evaluator';
@@ -2460,24 +2460,46 @@ export function doubledWork(
 ): ImprovementId | null {
   const work = tile.improvement;
   if (work === undefined || improvementDef(work).onePerTown !== true) return null;
-  if (alsoHeld.includes(work)) return work;
-  return townHoldsWork(state, city.id, tile, work) ? work : null;
+  const earlier = alsoHeld.filter((id) => id === work).length;
+  const held = townWorkCount(state, city.id, tile, work) + earlier;
+  return held >= uniqueWorkLimit(state, city.ownerId) ? work : null;
 }
 
 /**
- * Does this town hold the work on any hex but this one? A walk of the whole
- * owner array, because a town's hexes may lie beyond its work radius (a claim),
- * and the answer must cover every one of them (The Keeps' "one in each town").
- * Asked by the worker's build (`improvementGroundError`) and by a take
- * (`doubledWork`).
+ * **How many of each "one in each town" work a town of this empire may hold**:
+ * one, or two under The Master Builders (`secondUniqueImprovements`, the
+ * Expansionist build of 2026-12-18). The one reading of the limit, for the
+ * worker's build, the repair, a town's take of a hex and the worker's map.
  */
-export function townHoldsWork(state: GameState, townId: number, except: Tile, work: ImprovementId): boolean {
+export function uniqueWorkLimit(state: GameState, playerId: number): number {
+  return cardActionRule(state, playerId, 'secondUniqueImprovements') ? 2 : 1;
+}
+
+/**
+ * How many hexes of this town other than `except` carry the work. A walk of
+ * the whole owner array, because a town's hexes may lie beyond its work radius
+ * (a claim), and the answer must cover every one of them (The Keeps' "one in
+ * each town").
+ */
+export function townWorkCount(state: GameState, townId: number, except: Tile, work: ImprovementId): number {
   const skip = tileIndex(state.map, except.col, except.row);
+  let held = 0;
   for (let index = 0; index < state.tileOwner.length; index++) {
     if (index === skip || state.tileOwner[index] !== townId) continue;
-    if (state.map.tiles[index]?.improvement === work) return true;
+    if (state.map.tiles[index]?.improvement === work) held += 1;
   }
-  return false;
+  return held;
+}
+
+/**
+ * Does this town already hold as many of the work, on hexes but this one, as
+ * its owner may hold (`uniqueWorkLimit`)? Asked by the worker's build
+ * (`improvementGroundError`) and the repair.
+ */
+export function townHoldsWork(state: GameState, townId: number, except: Tile, work: ImprovementId): boolean {
+  const owner = cityById(state, townId)?.ownerId;
+  const limit = owner === undefined ? 1 : uniqueWorkLimit(state, owner);
+  return townWorkCount(state, townId, except, work) >= limit;
 }
 
 /**
@@ -3219,6 +3241,11 @@ function chooseCitizens(
  *      of 2026-11-27). The mission pays no yields, but the hex now carries an
  *      improvement, which a line about the hexes beside a work can read, so
  *      the hex and the towns beside it are refreshed as for a holy site.
+ *  38. Production paid again to the connected towns around a town
+ *      (`payConnectedNeighbours`, the Expansionist build of 2026-12-18): The
+ *      Corvée's half of a levy and The Builder Kings' copy of a great
+ *      engineer's rush. Each town paid settles its queue and is re-seated,
+ *      for entry 3's reason.
  *
  * `assignCitizens` therefore has exactly two callers in the simulation: this,
  * and `collectYields` — the phase that owns it. `test/sim/cities.test.ts`
@@ -7257,6 +7284,47 @@ export function settleProductionWindfall(
   // not read the citizens.
   if (done.length > 0) refreshCityDerived(state, city);
   return done;
+}
+
+/**
+ * **Production paid again to the connected towns around a town** (the
+ * Expansionist build of 2026-12-18): The Corvée's half of a levy's production
+ * (`levyPaysConnectedNeighbours`, from `levyAt`) and The Builder Kings' copy of
+ * a great engineer's rush (`engineerRushPaysConnectedNeighbours`, from
+ * `greatPersonActAt`).
+ *
+ * - The towns paid are the owner's connected towns within the rule's range of
+ *   `from` (`connectedTownsInRange`, lengthened by Empire Without End), other
+ *   than `from` and the towns in `except` (the town the production already
+ *   went to).
+ * - Each town banks `hammers` into its basket and settles through
+ *   `settleProductionWindfall`, as any mid-turn production does. It is then
+ *   re-seated (register entry 38 of `refreshCityDerived`), because a town that
+ *   finished nothing is not re-seated by that helper.
+ * - The production is not a windfall of Entry XVIII: it is a copy of a figure
+ *   already composed, so no rider is paid on it.
+ *
+ * Returns the ids of the towns paid, in founding order.
+ */
+export function payConnectedNeighbours(
+  state: GameState,
+  from: City,
+  hammers: number,
+  rule: 'levyPaysConnectedNeighbours' | 'engineerRushPaysConnectedNeighbours',
+  except: readonly number[] = [],
+): number[] {
+  if (hammers <= 0) return [];
+  const ranged = cardRangedRule(state, from.ownerId, rule);
+  if (ranged === null) return [];
+  const paid: number[] = [];
+  for (const town of connectedTownsInRange(state, from, ranged.range)) {
+    if (except.includes(town.id)) continue;
+    town.hammerBasket += hammers;
+    settleProductionWindfall(state, town);
+    refreshCityDerived(state, town);
+    paid.push(town.id);
+  }
+  return paid;
 }
 
 /**

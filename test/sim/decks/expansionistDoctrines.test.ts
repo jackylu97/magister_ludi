@@ -10,6 +10,11 @@ import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
  * Wildwood Compact, The Planted Towns and Arcadia. Batch DT13 adds The Hydraulic
  * Empire, The Builder Kings and The Censors. Batch DT19 adds the deck's last,
  * Human Sacrifice.
+ *
+ * The Expansionist build of 2026-12-18 retired five rows and changed eleven.
+ * A test of a row's old text lends the row its old effects (`BEFORE`), so the
+ * shapes those effects use keep their coverage. The new rows and the new
+ * texts are tested in `expansionistBuild.test.ts`.
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -112,19 +117,18 @@ import { evenMeter } from '../meterHelpers';
 const ROWS: readonly (readonly [string, number])[] = [
   ['boundToTheSoil', 1],
   ['theGiftOfTheRiver', 1],
-  ['theHighlandClans', 1],
   ['theCommanderies', 1],
+  ['theOfficeOfWorksDoctrine', 1],
   ['theGeorgics', 2],
   ['synoecism', 2],
-  ['theCuratorOfWaters', 2],
-  ['humanSacrifice', 2],
-  ['theCensors', 2],
+  ['empireWithoutEnd', 2],
+  ['theRoyalRoad', 2],
+  ['theCorveeDoctrine', 2],
   ['cropRotation', 3],
-  ['theContentedCity', 3],
   ['theBuilderKings', 3],
-  ['empireWithoutEnd', 3],
   ['allRoadsLeadToRome', 3],
   ['thePlantedTowns', 3],
+  ['theFreeImperialCities', 3],
   ['thePhysiocrats', 4],
   ['theHydraulicEmpire', 4],
   ['theCathedralLodges', 4],
@@ -132,6 +136,67 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theMandarinate', 4],
   ['theInwardRoads', 4],
 ];
+
+/** The rows the build of 2026-12-18 retired. Each keeps its row, for saves. */
+const RETIRED: readonly string[] = ['theHighlandClans', 'theCensors', 'theContentedCity', 'theCuratorOfWaters', 'humanSacrifice'];
+
+/**
+ * The effects of the rows the build of 2026-12-18 changed, as they stood
+ * before it. A test of the old text lends a row these, so the shapes keep
+ * their coverage.
+ */
+const BEFORE: Record<string, CardEffect[]> = {
+  boundToTheSoil: [
+    { kind: 'unitStat', stat: 'charges', amount: 1, class: { type: 'worker' } },
+    { kind: 'pays', where: 'hex', on: { test: 'improvement', improvement: 'farm' }, food: 1, production: 1 },
+  ],
+  theGiftOfTheRiver: [
+    { kind: 'pays', where: 'hex', food: 1, production: 1, on: { test: 'river' } },
+    { kind: 'happiness', amount: -1, per: 'city', scope: { test: 'notFreshwater' } },
+  ],
+  synoecism: [
+    { kind: 'rulePercent', rule: 'growthSurplus', percent: 30, scope: { test: 'populationAtLeast', value: 6 } },
+    { kind: 'meterRule', rule: 'cityCost', delta: 1, scope: { test: 'notCaptured' } },
+  ],
+  theGeorgics: [
+    { kind: 'workAge', factor: 2 },
+    { kind: 'pays', where: 'hex', production: 1, on: { test: 'all', of: [{ test: 'improved' }, { test: 'standingSince', turns: 20 }] } },
+  ],
+  empireWithoutEnd: [{ kind: 'authority', amount: 1, per: 'city' }],
+  theBuilderKings: [
+    { kind: 'productionBonus', category: 'wonder', percent: 25 },
+    { kind: 'pays', where: 'hex', basis: 'count', count: 'wonders', within: 'city', on: { test: 'improvement', improvement: 'manufactory' }, production: 2 },
+  ],
+  allRoadsLeadToRome: [
+    { kind: 'pays', where: 'city', basis: 'count', scope: { test: 'capital' }, count: 'citiesAdmitted', admits: { test: 'connected' }, to: 'production', percent: 3, stage: 'city', max: 15 },
+    { kind: 'pays', where: 'city', basis: 'count', scope: { test: 'capital' }, count: 'citiesAdmitted', admits: { test: 'connected' }, to: 'gold', percent: 3, stage: 'city', max: 15 },
+    { kind: 'meterRule', rule: 'cityCost', delta: 2, scope: { test: 'notConnected' } },
+  ],
+  thePlantedTowns: [
+    { kind: 'foundingRider', population: 3, building: 'monument' },
+    { kind: 'rule', rule: 'trainedSettlerCostsCitizen' },
+  ],
+  theCathedralLodges: [
+    { kind: 'pays', where: 'hex', wholePercent: 100, on: { test: 'improvement', improvement: 'manufactory' } },
+    { kind: 'productionBonus', category: 'wonder', percent: 30, scope: { test: 'hasImprovement', improvement: 'manufactory' } },
+    { kind: 'greatWorkBonus', percent: 30, scope: { test: 'hasImprovement', improvement: 'manufactory' } },
+  ],
+  theMandarinate: [
+    { kind: 'pays', where: 'empire', basis: 'count', count: 'authoritySurplus', to: 'science', percent: 1, stage: 'empire', max: 30 },
+    { kind: 'pays', where: 'empire', basis: 'count', count: 'authoritySurplus', to: 'culture', percent: 1, stage: 'empire', max: 30 },
+    { kind: 'meterRule', rule: 'cityCost', delta: 1 },
+  ],
+  theInwardRoads: [
+    { kind: 'percentYields', yield: 'science', percent: 20, scope: { test: 'connected' } },
+    { kind: 'percentYields', yield: 'culture', percent: 20, scope: { test: 'connected' } },
+    { kind: 'rule', rule: 'noForeignRoutes' },
+  ],
+};
+
+/** Lends a changed row its effects from before the build of 2026-12-18. */
+function asBefore(id: string): void {
+  lend(id, BEFORE[id]!);
+}
 
 /** Lent rows, put back after each test, so a failed test cannot leak one into the next. */
 const lent: (() => void)[] = [];
@@ -242,7 +307,12 @@ describe('batch DT2: the rows', () => {
         expect(def.retired, id).toBeUndefined();
         expect(poolDoctrines(def.tier), id).toContain(id);
     }
-    expect([...DECK_FILE_DOCTRINES.expansionist].sort()).toEqual(ROWS.map(([id]) => id).sort());
+    for (const id of RETIRED) {
+      const def = doctrineDef(id as DoctrineId);
+      expect(def.retired, id).toBe(true);
+      expect(poolDoctrines(def.tier), id).not.toContain(id);
+    }
+    expect([...DECK_FILE_DOCTRINES.expansionist].sort()).toEqual([...ROWS.map(([id]) => id), ...RETIRED].sort());
   });
 });
 
@@ -259,7 +329,8 @@ describe('Bound to the Soil', () => {
     expect(createUnit(state, 1, 'worker', 4, 2).chargesLeft).toBe(before);
   });
 
-  it('adds food and production to a farm and leaves forest gardens and bare ground unchanged', () => {
+  it('adds food and production to a farm and leaves forest gardens and bare ground unchanged (the row before 2026-12-18)', () => {
+    asBefore('boundToTheSoil');
     const state = bareState();
     const city = town(state, 5, 5, 4);
     raiseImprovement(at(state, 5, 4), 'forestGarden', 0);
@@ -296,7 +367,8 @@ describe('The Gift of the River', () => {
     expect(hexPays(state, city, 6, 5)).toEqual(shoreBefore);
   });
 
-  it('costs one happiness for each town away from fresh water, and nothing for a town on it', () => {
+  it('costs one happiness for each town away from fresh water, and nothing for a town on it (the row before 2026-12-18)', () => {
+    asBefore('theGiftOfTheRiver');
     const state = bareState(24, 10);
     const wet = town(state, 3, 3);
     at(state, wet.col, wet.row).freshwater = true;
@@ -376,7 +448,8 @@ describe('Synoecism', () => {
     expect(foldGrowthPercent(explainGrowthPercent(state, small))).toBe(smallBefore);
   });
 
-  it('charges 1 more for the capital, a town already founded and one founded later (batch DT19c)', () => {
+  it('charges 1 more for the capital, a town already founded and one founded later (batch DT19c) (the row before 2026-12-18)', () => {
+    asBefore('synoecism');
     const state = bareState(30, 10);
     const capital = town(state, 3, 3);
     const earlier = town(state, 12, 3);
@@ -392,7 +465,8 @@ describe('Synoecism', () => {
     expect(townWrit(state, later)).toBe(plainQuote + 1);
   });
 
-  it('quotes the first town of a seat at 1, as the meter charges it', () => {
+  it('quotes the first town of a seat at 1, as the meter charges it (the row before 2026-12-18)', () => {
+    asBefore('synoecism');
     const state = bareState();
     hold(state, 'synoecism');
     expect(foundingQuote(state, 5, 5)).toBe(1);
@@ -650,7 +724,8 @@ describe('The Contented City', () => {
 });
 
 describe('Empire Without End', () => {
-  it('gives +1 authority for each town held', () => {
+  it('gives +1 authority for each town held (the row before 2026-12-18)', () => {
+    asBefore('empireWithoutEnd');
     const state = bareState(30, 10);
     town(state, 3, 3);
     town(state, 12, 3);
@@ -722,7 +797,8 @@ describe('The Cathedral Lodges', () => {
     expect(hexPays(state, city, 6, 5)).toEqual(farm);
   });
 
-  it('gives a town with a Manufactory +30% toward wonders and Great Work points, and nothing else', () => {
+  it('gives a town with a Manufactory +30% toward wonders and Great Work points, and nothing else (the row before 2026-12-18)', () => {
+    asBefore('theCathedralLodges');
     const state = bareState(24, 10);
     const works = town(state, 5, 5, 4);
     const other = town(state, 16, 5, 4);
@@ -832,7 +908,8 @@ describe('The Mandarinate', () => {
     return { science: on('science'), culture: on('culture'), stages: lines.map((line) => line.stage) };
   }
 
-  it('stops at +30%, and pays nothing when authority is negative', () => {
+  it('stops at +30%, and pays nothing when authority is negative (the row before 2026-12-18)', () => {
+    asBefore('theMandarinate');
     const state = bareState(24, 10);
     const city = town(state, 5, 5, 4);
     hold(state, 'theMandarinate');
@@ -848,7 +925,8 @@ describe('The Mandarinate', () => {
     expect(rates(state, city)).toEqual({ science: 0, culture: 0, stages: [] });
   });
 
-  it('charges 1 more for each town, the capital, founded and captured alike (batch DT19c)', () => {
+  it('charges 1 more for each town, the capital, founded and captured alike (batch DT19c) (the row before 2026-12-18)', () => {
+    asBefore('theMandarinate');
     const state = bareState(30, 10);
     const capital = town(state, 3, 3);
     const founded = town(state, 12, 3);
@@ -871,7 +949,8 @@ describe('The Mandarinate', () => {
     expect(foundingQuote(first, 5, 5)).toBe(1);
   });
 
-  it('cancels against The Commanderies, as the proposal intended', () => {
+  it('cancels against The Commanderies, as the proposal intended (the row before 2026-12-18)', () => {
+    asBefore('theMandarinate');
     const state = bareState(24, 10);
     town(state, 3, 3);
     const founded = town(state, 12, 3);
@@ -889,7 +968,7 @@ describe('The Mandarinate', () => {
     bumpRevision(state);
     const before = foldCity(state, city);
     expect(before.culture).toBeGreaterThan(0);
-    lend('theMandarinate', [...doctrineDef('theMandarinate').effects, { kind: 'authority', amount: 100 }]);
+    lend('theMandarinate', [...BEFORE.theMandarinate!, { kind: 'authority', amount: 100 }]);
     hold(state, 'theMandarinate');
     expect(foldCity(state, city).culture).toBeCloseTo(before.culture * 1.3, 6);
   });
@@ -1059,9 +1138,11 @@ describe('The Curator of Waters (batch DT6)', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
     hold(state, 'theCuratorOfWaters');
-    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'garden', 'publicBath', 'cistern']) {
+    for (const id of ['granary', 'aqueduct', 'watermill', 'garden', 'publicBath', 'cistern']) {
       expect(curatorPercent(state, city, { kind: 'building', id }), id).toBe(50);
     }
+    // The Harbour is a gold building since the build of 2026-12-18.
+    expect(curatorPercent(state, city, { kind: 'building', id: 'harbour' })).toBe(0);
     expect(curatorPercent(state, city, { kind: 'building', id: 'monument' })).toBe(0);
     expect(curatorPercent(state, city, { kind: 'building', id: 'pyramids' })).toBe(0);
     expect(curatorPercent(state, city, { kind: 'unit', id: 'settler' })).toBe(0);
@@ -1126,7 +1207,8 @@ describe('All Roads Lead to Rome (batch DT6)', () => {
     expect(capitalShares(state, capital)).toEqual({ production: 6, gold: 6 });
   });
 
-  it('stops at +45%, however many towns the roads reach', () => {
+  it('stops at +45%, however many towns the roads reach (the row before 2026-12-18)', () => {
+    asBefore('allRoadsLeadToRome');
     const state = bareState(90, 6);
     const capital = town(state, 2, 3, 4);
     for (let col = 7; col <= 82; col += 5) town(state, col, 3, 1);
@@ -1137,7 +1219,8 @@ describe('All Roads Lead to Rome (batch DT6)', () => {
     expect(capitalShares(state, capital)).toEqual({ production: 45, gold: 45 });
   });
 
-  it('charges 2 more authority for a town not joined, and nothing for a joined town', () => {
+  it('charges 2 more authority for a town not joined, and nothing for a joined town (the row before 2026-12-18)', () => {
+    asBefore('allRoadsLeadToRome');
     const { state, joined, apart } = roads();
     const before = { joined: townWrit(state, joined), apart: townWrit(state, apart) };
     hold(state, 'allRoadsLeadToRome');
@@ -1154,7 +1237,8 @@ describe('All Roads Lead to Rome (batch DT6)', () => {
     expect(townWrit(state, capital)).toBe(0);
   });
 
-  it('lifts the charge the turn the road reaches the town', () => {
+  it('lifts the charge the turn the road reaches the town (the row before 2026-12-18)', () => {
+    asBefore('allRoadsLeadToRome');
     const { state, apart } = roads();
     hold(state, 'allRoadsLeadToRome');
     const charged = townWrit(state, apart);
@@ -1207,7 +1291,8 @@ describe('The Inward Roads (batch DT7)', () => {
     }
   });
 
-  it('refuses a caravan to another empire, byte-identical, and leaves home routes open', () => {
+  it('refuses a caravan to another empire, byte-identical, and leaves home routes open (the row before 2026-12-18)', () => {
+    asBefore('theInwardRoads');
     const { state, capital, joined, abroad } = board();
     expect(routeStartable(state, 0, capital.id, abroad.id)).toBeNull();
     hold(state, 'theInwardRoads');
@@ -1257,7 +1342,8 @@ function workOnly(state: GameState, city: City, ...hexes: (readonly [number, num
 }
 
 describe('The Georgics (batch DT12)', () => {
-  it('pays its +1 production from ten real turns, because a work counts as twice as old', () => {
+  it('pays its +1 production from ten real turns, because a work counts as twice as old (the row before 2026-12-18)', () => {
+    asBefore('theGeorgics');
     const state = bareState();
     state.turn = 40;
     const city = town(state, 5, 5, 4);
@@ -1287,7 +1373,8 @@ describe('The Georgics (batch DT12)', () => {
     ).toBe(true);
   });
 
-  it('compares twice the real age and adds nothing to it', () => {
+  it('compares twice the real age and adds nothing to it (the row before 2026-12-18)', () => {
+    asBefore('theGeorgics');
     // Break the Sod's reward once added ten turns here. Batch DS3 changed that
     // reward to a farm yield, so the factor is the only age law left.
     const state = bareState();
@@ -1303,7 +1390,8 @@ describe('The Georgics (batch DT12)', () => {
     expect(tileConditionHolds(ten, TWENTY_TURNS, undefined, undefined, state.turn, ground)).toBe(true);
   });
 
-  it('reaches a town scope that asks a work’s age, and leaves a building’s age and the hex’s stamp alone', () => {
+  it('reaches a town scope that asks a work’s age, and leaves a building’s age and the hex’s stamp alone (the row before 2026-12-18)', () => {
+    asBefore('theGeorgics');
     const state = bareState();
     state.turn = 40;
     const city = town(state, 5, 5, 4);
@@ -1345,7 +1433,8 @@ describe('The Planted Towns (batch DT12)', () => {
     return city;
   }
 
-  it('founds a town of four citizens with a Monument, all four at work', () => {
+  it('founds a town of four citizens with a Monument, all four at work (the row before 2026-12-18)', () => {
+    asBefore('thePlantedTowns');
     const state = bareState();
     hold(state, 'thePlantedTowns');
     const city = foundCityAt(state, 0, at(state, 5, 5));
@@ -1355,7 +1444,8 @@ describe('The Planted Towns (batch DT12)', () => {
     expect(foundCityAt(state, 1, at(state, 1, 1)).population).toBe(1);
   });
 
-  it('takes a citizen for a trained settler, and re-seats the town at once', () => {
+  it('takes a citizen for a trained settler, and re-seats the town at once (the row before 2026-12-18)', () => {
+    asBefore('thePlantedTowns');
     const state = bareState();
     hold(state, 'thePlantedTowns');
     const city = raising(state, 5, 'settler');
@@ -1366,7 +1456,8 @@ describe('The Planted Towns (batch DT12)', () => {
     expect(city.workedTiles).toHaveLength(4);
   });
 
-  it('takes the same citizen when a windfall finishes the settler', () => {
+  it('takes the same citizen when a windfall finishes the settler (the row before 2026-12-18)', () => {
+    asBefore('thePlantedTowns');
     const state = bareState();
     hold(state, 'thePlantedTowns');
     const city = raising(state, 5, 'settler');
@@ -1375,7 +1466,8 @@ describe('The Planted Towns (batch DT12)', () => {
     expect(city.workedTiles).toHaveLength(4);
   });
 
-  it('takes nothing for a bought, a levied or a free settler', () => {
+  it('takes nothing for a bought, a levied or a free settler (the row before 2026-12-18)', () => {
+    asBefore('thePlantedTowns');
     const state = bareState();
     hold(state, 'thePlantedTowns');
     const city = raising(state, 5);
@@ -1389,7 +1481,8 @@ describe('The Planted Towns (batch DT12)', () => {
     expect(city.population).toBe(5);
   });
 
-  it('takes nothing for a settler bought through the command, and only the levy’s own citizen for a levied one', () => {
+  it('takes nothing for a settler bought through the command, and only the levy’s own citizen for a levied one (the row before 2026-12-18)', () => {
+    asBefore('thePlantedTowns');
     const state = bareState();
     hold(state, 'thePlantedTowns');
     const city = raising(state, 5);
@@ -1410,7 +1503,8 @@ describe('The Planted Towns (batch DT12)', () => {
     expect(city.population).toBe(4);
   });
 
-  it('takes nothing for another trained unit, and nothing without the Doctrine', () => {
+  it('takes nothing for another trained unit, and nothing without the Doctrine (the row before 2026-12-18)', () => {
+    asBefore('thePlantedTowns');
     const state = bareState();
     hold(state, 'thePlantedTowns');
     const city = raising(state, 5, 'worker');
@@ -1422,7 +1516,8 @@ describe('The Planted Towns (batch DT12)', () => {
     expect(plain.population).toBe(5);
   });
 
-  it('sets aside a further settler the smaller town may not raise, and only that row', () => {
+  it('sets aside a further settler the smaller town may not raise, and only that row (the row before 2026-12-18)', () => {
+    asBefore('thePlantedTowns');
     const state = bareState();
     hold(state, 'thePlantedTowns');
     const city = raising(state, 2, 'settler', 'settler', 'worker');
@@ -1431,7 +1526,8 @@ describe('The Planted Towns (batch DT12)', () => {
     expect(city.queue.map((row) => row.id)).toEqual(['worker']);
   });
 
-  it('leaves a town its last citizen', () => {
+  it('leaves a town its last citizen (the row before 2026-12-18)', () => {
+    asBefore('thePlantedTowns');
     const state = bareState();
     hold(state, 'thePlantedTowns');
     const city = raising(state, 1);
@@ -1579,26 +1675,27 @@ describe('The Hydraulic Empire (batch DT13)', () => {
   });
 
 
-  it('reaches seven at most, because a town can hold seven public works', () => {
+  it('reaches six with the six ordinary public works, and leaves the Harbour out (the build of 2026-12-18)', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
     wet(state, city, 5, 4);
-    const before = hexPays(state, city, 5, 4);
+    const plain = hexPays(state, city, 5, 4);
     for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'garden', 'publicBath', 'cistern']) {
       addBuilding(state, city, id as never);
     }
     bumpRevision(state);
     hold(state, 'theHydraulicEmpire');
     expect(hexPays(state, city, 5, 4)).toEqual({
-      ...before,
-      food: before.food + 7,
-      production: before.production + 7,
+      ...plain,
+      food: plain.food + 6,
+      production: plain.production + 6,
     });
   });
 });
 
 describe('The Builder Kings (batch DT13)', () => {
-  it('pays a Manufactory +2 production for each wonder in the town working it', () => {
+  it('pays a Manufactory +2 production for each wonder in the town working it (the row before 2026-12-18)', () => {
+    asBefore('theBuilderKings');
     const state = bareState(24, 10);
     const city = town(state, 3, 3, 3);
     const other = town(state, 15, 3, 3);
@@ -1624,7 +1721,8 @@ describe('The Builder Kings (batch DT13)', () => {
     ).toBe(false);
   });
 
-  it('does not count the Magnum Opus as a wonder', () => {
+  it('does not count the Magnum Opus as a wonder (the row before 2026-12-18)', () => {
+    asBefore('theBuilderKings');
     const state = bareState();
     const city = town(state, 5, 5, 3);
     raiseImprovement(at(state, 5, 4), 'manufactory', 0);
@@ -1634,7 +1732,8 @@ describe('The Builder Kings (batch DT13)', () => {
     expect(scopedCardTileLines(state, city)).toEqual([]);
   });
 
-  it('gives +25% production toward a wonder, and not toward the Magnum Opus or an ordinary row', () => {
+  it('gives +25% production toward a wonder, and not toward the Magnum Opus or an ordinary row (the row before 2026-12-18)', () => {
+    asBefore('theBuilderKings');
     const state = bareState();
     const city = town(state, 5, 5, 3);
     hold(state, 'theBuilderKings');
@@ -1648,7 +1747,8 @@ describe('The Builder Kings (batch DT13)', () => {
     expect(percent('unit', 'settler')).toBe(0);
   });
 
-  it('is doubled with the rest of the hex under The Cathedral Lodges', () => {
+  it('is doubled with the rest of the hex under The Cathedral Lodges (the row before 2026-12-18)', () => {
+    asBefore('theBuilderKings');
     const state = bareState();
     const city = town(state, 5, 5, 3);
     raiseImprovement(at(state, 5, 4), 'manufactory', 0);
