@@ -5416,3 +5416,13 @@ Settled (not built):
 
 Retire: The Highland Clans, The Censors, The Contented City. Open: a Tier I Doctrine in place of The Curator of Waters, a levy Doctrine in place of Human Sacrifice, and the figure for Empire Without End ("Abilities with a tile range are 3 higher. Cities within 6 hexes of your capital gain X").
 
+The user, on the three open Doctrines: *"abilities that count towns within a range sounds good, i dont mean for it to count outputosts or staked claims. Lets do C for the tier 1 doctrine. B for tier 2 sounds so interesting, lets use that for now."*
+
+| Tier | Doctrine | Text |
+|---|---|---|
+| I | The Office of Works | The first time you hold each kind of public work, gain 100 renown toward great engineers. Public works give twice their renown. |
+| II | Empire Without End | Abilities that count towns within a range reach 3 hexes further. Towns within six hexes of your capital gain +3 production and +2 culture. (The figures are Claude's.) |
+| II | The Corvée | A levy in one town also pays every connected town within six hexes half as much. |
+
+The Curator of Waters and Human Sacrifice retire. The range rule does not apply to Outposts or The Staked Claims.
+
