@@ -5432,3 +5432,9 @@ The user: *"wdym by a granary in a town with no roads feeds its connected neighb
 
 Claude, 2026-12-18: the new Expansionist card "The Curators of Works" is renamed **The Clerks of Works**, because Scientific already has a live card called The Curators of Works (public works give +1 science and +1 happiness). The text does not change.
 
+### The Expansionist build is on `decks` (2026-12-18)
+
+Commit `8b614eb7` builds all of `docs/plans/expansionist-build-2026-12-18.md`; its "Built" section has the notes. Claude named the new Tier I Doctrine **The Ministry of Works**, because a live Order is called The Office of Works.
+
+**Open:** is the capital a connected town? As built it is not, as before the build. So The Royal Post, The Royal Road, The Staple Towns, The Same Track and The Inward Roads pay the capital nothing.
+
