@@ -4,8 +4,8 @@ The user, 2026-12-17: *"i'd like to make reference photos for astra to create 3d
 
 - This page has Midjourney prompts for reference pictures. Astra models the 3D environments from the pictures.
 - It changes no game data and no code.
-- The style is the splash art's (`docs/plans/splash-art-prompts-2026-11-21.md`, section 1): flat planes of matte colour, hard edges, no outlines, a low warm sun from the left, blue-violet shadows, a deep ultramarine sky, and cream, salmon, lapis, vermilion and gold.
-- The difference from the splash art: these pictures must show form that a modeller can read. So each prompt asks for a three-quarter view, the whole thing in the frame, and faceted solid shapes.
+- The style is the splash art's, as in the age paintings (`docs/splash-art-brief-2026-11-19.md`, section 5): flat gouache, hard-edged planes, grained paper, a low warm sun from the left, blue-violet shadows, a deep ultramarine sky.
+- The user, 2026-12-18: *"can you redo the prompts, use the style keywords: gouache painting, illustrated tarot instead of the 3d style keywords. Lets just make them in the style of our splash art (like for the age splashes) and see what astra is able to do with the reference"*. So the tails say "gouache painting, illustrated tarot", and nothing in them asks for a 3D look.
 - Add the same `--sref` and other values that made the splash art.
 
 ## The two tails
@@ -15,13 +15,13 @@ Each prompt is a subject part, then one of these tails, word for word.
 **Object tail (one thing, 1:1)**
 
 ```text
-the whole object in the frame with plain space around it, three-quarter view from a little above, stylised 3D model, faceted flat planes of matte colour, hard edges, no outlines, simple clear shapes, low warm sun from the left, one blue-violet shadow on plain ground, plain deep ultramarine backdrop, lapis blue, cream, vermilion and gold, matte --ar 1:1 --no text, lettering, writing, people, border, frame, signature, watermark
+gouache painting, illustrated tarot, the subject in the centre with wide plain space around it, flat gouache on grained paper, simplified hard-edged planes of colour, no outlines, low warm sun from the left, blue-violet shadow, plain deep ultramarine sky, lapis blue, cream, vermilion and gold, matte, very little fine detail --ar 1:1 --no text, lettering, writing, people, border, frame, black bars, letterbox, signature, watermark, numerals, glyphs, symbols, runes
 ```
 
 **Room tail (a place, 16:9)**
 
 ```text
-wide view from a raised corner, stylised 3D diorama, faceted flat planes of matte colour, hard edges, no outlines, simple clear shapes, low warm late-afternoon sun from the left, long blue-violet shadows, deep ultramarine sky, cream and salmon-orange stone, lapis blue, vermilion and gold accents, matte --ar 16:9 --no text, lettering, writing, people, border, frame, black bars, signature, watermark
+gouache painting, illustrated tarot, flat gouache on grained paper, simplified hard-edged planes of colour, no outlines, low warm late-afternoon sun from the left, cream and salmon-orange stone, blue-violet shadows, deep ultramarine sky, towering apricot-lit cumulus clouds, lapis blue, vermilion and gold accents, matte, very little fine detail --ar 16:9 --no text, lettering, writing, people, border, frame, black bars, letterbox, signature, watermark, numerals, glyphs, symbols, runes
 ```
 
 ## Rules for the subject part
@@ -30,7 +30,7 @@ wide view from a raised corner, stylised 3D diorama, faceted flat planes of matt
 - A thing that could carry writing is "blank", "plain" or "smooth" (a page, a banner, a scroll, a plaque).
 - No symbol of a living religion. A reliquary is a shape of gold, glass and enamel with nothing drawn on it.
 - Keep these words out: poster, print, cover, cinematic, detailed, intricate, realistic, photo, map, chart, diagram, symbol, inscription.
-- For a second view of the same thing, add "seen from the front" or "seen from the side" in place of "three-quarter view".
+- For a second view of the same thing, add "seen from the front" or "seen from the side" to the subject.
 
 ## 1. Ornate cabinets
 
@@ -66,10 +66,10 @@ A heavy Renaissance writing desk of dark walnut with gold inlay lines and carved
 A magister's study with a great walnut desk in the middle on a lapis blue rug, a blank open book and a round game board of glass beads on the desk, a tall arched window on the left with the sea far below, bookshelves on the far wall, a brass orrery on a stand in one corner, a hanging brass lamp, a red and cream tiled floor,
 ```
 
-**2c. The desk from above** (object tail; replace "three-quarter view from a little above" with "seen from directly above")
+**2c. The desk from above** (object tail)
 
 ```text
-The top of a magister's walnut desk laid out with care, a blank open book in the middle, a round game board with coloured glass beads on the right, a brass compass and dividers, a red wax seal and a candle on the left, a quill, a small hourglass, three gold coins,
+The top of a magister's walnut desk seen from directly above, laid out with care, a blank open book in the middle, a round game board with coloured glass beads on the right, a brass compass and dividers, a red wax seal and a candle on the left, a quill, a small hourglass, three gold coins,
 ```
 
 ## 3. An arcane landscape with the ocean in view
@@ -114,19 +114,19 @@ Six flag standards standing in a carved walnut rack, gilded poles with different
 
 ## 5. A general spread of 3D items
 
-**5a. The magister's instruments** (object tail; replace "the whole object" with "all the objects")
+**5a. The magister's instruments** (object tail)
 
 ```text
 Twelve small objects set out in three neat rows on a plain cream surface, each apart from the others, a brass astrolabe, an hourglass, a closed leather book with gold corners, a blank rolled scroll with a red ribbon, a glass flask of blue liquid, a brass key, a candle in a holder, a pair of dividers, a small chest with a domed lid, a red wax seal stamp, a lapis blue glass bead on a cord, a gold coin,
 ```
 
-**5b. The treasures** (object tail; replace "the whole object" with "all the objects")
+**5b. The treasures** (object tail)
 
 ```text
 Nine objects set out in three neat rows on a plain cream surface, each apart from the others, a gold crown with red stones, a sceptre, an orb, a jewelled goblet, a small ivory casket, a bronze oil lamp, a string of pearls on a blue cushion, a silver hand mirror, a stack of gold coins,
 ```
 
-**5c. The trade goods** (object tail; replace "the whole object" with "all the objects")
+**5c. The trade goods** (object tail)
 
 ```text
 Nine objects set out in three neat rows on a plain cream surface, each apart from the others, a bolt of red silk, a sack of grain, a clay amphora, a small wooden crate of oranges, a coil of rope, an ingot of iron, a basket of blue dye cakes, a barrel, a bundle of furs,
