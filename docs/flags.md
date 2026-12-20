@@ -5483,3 +5483,10 @@ The user, on Claude's first project draft: *"i think science could use a better 
 - The burst and the renown are each a multiple of the production cost.
 - The temporary effect is +3 happiness and an amount of the yield for each citizen, for ten turns. It is not a percentage.
 - A project must be a good choice for an empty queue, and about as cheap as a building.
+
+The user, on the second project draft: *"gold should give +2 of its yield for every two citizens. i agree with not being able to stack the same project. What about something like, symposium? The conference? something along those lines, an event celebrating science?"*
+
+- The gold project's effect is +1 gold for each citizen. The other four give +1 of their yield for every two citizens.
+- The same project does not stack in one town. Its ten turns start again. Different projects add up.
+- The science project needs a name for an event that celebrates science. Not ruled.
+- Claude's second draft, which the user did not object to: cost by age 40 / 70 / 120 / 200 / 320; burst of food 1 × cost, gold 2 ×, science ½ ×, culture ½ ×, faith 1 ×; renown 0.2 × cost; +3 happiness for ten turns.
