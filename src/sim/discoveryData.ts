@@ -137,6 +137,12 @@ export interface DiscoveryPrice {
   multiple?: number;
   divide?: number;
   /**
+   * `divide` for each research age, where a row's share changes with the age
+   * (the ruling of 2026-12-20: the science reward is halved in ages 3 and 4).
+   * An age past the end reads the last entry. Absent reads `divide`.
+   */
+  divideByAge?: number[];
+  /**
    * The least the row pays (the user's ruling of 2026-12-20: *"they serve as
    * early game tempo as intended"*). The scaled figures start small, and an
    * early site must still be worth the walk. Absent reads as one.

@@ -393,7 +393,10 @@ export function discoveryAmount(state: GameState, playerId: number, price: Disco
   const player = playerById(state, playerId);
   if (!player) return 0;
   const whole = discoveryPrice(state, player, price.basis) * (price.multiple ?? 1);
-  return Math.max(price.min ?? 1, Math.floor(whole / (price.divide ?? 1)));
+  const ages = price.divideByAge;
+  const age = highestAge(player.techsResearched);
+  const divide = ages && ages.length > 0 ? ages[Math.min(ages.length, age) - 1]! : (price.divide ?? 1);
+  return Math.max(price.min ?? 1, Math.floor(whole / Math.max(1, divide)));
 }
 
 /** A row's effect with its amount worked out, which is what gets paid. */

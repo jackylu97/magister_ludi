@@ -756,6 +756,14 @@ describe('settlement: every boon pays its printed number', () => {
     expect(amount('tradersHoard')).toBe(70);
     expect(amount('relicsOfTheOldFaith')).toBe(30);
     expect(amount('starTablets')).toBe(Math.floor(techDef('currency').cost / 2));
+    // The science reward is a quarter, not a half, in ages 3 and 4.
+    const saved = player.techsResearched;
+    player.techsResearched = [...saved, 'philosophy'];
+    expect(amount('starTablets')).toBe(Math.floor(techDef('philosophy').cost / 4));
+    expect(amount('pilotsCharts')).toBe(Math.floor(techDef('philosophy').cost / 2));
+    player.techsResearched = [...saved, 'education'];
+    expect(amount('starTablets')).toBe(Math.floor(techDef('education').cost / 4));
+    player.techsResearched = saved;
     player.statecraft.drafts = 5;
     expect(amount('forgottenHymns')).toBe(Math.floor((draftCost(4) * 3) / 10));
   });

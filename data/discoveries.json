@@ -91,7 +91,14 @@
         "pool": "science",
         "basis": "firstTech",
         "divide": 2,
-        "min": 8
+        "min": 8,
+        "divideByAge": [
+          2,
+          2,
+          4,
+          4,
+          2
+        ]
       }
     },
     "forgottenHymns": {
@@ -217,7 +224,14 @@
       "effect": {
         "kind": "pool",
         "pool": "science",
-        "basis": "firstTech"
+        "basis": "firstTech",
+        "divideByAge": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ]
       }
     }
   }

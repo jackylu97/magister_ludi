@@ -5533,6 +5533,8 @@ The user, on the proposal: *"ok, the free worker should appear in your nearest c
 
 The user, after the build: *"let's also enforce a minimum for early game: 10 food, 15 production, 40 gold, 15 faith, 8 science, 8 culture. That way, they serve as early game tempo as intended."* Each land reward pays at least that amount. So in age 1 the rewards are 10 food, 15 production, 40 gold, 15 faith, 8 science and 8 culture, and the table above applies when its figure is larger.
 
+The user, after the minimums: *"let's halve the science bonus in age 3 and 4"*. Star tablets pay a quarter of the first technology in ages 3 and 4: 8 / 50 / 90 / 490 / 2000. Claude's reading: the sea reward (a dead pilot's charts) is halved in the same ages, and age 5 is not changed.
+
 Claude's readings, not ruled:
 
 - The gold and faith rows are Claude's proposal, which the user did not change.
