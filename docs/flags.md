@@ -5451,3 +5451,9 @@ The user: *"I think charters and technologies should be one theme, empire buildi
 - Mines and quarries stop being a theme of their own. Land improvement comes through the other themes.
 - Large towns and strategic resources are spread through the four themes. They are not a fifth theme.
 - **Open:** how a seat can count on great scholars. Claude's proposal is in the session of 2026-12-20 and is not ruled.
+
+### Magisterial: a rework around the council (2026-12-20, open)
+
+The user: *"one thought - should we rework magisterial? instead of great people, magisterial reads great artists? find a different build theme than wonders, combine it with culture buildings? I think magisterial should be the faction most concerned with playing around with the council and cards, and i think the great people/generic wonder cards can just sit in the generic deck?"*
+
+This is a direction under discussion, not a ruling. Claude's proposal of the same day: four builds (the council, the hand, culture buildings with great artists, commissions), and about ten wonder and great-person cards move to the generic deck.
