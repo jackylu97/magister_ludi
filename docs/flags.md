@@ -5457,3 +5457,9 @@ The user: *"I think charters and technologies should be one theme, empire buildi
 The user: *"one thought - should we rework magisterial? instead of great people, magisterial reads great artists? find a different build theme than wonders, combine it with culture buildings? I think magisterial should be the faction most concerned with playing around with the council and cards, and i think the great people/generic wonder cards can just sit in the generic deck?"*
 
 This is a direction under discussion, not a ruling. Claude's proposal of the same day: four builds (the council, the hand, culture buildings with great artists, commissions), and about ten wonder and great-person cards move to the generic deck.
+
+The user, later on 2026-12-20: *"i think the council/hand should be one single theme. culture buildings + wonders should be one theme. great artists it's own theme. I kind of thought of dominion being the 'commission' deck, but magisterial could have a different flavor."* Then: *"I think the court is the most interesting gameplay wise (you play around a very large capital, which makes the run feel different).i'm not sure whether it should be it's own theme. I think governments and doctrines should fall under the council. One of each feels generic and not in line with the magisterial change we're making, making it less general and more focused around council, artists and culture."*
+
+- Settled: three Magisterial themes are the council (with the hand, governments and Doctrines), culture buildings with wonders, and great artists.
+- Settled: "one of each" is not a Magisterial theme. Commissions lean to Dominion.
+- Open: whether the court (a very large capital) is a fourth theme or runs through the other three, and what else could be a fourth theme.
