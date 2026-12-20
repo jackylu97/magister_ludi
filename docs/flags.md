@@ -5442,3 +5442,12 @@ Commit `8b614eb7` builds all of `docs/plans/expansionist-build-2026-12-18.md`; i
 
 The user: *"i think we need to focus the build of the scientific deck, list out its current themes in the cards, and we should consolidate/cut. The capital should count as a connected town."* This closes the open point above. Every card and legacy that reads connected towns counts and pays the capital too.
 
+
+### Scientific: four themes, and large towns (2026-12-20)
+
+The user: *"I think charters and technologies should be one theme, empire buildings and wonders can be another theme. Mines feel awkward to me - maybe we can express land improvement through the other builds? Do you think there's enough utility for scientific with these themes: Schools, scholars and academies, charters/technologies, wonders/empire buildings. I also like the idea of th scientific build wanting to build large cities, so synergies with population, strategic resources, dispersed through those 4 themes, wdyt? One thing i'm worried about, in a well-played game, it may be difficult to guarantee scholar drafts"*
+
+- The four themes are: Schools; Scholars and Academies; Charters and technologies; Wonders and empire buildings.
+- Mines and quarries stop being a theme of their own. Land improvement comes through the other themes.
+- Large towns and strategic resources are spread through the four themes. They are not a fifth theme.
+- **Open:** how a seat can count on great scholars. Claude's proposal is in the session of 2026-12-20 and is not ruled.
