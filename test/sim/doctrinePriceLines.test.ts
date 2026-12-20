@@ -91,7 +91,9 @@ describe('each price line has one reader', () => {
 
   it('reads the rite price in one place, which is also the one caller of the data’s age prices', () => {
     expect(ruleReaders('riteCost')).toEqual(['sim/religion.ts › riteCostExact']);
-    expect(callers('riteCost')).toEqual(['sim/religion.ts › riteCostExact']);
+    // A discovery's faith reward reads the list price for the age, with no card
+    // on it (`discoveryPrice`, the ruling of 2026-12-20).
+    expect(callers('riteCost')).toEqual(['sim/discoveries.ts › discoveryPrice', 'sim/religion.ts › riteCostExact']);
     // The town price and the great rite's lines both read it.
     expect(callers('riteCostExact')).toEqual([
       'sim/religion.ts › explainGreatRiteCost',

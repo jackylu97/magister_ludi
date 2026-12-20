@@ -3698,7 +3698,9 @@ async function boot(initial: Game | null): Promise<void> {
         parts.push(`+${payoff.amount}${YIELD_GLYPH[payoff.yield]}`);
         if (payoff.cityName !== null) parts.push(`to ${payoff.cityName}`);
       }
-      if (payoff.unitName !== null) parts.push(`A free ${payoff.unitName}`);
+      if (payoff.unitName !== null) {
+        parts.push(`A free ${payoff.unitName}${payoff.cityName !== null ? ` in ${payoff.cityName}` : ''}`);
+      }
       const option: OfferOption = {
         title: payoff.name,
         payoff: parts.join(' '),

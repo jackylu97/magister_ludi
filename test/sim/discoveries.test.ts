@@ -17,6 +17,7 @@ import {
   discoveryChoiceError,
   discoveryClaimError,
   drawDiscoveryOffer,
+  discoveryAmount,
   explainDiscoveryOffer,
   settleDiscovery,
 } from '../../src/sim/discoveries';
@@ -173,35 +174,26 @@ describe('the discovery pool', () => {
     const printed = Object.fromEntries(
       DISCOVERY_IDS.map((id) => {
         const { effect } = discoveryDef(id);
-        return [id, effect.kind === 'unit' ? effect.unitType : effect.amount];
+        if (effect.kind === 'unit') return [id, effect.at === undefined ? effect.unitType : `${effect.unitType} @ ${effect.at}`];
+        return [id, `${effect.basis} × ${effect.multiple ?? 1} ÷ ${effect.divide ?? 1}, at least ${effect.min ?? 1}`];
       }),
     );
+    // Each reward names a price the game already has (the ruling of
+    // 2026-12-20, `docs/flags.md`), so the table pins the price, the share and
+    // the least it pays.
     expect(printed).toEqual({
-      grainCache: 20,
-      masonsHoard: 20,
-      // 2026-08-28 data ruling: dropped 15→7. A boon paid on the first ruin a
-      // scout walked into was completing an opening tech outright; halved to
-      // match forgottenHymns' own halving below.
-      starTablets: 7,
-      // Halved (playtest batch two, 8/27): "early culture from discoveries
-      // should be lower". Culture is the one pool a discovery pays that buys a
-      // *decision* rather than a number, so fifteen of it out of the first ruin
-      // a scout walked into was handing a seat its opening Order for free.
-      // **13 → 7 on 2026-09-02** (user: "keep it the same as before"), which is
-      // the tablets' own number and, at an opening draft of twelve, the whole
-      // difference between a boon that buys a decision and one that banks
-      // toward it — see the settlement test below.
-      forgottenHymns: 7,
-      relicsOfTheOldFaith: 15,
+      grainCache: 'growth × 1 ÷ 2, at least 10',
+      masonsHoard: 'project × 1 ÷ 3, at least 15',
+      starTablets: 'firstTech × 1 ÷ 2, at least 8',
+      forgottenHymns: 'firstDraft × 3 ÷ 10, at least 8',
+      relicsOfTheOldFaith: 'rite × 1 ÷ 1, at least 15',
       aGuideOffersService: 'scout',
-      laborersJoinYou: 'worker',
-      tradersHoard: 25,
-      // The deep water's three (the layers pass). Sized like the ruins' better
-      // halves and no larger: a crossing is a long investment, not a jackpot,
-      // and the layer's scarcity is the ocean rather than the payout.
-      derelictHull: 40,
-      drownedTemple: 25,
-      pilotsCharts: 12,
+      laborersJoinYou: 'worker @ nearestCity',
+      tradersHoard: 'project × 1 ÷ 1, at least 40',
+      // The three sea rewards pay twice the land amount of their yield.
+      derelictHull: 'project × 2 ÷ 1, at least 1',
+      drownedTemple: 'rite × 2 ÷ 1, at least 1',
+      pilotsCharts: 'firstTech × 1 ÷ 1, at least 1',
     });
   });
 
@@ -603,12 +595,12 @@ describe('settlement: every boon pays its printed number', () => {
   it("banks a masons' hoard as hammers and completes the front of the queue", () => {
     const state = withCity();
     const city = state.cities[0]!;
-    // **Re-pinned batch P1**: no row is under a masons' hoard's flat 20 any
+    // **Re-pinned batch P1**: no row is under a masons' hoard (15 in age 1) any
     // more — the cheapest building in the game is a `small` one at the first
     // column — so the basket is topped up to one hoard short and what is under
     // test is still the hoard finishing the front of the queue.
     city.queue = [{ kind: 'building', id: 'shrine' }];
-    city.hammerBasket = buildingProductionCost('shrine') - 20;
+    city.hammerBasket = buildingProductionCost('shrine') - 15;
 
     offerOf(state, 0, 'masonsHoard', 5, 6);
     const done = settleDiscovery(state, playerById(state, 0)!, 0);
@@ -625,11 +617,10 @@ describe('settlement: every boon pays its printed number', () => {
       const state = withCity();
       const before = read(state);
       const { effect } = discoveryDef(id);
+      const due = effect.kind === 'unit' ? 0 : discoveryAmount(state, 0, effect);
       offerOf(state, 0, id);
       settleDiscovery(state, playerById(state, 0)!, 0);
-      expect(`${id}: ${read(state) - before}`).toBe(
-        `${id}: ${effect.kind === 'unit' ? 0 : effect.amount}`,
-      );
+      expect(`${id}: ${read(state) - before}`).toBe(`${id}: ${due}`);
     }
   });
 
@@ -650,7 +641,7 @@ describe('settlement: every boon pays its printed number', () => {
     const state = withCity();
     const player = playerById(state, 0)!;
     const { effect } = discoveryDef('forgottenHymns');
-    const grant = effect.kind === 'unit' ? 0 : effect.amount;
+    const grant = effect.kind === 'unit' ? 0 : discoveryAmount(state, 0, effect);
     // Seven against an opening draft of twelve: the boon cannot fill it alone.
     expect(grant).toBeLessThan(draftCost(0));
 
@@ -689,7 +680,7 @@ describe('settlement: every boon pays its printed number', () => {
     // 2026-08-28 data ruling: tablets pay 7, not 15 — read off the discovery
     // row rather than pinned, so the pool still lands exactly on the cost.
     const tabletEffect = discoveryDef('starTablets').effect;
-    const tabletAmount = tabletEffect.kind === 'pool' ? tabletEffect.amount : 0;
+    const tabletAmount = tabletEffect.kind === 'pool' ? discoveryAmount(state, 0, tabletEffect) : 0;
     player.sciencePool = cost - tabletAmount;
 
     offerOf(state, 0, 'starTablets');
@@ -714,7 +705,7 @@ describe('settlement: every boon pays its printed number', () => {
     const done = settleDiscovery(state, player, 0);
     // 2026-08-28 data ruling: tablets pay 7, not 15.
     const tabletEffect = discoveryDef('starTablets').effect;
-    expect(player.sciencePool).toBe(tabletEffect.kind === 'pool' ? tabletEffect.amount : 0);
+    expect(player.sciencePool).toBe(tabletEffect.kind === 'pool' ? discoveryAmount(state, 0, tabletEffect) : 0);
     expect(player.researching).toBe('ironWorking');
     expect(done?.completed).toBeNull();
   });
@@ -738,6 +729,50 @@ describe('settlement: every boon pays its printed number', () => {
     expect(scout!.hasAttacked).toBe(false);
   });
 
+  it('measures each reward against a price that grows with the game', () => {
+    // The ruling of 2026-12-20 (`docs/flags.md`). A new empire, age 1, no
+    // drafts, one town of one citizen.
+    const state = withCity();
+    const amount = (id: DiscoveryId): number => {
+      const { effect } = discoveryDef(id);
+      return effect.kind === 'unit' ? 0 : discoveryAmount(state, 0, effect);
+    };
+    const town = state.cities[0]!;
+    // The scaled figures are below the least each row pays, so the least pays.
+    expect(amount('grainCache')).toBe(10);
+    expect(amount('masonsHoard')).toBe(15);
+    expect(amount('tradersHoard')).toBe(40);
+    expect(amount('relicsOfTheOldFaith')).toBe(15);
+    expect(amount('starTablets')).toBe(8);
+    expect(amount('forgottenHymns')).toBe(8);
+    expect(amount('derelictHull')).toBe(80);
+
+    // A larger town, a later age and a later Order tier each raise a reward.
+    town.population = 9;
+    expect(amount('grainCache')).toBe(Math.floor(growthThreshold(9) / 2));
+    const player = playerById(state, 0)!;
+    player.techsResearched = [...player.techsResearched, 'currency'];
+    expect(amount('masonsHoard')).toBe(23);
+    expect(amount('tradersHoard')).toBe(70);
+    expect(amount('relicsOfTheOldFaith')).toBe(30);
+    expect(amount('starTablets')).toBe(Math.floor(techDef('currency').cost / 2));
+    player.statecraft.drafts = 5;
+    expect(amount('forgottenHymns')).toBe(Math.floor((draftCost(4) * 3) / 10));
+  });
+
+  it('puts the free worker in the nearest town, and says which', () => {
+    const state = withCity();
+    const town = state.cities[0]!;
+    offerOf(state, 0, 'laborersJoinYou', 9, 5);
+    const offer = playerById(state, 0)!.pendingDiscovery!;
+    expect(explainDiscoveryOffer(state, 0, offer)[0]!.cityName).toBe(town.name);
+    const done = settleDiscovery(state, playerById(state, 0)!, 0);
+    expect(done?.cityName).toBe(town.name);
+    const worker = state.units.find((unit) => unit.type === 'worker');
+    expect(worker && { col: worker.col, row: worker.row }).toEqual({ col: town.col, row: town.row });
+    expect(worker!.freeUpkeep).toBe(true);
+  });
+
   it('says so when there is no city to receive a lump', () => {
     // An empire with no towns. The boon is not silently paid into nothing.
     const state = bareState();
@@ -749,7 +784,7 @@ describe('settlement: every boon pays its printed number', () => {
 
   it('is modifier-immune: the printed number, in every empire', () => {
     // Entry XVIII.5, extended to the ruins. Two empires, one of them running a
-    // large happiness bonus and a production modifier, both get exactly 20.
+    // large happiness bonus and a production modifier, both get exactly 15.
     const plain = bareState();
     foundCityAt(plain, 0, at(plain, 5, 5));
     const boosted = bareState();
@@ -758,7 +793,8 @@ describe('settlement: every boon pays its printed number', () => {
     rich.buildings.push('barracks');
     bumpRevision(boosted);
     rich.queue = [{ kind: 'unit', id: 'warrior' }];
-    playerById(boosted, 0)!.techsResearched = [...TECH_IDS];
+    // Age 1 technologies only: a later age pays a larger hoard by rule.
+    playerById(boosted, 0)!.techsResearched = TECH_IDS.filter((id) => techDef(id).age === 1);
     bumpRevision(boosted);
 
     for (const state of [plain, boosted]) {
@@ -770,7 +806,7 @@ describe('settlement: every boon pays its printed number', () => {
       city.queue = [];
       offerOf(state, 0, 'masonsHoard', 5, 5);
       settleDiscovery(state, playerById(state, 0)!, 0);
-      expect(city.hammerBasket).toBe(20);
+      expect(city.hammerBasket).toBe(15);
     }
     // And the modifier is real, so the test is not vacuous: the boosted city
     // does make more hammers per turn than the plain one.
@@ -790,13 +826,13 @@ describe('the preview', () => {
     // Topped up to one hoard short, same reason as the settlement test above
     // (batch P1: a hoard covers no whole row on its own).
     city.queue = [{ kind: 'building', id: 'shrine' }];
-    city.hammerBasket = buildingProductionCost('shrine') - 20;
+    city.hammerBasket = buildingProductionCost('shrine') - 15;
 
     const player = playerById(state, 0)!;
     player.pendingDiscovery = { kind: 'ruins', col: 6, row: 5, options: ['masonsHoard'] };
     const [payoff] = explainDiscoveryOffer(state, 0, player.pendingDiscovery);
     expect(payoff!.yield).toBe('production');
-    expect(payoff!.amount).toBe(20);
+    expect(payoff!.amount).toBe(15);
     expect(payoff!.cityName).toBe(city.name);
     expect(payoff!.completes).toBe('Shrine');
 

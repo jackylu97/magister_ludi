@@ -51,7 +51,9 @@ import { wagerIncome } from './wagerMilestoneData';
 
 import {
   growthSettledBy,
+  growthThreshold,
   nearestOwnedCity,
+  spawnTileFor,
   productionSettledBy,
   settleGrowthWindfall,
   settleProductionWindfall,
@@ -59,6 +61,7 @@ import {
 import {
   DISCOVERY_IDS,
   type DiscoveryEffect,
+  type DiscoveryPrice,
   type DiscoveryId,
   type DiscoveryKind,
   discoveryDef,
@@ -72,13 +75,18 @@ import { isPassable } from './pathfind';
 import type { CityYieldKey } from './resourceData';
 import { nextFloat } from './rng';
 import { cardOfferRule, payWindfallGrants, windfallPayout } from './statecraft/evaluator';
-import { draftSettledBy, offerSize, settleCultureWindfall } from './statecraft/draft';
+import { draftCost, draftSettledBy, offerSize, settleCultureWindfall } from './statecraft/draft';
+import { TIER_LADDER, bandTierAt } from './statecraftData';
+import { riteCost } from './religionData';
+import { RULES } from './rulesData';
+import { firstTechCostOfAge, highestAge } from './techData';
 import {
   type City,
   type DiscoveryOffer,
   type GameState,
   type Player,
   type Unit,
+  citiesOf,
   createUnit,
   playerById,
 } from './state';
@@ -294,7 +302,7 @@ function explainDiscoveryOption(
   id: DiscoveryId,
 ): DiscoveryPayoff {
   const def = discoveryDef(id);
-  const effect = discoveryEffectFor(offer, def.effect);
+  const effect = discoveryEffectFor(state, playerId, offer, def.effect);
   const payoff: DiscoveryPayoff = {
     id,
     name: def.name,
@@ -309,6 +317,7 @@ function explainDiscoveryOption(
 
   if (effect.kind === 'unit') {
     payoff.unitName = `${offer.doubleReward ? '2 × ' : ''}${unitDef(effect.unitType).name}`;
+    if (effect.at === 'nearestCity') payoff.cityName = receivingCity(state, playerId, offer)?.name ?? null;
     return payoff;
   }
 
@@ -341,9 +350,69 @@ function explainDiscoveryOption(
   return payoff;
 }
 
-function discoveryEffectFor(offer: DiscoveryOffer, effect: DiscoveryEffect): DiscoveryEffect {
-  if (!offer.doubleReward || effect.kind === 'unit') return effect;
-  return { ...effect, amount: effect.amount * 2 };
+/**
+ * The price a reward is measured against, for this player now (the ruling of
+ * 2026-12-20). See `DiscoveryBasis` for the five.
+ *
+ * Every figure is a list price with no card on it: a discount on drafts or
+ * technologies must not shrink a ruin. Ages past the end of a table read its
+ * last entry.
+ */
+function discoveryPrice(state: GameState, player: Player, basis: DiscoveryPrice['basis']): number {
+  const age = highestAge(player.techsResearched);
+  switch (basis) {
+    case 'growth': {
+      // A town of the empire's average size, to the nearest whole citizen. An
+      // empire with no town reads size one; it has nowhere to put food anyway.
+      const towns = citiesOf(state, player.id);
+      let citizens = 0;
+      for (const town of towns) citizens += town.population;
+      const average = towns.length === 0 ? 1 : Math.max(1, Math.round(citizens / towns.length));
+      return growthThreshold(average);
+    }
+    case 'project': {
+      const table = RULES.production.projects.hammersByAge;
+      return table[Math.min(table.length, age) - 1] ?? 0;
+    }
+    case 'rite':
+      return riteCost(age);
+    case 'firstTech':
+      return firstTechCostOfAge(age);
+    case 'firstDraft':
+      return draftCost(TIER_LADDER[bandTierAt(player.statecraft.drafts)]?.drafts ?? 0);
+  }
+}
+
+/**
+ * What a `cityYield` or `pool` row pays this player now: its price times
+ * `multiple`, over `divide`, rounded down, and never less than the row's `min`. The one
+ * reader of a row's price fields; the choice card and the payment both ask it,
+ * so the card's number is the number paid.
+ */
+export function discoveryAmount(state: GameState, playerId: number, price: DiscoveryPrice): number {
+  const player = playerById(state, playerId);
+  if (!player) return 0;
+  const whole = discoveryPrice(state, player, price.basis) * (price.multiple ?? 1);
+  return Math.max(price.min ?? 1, Math.floor(whole / (price.divide ?? 1)));
+}
+
+/** A row's effect with its amount worked out, which is what gets paid. */
+type PaidEffect =
+  | { kind: 'cityYield'; yield: 'food' | 'production'; amount: number }
+  | { kind: 'pool'; pool: 'gold' | 'science' | 'culture' | 'faith'; amount: number }
+  | Extract<DiscoveryEffect, { kind: 'unit' }>;
+
+function discoveryEffectFor(
+  state: GameState,
+  playerId: number,
+  offer: DiscoveryOffer,
+  effect: DiscoveryEffect,
+): PaidEffect {
+  if (effect.kind === 'unit') return effect;
+  const amount = discoveryAmount(state, playerId, effect) * (offer.doubleReward ? 2 : 1);
+  return effect.kind === 'cityYield'
+    ? { kind: 'cityYield', yield: effect.yield, amount }
+    : { kind: 'pool', pool: effect.pool, amount };
 }
 
 /** Every option on an offer, in the order it was dealt. */
@@ -408,11 +477,17 @@ function payDiscovery(
   state: GameState,
   player: Player,
   offer: DiscoveryOffer,
-  effect: DiscoveryEffect,
+  effect: PaidEffect,
 ): Pick<DiscoverySettlement, 'cityName' | 'unitName' | 'completed' | 'warning'> {
   if (effect.kind === 'unit') {
     const tile = getTileAt(state.map, offer.col, offer.row);
-    const seat = tile ? grantTileFor(state, tile, effect.unitType) : null;
+    // A row may send its unit home (the free Worker). A town with no room, or
+    // an empire with no town, falls back to the site.
+    const home = effect.at === 'nearestCity' ? receivingCity(state, player.id, offer) : null;
+    const place = (): Tile | null =>
+      (home ? spawnTileFor(state, home, effect.unitType) : null) ??
+      (tile ? grantTileFor(state, tile, effect.unitType) : null);
+    const seat = place();
     if (!seat) {
       return {
         cityName: null,
@@ -428,10 +503,10 @@ function payDiscovery(
     // A ruin's escort is a thing the world handed over, so it costs its finder
     // nothing to keep. See `Unit.freeUpkeep`, entry 5.
     createUnit(state, player.id, effect.unitType, seat.col, seat.row).freeUpkeep = true;
-    const second = offer.doubleReward && tile ? grantTileFor(state, tile, effect.unitType) : null;
+    const second = offer.doubleReward ? place() : null;
     if (second) createUnit(state, player.id, effect.unitType, second.col, second.row).freeUpkeep = true;
     return {
-      cityName: null, unitName: `${second ? '2 × ' : ''}${unitDef(effect.unitType).name}`, completed: null,
+      cityName: home?.name ?? null, unitName: `${second ? '2 × ' : ''}${unitDef(effect.unitType).name}`, completed: null,
       warning: offer.doubleReward && !second ? 'no space for the second unit' : null,
     };
   }
@@ -578,7 +653,7 @@ export function settleDiscovery(
     settleCultureWindfall(state, player);
   }
   const def = discoveryDef(id);
-  const effect = discoveryEffectFor(offer, def.effect);
+  const effect = discoveryEffectFor(state, player.id, offer, def.effect);
   const paid = payDiscovery(state, player, offer, effect);
   // The Athenaeum of the Road: the other two options are paid as well. Taken
   // after the chosen one so the announced settlement is still the card the
@@ -589,7 +664,7 @@ export function settleDiscovery(
       if (i === optionIndex) continue;
       const other = offer.options[i];
       if (other === undefined || !isDiscoveryId(other)) continue;
-      payDiscovery(state, player, offer, discoveryEffectFor(offer, discoveryDef(other).effect));
+      payDiscovery(state, player, offer, discoveryEffectFor(state, player.id, offer, discoveryDef(other).effect));
     }
   }
   return {

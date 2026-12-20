@@ -23,8 +23,13 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * set and a unique improvement began to improve the resource under it (both
  * 2026-12-16), seat 0 begins its Projection on turn 109 and wins on turn 115,
  * so the turn moved from 93 to 107 and the window is turns 107 to 111.
+ * After discovery rewards began to scale with the game (2026-12-20), seat 3
+ * wins the duel game on turn 106, so its turn moved from 105 to 97 and the
+ * window is turns 97 to 101. In the standard game seat 0 now begins its
+ * Projection on turn 115 and wins on turn 122, so its turn moved from 101 to
+ * 113 and the window is turns 113 to 117.
  */
-export const LATE_BOT_TURN = { 'six-duel': 105, 'six-standard': 101 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 113 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

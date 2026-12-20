@@ -4,6 +4,7 @@ import { applyCommand } from '../../../src/sim/commands';
 import { commissionFigure } from '../../../src/sim/commissions';
 import { claimDiscoveryAt, explainDiscoveryOffer } from '../../../src/sim/discoveries';
 import { discoveryDef } from '../../../src/sim/discoveryData';
+import { discoveryAmount } from '../../../src/sim/discoveries';
 import { bumpRevision, createUnit } from '../../../src/sim/state';
 import { TECH_IDS, techDef } from '../../../src/sim/techData';
 import { sightOf } from '../../../src/sim/visibility';
@@ -27,10 +28,10 @@ it.each(['scout', 'warrior'] as const)('keeps the discovery reward from the clai
   bumpRevision(state);
   const printed = discoveryDef('tradersHoard').effect;
   if (printed.kind !== 'pool') throw new Error('Expected a treasury reward');
-  expect(explainDiscoveryOffer(state, 0, offer)[0]!.amount).toBe(printed.amount * factor);
+  expect(explainDiscoveryOffer(state, 0, offer)[0]!.amount).toBe(discoveryAmount(state, 0, printed) * factor);
   const before = player.gold;
   expect(applyCommand(state, { type: 'chooseDiscovery', playerId: 0, optionIndex: 0 }).ok).toBe(true);
-  expect(player.gold - before).toBe(printed.amount * factor);
+  expect(player.gold - before).toBe(discoveryAmount(state, 0, printed) * factor);
 });
 
 it('places both free units from a scout discovery on legal cells', () => {

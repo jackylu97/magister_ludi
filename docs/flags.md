@@ -5513,3 +5513,31 @@ Commit `98c6bbef` builds `docs/plans/city-projects-2026-12-20.md`. Open for the 
 - After an act, the player gets no list of the towns that held the project.
 - The engineer's act and the general's act (see above).
 - The "Projects" paragraph in `CLAUDE.md` describes the old rule. It needs the user's approval to change.
+
+### Discovery rewards scale with the game (2026-12-20)
+
+The user: *"i think now is also the time to look at discovery awards from goody huts. Could you measure the relative impact of each option, let's try to balance these."* Claude measured three bot games: the flat amounts were uneven early (20 food was a full citizen; 25 gold bought 6 production) and worth less than one turn of income after turn 50. Claude proposed to tie each reward to a price the game already has.
+
+The user, on the proposal: *"ok, the free worker should appear in your nearest city. let's nerf the production a bit too, to 1/3rd of a city project's cost. let's have grain cache just scale based on 50% of the food needed for a city of the average population of the empire. star tablet and forgotten hymns should scale based on age - base them on 50% of the first technology of an age, and 30% of the cost of the first draft of your tier."*
+
+| Reward | Pays | By age or tier |
+|---|---|---|
+| Grain cache | half the food that a town of the empire's average size needs to grow | 8 at size 2, 17 at size 4, 44 at size 9 |
+| Masons' hoard | one third of a city project's cost for your age, in production | 13 / 23 / 40 / 66 / 106 |
+| Traders' hoard | a city project's cost for your age, in gold | 40 / 70 / 120 / 200 / 320 |
+| Relics of the old faith | the price of one rite for your age, in faith | 15 / 30 / 50 / 120 |
+| Star tablets | half the cost of the first technology of your age, in science | 5 / 50 / 180 / 980 / 2000 |
+| Forgotten hymns | 30% of the cost of the first draft of your Order tier, in culture | 3 / 15 / 66 / 203 / 431 |
+| A guide offers service | a free Scout at the site | no change |
+| Laborers join you | a free Worker in your nearest town | |
+
+The user, after the build: *"let's also enforce a minimum for early game: 10 food, 15 production, 40 gold, 15 faith, 8 science, 8 culture. That way, they serve as early game tempo as intended."* Each land reward pays at least that amount. So in age 1 the rewards are 10 food, 15 production, 40 gold, 15 faith, 8 science and 8 culture, and the table above applies when its figure is larger.
+
+Claude's readings, not ruled:
+
+- The gold and faith rows are Claude's proposal, which the user did not change.
+- The three sea rewards pay twice the land amount of their yield.
+- The first technology of age 1 is the cheapest one after the root (11 science).
+- The average town size is rounded to the nearest whole number.
+- The amount is read when the player picks, not when the unit claims the site.
+- The bot still takes the first option. The user did not answer whether the bot should weigh the options.

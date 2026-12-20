@@ -1290,6 +1290,27 @@ export function chartFalseChains(layout: ChartLayout): string[] {
 }
 
 /**
+ * The cost of the cheapest technology of an age that has a prerequisite: the
+ * first technology an empire can buy there. The root is left out because its
+ * price is nominal and never paid, and a charter technology because its column
+ * price is not what an empire pays. An age with no such row reads the age
+ * before it. A ruin's science reads this (`discoveries.ts`).
+ */
+export function firstTechCostOfAge(age: number): number {
+  for (let at = Math.max(1, Math.floor(age)); at >= 1; at--) {
+    let cheapest = Infinity;
+    for (const id of TECH_IDS) {
+      const def = techDef(id);
+      if (def.age !== at || def.charter === true || def.prereqs.length === 0) continue;
+      if (def.repeatCostMultiplier !== undefined) continue;
+      cheapest = Math.min(cheapest, def.cost);
+    }
+    if (cheapest !== Infinity) return cheapest;
+  }
+  return 0;
+}
+
+/**
  * The age an empire holding these technologies has *reached*: the highest age
  * any of them belongs to.
  *

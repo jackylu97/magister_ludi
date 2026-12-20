@@ -111,6 +111,40 @@ interface DiscoveryKindDef {
 }
 
 /**
+ * The price a reward is measured against (the user's ruling of 2026-12-20). A
+ * flat amount was worth a full citizen on turn 5 and nothing on turn 60, so a
+ * row names a price the game already has, and the reward grows with it.
+ *
+ *   `growth`     the food a town of the empire's average size needs to grow.
+ *   `project`    a city project's cost for the claimant's research age.
+ *   `rite`       the price of one rite for the claimant's research age.
+ *   `firstTech`  the cost of the cheapest technology of the claimant's age.
+ *   `firstDraft` the cost of the first draft of the claimant's Order tier.
+ *
+ * `discoveryAmount` (`discoveries.ts`) is the one reader.
+ */
+export type DiscoveryBasis = 'growth' | 'project' | 'rite' | 'firstTech' | 'firstDraft';
+
+/** All five, for the data check. */
+const DISCOVERY_BASES: readonly DiscoveryBasis[] = ['growth', 'project', 'rite', 'firstTech', 'firstDraft'];
+
+/**
+ * How much of the price a row pays: `price × multiple ÷ divide`, rounded down,
+ * and never less than `min`. Both default to one.
+ */
+export interface DiscoveryPrice {
+  basis: DiscoveryBasis;
+  multiple?: number;
+  divide?: number;
+  /**
+   * The least the row pays (the user's ruling of 2026-12-20: *"they serve as
+   * early game tempo as intended"*). The scaled figures start small, and an
+   * early site must still be worth the walk. Absent reads as one.
+   */
+  min?: number;
+}
+
+/**
  * A lump into one basket of a city. Which city is not written here: it is
  * *the claimant's nearest owned city*, resolved at settlement time by the one
  * shared rule (`nearestOwnedCity` in `cities.ts`).
@@ -119,23 +153,26 @@ interface DiscoveryKindDef {
  * toward the build — because those are the only two a city keeps. Gold, science,
  * culture and faith are the empire's and are `pool` effects.
  */
-interface DiscoveryCityYieldEffect {
+interface DiscoveryCityYieldEffect extends DiscoveryPrice {
   kind: 'cityYield';
   yield: 'food' | 'production';
-  amount: number;
 }
 
 /** A lump into one of the empire's four banks. */
-interface DiscoveryPoolEffect {
+interface DiscoveryPoolEffect extends DiscoveryPrice {
   kind: 'pool';
   pool: 'gold' | 'science' | 'culture' | 'faith';
-  amount: number;
 }
 
-/** A free unit, standing on the tile the discovery was claimed on. */
+/**
+ * A free unit. It stands on the tile the discovery was claimed on, or with
+ * `at: 'nearestCity'` in the claimant's nearest town (the ruling of
+ * 2026-12-20: a free Worker far from home is a walk, not a gift).
+ */
 interface DiscoveryUnitEffect {
   kind: 'unit';
   unitType: UnitTypeId;
+  at?: 'nearestCity';
 }
 
 export type DiscoveryEffect =
@@ -364,8 +401,13 @@ export function discoveryDataProblems(): string[] {
       if (!isUnitTypeId(effect.unitType)) {
         problems.push(`discovery "${id}" grants unit "${String(effect.unitType)}", which does not exist`);
       }
-    } else if (!(effect.amount > 0)) {
-      problems.push(`discovery "${id}" pays ${String(effect.amount)}, which is not a boon`);
+    } else {
+      if (!DISCOVERY_BASES.includes(effect.basis)) {
+        problems.push(`discovery "${id}" is measured against "${String(effect.basis)}", which is not a price`);
+      }
+      if (!((effect.multiple ?? 1) > 0) || !((effect.divide ?? 1) > 0)) {
+        problems.push(`discovery "${id}" pays nothing, which is not a boon`);
+      }
     }
   }
 
@@ -386,7 +428,12 @@ export function discoveryDataProblems(): string[] {
  * `null` for a unit grant, which pays no yield at all. One function so that the
  * choice card, the announce line and any future ledger name the same voice.
  */
-export function discoveryYieldKey(effect: DiscoveryEffect): CityYieldKey | null {
+export function discoveryYieldKey(
+  effect:
+    | Pick<DiscoveryCityYieldEffect, 'kind' | 'yield'>
+    | Pick<DiscoveryPoolEffect, 'kind' | 'pool'>
+    | DiscoveryUnitEffect,
+): CityYieldKey | null {
   if (effect.kind === 'cityYield') return effect.yield;
   if (effect.kind === 'pool') return effect.pool;
   return null;

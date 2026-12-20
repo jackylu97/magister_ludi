@@ -274,8 +274,10 @@ describe('the price of a hand, read in one place', () => {
 
   it('is asked with the state by every screen and bot that prints or plans it', () => {
     // No screen and no bot calls the bare ladder, except the bots' fallback for
-    // a seat the board does not hold.
-    expect(filesWith(/(?<![\w.])draftCost\(/)).toEqual(['ai/value.ts', 'sim/statecraft/draft.ts']);
+    // a seat the board does not hold. A discovery's culture reward reads the
+    // list price of a tier's first draft, with no card on it
+    // (`discoveryPrice`, the ruling of 2026-12-20).
+    expect(filesWith(/(?<![\w.])draftCost\(/)).toEqual(['ai/value.ts', 'sim/discoveries.ts', 'sim/statecraft/draft.ts']);
     const value = code(SOURCES['../../../src/ai/value.ts']!);
     expect(value.split(/(?<![\w.])draftCost\(/)).toHaveLength(2);
     const fallback = /function afterNextDraftCost\([\s\S]*?\n\}/.exec(value)?.[0] ?? '';
