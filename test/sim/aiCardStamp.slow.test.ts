@@ -4,9 +4,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { snapshotState } from '../../src/sim/game';
 import { recordedGame } from './recordedGameHelpers';
 import { auditPositions, checkCardCases, representativeCardCases, type Findings } from './aiCardAuditHelpers';
+import { LATE_BOT_TURN } from './recordedGameSpecs';
 
 // Sample different economies. The full card-by-seat matrix is test:card-audit.
-const RECORDED = [41, 81, 121];
+// The last recorded turn of the six-duel game follows the late position.
+const RECORDED = [41, 81, LATE_BOT_TURN['six-duel'] + 4];
 const PATIENCE = 180_000;
 
 describe('card valuation on recorded economies', () => {
