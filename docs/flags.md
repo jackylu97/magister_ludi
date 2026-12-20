@@ -5476,3 +5476,10 @@ The user: *"ok yes - i think city projects should be completeable, and give a bu
 - A city project completes. On completion it pays a burst of its yield, renown, and a temporary effect.
 - There is one project for each yield except production: food, gold, science, culture and faith. Today there are three (Tithes for gold, Scholarship for science, Pageants for culture). The Great Work project is a separate thing.
 - Names, costs, amounts and the temporary effects are not ruled. Claude's draft is in the session of 2026-12-20.
+
+The user, on Claude's first project draft: *"i think science could use a better name. let's make the effects more interesting. for balance reasons, let's make the cost per build scale more slowly, but have the effect not be a percentage. Maybe every project gives +3 happiness and some amount of yields per population point for 10 turns. Could you tweak the numbers for me? the yield and renown of the project should scale based on some multiple of its production cost, and the effect gives yield per population point and happiness. It should feel like a good option when you have no priorities in the build queue remaining, and cheap enough (comparable to a building) so that it's easy to produce if the game gives you incentive to do so a bunch"*
+
+- A project's cost grows more slowly than a building's.
+- The burst and the renown are each a multiple of the production cost.
+- The temporary effect is +3 happiness and an amount of the yield for each citizen, for ten turns. It is not a percentage.
+- A project must be a good choice for an empty queue, and about as cheap as a building.
