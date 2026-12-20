@@ -5490,3 +5490,5 @@ The user, on the second project draft: *"gold should give +2 of its yield for ev
 - The same project does not stack in one town. Its ten turns start again. Different projects add up.
 - The science project needs a name for an event that celebrates science. Not ruled.
 - Claude's second draft, which the user did not object to: cost by age 40 / 70 / 120 / 200 / 320; burst of food 1 × cost, gold 2 ×, science ½ ×, culture ½ ×, faith 1 ×; renown 0.2 × cost; +3 happiness for ten turns.
+
+The user: *"ok lets call it the symposium. the numbers look good for now"*. The science project is **The Symposium**. The build list is `docs/plans/city-projects-2026-12-20.md`. The live Magisterial card The Symposium needs a new name or a cut in the Magisterial rework.
