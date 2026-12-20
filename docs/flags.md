@@ -5468,3 +5468,11 @@ The user, on Claude's proposal (three themes, the court through all of them, the
 
 - Settled: the court is not a fourth theme. It runs through the three themes.
 - Leaning: festivals with happiness, and new mechanics for festivals and city projects. Not ruled. The user wants to see other theme ideas first.
+
+### City projects complete (2026-12-20)
+
+The user: *"ok yes - i think city projects should be completeable, and give a burst of yields, renown and a temporary effect on completion. what are the current set of city projects? We should have one for each yield outside of production"*
+
+- A city project completes. On completion it pays a burst of its yield, renown, and a temporary effect.
+- There is one project for each yield except production: food, gold, science, culture and faith. Today there are three (Tithes for gold, Scholarship for science, Pageants for culture). The Great Work project is a separate thing.
+- Names, costs, amounts and the temporary effects are not ruled. Claude's draft is in the session of 2026-12-20.
