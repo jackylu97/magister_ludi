@@ -5492,3 +5492,14 @@ The user, on the second project draft: *"gold should give +2 of its yield for ev
 - Claude's second draft, which the user did not object to: cost by age 40 / 70 / 120 / 200 / 320; burst of food 1 × cost, gold 2 ×, science ½ ×, culture ½ ×, faith 1 ×; renown 0.2 × cost; +3 happiness for ten turns.
 
 The user: *"ok lets call it the symposium. the numbers look good for now"*. The science project is **The Symposium**. The build list is `docs/plans/city-projects-2026-12-20.md`. The live Magisterial card The Symposium needs a new name or a cut in the Magisterial rework.
+
+### A great person's act holds its project in every town (2026-12-20)
+
+The user: *"Let's have each great person act give a city project ... i like the synergy there, but we need to balance this with placing the work"*, then *"oh i was thinking about replacing the act altogether with a finished project, what do you think? The engineer should still probably give a burst of production."*, then on Claude's proposal: *"ok, let's do 1x cost, and the act holds its project in every town. let's leave an open note about the engineer and general for future playtests"*.
+
+- The scholar's, artist's and merchant's acts no longer pay eight turns of empire income. Each completes its project (The Symposium, The Festival, The Fair) in every one of the owner's towns.
+- The Fair's burst is 1 × cost.
+- Claude's reading, not ruled: a project that an act holds gives no renown.
+- **Open for the playtest:** the engineer's act (today's production burst in one town, plus The Harvest Feast in that town) and the general's act (no change).
+
+Details are in `docs/plans/city-projects-2026-12-20.md`, section 6.
