@@ -5438,3 +5438,7 @@ Commit `8b614eb7` builds all of `docs/plans/expansionist-build-2026-12-18.md`; i
 
 **Open:** is the capital a connected town? As built it is not, as before the build. So The Royal Post, The Royal Road, The Staple Towns, The Same Track and The Inward Roads pay the capital nothing.
 
+### The capital is a connected town (2026-12-19)
+
+The user: *"i think we need to focus the build of the scientific deck, list out its current themes in the cards, and we should consolidate/cut. The capital should count as a connected town."* This closes the open point above. Every card and legacy that reads connected towns counts and pays the capital too.
+
