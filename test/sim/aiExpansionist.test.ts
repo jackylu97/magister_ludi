@@ -242,7 +242,7 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     expect(lasting.value).toBe(scoreEffects(farms, ctx));
   });
 
-  it('prices Rule input 3 as the Aqueduct in each town joined by road', () => {
+  it('prices Rule input 3 as the Aqueduct in each connected town, the capital included', () => {
     const { state, player, cities } = board(3, 20);
     // The growth bonus needs a town whose growth is not stopped by unhappiness.
     player.timed = [{ card: 'theRoyalHousehold', effect: {
@@ -259,15 +259,16 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     const ctx = valueContext(state, player);
     const each = explainBuildingRow('aqueduct', ctx, undefined).total;
     expect(each).toBeGreaterThan(0);
-    // One joined town, and the `heldLater` share of the town not yet joined.
-    // The capital never counts.
-    expect(scoreEffects(cura, ctx)).toBe(each * (1 + EXPANSIONIST.heldLater * 1));
+    // The capital and the joined town (the capital is a connected town since
+    // the ruling of 2026-12-19), and the `heldLater` share of the town not yet
+    // joined.
+    expect(scoreEffects(cura, ctx)).toBe(each * (2 + EXPANSIONIST.heldLater * 1));
     // A town that built its own Aqueduct gains nothing from the card.
     cities[1]!.buildings.push('aqueduct');
     bumpRevision(state);
     const built = valueContext(state, player);
     expect(scoreEffects(cura, built)).toBe(
-      explainBuildingRow('aqueduct', built, undefined).total * (0 + EXPANSIONIST.heldLater * 1),
+      explainBuildingRow('aqueduct', built, undefined).total * (1 + EXPANSIONIST.heldLater * 1),
     );
   });
 
@@ -438,11 +439,13 @@ describe('a town that holds the Aqueduct through Rule input 3 (E13)', () => {
     const after = explainBuildingRow('aqueduct', ctx, joined);
     expect(after.total).toBe(0);
     expect(after.terms[0]!.label).toMatch(/already holds the Aqueduct/);
-    // The capital is not joined to itself, so its row is read in full.
-    expect(explainBuildingRow('aqueduct', ctx, cities[0]!).total).toBeGreaterThan(0);
+    // The capital is a connected town (the ruling of 2026-12-19), so it holds
+    // one too and gains nothing from building its own.
+    expect(townHoldsBuilding(state, cities[0]!, 'aqueduct')).toBe(true);
+    expect(explainBuildingRow('aqueduct', ctx, cities[0]!).total).toBe(0);
     // The card is priced the same seated, so the bot does not bench it.
     expect(scoreEffects([effectOf('travellersLetters')], ctx)).toBe(
-      explainBuildingRow('aqueduct', ctx, undefined).total * 1,
+      explainBuildingRow('aqueduct', ctx, undefined).total * 2,
     );
     expect(buildingDef('aqueduct').publicWork).toBe(true);
   });

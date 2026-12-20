@@ -148,23 +148,25 @@ describe('the Expansionist batch E7: the counts that changed their pay', () => {
     expect(townPays(state, city, 'theRopeStretchers', 'science')).toBe(2);
   });
 
-  it('The Mother City pays the capital for citizens in other towns joined by road', () => {
+  it('The Mother City pays the capital for citizens in connected towns, its own included', () => {
     const state = bareState(20, 10);
     const capital = town(state, 2, 5, 3);
     const second = town(state, 8, 5, 3);
     const third = town(state, 14, 5, 7);
     slot(state, 0, 'theMotherCity');
-    expect(townPays(state, capital, 'theMotherCity', 'production')).toBe(0);
+    // The capital is a connected town (the ruling of 2026-12-19), so its own
+    // three citizens count before any road is laid.
+    expect(townPays(state, capital, 'theMotherCity', 'production')).toBe(3);
     for (let col = 3; col < 8; col++) layRoad(at(state, col, 5), 0);
     bumpRevision(state);
     for (const voice of ['culture', 'production'] as const) {
-      expect(townPays(state, capital, 'theMotherCity', voice)).toBe(3);
+      expect(townPays(state, capital, 'theMotherCity', voice)).toBe(6);
       expect(townPays(state, second, 'theMotherCity', voice)).toBe(0);
       expect(townPays(state, third, 'theMotherCity', voice)).toBe(0);
     }
     second.population = 6;
     bumpRevision(state);
-    expect(townPays(state, capital, 'theMotherCity', 'production')).toBe(6);
+    expect(townPays(state, capital, 'theMotherCity', 'production')).toBe(9);
   });
 
   it('The Missi Dominici pays science and culture in each town while there is spare authority', () => {

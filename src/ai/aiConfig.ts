@@ -1616,7 +1616,8 @@ export interface AiConfig {
       /**
        * **The Relay Stations** (`where: 'connectedTown'` on a movement line): the
        * share of the army that starts its turn in a town. The line is then
-       * scaled by the share of this seat's towns joined to the capital.
+       * scaled by the share of this seat's towns that are connected, the
+       * capital included.
        */
       connectedTown: number;
       /**

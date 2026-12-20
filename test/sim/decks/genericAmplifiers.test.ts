@@ -116,8 +116,10 @@ describe('The Summer Palace', () => {
     const rises = (city: typeof capital) => explainCardCityYields(state, city).filter((line) => line.card === PALACE);
 
     // The first rise is half of The Threshing Floor's flat +1 production in the
-    // capital (Astra's SB02, ruled on 2026-12-03).
-    expect(rises(capital).map((line) => [line.culture, line.production])).toEqual([[0, 0.5], [1.5, 0], [0, 2]]);
+    // capital (Astra's SB02, ruled on 2026-12-03). The last two are half of The
+    // Mother City's pay for the capital's own eight citizens: the capital is a
+    // connected town (the ruling of 2026-12-19).
+    expect(rises(capital).map((line) => [line.culture, line.production])).toEqual([[0, 0.5], [1.5, 0], [0, 2], [0, 4], [4, 0]]);
     expect(rises(town)).toEqual([]);
     expect(rises(rival)).toEqual([]);
     expect(scopedCardTileLines(state, capital).find((line) => line.card === PALACE)).toMatchObject({
@@ -134,8 +136,9 @@ describe('The Summer Palace', () => {
     state.players[0]!.statecraft.doctrines.push('theTwoCapitals', 'allRoadsLeadToRome');
     bumpRevision(state);
     for (const city of [capital, town]) {
+      // Half of fourteen: the capital's eight citizens and the joined town's six.
       const motherCity = rises(city).filter(line => line.source.endsWith('The Mother City'));
-      expect(motherCity.map(line => [line.production, line.culture])).toEqual([[3, 0], [0, 3]]);
+      expect(motherCity.map(line => [line.production, line.culture])).toEqual([[7, 0], [0, 7]]);
       // Five with The Threshing Floor's flat line, which lands in both capitals.
       expect(rises(city)).toHaveLength(5);
     }
@@ -144,7 +147,7 @@ describe('The Summer Palace', () => {
     for (const city of [capital, town]) {
       expect(explainCardPercentYields(state, city).filter(
         (line) => line.card === PALACE && line.source.endsWith('All Roads Lead to Rome'),
-      ).map((line) => [line.yield, line.percent])).toEqual([['production', 1.5], ['gold', 1.5]]);
+      ).map((line) => [line.yield, line.percent])).toEqual([['production', 3], ['gold', 3]]);
     }
   });
 });

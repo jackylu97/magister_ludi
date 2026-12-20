@@ -230,6 +230,9 @@ export function connectedCities(
 /**
  * The ids of the towns `connectedCities` lists, for a card's `connected` and
  * `notConnected` scopes, which ask about one town at a time and many times over.
+ * The capital is not in the list, because it pays no connection gold. The
+ * `connected` scope admits the capital before it asks this list (the user's
+ * ruling of 2026-12-19).
  *
  * Remembered on the economy clock. The fill reads the roads, the owner array, the
  * towns and who holds them, and each of those is a row of the register of announced

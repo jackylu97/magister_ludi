@@ -209,7 +209,7 @@ describe('the Expansionist batch E2: founding and the counts', () => {
     expect(percent('gold')).toBe(40);
   });
 
-  it('counts the towns a scope admits for the three Opus cards, the capital never joined to itself', () => {
+  it('counts the towns a scope admits for the three Opus cards, the capital always connected', () => {
     // The Land's Great Work is retired since batch E7. A save may still hold it,
     // so the row is seated directly (the themes triage's reading 7).
     const state = bareState(20, 10);
@@ -221,13 +221,14 @@ describe('the Expansionist batch E2: founding and the counts', () => {
       cardGreatWorkBonuses(state, capital)
         .filter((line) => line.card === card)
         .reduce((sum, line) => sum + line.percent, 0);
-    expect(percent('theImperialHighways')).toBe(0);
+    // With no road, the capital is the one connected town (the ruling of 2026-12-19).
+    expect(percent('theImperialHighways')).toBe(3);
     addBuilding(state, second, 'aqueduct');
     addBuilding(state, third, 'aqueduct');
     bumpRevision(state);
     for (let col = 3; col <= 7; col++) layRoad(at(state, col, 4), 0);
     bumpRevision(state);
-    expect(percent('theImperialHighways')).toBe(3);
+    expect(percent('theImperialHighways')).toBe(6);
   });
 });
 

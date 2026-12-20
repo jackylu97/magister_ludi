@@ -2214,9 +2214,9 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       //     quality, and stay at the rate this arm has always read them at. The
       //     day one of them wants a reading of its own it takes a case here.
       //
-      // A line for units standing in a town joined to the capital (Dominion
-      // batch D14, The Relay Stations) reaches only the part of the army that
-      // starts its turn in such a town. See `connectedTownShare`.
+      // A line for units standing in a connected town (Dominion batch D14,
+      // The Relay Stations) reaches only the part of the army that starts its
+      // turn in such a town. See `connectedTownShare`.
       return (
         unitStatPoints(effect.stat, effect.amount, ctx) *
         (1 + ctx.threat) *
@@ -8095,8 +8095,9 @@ function vsMoreTechsShare(ctx: ValueContext): number {
 const CONNECTED_TOWNS: CityScope = { test: 'connected' };
 
 /**
- * **The share of the army a line for units in a joined town reaches** (The
- * Relay Stations): the share of this seat's towns joined to the capital, times
+ * **The share of the army a line for units in a connected town reaches** (The
+ * Relay Stations): the share of this seat's towns that are connected (the
+ * capital is one, by the ruling of 2026-12-19), times
  * `score.dominion.connectedTown` (the share of the army that starts a turn in
  * a town).
  */
@@ -9779,11 +9780,11 @@ function fieldsTendedWorth(rows: readonly ImprovementId[] | undefined, ctx: Valu
  * The towns counted:
  *
  *   · each town the scope admits that did not build the row (a town that
- *     built one gains nothing from the card);
+ *     built one gains nothing from the card). Under a `connected` scope the
+ *     capital is one of them, as it is in the simulation (the ruling of
+ *     2026-12-19);
  *   · `score.expansionist.heldLater` of each other town that did not build the
- *     row and that the scope does not admit yet. The capital is left out,
- *     because the one live row's scope (`connected`) never admits it: the
- *     capital is what the other towns are joined to.
+ *     row and that the scope does not admit yet.
  *
  * A row that names no building, or a wonder or an empire building, grants
  * nothing (`oneOfAKind`, the simulation's own cut), so it is worth nothing.
@@ -9791,14 +9792,13 @@ function fieldsTendedWorth(rows: readonly ImprovementId[] | undefined, ctx: Valu
 function heldBuildingWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueContext): number {
   const id = effect.building;
   if (id === undefined || oneOfAKind(id)) return 0;
-  const capital = capitalCityOf(ctx.state, ctx.playerId) ?? null;
   let joined = 0;
   let later = 0;
   for (const city of citiesOf(ctx.state, ctx.playerId)) {
     if (city.buildings.includes(id)) continue;
     if (effect.scope === undefined || cityScopeAdmits(ctx.state, city, effect.scope, ctx.playerId)) {
       joined += 1;
-    } else if (capital === null || city.id !== capital.id) {
+    } else {
       later += 1;
     }
   }

@@ -1352,12 +1352,14 @@ describe('the legacies this pass built', () => {
     // (`buildingHappiness`) rather than onto the realm — a town with neither
     // gains nothing at all.
     expect(happinessOf(g.state, 0)).toBe(before);
+    // The town is the capital, which is a connected town (the ruling of
+    // 2026-12-19), so the Public Bath's own point counts beside Vitruvius'.
     city.buildings.push('publicBath');
     bumpRevision(g.state);
-    expect(happinessOf(g.state, 0)).toBe(before + 1);
+    expect(happinessOf(g.state, 0)).toBe(before + 2);
     city.buildings.push('aqueduct');
     bumpRevision(g.state);
-    expect(happinessOf(g.state, 0)).toBe(before + 2);
+    expect(happinessOf(g.state, 0)).toBe(before + 3);
   });
 
   it('Archimedes moves the engines and fights beside them, both ways', () => {

@@ -2798,9 +2798,10 @@ describe("the balance pass of 2026-08-31", () => {
       getTileAt(g.state.map, capital.col + 4, capital.row)!,
     );
     const scope = { test: "connected" } as const;
-    // A capital is never connected *to itself*: it is what connection is
-    // measured from, exactly as `connectedCities` leaves it out of its own list.
-    expect(cityScopeAdmits(g.state, capital, scope)).toBe(false);
+    // The capital is always a connected town, with or without a road (the
+    // user's ruling of 2026-12-19). `connectedCities` still leaves it out of
+    // its own list, because the capital pays no connection gold.
+    expect(cityScopeAdmits(g.state, capital, scope)).toBe(true);
     expect(cityScopeAdmits(g.state, second, scope)).toBe(false);
 
     // Pave the whole line between them and the fill reaches.
@@ -2811,7 +2812,7 @@ describe("the balance pass of 2026-08-31", () => {
     // the scope's fill is remembered on the economy clock.
     bumpRevision(g.state);
     expect(cityScopeAdmits(g.state, second, scope)).toBe(true);
-    expect(cityScopeAdmits(g.state, capital, scope)).toBe(false);
+    expect(cityScopeAdmits(g.state, capital, scope)).toBe(true);
 
     // Satrapies cheered a joined town until batch TT1 cut it (`docs/flags.md`
     // (iiiiiii)). Holding the node folds nothing into `explainHappiness` now.
@@ -2825,15 +2826,15 @@ describe("the balance pass of 2026-08-31", () => {
     bumpRevision(g.state);
     expect(satrapies()).toBe(0);
     // The Public Bath reads the same scope for the town that holds it: one point
-    // in the town the road reaches (one, not two, since batch TT1), and nothing
-    // in the capital the road is measured from.
+    // in the town the road reaches (one, not two, since batch TT1), and one in
+    // the capital, which is a connected town since the ruling of 2026-12-19.
     const before = happinessOf(g.state, 0);
     second.buildings.push("publicBath");
     bumpRevision(g.state);
     expect(happinessOf(g.state, 0)).toBe(before + 1);
     capital.buildings.push("publicBath");
     bumpRevision(g.state);
-    expect(happinessOf(g.state, 0)).toBe(before + 1);
+    expect(happinessOf(g.state, 0)).toBe(before + 2);
     // Movable Type's shares moved onto the Printing House, for the town that
     // holds it: the node alone shares nothing, and the house shares in its own
     // town whether or not the road reaches it. Since the age IV build of

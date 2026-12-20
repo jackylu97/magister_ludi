@@ -139,10 +139,16 @@ Notes:
 
 ## 6. The word "connected"
 
-A **connected town** is a town joined to your capital by road. Garden Provinces already says "Connected cities". As built, the capital itself is not a connected town, which is what the rule was before the build; the user has not ruled on this.
+A **connected town** is a town joined to your capital by road, and the capital itself. Garden Provinces already says "Connected cities". The user ruled on the capital on 2026-12-19: *"The capital should count as a connected town."* (`docs/flags.md`). So every card, Doctrine, belief, legacy and tech effect that pays connected towns pays the capital, and every one that counts them counts it.
+
+- The capital is connected with or without a road.
+- The gold ledger does not change. The "City connections" line (`connectedCities`, `roads.ts`) still leaves the capital out, because the capital pays no connection gold.
+- The `notConnected` scope still does not admit the capital.
+- The Roman Plan lends the capital nothing, so its own public works are not counted twice.
+- The cards that pay "every other connected town" (The Same Track, The Ever-Normal Granaries, The Corvée, The Builder Kings) can now pay the capital. A town never pays itself.
 
 - Every live small-set card and every Expansionist Doctrine that says "joined to your capital by road" says "connected" in its place. For example The Road Towns: "Connected towns gain +4 production and +1 happiness."
-- The term gets a hover note and a Compendium line, as a keyword does: "A connected town is joined to your capital by road."
+- The term gets a hover note and a Compendium line, as a keyword does: "A connected town is your capital, or a town joined to your capital by road."
 - The Pilgrim Roads keeps its meaning: such towns count as connected for your cards.
 
 ## 7. After the build
@@ -156,6 +162,6 @@ A **connected town** is a town joined to your capital by road. Garden Provinces 
 Everything on this page is built, and no card was left out. Notes:
 
 - The new Tier I Doctrine is named **The Ministry of Works**, because a live Order is called The Office of Works.
-- The capital is not a connected town (see section 6).
+- As first built, the capital was not a connected town. Since the ruling of 2026-12-19 it is one (see section 6).
 - The Granary, Aqueduct, Garden and Cistern give their renown through a `renown` effect on the row, not the row's `renown` field, because `buildingUpkeep` charges gold upkeep to rows with that field.
 - The six-seat standard recording ends at turn 106 now (one seat completes the Magnum Opus), so its late position moved from turn 107 to turn 101 (`LATE_BOT_TURN` in `test/sim/recordedGameSpecs.ts`).

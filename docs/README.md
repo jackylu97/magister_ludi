@@ -219,7 +219,10 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   added these rules. The cards are in the small set (`data/smallSet.json`).
   - **Connected** is one keyword (`connectedWord()` in `describers.ts`, the
     Compendium's `concept:connected` entry): a town joined to your capital by
-    road. The capital itself is not connected (the `connected` scope).
+    road, and the capital itself (the user's ruling of 2026-12-19). The
+    `connected` scope admits the capital first, with or without a road. The
+    gold ledger (`connectedCities`, the "City connections" line) still leaves
+    the capital out, and the `notConnected` scope still does not admit it.
   - **Counts in range.** A city count may carry `range` (`CardPaysEffect.range`):
     `townsInRange`, `buildingsInRange` and `publicWorkKindsInRange` count the
     town's own and the towns within that many hexes. The `townRangeReach`
@@ -250,7 +253,7 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   - **The capital's public works counted in connected towns**
     (`connectedTownsShareCapitalWorks`, The Roman Plan): for the cards' counts,
     a connected town holds each kind of public work the capital holds
-    (`romanPlanKinds`).
+    (`romanPlanKinds`). The capital itself is lent nothing.
   - **The largest voice** (`percentYields` with `yield: 'largest'`, The Staple
     Towns): the percentage lands on the voice the town makes most of, read
     from `explainCity` with both stages applied.
@@ -1670,7 +1673,7 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   authority, and Gracia Mendes Nasi gives 3 (5 after TT1, 3 since batch GP1
   of 2026-11-12). Satrapies and The Civil Service
   give no happiness, and the Public Bath gives 1 in its town while the town is
-  joined to the capital. Each different luxury still gives 4 happiness, and
+  connected (the capital always is). Each different luxury still gives 4 happiness, and
   both reward steps for spare happiness stay.
 
 ## Leaders

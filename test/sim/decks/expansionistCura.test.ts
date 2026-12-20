@@ -7,7 +7,8 @@ useFixtures();
  *
  *   · the `holdsBuilding` city rule: a town its scope admits holds its
  *     building. Rule input 1's scope is `connected`, so a town joined to
- *     the capital by road holds an Aqueduct, and the capital never does;
+ *     the capital by road holds an Aqueduct, and so does the capital, which
+ *     is a connected town since the ruling of 2026-12-19;
  *   · `townBuildings` and `townHoldsBuilding`, the one reading of what a town
  *     holds. The town gains what an Aqueduct does (its water, its growth) and
  *     counts as having one for every card that asks (The Waterworks, The Great
@@ -99,7 +100,7 @@ const OF_KIND: CardPaysEffect = {
 };
 
 describe('the Expansionist batch E12: what a town holds', () => {
-  it('gives an Aqueduct to a town joined to the capital by road, and to no other town', () => {
+  it('gives an Aqueduct to a town joined to the capital by road and to the capital, and to no other town', () => {
     const { state, capital, joined, apart } = board();
     const aqueductLine = () => readCity(state, joined).lines.find((line) => line.step === 8 && line.building === 'aqueduct');
     // With no such card, a town holds what it built, and the list is its own.
@@ -111,8 +112,8 @@ describe('the Expansionist batch E12: what a town holds', () => {
     expect(townHoldsBuilding(state, joined, 'aqueduct')).toBe(true);
     expect(townBuildings(state, joined)).toEqual([...joined.buildings, 'aqueduct']);
     expect(aqueductLine()).toBeDefined();
-    // The capital is what the others are joined to, so it never counts.
-    expect(townHoldsBuilding(state, capital, 'aqueduct')).toBe(false);
+    // The capital is a connected town; the town with no road is not.
+    expect(townHoldsBuilding(state, capital, 'aqueduct')).toBe(true);
     expect(townHoldsBuilding(state, apart, 'aqueduct')).toBe(false);
     // Nothing is written: the town's own list is what it built.
     expect(joined.buildings).not.toContain('aqueduct');
@@ -177,8 +178,8 @@ describe('the Expansionist batch E12: what a town holds', () => {
 });
 
 describe('the Expansionist batch E12: what an Aqueduct does', () => {
-  it('waters the town and adds the Aqueduct\'s growth, in a joined town only', () => {
-    const { state, capital, joined } = board();
+  it('waters the town and adds the Aqueduct\'s growth, in a connected town only', () => {
+    const { state, capital, joined, apart } = board();
     const sources = (city: City): string[] => explainGrowthPercent(state, city).map((line) => line.source);
     // The board is dry grassland, so every town pays the dry-site line.
     expect(sources(joined)).toContain('No fresh water');
@@ -188,35 +189,38 @@ describe('the Expansionist batch E12: what an Aqueduct does', () => {
     expect(sources(joined)).not.toContain('No fresh water');
     const growth = explainGrowthPercent(state, joined).filter((line) => line.source.includes('Aqueduct'));
     expect(growth).toEqual([{ source: 'Building · Aqueduct', percent: 15 }]);
-    // The capital keeps its thirst.
-    expect(sources(capital)).toContain('No fresh water');
-    expect(sources(capital).some((source) => source.includes('Aqueduct'))).toBe(false);
+    // The capital is a connected town, so it is watered too. The town with no
+    // road keeps its thirst.
+    expect(sources(capital)).not.toContain('No fresh water');
+    expect(sources(apart)).toContain('No fresh water');
+    expect(sources(apart).some((source) => source.includes('Aqueduct'))).toBe(false);
 
     // The water is read off what the town holds; the town's own list is dry.
     expect(cityIsWatered(townShelf(state, joined))).toBe(true);
     expect(cityIsWatered(joined)).toBe(false);
     // The building's own effects reach the town as a built one's do.
     expect(liveCityEffects(state, joined).some((entry) => entry.card === 'aqueduct')).toBe(true);
-    expect(liveCityEffects(state, capital).some((entry) => entry.card === 'aqueduct')).toBe(false);
+    expect(liveCityEffects(state, apart).some((entry) => entry.card === 'aqueduct')).toBe(false);
   });
 });
 
 describe('the Expansionist batch E12: the cards that ask about an Aqueduct', () => {
   it('admits the town to every scope and count that asks whether it has one', () => {
-    const { state, capital, joined } = board();
+    const { state, joined, apart } = board();
     const scope = { test: 'hasBuilding', building: 'aqueduct' } as const;
     slot(state, 0, CURA);
     expect(cityScopeAdmits(state, joined, scope)).toBe(true);
-    expect(cityScopeAdmits(state, capital, scope)).toBe(false);
+    expect(cityScopeAdmits(state, apart, scope)).toBe(false);
     const card = CURA as OrderId;
-    expect(countOf(state, 0, card, OF_KIND)).toBe(1);
+    // The joined town and the capital, which is a connected town.
+    expect(countOf(state, 0, card, OF_KIND)).toBe(2);
     expect(countOf(state, 0, card, { ...OF_KIND, within: 'city' }, joined)).toBe(1);
-    expect(countOf(state, 0, card, { ...OF_KIND, within: 'city' }, capital)).toBe(0);
+    expect(countOf(state, 0, card, { ...OF_KIND, within: 'city' }, apart)).toBe(0);
     // A held building was never raised, so a scope that asks its age refuses it.
     expect(cityScopeAdmits(state, joined, { ...scope, standingTurns: 1 })).toBe(false);
   });
 
-  it('pays The Waterworks in a joined town', () => {
+  it('pays The Waterworks in a connected town', () => {
     // Batch DS3 gave The Waterworks a flat +3 happiness for each town with an
     // Aqueduct, and took Garden Cities' Aqueduct happiness away, so only The
     // Waterworks asks about an Aqueduct here now.
@@ -230,8 +234,8 @@ describe('the Expansionist batch E12: the cards that ask about an Aqueduct', () 
     expect(paid('expansionistTheWaterworks')).toBe(0);
     expect(paid('gardenCities')).toBe(0);
     slot(state, 0, CURA);
-    // The one joined town counts as holding an Aqueduct.
-    expect(paid('expansionistTheWaterworks')).toBe(3);
+    // The joined town and the capital count as holding an Aqueduct.
+    expect(paid('expansionistTheWaterworks')).toBe(6);
     expect(paid('gardenCities')).toBe(0);
   });
 });

@@ -1196,15 +1196,17 @@ describe('All Roads Lead to Rome (batch DT6)', () => {
     return shares;
   }
 
-  it('gives the capital +3% production and gold for each town joined to it, and no other town', () => {
+  it('gives the capital +3% production and gold for each connected town, itself included, and no other town', () => {
     const { state, capital, joined, apart } = roads();
     hold(state, 'allRoadsLeadToRome');
-    expect(capitalShares(state, capital)).toEqual({ production: 3, gold: 3 });
+    // The capital is a connected town (the ruling of 2026-12-19), so it counts
+    // beside the joined town.
+    expect(capitalShares(state, capital)).toEqual({ production: 6, gold: 6 });
     expect(capitalShares(state, joined)).toEqual({});
     expect(capitalShares(state, apart)).toEqual({});
     for (let col = 10; col <= 14; col++) layRoad(at(state, col, 5), 0);
     bumpRevision(state);
-    expect(capitalShares(state, capital)).toEqual({ production: 6, gold: 6 });
+    expect(capitalShares(state, capital)).toEqual({ production: 9, gold: 9 });
   });
 
   it('stops at +45%, however many towns the roads reach (the row before 2026-12-18)', () => {
@@ -1230,7 +1232,8 @@ describe('All Roads Lead to Rome (batch DT6)', () => {
 
   it('does not charge the capital (reading 7)', () => {
     const { state, capital } = roads();
-    expect(cityScopeAdmits(state, capital, { test: 'connected' })).toBe(false);
+    // The capital is a connected town, and the notConnected scope leaves it out.
+    expect(cityScopeAdmits(state, capital, { test: 'connected' })).toBe(true);
     expect(cityScopeAdmits(state, capital, { test: 'notConnected' })).toBe(false);
     expect(townWrit(state, capital)).toBe(0);
     hold(state, 'allRoadsLeadToRome');
@@ -1279,13 +1282,16 @@ describe('The Inward Roads (batch DT7)', () => {
       .reduce((sum, line) => sum + line.percent, 0);
   }
 
-  it('gives +20% science and culture to a town joined to the capital, and no other town', () => {
-    const { state, capital, joined, apart } = board();
+  it('gives +20% science and culture to a connected town and the capital, and no other town', () => {
+    const { state, capital, joined, apart, abroad } = board();
     hold(state, 'theInwardRoads');
-    expect(rate(state, joined, 'science')).toBe(20);
-    expect(rate(state, joined, 'culture')).toBe(20);
-    expect(rate(state, joined, 'gold')).toBe(0);
-    for (const city of [capital, apart]) {
+    // The capital is a connected town (the ruling of 2026-12-19).
+    for (const city of [capital, joined]) {
+      expect(rate(state, city, 'science'), city.name).toBe(20);
+      expect(rate(state, city, 'culture'), city.name).toBe(20);
+      expect(rate(state, city, 'gold'), city.name).toBe(0);
+    }
+    for (const city of [apart, abroad]) {
       expect(rate(state, city, 'science'), city.name).toBe(0);
       expect(rate(state, city, 'culture'), city.name).toBe(0);
     }

@@ -907,13 +907,16 @@ export type CityScope =
    * two towns rather than about a town, and it is answered by the fill the gold
    * ledger already runs (`connectedCities`, `roads.ts`): a city centre is a
    * junction, the fill crosses this empire's ground or nobody's, and the capital
-   * is what the others are joined *to*. So "connected" means here exactly what
-   * it means in the treasury line, and a road cut by a rival's border stops
-   * paying both at once.
+   * is what the others are joined *to*. So for a town other than the capital,
+   * "connected" means here exactly what it means in the treasury line, and a
+   * road cut by a rival's border stops paying both at once.
    *
-   * A capital admits **nothing**: it is not connected to itself, it is the thing
-   * connection is measured from — the same reading `connectedCities` takes when
-   * it leaves the capital out of its own list.
+   * **The capital always admits**, with or without a road (the user's ruling
+   * of 2026-12-19: "The capital should count as a connected town"). So a card
+   * that pays connected towns pays the capital, and a card that counts them
+   * counts it. The treasury line does not change: `connectedCities` still
+   * leaves the capital out, because the capital pays no connection gold. The
+   * capital is the true capital (`capitalCityOf`), never a second capital.
    */
   | { test: 'connected' }
   /**
@@ -932,11 +935,12 @@ export type CityScope =
   | { test: 'publicWorksAtLeast'; atLeast: number }
   /**
    * **A town that is not joined to its capital by road** (batch DT6, All Roads
-   * Lead to Rome). The capital is not admitted either, so this is not the plain
-   * opposite of `connected`. A charge written on this scope must not reach a
-   * capital that costs nothing (reading 7 of
-   * `docs/plans/doctrines-build-triage.md`). A seat with no capital has nothing to
-   * be joined to, so every town it holds is admitted.
+   * Lead to Rome). The capital is not admitted. A charge written on this scope
+   * must not reach a capital that costs nothing (reading 7 of
+   * `docs/plans/doctrines-build-triage.md`). This is still not the plain
+   * opposite of `connected`: it asks the roads only, so a town The Pilgrim
+   * Roads counts as connected can be admitted here too. A seat with no capital
+   * has nothing to be joined to, so every town it holds is admitted.
    */
   | { test: 'notConnected' }
   /**
@@ -2800,8 +2804,8 @@ export type CountKind =
    * ordinary `CityScope`, asked of each town in founding order. So a card that
    * counts towns of some other kind is a data row. A row that names no scope
    * counts nothing, which is `tilesInBorders`' reading of a missing argument.
-   * The capital counts when the scope admits it; the `connected` scope never
-   * does, because the capital is what the other towns are joined to.
+   * The capital counts when the scope admits it. The `connected` scope always
+   * admits it (the ruling of 2026-12-19).
    */
   | 'citiesAdmitted'
   /**
@@ -4825,7 +4829,8 @@ export type BehaviorRuleId =
   /**
    * **A connected town counts as holding each public work of the capital**
    * for this empire's cards (The Roman Plan). A kind the town holds itself
-   * counts once. Read in `publicWorkKindsInTown`.
+   * counts once. The capital is a connected town, but it is lent nothing, so
+   * its own works are not counted twice. Read in `publicWorkKindsInTown`.
    */
   | 'connectedTownsShareCapitalWorks'
   /**
@@ -7802,11 +7807,11 @@ interface CardUnitStatEffect {
    *   · `'grassOrPlains'` — **the open country**: flat or hilled grassland and
    *     plains, the two terrains a horse runs on. Modu Chanyu's extra pace,
    *     which `docs/leaders.md` gives as "+1 movement on grassland and plains".
-   *   · `'connectedTown'` — **in one of the owner's towns joined to its capital
-   *     by road** (Dominion batch D14, The Relay Stations; the triage's reading
-   *     36). The piece stands on the hex of a town of its owner that the
-   *     `connected` city scope admits. The capital is what the other towns are
-   *     joined to, so it never admits. The allowance refills where the piece
+   *   · `'connectedTown'` — **in one of the owner's connected towns**
+   *     (Dominion batch D14, The Relay Stations; the triage's reading 36). The
+   *     piece stands on the hex of a town of its owner that the `connected`
+   *     city scope admits. The capital admits too (the ruling of 2026-12-19).
+   *     The allowance refills where the piece
    *     stands (`resetMovement`), so a unit that starts its turn in such a town
    *     has the extra movement for that turn.
    *

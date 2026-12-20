@@ -455,22 +455,23 @@ describe('a stand-in price for each shape of D11 to D15, off its own knob (D16)'
     expect(scoreEffects([effect], ctx)).toBe(2 * DOMINION.shoreRaid * plunder);
   });
 
-  it('prices Rule input 6 by the towns joined to the capital', () => {
+  it('prices Rule input 6 by the connected towns, the capital included', () => {
     const effect = orderDef('landSpeculation' as OrderId).effects[0]!;
     const { state, player } = board(2, 20);
-    // No road joins the second town, so no unit starts its turn in a joined town.
-    expect(scoreEffects([effect], valueContext(state, player))).toBe(0);
     const unbound = scoreEffects(
       [{ kind: 'unitStat', stat: 'movement', amount: 2, class: { category: 'military' } }],
       valueContext(state, player),
     );
     expect(unbound).toBeGreaterThan(0);
-    // A road joins the second town: one town of two is joined (the capital is
-    // what the others join), times the share of the army in a town.
+    // No road joins the second town, so only the capital is a connected town
+    // (the ruling of 2026-12-19): one town of two, times the share of the army
+    // in a town.
+    expect(scoreEffects([effect], valueContext(state, player))).toBe(unbound * ((1 / 2) * DOMINION.connectedTown));
+    // A road joins the second town: both towns are connected.
     for (let col = 4; col <= 8; col++) layRoad(at(state.map, col, 5), 0);
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    expect(scoreEffects([effect], ctx)).toBe(unbound * ((1 / 2) * DOMINION.connectedTown));
+    expect(scoreEffects([effect], ctx)).toBe(unbound * DOMINION.connectedTown);
   });
 
   it('prices Circumvallation by met empires with cities', () => {

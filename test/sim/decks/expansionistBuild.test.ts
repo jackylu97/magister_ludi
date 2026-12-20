@@ -15,6 +15,8 @@
  * - The Same Track, The Staple Towns, The Roman Plan and The Colonial Charters;
  * - production paid to connected neighbours (The Corvée Doctrine and The
  *   Builder Kings);
+ * - the capital as a connected town (the user's ruling of 2026-12-19), and the
+ *   gold ledger that still leaves it out;
  * - The Ministry of Works and The Free Imperial Cities;
  * - a price from the bot for every new row.
  */
@@ -31,6 +33,7 @@ import {
 } from '../../../src/sim/cities';
 import { isPublicWork, buildingDef } from '../../../src/sim/buildingData';
 import { applyCommand, type Command } from '../../../src/sim/commands';
+import { explainEmpireGold } from '../../../src/sim/empireGold';
 import { improvementDef } from '../../../src/sim/improvementData';
 import { improvementErrorAt } from '../../../src/sim/improvements';
 import { type Tile, raiseImprovement } from '../../../src/sim/map';
@@ -148,6 +151,58 @@ function realm(): { state: GameState; capital: City; joined: City; apart: City }
   expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([joined.id]);
   return { state, capital, joined, apart };
 }
+
+describe('the capital is a connected town', () => {
+  it('admits the capital to the connected scope with no road at all', () => {
+    const state = bareState(24, 10);
+    const capital = town(state, 3, 5, 4);
+    const other = town(state, 12, 5, 3);
+    expect(connectedCities(state, 0)).toEqual([]);
+    expect(cityScopeAdmits(state, capital, { test: 'connected' })).toBe(true);
+    expect(cityScopeAdmits(state, other, { test: 'connected' })).toBe(false);
+    // The notConnected scope still leaves the capital out.
+    expect(cityScopeAdmits(state, capital, { test: 'notConnected' })).toBe(false);
+    expect(cityScopeAdmits(state, other, { test: 'notConnected' })).toBe(true);
+  });
+
+  it('pays the capital under a card that pays connected towns', () => {
+    const { state, capital, joined, apart } = realm();
+    slot(state, 'theRoadTowns');
+    expect(townPays(state, capital, 'theRoadTowns', 'production')).toBe(4);
+    expect(townPays(state, joined, 'theRoadTowns', 'production')).toBe(4);
+    expect(townPays(state, apart, 'theRoadTowns', 'production')).toBe(0);
+  });
+
+  it('counts the capital under a card that counts connected towns', () => {
+    const { state, capital, joined, apart } = realm();
+    const towns: CardPaysEffect = {
+      kind: 'pays',
+      where: 'empire',
+      basis: 'count',
+      count: 'citiesAdmitted',
+      admits: { test: 'connected' },
+      to: 'gold',
+      amount: 1,
+    };
+    expect(countOf(state, 0, 'theItinerary' as OrderId, towns)).toBe(2);
+    // The Itinerary: two connected towns, so each of them gains +1 gold.
+    slot(state, 'theItinerary');
+    expect(townPays(state, capital, 'theItinerary', 'gold')).toBe(1);
+    expect(townPays(state, joined, 'theItinerary', 'gold')).toBe(1);
+    expect(townPays(state, apart, 'theItinerary', 'gold')).toBe(0);
+  });
+
+  it('keeps the capital out of the gold ledger', () => {
+    const { state, capital, joined } = realm();
+    joined.population = 6;
+    capital.population = 8;
+    bumpRevision(state);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([joined.id]);
+    const line = explainEmpireGold(state, 0).find((entry) => entry.source.startsWith('City connections'));
+    expect(line?.source).toBe('City connections · 1 city');
+    expect(line?.gold).toBe(connectedCities(state, 0)[0]!.gold);
+  });
+});
 
 describe('the public works after the build', () => {
   it('takes the Harbour out of the public works and makes it a gold building', () => {
@@ -329,15 +384,16 @@ describe('The Municipal Charters', () => {
         .filter((line) => line.source.includes(needle))
         .reduce((total, line) => total + line.value, 0);
     slot(state, 'theRoyalPost');
+    // The capital and the joined town are connected; the town with no road is not.
     const once = sum('The Royal Post');
-    expect(once).toBe(1);
+    expect(once).toBe(2);
     lent.push(lendDoctrineEffects('boundToTheSoil' as DoctrineId, [{ kind: 'happiness', amount: -1, per: 'city' }]));
     hold(state, 'boundToTheSoil');
     const happinessOnce = explainHappiness(state, 0)
       .filter((line) => line.source.includes('Bound to the Soil'))
       .reduce((total, line) => total + line.value, 0);
     slot(state, 'theMunicipalCharters');
-    expect(sum('The Royal Post')).toBe(2);
+    expect(sum('The Royal Post')).toBe(4);
     expect(
       explainHappiness(state, 0)
         .filter((line) => line.source.includes('Bound to the Soil'))
@@ -434,20 +490,41 @@ describe('The Same Track', () => {
     const lines = explainCardCityYields(state, joined).filter((line) => line.card === 'theSameTrack');
     expect(lines).toHaveLength(1);
     expect(lines[0]!.source).toContain(apart.name);
-    // The capital is not a connected town, and the town with no road is not either.
+    // The capital is connected, but the only town in its range holds no public work.
     expect(explainCardCityYields(state, capital).filter((line) => line.card === 'theSameTrack')).toEqual([]);
+    // The town with no road is not connected, so it receives nothing.
     expect(explainCardCityYields(state, apart).filter((line) => line.card === 'theSameTrack')).toEqual([]);
+  });
+
+  it('pays the capital as a connected town, and never pays a town its own works', () => {
+    const { state, capital, joined } = realm();
+    addBuilding(state, joined, 'granary');
+    addBuilding(state, capital, 'cistern');
+    bumpRevision(state);
+    slot(state, 'theSameTrack');
+    // The capital is paid the joined town's Granary, and not its own Cistern.
+    const toCapital = explainCardCityYields(state, capital).filter((line) => line.card === 'theSameTrack');
+    expect(toCapital).toHaveLength(1);
+    expect(toCapital[0]!.source).toContain(joined.name);
+    expect(toCapital[0]!.food).toBe(buildingDef('granary').food);
+    // The joined town is paid the capital's Cistern, and not its own Granary.
+    const toJoined = explainCardCityYields(state, joined).filter((line) => line.card === 'theSameTrack');
+    expect(toJoined).toHaveLength(1);
+    expect(toJoined[0]!.source).toContain(capital.name);
+    expect(toJoined[0]!.food).toBe(buildingDef('cistern').food);
   });
 });
 
 describe('The Staple Towns', () => {
   it('puts +15% on the one voice a connected town makes most of', () => {
-    const { state, capital, joined } = realm();
+    const { state, capital, joined, apart } = realm();
     slot(state, 'theStapleTowns');
     const lines = explainCardPercentYields(state, joined).filter((line) => line.card === 'theStapleTowns');
     expect(lines).toHaveLength(1);
     expect(lines[0]!.percent).toBe(15);
-    expect(explainCardPercentYields(state, capital).filter((line) => line.card === 'theStapleTowns')).toEqual([]);
+    // The capital is a connected town (the ruling of 2026-12-19).
+    expect(explainCardPercentYields(state, capital).filter((line) => line.card === 'theStapleTowns')).toHaveLength(1);
+    expect(explainCardPercentYields(state, apart).filter((line) => line.card === 'theStapleTowns')).toEqual([]);
   });
 });
 
@@ -463,6 +540,9 @@ describe('The Roman Plan', () => {
     expect(publicWorksInTown(state, joined)).toBe(2);
     expect(publicWorksInTown(state, apart)).toBe(0);
     expect(joined.buildings).not.toContain('granary');
+    // The capital is a connected town, but it is lent nothing: its own two works count once.
+    expect(publicWorkKindsInTown(state, capital).sort()).toEqual(['aqueduct', 'granary']);
+    expect(publicWorksInTown(state, capital)).toBe(2);
   });
 });
 
@@ -488,8 +568,11 @@ describe('production paid to connected neighbours', () => {
     const basket = joined.hammerBasket;
     expect(payConnectedNeighbours(state, capital, 40, 'engineerRushPaysConnectedNeighbours')).toEqual([joined.id]);
     expect(joined.hammerBasket).toBe(basket + 40);
-    // The town that acted is never paid again.
-    expect(payConnectedNeighbours(state, joined, 40, 'engineerRushPaysConnectedNeighbours')).toEqual([]);
+    // The town that acted is never paid again. The capital is a connected town,
+    // so a rush in the joined town pays it.
+    const capitalBasket = capital.hammerBasket;
+    expect(payConnectedNeighbours(state, joined, 40, 'engineerRushPaysConnectedNeighbours')).toEqual([capital.id]);
+    expect(capital.hammerBasket).toBe(capitalBasket + 40);
   });
 
   it('pays half a levy’s production to the connected towns within six hexes under The Corvée', () => {

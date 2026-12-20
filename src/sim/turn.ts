@@ -1482,7 +1482,7 @@ function collectCampBounties(
  * The allowance is `fullMovement`, which asks the cards' `unitStat` lines of
  * the hex the piece stands on now. So a card's `where: 'connectedTown'` line
  * (Dominion batch D14, The Relay Stations) pays a unit that starts its next
- * turn in one of its owner's towns joined to the capital by road.
+ * turn in one of its owner's connected towns, the capital included.
  */
 function resetMovement(state: GameState): void {
   const owners = tileOwnerField(state);

@@ -3048,14 +3048,16 @@ export function cityScopeAdmits(
       // The Bakufu (Dominion batch D4): a great general on the town's own hex.
       return generalPresent(state, city);
     case 'connected': {
-      // The gold ledger's own fill, asked of the same board (`roads.ts`, the
-      // leaf both readers can see). The capital is what the others are joined
-      // *to*, so it is never in the list and never admits — see the scope.
+      // The capital is a connected town, with or without a road (the user's
+      // ruling of 2026-12-19). The gold ledger's list leaves it out, because
+      // the capital pays no connection gold, so it is asked first here.
+      if (capitalCityOf(state, city.ownerId)?.id === city.id) return true;
+      // The other towns: the gold ledger's own fill, asked of the same board
+      // (`roads.ts`, the leaf both readers can see).
       if (connectedCityIds(state, city.ownerId).includes(city.id)) return true;
       // The Pilgrim Roads (small set): a town that follows its owner's religion
-      // counts as joined, for cards only. The capital still never admits.
+      // counts as connected, for cards only.
       if (!cardBehaviorRule(state, city.ownerId, 'faithfulTownsCountAsConnected')) return false;
-      if (capitalCityOf(state, city.ownerId)?.id === city.id) return false;
       return cityScopeAdmits(state, city, { test: 'ownersFaith', keeps: true });
     }
     case 'publicWorksAtLeast':
@@ -3068,8 +3070,9 @@ export function cityScopeAdmits(
       return townsInRange(state, city.ownerId, capital, scope.range).some((town) => town.id === city.id);
     }
     case 'notConnected':
-      // All Roads Lead to Rome (batch DT6). The capital is what the others are
-      // joined *to*, and it is never charged (reading 7), so it does not admit.
+      // All Roads Lead to Rome (batch DT6). The capital is a connected town and
+      // is never charged (reading 7), so it does not admit. The roads only: The
+      // Pilgrim Roads does not reach this scope.
       return (
         capitalCityOf(state, city.ownerId)?.id !== city.id &&
         !connectedCityIds(state, city.ownerId).includes(city.id)
@@ -5295,8 +5298,9 @@ function capitalLuxuryHexLines(state: GameState, city: City): CardYieldLine[] {
  * range, holding the yields its public work buildings pay by their own rows.
  *
  * - **The town that receives must be connected**; the town that gives need
- *   not be (the build list's note). The capital is not a connected town, so it
- *   receives nothing.
+ *   not be (the build list's note). The capital is a connected town (the
+ *   ruling of 2026-12-19), so it receives from the other towns in range. A
+ *   town never pays itself (`townsInRange` leaves it out).
  * - **A building's own row only** (`explainBuildingYield`), never what a card
  *   adds to it. A building a card says the giver holds pays as a built one does
  *   (`townBuildings`). A mill pond is a hex and not a building, so it pays
@@ -10286,9 +10290,9 @@ export function cardUnitStat(
     }
     if (effect.where === 'connectedTown') {
       // The Relay Stations (Dominion batch D14, the triage's reading 36): a
-      // town of the piece's owner on its hex, joined to the capital by road.
-      // The `connected` scope is the one reading of "joined", the gold
-      // ledger's own, so the capital itself never admits.
+      // connected town of the piece's owner on its hex. The `connected` scope
+      // is the one reading of "connected", so the capital admits too (the
+      // ruling of 2026-12-19).
       const town = cityAt(state, unit.col, unit.row);
       if (town === undefined || town.ownerId !== unit.ownerId) continue;
       if (!cityScopeAdmits(state, town, { test: 'connected' })) continue;
@@ -13571,8 +13575,8 @@ let heldDepth = 0;
  *     is building, so a card cannot grant one;
  *   · the town did not build it. A building the town built is already held;
  *   · no earlier row granted it;
- *   · the row's scope admits the town. The Cura Aquarum's scope is
- *     `connected`, which never admits the capital (the triage's reading 33).
+ *   · the row's scope admits the town. The Cura Aquarum's scope was
+ *     `connected`, which admits the capital since the ruling of 2026-12-19.
  *
  * In the order of the owner's live list, so the answer is a fact about the
  * state. Not remembered: the `connected` scope reads the roads, and a road is
@@ -13709,9 +13713,10 @@ function ownPublicWorkKinds(state: GameState, town: City): string[] {
 /**
  * **What The Roman Plan lends a town**: each kind of public work the capital
  * holds that the town does not hold itself, when the town is connected and its
- * owner holds the rule (`connectedTownsShareCapitalWorks`). The capital itself
- * is lent nothing. A kind the town holds counts once (the build list of
- * 2026-12-18).
+ * owner holds the rule (`connectedTownsShareCapitalWorks`). The capital is a
+ * connected town (the ruling of 2026-12-19), but it is lent nothing, because
+ * its own works would count twice. A kind the town holds counts once (the
+ * build list of 2026-12-18).
  */
 function romanPlanKinds(state: GameState, town: City): string[] {
   if (!cardBehaviorRule(state, town.ownerId, 'connectedTownsShareCapitalWorks')) return [];
@@ -13796,8 +13801,9 @@ export function cardRangedRule(
 /**
  * **The connected towns within a ranged rule's reach of this town**, other
  * than the town itself, in founding order. "Connected" is the `connected`
- * scope, so the capital is not among them (the build list of 2026-12-18: the
- * town that receives must be connected; the town that gives need not be).
+ * scope, so the capital is among them when it is in reach (the ruling of
+ * 2026-12-19). The town that receives must be connected; the town that gives
+ * need not be (the build list of 2026-12-18).
  */
 export function connectedTownsInRange(state: GameState, from: City, range: number): City[] {
   return townsInRange(state, from.ownerId, from, range).filter((town) =>

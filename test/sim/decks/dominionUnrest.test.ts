@@ -296,10 +296,12 @@ describe('Dominion D4: pacification', () => {
     touch(state);
     expect(science()).toBe(5);
     expect(explainCardCityYields(state, town).reduce((sum, line) => sum + line.culture, 0)).toBe(5);
-    // The capital is what the others are joined to, so it is never "connected".
+    // The capital is a connected town (the ruling of 2026-12-19), so a garrison
+    // there pays too.
+    expect(explainCardCityYields(state, capital).reduce((sum, line) => sum + line.science, 0)).toBe(0);
     createUnit(state, 0, 'warrior', capital.col, capital.row);
     touch(state);
-    expect(explainCardCityYields(state, capital).reduce((sum, line) => sum + line.science, 0)).toBe(0);
+    expect(explainCardCityYields(state, capital).reduce((sum, line) => sum + line.science, 0)).toBe(5);
     // A town in unrest that the rule admits is pacified in the unrest phase.
     startUnrest(town);
     const reports: UnrestReport[] = [];
