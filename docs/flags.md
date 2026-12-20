@@ -5503,3 +5503,13 @@ The user: *"Let's have each great person act give a city project ... i like the 
 - **Open for the playtest:** the engineer's act (today's production burst in one town, plus The Harvest Feast in that town) and the general's act (no change).
 
 Details are in `docs/plans/city-projects-2026-12-20.md`, section 6.
+
+### City projects are on `decks` (2026-12-20)
+
+Commit `98c6bbef` builds `docs/plans/city-projects-2026-12-20.md`. Open for the playtest:
+
+- In one recorded bot game the winner gained 18 great people by turn 113 (7 by turn 117 before the build), and all six seats made 53 acts and 3 works. A project gives renown, renown gives a great person, and the act holds a project in every town.
+- The bots build many projects. When a bot wants gold, it values The Fair at about five times the production spent, because the bots do not charge production.
+- After an act, the player gets no list of the towns that held the project.
+- The engineer's act and the general's act (see above).
+- The "Projects" paragraph in `CLAUDE.md` describes the old rule. It needs the user's approval to change.
