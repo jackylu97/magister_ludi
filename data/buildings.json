@@ -3591,34 +3591,137 @@
     }
   },
   "projects": {
-    "tithes": {
-      "name": "Tithes",
-      "cost": 20,
-      "pays": {
-        "gold": 5
+    "harvestFeast": {
+      "name": "The Harvest Feast",
+      "burst": {
+        "yield": "food",
+        "multiple": 1
       },
-      "note": "A way to turn spare production into gold when a city has little left worth building."
+      "renownFamily": "engineer",
+      "effects": [
+        {
+          "kind": "happiness",
+          "amount": 3,
+          "per": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "food",
+          "amount": 1,
+          "count": "population",
+          "per": 2,
+          "within": "city"
+        }
+      ],
+      "note": "A feast that fills the town’s granary and keeps its people content for a while."
     },
-    "scholarship": {
-      "name": "Scholarship",
-      "cost": 20,
-      "pays": {
-        "science": 5
+    "fair": {
+      "name": "The Fair",
+      "burst": {
+        "yield": "gold",
+        "multiple": 1
       },
-      "note": "A way to turn spare production into science when a city has little left worth building."
+      "renownFamily": "merchant",
+      "effects": [
+        {
+          "kind": "happiness",
+          "amount": 3,
+          "per": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "gold",
+          "amount": 1,
+          "count": "population",
+          "within": "city"
+        }
+      ],
+      "note": "A market fair that fills the treasury and keeps the town content for a while."
     },
-    "pageants": {
-      "name": "Pageants",
-      "cost": 20,
-      "pays": {
-        "culture": 5
+    "symposium": {
+      "name": "The Symposium",
+      "burst": {
+        "yield": "science",
+        "multiple": 0.5
       },
-      "note": "A way to turn spare production into culture when a city has little left worth building."
+      "renownFamily": "scholar",
+      "effects": [
+        {
+          "kind": "happiness",
+          "amount": 3,
+          "per": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "science",
+          "amount": 1,
+          "count": "population",
+          "per": 2,
+          "within": "city"
+        }
+      ],
+      "note": "A gathering of scholars that adds to your research and keeps the town content for a while."
+    },
+    "festival": {
+      "name": "The Festival",
+      "burst": {
+        "yield": "culture",
+        "multiple": 0.5
+      },
+      "renownFamily": "artist",
+      "effects": [
+        {
+          "kind": "happiness",
+          "amount": 3,
+          "per": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "culture",
+          "amount": 1,
+          "count": "population",
+          "per": 2,
+          "within": "city"
+        }
+      ],
+      "note": "A festival of music and plays that adds to your culture and keeps the town content for a while."
+    },
+    "procession": {
+      "name": "The Procession",
+      "burst": {
+        "yield": "faith",
+        "multiple": 1
+      },
+      "effects": [
+        {
+          "kind": "happiness",
+          "amount": 3,
+          "per": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "faith",
+          "amount": 1,
+          "count": "population",
+          "per": 2,
+          "within": "city"
+        }
+      ],
+      "note": "A holy procession that adds to your faith and keeps the town content for a while."
     },
     "greatWork": {
       "name": "The Great Work",
       "cost": 1,
-      "pays": {},
       "greatWork": true,
       "note": "Choose production, science or culture to contribute. This city stops normal production."
     }

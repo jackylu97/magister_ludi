@@ -60,6 +60,7 @@ import {
   purchasableTiles,
   tileBuyingError,
   productionAwaitingRoom,
+  projectCost,
   queueItemCost,
   queueItemName,
   turnsToBuild,
@@ -106,6 +107,7 @@ import {
   cityScopeAdmits,
   describeBuildingRow,
   describeCard,
+  describeProjectCompletion,
   describeUnitRow,
   EMPIRE_BUILDING_WORDS,
   productionMoverFor,
@@ -120,8 +122,9 @@ import { type CitizenFocus, CITIZEN_FOCUSES, RULES } from '../sim/rulesData';
 import {
   type ProjectId,
   PROJECT_IDS,
+  isGreatWorkProject,
+  projectBurstFor,
   projectDef,
-  projectRate,
 } from '../sim/projectData';
 import {
   cityMaxHp,
@@ -217,8 +220,6 @@ import { levyMenuModel, renderLevyConfirm } from './levyMenu';
 import {
   type YieldKey,
   HAMMER,
-  PROJECT_GLYPHS,
-  PROJECT_SPOKEN,
   YIELD_GLYPH,
   YIELD_NAME,
   figure,
@@ -443,25 +444,25 @@ export function cityFaithHeadline(
 }
 
 /**
- * Where a newly-pressed build row lands: at the back, but **in front of any
- * standing project**.
+ * Where a newly-pressed build row lands: at the back, but **in front of a
+ * standing Great Work row**.
  *
- * A project never leaves the queue (Entry XXVI), so a plain append would be
- * putting every future warrior behind a row that is never reached — the queue
- * would silently stop the moment a player queued Tithes. Reading a project as
- * *the standing order a city falls back to* puts new work ahead of it, which is
- * what the player meant by both presses and needs no second control to say so.
- *
- * The trailing *run*, not the last item, because two projects may stand
- * together: a player who queued Tithes and then Scholarship has said "mint coin
- * when there is nothing else", and a warrior belongs in front of both.
+ * Since the city projects of 2026-12-20 a city project completes and leaves
+ * the queue like a building, so it is queued at the back like one. The Great
+ * Work project is the one row that never leaves: a town in it sends its yield
+ * to the Great Work. A plain append would put new work behind a row that is
+ * never reached, so new work goes in front of it.
  *
  * Pure and module-level because this is the panel's placement decision rather
  * than its DOM, and the suite that holds it has no jsdom.
  */
 export function insertionIndex(queue: readonly QueueItem[]): number {
   let at = queue.length;
-  while (at > 0 && queue[at - 1]?.kind === 'project') at -= 1;
+  while (at > 0) {
+    const last = queue[at - 1];
+    if (last?.kind !== 'project' || !isGreatWorkProject(last.id)) break;
+    at -= 1;
+  }
   return at;
 }
 
@@ -821,7 +822,7 @@ interface BuildingListRow {
   cells: BuildListCell[];
 }
 
-/** A project. It is a conversion rather than a thing, so it has no price cells. */
+/** A city project. No bank sells one, so it has no price cells. */
 interface ProjectListRow {
   kind: 'project';
   id: ProjectId;
@@ -1160,9 +1161,9 @@ export function buildListModel(
     file(shelf, shelfWord(shelf), entries, false);
   }
 
-  // The projects, last, because they are what a town falls back on (Entry
-  // XXVI). One already standing in the queue is hidden: a project never leaves
-  // the queue, so a second copy could never be reached.
+  // The city projects, last. One already in the queue is hidden, because the
+  // queue holds one row of each project (`validateQueue`). The town may queue
+  // it again once it completes.
   if (shelfShows(tab, null)) {
     const standing = new Set(
       city.queue.filter((item) => item.kind === 'project').map((item) => item.id),
@@ -3389,55 +3390,45 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
   }
 
   /**
-   * What a project is: a rate, and the fact that it never stops.
+   * What a city project costs and what it pays when it completes.
    *
-   * Nothing here computes either. The rate is `projectRate`'s answer — one
-   * function, so a retuned cost cannot leave a stale label behind it — and the
-   * estimate is `turnsToBuild`'s, which for a repeatable item is the interval
-   * between payouts rather than a date.
+   * Nothing here computes either. The cost is `projectCost`'s answer (by the
+   * owner's age), the payment is `describeProjectCompletion`'s words over the
+   * same functions the settlement pays with, and the estimate is
+   * `turnsToBuild`'s.
    */
   function projectCard(city: City, id: ProjectId, index: number): HTMLElement {
     const def = projectDef(id);
+    const state = getGame().state;
     const box = element('div');
 
     const head = element('div', 'info-card-head');
     head.append(element('span', 'info-card-name', def.name));
-    head.append(
-      element(
-        'span',
-        'info-card-kind','project · repeats',
-      ),
-    );
+    head.append(element('span', 'info-card-kind', 'city project'));
     box.append(head);
 
+    const cost = projectCost(state, city.ownerId, id);
     const figures = element('div', 'info-card-figures');
-    figures.append(element('span', 'info-card-cost', `${def.cost}${HAMMER}`));
+    figures.append(element('span', 'info-card-cost', `${cost}${HAMMER}`));
     figures.append(
-      element(
-        'span',
-        'info-card-turns',
-        turnsLabel(turnsToBuild(getGame().state, city, { kind: 'project', id }, index)),
-      ),
+      element('span', 'info-card-turns', turnsLabel(turnsToBuild(state, city, { kind: 'project', id }, index))),
     );
     box.append(figures);
 
     const notes = element('ul', 'info-card-notes');
-{
-      const rate = element('li');
-      setYieldText(rate, `Pays ${projectRate(id, PROJECT_GLYPHS)} for every ${def.cost}${HAMMER}`);
-      notes.append(rate);
-      // The two things a player has to know to plan around one, and both are
-      // consequences of "it never leaves the queue" rather than extra rules.
-      notes.append(note('Never completes — the city pays it again and again'));
-      notes.append(note('Anything else you queue goes in front of it'));
+    if (!isGreatWorkProject(id)) notes.append(note('When it completes:'));
+    for (const clause of describeProjectCompletion(id, cost)) {
+      const line = note('');
+      setDescriptorText(line, clause.text, { linked: false });
+      if (clause.deferred === true) line.classList.add('is-deferred');
+      notes.append(line);
     }
     notes.append(note(def.note));
     box.append(notes);
-    // Why this town cannot start it, in the reducer's own sentence — the race is
-    // already won, the card is off the table, or the empire has not got what the
-    // race asks for. `buildingCard`'s clause, one queue kind over — and its
-    // `wanting`, for its reason.
-    const problem = buildError(getGame().state, city.ownerId, 'project', id, city);
+    // Why this town cannot start it, in the reducer's own sentence. The
+    // building card's clause, one queue kind over, and its `wanting` class for
+    // its reason.
+    const problem = buildError(state, city.ownerId, 'project', id, city);
     if (problem !== null) box.append(element('p', 'info-card-state wanting', problem));
     return box;
   }
@@ -4848,7 +4839,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       return [adviceBadge(entry.kind, 'row')];
     };
 
-    /** In front of any standing project, never behind it — see `insertionIndex`. */
+    /** At the back, in front of a standing Great Work row — see `insertionIndex`. */
     const add = (item: QueueItem): void => {
       commit(city, queueWithAdded(city.queue, item));
     };
@@ -4957,25 +4948,33 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       return button;
     };
 
-    /** A project's build button. A project is a conversion, so it is never priced. */
+    /**
+     * A city project's build button: its cost, and the burst it pays when it
+     * completes. No bank sells a project, so it has no price cell. The card
+     * says the rest (the renown and the ten-turn effect).
+     */
     const projectButton = (row: ProjectListRow): HTMLElement => {
       const { id } = row;
       const def = projectDef(id);
+      const cost = projectCost(state, city.ownerId, id);
+      const burst = projectBurstFor(id, cost);
       const button = element('button', 'city-buildable is-building');
       button.type = 'button';
       button.disabled = !row.enabled;
       button.setAttribute(
-        'aria-label',`${def.name} — repeating project, ${def.cost} production for ${projectRate(id, PROJECT_SPOKEN)}`,
+        'aria-label',
+        burst === null
+          ? `${def.name} — project, ${cost} production`
+          : `${def.name} — project, ${cost} production for ${burst.amount} ${YIELD_NAME[burst.yield]}, renown and a city effect`,
       );
-      // The ↻ is "this never leaves the queue" and belongs only to the two
-      // conversions; a race wears the bead's own mark in the bead's own ink.
       const name = element('span', 'city-buildable-name');
-{
-        name.textContent = `${def.name} ↻`;
-      }
+      name.textContent = def.name;
       button.append(name);
       const figures = element('span', 'city-buildable-cost');
-      setYieldText(figures, `${def.cost}${HAMMER} → ${projectRate(id, PROJECT_GLYPHS)}`);
+      setYieldText(
+        figures,
+        burst === null ? `${cost}${HAMMER}` : `${cost}${HAMMER} → ${burst.amount}${YIELD_GLYPH[burst.yield]}`,
+      );
       button.append(figures);
       bindRowCard(button, () => itemCard(city, { kind: 'project', id }, city.queue.length));
       button.addEventListener('click', () => add({ kind: 'project', id }));
@@ -4999,10 +4998,11 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     };
 
     /**
-     * "Now", for a row that may go to the front of the queue (batch UX7): a unit
-     * or building the town may queue, or a building queued behind the current
-     * build. Not a project, which never leaves the queue and would hold every
-     * row behind it. Shown on the row's hover or focus, in room the build button
+     * "Now", for a row that may go to the front of the queue (batch UX7): a unit,
+     * building or city project the town may queue, or a building queued behind
+     * the current build. A city project completes and leaves the queue (the city
+     * projects of 2026-12-20), so it may go to the front as a building may.
+     * Shown on the row's hover or focus, in room the build button
      * gives up for it then (`.has-now`, batch UX7b): it covered the button's
      * figures in UX7, so a click there queued the row at the front when the
      * player meant the back.
@@ -5013,6 +5013,8 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       if (row.kind === 'unit' && row.enabled) item = { kind: 'unit', id: row.id };
       else if (row.kind === 'building' && !row.boughtOnly && (row.enabled || (row.queued ?? 0) > 1)) {
         item = { kind: 'building', id: row.id };
+      } else if (row.kind === 'project' && row.enabled && !isGreatWorkProject(row.id)) {
+        item = { kind: 'project', id: row.id };
       } else return null;
       const now = element('button', 'city-now', 'Now');
       now.type = 'button';

@@ -283,7 +283,9 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   (small/medium/large/wonder; light/line/heavy/engine/settler) and **never a
   figure** — a row with `cost` on it fails a register test. The column reads the
   unlocking tech, or the row's own `column` where the tree names nothing.
-  `columnRate` is 1.31. Projects keep a flat `cost`.
+  `columnRate` is 1.31. A city project costs a figure by its owner's research
+  age (`production.projects.hammersByAge`); the Great Work project keeps a flat
+  `cost`.
 - **Beakers and hammers are committed to the thing they were spent on.** Progress
   is per technology (`Player.techProgress`) and per queue row
   (`City.itemProgress`); switching starts the new thing at nought and the old
@@ -295,8 +297,7 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   (`settleProductionPlan`, `settleResearch`). The remainder of each row pays
   for the next row at once.
   - Production stops at a row the basket cannot pay for, at a hold (population,
-    resource, no hex for the unit), after a project (it pays once), or at an
-    empty queue. A guard ends the loop after as many steps as the queue had
+    resource, no hex for the unit), or at an empty queue. A guard ends the loop after as many steps as the queue had
     rows.
   - Research stops when the pool cannot pay or the queue is empty. With an
     empty queue the pool is kept.
@@ -374,9 +375,32 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     moves, and the purchase moment fires with no gold on it. The purchase
     riders apply to it as to the other banks. The city panel's price column
     shows a culture cell on that one row (`PRICE_BANKS`, `priceCell.ts`).
-- **Projects** are queue rows that never leave; the payout is deliberately not a
-  windfall. A project-headed town never re-decides (a known edge the bot works
-  around).
+- **City projects complete** (the user's rulings of 2026-12-20,
+  `docs/plans/city-projects-2026-12-20.md`). Five rows: The Harvest Feast
+  (food), The Fair (gold), The Symposium (science), The Festival (culture) and
+  The Procession (faith).
+  - The cost is the owner's age in `production.projects.hammersByAge`
+    (`projectCost`). When the town has paid it, the row leaves the queue like a
+    building, and the town may queue it again.
+  - On completion (`completeProject`, `cities.ts`) the project pays a burst of
+    its yield (cost × the row's `burst.multiple`, floored once, a one-time
+    grant that no percentage changes), renown (`renownShare` × cost, toward the
+    row's `renownFamily` or none), and a ten-turn effect on the town.
+  - The effect is the row's `effects`, hung on `City.timed` as entries that
+    name the project (`stampProjectEffect`), so its lines are labelled
+    "Project · The Fair". The same project in one town starts its turns again
+    and does not stack; different projects add up.
+  - A great person's act holds a project (`holdProject`, `actHolding`;
+    section 6 of the plan). The scholar holds The Symposium, the artist The
+    Festival and the merchant The Fair, in every town the owner holds. The
+    engineer holds The Harvest Feast in the one town its production goes to.
+    Each town gets the burst at the owner's cost by age and the ten-turn
+    effect, through the same stamp, and no renown. The card boost on an act
+    (`greatPersonAct`) raises each burst. The four projects are
+    `rules.greatPeople.*Project`.
+  - Completion riders and cards do not read projects yet. `completeProject`
+    marks the place where a later build announces the completion.
+  - The Great Work project does not change: it never completes.
 - Buildings' non-yield facts are read in one place, `buildingEffects.ts`.
 - **Levies** (`levies.ts`, batch L): `levyCitizen {cityId, use}` spends one of a
   town's citizens. What it buys comes only from held cards (the `levy` effect
@@ -1465,7 +1489,8 @@ Reference: **`docs/great-people.md`** (generated roster, sync-tested).
   (`explainRenownByTown`, `src/ui/renownTab.ts`); on the Reliquary the line
   opens to the town's sources.
 - A person arrives with **one charge** and two verbs: the **act** pays now
-  (aged by `actPerTech`, or quoted in turns of the empire's own rate), the
+  (the engineer's hammers aged by `actPerTech`; three families hold a city
+  project in every town, see the city projects bullet), the
   **work** plants an improvement for good and **opens the seam it covers**.
   Either spends the piece and leaves the **legacy**.
 - Legacies are ordinary card effects, `liveEffects`' sixth source. **Revocation

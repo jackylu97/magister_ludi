@@ -20,6 +20,7 @@
 
 import rulesJson from '../../data/rules.json';
 import type { BuildingSize } from './buildingData';
+import type { ProjectId } from './projectData';
 import type { SpecialistFamily } from './greatPeopleData';
 import type { CityYieldKey, ResourceYieldBag } from './resourceData';
 import type { TileCondition } from './statecraftData';
@@ -1745,6 +1746,32 @@ interface ProductionRules {
    * (`cities.ts`) — and floored there, because a treasury is whole numbers.
    */
   wonderRefundGoldPerHammer: number;
+  /** The numbers every city project shares. See `ProjectRules`. */
+  projects: ProjectRules;
+}
+
+/**
+ * The numbers the five city projects share (the user's rulings of 2026-12-20,
+ * `docs/plans/city-projects-2026-12-20.md`). What each project pays is on its
+ * own row in `data/buildings.json`; these are the parts that are the same for
+ * all of them.
+ *
+ * The Great Work project is not priced or paid by any of this. It keeps its
+ * own row and its own rules (`greatWork.ts`).
+ */
+interface ProjectRules {
+  /**
+   * What a project costs, by the owner's research age (`highestAge`): the
+   * first entry is age 1. An age past the end of the list pays the last
+   * entry. No card or building changes this cost in the first build.
+   * Named apart from the rite price (`rite.costByAge`): the guard in
+   * `doctrinePriceLines.test.ts` keeps every screen and bot off that name.
+   */
+  hammersByAge: number[];
+  /** Renown a completion pays, as a share of the cost paid. Floored once. */
+  renownShare: number;
+  /** How many turns a project's effect runs in its town. */
+  effectTurns: number;
 }
 
 /**
@@ -1839,14 +1866,23 @@ interface RenownRules {
 interface GreatPeopleRules {
   /** The engineer's production also grows with research. */
   actPerTech: number;
-  /** Scholars, artists and merchants receive this many turns of current income. */
-  actGainTurns: number;
   /** Multiply the engineer's base production by the empire's age. */
   engineerHammers: number;
-  /** Happiness an artist's act hangs on the town. */
-  artistHappiness: number;
-  /** How many turns that happiness lasts. */
-  artistTurns: number;
+  /**
+   * **The city project each family's act holds** (section 6 of
+   * `docs/plans/city-projects-2026-12-20.md`, the user's ruling of
+   * 2026-12-20). The scholar's, artist's and merchant's acts hold theirs in
+   * every town the owner holds; the engineer's holds its own in the one town
+   * it works in, beside its production. A held project pays its burst and its
+   * ten-turn effect, at the owner's current cost by age, and no renown
+   * (`holdProject`). The general's act holds nothing. Four flat fields rather
+   * than one table, so the doc's figures table prints each one
+   * (`greatPeopleDocSync.test.ts`). Read through `actProjectOf`.
+   */
+  scholarProject: ProjectId;
+  artistProject: ProjectId;
+  merchantProject: ProjectId;
+  engineerProject: ProjectId;
   /** How far a general's act reaches, in hexes. */
   generalRadius: number;
   /** Strength a general's act hangs on every piece in reach. */

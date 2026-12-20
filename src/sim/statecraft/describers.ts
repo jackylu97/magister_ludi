@@ -48,6 +48,7 @@ import {
 } from '../improvementData';
 
 import { beliefKeyword, beliefPoolOf, isBeliefId, isConsecrationId, isRiteId, riteDef } from '../religionData';
+import { type ProjectId, isProjectId, projectBurstFor, projectDef, projectRenownFor } from '../projectData';
 import { type CityYieldKey, resourceDef } from '../resourceData';
 import { type HexMarkId, type HexMarkRule, RULES } from '../rulesData';
 import { TILE_YIELD_KEYS, type TileYield, emptyTileYield, readTileYield, terrainDef } from '../terrainData';
@@ -200,7 +201,9 @@ type ClauseSubject = 'empire' | 'follower' | 'here';
  */
 function subjectOfCard(id: CardId): ClauseSubject {
   if (isBeliefId(id)) return beliefPoolOf(id) === 'follower' ? 'follower' : 'empire';
-  if (isRiteId(id) || isConsecrationId(id)) return 'here';
+  // A city project's effect is hung on the one town that finished it, as a
+  // rite's is.
+  if (isRiteId(id) || isConsecrationId(id) || isProjectId(id)) return 'here';
   // An empire building is 'here' too, but its unscoped clauses are not. See
   // `empireBuildingClauses`.
   if (isBuildingId(id)) return 'here';
@@ -1357,6 +1360,51 @@ export function describeCard(id: CardId): CardClause[] {
   }
   if (keyword !== null) clauses.unshift({ text: keywordMark(keyword), keyword });
   return clauses.map((clause) => ({ ...clause, text: markBuildingKinds(clause.text) }));
+}
+
+/**
+ * **What a finished city project pays, in words** (the city projects of
+ * 2026-12-20): its burst, its renown, and its effect with the turns it runs.
+ * `cost` is what the town pays for the project now (`projectCost` in
+ * `cities.ts`), because the burst and the renown are multiples of it. The
+ * figures come from the same functions the settlement pays with
+ * (`projectBurstFor`, `projectRenownFor`), so a card cannot promise a figure
+ * the town does not get.
+ *
+ * Two surfaces print it: the project's card in the city panel and its
+ * Compendium entry. The effect's clauses are `describeCard`'s, because the
+ * effect is read as a card would be (`readCardDef` names the project).
+ *
+ * Empty for the Great Work project, which never completes.
+ */
+export function describeProjectCompletion(id: ProjectId, cost: number): CardClause[] {
+  if (projectDef(id).greatWork === true) return [];
+  const clauses: CardClause[] = [];
+  const burst = projectBurstFor(id, cost);
+  if (burst !== null && burst.amount !== 0) {
+    clauses.push({
+      text:
+        burst.yield === 'food'
+          ? `${signed(burst.amount)} food to this city at once`
+          : `${signed(burst.amount)} ${burst.yield} at once`,
+    });
+  }
+  const renown = projectRenownFor(id, cost, RULES.production.projects.renownShare);
+  if (renown.amount !== 0) {
+    clauses.push({
+      text:
+        renown.family === null
+          ? `${signed(renown.amount)} renown`
+          : `${signed(renown.amount)} renown toward great ${renown.family}s`,
+    });
+  }
+  const effect = describeCard(id);
+  const turns = Math.max(1, Math.floor(RULES.production.projects.effectTurns));
+  if (effect.length > 0) {
+    clauses.push({ text: `for ${turns} turns, this city also gets:` });
+    clauses.push(...effect);
+  }
+  return clauses;
 }
 
 /**

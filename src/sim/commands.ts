@@ -72,6 +72,7 @@ import { isProjectId } from './projectData';
 import {
   type CompletionGrantReport,
   type ConsecrationReport,
+  type ProjectCompletionReport,
   type StarvationReport,
   type WonderCompletion,
   assignableTiles,
@@ -1860,6 +1861,8 @@ export type CommandResult =
       triumphs?: TriumphAward[];
       grants?: CompletionGrantReport[];
       consecrations?: ConsecrationReport[];
+      /** City projects finished by this command, with what each paid (2026-12-20). */
+      projects?: ProjectCompletionReport[];
       routesEnded?: RouteEndReport[];
       exploreEnded?: ExploreEndReport[];
       sieges?: SiegeReport[];
@@ -2261,6 +2264,9 @@ function applyEndTurn(state: GameState, command: EndTurnCommand): CommandResult 
   if (result.ok && report.consecrations.length > 0) {
     result.consecrations = [...report.consecrations];
   }
+  // Every city project finished during the resolution, with what it paid —
+  // `consecrations`' reason exactly.
+  if (result.ok && report.projects.length > 0) result.projects = [...report.projects];
   // And the age, on the one turn in a game that opens one: a fact about the
   // *transition*, which is what every field on this shape is.
   if (result.ok && report.beadAgeOpened !== undefined) {
@@ -2600,10 +2606,11 @@ function readQueueItem(value: unknown): QueueItem | undefined {
  *     hundred turns is the worst possible failure mode.
  *   - a building is built once. Already in `city.buildings`, or twice in this
  *     queue, is a mistake the player cannot see the consequences of.
- *   - a **project** is likewise queued once, and for the same reason read one
- *     scale further: a project never leaves the queue (Entry XXVI), so a second
- *     copy of Tithes is not a second conversion, it is a row that can never be
- *     reached and a queue that has silently stopped below it.
+ *   - a **project** is likewise queued once, as a building is (the city
+ *     projects of 2026-12-20: "a town builds a project like a building"). A
+ *     town may queue it again once it has completed and left the queue. The
+ *     Great Work project is a mode a town is in, and a second row of it could
+ *     never be reached.
  *   - a unit's `minCityPop` is met *now*. A settler queued in a size-1 city is
  *     almost always a misclick. (If the city later shrinks below it, production
  *     holds instead — see `advanceProduction`. Refusing at the gate and holding
@@ -3331,13 +3338,17 @@ function applyChopFeature(state: GameState, command: ChopFeatureCommand): Comman
   // carried the end-of-turn half would be a silence nobody could explain.
   // The timber can finish several rows (the ruling of 2026-11-23), and every
   // one of them is reported, in the order they completed.
-  return ok(
+  const result = ok(
     undefined,
     undefined,
     done.flatMap((completed) => (completed.wonder ? [completed.wonder] : [])),
     undefined,
     done.flatMap((completed) => completed.grants ?? []),
   );
+  // A city project the timber finished, with what it paid (2026-12-20).
+  const projects = done.flatMap((completed) => (completed.project ? [completed.project] : []));
+  if (result.ok && projects.length > 0) result.projects = projects;
+  return result;
 }
 
 /** Both actions use an owned worker on its tile and spend its remaining movement. */
@@ -3889,6 +3900,8 @@ function applyContribute(state: GameState, command: ContributeCommand): CommandR
   );
   const consecrations = done.flatMap((completed) => (completed.consecration ? [completed.consecration] : []));
   if (result.ok && consecrations.length > 0) result.consecrations = consecrations;
+  const projects = done.flatMap((completed) => (completed.project ? [completed.project] : []));
+  if (result.ok && projects.length > 0) result.projects = projects;
   return result;
 }
 

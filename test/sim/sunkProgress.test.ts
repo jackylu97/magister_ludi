@@ -251,29 +251,29 @@ describe('hammers stay with the thing they were spent on', () => {
     expect(bankedTowardItem(city, { kind: 'unit', id: 'warrior' })).toBe(0);
   });
 
-  it('accumulates a project’s own bucket, because a project never spends one down', () => {
+  it('keeps a project’s own bucket while it is put aside, as a building’s', () => {
     const { state } = game();
     const city = found(state, 0);
-    city.queue = [{ kind: 'project', id: 'tithes' }];
+    city.queue = [{ kind: 'project', id: 'fair' }];
     city.hammerBasket = 9;
     bumpRevision(state);
 
     applyCommand(state, setProduction(city.id, [{ kind: 'unit', id: 'warrior' }]));
-    expect(bankedTowardItem(city, { kind: 'project', id: 'tithes' })).toBe(9);
+    expect(bankedTowardItem(city, { kind: 'project', id: 'fair' })).toBe(9);
 
-    // Back to the conversion, add more, put it down again: one accumulator.
-    // The conversion is queued through the seam rather than the reducer, because
+    // Back to the project, add more, put it down again: one accumulator.
+    // The project is queued through the seam rather than the reducer, because
     // a project waits on a technology this bench's empire has not learnt and the
     // rule under test is about the *bucket*, not about the gate.
     const back = frontKey(city);
-    city.queue = [{ kind: 'project', id: 'tithes' }];
+    city.queue = [{ kind: 'project', id: 'fair' }];
     reaimProduction(city, back, true);
     bumpRevision(state);
     expect(city.hammerBasket).toBe(9);
     city.hammerBasket += 6;
     bumpRevision(state);
     applyCommand(state, setProduction(city.id, [{ kind: 'unit', id: 'warrior' }]));
-    expect(bankedTowardItem(city, { kind: 'project', id: 'tithes' })).toBe(15);
+    expect(bankedTowardItem(city, { kind: 'project', id: 'fair' })).toBe(15);
   });
 
   it('leaves a captured town none of the old owner’s committed work', () => {

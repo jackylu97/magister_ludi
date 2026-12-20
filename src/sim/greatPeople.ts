@@ -1,4 +1,3 @@
-import { wagerIncome } from './wagerMilestoneData';
 /**
  * Great people: the offer a filled renown bucket opens, the piece it puts on the
  * board, and its two verbs, the act and the work (`docs/great-people.md`).
@@ -63,11 +62,12 @@ import {
   settleProductionWindfall,
   realiseItem,
   spawnTileFor,
+  holdProject,
+  projectCost,
+  type ProjectCompletionReport,
   takeTile,
 } from './cities';
-import {
-  foldEmpireRates,
-} from './yields/empire';
+import { type ProjectId, type ProjectYield, projectBurstFor, projectDef } from './projectData';
 import {
   FAMILIES,
   type Family,
@@ -100,6 +100,7 @@ import {
   type Player,
   type TimedEffect,
   type Unit,
+  citiesOf,
   playerById,
   removeUnit,
   buyWithFaith,
@@ -1001,11 +1002,20 @@ export function greatPersonActError(
   if (unit.acted === true) {
     return `${person.name} has already acted, and can now only lay their work`;
   }
+  // The scholar's Symposium pays science, and science with nothing under
+  // study finishes nothing, so the gate that refused a scholar with nothing to
+  // study stays.
   if (family === 'scholar' && player.researching === null) {
     return `${person.name} has nothing to study — choose a technology first`;
   }
-  if ((family === 'engineer' || family === 'artist') && actCityFor(state, unit) === null) {
-    return `${person.name} needs one of your cities to work in`;
+  // An act that holds a project needs a town to hold it in (section 6 of the
+  // city projects plan). The engineer's also pours its production into that
+  // town.
+  const holding = actHolding(state, player, unit);
+  if ((family === 'engineer' || holding !== null) && actCityFor(state, unit) === null) {
+    return family === 'engineer' || holding === null
+      ? `${person.name} needs one of your cities to work in`
+      : `${person.name} needs one of your cities to hold ${projectDef(holding.project).name} in`;
   }
   return null;
 }
@@ -1039,6 +1049,74 @@ export function actCityFor(state: GameState, unit: Unit): City | null {
   return nearestOwnedCity(state, unit.ownerId, { col: unit.col, row: unit.row });
 }
 
+/**
+ * **The city project a family's act holds** (section 6 of
+ * `docs/plans/city-projects-2026-12-20.md`), off `rules.greatPeople`: The
+ * Symposium for a scholar, The Festival for an artist, The Fair for a
+ * merchant, The Harvest Feast for an engineer. `null` for the general, whose
+ * act holds nothing.
+ */
+export function actProjectOf(family: Family): ProjectId | null {
+  switch (family) {
+    case 'scholar':
+      return PEOPLE.scholarProject;
+    case 'artist':
+      return PEOPLE.artistProject;
+    case 'merchant':
+      return PEOPLE.merchantProject;
+    case 'engineer':
+      return PEOPLE.engineerProject;
+    default:
+      return null;
+  }
+}
+
+/**
+ * **What a great person's act holds** (section 6 of
+ * `docs/plans/city-projects-2026-12-20.md`): its family's project
+ * (`actProjectOf`), the towns it holds it in, the owner's
+ * cost by age, and the burst each town gets.
+ *
+ * The scholar, the artist and the merchant hold theirs in every town the
+ * owner holds, in `citiesOf` order. The engineer holds its own in the one town
+ * its production goes to (`actCityFor`). `null` for a family that holds
+ * nothing (the general).
+ *
+ * The burst carries the card boost on an act (`cardAmplifier(...,
+ * 'greatPersonAct', family)`), composed once (Entry XVIII.5). One reading for
+ * the act, its gate, the unit sheet's preview and the bot, so the figure a
+ * player decides on is the figure the act banks.
+ */
+export interface ActHolding {
+  project: ProjectId;
+  towns: City[];
+  cost: number;
+  /** The percentage a card adds to what this act pays. */
+  boost: number;
+  /** What each town gets, after the boost. `null` for a row with no burst. */
+  burst: { yield: ProjectYield; amount: number } | null;
+}
+
+export function actHolding(state: GameState, player: Player, unit: Unit): ActHolding | null {
+  const family = familyOf(unit);
+  if (family === null) return null;
+  const project = actProjectOf(family);
+  if (project === null) return null;
+  let towns: City[];
+  if (family === 'engineer') {
+    const city = actCityFor(state, unit);
+    towns = city === null ? [] : [city];
+  } else {
+    towns = citiesOf(state, player.id);
+  }
+  const cost = projectCost(state, player.id, project);
+  const boost = cardAmplifier(state, player.id, 'greatPersonAct', family);
+  const printed = projectBurstFor(project, cost);
+  const burst =
+    printed === null ? null : { yield: printed.yield, amount: Math.floor((printed.amount * (100 + boost)) / 100) };
+  return { project, towns, cost, boost, burst };
+}
+
 /** What spending a great person on its family's boon did, for the announcement. */
 interface GreatPersonAct {
   id: GreatPersonId;
@@ -1052,6 +1130,8 @@ interface GreatPersonAct {
   blessed: number[];
   /** The turn a timed half runs out, or `null` for a pure windfall. */
   expiresTurn: number | null;
+  /** The city projects the act held, one for each town, with what each paid. */
+  projects: ProjectCompletionReport[];
   /**
    * The legacy the person leaves. Always the person's own id. It hangs on the
    * empire now, or, when the person stays on the board under The Universal
@@ -1064,18 +1144,26 @@ interface GreatPersonAct {
  * Spends a great person on its family's boon. Validates nothing —
  * `greatPersonActError` is the rule and the command asks it first.
  *
- * **Every arm goes through the seam its bucket already has**, which is the whole
- * of why this function is short: a scholar's beakers are
- * `settleResearchWindfall`, an engineer's hammers `settleProductionWindfall`, an
- * artist's culture `settleCultureWindfall`, and a merchant's gold is a bank that
- * needs no settlement at all. Entry XVIII: the moment of the gift is the moment
- * of the payoff, and never a number written into a basket in the hope that a
- * phase notices.
+ * **The scholar, the artist and the merchant hold their project in every
+ * town** (section 6 of `docs/plans/city-projects-2026-12-20.md`, the user's
+ * ruling of 2026-12-20): The Symposium, The Festival and The Fair. Each town
+ * gets the burst and the ten-turn effect, and no renown (`holdProject`). Until
+ * that ruling these acts paid turns of the empire's own income.
  *
- * Two arms hang something that runs out (`TimedEffect`, an **absolute** expiry —
- * nothing ticks anything). They are stamped **before** the windfall is paid, for
- * `performRiteAt`'s reason exactly: a boon whose windfall settles a queue should
- * settle it under the effects it just granted.
+ * **The engineer** keeps its production burst in one town and also holds The
+ * Harvest Feast there. **The general** is unchanged. The user left both open
+ * for the playtest.
+ *
+ * **Every payment goes through the seam its bucket already has**: hammers
+ * through `settleProductionWindfall`, a project's burst through
+ * `bankProjectBurst`'s seams. Entry XVIII: the moment of the gift is the moment
+ * of the payoff.
+ *
+ * What runs out (`TimedEffect`, an **absolute** expiry — nothing ticks
+ * anything) is stamped **before** the windfall is paid, for `performRiteAt`'s
+ * reason exactly: a boon whose windfall settles a queue should settle it under
+ * the effects it just granted. `holdProject` stamps each town's effect before
+ * its burst.
  *
  * The piece is consumed and **the legacy attaches** — either verb leaves it, and
  * that is the design (`docs/great-people.md`): the board decision is burst or
@@ -1093,17 +1181,6 @@ interface GreatPersonAct {
  */
 export function agedActFactor(player: Player): number {
   return 1 + PEOPLE.actPerTech * player.techsResearched.length;
-}
-
-/** A merchant, artist or scholar receives turns of current income. The bot can pass the same rates from its cache. */
-export function actGainOf(
-  state: GameState,
-  playerId: number,
-  voice: 'science' | 'culture' | 'gold',
-  rates: Readonly<{ sciencePerTurn?: number; culturePerTurn?: number; goldPerTurn?: number }> = foldEmpireRates(state, playerId),
-): number {
-  const perTurn = rates[`${voice}PerTurn`];
-  return Math.max(0, Math.floor(perTurn ?? 0)) * Math.max(0, Math.floor(PEOPLE.actGainTurns));
 }
 
 export function greatPersonActAt(
@@ -1137,14 +1214,11 @@ export function greatPersonActAt(
   // The act ages with the tree (user, 2026-08-30): every *flat* figure pays
   // ×(1 + actPerTech × techs) — composed here, once, before Leonardo's boost
   // and before anything is banked, so the preview and the payout stay one
-  // number (Entry XVIII.5). The two rate-quoted arms never see it: a figure read
-  // off the empire's own books already grows with the tree (see `actGainOf`).
+  // number (Entry XVIII.5). Only the engineer's hammers are flat now. A held
+  // project's burst is set by the age table and carries the boost alone
+  // (`actHolding`).
   const aged = agedActFactor(player);
   const paid = (base: number): number => Math.floor((Math.floor(base * aged) * (100 + boost)) / 100);
-  // The rate-quoted arms' own composition: the boost and nothing else, so the
-  // scholar's beakers and the artist's culture go through the same one
-  // multiplication every other act figure does (Entry XVIII.5).
-  const gained = (base: number): number => Math.floor((base * (100 + boost)) / 100);
   const done: GreatPersonAct = {
     id,
     name: def.name,
@@ -1153,29 +1227,44 @@ export function greatPersonActAt(
     research: null,
     blessed: [],
     expiresTurn: null,
+    projects: [],
     legacy: id,
+  };
+  // **The project this act holds, and where** — read once, before the first
+  // town, so a burst that finishes a technology does not change the cost or
+  // the towns the rest of the act pays (`actHolding`).
+  const holding = actHolding(state, player, unit);
+  const learnt: string[] = [];
+  const hold = (city: City): void => {
+    if (holding === null) return;
+    const held = holdProject(state, city, holding.project, holding.cost, holding.boost);
+    done.projects.push(held.report);
+    if (held.report.expiresTurn !== null) done.expiresTurn = held.report.expiresTurn;
+    learnt.push(...held.learnt);
   };
 
   switch (def.family) {
-    case 'scholar': {
-      // Turns of the empire's own science, read through the one seam that
-      // answers what a turn is worth (`actGainOf`). Deliberately un-aged, and
-      // deliberately blind to *which* technology is aimed at: the gate already
-      // refuses a scholar with nothing under study, and what the beakers finish
-      // is `settleResearchWindfall`'s business exactly as it is at end of turn.
-      player.sciencePool += wagerIncome(state, player.id, 'scienceCulture', gained(actGainOf(state, player.id, 'science')));
-      // The banks are a line of the meters too (batch M3, `slate.ts`).
-      bumpEconomy(state);
-      // Every technology the beakers finished is named (the ruling of
+    case 'scholar':
+    case 'artist':
+    case 'merchant': {
+      // The Symposium, The Festival or The Fair, in every town the owner
+      // holds. The artist's act still lands in its own town for its riders
+      // (`payActRiders`), as it did before the ruling. The scholar's and the
+      // merchant's riders are paid at the capital, as before.
+      if (def.family === 'artist') done.city = actCityFor(state, unit);
+      for (const city of holding?.towns ?? []) hold(city);
+      // Every technology the science finished is named (the ruling of
       // 2026-11-23).
-      const learnt = settleResearchWindfall(state, player);
-      done.research = learnt.length > 0 ? learnt.map((tech) => tech.name).join(', ') : null;
+      done.research = learnt.length > 0 ? learnt.join(', ') : null;
       break;
     }
     case 'engineer': {
       const city = actCityFor(state, unit);
       done.city = city;
       if (city) {
+        // The Harvest Feast first, so its effect is on the town before the
+        // hammers settle its queue (the docblock's rule).
+        hold(city);
         const hammers = paid(PEOPLE.engineerHammers * era);
         city.hammerBasket += hammers;
         settleProductionWindfall(state, city);
@@ -1184,31 +1273,6 @@ export function greatPersonActAt(
         // range of this one (`payConnectedNeighbours`).
         payConnectedNeighbours(state, city, hammers, 'engineerRushPaysConnectedNeighbours');
       }
-      break;
-    }
-    case 'merchant': {
-      player.gold += wagerIncome(state, player.id, 'faithGold', gained(actGainOf(state, player.id, 'gold')));
-      bumpEconomy(state);
-      break;
-    }
-    case 'artist': {
-      const city = actCityFor(state, unit);
-      done.city = city;
-      // **Read before the cheer is hung**, which is the one place this arm
-      // departs from `performRiteAt`'s "settle under the effects you just
-      // granted": the figure is turns of this empire's *current* culture, and a
-      // town made happier by the act itself would be an act paying interest on
-      // itself (Entry XVIII.5 — a one-time grant is modifier-immune).
-      const culture = gained(actGainOf(state, player.id, 'culture'));
-      if (city) {
-        done.expiresTurn = stampTimed(state, city, id, PEOPLE.artistTurns, [
-          { kind: 'happiness', amount: PEOPLE.artistHappiness, per: 'city' },
-        ]);
-      }
-      player.culturePool += wagerIncome(state, player.id, 'scienceCulture', culture);
-      bumpEconomy(state);
-      settleCultureWindfall(state, player);
-      if (city) refreshCityDerived(state, city);
       break;
     }
     case 'general': {

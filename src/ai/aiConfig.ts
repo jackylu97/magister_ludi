@@ -2234,7 +2234,7 @@ export interface AiConfig {
      * in for a reading the bot already had: `explainProjectRow` is what the
      * build arm scores a project by, and since that fold prices the payout as
      * the **lump** it is, the node's gift is that fold at the node's own landing
-     * (`readNodeGifts`, `chain.ts`). One reading of a `ProjectPayout`, and no
+     * (`readNodeGifts`, `chain.ts`). One reading of a project's row, and no
      * number in the sheet for a thing the data file already prices.
      */
   };

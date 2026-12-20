@@ -434,10 +434,11 @@
   },
   "greatPeople": {
     "actPerTech": 0.05,
-    "actGainTurns": 8,
     "engineerHammers": 60,
-    "artistHappiness": 2,
-    "artistTurns": 10,
+    "scholarProject": "symposium",
+    "artistProject": "festival",
+    "merchantProject": "fair",
+    "engineerProject": "harvestFeast",
     "generalRadius": 2,
     "generalCombat": 3,
     "generalTurns": 5,
@@ -470,7 +471,18 @@
     "goldPerHammer": 4,
     "faithPerHammer": 2,
     "culturePerHammer": 1,
-    "wonderRefundGoldPerHammer": 1
+    "wonderRefundGoldPerHammer": 1,
+    "projects": {
+      "hammersByAge": [
+        40,
+        70,
+        120,
+        200,
+        320
+      ],
+      "renownShare": 0.2,
+      "effectTurns": 10
+    }
   },
   "upkeep": {
     "goldPerUnitAge": 1,

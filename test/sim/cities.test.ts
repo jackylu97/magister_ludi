@@ -31,6 +31,7 @@ import {
   nextCityName,
   planProduction,
   productionSettledBy,
+  projectCost,
   queueItemCost,
   realiseItem,
   refreshCityDerived,
@@ -2334,31 +2335,34 @@ describe('a queue completes as much as it can pay for in one turn', () => {
     expect(city.hammerBasket).toBe(500 - price(state, 'shrine'));
   });
 
-  it('pays a project once and stops there', () => {
+  it('completes a project like a building and goes on to the next row', () => {
+    // The city projects of 2026-12-20: a project leaves the queue when it is
+    // paid, so the chain goes on past it.
     const state = flatState();
     const city = plant(state, 0, 8, 5);
-    const tithes = projectDef('tithes');
-    city.queue = [building('shrine'), { kind: 'project', id: 'tithes' }, building('monument')];
-    city.hammerBasket = price(state, 'shrine') + 3 * tithes.cost;
+    const cost = projectCost(state, 0, 'fair');
+    city.queue = [building('shrine'), { kind: 'project', id: 'fair' }, building('monument')];
+    city.hammerBasket = price(state, 'shrine') + cost + 3;
     const gold = playerById(state, 0)!.gold;
 
     advanceProduction(state);
     expect(city.buildings).toEqual(['shrine']);
-    expect(city.queue).toEqual([{ kind: 'project', id: 'tithes' }, building('monument')]);
-    expect(city.hammerBasket).toBe(2 * tithes.cost);
-    expect(playerById(state, 0)!.gold).toBe(gold + tithes.pays.gold!);
+    expect(city.queue).toEqual([building('monument')]);
+    expect(city.hammerBasket).toBe(3);
+    expect(playerById(state, 0)!.gold).toBe(gold + cost);
   });
 
-  it('pays a project at the front once, however full the basket is', () => {
+  it('completes a project at the front once, and the rest of the basket stays', () => {
     const state = flatState();
     const city = plant(state, 0, 8, 5);
-    const tithes = projectDef('tithes');
-    city.queue = [{ kind: 'project', id: 'tithes' }];
-    city.hammerBasket = 5 * tithes.cost;
+    const cost = projectCost(state, 0, 'fair');
+    city.queue = [{ kind: 'project', id: 'fair' }];
+    city.hammerBasket = 5 * cost;
 
     const done = settleProductionWindfall(state, city);
-    expect(done.map((completed) => completed.name)).toEqual([tithes.name]);
-    expect(city.hammerBasket).toBe(4 * tithes.cost);
+    expect(done.map((completed) => completed.name)).toEqual([projectDef('fair').name]);
+    expect(city.queue).toEqual([]);
+    expect(city.hammerBasket).toBe(4 * cost);
   });
 
   it('goes on past a row the town can never build', () => {

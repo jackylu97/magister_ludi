@@ -67,6 +67,7 @@ import type {
 // Type-only in both directions, exactly as `religionData.ts` is. See `CardId`.
 import type { Family, GreatPersonId } from './greatPeopleData';
 import type { ImprovementId } from './improvementData';
+import type { ProjectId } from './projectData';
 // Type-only in both directions, exactly as `beadData.ts` is: a leader's bonus
 // and its deck's cards carry ordinary `CardEffect`s, and both are `CardId`s.
 import type { LeaderAbilityId, LeaderId } from './leaderData';
@@ -191,7 +192,14 @@ export type CardId =
   // vocabulary at all. Ids stay unique across the whole table, and
   // `test/sim/leaders.test.ts` pins that.
   | LeaderId
-  | LeaderAbilityId;
+  | LeaderAbilityId
+  // **Fourteen classes since the city projects** (the user's rulings of
+  // 2026-12-20, `docs/plans/city-projects-2026-12-20.md`). A finished project
+  // hangs its effect on its town for ten turns, as a rite does, and a timed
+  // effect names the card that hung it. Like a wonder it is never drafted and
+  // never slotted. Ids stay unique across the whole table, and
+  // `test/sim/cityProjects.test.ts` pins that.
+  | ProjectId;
 
 /**
  * **The six decks** (`docs/six-decks-first-cut.md` "The structure"; the decks

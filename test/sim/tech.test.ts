@@ -2030,11 +2030,11 @@ describe('the shape of the tree', () => {
     expect(techDef('letters').prereqs).toEqual(['divination', 'fletching']);
     expect(techDef('theWheel').prereqs).toEqual(['bronzeWorking', 'stonecraft']);
     // The old homes. The Hanging Gardens are the Calendar's again — named in
-    // the ruling — and the tithes conversion came back with them off
-    // Earthenware; the Temple of Artemis never left Husbandry.
+    // the ruling — and the Temple of Artemis never left Husbandry. The
+    // Calendar's project is The Fair since the city projects of 2026-12-20.
     expect(BUILDING_UNLOCK_TECH.get('hangingGardens')).toBe('calendar');
     expect(BUILDING_UNLOCK_TECH.get('templeOfArtemis')).toBe('husbandry');
-    expect(PROJECT_UNLOCK_TECH.get('tithes')).toBe('calendar');
+    expect(PROJECT_UNLOCK_TECH.get('fair')).toBe('calendar');
     // The **rites** deliberately did not come back with them. A rite's home is
     // `RiteDef.tech` in `data/religion.json` and the religion table is the one
     // that owns it: the Rite of Plenty stays on Currency, where the re-cut put
@@ -2249,9 +2249,9 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
     expect(techDef('colonialCharters').prereqs).toEqual(['theExaminationHall']);
   });
 
-  it('gives Code of Laws the third project and the crown’s writ', () => {
-    expect(techDef('kingship').unlocks.projects).toEqual(['pageants']);
-    expect(PROJECT_UNLOCK_TECH.get('pageants')).toBe('kingship');
+  it('gives Code of Laws The Festival and the crown’s writ', () => {
+    expect(techDef('kingship').unlocks.projects).toEqual(['festival']);
+    expect(PROJECT_UNLOCK_TECH.get('festival')).toBe('kingship');
     expect(techDef('kingship').effects).toEqual([{ kind: 'authority', amount: 3 }]);
   });
 

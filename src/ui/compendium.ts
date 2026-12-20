@@ -86,6 +86,7 @@ import {
   isWonder,
 } from '../sim/buildingData';
 import { buildingProductionCost, explainBuildingCost, unitRosterCost } from '../sim/cities';
+import { actProjectOf } from '../sim/greatPeople';
 import {
   type Family,
   FAMILIES,
@@ -218,8 +219,8 @@ import { setDescriptorText } from './keywords';
 import { renderPamphletBody } from './pamphlet';
 import { SHELF_INTROS } from './compendiumShelves';
 import { CONCEPT_ENTRIES, INTRO_ENTRIES } from './compendiumText';
-import { PROJECT_GLYPHS, YIELD_GLYPH, eraWord, figure, percentFigure, signedFigure } from './figures';
-import { PROJECT_IDS, type ProjectId, projectDef, projectRate } from '../sim/projectData';
+import { YIELD_GLYPH, eraWord, figure, percentFigure, signedFigure } from './figures';
+import { PROJECT_IDS, type ProjectId, projectBurstFor, projectCostAt, projectDef, projectRenownFor } from '../sim/projectData';
 import {
   type BeadCardId,
   BEAD_GRANT_IDS,
@@ -1810,16 +1811,40 @@ function buildingEntry(id: BuildingId): CompendiumEntry {
 
 /**
  * A city project's page. The build queue's card links every item to its own
- * entry (the user, 2026-11-27), and before this a project had no entry.
+ * entry (the user, 2026-11-27).
  *
- * Every figure is read from the row (`projectDef`, `projectRate`) and the
- * opening line from the tree (`gatingTech`), as on the other shelves. The two
- * rules under the rate are what "it never leaves the queue" means in play, and
- * they are the card's own two lines (`projectCard` in `cityPanel.ts`).
+ * Every figure is read from the data (`projectCostAt` over
+ * `production.projects.hammersByAge`, `projectBurstFor`, `projectRenownFor`), one
+ * figure for each age, because a project's cost is set by its owner's age
+ * (the city projects of 2026-12-20). The effect's clauses are `describeCard`'s,
+ * and the opening line is the tree's (`gatingTech`), as on the other shelves.
+ *
+ * The Great Work project keeps its own two lines: it never completes.
  */
 function projectEntry(id: ProjectId): CompendiumEntry {
   const def = projectDef(id);
   const gate = gatingTech('project', id);
+  const opened = gate === null ? { text: 'Every city can run it from the start of the game.' } : openedByTech(gate);
+  if (def.greatWork === true) {
+    return {
+      id: compendiumId('project', id),
+      section: 'project',
+      name: def.name,
+      eyebrow: 'city project',
+      mark: { kind: 'glyph', glyph: '↻' },
+      rows: [],
+      clauses: [{ text: 'It never finishes.' }, opened, { text: def.note, note: true }],
+      flavor: null,
+    };
+  }
+  const projects = RULES.production.projects;
+  const ages = projects.hammersByAge.map((_, at) => at + 1);
+  const costs = ages.map((age) => projectCostAt(id, age, projects.hammersByAge));
+  const byAge = (figures: string[]): string => figures.join(' · ');
+  const bursts = costs.map((cost) => projectBurstFor(id, cost));
+  const renowns = costs.map((cost) => projectRenownFor(id, cost, projects.renownShare));
+  const family = renowns[0]?.family ?? null;
+  const turns = Math.max(1, Math.floor(projects.effectTurns));
   return {
     id: compendiumId('project', id),
     section: 'project',
@@ -1827,13 +1852,28 @@ function projectEntry(id: ProjectId): CompendiumEntry {
     eyebrow: 'city project',
     mark: { kind: 'glyph', glyph: '↻' },
     rows: [
-      ...row('Production cost', `${figure(def.cost)}${YIELD_GLYPH.production}`),
-      ...row('Pays each time', projectRate(id, PROJECT_GLYPHS)),
+      ...row(
+        `Production cost, ${eraWord(1)} to ${eraWord(ages.length)}`,
+        byAge(costs.map((cost) => `${figure(cost)}${YIELD_GLYPH.production}`)),
+      ),
+      ...row(
+        'Pays at once',
+        byAge(bursts.flatMap((burst) => (burst === null ? [] : [`${figure(burst.amount)}${YIELD_GLYPH[burst.yield]}`]))),
+      ),
+      ...row('Renown', byAge(renowns.map((renown) => figure(renown.amount)))),
+      ...row('Effect lasts', `${figure(turns)} turns`),
     ],
     clauses: [
-      { text: 'It never finishes. Each time the city puts in the production cost, it pays the figure above and starts again.' },
-      { text: 'Anything else you add to the build queue goes in front of it.' },
-      gate === null ? { text: 'Every city can run it from the start of the game.' } : openedByTech(gate),
+      { text: 'The cost depends on the age of your empire. When the city has paid it, the project completes and leaves the build queue. The city may build it again later.' },
+      {
+        text:
+          family === null
+            ? 'When it completes, the city gets the yield and the renown above, and the effect below.'
+            : `When it completes, the city gets the yield above, renown toward great ${family}s, and the effect below.`,
+      },
+      ...cardClauses(id),
+      { text: 'Completing it again while its effect runs starts the effect again. Two different projects in one city add up.' },
+      opened,
       { text: def.note, note: true },
     ],
     flavor: null,
@@ -2801,17 +2841,14 @@ function riteEntry(id: RiteId): CompendiumEntry {
  */
 function familyAct(family: Family): string {
   const great = RULES.greatPeople;
-  if (family === 'scholar') {
-    return `${figure(great.actGainTurns)} turns of your empire’s science, added to the technology you are researching.`;
+  // The project each act holds (section 6 of the city projects plan).
+  const held = actProjectOf(family);
+  const project = held === null ? '' : projectDef(held).name;
+  if (family === 'scholar' || family === 'artist' || family === 'merchant') {
+    return `Every city of yours holds ${project}: each city gets that project’s yield and its effect, as if it had completed it, at the cost your empire’s age sets. It gives no renown.`;
   }
   if (family === 'engineer') {
-    return `${figure(great.engineerHammers)}${YIELD_GLYPH.production} for a city, multiplied by the age of your empire. It grows with every technology you research.`;
-  }
-  if (family === 'merchant') {
-    return `${figure(great.actGainTurns)} turns of your empire’s gold income, added to your treasury.`;
-  }
-  if (family === 'artist') {
-    return `${figure(great.actGainTurns)} turns of your empire’s culture toward your next draft, and ${signedFigure(great.artistHappiness)} happiness in the city for ${figure(great.artistTurns)} turns.`;
+    return `${figure(great.engineerHammers)}${YIELD_GLYPH.production} for a city, multiplied by the age of your empire. It grows with every technology you research. That city also holds ${project}: it gets that project’s yield and its effect, and no renown.`;
   }
   return `${signedFigure(great.generalCombat)} combat strength for every unit of yours within ${figure(great.generalRadius)} hexes, for ${figure(great.generalTurns)} turns.`;
 }

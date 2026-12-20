@@ -46,7 +46,7 @@ import { braceBody, uiSource } from './sourceHelpers';
 
 /**
  * Two seats on a blank grassland board, each with one town that is building a
- * project (a project never leaves the queue, so no production prompt appears)
+ * project (its queue is not empty, so no production prompt appears)
  * and each researching something.
  */
 function board(): { state: GameState; home: City; rival: City } {
@@ -66,7 +66,7 @@ function board(): { state: GameState; home: City; rival: City } {
   state.nextEntityId = 1;
   const home = foundCityAt(state, 0, getTileAt(state.map, 4, 4)!);
   const rival = foundCityAt(state, 1, getTileAt(state.map, 11, 7)!);
-  for (const city of [home, rival]) city.queue = [{ kind: 'project', id: 'tithes' }];
+  for (const city of [home, rival]) city.queue = [{ kind: 'project', id: 'fair' }];
   for (const player of state.players) {
     player.researching = availableTechs(state, player.id)[0] ?? null;
   }
@@ -277,7 +277,7 @@ describe('Renew rites · the bot', () => {
     const alone = structuredClone(state);
     alone.units = alone.units.filter((unit) => unit.ownerId !== 0);
     const home = alone.cities.find((city) => city.id === town.id)!;
-    home.queue = [{ kind: 'project', id: 'tithes' }];
+    home.queue = [{ kind: 'project', id: 'fair' }];
     alone.players[0]!.researching = availableTechs(alone, 0)[0] ?? null;
     bumpRevision(alone);
     expect(firstBlocker(alone, 0)).toEqual({ kind: 'renewRites', cityId: town.id });

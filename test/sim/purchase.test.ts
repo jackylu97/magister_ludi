@@ -581,8 +581,8 @@ describe('every refusal, and each leaves the state byte-identical', () => {
         match: /for sale/,
       },
       {
-        why: 'a project, which never completes and so cannot be delivered',
-        command: buyCommand(city.id, { kind: 'project', id: 'tithes' } as unknown as PurchasableItem),
+        why: 'a city project, which no bank sells',
+        command: buyCommand(city.id, { kind: 'project', id: 'fair' } as unknown as PurchasableItem),
         match: /for sale/,
       },
       {

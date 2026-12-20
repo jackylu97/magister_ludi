@@ -127,7 +127,7 @@ import { atWarWithAnybody, fieldSoldiersOf, garrisonAt, garrisonOwed } from './c
 // The town's and the empire's published readings, remembered on
 // the economy clock. The bot subscribes to the same source of truth the panel,
 // the top bar and the Ledger do. See `readings.ts`.
-import { readCity, readEmpire, readEmpireRates } from '../sim/readings';
+import { readCity, readEmpire } from '../sim/readings';
 import {
   buildingProductionCost,
   // Bot batch BP7: the piece The Sword of State hands over.
@@ -147,6 +147,7 @@ import {
   lendableCopies,
   otherCarryingRoutes,
   ownedTiles,
+  projectCost,
   resourceCopies,
   spawnTileFor,
   surplusShareCarried,
@@ -208,7 +209,7 @@ import {
 } from '../sim/greatPeopleData';
 // Magisterial batch MG17: what an act pays, read through the act's own seams,
 // so the act this bot prices and the act the reducer banks are one figure.
-import { actGainOf, agedActFactor, greatPersonBag } from '../sim/greatPeople';
+import { actProjectOf, agedActFactor, greatPersonBag } from '../sim/greatPeople';
 import { experienceOf, holdsRank, ranksHeld, ranksReached, rankStrength } from '../sim/ranks';
 import {
   cityHoldsPost,
@@ -438,7 +439,7 @@ import {
   scalerShape,
   onDraftUnitCount,
 } from '../sim/statecraftData';
-import { type ProjectId, projectDef } from '../sim/projectData';
+import { type ProjectId, projectBurstFor, projectDef, projectRenownFor } from '../sim/projectData';
 // `citiesOf` is the one town walk every evaluator uses (CLAUDE.md) and batch
 // X2's scope reading is asked over it, so the import is no longer type-only.
 import {
@@ -1630,53 +1631,100 @@ function unitStatPoints(
 }
 
 /**
- * A repeatable conversion's worth: **what one completion of it hands over, as a
- * lump**, expressed in the per-turn currency so the caller's amortisation treats
- * it like everything else.
+ * **What one completion of a city project is worth to this town**, as a lump
+ * in the per-turn currency, so the caller's amortisation treats it like every
+ * other row (the city projects of 2026-12-20).
  *
- * A project never finishes (Entry XXVI), so `turnsToBuild` is "how often does
- * this pay" rather than "when is this done", and the two questions being one is
- * exactly what lets a conversion sit in the same scored list as a granary.
+ * Three terms, one for each thing a completion pays, and every figure is the
+ * simulation's own (`projectCost`, `projectBurstFor`, `projectRenownFor`):
  *
- * **The payout is a lump, and that is batch X12's first fix** (the user's ruling
- * of 2026-09-09, `docs/flags.md` item (ggg)): *"science once != science per
- * turn"*. Until this batch the bag went through `explainYields`, which prices a
- * **rate** — a shelf that pays five beakers *every turn for ever*. Tithes and
- * Scholarship pay five once, for twenty hammers, and stop the moment the town
- * queues anything else. Priced as rates they read five and six times what a
- * Library reads, and the seed-1 capital's table said so plainly: Scholarship 30
- * and Tithes 22 over a Library at 10 on turn 45, and the Library waited from
- * Writing at t41 until t88.
+ *   - **the burst**: a bag paid once, through `explainLump`, the bot's one
+ *     exchange between a stock and a flow (`score.lumpTurns`);
+ *   - **the renown**: points paid once, through `lumpOfPoints` at
+ *     `weights.renown`, as a building's renown on completion is;
+ *   - **the ten-turn effect** in this town (`explainProjectEffect`).
  *
- * So the bag goes through `explainLump` — the bot's one stock-to-flow exchange,
- * `score.lumpTurns`, the very rate that turns a great person's purse into an
- * income — and a shelf's rate stays a rate. That is the apples-to-apples the
- * ruling asks for: what one completion buys, said in the currency everything
- * else in this table is already quoted in.
+ * The build planner scores this beside every other row and divides by the
+ * turns the town needs, so a town builds a project when nothing in its list
+ * is worth more. That is the simple rule the build list asks for.
  *
- * **Culture joined the bag with it.** Pageants pays culture and this fold read
- * three of the four keys of `ProjectPayout`, so the one project that fills the
- * draft basket was worth nothing at all to the arm choosing it. Every key of the
- * payout is read now, and a fifth key would fail the type.
+ * `city` is the town that would build it. A caller with no town in hand (the
+ * tree's reading of a node's gifts) reads the capital, or a nominal count of
+ * citizens when there is none.
  *
- * **The bead is the race's, when the race is live** — `readNodeGifts`' own device
- * one row over (`chain.ts`): a bead-paying row already carries `raceTerm` from
- * the arm that appraises it, so folding `weights.bead` here as well would pay for
- * one bead twice. The gate is `ctx.race`, which this file already carries, rather
- * than a call into `chain.ts` (this module may not import it at runtime — see the
- * type-only import at the head).
+ * The Great Work project is not a completion and is worth nothing here: its
+ * worth is the race's, through `raceTerm` and the Great Work's own arms.
  */
-export function explainProjectRow(id: ProjectId, ctx: ValueContext): Appraisal {
-  const def = projectDef(id);
-  const bag: YieldBag = {
-    gold: def.pays.gold ?? 0,
-    science: def.pays.science ?? 0,
-    faith: def.pays.faith ?? 0,
-    culture: def.pays.culture ?? 0,
-  };
-  const terms: ValueTerm[] = [
-    nest('what one completion of it pays, once', explainLump(bag, ctx)),
-  ];
+export function explainProjectRow(id: ProjectId, ctx: ValueContext, city?: City): Appraisal {
+  if (projectDef(id).greatWork === true) return appraise([]);
+  const cost = projectCost(ctx.state, ctx.playerId, id);
+  const terms: ValueTerm[] = [];
+  const burst = projectBurstFor(id, cost);
+  if (burst !== null && burst.amount !== 0) {
+    terms.push(nest(`${burst.amount} ${burst.yield} at once`, explainLump({ [burst.yield]: burst.amount }, ctx)));
+  }
+  const renown = projectRenownFor(id, cost, RULES.production.projects.renownShare);
+  if (renown.amount !== 0) {
+    terms.push(
+      nest(`${renown.amount} renown at once`, lumpOfPoints(renown.amount * ctx.ai.weights.renown, ctx)),
+    );
+  }
+  const town = city ?? capitalCityOf(ctx.state, ctx.playerId);
+  const citizens = town?.population ?? ctx.ai.score.nominalCount;
+  const effect = explainProjectEffect(id, ctx, citizens);
+  if (effect.terms.length > 0) {
+    terms.push(nest(`its effect on a town of ${citizens} for ${projectEffectTurns()} turns`, effect));
+  }
+  return appraise(terms);
+}
+
+/** How many turns a city project's effect runs. Never below nought. */
+function projectEffectTurns(): number {
+  return Math.max(0, Math.floor(RULES.production.projects.effectTurns));
+}
+
+/**
+ * **What a city project's ten-turn effect is worth in a town of `citizens`**,
+ * as a lump. Read off the row's own effects, so a retuned row needs no code:
+ *
+ *   - a `happiness` line is points for each turn, at the happiness price
+ *     (`meterWeight`), held under the band's ceiling as the levy's relief is,
+ *     because below zero that price has no ceiling;
+ *   - a `pays` line counted per citizen is a yield for each turn, for the
+ *     citizens the town has now, through `explainLump`.
+ *
+ * Any other line is not read: no project row carries one. Two readers: a
+ * project row (`explainProjectRow`) and a great person's act, which gives a town
+ * a project's effect (`actProjectOf`, `explainHeldProject`).
+ */
+export function explainProjectEffect(id: ProjectId, ctx: ValueContext, citizens: number): Appraisal {
+  const turns = projectEffectTurns();
+  if (turns === 0) return appraise([]);
+  let happiness = 0;
+  const bag: YieldBag = {};
+  for (const effect of projectDef(id).effects ?? []) {
+    if (effect.kind === 'happiness') {
+      happiness += effect.amount;
+      continue;
+    }
+    if (effect.kind !== 'pays' || effect.basis !== 'count' || effect.count !== 'population') continue;
+    const voice = VOICES.find((key) => key === effect.to);
+    if (voice === undefined) continue;
+    const helpings = Math.floor(Math.max(0, citizens) / Math.max(1, effect.per ?? 1));
+    bag[voice] = (bag[voice] ?? 0) + (effect.amount ?? 0) * helpings * turns;
+  }
+  const terms: ValueTerm[] = [];
+  if (happiness !== 0) {
+    const price = Math.min(meterWeight(ctx, 'happiness'), ctx.ai.weights.happiness * ctx.ai.priorities.priceBandHigh);
+    terms.push(
+      nest(
+        `${happiness} happiness for ${turns} turns × ${round(price)} the happiness price`,
+        lumpOfPoints(happiness * turns * price, ctx),
+      ),
+    );
+  }
+  const yields = explainLump(bag, ctx);
+  if (yields.terms.length > 0) terms.push(nest(`its yield for each citizen, for ${turns} turns`, yields));
   return appraise(terms);
 }
 
@@ -4708,8 +4756,14 @@ function scoreAmplifier(
       const family = effect.family;
       const people = ctx.state.units.filter(unit => unit.ownerId === ctx.playerId && unit.person &&
         (family === undefined || greatPersonDef(unit.person).family === family) && !unit.extraUsesTaken).length;
+      // One more act, priced as a merchant's: The Fair's gold in every town
+      // (section 6 of the city projects plan). Until that ruling an act paid
+      // turns of the empire's income, and this read the gold rate.
+      const fair = actProjectOf('merchant');
+      const burst = fair === null ? null : projectBurstFor(fair, projectCost(ctx.state, ctx.playerId, fair));
+      const gold = burst === null ? 0 : burst.amount * citiesOf(ctx.state, ctx.playerId).length;
       return share * (people / boonTurns(ctx) + occasionForecastRate('greatPersonGained', ctx)) *
-        Math.max(0, ratesOf(ctx).goldPerTurn ?? 0) * RULES.greatPeople.actGainTurns * voiceWeight(ctx, 'gold');
+        gold * voiceWeight(ctx, 'gold');
     }
     case 'greatPersonAct':
     case 'riteDuration':
@@ -14007,6 +14061,42 @@ function otherGovernmentsWorth(ctx: ValueContext, read: LinesReading = walkLines
 }
 
 /**
+ * **What a project a great person's act holds is worth**, summed over the
+ * towns it holds it in (section 6 of `docs/plans/city-projects-2026-12-20.md`):
+ * its burst in each town and its ten-turn effect for each town's size. The
+ * project is the family's own (`actProjectOf`), at the owner's
+ * cost by age. No renown, as the act gives none. Leonardo's amplifier is left
+ * out, as everywhere in `explainActFor`.
+ */
+function explainHeldProject(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  family: Family,
+  towns: readonly City[],
+): Appraisal {
+  const project = actProjectOf(family);
+  if (project === null || towns.length === 0) return appraise([]);
+  const name = projectDef(project).name;
+  const terms: ValueTerm[] = [];
+  const burst = projectBurstFor(project, projectCost(state, player.id, project));
+  if (burst !== null && burst.amount !== 0) {
+    const total = burst.amount * towns.length;
+    terms.push(
+      nest(
+        `${burst.amount} ${burst.yield} in each of ${towns.length} town${towns.length === 1 ? '' : 's'}`,
+        explainLump({ [burst.yield]: total }, ctx),
+      ),
+    );
+  }
+  for (const town of towns) {
+    const effect = explainProjectEffect(project, ctx, town.population);
+    if (effect.terms.length > 0) terms.push(nest(`${name} in a town of ${town.population}`, effect));
+  }
+  return appraise(terms);
+}
+
+/**
  * **What one great person's act is worth to this seat**, per turn — the
  * act `greatPersonActAt` would pay (moved here from `bot.ts` in Magisterial
  * batch MG17, so the card that adds an act and the arm that takes one read
@@ -14016,10 +14106,11 @@ function otherGovernmentsWorth(ctx: ValueContext, read: LinesReading = walkLines
  * rows, the same era multiplier, the same `agedActFactor`, minus the one term
  * it cannot ask for (Leonardo's amplifier, a card read hypothetically).
  *
- * The two **timed** families are honest about being timed: an artist's calm
- * and a general's aura are per-turn effects that run out, so they are priced
- * as their per-turn worth times their share of `score.lumpTurns`, the same
- * exchange rate a lump goes through, applied from the other end.
+ * The scholar, the artist and the merchant hold a city project in every town,
+ * and the engineer holds one in its town beside its hammers
+ * (`explainHeldProject`). A general's aura is a per-turn effect that runs out,
+ * so it is priced as its per-turn worth times its share of `score.lumpTurns`,
+ * the same exchange rate a lump goes through, applied from the other end.
  *
  * `here` is where the piece stands or would stand, and it matters for one
  * family: a general's aura is worth what the column standing around it is
@@ -14040,36 +14131,31 @@ export function explainActFor(
   const lumpTurns = Math.max(1, ctx.ai.score.lumpTurns);
 
   switch (family) {
-    case 'scholar': {
-      const aim = player.researching;
-      if (aim === null) return null;
-      // Turns of the empire's own science, off the act's own seam (`actGainOf`)
-      // rather than a second reading of the books. Not aged, as the reducer's
-      // scholar arm is not: a rate already grows with the tree. The books are
-      // handed in remembered (`readEmpireRates`, the same fold; bot batch BP14).
-      const beakers = actGainOf(state, player.id, 'science', readEmpireRates(state, player.id));
-      return appraise([nest(`${beakers} beakers toward ${techDef(aim).name}`, explainLump({ science: beakers }, ctx))]);
+    case 'scholar':
+    case 'artist':
+    case 'merchant': {
+      // The act holds its project in every town (section 6 of the city
+      // projects plan). The scholar's gate refuses an act with nothing under
+      // study, so the bot does not price one.
+      if (family === 'scholar' && player.researching === null) return null;
+      const towns = citiesOf(state, player.id);
+      if (towns.length === 0) return null;
+      return explainHeldProject(state, player, ctx, family, towns);
     }
     case 'engineer': {
       if (here === null) return null;
       const hammers = Math.floor(people.engineerHammers * era * aged);
-      return appraise([nest(`${hammers} hammers into a basket`, explainLump({ production: hammers }, ctx))]);
-    }
-    case 'merchant': {
-      const gold = actGainOf(state, player.id, 'gold', readEmpireRates(state, player.id));
-      return appraise([nest(`${gold} gold into the treasury`, explainLump({ gold }, ctx))]);
-    }
-    case 'artist': {
-      if (here === null) return null;
-      const culture = actGainOf(state, player.id, 'culture', readEmpireRates(state, player.id));
-      const calm = (people.artistHappiness * ctx.ai.weights.happiness * people.artistTurns) / lumpTurns;
-      return appraise([
-        nest(`${culture} culture into the basket`, explainLump({ culture }, ctx)),
-        {
-          label: `${people.artistHappiness} happiness for ${people.artistTurns} turns`,
-          value: calm,
-        },
-      ]);
+      // The town whose ground the piece stands on, or the capital: the act's
+      // own town is the nearest owned one (`actCityFor`), and this is the cheap
+      // reading of it. The engineer also holds The Harvest Feast there.
+      const owner = tileOwnerCityId(state, here.col, here.row);
+      const town = (owner === null ? null : cityById(state, owner)) ?? capitalCityOf(state, player.id);
+      const terms: ValueTerm[] = [nest(`${hammers} hammers into a basket`, explainLump({ production: hammers }, ctx))];
+      if (town) {
+        const held = explainHeldProject(state, player, ctx, family, [town]);
+        if (held.terms.length > 0) terms.push(nest('and the project it holds there', held));
+      }
+      return appraise(terms);
     }
     case 'general': {
       const blessed = here === null ? 0 : friendlyPiecesAround(state, player.id, here, people.generalRadius);

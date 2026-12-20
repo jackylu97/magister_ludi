@@ -264,6 +264,8 @@ export {
   // The Statecraft screen's commission slip: the reward apart from the goal.
   commissionRewardText,
   describeCard,
+  // The city projects of 2026-12-20: what a finished project pays, in words.
+  describeProjectCompletion,
   describeCommission,
   describeEffects,
   describeFamilyVerb,

@@ -223,6 +223,15 @@ price(c) = clamp( max over wants of marginal_worth_per_unit(c),
   happiness, hammers-per-town), all in the same shape.
 - A live founder chain over a thin faith rate ⇒ faith's price rides its ceiling;
   an empire with nothing left to buy ⇒ the floor. Both pinned as tests.
+- The citizen focus tables price hammers, gained or given up, at the price the
+  empire would have with every town on the balanced sheet
+  (`balancedHammerPrice`, `gainedHammerTerm`, `bot.ts`). The live price depends
+  on the sheet a town stands on, so a table read that way moved a town back
+  and forth between two sheets (found 2026-12-20 by `aiEndCheckLoops.test.ts`).
+- The tree waits for a city project's hammers: a node's project is discounted
+  over the node's landing and the middling town's turns to raise it
+  (`NodeGifts.raised`, `chain.ts`), as a building's copy is. Before
+  2026-12-20 it was paid on the turn the node landed.
 
 ## The templates
 
@@ -1178,9 +1187,9 @@ hold.
   inside `withGuard`, and a price is kept under the guards open when it was taken
   and handed back only under the same guards. So a price taken under a stand-in
   is never handed to an ask outside it, and the other way round.
-- **A great person's act reads the remembered books.** `explainActFor` hands
-  `actGainOf` the empire's rates from `readEmpireRates`, the same fold remembered
-  on the economy clock, where the act folded every town again for each family.
+- **A great person's act holds a city project** (2026-12-20). `explainActFor`
+  prices the project's burst and its ten-turn effect in every town the act
+  holds it in (`explainHeldProject`), and reads no empire rates.
 - **The purchasing plan asks the gate first** (`reachOf`, `wants.ts`), and
   prices only a row the gate does not strike for good. The answers are the same.
 - **What it does not do.** Nothing is kept past one decision, nothing is stored

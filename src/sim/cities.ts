@@ -94,7 +94,7 @@ import { type LentCopies, lentCopiesAwayBy, lentCopiesToPlayer } from './deals';
 import { discoveryKindTech } from './discoveryData';
 // A data leaf: the table of great people and nothing else. Rally to the
 // Standard (Dominion batch D12) asks it which pieces are great generals.
-import { type GreatPersonId, greatPersonDef, isGreatPersonId } from './greatPeopleData';
+import { type Family, type GreatPersonId, greatPersonDef, isGreatPersonId } from './greatPeopleData';
 import type { Hex } from './hex';
 import {
   type GameMap,
@@ -132,7 +132,15 @@ import {
   resourceDef,
   resourceIsVisibleTo,
 } from './resourceData';
-import { type ProjectId, isProjectId, projectDef } from './projectData';
+import {
+  type ProjectId,
+  type ProjectYield,
+  isProjectId,
+  projectBurstFor,
+  projectCostAt,
+  projectDef,
+  projectRenownFor,
+} from './projectData';
 // The figure's own town names, for `nextCityName`. `leaderData.ts` is a leaf —
 // it imports the data tables and stops — so the largest module in the
 // simulation may read a row without a shape of cycle.
@@ -3246,6 +3254,14 @@ function chooseCitizens(
  *      Corvée's half of a levy and The Builder Kings' copy of a great
  *      engineer's rush. Each town paid settles its queue and is re-seated,
  *      for entry 3's reason.
+ *  39. A city project's effect hung on a town (`stampProjectEffect`, the city
+ *      projects of 2026-12-20). The effect pays a yield for each citizen, so
+ *      the town is re-seated when it goes on. Two callers do this: a finished
+ *      project (`completeProject`, which runs at the end of the turn or inside
+ *      a windfall's settlement, entry 3), and a great person's act that holds
+ *      a project in a town (`holdProject`, from `greatPersonActAt`). A food
+ *      burst grows the town (`bankProjectBurst`), and the same re-seat places
+ *      the new citizen.
  *
  * `assignCitizens` therefore has exactly two callers in the simulation: this,
  * and `collectYields` — the phase that owns it. `test/sim/cities.test.ts`
@@ -4578,16 +4594,8 @@ export function unitProductionCost(
 
 /**
  * Hammers the item at the front of a queue costs *this player*, or `null` if it
- * is unknown. Units are priced by `unitProductionCost` and buildings by
- * `buildingProductionCost`; a **project** is the one flat row left, and it is
- * flat on purpose (item y, 2026-09-06: the age band prices *things*, and a
- * conversion is not one — see `ProductionRules.costAgeBand`).
- *
- * A project's cost is what one *turn of the conversion* costs — it is charged
- * again the moment it is paid, because a project never leaves the queue (see
- * `settleProduction`). That is why `turnsToBuild` needs no project clause: "how
- * long until this completes" and "how often does this pay" are the same
- * question for a repeatable item.
+ * is unknown. Units are priced by `unitProductionCost`, buildings by
+ * `buildingProductionCost` and projects by `projectCost`.
  *
  * Takes the owner rather than reading it off a city, because a queue item is
  * also priced before it belongs to one (the panel's buildable rows).
@@ -4601,11 +4609,29 @@ export function queueItemCost(
     return isUnitTypeId(item.id) ? unitProductionCost(state, playerId, item.id) : null;
   }
   if (item.kind === 'project') {
-    return isProjectId(item.id) ? projectDef(item.id).cost : null;
+    return isProjectId(item.id) ? projectCost(state, playerId, item.id) : null;
   }
   // The owner rides through to the building fold as well since item dd: a
   // `oncePerEmpire` row is priced against how many cities it will serve.
   return isBuildingId(item.id) ? buildingProductionCost(item.id, state, playerId) : null;
+}
+
+/**
+ * What a city project costs this player now (the user's rulings of
+ * 2026-12-20): the entry of `production.projects.hammersByAge` for the owner's
+ * research age (`highestAge`). Every project costs the same, and no card or
+ * building changes the figure in this build. The Great Work project keeps its
+ * own flat row.
+ *
+ * The one reading of a project's price: the queue charges it, and the city
+ * panel, the Compendium, the star chart and the bots quote it. A burst and a
+ * renown payment are multiples of the cost the town paid, so a town that
+ * entered a new age while it built pays and is paid at the new figure.
+ */
+export function projectCost(state: GameState, playerId: number, id: ProjectId): number {
+  const player = playerById(state, playerId);
+  const age = player ? highestAge(player.techsResearched) : 1;
+  return projectCostAt(id, age, RULES.production.projects.hammersByAge);
 }
 
 /** The display name of a queue item, or its raw id if the id is unknown. */
@@ -5433,14 +5459,14 @@ function planQueueItem(
   }
 
   // A project is the plainest of the three: hammers, and nothing else. No
-  // population floor, no strategic resource, no spawn tile and no `drop` —
-  // there is no state a project can be in that makes it illegal, which is the
-  // whole of what "the queue is never idle" means (Entry XXVI).
+  // population floor, no strategic resource, no spawn tile and no `drop`. The
+  // Great Work project never completes: the town sends a yield to the Great
+  // Work instead (`greatWork.ts`).
   if (item.kind === 'project') {
     if (!isProjectId(item.id)) return null;
     const id: ProjectId = item.id;
     if (projectDef(id).greatWork === true) return null;
-    const cost = projectDef(id).cost;
+    const cost = projectCost(state, city.ownerId, id);
     if (hammers < cost) return null;
     return { kind: 'project', item, index, id, cost };
   }
@@ -5477,6 +5503,8 @@ type DraftCompletionPlan = Extract<ProductionPlan, { kind: 'building' | 'unit' }
 /** Find the front item the draft can finish. Unrest still allows completion. */
 function planDraftCompletion(state: GameState, city: City): DraftCompletionPlan | null {
   const first = city.queue[0];
+  // A draft grant does not finish a city project: cards do not read projects
+  // yet (the build list of 2026-12-20).
   if (city.puppet === true || !first || first.kind === 'project') return null;
   if (first.kind === 'building' &&
     (!isBuildingId(first.id) || isWonder(first.id) || buildingDef(first.id).endsTheGame === true)) {
@@ -5495,11 +5523,8 @@ export function draftCompletionHammers(state: GameState, city: City): number {
 /**
  * What a settlement did, for the caller that has to say so out loud.
  *
- * A project reports here like anything else — "Uruk · Tithes" is a thing that
- * happened and the announcement line is entitled to say so — with the one
- * difference that `item` is still standing in `city.queue` when the caller
- * reads this. Nothing downstream cares: every consumer prints the name and the
- * cost, and none of them goes looking for the row.
+ * A finished city project reports here like anything else, and carries what
+ * it paid (`project`).
  */
 export interface ProductionCompletion {
   city: City;
@@ -5527,6 +5552,36 @@ export interface ProductionCompletion {
    * consecrate, which is every completion but one.
    */
   consecration?: ConsecrationReport;
+  /** What a finished city project paid. Absent for every other completion. */
+  project?: ProjectCompletionReport;
+}
+
+/**
+ * A city project finished, and what it paid (the user's rulings of
+ * 2026-12-20). A **report** and never a rule: the burst, the renown and the
+ * effect are already paid by the time anybody reads it. The ruling "One-time
+ * payouts must be visible (2026-12-16)" asks that the player sees what a
+ * completion paid, and a moment later nothing on the board can say so.
+ *
+ * News to its owner alone. It leaves on `TurnReport.projects` and
+ * `CommandResult.projects`.
+ */
+export interface ProjectCompletionReport {
+  cityId: number;
+  /** The town's name, resolved once so no surface has to look the city up. */
+  cityName: string;
+  playerId: number;
+  project: ProjectId;
+  /** The project's display name. */
+  name: string;
+  /** The production the town paid for it. */
+  cost: number;
+  /** The yield paid at once, or `null` for a row with no burst. */
+  burst: { yield: ProjectYield; amount: number } | null;
+  /** The renown paid, and the family it went toward (`null` for none). */
+  renown: { family: Family | null; amount: number };
+  /** The turn the effect ends (absolute), or `null` when the row hangs none. */
+  expiresTurn: number | null;
 }
 
 /**
@@ -5631,49 +5686,203 @@ interface WonderRefund {
  * to serve is a guess about what the windfall will need.
  */
 /**
- * Banks one completion of a project into its owner's pools.
+ * **Pays one finished city project** (the user's rulings of 2026-12-20,
+ * `docs/plans/city-projects-2026-12-20.md`): its effect on the town, its burst
+ * of yield, and its renown. `cost` is what the town paid, and both payments
+ * are multiples of it, each floored once.
  *
- * The whole of what a project *does*, in one function, so that the three banks
- * it may pay into are read as a table rather than as three branches somebody
- * has to remember to grow. `pays` is the printed figure and nothing multiplies
- * it — see `projectData.ts` for why that is arithmetic rather than taste.
+ * The whole of what a finished project does, in one function. The queue row
+ * has already left the queue (`settleProductionPlan`).
  *
- * **Three of the four voices settle nothing** — gold, science and faith are
- * pools that accumulate and are read where they lie. Culture is the fourth and
- * it is a *basket*: a culture pool that fills is a draft owed, so Pageants (the
- * third conversion, Code of Laws — `docs/history/tech-gifts.md` §7) ends this function
- * with `settleCultureWindfall`, which is the one wrapper that pays that debt.
- * That is the door `projectData.ts` left open, walked through rather than
- * widened: nothing here is a second path into the bucket the register in
- * CLAUDE.md exists to forbid.
+ * **The burst is a one-time grant** (Entry XVIII.5): it is a printed figure,
+ * and no percentage or card rider changes it. `bankProjectBurst` banks it
+ * through each bucket's own seam. This runs inside a production settlement, so
+ * a food burst grows the town through `settleGrowth` (see that function).
  *
- * **The riders are flat additions to the payout** — the Water Clock of Su
- * Song's three extra beakers on Scholarship — and they are added here, in the
- * one place a conversion is banked, so the panel's quoted rate and the pool's
- * gain are one figure. They do **not** reopen Entry XXVI's argument: nothing
- * multiplies the hammers going in, so no conversion is staged twice; the printed
- * rate simply got bigger for an empire that raised the clock.
+ * **Renown** goes through `settleRenownWindfall`, toward the row's family or
+ * toward none.
+ *
+ * **The effect** is stamped first, for `performRiteAt`'s reason: what the
+ * burst settles is settled under the effect the project just granted. The
+ * burst is a multiple of the cost, so the effect cannot change it.
+ *
+ * The town is re-seated at the end (entry 39 of the register in
+ * `refreshCityDerived`'s docblock): the effect pays yields for each citizen,
+ * and a grown town has a citizen to place.
  */
-function payProject(state: GameState, playerId: number, id: ProjectId): void {
-  const player = playerById(state, playerId);
-  if (!player) return;
-  const { pays } = projectDef(id);
-  const gold = (pays.gold ?? 0);
-  const science = (pays.science ?? 0);
-  player.gold += wagerIncome(state, player.id, 'faithGold', gold);
-  player.sciencePool += wagerIncome(state, player.id, 'scienceCulture', science);
-  player.faithPool += wagerIncome(state, player.id, 'faithGold', (pays.faith ?? 0));
-  const culture = (pays.culture ?? 0);
-  if (culture !== 0) {
-    player.culturePool += wagerIncome(state, player.id, 'scienceCulture', culture);
-    // The banks are a line of the meters too — see `collectYields` (batch M3).
-    bumpEconomy(state);
-    // The basket, settled the instant it fills — see the docblock. A draft dealt
-    // here reaches the same turn's `statecraft` phase, because `advanceProduction`
-    // runs before it.
-    settleCultureWindfall(state, player);
+function completeProject(state: GameState, city: City, id: ProjectId, cost: number): ProjectCompletionReport {
+  const def = projectDef(id);
+  const expiresTurn = stampProjectEffect(state, city, id);
+  const burst = projectBurstFor(id, cost);
+  const renown = projectRenownFor(id, cost, RULES.production.projects.renownShare);
+  if (burst !== null) bankProjectBurst(state, city, burst, true);
+  const player = playerById(state, city.ownerId);
+  if (player && renown.amount !== 0) {
+    settleRenownWindfall(state, player, [{ family: renown.family, amount: renown.amount }]);
   }
+  refreshCityDerived(state, city);
+  // **The place a later build announces "a project completed".** Cards do not
+  // read projects yet (the build list of 2026-12-20). The Magisterial rework
+  // will add cards that read "completing a city project" and "a town holding a
+  // festival". The first is paid here, after the effect, the burst and the
+  // renown, as a new windfall occasion through `windfallPayout` and
+  // `payWindfallGrants` (`payCompletionRiders` is the pattern). The second
+  // reads the town's `City.timed` entries that name the project. No occasion
+  // is declared yet, because a declared shape that no card reads fails the
+  // register test. A project a great person's act holds (`holdProject`) is not
+  // a completion and does not pass here.
+  return {
+    cityId: city.id,
+    cityName: city.name,
+    playerId: city.ownerId,
+    project: id,
+    name: def.name,
+    cost,
+    burst,
+    renown,
+    expiresTurn,
+  };
+}
 
+/**
+ * **A great person's act holds a city project in one town** (section 6 of
+ * `docs/plans/city-projects-2026-12-20.md`): the town gets the project's
+ * burst and its ten-turn effect, and no renown. Not a completion: nothing
+ * leaves a queue, and the place a later build announces a completion
+ * (`completeProject`) is not reached.
+ *
+ * `cost` is the owner's cost by age, read once by the act before its first
+ * town (`actHolding`), so a burst that finishes a technology does not change
+ * the figure the later towns get. `boost` is the percentage a card adds to
+ * what an act pays
+ * (`cardAmplifier(..., 'greatPersonAct', family)`). It raises the burst,
+ * composed once before anything is banked (Entry XVIII.5).
+ *
+ * The act runs outside a production settlement, so a food burst grows the
+ * town through `settleGrowthWindfall` (`bankProjectBurst`). The effect is
+ * stamped first, for `completeProject`'s reason. The town is re-seated (entry
+ * 39 of the register in `refreshCityDerived`'s docblock).
+ *
+ * Answers the report and the names of the technologies the burst's science
+ * finished.
+ */
+export function holdProject(
+  state: GameState,
+  city: City,
+  id: ProjectId,
+  cost: number,
+  boost: number,
+): { report: ProjectCompletionReport; learnt: string[] } {
+  const def = projectDef(id);
+  const expiresTurn = stampProjectEffect(state, city, id);
+  const printed = projectBurstFor(id, cost);
+  const burst =
+    printed === null ? null : { yield: printed.yield, amount: Math.floor((printed.amount * (100 + boost)) / 100) };
+  const learnt = burst === null ? [] : bankProjectBurst(state, city, burst, false);
+  refreshCityDerived(state, city);
+  return {
+    report: {
+      cityId: city.id,
+      cityName: city.name,
+      playerId: city.ownerId,
+      project: id,
+      name: def.name,
+      cost,
+      burst,
+      renown: { family: null, amount: 0 },
+      expiresTurn,
+    },
+    learnt,
+  };
+}
+
+/**
+ * **Banks a city project's burst** through its bucket's own seam, and settles
+ * the bucket at once (Entry XVIII). Two callers: a finished project
+ * (`completeProject`) and an act that holds one (`holdProject`).
+ *
+ *   - **food** into this town's basket, through the growth path. Inside a
+ *     production settlement (`insideProduction`) it calls `settleGrowth`, not
+ *     `settleGrowthWindfall`: the windfall wrapper would start a second
+ *     settlement of the same queue inside the first, and what that inner
+ *     settlement finished would be missing from the outer one's report.
+ *     `payCompletionRiders` gives the same reason for not settling hammers.
+ *     Outside one it calls `settleGrowthWindfall`, as any windfall does;
+ *   - **science** into the pool, settled by `settleResearchWindfall`;
+ *   - **culture** into the pool, settled by `settleCultureWindfall` (a full
+ *     pool is a draft owed);
+ *   - **gold** and **faith** into their banks, which settle nothing.
+ *
+ * Answers the names of the technologies the science finished, for an act
+ * that names them. The caller re-seats the town.
+ */
+function bankProjectBurst(
+  state: GameState,
+  city: City,
+  burst: { yield: ProjectYield; amount: number },
+  insideProduction: boolean,
+): string[] {
+  const player = playerById(state, city.ownerId);
+  if (!player || burst.amount === 0) return [];
+  switch (burst.yield) {
+    case 'food':
+      city.foodBasket += burst.amount;
+      if (insideProduction) settleGrowth(state, city);
+      else settleGrowthWindfall(state, city);
+      break;
+    case 'gold':
+      player.gold += wagerIncome(state, player.id, 'faithGold', burst.amount);
+      break;
+    case 'faith':
+      player.faithPool += wagerIncome(state, player.id, 'faithGold', burst.amount);
+      break;
+    case 'science':
+      player.sciencePool += wagerIncome(state, player.id, 'scienceCulture', burst.amount);
+      break;
+    case 'culture':
+      player.culturePool += wagerIncome(state, player.id, 'scienceCulture', burst.amount);
+      break;
+    default: {
+      const unhandled: never = burst.yield;
+      void unhandled;
+    }
+  }
+  // The banks are a line of the meters too (batch M3, `slate.ts`).
+  bumpEconomy(state);
+  if (burst.yield === 'culture') settleCultureWindfall(state, player);
+  return burst.yield === 'science' ? settleResearchWindfall(state, player).map((tech) => tech.name) : [];
+}
+
+/**
+ * **Hangs a city project's effect on a town** for
+ * `production.projects.effectTurns` turns, and answers the turn it ends. `null`
+ * when the row hangs no effect (the Great Work project).
+ *
+ * The end is an absolute turn and nothing ticks it (`TimedEffect`). The entries
+ * name the project, so the effect's lines are labelled with the project's name
+ * ("Project · The Fair (6 turns left)") and read by the same evaluator that
+ * reads a rite (`liveCityEffects`).
+ *
+ * **The same project does not stack in one town** (the user's ruling of
+ * 2026-12-20). Its earlier entries are taken off first, so completing it again
+ * while it runs starts its turns again. Different projects add up.
+ *
+ * Two callers: a finished project (`completeProject`) and a great person's
+ * act that holds one (`holdProject`). Both hang the same effect, so a built
+ * Festival and an artist's Festival do not stack either. Each caller re-seats
+ * the town.
+ */
+export function stampProjectEffect(state: GameState, city: City, id: ProjectId): number | null {
+  const effects = projectDef(id).effects ?? [];
+  if (effects.length === 0) return null;
+  const expiresTurn = state.turn + Math.max(1, Math.floor(RULES.production.projects.effectTurns));
+  const list = (city.timed ?? []).filter((entry) => entry.card !== id);
+  for (const effect of effects) list.push({ card: id, effect, expiresTurn });
+  city.timed = list;
+  // A town's timed effects are folded into the empire's meters (a rite's
+  // reason, `stampRite`), so the write is announced.
+  bumpEconomy(state);
+  return expiresTurn;
 }
 
 export function settleProduction(state: GameState, city: City): ProductionCompletion | null {
@@ -5713,31 +5922,13 @@ function settleProductionPlan(
     return null;
   }
 
-  // A project is the one completion that leaves the queue as it found it, and
-  // that is the whole mechanism of a repeatable item: the hammers come out, the
-  // conversion is banked, and the row is still standing there tomorrow morning
-  // asking for twenty more. It returns before three things that are about
-  // *finishing something*, each deliberately:
-  //
-  //   · the **splice** — nothing finished, so nothing leaves.
-  //   · the **overflow doubling** (The Common Purse) — a card about the
-  //     remainder left over from a completed thing. A repeatable item's
-  //     remainder is not overflow, it is next turn's down payment, and doubling
-  //     it every turn would be a mint rather than a bonus.
-  //   · the **completion riders** — Master Masons' culture on a wall, Rites of
-  //     Passage' faith on a sword. Both are paid for building a *thing*; a
-  //     conversion that triggered them would pay a card's one-off every fourth
-  //     turn for the rest of the game.
-  //
-  // What it does do is bank the printed figure, unstaged. See `projectData.ts`:
-  // the hammers were already multiplied on their way into the basket, so a
-  // payout that rode the modifier pipeline would charge one conversion twice.
-  if (plan.kind === 'project') {
-    city.hammerBasket -= plan.cost;
-    payProject(state, city.ownerId, plan.id);
-    return { city, item: plan.item, name: queueItemName(plan.item), cost: plan.cost };
-  }
-
+  // Since the city projects of 2026-12-20 a project completes like a building:
+  // the cost comes out, the row leaves the queue, the overflow follows the
+  // queue, and the project pays (`completeProject`, below). The one thing it
+  // does not share with a building is the **completion riders** (Master
+  // Masons' culture on a wall, Rites of Passage' faith on a sword): cards do
+  // not read projects yet, and `completeProject` marks the place where a later
+  // build announces the completion.
   city.hammerBasket -= plan.cost;
   // Spliced at the plan's own index rather than shifted, which is `planProduction`'s
   // side of The Standing Levy: 0 in every game where nobody holds that card, so
@@ -5764,6 +5955,10 @@ function settleProductionPlan(
   // it is.
   reaimProduction(city, before, false);
 
+  if (plan.kind === 'project') {
+    done.project = completeProject(state, city, plan.id, plan.cost);
+    return done;
+  }
   if (plan.kind === 'building') {
     const realised = realiseItem(state, city, { kind: 'building', id: plan.id }, { fromProduction: true });
     if (realised.wonder) done.wonder = realised.wonder;
@@ -5794,9 +5989,6 @@ function settleProductionPlan(
  *     reason (population too low, a missing resource, nowhere for the unit
  *     to stand). `planProduction` returns `null` for these;
  *   - at an empty queue, where `planProduction` also returns `null`;
- *   - after a project that stays in the queue. The project pays once and the
- *     chain ends, because a project never leaves the queue. A loop over it
- *     would turn the whole basket into its payout;
  *   - after as many steps as the queue had rows at the start. Every step
  *     that goes on removes one row (a completion or a `drop`), so an ordinary
  *     game never reaches this limit. It is the guard that stops the loop if
@@ -5812,7 +6004,7 @@ function settleProductionPlan(
  * completes the front row of every town, in `raiseOnDraft`). The chain
  * settles it first and then plans the rest.
  *
- * Returns every completion in order, a project's payment included. The list
+ * Returns every completion in order, a finished project included. The list
  * is empty when nothing completed.
  */
 export function settleProductionQueue(
@@ -5827,7 +6019,6 @@ export function settleProductionQueue(
     if (plan === null) break;
     const completed = settleProductionPlan(state, city, plan, done.length === 0);
     if (completed !== null) done.push(completed);
-    if (plan.kind === 'project') break;
   }
   return done;
 }
@@ -5835,9 +6026,9 @@ export function settleProductionQueue(
 /**
  * A thing this city is about to have, once somebody has paid for it. The
  * argument to `realiseItem`, and deliberately **not** a `QueueItem`: a project
- * is not on it, because a project is a conversion that never becomes anything,
- * and the spawn tile rides along on a unit because "where would it stand" is
- * settled before the payment, never after it.
+ * is not on it, because a finished project pays and leaves nothing standing
+ * (`completeProject`), and the spawn tile rides along on a unit because "where
+ * would it stand" is settled before the payment, never after it.
  */
 export type CompletedItem =
   | { kind: 'unit'; id: UnitTypeId; tile: Tile }
@@ -7420,6 +7611,9 @@ export function advanceProduction(state: GameState, report?: TurnReport): void {
       // news to its owner alone, and a difference that stops existing the moment
       // the resolution is over.
       if (done.consecration) report?.consecrations.push(done.consecration);
+      // And what a finished city project paid, for the same reason: news to its
+      // owner alone, and gone the moment the resolution is over.
+      if (done.project) report?.projects.push(done.project);
     }
   }
 }

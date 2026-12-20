@@ -27,6 +27,7 @@ import {
   foundCityAt,
   hasResource,
   ownedTiles,
+  projectCost,
   realiseItem,
   tileOwnerPlayerId,
   withinWorkRadius,
@@ -44,14 +45,10 @@ import {
 import { startRouteAt } from '../../src/sim/trade';
 import { routeHexes } from '../../src/sim/routes';
 import { explainRouteSenderYieldBetween } from '../../src/sim/routeYields';
-import {
-  foldEmpireRates,
-} from '../../src/sim/yields/empire';
 import { type Command, applyCommand } from '../../src/sim/commands';
 import { previewCombat } from '../../src/sim/combat';
 import { dispatch, restoreState, saveGame, snapshotState, tryReplayResuming, type SaveFile } from '../../src/sim/game';
 import {
-  actGainOf,
   agedActFactor,
   drawGreatPersonOffer,
   familyOf,
@@ -76,6 +73,7 @@ import { resourceDef } from '../../src/sim/resourceData';
 import { getTileAt, mapRange, neighborTiles, tileHex, tileIndex, wrappedDistance } from '../../src/sim/map';
 import { isWaterTerrain } from '../../src/sim/terrainData';
 import { RULES } from '../../src/sim/rulesData';
+import { projectBurstFor, projectDef } from '../../src/sim/projectData';
 import { renownThreshold, settleRenownWindfall } from '../../src/sim/renown';
 import {
   type City,
@@ -353,58 +351,50 @@ describe('chooseGreatPerson', () => {
 // --- the act ----------------------------------------------------------------
 
 describe('the act', () => {
-  it('a scholar pays turns of the empire’s own science, through settleResearchWindfall', () => {
-    // Re-quoted by the nerf pass of 2026-09-03: it was `scholarShare` × the
-    // aimed technology's full cost, which made a great person worth more the
-    // deeper the tree went and worth it to an empire that had built nothing.
-    // Now it is `actGainTurns` turns of what this empire actually banks —
-    // **read through the one seam** (`actGainOf` → `foldEmpireRates`), so the
-    // payout, the preview and the top bar cannot disagree about a turn.
-    // Seed 4: a capital that banks a whole beaker from turn one (1.65 a turn on
-    // the H9 board — most seeds found at 0.55, which the floor below reads as
-    // nothing). Seed 29 was such a capital until the start chooser learned to
-    // seat every capital within six of horses and iron (2026-09-06).
+  it('a scholar holds The Symposium in the town, its science through settleResearchWindfall', () => {
+    // Section 6 of the city projects plan (2026-12-20): the act holds its
+    // family's project in every town. Until then it paid eight turns of the
+    // empire's science. The burst is the project's own, at the owner's cost by
+    // age, read before the piece is spent.
     const g = game(4);
-    found(g.state, 0);
+    const city = found(g.state, 0);
     const player = g.state.players[0]!;
     const unit = call(g.state, 0, SAMPLE.scholar);
     expect(greatPersonActError(g.state, 0, unit.id)).toContain('nothing to study');
 
     applyCommand(g.state, { type: 'chooseResearch', playerId: 0, techId: 'mining' });
     expect(greatPersonActError(g.state, 0, unit.id)).toBeNull();
-    // The exact figure, asked of the seam *before* the piece is spent — and it
-    // is a real number, not a nought that would pin nothing.
-    const owed = actGainOf(g.state, 0, 'science');
-    expect(owed).toBe(
-      Math.max(0, Math.floor(foldEmpireRates(g.state, 0).sciencePerTurn ?? 0)) *
-        PEOPLE.actGainTurns,
-    );
-    expect(owed).toBeGreaterThan(0);
+    const owed = projectBurstFor(PEOPLE.scholarProject, projectCost(g.state, 0, PEOPLE.scholarProject))!;
+    expect(owed.yield).toBe('science');
+    expect(owed.amount).toBeGreaterThan(0);
     const before = player.sciencePool;
     expect(applyCommand(g.state, { type: 'greatPersonAct', playerId: 0, unitId: unit.id }).ok)
       .toBe(true);
     // The whole figure was banked once, through the ordinary seam: what is left
     // in the pool plus whatever the beakers actually bought.
     const bought = player.techsResearched.includes('mining') ? techDef('mining').cost : 0;
-    expect(player.sciencePool + bought).toBe(before + owed);
+    expect(player.sciencePool + bought).toBe(before + owed.amount);
+    expect(city.timed!.every((entry) => entry.card === PEOPLE.scholarProject)).toBe(true);
+    expect(city.timed!.length).toBeGreaterThan(0);
     expect(unitById(g.state, unit.id)).toBeUndefined();
     expect(player.legacies.map((held) => held.id)).toEqual([SAMPLE.scholar]);
   });
 
-  it('a scholar’s act is deliberately un-aged — the rate already grew', () => {
-    // `agedActFactor` reaches the two *flat* arms and neither rate-quoted one:
-    // a figure read off the empire's own books already grows with every
-    // technology, and ageing it twice would compound. Proven by moving the tree
-    // under a fixed board and watching the figure hold.
+  it('a held project is priced by age, not aged by the tree', () => {
+    // `agedActFactor` reaches the engineer's flat hammers only. A held
+    // project's burst is set by the owner's age (`hammersByAge`), so a technology
+    // inside the same age moves the ageing factor and leaves the burst alone.
     const g = game(30);
     found(g.state, 0);
     const player = g.state.players[0]!;
-    const before = actGainOf(g.state, 0, 'science');
+    const before = projectCost(g.state, 0, PEOPLE.scholarProject);
     const aged = agedActFactor(player);
+    const age = highestAge(player.techsResearched);
     player.techsResearched.push('mining', 'earthenware');
     bumpRevision(g.state);
     expect(agedActFactor(player)).toBeGreaterThan(aged);
-    expect(actGainOf(g.state, 0, 'science')).toBe(before);
+    expect(highestAge(player.techsResearched)).toBe(age);
+    expect(projectCost(g.state, 0, PEOPLE.scholarProject)).toBe(before);
   });
 
   it('a scholar’s beakers finish the technology outright when they cover it', () => {
@@ -435,61 +425,45 @@ describe('the act', () => {
             (1 + PEOPLE.actPerTech * g.state.players[0]!.techsResearched.length),
         ),
     );
+    // And the town holds The Harvest Feast (section 6 of the plan).
+    expect(city.timed!.some((entry) => entry.card === PEOPLE.engineerProject)).toBe(true);
   });
 
-  it('pays the merchant eight turns of income and clamps a deficit to zero', () => {
+  it('a merchant holds The Fair: its gold for the town, and no clamp on a deficit', () => {
+    // The act no longer reads the gold income, so a deficit no longer zeroes it.
     const g = game(41);
     found(g.state, 0);
     const player = g.state.players[0]!;
     const unit = call(g.state, 0, SAMPLE.merchant);
-    const income = foldEmpireRates(g.state, player.id).goldPerTurn;
-    expect(actGainOf(g.state, player.id, 'gold', { goldPerTurn: -4 })).toBe(0);
-    expect(actGainOf(g.state, player.id, 'gold', { goldPerTurn: 7 })).toBe(7 * PEOPLE.actGainTurns);
+    const owed = projectBurstFor(PEOPLE.merchantProject, projectCost(g.state, 0, PEOPLE.merchantProject))!;
+    expect(owed.yield).toBe('gold');
     const before = player.gold;
     expect(applyCommand(g.state, { type: 'greatPersonAct', playerId: 0, unitId: unit.id }).ok).toBe(true);
-    expect(player.gold - before).toBe(Math.max(0, Math.floor(income ?? 0)) * PEOPLE.actGainTurns);
+    expect(player.gold - before).toBe(owed.amount);
   });
 
-  it('an artist pays turns of the empire’s own culture and blesses the town', () => {
-    // The scholar's re-quoting on the other bucket (nerf pass, 2026-09-03): a
-    // flat `artistCulture` 40 became `actGainTurns` turns of what this empire
-    // banks in culture, off the same seam.
+  it('an artist holds The Festival: its culture through the bucket, and its effect on the town', () => {
     const g = game(43);
     const city = found(g.state, 0);
     const player = g.state.players[0]!;
     const unit = call(g.state, 0, SAMPLE.artist);
-    const owed = actGainOf(g.state, 0, 'culture');
-    expect(owed).toBe(
-      Math.max(0, Math.floor(foldEmpireRates(g.state, 0).culturePerTurn ?? 0)) *
-        PEOPLE.actGainTurns,
-    );
-    expect(owed).toBeGreaterThan(0);
+    const owed = projectBurstFor(PEOPLE.artistProject, projectCost(g.state, 0, PEOPLE.artistProject))!;
+    expect(owed.yield).toBe('culture');
+    expect(owed.amount).toBeGreaterThan(0);
     const before = player.culturePool;
     applyCommand(g.state, { type: 'greatPersonAct', playerId: 0, unitId: unit.id });
     // The culture went through the *bucket's* seam, so a big enough grant opens
-    // a draft rather than sitting in a pool — the figure is the fold of the two.
-    expect(player.culturePool + (player.statecraft.drafts > 0 ? 1 : 0)).toBeGreaterThan(0);
-    if (player.statecraft.drafts === 0) expect(player.culturePool).toBe(before + owed);
-    // And the blessing is an ordinary timed effect with an absolute expiry.
-    expect(city.timed).toHaveLength(1);
-    expect(city.timed![0]!.expiresTurn).toBe(g.state.turn + PEOPLE.artistTurns);
-    expect(city.timed![0]!.effect.kind).toBe('happiness');
-  });
-
-  it('an artist reads the rate before the cheer it hangs — no act pays itself', () => {
-    // Entry XVIII.5 at the seam that composes the figure: the act's own +2
-    // happiness could raise the town's yields, and a payout read afterwards
-    // would be a one-time grant paying interest on itself.
-    const g = game(44);
-    found(g.state, 0);
-    const player = g.state.players[0]!;
-    const unit = call(g.state, 0, SAMPLE.artist);
-    const owed = actGainOf(g.state, 0, 'culture');
-    applyCommand(g.state, { type: 'greatPersonAct', playerId: 0, unitId: unit.id });
-    // Whatever the cheer did to the town, the figure is the one read before it.
-    if (player.statecraft.drafts === 0) expect(player.culturePool).toBe(owed);
-    // The town is now cheered, and the seam says so — which is the whole risk
-    // the ordering closes.
+    // a draft rather than sitting in a pool.
+    if (player.statecraft.drafts === 0) expect(player.culturePool).toBe(before + owed.amount);
+    // The Festival project's effect, as ordinary timed entries with an
+    // absolute expiry.
+    const festival = projectDef(PEOPLE.artistProject);
+    expect(city.timed).toHaveLength(festival.effects!.length);
+    for (const entry of city.timed!) {
+      expect(entry.card).toBe(PEOPLE.artistProject);
+      expect(entry.expiresTurn).toBe(g.state.turn + RULES.production.projects.effectTurns);
+    }
+    expect(city.timed!.map((entry) => entry.effect.kind)).toContain('happiness');
     expect(happinessOf(g.state, 0)).toBeGreaterThan(0);
   });
 

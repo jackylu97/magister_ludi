@@ -180,7 +180,7 @@
  * do, and the two halves shipped together (the measurement of each alone is in
  * `docs/bot-priorities.md`, "Batch X1b as shipped").
  *
- * **And every other gift waits with it since X1d.** The conversion projects and
+ * **And every other gift waits with it since X1d.** The city projects and
  * abilities a node counts, the glass bead it pays and the rules it carries were
  * all folded at full price on a node nobody had researched — tolerable while a
  * chain priced one node, and not tolerable at all once it prices ten, because a
@@ -241,6 +241,7 @@ import {
   controlledResources,
   controlsAnyOf,
   isCoastalCity,
+  projectCost,
   resourceCopies,
   unitProductionCost,
 } from '../sim/cities';
@@ -709,6 +710,11 @@ export function techChain(
           : { label: flat.label, value: flat.value * stand.value, parts: [flat, stand] },
       );
     }
+    // A city project waits for its node and then for a town to raise it.
+    for (const gift of gifts.raised) {
+      const raising = delayTerm(landing + gift.raise, ctx, why);
+      giftTerms.push({ label: gift.term.label, value: gift.term.value * raising.value, parts: [gift.term, raising] });
+    }
     // **The crossing** (E1a; the user's (i) in `docs/flags.md` (zzzzz)): the
     // first node of the road that lifts the seat's age carries what its own
     // luxuries' next tier would pay, scaled by `research.ageEntryValue`. A flat
@@ -955,11 +961,15 @@ interface NodeUnit {
  *
  * `flat` waits for the node like everything else; `undiscounted` is the one term
  * that carries its own clock (the race's share of a bead-paying node).
+ * `raised` waits for the node and then for a town to raise it: a city project
+ * (the city projects of 2026-12-20), whose completion pays only once a town
+ * has put its hammers in.
  */
 interface NodeGifts {
   units: NodeUnit[];
   buildings: NodeBuilding[];
   flat: ValueTerm[];
+  raised: { term: ValueTerm; raise: number }[];
   undiscounted: ValueTerm[];
 }
 
@@ -1040,20 +1050,21 @@ function readNodeGifts(ctx: ValueContext, node: TechId, levy: LevyReading, folds
   const gate = (unlocks.abilities ?? []).includes(GREAT_PERSON_GATE);
   const abilities = (unlocks.abilities ?? []).filter(id => id !== GREAT_PERSON_GATE && !(charter && isRiteId(id))).length;
   const flat: ValueTerm[] = [];
-  // **A conversion project is worth what the conversion pays** (batch X12): the
-  // node's gift used to be a count times `research.projectValue`, a flat ten a
-  // row that stood in for a reading nobody had written — and the reading exists,
-  // it is the one the build arm scores the row by (`explainProjectRow`). The knob
-  // is retired with the stand-in. One reading of a `ProjectPayout` in the whole
-  // bot, and since that fold is now a *lump* the tree stops paying a node ten
-  // points for opening a shelf that pays five beakers once.
+  // **A city project is worth what one completion of it pays** (batch X12, and
+  // the city projects of 2026-12-20): the reading the build arm scores the row
+  // by (`explainProjectRow`), asked with no town in hand, so it reads the
+  // capital's size. **It waits for its hammers as well as for its node**: a
+  // completion pays only once a town has raised it, so the walk discounts it
+  // over the node's landing and the middling town's turns to raise it
+  // (`buildTurns`), as it discounts a building's copy. Without that wait a
+  // node was paid a whole completion on the turn it landed, before any town
+  // could have raised it.
+  const raised: { term: ValueTerm; raise: number }[] = [];
   for (const project of unlocks.projects ?? []) {
-    flat.push(
-      nest(
-        `the ${projectDef(project).name} conversion it opens`,
-        explainProjectRow(project, ctx),
-      ),
-    );
+    raised.push({
+      term: nest(`${projectDef(project).name}, the project it opens`, explainProjectRow(project, ctx)),
+      raise: buildTurns(projectCost(ctx.state, ctx.playerId, project), ctx),
+    });
   }
   if (abilities > 0 || !gate) {
     flat.push({
@@ -1113,7 +1124,7 @@ function readNodeGifts(ctx: ValueContext, node: TechId, levy: LevyReading, folds
       });
     }
   }
-  return { units, buildings, flat, undiscounted };
+  return { units, buildings, flat, raised, undiscounted };
 }
 
 /**

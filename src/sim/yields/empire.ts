@@ -291,11 +291,10 @@ function collectArrears(state: GameState, report?: TurnReport): void {
  * for it. One function for every asker, so a card that says "a turn of culture"
  * and a card that says "per culture gained per turn" read one set of books.
  *
- * **A third reader since the great-people nerf pass** (2026-09-03): a great
- * scholar's and a great artist's act are quoted in *turns of the empire's own
- * rate* (`actGainOf`, `greatPeople.ts`), which is the same sentence The Lyceum
- * says about a technology — so they ask the same books rather than summing the
- * cities a third time, and "a turn of science" means one thing in the game.
+ * From the great-people nerf pass (2026-09-03) until the city projects of
+ * 2026-12-20, a great scholar's, artist's and merchant's acts were quoted in
+ * turns of the empire's own rate and read this fold too. They hold a city
+ * project now (`holdProject`), and no longer read it.
  *
  * **`taken` hands in what a caller already holds** (batch P1): the seat's meters and
  * each town's labelled list or its completed total for current production.

@@ -161,11 +161,11 @@ import { charterIconPath, charterWorkIcons } from '../art/charterWorkIcons';
 import { buildingDef, isEmpireBuilding, isWonder } from '../sim/buildingData';
 import { signedYield } from '../sim/yieldFormat';
 import { readEmpire } from '../sim/readings';
-import { buildingProductionCost, unitProductionCost } from '../sim/cities';
+import { buildingProductionCost, projectCost, unitProductionCost } from '../sim/cities';
 import type { Command } from '../sim/commands';
 import { type Game, dispatch } from '../sim/game';
 import { improvementDef } from '../sim/improvementData';
-import { projectDef, projectRate } from '../sim/projectData';
+import { projectBurstFor } from '../sim/projectData';
 import { type GameState, type Player, bankedTowardTech, hasEndedTurn } from '../sim/state';
 import { abilityConcept, abilityNote, renewalNote, techRuleClauses } from './techRuleWords';
 import {
@@ -209,7 +209,7 @@ import {
 } from './charterTech';
 import { priceLineFigure, techCostFor, techPriceList } from './techPrice';
 import { wantsMotion } from './motion';
-import { AGE_NAMES, HAMMER, PROJECT_GLYPHS, turnsLabel } from './figures';
+import { AGE_NAMES, HAMMER, YIELD_GLYPH, turnsLabel } from './figures';
 import { setYieldText } from './yieldMark';
 import { createInfoCard } from './infoCard';
 import { keywordNode, setDescriptorText } from './keywords';
@@ -350,7 +350,7 @@ function nameKeyword(entryId: string, name: string): HTMLElement {
 const GIFT_HEADING: Record<TechGift['kind'], string | null> = {
   unit: 'Units',
   building: 'Buildings',
-  project: 'Repeating projects',
+  project: 'City projects',
   improvement: 'Workers may build',
   // Batch W1 (`docs/flags.md` item (lllllll)): one heading for every ability.
   // Until then the heading named who gains the verb ("Workers and settlers
@@ -466,8 +466,13 @@ export function giftNote(gift: TechGift, state: GameState, playerId: number): st
     case 'building':
     case 'buildingTileYield':
       return `${buildingProductionCost(gift.id, state, playerId)}${HAMMER}`;
-    case 'project':
-      return `${projectDef(gift.id).cost}${HAMMER} → ${projectRate(gift.id, PROJECT_GLYPHS)}`;
+    case 'project': {
+      // The cost at the seat's age now, and the burst one completion pays. The
+      // renown and the ten-turn effect are on the project's own card.
+      const cost = projectCost(state, playerId, gift.id);
+      const burst = projectBurstFor(gift.id, cost);
+      return burst === null ? `${cost}${HAMMER}` : `${cost}${HAMMER} → ${burst.amount}${YIELD_GLYPH[burst.yield]}`;
+    }
     case 'improvement':
       return `${improvementDef(gift.id).chargeCost} charge`;
     case 'ability':

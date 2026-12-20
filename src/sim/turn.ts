@@ -114,6 +114,7 @@ import {
   refreshCityDerived,
   type CompletionGrantReport,
   type ConsecrationReport,
+  type ProjectCompletionReport,
   type StarvationReport,
   type WonderCompletion,
 } from "./cities";
@@ -269,6 +270,15 @@ export interface TurnReport {
    * per town, not one per world.
    */
   consecrations: ConsecrationReport[];
+  /**
+   * Every city project finished during the resolution, with what it paid, in
+   * the sweep's own order (`ProjectCompletionReport`, the city projects of
+   * 2026-12-20). `consecrations`' sibling and a *difference* for its reason: by
+   * the time this returns the row has left the queue and its yield is banked,
+   * and no diff of two boards can say what the project paid. News to its owner
+   * alone.
+   */
+  projects: ProjectCompletionReport[];
   /**
    * Every route `marchTraders` ended this resolution, in `state.units` sweep
    * order (`RouteEndReport`).
@@ -570,6 +580,7 @@ export function emptyTurnReport(): TurnReport {
     triumphs: [],
     grants: [],
     consecrations: [],
+    projects: [],
     routesEnded: [],
     exploreEnded: [],
     reroutes: [],

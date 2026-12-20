@@ -184,7 +184,7 @@ describe('The Great Raising', () => {
     queue(state, puppet, monument);
     queue(state, wonder, { kind: 'building', id: 'stonehenge' }, worker);
     opus.queue = [{ kind: 'building', id: 'theMagnumOpus' }];
-    queue(state, project, { kind: 'project', id: 'tithes' });
+    queue(state, project, { kind: 'project', id: 'fair' });
     queue(state, rival, monument);
 
     home.hammerBasket = buildingProductionCost('monument', state, 0) + 7;

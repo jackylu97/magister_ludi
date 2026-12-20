@@ -192,6 +192,9 @@
       "unlocks": {
         "buildings": [
           "monument"
+        ],
+        "projects": [
+          "harvestFeast"
         ]
       },
       "flavor": "What the jar keeps, the year forgets."
@@ -252,7 +255,7 @@
       ],
       "unlocks": {
         "projects": [
-          "tithes"
+          "fair"
         ],
         "buildings": [
           "hangingGardens"
@@ -278,6 +281,9 @@
         "abilities": [
           "riteOfTheHarvest",
           "omenReading"
+        ],
+        "projects": [
+          "procession"
         ]
       },
       "flavor": "We question the sky, and learn the habit of questions.",
@@ -299,7 +305,7 @@
           "greatZiggurat"
         ],
         "projects": [
-          "scholarship"
+          "symposium"
         ],
         "abilities": [
           "openBorders"
@@ -473,7 +479,7 @@
           "weiyangPalace"
         ],
         "projects": [
-          "pageants"
+          "festival"
         ]
       },
       "effects": [

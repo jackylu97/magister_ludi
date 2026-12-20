@@ -207,8 +207,10 @@ as buying outright.
   built, not bought"), but a card can open a bank for one (The Gilded Scaffold
   for gold; the Valley of Kings and The Pious Masons for faith), and then the
   price shows.
-- Projects get an empty cell that keeps the column's width. A project is a
-  conversion, so nothing can buy one.
+- Projects get an empty cell that keeps the column's width. No bank sells a
+  project. The row's figures are its cost and the yield it pays when it
+  completes (`70⚙ → 140💰`); its card lists the renown and the ten-turn effect
+  (`describeProjectCompletion`).
 - The caption under the list says what a gold price is: the full cost at the
   gold-per-hammer rate, however much has been built, and that buying what is
   being built now passes its banked hammers to the next item.
@@ -467,8 +469,9 @@ A1 ("Spend presentation").
   the row does the same. The build button makes room for it then, so "Now"
   never covers any part of the button that adds the row at the back (it did in
   UX7, over the figures; batch UX7b moved it). A building already in the queue is moved to the front rather than
-  queued twice. A project has no "Now": it never leaves the queue and would
-  hold every row behind it.
+  queued twice. A city project has "Now" too: it completes and leaves the
+  queue (2026-12-20). A new row goes at the back, behind any city project, and
+  in front of a standing Great Work row (`insertionIndex`).
 - Each queue row has ↓ beside ↑ and ×.
 
 ### The levy on the population line

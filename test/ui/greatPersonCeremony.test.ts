@@ -103,7 +103,7 @@ describe('the ceremony fires on an accepted command and on nothing else', () => 
     // payout are one number.
     expect(CONTROLS).toContain("const said = verb === 'act' ? view.act.preview : view.work.preview;");
     // Nothing in the ceremony recomputes a payout.
-    expect(CEREMONY).not.toContain('actGainOf');
+    expect(CEREMONY).not.toContain('actHolding');
     expect(CEREMONY).not.toContain('RULES');
   });
 

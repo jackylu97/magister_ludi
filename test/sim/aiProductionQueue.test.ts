@@ -3,7 +3,7 @@ import { withAiTuning } from '../../src/ai/aiConfig';
 import { productionQueueFor } from '../../src/ai/bot';
 import { foundCityAt, queueItemCost, settleProductionQueue } from '../../src/sim/cities';
 import { applyCommand } from '../../src/sim/commands';
-import { PROJECT_IDS } from '../../src/sim/projectData';
+import { PROJECT_IDS, isGreatWorkProject } from '../../src/sim/projectData';
 import { bumpRevision, type QueueItem } from '../../src/sim/state';
 import { at, bareState } from './improvementHelpers';
 
@@ -73,10 +73,18 @@ describe('a bot uses its current production budget', () => {
     expect(productionQueueFor(state, player, city, ranked(library, buildings[0]!))).toEqual([library]);
   });
 
-  it('stops at a project because the project stays at the front', () => {
+  it('queues past a city project, which completes and leaves like a building', () => {
+    // The city projects of 2026-12-20: a project the town has paid for leaves
+    // the queue, so the budget goes on to the rows behind it.
     const { state, city, player } = board();
-    const project: QueueItem = { kind: 'project', id: PROJECT_IDS[0]! };
-    expect(productionQueueFor(state, player, city, ranked(project, ...buildings))).toEqual([project]);
+    const id = PROJECT_IDS.find((row) => !isGreatWorkProject(row))!;
+    const project: QueueItem = { kind: 'project', id };
+    const queue = productionQueueFor(state, player, city, ranked(project, ...buildings));
+    expect(queue).toEqual([project, ...buildings]);
+    expect(applyCommand(state, { type: 'setCityProduction', playerId: player.id, cityId: city.id, queue }).ok).toBe(true);
+    settleProductionQueue(state, city);
+    expect(city.queue).toEqual([]);
+    for (const item of buildings) expect(city.buildings).toContain(item.id);
   });
 
   it('retains the previous queue policy when lookahead is disabled', () => {

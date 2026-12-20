@@ -68,7 +68,7 @@ describe('The Capital’s Example', () => {
     expect(bonus(second, 'library')).toMatchObject([{ percent: 25, stage: 'city' }]);
     expect(bonus(third, 'market')).toEqual([]);
     expect(bonus(third, 'pyramids')).toEqual([]);
-    expect(productionModifiers(state, third, { kind: 'project', id: 'tithes' })).toEqual([]);
+    expect(productionModifiers(state, third, { kind: 'project', id: 'fair' })).toEqual([]);
 
     capital.hp = 1;
     const rival = createUnit(state, 1, 'warrior', 4, 5);

@@ -15,9 +15,13 @@
  *   2. A building counts only in a town whose site admits it and that could
  *      stand its parent; a ship only for an empire with a coastal town; a piece
  *      that needs a resource only for an empire with that resource on its land.
- *   3. The real ranking (`readSeatRanking`) puts Husbandry above Calendar for one
- *      Olives hex and three Camp resources, and keeps Sailing out of the rows
- *      the suggestions show for an inland empire.
+ *   3. The real ranking (`readSeatRanking`) puts Husbandry's three Camps above
+ *      Calendar's one Plantation, and keeps Sailing out of the rows the
+ *      suggestions show for an inland empire. Since the city projects of
+ *      2026-12-20, Calendar also opens The Fair, and its gold puts Calendar
+ *      just above Husbandry on this board. The user's ruling of 2026-11-26
+ *      allows a ranking the player does not expect, as long as the valuation
+ *      is not wrong, so the test pins the reason.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -198,15 +202,21 @@ describe('an unlock counts only where the empire could use it', () => {
 });
 
 describe('the real ranking', () => {
-  it('puts Husbandry above Calendar, and Sailing out of the rows the suggestions show', () => {
+  it('ranks Husbandry above Calendar except for The Fair, and Sailing out of the rows the suggestions show', () => {
     const { state, city } = campsAndOlives();
     expect(cityScopeAdmits(state, city, { test: 'coastal' })).toBe(false);
     const techs = readSeatRanking(state, 0, 'test').techs.map((entry) => entry.tech);
-    const husbandry = techs.indexOf('husbandry');
-    const calendar = techs.indexOf('calendar');
-    expect(husbandry).toBeGreaterThanOrEqual(0);
-    expect(calendar).toBeGreaterThanOrEqual(0);
-    expect(husbandry).toBeLessThan(calendar);
+    expect(techs.indexOf('husbandry')).toBeGreaterThanOrEqual(0);
+    expect(techs.indexOf('calendar')).toBeGreaterThanOrEqual(0);
+    // The project Calendar opens is the whole of Calendar's lead: without it,
+    // the Camps outrank the Plantation.
+    const calendar = row(state, 'calendar');
+    const fair = allTerms(calendar.terms).find((term) => term.label === 'The Fair, the project it opens');
+    expect(fair, 'Calendar prices The Fair').toBeDefined();
+    expect(fair!.value).toBeGreaterThan(0);
+    expect(calendar.score - fair!.value).toBeLessThan(row(state, 'husbandry').score);
+    // The Fair waits for a town to raise it, as a building's copy does.
+    expect(fair!.parts!.some((term) => term.op === 'mul' && term.label.includes('the towns to raise it'))).toBe(true);
     expect(techs.slice(0, SUGGESTION_DATA.showRule.techTop)).not.toContain('sailing');
   });
 });

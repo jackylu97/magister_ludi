@@ -99,6 +99,7 @@ import { ALL_BELIEF_IDS, CONSECRATION_IDS, RITE_IDS } from '../../src/sim/religi
 import { GREAT_PERSON_IDS } from '../../src/sim/greatPeopleData';
 import { BUILDING_IDS, isWonder } from '../../src/sim/buildingData';
 import { TECH_IDS } from '../../src/sim/techData';
+import { PROJECT_IDS } from '../../src/sim/projectData';
 import {
   BEAD_GRANT_IDS,
 } from '../../src/sim/beadData';
@@ -745,16 +746,18 @@ const CARD_CLASSES: readonly [string, readonly string[], LedgerClass][] = [
   ['great people', GREAT_PERSON_IDS, 'people'],
   ['technologies', TECH_IDS, 'other'],
   ['bead grants', BEAD_GRANT_IDS.filter(notShared), 'other'],
+  ['projects', PROJECT_IDS, 'other'],
 ];
 
 /**
- * The two classes that land in **"other"** on purpose, written down rather than
- * discovered: a technology's card effects and a bead's cap. Neither is a source
- * a player goes looking for on this sheet — a technology is not a thing you
- * built and a bead is not a thing you own — and a ninth bar for two rows would
- * be a bar that is empty in nine games out of ten.
+ * The classes that land in **"other"** on purpose, written down rather than
+ * discovered: a technology's card effects, a bead's cap, and a city project's
+ * ten-turn effect (2026-12-20). None is a source a player goes looking for on
+ * this sheet: a technology is not a thing you built, a bead is not a thing you
+ * own, and a project's effect runs out. A bar of its own for them would be
+ * empty in most games.
  */
-const DELIBERATE_OTHERS: readonly string[] = ['technologies', 'beads'];
+const DELIBERATE_OTHERS: readonly string[] = ['technologies', 'beads', 'projects'];
 
 describe('the source register', () => {
   it('classifies every card in every table, and never by its spelling', () => {
@@ -797,7 +800,7 @@ describe('the source register', () => {
   it('names the classes that fall to “other” deliberately', () => {
     // The list is the point of the test: an "other" nobody wrote down is a slice
     // that grows as the game does and tells nobody.
-    expect(DELIBERATE_OTHERS).toEqual(['technologies', 'beads']);
+    expect(DELIBERATE_OTHERS).toEqual(['technologies', 'beads', 'projects']);
     for (const [what, , expected] of CARD_CLASSES) {
       if (expected !== 'other') continue;
       expect(DELIBERATE_OTHERS.some((name) => what.startsWith(name.slice(0, 4)))).toBe(true);

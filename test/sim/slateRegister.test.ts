@@ -269,7 +269,6 @@ const ANNOUNCING = new Set([
   'tech.ts#upgradeUnits',
   'religion.ts#payRiteBuildings',
   'religion.ts#settleReroll',
-  'greatPeople.ts#greatPersonActAt',
   'empire.ts#collectYields',
   'draft.ts#settleDraft',
   // Magisterial batch MG12: a council re-seated where it stands once the card
@@ -293,7 +292,10 @@ const ANNOUNCING = new Set([
   // The Longitude Prize: gold buys the rest of the current research, and the
   // pool is raised to the node's cost before the research settles.
   'tech.ts#buyResearchAt',
-  'cities.ts#payProject',
+  // The city projects of 2026-12-20: a finished project banks its burst, and
+  // its effect is hung on the town's timed list.
+  'cities.ts#bankProjectBurst',
+  'cities.ts#stampProjectEffect',
   'camps.ts#removeCampAt',
   'visibility.ts#recomputeVisibility',
   'camps.ts#settleCampBounty',
@@ -775,7 +777,7 @@ describe('the register of what can see a piece', () => {
   });
 
   it('keeps `foldEmpireRates` itself free of a memo, for the callers inside a write', () => {
-    // `windfallPayout`, `actGainOf`, `runCensus` and the `empireYield` count ask from
+    // `windfallPayout`, `runCensus` and the `empireYield` count ask from
     // inside a handler or a phase, and the count asks under a recursion cut.
     expect(bodyOf('empire.ts', 'foldEmpireRates')).not.toContain('slateMemo');
   });

@@ -257,8 +257,9 @@ export function techGifts(id: TechId): TechGift[] {
   }
   for (const project of projects) {
     // The recycle mark rather than the building block: what distinguishes a
-    // project from everything else on this card is that it comes back, and the
-    // badge is the one place the card can say so without a sentence.
+    // project from everything else on this card is that a town may build it
+    // again and again, and the badge is the one place the card can say so
+    // without a sentence.
     gifts.push({ kind: 'project', id: project, name: projectDef(project).name, glyph: '↻' });
   }
   for (const improvement of IMPROVEMENT_IDS) {

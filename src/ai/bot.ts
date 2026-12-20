@@ -393,7 +393,7 @@ import {
   tileMoveCost,
   withFieldsHeld,
 } from '../sim/pathfind';
-import { PROJECT_IDS } from '../sim/projectData';
+import { PROJECT_IDS, isGreatWorkProject } from '../sim/projectData';
 import {
   type ContributionOffer,
   type PurchasableItem,
@@ -1908,9 +1908,8 @@ function nearOwnCity(
  * When nothing is owed there is still *housekeeping* — four decisions that block
  * End Turn by design and would therefore never be reached by a bot that only
  * answered blockers: a banked charter (Entry XV makes adoption bankable), a card
- * standing outside a slot that fits it, **a town idling on a conversion** (a
- * project never leaves the queue, so the `cityProduction` blocker can never fire
- * for that town again — see `projectIdleCommand`), and **re-aiming the beeline**
+ * standing outside a slot that fits it, **a town building a city project when
+ * something else is worth more** (`projectIdleCommand`), and **re-aiming the beeline**
  * when the world changes class.
  *
  * And ahead of the purse sits the **arrears** arm, because a seat whose treasury
@@ -2100,8 +2099,8 @@ function ask(name: string, arm: () => BotDecision | null): BotDecision | null {
  *     arrangement of the chairs.
  *   · **spending**: arrears first (`disbandCommand`: a seat under water stops
  *     paying a wage before it buys anything), then the banks (`spendCommand`).
- *   · **housekeeping**: a surplus soldier retired for a citizen, a town idling on
- *     a conversion, a town held back from growth or let grow again when the seat
+ *   · **housekeeping**: a surplus soldier retired for a citizen, a town building
+ *     a project when something else is worth more, a town held back from growth or let grow again when the seat
  *     has no spare happiness (`happinessHoldCommand`), and where a town's people
  *     stand (`focusCommand`).
  */
@@ -2478,8 +2477,8 @@ function housekeeping(
   const spade = wakeIdleWorker(state, player, sitting);
   if (spade !== null) return spade;
 
-  // **A town idling on a conversion**, which blocks nothing at all and is the
-  // one thing `firstBlocker` structurally cannot see. See `projectIdleCommand`.
+  // **A town building a project when something else is worth more**, which
+  // blocks nothing, so `firstBlocker` cannot see it. See `projectIdleCommand`.
   const idle = projectIdleCommand(state, player, sitting);
   if (idle !== null) return idle;
 
@@ -2782,7 +2781,7 @@ function nonFoodSheet(
     for (const voice of VOICES) delta[voice] = (placement.bag[voice] ?? 0) - (plain.bag[voice] ?? 0);
     const terms: ValueTerm[] = [nest('what the people would make on the other hexes', explainYields(delta, ctx))];
     const production = delta.production ?? 0;
-    const hammers = production > 0 ? hammerTerm(production, ctx) : lostHammerTerm(production, ctx);
+    const hammers = production > 0 ? gainedHammerTerm(production, ctx) : lostHammerTerm(production, ctx);
     if (hammers !== null) terms.push(hammers);
     const score = foldTerms(terms);
     if (best === null || score > best.candidate.score) {
@@ -3066,7 +3065,7 @@ function focusTable(
   const terms: ValueTerm[] = [
     nest('what the people would make on the other hexes', explainYields(delta, ctx)),
   ];
-  const hammers = hammerTerm(delta.production ?? 0, ctx);
+  const hammers = gainedHammerTerm(delta.production ?? 0, ctx);
   if (hammers !== null) terms.push(hammers);
   // **The two expensive readings are asked last, and only if they can matter.**
   // The growth charge and the starvation guard both price the town through
@@ -3216,7 +3215,7 @@ function sheetTable(state: GameState, city: City, ctx: ValueContext): FocusTable
     for (const voice of VOICES) delta[voice] = (bag[voice] ?? 0) - (plainPlacement.bag[voice] ?? 0);
     const terms: ValueTerm[] = [nest('what the people would make on the other hexes', explainYields(delta, ctx))];
     const production = delta.production ?? 0;
-    const hammers = production > 0 ? hammerTerm(production, ctx) : lostHammerTerm(production, ctx);
+    const hammers = production > 0 ? gainedHammerTerm(production, ctx) : lostHammerTerm(production, ctx);
     if (hammers !== null) terms.push(hammers);
     let gated = false;
     if (foldTerms(terms) > 0 || (bag.food ?? 0) > (plainPlacement.bag.food ?? 0)) {
@@ -3293,6 +3292,37 @@ function balancedHammerPrice(ctx: ValueContext): number {
   const price = hammerPrice(baseline);
   FOCUS_HAMMER_PRICE.set(ctx, price);
   return price;
+}
+
+/**
+ * **The hammer premium a sheet gains**, as a printed term, or `null`:
+ * `hammerTerm`'s reading at the balanced price (`balancedHammerPrice`).
+ *
+ * `hammerTerm` reads the price off the board as it stands, and that price
+ * depends on the sheet the town stands on: a town on the hills raises its rows
+ * sooner, so each hammer brings less forward. A table read that way judged
+ * the hammers cheap from the hills and dear from the balanced sheet, so a town
+ * moved back and forth between the two. The city projects of 2026-12-20 made
+ * the bots choose roads with dearer rows, and `aiEndCheckLoops.test.ts` found
+ * the loop. The price at the balanced sheet is the same whichever sheet the
+ * town stands on, so the table's answer no longer moves when the town acts on
+ * it, as `sheetTable`'s docblock says it must.
+ */
+function gainedHammerTerm(production: number, ctx: ValueContext): ValueTerm | null {
+  if (production <= 0) return null;
+  const price = balancedHammerPrice(ctx);
+  const table = yieldWeight(ctx.ai, 'production', ctx.age);
+  const over = price - table;
+  if (over === 0) return null;
+  return {
+    label:
+      over > 0
+        ? `+${round1(production)} hammers a turn buy the engines this empire is raising — ` +
+          `${round1(price)} a hammer against the table's ${round1(table)}`
+        : `+${round1(production)} hammers a turn with nothing much waiting on them — ` +
+          `${round1(price)} a hammer against the table's ${round1(table)}`,
+    value: production * over,
+  };
 }
 
 /**
@@ -3942,39 +3972,34 @@ function withReason(candidates: readonly BotCandidate[], reason: string): BotCan
 }
 
 /**
- * A town whose queue is nothing but conversions, given something to build — the
- * one decision `firstBlocker` structurally cannot ask for.
+ * **A town building a city project is asked again each turn** whether
+ * something else is worth more, and given it in front of the project.
  *
- * **A project never leaves the queue** (Entry XXVI: `settleProduction`
- * subtracts, banks, and returns before the splice), so a town that once started
- * Tithes has a non-empty queue for the rest of the game and the
- * `cityProduction` blocker never fires for it again. The v0 hid this behind its
- * fixed list — projects were last, so a town only reached one after twenty-nine
- * buildings — and the scored list walked straight into it: a conversion prices
- * well when gold is dear, five towns took one, and both seats spent the last
- * eighty turns of the arena minting coin while the Magnum Opus stood unbuilt and
- * legal in every one of them.
+ * Until 2026-12-20 a project never left the queue, so a town that started one
+ * never raised the `cityProduction` blocker again, and this arm was the only
+ * way such a town re-decided. Projects now complete and leave the queue (the
+ * city projects of 2026-12-20), so the blocker fires again when one finishes.
+ * The arm stays for a smaller reason: a project is the row a town builds when
+ * nothing else is worth more, so a better row (a building a new technology
+ * opened, say) goes in front of it at once and does not wait for the project
+ * to finish.
  *
- * The fix is the *interface's* own rule, which had the answer already: a new row
- * lands **in front of the trailing run of projects** (`insertionIndex` in
- * `cityPanel.ts`). So the conversion is never cancelled — it waits behind the
- * thing worth building, and resumes when that is done.
+ * The project is never cancelled. It waits behind the new row with its hammers
+ * parked (`queueAhead`), and resumes when that row is done.
  *
- * **It terminates, and the argument is the whole reason it is shaped this way.**
- * It fires only while the queue's *front* is a project, and it only fires when
- * `chooseProduction` — the same scorer, on the same state — names something
- * else. The moment it lands, the front is not a project and the arm is silent;
- * when that item finishes and the conversion returns to the front, the arm asks
- * again, and if the scorer still prefers the conversion, nothing is sent. Two
+ * **It terminates.** It fires only while the queue's front is a project, and
+ * only when `chooseProduction` (the same scorer, on the same state) names
+ * something else. Once the new row is at the front, the arm is silent. Two
  * calls of one pure function on one state cannot disagree, so there is no
  * oscillation to guard against.
  *
  * **A puppet takes the same arm through a narrower door** (batch PP1): the town
- * is asked by `puppetRedecisionTable`, which defends the running conversion by
- * `puppet.switchMargin` and will only displace it with a *building*. That is the
- * bot seat's half of the ruling, and the human seat's half — `autoPickPuppets`
- * in `controls.ts` — asks the very same function, so a puppet does not turn on a
- * different sixpence depending on who is sitting in the chair.
+ * is asked by `puppetRedecisionTable`, which defends the running project by
+ * `puppet.switchMargin` and will only displace it with a building. The human
+ * seat's half, `autoPickPuppets` in `controls.ts`, asks the same function.
+ *
+ * The Great Work project is skipped: a town in it is in a mode, and
+ * `greatWorkFunding` decides it.
  */
 function projectIdleCommand(
   state: GameState,
@@ -3994,23 +4019,23 @@ function projectIdleCommand(
     const table = productionTable(state, player, city, sitting);
     const wanted = table.best;
     if (wanted === null) continue;
-    // The scorer still prefers the conversion that is already running: nothing
+    // The scorer still prefers the project that is already running: nothing
     // to say.
     if (sameItem(wanted, front)) continue;
-    // **And the hammers already in the conversion argue for finishing it**
+    // **And the hammers already in the project argue for finishing it**
     // (batch S2). The puppet's own re-decision charges exactly this, and the two
     // arms of one question must not disagree about what a half-paid row is
     // worth: a switch parks the basket, and a town most of the way through a
-    // conversion is a town with something nearly in hand.
+    // project is a town with something nearly in hand.
     const challenger = scoreOf(table.ranked, wanted);
     const running = scoreOf(table.ranked, front);
     if (challenger !== null && running !== null) {
       const share = strandShare(state, player, city);
       if (share > 0 && challenger <= running + Math.abs(running) * share) continue;
     }
-    // The conversion is never cancelled — it waits behind the thing worth
-    // building. Both subtractions that make the command one the reducer will
-    // take are `queueAhead`'s, and its docblock is where they are argued.
+    // The project is never cancelled. It waits behind the thing worth more.
+    // Both subtractions that make the command one the reducer will take are
+    // `queueAhead`'s, and its docblock is where they are argued.
     return {
       kind: 'build',
       command: {
@@ -4021,8 +4046,8 @@ function projectIdleCommand(
       },
       subject: townSubject(city),
       summary:
-        `${city.name} is idling on ${itemName(front)}, which never leaves the queue — ` +
-        `${itemName(wanted)} goes in front of it.`,
+        `${city.name} is building ${itemName(front)}, and ${itemName(wanted)} is worth more, ` +
+        `so it goes in front.`,
       candidates: table.candidates,
       focus: { col: city.col, row: city.row },
     };
@@ -4034,7 +4059,7 @@ function projectIdleCommand(
  * **The queue with `wanted` at the front of it**, and the two subtractions that
  * make the command one the reducer will actually take.
  *
- * *Minus whatever `wanted` already is.* A town may be holding two conversions,
+ * *Minus whatever `wanted` already is.* A town may be holding two projects,
  * and the reducer refuses a queue that names one twice (`validateQueue`) — so a
  * `wanted` the queue already holds is *promoted* to the front rather than added
  * to it. That is the same command either way and it keeps the caller's
@@ -5768,7 +5793,7 @@ function bestHold(wants: readonly Want[]): Want | null {
  * The row is priced by the arm that would have built it: a building through the
  * hypothetical `foldCity` delta and `explainBuildingRow` (the queue's own
  * reading, so a contribution and a build cannot disagree about what a cathedral
- * is worth to this town), a piece through `explainSoldier`, a conversion through
+ * is worth to this town), a piece through `explainSoldier`, a project through
  * `explainProjectRow`.
  *
  * The hurry is `delayDiscount` at the turns the basket owes after the press,
@@ -5824,7 +5849,7 @@ function frontRowWorth(
     return appraise(terms);
   }
   if (item.kind === 'project') {
-    const terms: ValueTerm[] = [nest('what one turn of the conversion pays', explainProjectRow(item.id, ctx))];
+    const terms: ValueTerm[] = [nest('what one completion of it pays', explainProjectRow(item.id, ctx, city))];
     const race = raceTerm(ctx, { kind: 'project', id: item.id });
     if (race !== null) terms.push(race);
     return appraise(terms);
@@ -5910,7 +5935,9 @@ export function productionQueueFor(
     result.push(item);
     if (held) continue;
     const cost = queueItemCost(state, player.id, item);
-    if (item.kind === 'project' || cost === null) {
+    // The Great Work project never completes, so nothing behind it is reached.
+    // Every other project completes and leaves, as a building does.
+    if ((item.kind === 'project' && isGreatWorkProject(item.id)) || cost === null) {
       held = true;
       continue;
     }
@@ -6551,7 +6578,7 @@ function buildCandidates(
 
   for (const id of PROJECT_IDS) {
     if (buildError(state, player.id, 'project', id, city) !== null) continue;
-    const terms: ValueTerm[] = [nest('what one turn of the conversion pays', explainProjectRow(id, ctx))];
+    const terms: ValueTerm[] = [nest('what one completion of it pays', explainProjectRow(id, ctx, city))];
     // A race project — an endeavour the world's table is offering — is a step of
     // the bead race exactly as a bead-paying building is, through the same door.
     const race = raceTerm(ctx, { kind: 'project', id });
@@ -6625,11 +6652,8 @@ function push(
    * patience shortened the divisor, and nothing anywhere charged the forty turns
    * the town's people spent waiting for the first yield.
    *
-   * A **project** is the one row it is not applied to, and for the reason a
-   * project is not a step of anything: it never finishes (`settleProduction`
-   * returns before the splice) and its payout is *what one turn of the
-   * conversion pays*, banked from the first turn. There is no landing to be late
-   * for.
+   * A **project** is discounted like every other row: since 2026-12-20 it
+   * completes and pays on completion, so it has a landing to be late for.
    *
    * `chain.ts`' expansion chain says the raising is charged by this division and
    * discounts only the walk; that stands — the walk is discounted there and the

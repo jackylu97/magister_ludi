@@ -64,10 +64,11 @@ describe('techGifts', () => {
     ]);
     expect(techGifts('earthenware').map((gift) => [gift.kind, gift.id])).toEqual([
       ['building', 'monument'],
+      ['project', 'harvestFeast'],
     ]);
     expect(techGifts('calendar').map((gift) => [gift.kind, gift.id])).toEqual([
       ['building', 'hangingGardens'],
-      ['project', 'tithes'],
+      ['project', 'fair'],
       ['improvement', 'plantation'],
     ]);
   });

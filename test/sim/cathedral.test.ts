@@ -404,7 +404,7 @@ describe('contributing to a basket', () => {
     expect(acceptsContributions({ kind: 'building', id: CONSECRATOR })).toBe(true);
     expect(acceptsContributions({ kind: 'building', id: 'granary' })).toBe(false);
     expect(acceptsContributions({ kind: 'unit', id: 'warrior' })).toBe(false);
-    expect(acceptsContributions({ kind: 'project', id: 'tithes' })).toBe(false);
+    expect(acceptsContributions({ kind: 'project', id: 'fair' })).toBe(false);
   });
 
   it('converts a bank into hammers at the printed rate', () => {

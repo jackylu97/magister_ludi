@@ -1,6 +1,6 @@
 import { addGreatWorkPoints } from '../greatWorkLedger';
 import { greatWorkOpen } from '../greatWorkGate';
-import { projectDef } from '../projectData';
+import { isProjectId, projectDef } from '../projectData';
 import { isWorkBoonId, WORK_BOONS } from '../greatWorkData';
 import { wagerIncome } from '../wagerMilestoneData';
 /**
@@ -395,6 +395,11 @@ const CLASS_WORD = {
    * column.
    */
   leader: 'Leader',
+  /**
+   * A finished city project's ten-turn effect (the user's rulings of
+   * 2026-12-20): "Project · The Fair (6 turns left)".
+   */
+  project: 'Project',
 } as const;
 
 /**
@@ -486,6 +491,16 @@ function readCardDef(id: CardId): CardDefBase {
       deferred: def.deferred,
       note: def.note,
     };
+  }
+  // The **fourteenth** class (the city projects of 2026-12-20): a finished
+  // project's ten-turn effect hangs on its town as `City.timed` entries that
+  // name the project, so a breakdown line carrying a project id resolves to its
+  // name and its effects like every other line. Asked before the building arm
+  // because the id spaces are disjoint and the cheaper guard should not have to
+  // prove it.
+  if (isProjectId(id)) {
+    const def = projectDef(id);
+    return { name: def.name, flavor: '', effects: def.effects ?? [], note: def.note };
   }
   // The sixth class, and the one whose table is not a card table at all: a
   // wonder's effects sit on its **building** row (`BuildingDef.effects`), so the
@@ -1656,7 +1671,8 @@ export function timedTurnsLeft(state: GameState, timed: TimedEffect): number {
 
 /**
  * The class word and the name of the card that hung a timed effect: "Rite ·
- * Omen Reading", "Order · Mercenary Contracts", "Legacy · Archimedes". Read by
+ * Omen Reading", "Order · Mercenary Contracts", "Legacy · Archimedes",
+ * "Project · The Fair". Read by
  * `timedLive` and by the upkeep waiver's line (`cardUpkeepWaiverLines`), so a
  * timed effect is named the same way everywhere.
  */
@@ -1665,7 +1681,9 @@ function timedSourceWords(card: CardId): string {
     ? CLASS_WORD.legacy
     : isOrderId(card)
       ? CLASS_WORD.order
-      : CLASS_WORD.rite;
+      : isProjectId(card)
+        ? CLASS_WORD.project
+        : CLASS_WORD.rite;
   return `${kind} · ${anyCardDef(card).name}`;
 }
 

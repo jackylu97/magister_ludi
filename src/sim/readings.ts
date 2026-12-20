@@ -381,7 +381,7 @@ export function readCurrentTown(state: GameState, city: City): TownReading {
  * had this fold at 23% of a late-game turn, nearly all of it from the bot.
  *
  * **Why the memo is here and not on `foldEmpireRates` itself.** That fold has callers
- * inside the simulation: `windfallPayout`, `actGainOf`, `runCensus` and the
+ * inside the simulation: `windfallPayout`, `runCensus` and the
  * `empireYield` count. They ask in the middle of a handler or a phase. Its readings
  * reach fields a write there does not announce, such as `City.queue` and a town's
  * baskets, so a memo at that level could return a stale answer. The `empireYield`

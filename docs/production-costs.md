@@ -25,8 +25,10 @@ figure that produces.
   Magnum Opus), floored at 1 — the root's column is nominal and never paid.
 - **A row the tree does not name carries its own `column`**: a charter's
   building, a hull that shipped ahead of its node, a row kept warm for saves.
-- **Projects are outside all of it** (`ProjectDef.cost` stays a number): a
-  project's cost is the size of one conversion, not the price of a thing.
+- **Projects are outside all of it**. A city project costs a figure by its
+  owner's research age (`production.projects.hammersByAge` in `data/rules.json`,
+  read by `projectCost`), and no card or building changes it. The Great Work
+  project keeps its printed `ProjectDef.cost`.
 
 ## 2. The figures (`data/rules.json`, `production`)
 

@@ -1,94 +1,74 @@
 /**
- * The one thing the city panel had to *decide* when repeatable projects landed:
- * where a newly-pressed build row goes.
+ * Where the city panel puts a newly pressed build row, and the line that says
+ * a city project completed.
  *
- * A project never leaves the queue (Entry XXVI), so the panel's old rule —
- * append — would have put every future warrior behind a row that is never
- * reached, and the queue would have silently stopped the first time a player
- * pressed Tithes. `insertionIndex` is that decision extracted from the panel's
- * DOM, the way `chipLedgerRows` is (this suite has no jsdom), and it is worth
- * holding still because the failure it prevents is invisible from every other
- * angle: nothing errors, nothing is refused, the town just quietly builds
- * nothing but coin for the rest of the game.
+ * Since the city projects of 2026-12-20 a project completes and leaves the
+ * queue like a building, so a new row goes at the back, behind it. The Great
+ * Work project is the one row that never leaves, so a new row goes in front of
+ * it. `insertionIndex` is that decision taken out of the panel's DOM, because
+ * this suite has no jsdom.
  *
- * The rest of the file pins the two labels the panel and the star chart print
- * off the *rules* rather than off a hand-written string, so a retuned project
- * cost cannot leave a stale sentence behind it.
+ * The completion notice is built from the reducer's own report, so its figures
+ * are what was banked.
  */
 
 import { describe, expect, it } from 'vitest';
 
-import { PROJECT_IDS, projectDef, projectRate } from '../../src/sim/projectData';
+import type { ProjectCompletionReport } from '../../src/sim/cities';
 import type { QueueItem } from '../../src/sim/state';
-import { PROJECT_GLYPHS, PROJECT_SPOKEN } from '../../src/ui/figures';
 import { insertionIndex } from '../../src/ui/cityPanel';
+import { projectCompletionNotice } from '../../src/ui/controls';
 
 const WARRIOR: QueueItem = { kind: 'unit', id: 'warrior' };
 const GRANARY: QueueItem = { kind: 'building', id: 'granary' };
-const TITHES: QueueItem = { kind: 'project', id: 'tithes' };
-const SCHOLARSHIP: QueueItem = { kind: 'project', id: 'scholarship' };
+const FAIR: QueueItem = { kind: 'project', id: 'fair' };
+const SYMPOSIUM: QueueItem = { kind: 'project', id: 'symposium' };
+const GREAT_WORK: QueueItem = { kind: 'project', id: 'greatWork' };
 
-describe('a new build row goes in front of the standing order', () => {
-  it('appends when nothing is standing', () => {
+describe('a new build row goes at the back', () => {
+  it('appends to any queue of things that complete', () => {
     expect(insertionIndex([])).toBe(0);
     expect(insertionIndex([WARRIOR])).toBe(1);
     expect(insertionIndex([WARRIOR, GRANARY])).toBe(2);
   });
 
-  it('lands in front of a project at the back', () => {
-    expect(insertionIndex([TITHES])).toBe(0);
-    expect(insertionIndex([WARRIOR, TITHES])).toBe(1);
-    expect(insertionIndex([WARRIOR, GRANARY, TITHES])).toBe(2);
+  it('goes behind a city project, because a city project completes', () => {
+    expect(insertionIndex([FAIR])).toBe(1);
+    expect(insertionIndex([WARRIOR, FAIR])).toBe(2);
+    expect(insertionIndex([WARRIOR, FAIR, SYMPOSIUM])).toBe(3);
   });
 
-  it('lands in front of the whole trailing run, not just the last row', () => {
-    // Two projects together is a player saying "mint coin, and then copy books,
-    // when there is nothing else" — a warrior belongs in front of both.
-    expect(insertionIndex([WARRIOR, TITHES, SCHOLARSHIP])).toBe(1);
-    expect(insertionIndex([TITHES, SCHOLARSHIP])).toBe(0);
-  });
-
-  it('respects a project the player deliberately moved up', () => {
-    // Moved to the front on purpose: the run that counts is the *trailing* one,
-    // so this queue's new row still goes at the back, behind the granary and
-    // behind the project the player put first. The panel does not second-guess
-    // an arrangement the player made with the ↑ button.
-    expect(insertionIndex([TITHES, WARRIOR, GRANARY])).toBe(3);
+  it('goes in front of a standing Great Work row, which never leaves', () => {
+    expect(insertionIndex([GREAT_WORK])).toBe(0);
+    expect(insertionIndex([WARRIOR, GREAT_WORK])).toBe(1);
+    expect(insertionIndex([FAIR, GREAT_WORK])).toBe(1);
   });
 });
 
-describe('a project prints its rate from the table', () => {
-  it('reads every bank the payout shape declares', () => {
-    // The two glyph tables are typed `Record<keyof ProjectPayout, …>`, so this
-    // is the runtime half of that: whatever the shape declares, both tables
-    // have an entry for, and `projectRate` can therefore never drop a figure.
-    for (const key of Object.keys(PROJECT_GLYPHS)) {
-      expect(PROJECT_SPOKEN).toHaveProperty(key);
-    }
-    expect(Object.keys(PROJECT_GLYPHS)).toEqual(Object.keys(PROJECT_SPOKEN));
+describe('the completion notice', () => {
+  const report: ProjectCompletionReport = {
+    cityId: 1,
+    cityName: 'Uruk',
+    playerId: 0,
+    project: 'fair',
+    name: 'The Fair',
+    cost: 70,
+    burst: { yield: 'gold', amount: 70 },
+    renown: { family: 'merchant', amount: 14 },
+    expiresTurn: 20,
+  };
+
+  it('says what the project paid, with the turns its effect has left', () => {
+    expect(projectCompletionNotice(report, 11)).toBe(
+      'The Fair completed in Uruk: +70💰, +14 renown toward great merchants, and its effect for 9 turns',
+    );
   });
 
-  it('names something for every project the game ships', () => {
-    for (const id of PROJECT_IDS) {
-      const drawn = projectRate(id, PROJECT_GLYPHS);
-      const spoken = projectRate(id, PROJECT_SPOKEN);
-      expect(drawn.length, id).toBeGreaterThan(0);
-      expect(spoken.length, id).toBeGreaterThan(0);
-      // The spoken form carries no yield glyph at all: a screen reader given
-      // one announces its Unicode name before the word it decorates.
-      for (const glyph of Object.values(PROJECT_GLYPHS)) {
-        expect(spoken.includes(glyph), `${id} spoken`).toBe(false);
-      }
-      // And the drawn form is the figure beside its mark, off the same row the
-      // cost comes from — whichever of the four banks the row happens to name.
-      if (projectDef(id).greatWork) {
-        expect(spoken).toContain('Great Work points');
-        continue;
-      }
-      const pays = projectDef(id).pays;
-      const figure = pays.gold ?? pays.science ?? pays.faith ?? pays.culture;
-      expect(figure, id).toBeDefined();
-      expect(drawn).toContain(String(figure));
-    }
+  it('names no family for renown toward none', () => {
+    const text = projectCompletionNotice(
+      { ...report, project: 'procession', name: 'The Procession', burst: { yield: 'faith', amount: 70 }, renown: { family: null, amount: 14 } },
+      10,
+    );
+    expect(text).toBe('The Procession completed in Uruk: +70🕯, +14 renown, and its effect for 10 turns');
   });
 });

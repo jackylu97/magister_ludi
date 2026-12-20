@@ -120,6 +120,7 @@ import {
   assignableTiles,
   buildingProductionCost,
   foundCityAt,
+  projectCost,
   purchasableTiles,
   refreshCityDerived,
   turnsToBuild,
@@ -186,7 +187,7 @@ import {
   orderDef,
 } from '../../src/sim/statecraftData';
 import { buildError, gatingTech, researchExpansion } from '../../src/sim/tech';
-import { PROJECT_IDS, projectDef } from '../../src/sim/projectData';
+import { PROJECT_IDS, isGreatWorkProject, projectBurstFor } from '../../src/sim/projectData';
 import { TECH_IDS, type TechId, techDef } from '../../src/sim/techData';
 import { isExploredBy, recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { RULES } from '../../src/sim/rulesData';
@@ -4181,7 +4182,14 @@ describe('the growth channel charged (batch X5b)', () => {
       return findTerm(leanTerms(focusDecision(state)), /the next citizen arrives in/)!.value;
     });
     const dear = withAiTuning({ weights: { food: [1, 1, 1, 1], happiness: 60 } } as never, () => {
-      const { state } = keepBench();
+      const { state, city } = keepBench();
+      // Since the city projects of 2026-12-20, this seat's roads hold dearer
+      // rows, so its hammers are dear, and the town keeps the lean it stands
+      // on and sends no order. It starts on the balanced ordering here, so
+      // that the lean is a change and the order carries the table.
+      city.focus = 'default';
+      refreshCityDerived(state, city);
+      bumpRevision(state);
       return findTerm(leanTerms(focusDecision(state)), /the next citizen arrives in/)!.value;
     });
     expect(cheap).toBeLessThan(0);
@@ -4578,37 +4586,32 @@ describe('the lump, the faith rate and the symmetric margin (batch X12)', () => 
     return { state, player: seat(state, 0), city };
   }
 
-  it('folds a conversion project as a lump, under a shelf paying the same per turn', () => {
-    const { state, player } = bare();
+  it('folds a city project as its burst, its renown and its effect, each a lump', () => {
+    // The city projects of 2026-12-20: a project pays on completion, so each of
+    // the three things it pays is a lump through the bot's one exchange.
+    const { state, player, city } = bare();
     const ctx = valueContext(state, player);
-    // Read off the table rather than named: whichever repeating conversion pays
-    // beakers is the one the seed-1 capital was topping its list with.
-    const id = PROJECT_IDS.find(
-      (row) => (projectDef(row).pays.science ?? 0) > 0,
-    )!;
-    expect(id).toBeDefined();
-    const paid = projectDef(id).pays.science!;
-
-    const row = explainProjectRow(id, ctx);
-    expect(foldTerms(row.terms)).toBe(row.total);
-    // **It is the lump exchange and nothing else**: the same bag through
-    // `explainLump`, to the bit.
-    expect(row.total).toBe(explainLump({ science: paid }, ctx).total);
-
-    // **And a shelf paying the same per turn out-scores it by exactly the
-    // exchange.** That is the whole of the ruling — "science once != science per
-    // turn" — and it is why a Library at ten beat a Scholarship at thirty on
-    // nothing but this arithmetic.
-    const shelf = explainYields({ science: paid }, ctx).total;
-    expect(shelf).toBeGreaterThan(row.total);
-    expect(shelf / row.total).toBeCloseTo(Math.max(1, ctx.ai.score.lumpTurns), 9);
-
-    // Every key of the payout is read, the culture one included: a conversion
-    // that fills the draft basket used to be worth nothing at all here.
-    const cultural = PROJECT_IDS.find(
-      (one) => (projectDef(one).pays.culture ?? 0) > 0,
-    );
-    if (cultural !== undefined) expect(explainProjectRow(cultural, ctx).total).toBeGreaterThan(0);
+    for (const id of PROJECT_IDS) {
+      const row = explainProjectRow(id, ctx, city);
+      expect(foldTerms(row.terms), id).toBe(row.total);
+      if (isGreatWorkProject(id)) {
+        expect(row.total, id).toBe(0);
+        continue;
+      }
+      expect(row.total, id).toBeGreaterThan(0);
+      const cost = projectCost(state, player.id, id);
+      const burst = projectBurstFor(id, cost)!;
+      // The burst is the lump exchange of the same bag, to the bit.
+      const lump = findTerm(row.terms, new RegExp(`^${burst.amount} ${burst.yield} at once`));
+      expect(lump, id).not.toBeNull();
+      expect(lump!.value, id).toBe(explainLump({ [burst.yield]: burst.amount }, ctx).total);
+      // And the effect is read for this town's size.
+      expect(findTerm(row.terms, new RegExp(`its effect on a town of ${city.population}`)), id).not.toBeNull();
+    }
+    // A town twice the size values the per-citizen yield more.
+    const small = explainProjectRow('fair', ctx, city).total;
+    city.population *= 2;
+    expect(explainProjectRow('fair', ctx, city).total).toBeGreaterThan(small);
   });
 
   it('folds a row’s completion grants as lumps and its standing lines as rates', () => {

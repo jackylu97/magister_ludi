@@ -110,9 +110,9 @@ import type { ImprovementId } from './improvementData';
  *
  * A **subset** of `QueueItem['kind']` (`state.ts`) since projects landed, and
  * the gap is the type doing its job rather than drift: a `ProductionCategory` is
- * what a bonus may *name*, and a project deliberately is not one — its rate is a
- * printed conversion (Entry XXVI), so a barracks putting ten percent behind
- * Tithes would be a barracks minting money. `productionModifiers` (`cities.ts`)
+ * what a bonus may *name*, and a project deliberately is not one: a city
+ * project's cost is the age table in `data/rules.json`, and no card or building
+ * changes it in this build. `productionModifiers` (`cities.ts`)
  * is the one place a queue item's kind is checked against this type, and it
  * answers an empty list for a project.
  *

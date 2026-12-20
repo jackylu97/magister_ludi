@@ -26,6 +26,7 @@ import { createBotStepper } from '../../src/ai/stepper';
 import { applyCommand, type Command, type MoveUnitCommand } from '../../src/sim/commands';
 import { restoreState, snapshotState } from '../../src/sim/game';
 import { bumpRevision, createUnit, unitById } from '../../src/sim/state';
+import { foundCityAt } from '../../src/sim/cities';
 import { rankThreshold } from '../../src/sim/ranks';
 import { bareState } from './improvementHelpers';
 import { openEveryWar } from './warHelpers';
@@ -119,6 +120,10 @@ describe('an accepted unit order is not sent again to an unchanged piece', () =>
     player.statecraft.orders.push(card);
     player.statecraft.slots.push({ card, sealedUntil: state.turn });
     const start = state.units.find(unit => unit.ownerId === player.id)!;
+    // A town to hold the act's project in: since the city projects of
+    // 2026-12-20 a scholar's and a merchant's act hold one in every town, and
+    // an act with no town is refused.
+    foundCityAt(state, player.id, getTileAt(state.map, start.col, start.row)!);
     const unit = createUnit(state, player.id, 'greatPerson', start.col, start.row, person);
     bumpRevision(state);
     const act = { type: 'greatPersonAct', playerId: player.id, unitId: unit.id } as const;

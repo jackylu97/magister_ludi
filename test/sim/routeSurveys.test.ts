@@ -45,6 +45,7 @@ import {
 import { caravanProbeFor, explainRouteGates, routeLegSurvey } from '../../src/sim/trade';
 import { EXPLORED, HIDDEN, isExploredBy } from '../../src/sim/visibility';
 import { recordedGame } from './recordedGameHelpers';
+import { LATE_BOT_TURN } from './recordedGameSpecs';
 
 // --- the boards ----------------------------------------------------------------
 
@@ -149,7 +150,9 @@ function expectPlain(state: GameState, seat: number): RoutesReading {
 
 describe('kept leg surveys give the plain answer', () => {
   it('on recorded boards, for every seat', () => {
-    for (const [id, turn] of [['six-duel', 81], ['six-duel', 117], ['six-standard', 81]] as const) {
+    // The late duel board is the recorded late turn (`LATE_BOT_TURN`), so a
+    // re-recording that ends the game earlier moves it with the recording.
+    for (const [id, turn] of [['six-duel', 81], ['six-duel', LATE_BOT_TURN['six-duel']], ['six-standard', 81]] as const) {
       const state = board(id, turn);
       for (const player of realPlayers(state)) {
         // Twice: the first reading measures, the second is answered from what was kept.
@@ -295,7 +298,10 @@ describe('the bots choose the same commands with the surveys kept', () => {
   // sends a route after turn 61, and the standard game after turn 81.
   // The duel game moved to turn 81 on 2026-12-18, when the recordings were
   // rebuilt after the Expansionist build: turn 61 sends no route now.
-  for (const [id, turn, turns] of [['six-duel', 81, 1], ['six-standard', 81, 1]] as const) {
+  // The standard game moved to turn 61 on 2026-12-20, when the recordings were
+  // rebuilt after the city projects: turn 81 sends no route now, and turns 61,
+  // 101 and 105 do.
+  for (const [id, turn, turns] of [['six-duel', 81, 1], ['six-standard', 61, 1]] as const) {
     it(`${id} from turn ${turn}, ${turns} turn(s)`, () => {
       const play = (on: boolean) =>
         keeping(on, () => {

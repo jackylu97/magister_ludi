@@ -161,6 +161,7 @@
 
 import {
   type CompletionGrantReport,
+  type ProjectCompletionReport,
   type WonderCompletion,
   assignableTiles,
   takeableTiles,
@@ -202,7 +203,7 @@ import type { GreatPersonSpend } from './greatPersonCeremony';
 import {
   agedActFactor,
   actCityFor,
-  actGainOf,
+  actHolding,
   familyOf,
   greatPersonActError,
   greatPersonWorkError,
@@ -218,6 +219,7 @@ import {
   greatPersonDef,
 } from '../sim/greatPeopleData';
 import { type StarvationReport } from '../sim/cities';
+import { projectDef } from '../sim/projectData';
 import type { UnrestReport } from '../sim/unrest';
 import {
   type TileYieldContribution,
@@ -1103,6 +1105,36 @@ function grantSentence(report: CompletionGrantReport): string {
   // (every chiefdom, which is where this was caught in the browser) — and the
   // report does not say which. Same discipline as the unit arm one line up.
   return report.done ? 'a Doctrine draft opens' : 'no Doctrine could be dealt';
+}
+
+/**
+ * **The line that says a city project completed, and what it paid** (the city
+ * projects of 2026-12-20; the ruling "One-time payouts must be visible",
+ * 2026-12-16). Built from the reducer's own report, so the figures are what
+ * was banked: "The Fair completed in Uruk: +140💰, +14 renown toward great
+ * merchants, and its effect for 10 turns".
+ *
+ * Pure and exported so a test can read it without a screen.
+ */
+export function projectCompletionNotice(report: ProjectCompletionReport, currentTurn: number): string {
+  const parts: string[] = [];
+  if (report.burst !== null && report.burst.amount !== 0) {
+    parts.push(`${signedFigure(report.burst.amount)}${YIELD_GLYPH[report.burst.yield]}`);
+  }
+  if (report.renown.amount !== 0) {
+    parts.push(
+      report.renown.family === null
+        ? `${signedFigure(report.renown.amount)} renown`
+        : `${signedFigure(report.renown.amount)} renown toward great ${report.renown.family}s`,
+    );
+  }
+  if (report.expiresTurn !== null) {
+    const turns = Math.max(0, report.expiresTurn - currentTurn);
+    parts.push(`its effect for ${turns} turn${turns === 1 ? '' : 's'}`);
+  }
+  const last = parts[parts.length - 1] ?? '';
+  const paid = parts.length <= 1 ? last : `${parts.slice(0, -1).join(', ')}, and ${last}`;
+  return paid === '' ? `${report.name} completed in ${report.cityName}` : `${report.name} completed in ${report.cityName}: ${paid}`;
 }
 
 /**
@@ -3103,6 +3135,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       reportReligion();
       reportPosts();
       reportConsecrations(result);
+      reportProjects(result);
       reportExplorers(result);
       reportSieges(result);
       reportCampNews(result);
@@ -3353,6 +3386,26 @@ export function createGameControls(options: GameControlsOptions): GameControls {
         `☩ ${report.cityName}'s ${buildingDef(report.building).name.toLowerCase()} ` +
         `is consecrated — ${report.name}`;
       announce(text, city ? { cell: { col: city.col, row: city.row } } : {});
+    }
+  }
+
+  /**
+   * **A city project completed.** One line for each town of this seat's that
+   * finished one: at the end of a turn, on a contribution, or on a chop
+   * (`CommandResult.projects`). `reportConsecrations`' shape and reason: the
+   * row has left the queue and its yield is banked, so only the reducer's
+   * report can say what it paid. The line takes the player to the town.
+   */
+  function reportProjects(result: CommandResult): void {
+    if (!result.ok || !result.projects) return;
+    const { state } = getGame();
+    for (const report of result.projects) {
+      if (report.playerId !== localPlayerId) continue;
+      const city = state.cities.find((town) => town.id === report.cityId);
+      announce(
+        projectCompletionNotice(report, state.turn),
+        city ? { cell: { col: city.col, row: city.row } } : {},
+      );
     }
   }
 
@@ -6459,9 +6512,9 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * What the selected great person's **act** would do, in one line.
    *
    * Every figure is `RULES.greatPeople`'s and every destination is the
-   * simulation's own — `actCityFor` for the town, `player.researching` for the
-   * study — because this is the sentence a player decides on and
-   * `greatPersonActAt` is what will happen. Two implementations of "which city
+   * simulation's own — `actCityFor` for the town, `actHolding` for the project
+   * an act holds and the towns it holds it in — because this is the sentence a
+   * player decides on and `greatPersonActAt` is what will happen. Two implementations of "which city
    * gets this" is exactly how a preview starts lying (`chopCity`'s argument, one
    * agent over), so there is only the one.
    *
@@ -6477,24 +6530,29 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     const era = player ? highestAge(player.techsResearched) : 1;
     const city = actCityFor(state, unit);
     const where = city ? cityDisplayName(state, city) : 'your nearest city';
+    // The project the act holds, its burst for each town, and the towns
+    // (section 6 of the city projects plan). The same reading the act banks.
+    const holding = player === undefined ? null : actHolding(state, player, unit);
+    const turns = RULES.production.projects.effectTurns;
+    const heldWords = (): string => {
+      if (holding === null) return '';
+      const name = projectDef(holding.project).name;
+      const burst =
+        holding.burst === null ? '' : `${signedYield(holding.burst.amount)}${YIELD_GLYPH[holding.burst.yield]} and `;
+      return `${burst}${name}’s effect for ${turns} turns`;
+    };
     switch (familyOf(unit)) {
-      case 'scholar': {
-        const aim = player?.researching ?? null;
-        // Turns of the empire's own science, off the act's own seam
-        // (`actGainOf`) rather than a second reading of the books.
-        const beakers = player === undefined ? 0 : actGainOf(state, player.id, 'science');
-        const toward = aim === null ? 'your current study' : techDef(aim).name;
-        return `${signedYield(beakers)}${YIELD_GLYPH.science} toward ${toward}`;
+      case 'scholar':
+      case 'artist':
+      case 'merchant': {
+        const count = holding?.towns.length ?? 0;
+        return `${heldWords()} in each of your ${count} cit${count === 1 ? 'y' : 'ies'}`;
       }
       case 'engineer':
         // Aged like the act itself (`agedActFactor`) — the hint is the payout.
-        return `+${Math.floor(people.engineerHammers * era * agedActFactor(player!))}${HAMMER} to ${where}`;
-      case 'merchant':
-        return `+${actGainOf(state, unit.ownerId, 'gold')}${YIELD_GLYPH.gold} to the treasury`;
-      case 'artist':
         return (
-          `${signedYield(player === undefined ? 0 : actGainOf(state, player.id, 'culture'))}${YIELD_GLYPH.culture} toward the next draft · ` +
-          `+${people.artistHappiness} happiness in ${where} for ${people.artistTurns} turns`
+          `+${Math.floor(people.engineerHammers * era * agedActFactor(player!))}${HAMMER} to ${where} · ` +
+          `${heldWords()} there`
         );
       case 'general':
         return (

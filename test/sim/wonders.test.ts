@@ -176,8 +176,8 @@ describe('the wonder roster', () => {
     expect(queueCategory({ kind: 'building', id: WONDER })).toBe('wonder');
     expect(queueCategory({ kind: 'building', id: 'granary' })).toBe('building');
     expect(queueCategory({ kind: 'unit', id: 'warrior' })).toBe('unit');
-    // A project names no category at all — Entry XXVI, unchanged.
-    expect(queueCategory({ kind: 'project', id: 'tithes' })).toBeNull();
+    // A project names no category at all.
+    expect(queueCategory({ kind: 'project', id: 'fair' })).toBeNull();
   });
 
   it('keeps a building bonus off a wonder', () => {

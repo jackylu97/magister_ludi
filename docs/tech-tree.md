@@ -125,9 +125,10 @@ How to read the columns:
   (`oncePerEmpire` — the five uniques of the fewer-things cut, the three
   national rows that always wore it, and the Bourse, a ninth since E4b because a
   `pays` rate read off the empire's books can only be read once); ◇ = a row that
-  is granted and never built (`grantedOnly`); a *project* is italic and says so —
-  a queue row that never leaves. A withdrawn row (`retired`) is not printed at
-  all.
+  is granted and never built (`grantedOnly`); a *project* is italic and says so.
+  A city project completes and leaves the queue, and a city may build it again
+  (`docs/plans/city-projects-2026-12-20.md`). A withdrawn row (`retired`) is not
+  printed at all.
 - † on a **node's name** = the row carries a deferred half; the clause itself is
   the † bullet under the table. No node carries one today: Code of Laws,
   Daughter Cities and Castellany had theirs built in batches E4a/E4b, and Epic
@@ -195,7 +196,7 @@ vocabulary the tree has carried since the Age I rework (`TechDef.effects`) plus
 the engine shapes batch A declared. What each one says is printed under its age,
 in the data's own words. The Examination Hall is renamed **The Civil Service**
 (the id `theExaminationHall` is kept, so no save moves), Code of Laws hands over
-the third conversion project, and Engineering is deliberately *not* on the list —
+a city project (The Festival since 2026-12-20), and Engineering is deliberately *not* on the list —
 it kept three buildings and needed nothing.
 
 **Batch TT1** (2026-11-10, `docs/flags.md` (iiiiiii)): most of the passive
@@ -218,17 +219,17 @@ adds 4 culture. Each building pays its full yield at any town size.
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
 | Agriculture | 5 | — | Settler, Warrior, Scout, Worker | Granary, Hall of Deeds ‡ | workers may build Farm |
-| Calendar | 11 | Agriculture | — | **The Hanging Gardens**, *Tithes* (project) | workers may build Plantation |
+| Calendar | 11 | Agriculture | — | **The Hanging Gardens**, *The Fair* (project) | workers may build Plantation |
 | Husbandry | 11 | Agriculture | — | **The Temple of Artemis**, Shrine | workers may build Pasture · workers may build Camp · reveals **Horses** · reveals **Camels** |
 | Mining | 11 | Agriculture | — | **The Great Sphinx** | workers may build Mine · Clear Forest · reveals **Copper** |
-| Pottery | 11 | Agriculture | — | Monument | — |
+| Pottery | 11 | Agriculture | — | Monument, *The Harvest Feast* (project) | — |
 | Sailing | 11 | Agriculture | Trireme | Lighthouse, **The Great Lighthouse** | workers may build Fishing Boat · Embark |
 | Bronzeworking | 24 | Mining | Spearman | Barracks, The School of Mieza, **The Walls of Uruk** | workers may build Lumbermill · Clear Jungle · Blessing of Arms |
-| Divination | 24 | Husbandry | — | **The Oracle**, **The Temple of Thoth** | Rite of the Harvest · Omen Reading |
+| Divination | 24 | Husbandry | — | **The Oracle**, **The Temple of Thoth**, *The Procession* (project) | Rite of the Harvest · Omen Reading |
 | Fletching | 24 | Calendar | Slinger | — | — |
 | Stonecraft | 24 | Pottery | — | Palisade, **Stonehenge**, **The Pyramids** | workers may build Quarry · Consecration of the Bounds |
 | The Wheel | 50 | Bronzeworking, Stonecraft | War Chariot *(needs improved Horses or Camels)*, Chariot Archer *(needs improved Horses or Camels)* | Stable | — |
-| Writing | 50 | Divination, Fletching | — | Library, **The Great Ziggurat**, *Scholarship* (project) | Open Borders |
+| Writing | 50 | Divination, Fletching | — | Library, **The Great Ziggurat**, *The Symposium* (project) | Open Borders |
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
@@ -244,7 +245,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | Chronology | 100 | Writing | — | The Alembic ‡, **The Pyramid of the Sun** | The Long Count |
 | Currency | 100 | The Wheel | Trader *(never built — comes with a route bought in gold)* | Market, **The Mausoleum** | Rite of Plenty · renewals: Plantation +1💰 |
 | Epic Poetry | 100 | Writing | — | Amphitheater, **The Theatre of Dionysus**, Heroic Epic ‡ | Ancestor Rites |
-| Code of Laws | 190 | Chronology | — | Imperial Throne ‡, **The Library of Ashurbanipal**, **The Weiyang Palace**, *Pageants* (project) | — |
+| Code of Laws | 190 | Chronology | — | Imperial Throne ‡, **The Library of Ashurbanipal**, **The Weiyang Palace**, *The Festival* (project) | — |
 | Irrigation | 190 | Chronology, Bronze Panoply | — | Garden, **Petra** | renewals: Farm +1🌾 on fresh water |
 | Siegecraft | 190 | Bronze Panoply | Archer | Stone Walls, **The Iron Pillar** | Siege · renewals: Quarry +1⚙ |
 | The High Temple | 190 | Epic Poetry | Prophet | Temple, The Basilica, High Temple ‡, **Solomon's Temple** | — |

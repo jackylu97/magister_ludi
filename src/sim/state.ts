@@ -779,7 +779,16 @@ import {
 // joins the state for The New Exchange, and the `buyResearch` command joins
 // the log for The Longitude Prize. A v283 log replays to different yields and
 // bot choices. Nothing is migrated.
-export const SCHEMA_VERSION = 284;
+// Version 285: city projects complete (the user's rulings of 2026-12-20,
+// `docs/plans/city-projects-2026-12-20.md`). Tithes, Scholarship and Pageants
+// are replaced by five projects, one for each yield except production. A
+// project costs a figure by its owner's age, leaves the queue when it is paid,
+// and pays a burst of its yield, renown and a ten-turn effect on its town. The
+// scholar's, artist's and merchant's acts hold a project in every town in
+// place of turns of income, and the engineer's holds one in its town. No field
+// joins the state, but a v284 log names project ids this build does not know
+// and replays to different yields. Nothing is migrated.
+export const SCHEMA_VERSION = 285;
 
 /**
  * One effect that expires on a city or a unit
@@ -2550,9 +2559,9 @@ export type QueueItem =
  * all of them (`buildError`, `isUnlocked`, `gatingTech` in `tech.ts`).
  *
  * Deliberately *not* the same type as `ProductionCategory` (`buildingData.ts`),
- * which is what a production bonus may name and stops at unit/building: a
- * barracks putting ten percent behind Tithes would be a barracks minting money,
- * and a project's rate is printed on its row precisely so nothing modifies it.
+ * which is what a production bonus may name and stops at unit/building. No
+ * production bonus names a city project: a project's cost is the age table in
+ * `data/rules.json`, and no card or building changes it in this build.
  */
 export type QueueKind = QueueItem["kind"];
 
@@ -2880,14 +2889,12 @@ export interface City {
   /**
    * **Hammers committed to a queue row that is not at the front** — schema
    * 111's other half (`docs/flags.md` (www)), keyed by the row's own
-   * `queueItemKey` ("building:granary", "unit:archer", "project:tithes").
+   * `queueItemKey` ("building:granary", "unit:archer", "project:fair").
    *
    * `hammerBasket` is the front row's bucket and this is every other bucket, so
    * between them they are "progress per queue item". A town three turns into a
    * granary that is told to raise spearmen instead keeps the granary's three
-   * turns; a **project**, which never completes and so never spends its bucket
-   * down, simply accumulates in its own — which is what makes a conversion put
-   * aside for an emergency still a conversion half-done when the emergency ends.
+   * turns, and a project put aside keeps its own in the same way.
    *
    * Presence is the state and a key is **deleted** rather than zeroed, for
    * `techProgress`' reasons exactly. Overflow is deliberately *not* in here: what
@@ -5245,7 +5252,7 @@ export function bumpRevision(state: GameState, cause?: 'citizenFocus'): void {
 
 /**
  * The key a queue row banks its hammers under — `"building:granary"`,
- * `"unit:archer"`, `"project:tithes"`.
+ * `"unit:archer"`, `"project:fair"`.
  *
  * A row is a `kind` and an `id` and nothing else, so the two spelled out with a
  * colon between them is the whole identity of the thing being built. It lives

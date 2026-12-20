@@ -20,10 +20,10 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { puppetProduction, puppetRedecision, queueAhead, nextBotDecision } from '../../src/ai/bot';
+import { productionTable, puppetProduction, puppetRedecision, queueAhead, nextBotDecision } from '../../src/ai/bot';
 import { withAiTuning } from '../../src/ai/aiConfig';
 import { type City, type GameState, bumpRevision } from '../../src/sim/state';
-import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
+import { foundCityAt, queueItemCost, refreshCityDerived } from '../../src/sim/cities';
 import type { QueueItem } from '../../src/sim/state';
 import { type BuildingId, buildingDef } from '../../src/sim/buildingData';
 import { projectDef } from '../../src/sim/projectData';
@@ -132,19 +132,19 @@ describe('what a puppet raises', () => {
     expect(buildingDef(chosen!.id as BuildingId).authorityCapacity ?? 0).toBeGreaterThan(0);
   });
 
-  it('raises the yield row over the tithe when there is one worth raising', () => {
+  it('raises the yield row over a project when there is one worth raising', () => {
     // The cheap rows are up, so what is left is the maintained ones — a Library
-    // against the conversion. The conversion is a coin a turn for ever and the
+    // against the city projects. A project pays once, on completion, and the
     // Library is beakers minus a wage, so this is exactly the comparison the
     // puppet profile's thumb decides, and the thumb was re-cut on this bench.
     const { state, puppet } = bench({ buildings: CHEAP_ROWS });
     expect(buildError(state, 0, 'building', 'library', puppet)).toBeNull();
-    expect(buildError(state, 0, 'project', 'tithes', puppet)).toBeNull();
+    expect(buildError(state, 0, 'project', 'fair', puppet)).toBeNull();
     const chosen = pick(state, puppet);
     expect(chosen).toEqual({ kind: 'building', id: 'library' });
   });
 
-  it('falls back to the tithe when there is nothing left to raise', () => {
+  it('falls back to a project when there is nothing left to raise', () => {
     // Not a preference: the table has no building left in it that this town can
     // legally start, so the conversion is what the argmax finds. A puppet that
     // picked a conversion *here* is a puppet doing the only useful thing left.
@@ -157,12 +157,12 @@ describe('what a puppet raises', () => {
 
 describe('a puppet re-decides', () => {
   it('turns off a conversion the moment a better row is standing', () => {
-    // The bug the batch closes: a project never leaves the queue, so this town's
+    // The bug the batch closed: a project used to never leave the queue, so this town's
     // queue is non-empty for the rest of the game and the two doors that give a
     // puppet something to build both only ever fired on an empty one.
     const { state, puppet } = bench({
       buildings: CHEAP_ROWS,
-      queue: [{ kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'project', id: 'fair' }],
     });
     expect(puppetRedecision(state, state.players[0]!, puppet)).toEqual({
       kind: 'building',
@@ -174,7 +174,7 @@ describe('a puppet re-decides', () => {
     const { state, puppet } = bench({
       buildings: EVERYTHING,
       broke: true,
-      queue: [{ kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'project', id: 'fair' }],
     });
     expect(puppetRedecision(state, state.players[0]!, puppet)).toBeNull();
   });
@@ -182,9 +182,9 @@ describe('a puppet re-decides', () => {
   it('compares a building and a project even when their display names match', () => {
     const { state, puppet } = bench({
       buildings: CHEAP_ROWS,
-      queue: [{ kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'project', id: 'fair' }],
     });
-    const project = projectDef('tithes');
+    const project = projectDef('fair');
     const original = project.name;
     try {
       project.name = buildingDef('library').name;
@@ -200,7 +200,7 @@ describe('a puppet re-decides', () => {
     // else — and the re-decision says nothing about it at all.
     const { state, puppet } = bench({
       buildings: CHEAP_ROWS,
-      queue: [{ kind: 'building', id: 'barracks' }, { kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'building', id: 'barracks' }, { kind: 'project', id: 'fair' }],
     });
     expect(pick(state, puppet)).not.toEqual({ kind: 'building', id: 'barracks' });
     expect(puppetRedecision(state, state.players[0]!, puppet)).toBeNull();
@@ -209,32 +209,45 @@ describe('a puppet re-decides', () => {
   it('says nothing about a town that is not this seat’s puppet', () => {
     const { state, puppet } = bench({
       buildings: CHEAP_ROWS,
-      queue: [{ kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'project', id: 'fair' }],
     });
     delete (puppet as { puppet?: true }).puppet;
     bumpRevision(state);
     expect(puppetRedecision(state, state.players[0]!, puppet)).toBeNull();
   });
 
-  it('defends the conversion by puppet.switchMargin, and the knob turns', () => {
+  it('defends the project by puppet.switchMargin, and the knob turns', () => {
     // A knob that turns nothing is a dial wearing a number. Same board, same
-    // scorer: at the shipped margin the Library wins, and at a margin wide
-    // enough to swallow it the town keeps minting.
+    // scorer: at a margin of nought the Library wins, and at a margin wide
+    // enough to swallow it the town keeps its project.
+    //
+    // The margin is a share of the project's own score, so the project must
+    // score above nought and below the Library. A city project pays on
+    // completion (2026-12-20), and on this bench an unstarted one is too far
+    // off to score anything. So the test banks hammers toward it until it
+    // scores in that band, and reads the margin it needs from the two scores.
     const { state, puppet } = bench({
       buildings: CHEAP_ROWS,
-      queue: [{ kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'project', id: 'fair' }],
     });
     const player = state.players[0]!;
     expect(aiJson.puppet.switchMargin).toBeGreaterThan(0);
+    const cost = queueItemCost(state, 0, { kind: 'project', id: 'fair' })!;
+    let scores: { project: number; library: number } | null = null;
+    for (let banked = 0; banked < cost && scores === null; banked += 1) {
+      puppet.hammerBasket = banked;
+      bumpRevision(state);
+      const ranked = productionTable(state, player, puppet).ranked;
+      const project = ranked.find((row) => row.item.kind === 'project' && row.item.id === 'fair')?.score ?? 0;
+      const library = ranked.find((row) => row.item.kind === 'building' && row.item.id === 'library')?.score ?? 0;
+      if (project > 0 && project < library) scores = { project, library };
+    }
+    expect(scores).not.toBeNull();
+    const wide = (2 * scores!.library) / scores!.project;
+    const quiet = { switchMargin: 0, strandWeight: 0 };
+    expect(withAiTuning({ puppet: quiet }, () => puppetRedecision(state, player, puppet))).not.toBeNull();
     expect(
-      withAiTuning({ puppet: { switchMargin: 0 } }, () =>
-        puppetRedecision(state, player, puppet),
-      ),
-    ).not.toBeNull();
-    expect(
-      withAiTuning({ puppet: { switchMargin: 100 } }, () =>
-        puppetRedecision(state, player, puppet),
-      ),
+      withAiTuning({ puppet: { ...quiet, switchMargin: wide } }, () => puppetRedecision(state, player, puppet)),
     ).toBeNull();
   });
 });
@@ -243,13 +256,13 @@ describe('the switch as a command', () => {
   it('promotes the row in front of the conversion, which is never cancelled', () => {
     const { state, puppet } = bench({
       buildings: CHEAP_ROWS,
-      queue: [{ kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'project', id: 'fair' }],
     });
     const player = state.players[0]!;
     const wanted = puppetRedecision(state, player, puppet)!;
     expect(queueAhead(state, player, puppet, wanted)).toEqual([
       wanted,
-      { kind: 'project', id: 'tithes' },
+      { kind: 'project', id: 'fair' },
     ]);
   });
 
@@ -260,19 +273,19 @@ describe('the switch as a command', () => {
       buildings: CHEAP_ROWS,
       gold: 45,
       boughtToday: true,
-      queue: [{ kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'project', id: 'fair' }],
     });
     const decision = nextBotDecision(state, 0);
     expect(decision).not.toBeNull();
     expect(decision!.subject).toBe(`${puppet.name} (puppet)`);
-    expect(decision!.summary).toBe(`${puppet.name} turns from Tithes to Library.`);
+    expect(decision!.summary).toBe(`${puppet.name} turns from The Fair to Library.`);
     expect(decision!.command).toEqual({
       type: 'setCityProduction',
       playerId: 0,
       cityId: puppet.id,
       queue: [
         { kind: 'building', id: 'library' },
-        { kind: 'project', id: 'tithes' },
+        { kind: 'project', id: 'fair' },
       ],
     });
   });

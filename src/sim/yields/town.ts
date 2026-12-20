@@ -822,10 +822,10 @@ export interface ProductionModifier {
  * what a city may build; `ProductionCategory` in `buildingData.ts` is what a
  * bonus may name). Two rows map to something other than their kind:
  *
- *   · a **project** maps to `null`. Its rate is a printed conversion (Entry
- *     XXVI) — a barracks putting ten percent behind Tithes would be a barracks
- *     minting money — so a city building one carries no category bonus at all,
- *     which is exactly what an empty list means to `foldCity`.
+ *   · a **project** maps to `null`. A city project's cost is the age table in
+ *     `data/rules.json`, and no card or building changes it in this build, so
+ *     a city building one carries no category bonus at all, which is exactly
+ *     what an empty list means to `foldCity`.
  *   · a **wonder** is a `'building'` row that maps to `'wonder'`. A wonder is
  *     built out of the same basket by the same routine, but it is its own
  *     category so that a percentage can name it (the ratified great-person

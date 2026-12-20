@@ -19,8 +19,8 @@
  * `docs/audit/test-suite-speed.md` records the deletion.
  *
  * `buildSinks.test.ts` keeps everything a blank sixteen-by-twelve rectangle can
- * answer, which is the mechanism itself: that a project is never spliced out,
- * that it carries no category bonus, that it is gated once by the tree, that a
+ * answer, which is the mechanism itself: that a project row is priced like
+ * any row and carries no category bonus, that it is gated once by the tree, that a
  * unit's price is the fold of its own labelled lines, and that the two Age I
  * buildings declare their effects through the generic vocabulary. It also keeps
  * the other half of "the opening did not move" — that a city centre still pays

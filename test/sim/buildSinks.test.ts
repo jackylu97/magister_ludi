@@ -5,8 +5,9 @@
  * early game runs out of things to build, and units are too cheap against the
  * tech pace" — and this file holds all three:
  *
- *   1. **Repeatable projects.** Tithes and Scholarship: a queue row that costs
- *      hammers, pays a printed conversion, and never leaves the queue.
+ *   1. **Projects.** Tithes and Scholarship were queue rows that never left the
+ *      queue. Since 2026-12-20 a project completes; what stays here is how the
+ *      queue prices and gates a project row.
  *   2. **The roster's prices**, up ~40% in Age I with a mounted premium, and an
  *      age band on the later rosters so a late empire's science pace does not
  *      buy it units that are nearly free.
@@ -33,6 +34,7 @@ import {
   foldUnitCost,
   foundCityAt,
   planProduction,
+  projectCost,
   queueItemCost,
   queueItemName,
   settleProductionWindfall,
@@ -46,8 +48,8 @@ import {
   productionModifiers,
 } from '../../src/sim/yields/town';
 import { type GameMap, type Tile, createMap, getTileAt } from '../../src/sim/map';
-import { explainHappiness, happinessOf, tierPercent } from '../../src/sim/meters';
-import { PROJECT_IDS, projectDef, projectRate } from '../../src/sim/projectData';
+import { explainHappiness, happinessOf } from '../../src/sim/meters';
+import { PROJECT_IDS, projectDef } from '../../src/sim/projectData';
 import { RULES } from '../../src/sim/rulesData';
 import { type City, type GameState, createUnit } from '../../src/sim/state';
 import {
@@ -122,107 +124,11 @@ function knowEverything(state: GameState, playerId: number): void {
 
 // --- 1. projects ------------------------------------------------------------
 
-describe('a project is a queue row that never leaves', () => {
-  it('completes without being spliced out, and is charged again next turn', () => {
-    const state = flatState();
-    knowEverything(state, 0);
-    const city = plant(state, 0, 5, 5);
-    city.queue = [{ kind: 'project', id: 'tithes' }];
-    const cost = projectDef('tithes').cost;
+// Since the city projects of 2026-12-20 a project completes and leaves the
+// queue. What it pays and when is `test/sim/cityProjects.test.ts`. What stays
+// here is how the queue prices and gates a project row.
 
-    // One completion: the hammers go, the gold arrives, the row stays.
-    city.hammerBasket = cost;
-    const before = state.players[0]!.gold;
-    const done = settleProductionWindfall(state, city);
-    expect(done.map((completed) => completed.name)).toEqual(['Tithes']);
-    expect(city.queue).toEqual([{ kind: 'project', id: 'tithes' }]);
-    expect(city.hammerBasket).toBe(0);
-    expect(state.players[0]!.gold).toBe(before + projectDef('tithes').pays.gold!);
-
-    // And again, from a fresh basket, with no re-queueing anywhere.
-    city.hammerBasket = cost;
-    expect(settleProductionWindfall(state, city).map((completed) => completed.name)).toEqual(['Tithes']);
-    expect(city.queue).toHaveLength(1);
-    expect(state.players[0]!.gold).toBe(before + 2 * projectDef('tithes').pays.gold!);
-  });
-
-  it('banks Pageants’ culture through the basket’s own settlement', () => {
-    // The third conversion (batch E, Code of Laws). Culture is a **basket**
-    // rather than a bank, so `payProject` ends with `settleCultureWindfall` — the
-    // one wrapper that pays that debt — which is the door `projectData.ts`'s
-    // docblock left open rather than a second path into the pool.
-    const state = flatState();
-    knowEverything(state, 0);
-    const city = plant(state, 0, 5, 5);
-    const player = state.players[0]!;
-    city.queue = [{ kind: 'project', id: 'pageants' }];
-    city.hammerBasket = projectDef('pageants').cost;
-    const before = player.culturePool;
-    expect(settleProductionWindfall(state, city).map((completed) => completed.name)).toEqual(['Pageants']);
-    expect(city.queue).toEqual([{ kind: 'project', id: 'pageants' }]);
-    expect(player.culturePool).toBe(before + projectDef('pageants').pays.culture!);
-    // Gold, science and faith are untouched: the row names one voice.
-    expect(player.gold).toBe(0);
-    expect(player.sciencePool).toBe(0);
-    expect(player.faithPool).toBe(0);
-  });
-
-  it('holds when the basket is short, and never drops', () => {
-    const state = flatState();
-    knowEverything(state, 0);
-    const city = plant(state, 0, 5, 5);
-    city.queue = [{ kind: 'project', id: 'scholarship' }];
-    city.hammerBasket = projectDef('scholarship').cost - 1;
-
-    expect(planProduction(state, city)).toBeNull();
-    const before = state.players[0]!.sciencePool;
-    advanceProduction(state);
-    expect(city.queue).toHaveLength(1);
-    expect(state.players[0]!.sciencePool).toBe(before);
-    expect(city.hammerBasket).toBe(projectDef('scholarship').cost - 1);
-  });
-
-  it('keeps its remainder as the next conversion\'s down payment', () => {
-    const state = flatState();
-    knowEverything(state, 0);
-    const city = plant(state, 0, 5, 5);
-    city.queue = [{ kind: 'project', id: 'tithes' }];
-    const cost = projectDef('tithes').cost;
-
-    // A very good turn: two conversions' worth in the basket. At most **one**
-    // completes per call — the phase's rule, which a project does not escape —
-    // and the change is kept.
-    city.hammerBasket = cost * 2 + 3;
-    advanceProduction(state);
-    expect(city.hammerBasket).toBe(cost + 3);
-    expect(state.players[0]!.gold).toBe(projectDef('tithes').pays.gold!);
-    advanceProduction(state);
-    expect(city.hammerBasket).toBe(3);
-    expect(state.players[0]!.gold).toBe(2 * projectDef('tithes').pays.gold!);
-  });
-
-  it('pays the printed figure and nothing multiplies it', () => {
-    const state = flatState();
-    knowEverything(state, 0);
-    const city = plant(state, 0, 5, 5);
-    city.queue = [{ kind: 'project', id: 'scholarship' }];
-
-    // Entry XVIII.5's discipline, read for a conversion: the hammers were
-    // already staged on their way into the basket (Entry XVII), so the payout
-    // is immune to everything that stages a yield. Put the empire deep into a
-    // happiness bonus — the empire-stage tier that multiplies science — and the
-    // beakers must not move.
-    // Asked of the **rung** rather than of the total, because the rung is what
-    // multiplies a yield: a one-city empire clears the first bonus step by its
-    // palace alone, and how far past the step it stands is a playtest lever
-    // (the palace went 9 → 6 on 2026-09-03) rather than part of this claim.
-    const contented = happinessOf(state, 0);
-    expect(tierPercent(contented)).toBeGreaterThan(0);
-    city.hammerBasket = projectDef('scholarship').cost;
-    advanceProduction(state);
-    expect(state.players[0]!.sciencePool).toBe(projectDef('scholarship').pays.science!);
-  });
-
+describe('a project row in the queue', () => {
   it('carries no category bonus: a project is not a ProductionCategory', () => {
     const state = flatState();
     knowEverything(state, 0);
@@ -231,30 +137,31 @@ describe('a project is a queue row that never leaves', () => {
     // The barracks pays toward units and only toward units. A project is not a
     // category a bonus may name, so the list is empty rather than matched.
     expect(productionModifiers(state, city, { kind: 'unit', id: 'warrior' })).toHaveLength(1);
-    expect(productionModifiers(state, city, { kind: 'project', id: 'tithes' })).toEqual([]);
+    expect(productionModifiers(state, city, { kind: 'project', id: 'fair' })).toEqual([]);
     const plain = foldCity(state, city).production;
-    expect(foldCity(state, city, [], { kind: 'project', id: 'tithes' }).production).toBe(plain);
+    expect(foldCity(state, city, [], { kind: 'project', id: 'fair' }).production).toBe(plain);
   });
 
   it('prices and estimates through the same two evaluators every row uses', () => {
     const state = flatState();
     knowEverything(state, 0);
     const city = plant(state, 0, 5, 5);
-    city.queue = [{ kind: 'project', id: 'tithes' }];
+    city.queue = [{ kind: 'project', id: 'fair' }];
 
     const cost = queueItemCost(state, 0, city.queue[0]!)!;
-    expect(cost).toBe(projectDef('tithes').cost);
-    expect(queueItemName(city.queue[0]!)).toBe('Tithes');
+    expect(cost).toBe(projectCost(state, 0, 'fair'));
+    expect(queueItemName(city.queue[0]!)).toBe('The Fair');
 
-    // `turnsToBuild` needs no project clause: the interval between payouts and
-    // "how long until this completes" are the same question for a repeatable
-    // item, and the front row is the one that counts the basket.
+    // `turnsToBuild` needs no project clause, and the front row is the one
+    // that counts the basket.
     const rate = foldCity(state, city, [], city.queue[0]).production;
     expect(rate).toBeGreaterThan(0);
     city.hammerBasket = 0;
     expect(turnsToBuild(state, city, city.queue[0]!, 0)).toBe(Math.ceil(cost / rate));
-    city.hammerBasket = cost - rate;
-    expect(turnsToBuild(state, city, city.queue[0]!, 0)).toBe(1);
+    // One hammer short, so the remainder is a whole number and the division
+    // has no rounding error in it.
+    city.hammerBasket = cost - 1;
+    expect(turnsToBuild(state, city, city.queue[0]!, 0)).toBe(Math.ceil(1 / rate));
     // A row behind the front is quoted at full price, project or not.
     expect(turnsToBuild(state, city, city.queue[0]!, 1)).toBe(Math.ceil(cost / rate));
   });
@@ -263,25 +170,35 @@ describe('a project is a queue row that never leaves', () => {
     const state = flatState();
     knowEverything(state, 0);
     const city = plant(state, 0, 5, 5);
-    city.queue = [{ kind: 'project', id: 'tithes' }];
+    city.queue = [{ kind: 'project', id: 'fair' }];
     // The preview half: what would this grant finish?
-    const grant = projectDef('tithes').cost;
+    const grant = projectCost(state, 0, 'fair');
     expect(planProduction(state, city, city.hammerBasket + grant)?.kind).toBe('project');
+    // And the settlement half: the grant finishes it and it leaves the queue.
+    city.hammerBasket = grant;
+    expect(settleProductionWindfall(state, city).map((completed) => completed.name)).toEqual(['The Fair']);
+    expect(city.queue).toEqual([]);
+  });
+
+  it('is settled by the end-of-turn phase', () => {
+    const state = flatState();
+    knowEverything(state, 0);
+    const city = plant(state, 0, 5, 5);
+    city.queue = [{ kind: 'project', id: 'fair' }];
+    city.hammerBasket = projectCost(state, 0, 'fair');
+    const gold = state.players[0]!.gold;
+    advanceProduction(state);
+    expect(city.queue).toEqual([]);
+    expect(state.players[0]!.gold).toBeGreaterThan(gold);
   });
 });
 
 describe('a project is gated, once, by the tree', () => {
   it('names its technology and refuses a queue without it', () => {
-    // Tithes went home to the Calendar with the age-1 restoration of
-    // 2026-09-02 — it was Earthenware's only while the Calendar was pruned.
-    expect(PROJECT_UNLOCK_TECH.get('tithes')).toBe('calendar');
-    expect(PROJECT_UNLOCK_TECH.get('scholarship')).toBe('letters');
-    // Every *conversion* is gated by the tree: one available on turn one is a
-    // capital that never has to choose what to do with its hammers. A **race
-    // project** is the deliberate exception — no technology names an endeavour,
-    // and what gates it is the Bead Race (the card must be face up in its age's
-    // hand, unclaimed, and the empire must meet its prerequisite), asked in
-    // `isUnlocked`'s project arm exactly as the Gilded Hall's card gate is.
+    expect(PROJECT_UNLOCK_TECH.get('fair')).toBe('calendar');
+    expect(PROJECT_UNLOCK_TECH.get('symposium')).toBe('letters');
+    // Every city project is gated by the tree. The Great Work project is the
+    // exception: no technology names it.
     for (const id of PROJECT_IDS) {
       if (projectDef(id).greatWork) expect(gatingTech('project', id), id).toBeNull();
       else expect(gatingTech('project', id), id).not.toBeNull();
@@ -289,31 +206,31 @@ describe('a project is gated, once, by the tree', () => {
 
     const state = flatState();
     const city = plant(state, 0, 5, 5);
-    expect(isUnlocked(state, 0, 'project', 'tithes')).toBe(false);
-    expect(buildError(state, 0, 'project', 'tithes')).toBe('Tithes needs Calendar');
+    expect(isUnlocked(state, 0, 'project', 'fair')).toBe(false);
+    expect(buildError(state, 0, 'project', 'fair')).toBe('The Fair needs Calendar');
 
     const refused = applyCommand(state, {
       type: 'setCityProduction',
       playerId: 0,
       cityId: city.id,
-      queue: [{ kind: 'project', id: 'tithes' }],
+      queue: [{ kind: 'project', id: 'fair' }],
     } as Command);
     expect(refused.ok).toBe(false);
 
     state.players[0]!.techsResearched.push('calendar');
-    expect(buildError(state, 0, 'project', 'tithes')).toBeNull();
+    expect(buildError(state, 0, 'project', 'fair')).toBeNull();
     expect(
       applyCommand(state, {
         type: 'setCityProduction',
         playerId: 0,
         cityId: city.id,
-        queue: [{ kind: 'project', id: 'tithes' }],
+        queue: [{ kind: 'project', id: 'fair' }],
       } as Command).ok,
     ).toBe(true);
-    expect(city.queue).toEqual([{ kind: 'project', id: 'tithes' }]);
+    expect(city.queue).toEqual([{ kind: 'project', id: 'fair' }]);
   });
 
-  it('refuses the same project twice: the second copy could never be reached', () => {
+  it('refuses the same project twice in one queue, as a building is', () => {
     const state = flatState();
     knowEverything(state, 0);
     const city = plant(state, 0, 5, 5);
@@ -322,22 +239,21 @@ describe('a project is gated, once, by the tree', () => {
       playerId: 0,
       cityId: city.id,
       queue: [
-        { kind: 'project', id: 'tithes' },
-        { kind: 'project', id: 'tithes' },
+        { kind: 'project', id: 'fair' },
+        { kind: 'project', id: 'fair' },
       ],
     } as Command);
     expect(refused.ok).toBe(false);
     expect(city.queue).toEqual([]);
-    // Two *different* projects are fine — the second is simply never reached
-    // while the first stands, which is the player's own arrangement.
+    // Two *different* projects are fine, and both are reached in turn.
     expect(
       applyCommand(state, {
         type: 'setCityProduction',
         playerId: 0,
         cityId: city.id,
         queue: [
-          { kind: 'project', id: 'tithes' },
-          { kind: 'project', id: 'scholarship' },
+          { kind: 'project', id: 'fair' },
+          { kind: 'project', id: 'symposium' },
         ],
       } as Command).ok,
     ).toBe(true);
@@ -353,44 +269,24 @@ describe('a project is gated, once, by the tree', () => {
         type: 'setCityProduction',
         playerId: 0,
         cityId: city.id,
-        queue: [{ kind: 'project', id: 'alchemy' }],
+        queue: [{ kind: 'project', id: 'tithes' }],
       } as unknown as Command).ok,
     ).toBe(false);
     expect(JSON.stringify(state)).toBe(before);
   });
 
   it('shows up on its tech\'s gift list, as its own kind', () => {
-    const tithes = techGifts('calendar').filter((gift) => gift.kind === 'project');
-    expect(tithes.map((gift) => gift.id)).toEqual(['tithes']);
-    expect(tithes[0]).toMatchObject({ name: 'Tithes', glyph: '↻' });
-    // Two buildings on Letters since the wonders' roster: the library, and the
-    // Great Ziggurat standing on the same node — a wonder is an ordinary
-    // `unlocks.buildings` entry, which is the whole of how it is homed. The
-    // rites moved to Divination with the re-cut of 2026-09-02, so scholarship
-    // was the last thing the node handed over until deals arrived (schema 57):
-    // Writing now also hands over the *verb* two empires need to write a right
-    // of way into a bargain, which is an `ability` gift like embarkation's.
+    const fair = techGifts('calendar').filter((gift) => gift.kind === 'project');
+    expect(fair.map((gift) => gift.id)).toEqual(['fair']);
+    expect(fair[0]).toMatchObject({ name: 'The Fair', glyph: '↻' });
+    // Two buildings on Letters (the library and the Great Ziggurat), its
+    // project, and the right of way two empires need to write into a deal.
     expect(techGifts('letters').map((gift) => gift.kind)).toEqual([
       'building',
       'building',
       'project',
       'ability',
     ]);
-  });
-
-  it('states its rate in one place', () => {
-    // The label the panel and the star chart both print, so a retuned cost
-    // cannot leave a stale sentence behind it.
-    const glyphs = { gold: 'G', science: 'S', faith: 'F', culture: 'C' };
-    expect(projectRate('tithes', glyphs)).toBe('5G');
-    expect(projectRate('scholarship', glyphs)).toBe('5S');
-    expect(projectRate('pageants', glyphs)).toBe('5C');
-    // The rate the design ratified: four hammers to the coin.
-    expect(projectDef('tithes').cost / projectDef('tithes').pays.gold!).toBe(4);
-    expect(projectDef('scholarship').cost / projectDef('scholarship').pays.science!).toBe(4);
-    // The third conversion trades at the same rate as its two siblings (batch E,
-    // `docs/history/tech-gifts.md` §7 — Code of Laws' pageants).
-    expect(projectDef('pageants').cost / projectDef('pageants').pays.culture!).toBe(4);
   });
 });
 
@@ -625,14 +521,15 @@ describe('a building is priced by its size and its column', () => {
     expect(city.hammerBasket).toBe(5);
   });
 
-  it('leaves a project flat, because a conversion is not a thing', () => {
-    // The one row the band deliberately does not touch: a project's cost is the
-    // size of one turn of the conversion, and it is charged again the moment it
-    // is paid. See `queueItemCost`.
+  it('leaves a project off the size standard: its cost is the age table', () => {
+    // A city project costs a figure by its owner's age
+    // (`production.projects.hammersByAge`, 2026-12-20), and the Great Work
+    // project keeps its printed cost. See `queueItemCost`.
     const state = flatState();
     plant(state, 0, 8, 5);
     for (const id of PROJECT_IDS) {
-      expect(queueItemCost(state, 0, { kind: 'project', id }), id).toBe(projectDef(id).cost);
+      const expected = projectDef(id).greatWork ? projectDef(id).cost : projectCost(state, 0, id);
+      expect(queueItemCost(state, 0, { kind: 'project', id }), id).toBe(expected);
     }
   });
 });

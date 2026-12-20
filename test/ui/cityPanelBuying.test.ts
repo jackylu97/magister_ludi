@@ -457,15 +457,21 @@ describe('a queued building stays in the add list', () => {
     });
   });
 
-  it('puts a new row in front of any standing project', () => {
+  it('puts a new row at the back, behind a city project, and in front of the Great Work', () => {
+    // A city project completes and leaves the queue (2026-12-20), so it is
+    // queued like a building. The Great Work row never leaves.
     const queue: QueueItem[] = [
       { kind: 'building', id: 'granary' },
-      { kind: 'project', id: 'tithes' },
+      { kind: 'project', id: 'fair' },
     ];
     expect(queueWithAdded(queue, { kind: 'unit', id: 'worker' })).toEqual([
       { kind: 'building', id: 'granary' },
+      { kind: 'project', id: 'fair' },
       { kind: 'unit', id: 'worker' },
-      { kind: 'project', id: 'tithes' },
+    ]);
+    expect(queueWithAdded([{ kind: 'project', id: 'greatWork' }], { kind: 'unit', id: 'worker' })).toEqual([
+      { kind: 'unit', id: 'worker' },
+      { kind: 'project', id: 'greatWork' },
     ]);
     // A copy: the town's own queue is never the one edited.
     expect(queue).toHaveLength(2);

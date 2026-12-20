@@ -772,9 +772,10 @@ describe('a hover refreshes the readout, never the panels', () => {
  * inventing one, and it touches a puppet's queue in exactly two situations.
  *
  * The second of those is batch PP1 (`docs/flags.md` (qqq)) and it is why the
- * empty-queue clause is no longer the whole gate: a conversion never leaves the
- * queue, so a puppet that once chose the tithe never had an empty one again and
- * this hook had nothing to say about it for the rest of the game. What the
+ * empty-queue clause is no longer the whole gate: a project then never left the
+ * queue, so a puppet that once chose one never had an empty queue again and
+ * this hook had nothing to say about it for the rest of the game. Projects
+ * complete since 2026-12-20, and the hook still lets a better row go first. What the
  * outcomes actually are is `test/sim/aiPuppet.test.ts`' subject; what is pinned
  * here is that this file asks the bot rather than answering for itself.
  */

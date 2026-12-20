@@ -21,6 +21,7 @@ import { isBeadCardId } from './beadData';
 import { isBuildingId, isWonder } from './buildingData';
 import { isGreatPersonId } from './greatPeopleData';
 import { type ImprovementId, improvementDef } from './improvementData';
+import { isProjectId } from './projectData';
 import { isBeliefId, isConsecrationId, isRiteId } from './religionData';
 import type { CardId } from './statecraftData';
 import { isDoctrineId, isGovernmentId, isOrderId } from './statecraftData';
@@ -78,6 +79,10 @@ export const LEDGER_CLASSES: readonly LedgerClass[] = [
  *     would go looking for on a breakdown — a technology is not a thing you built
  *     and a bead is not a thing you own — and a ninth bar for two rows would be a
  *     bar that is empty in nine games out of ten.
+ *   a city project's ten-turn effect → **other** as well (2026-12-20). It is
+ *     not a building that stands in the town and it is not a card of the deck,
+ *     and a reader that amplifies one of those classes must not amplify a
+ *     ten-turn effect by accident.
  *
  * An id nothing recognises is a hand-edited save and gets `other` rather than a
  * throw — a breakdown slice is not the place to take a whole frame down
@@ -98,6 +103,7 @@ export function classifyCard(card: CardId): LedgerClass {
   if (isBeadCardId(card)) return 'other';
   if (isGreatPersonId(card)) return 'people';
   if (isTechId(card)) return 'other';
+  if (isProjectId(card)) return 'other';
   if (isBuildingId(card)) return isWonder(card) ? 'wonders' : 'buildings';
   return 'other';
 }

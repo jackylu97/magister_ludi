@@ -122,16 +122,20 @@ describe('the rows carry a size and never a price', () => {
     }
   });
 
-  it('leaves the projects’ own flat costs alone', () => {
-    // The one table deliberately outside the standard: a project's cost is the
-    // size of one conversion and is charged again the moment it is paid.
+  it('leaves the projects outside the standard', () => {
+    // A city project costs the age table in `production.projects.hammersByAge`
+    // (2026-12-20), so its row carries neither a size nor a cost. The Great
+    // Work project keeps its printed cost.
     const projects = (BUILDINGS_JSON as unknown as {
       projects: Record<string, Record<string, unknown>>;
     }).projects;
     for (const [id, row] of Object.entries(projects)) {
-      expect(row['cost'], id).toBeGreaterThan(0);
       expect(row['size'], id).toBeUndefined();
+      if (row['greatWork'] === true) expect(row['cost'], id).toBeGreaterThan(0);
+      else expect(row['cost'], id).toBeUndefined();
     }
+    expect(RULES.production.projects.hammersByAge.length).toBeGreaterThan(0);
+    for (const cost of RULES.production.projects.hammersByAge) expect(cost).toBeGreaterThan(0);
   });
 });
 

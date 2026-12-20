@@ -317,6 +317,24 @@ describe('the focus changes only by a clear margin (bot batch BP11, driver.focus
     });
   }
 
+  /**
+   * Lets seat 0's other arms act first, with no focus orders, until the seat
+   * falls quiet. The table is then read on the board the focus arm will see.
+   * Without this, a research or build order sent before the focus order moves
+   * the table between the fixture's reading and the bot's. Since the city
+   * projects of 2026-12-20 the first sitting chooses its research and its
+   * build differently, and the reading moved.
+   */
+  function settleOtherArms(game: Game, sheets: object): void {
+    withAiTuning({ ...sheets, driver: { focusOrders: 0 } } as never, () => {
+      for (let step = 0; step < 80; step++) {
+        const command = nextBotCommand(game.state, 0);
+        if (command === null || command.type === 'endTurn') break;
+        if (!dispatch(game, command).ok) break;
+      }
+    });
+  }
+
   /** The fixture's town put on the hammers, and the two-sheet table's reading of it. */
   function leaning(): { game: Game; city: City; edge: number } {
     // A fixed board keeps this policy test independent of which cards a bot drafts.
@@ -340,6 +358,9 @@ describe('the focus changes only by a clear margin (bot batch BP11, driver.focus
       tile.improvement = undefined;
       tile.hills = index % 2 === 0;
       tile.resource = tile.hills ? undefined : 'wheat';
+      // A farm on every wheat hex, so the food the lean gives up outweighs
+      // its hammers at the balanced price (`gainedHammerTerm`, 2026-12-20).
+      if (!tile.hills) tile.improvement = 'farm';
     });
     city.population = 3;
     delete city.avoidGrowth;
@@ -348,6 +369,7 @@ describe('the focus changes only by a clear margin (bot batch BP11, driver.focus
       .map(({ col, row }) => ({ col, row }));
     bumpRevision(game.state);
     expect(dispatch(game, { type: 'setCitizenFocus', playerId: 0, cityId: city.id, focus: 'production' }).ok).toBe(true);
+    settleOtherArms(game, TWO);
     const reading = withAiTuning(TWO as never, () => focusReading(game.state, city, valueContext(game.state, seat(game.state, 0))));
     // The fixture's claim: the balanced ordering wins, by a score and not by a gate.
     expect(reading.gated).toBe(false);
@@ -363,6 +385,7 @@ describe('the focus changes only by a clear margin (bot batch BP11, driver.focus
     const game = grownGame(10);
     const city = firstCity(game.state, 0);
     expect(dispatch(game, { type: 'setCitizenFocus', playerId: 0, cityId: city.id, focus: 'production' }).ok).toBe(true);
+    settleOtherArms(game, { growth: { allFocusSheets: 1 } });
     const reading = focusReading(game.state, city, valueContext(game.state, seat(game.state, 0)));
     expect(reading.four).toBe(true);
     expect(reading.sheets.production?.gated).toBe(false);
