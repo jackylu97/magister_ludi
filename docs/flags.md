@@ -5631,3 +5631,12 @@ The user, on the open points: *"let's remove the observatory, the three alchemy 
 - The Alembic, Uraniborg and The Book of Fires need no other building.
 - Claude may update the "Projects" paragraph in `CLAUDE.md`.
 - Claude's readings: Copernicus's legacy (the Observatory yields twice as much) now reads the University. Euclid's legacy keeps its Library and University lines and loses the Observatory line.
+
+### Scientific: buildings and wonders are one build (2026-12-22)
+
+The user: *"direction 1 still feels somewhat boring, i think the build needs another theme to be part of it. I think empire buildings, wonders and science buildings should all just be a single build: science -> production -> buildings -> cards that read buildings. let's combine the two in the deck workbench"*
+
+- The builds "schools" and "wonders and empire buildings" are one build, "buildings and wonders", in the Deck Workbench.
+- Its loop: science makes production, production makes buildings, and cards read the buildings.
+- Scientific now has three builds: buildings and wonders, scholars and academies, charters and technologies.
+- Open: a second theme inside the build. The user asked about happiness, authority and military.
