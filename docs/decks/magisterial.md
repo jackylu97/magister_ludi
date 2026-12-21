@@ -134,7 +134,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Golden Age** | rare | implemented | Completing a wonder gives your cities +25% production and culture for ten turns. A later one restarts the ten turns. | Civic |
 | **Commission: The Envious Eye** | uncommon | implemented | Goal: complete two wonders. Reward: when a rival finishes a wonder you were building, your production is not lost and applied to the next item. | Economic |
 | **The Accessions Register** | uncommon | implemented | Each card you draft grants your capital production equal to half the culture its hand cost. | Economic |
-| **The Learned Patron** | common | implemented | Towns with an Amphitheater gain science equal to 30% of their culture. | Civic |
+| **The Learned Patron** | common | implemented | Towns with a Festival Court gain science equal to 30% of their culture. | Civic |
 | **The Hall of Heroes** | common | implemented | Your units gain +2 strength for each family of great person you have gained. | Military |
 | **The Lawgiver** | rare | implemented | On draft: gain a Doctrine offer. | Civic |
 | **The Spirit Way** | uncommon | implemented | Your wonders count as great-person works. | Civic |

@@ -335,7 +335,7 @@ describe('first-of-a-kind records', () => {
     expect(markFirst(g.state, 0, 'buildingInCity', firstKey(city.id, 'monument'))).toBe(false);
     // A different row in the same town is a different record — the design doc's
     // *"counts each culture building type once per city"*.
-    expect(markFirst(g.state, 0, 'buildingInCity', firstKey(city.id, 'amphitheater'))).toBe(true);
+    expect(markFirst(g.state, 0, 'buildingInCity', firstKey(city.id, 'festivalCourt'))).toBe(true);
     expect(countFirsts(g.state, 0, 'buildingInCity')).toBe(2);
     // And the record carries a turn, never a countdown.
     for (const record of g.state.firsts) expect(record.turn).toBe(g.state.turn);
@@ -385,7 +385,7 @@ describe('first-of-a-kind records', () => {
     expect(raised(() => realiseItem(g.state, city, { kind: 'building', id: 'granary' }))).toBe(0);
     player.gold = 100000;
     expect(
-      raised(() => purchaseItemAt(g.state, player, city, { kind: 'building', id: 'amphitheater' }, 'gold')),
+      raised(() => purchaseItemAt(g.state, player, city, { kind: 'building', id: 'festivalCourt' }, 'gold')),
     ).toBe(30);
     expect(orderDef('theCommonRoad' as never).effects).toEqual([
       {

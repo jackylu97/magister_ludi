@@ -270,9 +270,45 @@
         }
       ]
     },
+    "well": {
+      "name": "Well",
+      "category": "food",
+      "size": "small",
+      "publicWork": true,
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "happiness": 2,
+      "effects": [
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "engineer",
+          "count": "buildingsOfKind",
+          "building": "well",
+          "within": "city",
+          "onCountedBuilding": true
+        }
+      ]
+    },
+    "kiln": {
+      "name": "Kiln",
+      "category": "production",
+      "size": "small",
+      "food": 0,
+      "production": 2,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0
+    },
     "shrine": {
       "name": "Shrine",
       "category": "faith",
+      "alsoCategory": "science",
       "size": "small",
       "food": 0,
       "production": 0,
@@ -392,13 +428,27 @@
         "stat": "defense",
         "amount": 5
       },
-      "cityHp": 25,
-      "requiresBuilding": "palisade"
+      "cityHp": 25
+    },
+    "tabletHouse": {
+      "name": "Tablet House",
+      "category": "science",
+      "size": "small",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 2,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "renown": {
+        "family": "scholar",
+        "perTurn": 1
+      }
     },
     "library": {
       "name": "Library",
       "category": "science",
-      "size": "small",
+      "size": "medium",
       "food": 0,
       "production": 0,
       "gold": 0,
@@ -408,10 +458,26 @@
       "renown": {
         "family": "scholar",
         "perTurn": 1
-      }
+      },
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "science",
+          "amount": 1,
+          "count": "population",
+          "per": 4,
+          "within": "city",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "library"
+          }
+        }
+      ]
     },
-    "temple": {
-      "name": "Temple",
+    "altar": {
+      "name": "Altar",
       "category": "faith",
       "size": "medium",
       "food": 0,
@@ -422,13 +488,24 @@
       "faith": 2,
       "sciencePerPop": 0,
       "note": "The religion this city follows presses on it more strongly. Other religions press on it at full strength.",
-      "requiresBuilding": "shrine",
       "onComplete": [
         {
           "grant": "freeRerolls",
           "amount": 1
         }
       ]
+    },
+    "temple": {
+      "name": "Temple",
+      "category": "faith",
+      "size": "medium",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 1,
+      "faith": 3,
+      "sciencePerPop": 0
     },
     "market": {
       "name": "Market",
@@ -519,8 +596,8 @@
         "perTurn": 2
       }
     },
-    "amphitheater": {
-      "name": "Amphitheater",
+    "festivalCourt": {
+      "name": "Festival Court",
       "category": "culture",
       "size": "medium",
       "food": 0,
@@ -532,8 +609,80 @@
       "renown": {
         "family": "artist",
         "perTurn": 1
+      }
+    },
+    "theater": {
+      "name": "Theater",
+      "category": "culture",
+      "size": "medium",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 3,
+      "sciencePerPop": 0,
+      "renown": {
+        "family": "artist",
+        "perTurn": 1
       },
-      "requiresBuilding": "monument"
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "culture",
+          "amount": 1,
+          "count": "population",
+          "per": 4,
+          "within": "city",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "theater"
+          }
+        }
+      ]
+    },
+    "gymnasium": {
+      "name": "Gymnasium",
+      "category": "science",
+      "alsoCategory": "military",
+      "size": "medium",
+      "food": 0,
+      "production": 2,
+      "gold": 0,
+      "science": 3,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "renown": {
+        "family": "scholar",
+        "perTurn": 1
+      },
+      "effects": [
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "general",
+          "count": "buildingsOfKind",
+          "building": "gymnasium",
+          "within": "city",
+          "onCountedBuilding": true
+        }
+      ]
+    },
+    "guildHall": {
+      "name": "Guild Hall",
+      "category": "gold",
+      "size": "medium",
+      "food": 0,
+      "production": 2,
+      "gold": 2,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "renown": {
+        "family": "merchant",
+        "perTurn": 1
+      }
     },
     "university": {
       "name": "University",
@@ -550,8 +699,7 @@
         "family": "scholar",
         "perTurn": 2
       },
-      "unlockedByCard": true,
-      "requiresBuilding": "library"
+      "unlockedByCard": true
     },
     "cathedral": {
       "name": "Cathedral",
@@ -564,6 +712,7 @@
       "culture": 2,
       "faith": 2,
       "sciencePerPop": 0,
+      "requiresReligion": true,
       "happiness": 3,
       "consecrated": true,
       "acceptsContributions": true,
@@ -597,8 +746,7 @@
       "renown": {
         "family": "general",
         "perTurn": 1
-      },
-      "requiresBuilding": "barracks"
+      }
     },
     "theOracle": {
       "name": "The Oracle",
@@ -1161,7 +1309,7 @@
         },
         {
           "grant": "building",
-          "building": "amphitheater"
+          "building": "festivalCourt"
         }
       ],
       "effects": [
@@ -1172,7 +1320,7 @@
           "to": "happiness",
           "amount": 1,
           "count": "buildingsOfKind",
-          "building": "amphitheater"
+          "building": "festivalCourt"
         }
       ],
       "renown": {
@@ -1316,7 +1464,7 @@
           "faith": 1,
           "scope": {
             "test": "hasBuilding",
-            "building": "temple"
+            "building": "altar"
           }
         },
         {
@@ -1628,8 +1776,7 @@
           "count": "uniqueLuxuries",
           "within": "city"
         }
-      ],
-      "requiresBuilding": "market"
+      ]
     },
     "harbour": {
       "name": "Harbour",
@@ -1755,8 +1902,7 @@
             "production": 1
           }
         }
-      ],
-      "requiresBuilding": "harbour"
+      ]
     },
     "castle": {
       "name": "Castle",
@@ -1776,8 +1922,7 @@
       "renown": {
         "family": "engineer",
         "perTurn": 1
-      },
-      "requiresBuilding": "stoneWalls"
+      }
     },
     "forge": {
       "name": "Forge",
@@ -1803,8 +1948,7 @@
       "renown": {
         "family": "engineer",
         "perTurn": 1
-      },
-      "requiresBuilding": "workshop"
+      }
     },
     "caravanserai": {
       "name": "Caravanserai",
@@ -1896,8 +2040,7 @@
             "building": "observatory"
           }
         }
-      ],
-      "requiresBuilding": "university"
+      ]
     },
     "garden": {
       "name": "Garden",
@@ -1965,6 +2108,30 @@
         }
       ]
     },
+    "bimaristan": {
+      "name": "Bimaristan",
+      "category": "food",
+      "size": "medium",
+      "publicWork": true,
+      "food": 2,
+      "production": 0,
+      "gold": 0,
+      "science": 2,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "happiness": 2,
+      "effects": [
+        {
+          "kind": "renown",
+          "amount": 1,
+          "family": "engineer",
+          "count": "buildingsOfKind",
+          "building": "bimaristan",
+          "within": "city",
+          "onCountedBuilding": true
+        }
+      ]
+    },
     "lighthouse": {
       "name": "Lighthouse",
       "category": "gold",
@@ -2021,7 +2188,6 @@
         "family": "merchant",
         "perTurn": 1
       },
-      "requiresBuilding": "market",
       "effects": [
         {
           "kind": "percentYields",
@@ -2557,8 +2723,7 @@
       "renown": {
         "family": "general",
         "perTurn": 1
-      },
-      "requiresBuilding": "barracks"
+      }
     },
     "coinworks": {
       "name": "Coinworks",
@@ -3019,7 +3184,6 @@
       "culture": 0,
       "sciencePerPop": 0,
       "faith": 3,
-      "requiresBuilding": "temple",
       "unlockedByLeader": true,
       "faithPurchases": "military",
       "renown": {
@@ -3038,7 +3202,6 @@
       "science": 2,
       "culture": 0,
       "sciencePerPop": 0.5,
-      "requiresBuilding": "library",
       "unlockedByLeader": true,
       "renown": {
         "family": "scholar",
@@ -3543,7 +3706,6 @@
       },
       "oncePerEmpire": true,
       "empireBuilding": true,
-      "requiresBuilding": "harbour",
       "requiresSite": {
         "test": "coastal"
       },

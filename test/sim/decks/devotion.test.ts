@@ -425,7 +425,7 @@ describe('the card-taught rites', () => {
   it('The Votive Gifts adds production from faith during a living rite', () => {
     const g = akhenaten();
     const { seat: player, city } = town(g);
-    city.buildings.push('shrine', 'temple');
+    city.buildings.push('shrine', 'altar');
     player.faithPool = 500;
     player.charteredRites.push('riteOfFasting');
     seat(g.state, ['theVotiveGifts' as OrderId]);

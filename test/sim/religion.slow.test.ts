@@ -609,10 +609,10 @@ function playTwoFaiths(maxTurns: number): {
         ) {
           queue.push({ kind: 'building', id: 'shrine' });
         } else if (
-          !city.buildings.includes('temple') &&
-          buildError(g.state, seat, 'building', 'temple') === null
+          !city.buildings.includes('altar') &&
+          buildError(g.state, seat, 'building', 'altar') === null
         ) {
-          queue.push({ kind: 'building', id: 'temple' });
+          queue.push({ kind: 'building', id: 'altar' });
         } else if (
           g.state.cities.filter((town) => town.ownerId === seat).length < CITY_TARGET &&
           city.population >= unitDef('settler').minCityPop

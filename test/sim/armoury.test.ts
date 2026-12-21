@@ -9,7 +9,7 @@
  *     effects live in the *town's* (`cityBuildingEffects`), so a stamp on a
  *     buildable row was declared and never written. It reads the birth town's
  *     walk now, the way `cardRulePercent` does when handed a city.
- *   · the **Armoury** at Mathematics — the Barracks' `productionBonus` shape
+ *   · the **Armoury** at Machinery (Mathematics until 2026-12-21) — the Barracks' `productionBonus` shape
  *     with `modelClasses: ['ranged', 'siege']`. `siege` is a **model class**
  *     (the catapult's and the trebuchet's), not a category — every engine is
  *     `category: 'military'` beside the legionary — so the list form is the
@@ -176,7 +176,6 @@ describe('the Armoury', () => {
     expect(row.category).toBe('military');
     expect(row.production).toBe(4);
     expect(row.renown?.family).toBe('general');
-    expect(row.requiresBuilding).toBe('barracks');
     expect(row.productionBonus).toEqual({
       category: 'unit',
       percent: 25,
@@ -205,17 +204,20 @@ describe('the Armoury', () => {
     ).toBe(false);
   });
 
-  it('is opened by Mathematics and refused before it', () => {
+  it('is opened by Machinery and refused before it', () => {
+    // The Armoury moved from Mathematics to Machinery on 2026-12-21, and it no
+    // longer needs a Barracks standing.
     const g = game(4204);
     const home = found(g.state, 0);
-    raise(g.state, home, 'barracks');
-    expect(techDef('mathematics').unlocks.buildings).toContain('armoury');
+    expect(techDef('machinery').unlocks.buildings).toContain('armoury');
+    expect(techDef('mathematics').unlocks.buildings ?? []).not.toContain('armoury');
 
     const before = buildError(g.state, 0, 'building', 'armoury', home);
     expect(before).not.toBeNull();
-    expect(before).toContain(techDef('mathematics').name);
+    expect(before).toContain(techDef('machinery').name);
 
-    learn(g.state, 0, 'mathematics');
+    learn(g.state, 0, 'machinery');
+    expect(home.buildings).not.toContain('barracks');
     expect(buildError(g.state, 0, 'building', 'armoury', home)).toBeNull();
   });
 });

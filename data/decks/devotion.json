@@ -1980,7 +1980,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "The temple keeps the grain, and in a lean year the temple opens its doors.",
-      "text": "Temples give +2 food and +2 happiness.",
+      "text": "Altars give +2 food and +2 happiness.",
       "effects": [
         {
           "kind": "pays",
@@ -1988,7 +1988,7 @@
           "food": 2,
           "scope": {
             "test": "hasBuilding",
-            "building": "temple"
+            "building": "altar"
           }
         },
         {
@@ -1997,7 +1997,7 @@
           "per": "city",
           "scope": {
             "test": "hasBuilding",
-            "building": "temple"
+            "building": "altar"
           }
         }
       ]

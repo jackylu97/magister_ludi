@@ -246,9 +246,11 @@ out without a second sum of the remainder. The prophet's holy site carries the
 same marker and is **not** a great person's work: it stays with the land.
 
 Each citizen adds 0.25 science to the town before percentages. The Library
-adds 3 science, the University adds 6 science and the Amphitheater adds 4
-culture at any population. At ten citizens, the population, Library and
-University together supply 11.5 science before other sources and percentages.
+adds 3 science and 1 more for every 4 citizens, and the University adds 6
+science. The Festival Court adds 4 culture at any population, and the Theater
+adds 3 culture and 1 more for every 4 citizens. At ten citizens, the
+population, Library and University together supply 13.5 science before other
+sources and percentages.
 
 ### Inside step 9 — the building shares
 

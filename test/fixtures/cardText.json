@@ -3499,8 +3499,8 @@
   ],
   "theTempleStorehouses": [
    {
-    "raw": "+2 food and +2 happiness in every city with a [[building:temple|Temple]]",
-    "text": "+2 food and +2 happiness in every city with a Temple"
+    "raw": "+2 food and +2 happiness in every city with an [[building:altar|Altar]]",
+    "text": "+2 food and +2 happiness in every city with an Altar"
    }
   ],
   "theHouseholdGods": [
@@ -4265,8 +4265,8 @@
   ],
   "theLearnedPatron": [
    {
-    "raw": "30% of the culture in every city with an [[building:amphitheater|Amphitheater]] is gained again as science",
-    "text": "30% of the culture in every city with an Amphitheater is gained again as science"
+    "raw": "30% of the culture in every city with a [[building:festivalCourt|Festival Court]] is gained again as science",
+    "text": "30% of the culture in every city with a Festival Court is gained again as science"
    }
   ],
   "theSenateCharter": [
@@ -4891,8 +4891,8 @@
   ],
   "commonTheTithe": [
    {
-    "raw": "25% of the faith in every city with a [[building:temple|Temple]] is gained again as gold",
-    "text": "25% of the faith in every city with a Temple is gained again as gold"
+    "raw": "25% of the faith in every city with an [[building:altar|Altar]] is gained again as gold",
+    "text": "25% of the faith in every city with an Altar is gained again as gold"
    }
   ],
   "theExchangeOfDiscoveries": [
@@ -4903,8 +4903,8 @@
   ],
   "theCloister": [
    {
-    "raw": "30% of the faith in every city with a [[building:temple|Temple]] is gained again as science",
-    "text": "30% of the faith in every city with a Temple is gained again as science"
+    "raw": "30% of the faith in every city with an [[building:altar|Altar]] is gained again as science",
+    "text": "30% of the faith in every city with an Altar is gained again as science"
    }
   ],
   "sacredCommissions": [
@@ -4943,8 +4943,8 @@
     "text": "you may buy buildings that supply science with faith in every city with a Shrine"
    },
    {
-    "raw": "+2 science in every city with a [[building:temple|Temple]]",
-    "text": "+2 science in every city with a Temple"
+    "raw": "+2 science in every city with an [[building:altar|Altar]]",
+    "text": "+2 science in every city with an Altar"
    }
   ],
   "theMerchantNavigators": [
@@ -5731,8 +5731,8 @@
   ],
   "cathedralsOfTheSky": [
    {
-    "raw": "+2 science, +2 culture in every city that follows the religion with a [[building:temple|Temple]]",
-    "text": "+2 science, +2 culture in every city that follows the religion with a Temple"
+    "raw": "+2 science, +2 culture in every city that follows the religion with an [[building:altar|Altar]]",
+    "text": "+2 science, +2 culture in every city that follows the religion with an Altar"
    }
   ],
   "feastDays": [
@@ -5833,8 +5833,8 @@
   ],
   "reliquaries": [
    {
-    "raw": "an apostle can spend a charge in one of your towns to add +4 science and +4 culture to its Temple. Each relic adds its own yields",
-    "text": "an apostle can spend a charge in one of your towns to add +4 science and +4 culture to its Temple. Each relic adds its own yields"
+    "raw": "an apostle can spend a charge in one of your towns to add +4 science and +4 culture to its Altar. Each relic adds its own yields",
+    "text": "an apostle can spend a charge in one of your towns to add +4 science and +4 culture to its Altar. Each relic adds its own yields"
    }
   ],
   "inquisition": [
@@ -6087,18 +6087,36 @@
     "text": "Granary gives +1 renown per turn toward great engineers"
    }
   ],
+  "well": [
+   {
+    "raw": "Well gives +1 renown per turn toward great engineers",
+    "text": "Well gives +1 renown per turn toward great engineers"
+   },
+   {
+    "raw": "+2 happiness",
+    "text": "+2 happiness"
+   }
+  ],
+  "kiln": [],
   "shrine": [],
   "barracks": [],
   "stable": [],
   "palisade": [],
   "stoneWalls": [],
-  "library": [],
-  "temple": [
+  "tabletHouse": [],
+  "library": [
+   {
+    "raw": "+1 science per 4 citizens in this city",
+    "text": "+1 science per 4 citizens in this city"
+   }
+  ],
+  "altar": [
    {
     "raw": "on completion, gain 1 free draft reroll",
     "text": "on completion, gain 1 free draft reroll"
    }
   ],
+  "temple": [],
   "market": [],
   "aqueduct": [
    {
@@ -6121,7 +6139,20 @@
    }
   ],
   "watermill": [],
-  "amphitheater": [],
+  "festivalCourt": [],
+  "theater": [
+   {
+    "raw": "+1 culture per 4 citizens in this city",
+    "text": "+1 culture per 4 citizens in this city"
+   }
+  ],
+  "gymnasium": [
+   {
+    "raw": "Gymnasium gives +1 renown per turn toward great generals",
+    "text": "Gymnasium gives +1 renown per turn toward great generals"
+   }
+  ],
+  "guildHall": [],
   "university": [],
   "cathedral": [
    {
@@ -6284,16 +6315,16 @@
   ],
   "theatreOfDionysus": [
    {
-    "raw": "+1 happiness per [[building:amphitheater|Amphitheater]]",
-    "text": "+1 happiness per Amphitheater"
+    "raw": "+1 happiness per [[building:festivalCourt|Festival Court]]",
+    "text": "+1 happiness per Festival Court"
    },
    {
     "raw": "on completion, a Doctrine draft opens",
     "text": "on completion, a Doctrine draft opens"
    },
    {
-    "raw": "on completion, an [[building:amphitheater|Amphitheater]] is raised here as well",
-    "text": "on completion, an Amphitheater is raised here as well"
+    "raw": "on completion, a [[building:festivalCourt|Festival Court]] is raised here as well",
+    "text": "on completion, a Festival Court is raised here as well"
    }
   ],
   "mausoleum": [
@@ -6324,8 +6355,8 @@
   ],
   "hagiaSophia": [
    {
-    "raw": "+1 culture, +1 faith in every city with a [[building:temple|Temple]]",
-    "text": "+1 culture, +1 faith in every city with a Temple"
+    "raw": "+1 culture, +1 faith in every city with an [[building:altar|Altar]]",
+    "text": "+1 culture, +1 faith in every city with an Altar"
    },
    {
     "raw": "spreads your religion +4 faith to every city within 8 hexes",
@@ -6480,6 +6511,16 @@
    {
     "raw": "+1 happiness while this city is [[concept:connected|connected]]",
     "text": "+1 happiness while this city is connected"
+   }
+  ],
+  "bimaristan": [
+   {
+    "raw": "Bimaristan gives +1 renown per turn toward great engineers",
+    "text": "Bimaristan gives +1 renown per turn toward great engineers"
+   },
+   {
+    "raw": "+2 happiness",
+    "text": "+2 happiness"
    }
   ],
   "lighthouse": [],
@@ -6893,8 +6934,8 @@
   ],
   "bezalel": [
    {
-    "raw": "+1 production and +1 faith in every city per [[building:temple|Temple]] there",
-    "text": "+1 production and +1 faith in every city per Temple there"
+    "raw": "+1 production and +1 faith in every city per [[building:altar|Altar]] there",
+    "text": "+1 production and +1 faith in every city per Altar there"
    }
   ],
   "eaNasir": [
@@ -7195,8 +7236,8 @@
   ],
   "rumi": [
    {
-    "raw": "your [[building:temple|Temples]] pay +100%, counted after every other bonus on them",
-    "text": "your Temples pay +100%, counted after every other bonus on them"
+    "raw": "your [[building:altar|Altars]] pay +100%, counted after every other bonus on them",
+    "text": "your Altars pay +100%, counted after every other bonus on them"
    }
   ],
   "seiShonagon": [
@@ -7285,8 +7326,8 @@
   ],
   "mimarSinan": [
    {
-    "raw": "+2 production, +2 culture in every city with a [[building:temple|Temple]]",
-    "text": "+2 production, +2 culture in every city with a Temple"
+    "raw": "+2 production, +2 culture in every city with an [[building:altar|Altar]]",
+    "text": "+2 production, +2 culture in every city with an Altar"
    }
   ],
   "paracelsus": [
@@ -7903,12 +7944,12 @@
   ],
   "sophocles": [
    {
-    "raw": "[[building:amphitheater|Amphitheaters]] supply +1 happiness",
-    "text": "Amphitheaters supply +1 happiness"
+    "raw": "[[building:festivalCourt|Festival Courts]] supply +1 happiness",
+    "text": "Festival Courts supply +1 happiness"
    },
    {
-    "raw": "+1 culture in every city with an [[building:amphitheater|Amphitheater]]",
-    "text": "+1 culture in every city with an Amphitheater"
+    "raw": "+1 culture in every city with a [[building:festivalCourt|Festival Court]]",
+    "text": "+1 culture in every city with a Festival Court"
    }
   ],
   "tiruvalluvar": [

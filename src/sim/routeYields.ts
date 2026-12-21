@@ -32,7 +32,7 @@ import { cityBlockaded } from './blockade';
 import {
   type BuildingCategory,
   type BuildingId,
-  buildingDef,
+  isBuildingOfCategory,
 } from './buildingData';
 // Furs' Æra III coin a caravan, read through the one luxury evaluator. Like
 // `statecraft.ts` beside it, this module reaches `cities.ts` only *through*
@@ -164,7 +164,8 @@ function buildingsInCategories(
 ): number {
   let count = 0;
   for (const id of buildings) {
-    if (categories.includes(buildingDef(id).category)) count += 1;
+    // A row of two kinds counts once for a list that names either kind.
+    if (categories.some((kind) => isBuildingOfCategory(id, kind))) count += 1;
   }
   return count;
 }

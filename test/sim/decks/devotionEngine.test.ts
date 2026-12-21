@@ -202,7 +202,7 @@ describe('Devotion batch DV3: the record of faith spent', () => {
     player.faithPool = 100_000;
     slot(state, 0, 'theGiftsOfTheFaithful');
     raise(state, city, 'shrine');
-    const temple = { kind: 'building', id: 'temple' } as const;
+    const temple = { kind: 'building', id: 'altar' } as const;
     const price = explainPurchaseCost(state, 0, city.id, temple, 'faith')!.total;
     expect(price).toBeGreaterThan(0);
     let before = player.faithSpent;
@@ -329,7 +329,7 @@ describe('Devotion batch DV3: The Gifts of the Faithful', () => {
     const player = playerById(state, 0)!;
     player.faithPool = 100_000;
     const shrine = { kind: 'building', id: 'shrine' } as const;
-    const temple = { kind: 'building', id: 'temple' } as const;
+    const temple = { kind: 'building', id: 'altar' } as const;
     const granary = { kind: 'building', id: 'granary' } as const;
     expect(purchaseError(state, 0, city.id, shrine, 'faith')).not.toBeNull();
     slot(state, 0, 'theGiftsOfTheFaithful');

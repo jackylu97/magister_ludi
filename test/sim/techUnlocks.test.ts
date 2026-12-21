@@ -62,11 +62,14 @@ describe('techGifts', () => {
       'building',
       'improvement',
     ]);
+    // The town buildings of 2026-12-21: the Kiln opens at Pottery and the
+    // Monument moved to Calendar.
     expect(techGifts('earthenware').map((gift) => [gift.kind, gift.id])).toEqual([
-      ['building', 'monument'],
+      ['building', 'kiln'],
       ['project', 'harvestFeast'],
     ]);
     expect(techGifts('calendar').map((gift) => [gift.kind, gift.id])).toEqual([
+      ['building', 'monument'],
       ['building', 'hangingGardens'],
       ['project', 'fair'],
       ['improvement', 'plantation'],
@@ -85,10 +88,11 @@ describe('techGifts', () => {
     // renewals and the node's own rules lead the list every surface reads.
     expect(techGifts('currency').map((gift) => gift.kind)[0]).toBe('renewal');
     // The Floating Gardens were retired on 2026-11-27, so Irrigation lists
-    // its farm renewal and its two buildings.
+    // its farm renewal and its buildings. The Watermill joined on 2026-12-21.
     expect(techGifts('irrigation').map((gift) => [gift.kind, gift.id])).toEqual([
       ['renewal', 'farm'],
       ['building', 'garden'],
+      ['building', 'watermill'],
       ['building', 'petra'],
     ]);
     expect(techGifts('theCataphract').map((gift) => [gift.kind, gift.id])).toEqual([
@@ -102,25 +106,29 @@ describe('techGifts', () => {
     expect(techGifts('prospecting').map((gift) => [gift.kind, gift.id])).toEqual([
       ['techEffect', 'prospecting'],
     ]);
+    // The Armoury joined Machinery on 2026-12-21.
     expect(techGifts('machinery').map((gift) => [gift.kind, gift.id])).toEqual([
       ['renewal', 'mine'],
       ['renewal', 'lumbermill'],
       ['unit', 'crossbowman'],
+      ['building', 'armoury'],
     ]);
     // A node's own rules come after its renewals and before everything it opens.
     expect(techGifts('kingship').map((gift) => gift.kind)[0]).toBe('techEffect');
+    // The Workshop replaced the Public Bath here on 2026-12-21.
     expect(techGifts('stateWorkforce').map((gift) => [gift.kind, gift.id])).toEqual([
       ['techEffect', 'stateWorkforce'],
-      ['building', 'publicBath'],
+      ['building', 'workshop'],
       ['building', 'angkorWat'],
     ]);
   });
 
   it('puts units before buildings when a tech hands over both', () => {
+    // The Gymnasium replaced the Armoury here on 2026-12-21.
     expect(techGifts('mathematics').map((gift) => [gift.kind, gift.id])).toEqual([
       ['unit', 'catapult'],
       ['unit', 'compositeBowman'],
-      ['building', 'armoury'],
+      ['building', 'gymnasium'],
     ]);
     // The lumber mill's renewal leads since the age IV build of 2026-11-27.
     expect(techGifts('engineering').map((gift) => gift.kind)).toEqual([
@@ -160,7 +168,7 @@ describe('techGifts', () => {
       name: unitDef('archer').name,
       glyph: unitDef('archer').glyph,
     });
-    const [library] = techGifts('letters');
+    const [library] = techGifts('theLongCount');
     expect(library).toMatchObject({ kind: 'building', id: 'library', name: buildingDef('library').name });
   });
 
@@ -230,8 +238,9 @@ describe('techGifts', () => {
   });
 
   it('finds the improvement a tech unlocks, which techs.json never mentions', () => {
-    // Mining lists the Great Sphinx. The improvement table supplies the mine separately.
-    expect(techDef('mining').unlocks).toEqual({ buildings: ['greatSphinx'] });
+    // Mining lists the Well and the Great Sphinx. The improvement table
+    // supplies the mine separately.
+    expect(techDef('mining').unlocks).toEqual({ buildings: ['well', 'greatSphinx'] });
     expect(techGifts('mining').filter((gift) => gift.kind === 'improvement')).toEqual([
       {
         kind: 'improvement',

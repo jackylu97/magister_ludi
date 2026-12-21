@@ -251,7 +251,8 @@ price(c) = clamp( max over wants of marginal_worth_per_unit(c),
     Worker could walk out and build it. `research.groundWeight` scales it;
     nought shuts it off. A charter node keeps the draft's reading of its works.
   - An unlock counts only where the empire could use it: a building in a town
-    whose site admits it and that could stand its parent by then, a ship for an
+    whose site admits it (and, for a Cathedral, a town that follows a
+    religion; no building needs another building since 2026-12-21), a ship for an
     empire with a town on the coast, a piece that needs a resource for an
     empire with that resource on its land (the user's ruling of 2026-11-26,
     `docs/flags.md`).
@@ -675,7 +676,7 @@ calls P9):
   - the Theatre of Dionysus' Doctrine offer: the bot's price for a Doctrine offer
     (`doctrineOfferWorth`), the reading a commission's Doctrine offer takes, as a
     rate;
-  - the Theatre's free Amphitheatre: the hammers it would cost
+  - the Theatre's free Festival Court: the hammers it would cost
     (`buildingProductionCost`), as a lump; nought in a town that holds one.
 - The Great Sphinx’s free rerolls are worth the faith they save. A great person on completion is worth the renown needed for the next offer.
 - **One more Wildcard chair** (P9 and the user's addition, `extraChairsWorth`,

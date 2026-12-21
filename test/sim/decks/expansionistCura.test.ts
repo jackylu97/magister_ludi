@@ -387,7 +387,8 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   // works the capital built. A building a card grants the capital is no stone
   // to copy.
   'statecraft/evaluator.ts › cardFoundingRider': { reads: 1, why: 'built: the public works the capital raised' },
-  'tech.ts › buildError': { reads: 1, why: 'built: the build list (a parent building)' },
+  // `tech.ts › buildError` read the list for a parent building until
+  // 2026-12-21, when no building needed another.
   'tech.ts › oneToARealmError': {
     reads: 2,
     why: 'built: the build list, one to a realm (moved out of `buildError` by Scientific batch S8)',

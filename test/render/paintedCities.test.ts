@@ -175,7 +175,7 @@ describe('painted cities in the live game', () => {
     const f = fixture(); f.city.population = 3; f.state.players[0]!.techsResearched.push('mathematics'); f.build();
     const count = (kind: string) => f.layer.placements.filter(placement => placement.kind === kind).length;
     expect(count('shrine')).toBe(0); expect(count('temple')).toBe(0); expect(count('wonder')).toBe(0);
-    f.city.buildings.push('shrine', 'temple', 'pyramids'); f.build();
+    f.city.buildings.push('shrine', 'altar', 'pyramids'); f.build();
     const once = signCities(f.state);
     f.city.buildings.push('stonehenge'); f.build();
     expect(signCities(f.state)).toBe(once);
@@ -199,7 +199,7 @@ describe('painted cities in the live game', () => {
   });
 
   it('keeps every town mesh and flag out of unexplored cells', () => {
-    const f = fixture(); f.city.population = 4; f.city.buildings.push('palisade', 'shrine', 'temple');
+    const f = fixture(); f.city.population = 4; f.city.buildings.push('palisade', 'shrine', 'altar');
     f.state.visibility[0]![tileIndex(f.state.map, f.city.col, f.city.row)] = HIDDEN;
     f.build();
     expect(f.layer.placements).toHaveLength(0);
@@ -213,7 +213,7 @@ describe('painted cities in the live game', () => {
   it('draws a town out of sight with every mesh and flag it has in sight', () => {
     // The user's ruling of 2026-11-27 (`docs/flags.md` part F): "Lets not fade
     // cities that are out of view".
-    const f = fixture(); f.city.population = 4; f.city.buildings.push('palisade', 'shrine', 'temple');
+    const f = fixture(); f.city.population = 4; f.city.buildings.push('palisade', 'shrine', 'altar');
     const cell = tileIndex(f.state.map, f.city.col, f.city.row);
     f.state.visibility[0]![cell] = VISIBLE;
     f.build();
@@ -255,7 +255,7 @@ describe('painted cities in the live game', () => {
   it.each(['hill', 'coastal'] as const)('fits upright buildings to the exact %s terrain and leaves the garrison court clear', kind => {
     const f = fixture(kind); f.city.population = 7;
     f.state.players[0]!.techsResearched.push('mathematics');
-    f.city.buildings.push('palisade', 'shrine', 'temple', 'pyramids'); bumpRevision(f.state); f.build();
+    f.city.buildings.push('palisade', 'shrine', 'altar', 'pyramids'); bumpRevision(f.state); f.build();
     const centre = cellCenter(f.city.col, f.city.row);
     for (const placement of f.layer.placements) {
       const points = [...placement.footprint, ...placement.footprint.map((a, i, polygon) => {

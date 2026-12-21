@@ -485,7 +485,7 @@ import {
 import {
   cityScopeWords,
   // The article rule, borrowed rather than rewritten: "needs **a** Library" and
-  // "in **an** Amphitheater" must agree, and a second vowel test in this file is
+  // "in **an** Altar" must agree, and a second vowel test in this file is
   // exactly how the two would come apart. See `indefinite`.
   indefinite,
   stripRefs,
@@ -520,6 +520,7 @@ import {
   bankedTowardTech,
   buyWithGold,
   cityById,
+  cityReligion,
   frontKey,
   reaimProduction,
   clearTechProgress,
@@ -1586,25 +1587,26 @@ export function buildError(
     }
   }
   /**
-   * **The chain** (`BuildingDef.requiresBuilding`, `docs/history/fewer-things.md` §2):
-   * a University wants a Library standing in the same town.
+   * **A row that needs a town that follows a religion** (`BuildingDef
+   * .requiresReligion`, the Cathedral; the user, 2026-12-21). Any religion
+   * counts, whoever founded it. Asked only with a town in hand, as the site
+   * clause below is: a caller with no town is asking the tree's question.
    *
-   * With the site clause below and only when a town is in hand, because it is
-   * the site's question asked of the *build* rather than of the ground — "could
-   * this empire ever raise one" is a question about the tree, and a caller with
-   * no city (the Compendium, the tech chart) is asking that one. The sentence
-   * names the parent and the town, which is the whole of what a player can act
-   * on.
-   *
-   * A **grant ignores it**, and nothing here has to say so: the two paths that
-   * hand a town a building (`realiseItem`'s completion grants, `cardFoundingRider`'s
-   * founding list) never ask `buildError` at all. See the field's docblock.
+   * A row this town already has in its queue is excused when the queue is
+   * sent again (`options.replacing`). Without that, a town that stopped
+   * following a religion could not edit its queue at all. That row still
+   * finishes, as an obsolete unit does. Buying it is refused, because a
+   * purchase is a new decision.
    */
-  if (kind === 'building' && isBuildingId(id) && city !== undefined) {
-    const parent = buildingDef(id).requiresBuilding;
-    if (parent !== undefined && !city.buildings.includes(parent)) {
-      return `${itemName(kind, id)} needs ${buildingWithArticle(parent)} standing in ${city.name}`;
-    }
+  if (
+    kind === 'building' &&
+    isBuildingId(id) &&
+    city !== undefined &&
+    buildingDef(id).requiresReligion === true &&
+    cityReligion(city) === null &&
+    !(standing && options?.replacing !== undefined)
+  ) {
+    return `${itemName(kind, id)} can be built only in a town that follows a religion, and ${city.name} follows none`;
   }
   // **The site**, last of the building clauses and only when a town is in hand:
   // the ground under a city is a question about *that* city, and a caller with

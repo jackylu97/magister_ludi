@@ -18,7 +18,7 @@ import { round } from './decision';
 import { type Voice, type YieldBag, VOICES, delayDiscount, onContext, voiceWeight } from './prices';
 import type { ValueContext } from './value';
 
-import { type BuildingId, buildingDef } from '../sim/buildingData';
+import { type BuildingId, buildingDef, isBuildingOfCategory } from '../sim/buildingData';
 import { type Tile, getTileAt, tileNeighbors } from '../sim/map';
 import { type City, citiesOf, cityById } from '../sim/state';
 // Straight from the evaluator, not through the `statecraft.ts` index. Through
@@ -260,9 +260,8 @@ export function promisedMirror(effect: CardPaysEffect, ctx: ValueContext): numbe
   if (effect.from === undefined) return 0;
   let sum = 0;
   for (const row of promisedRowsFor(ctx, effect.scope)) {
-    const def = buildingDef(row.id);
-    if (def.category !== effect.category) continue;
-    const base = def[effect.from as Voice] ?? 0;
+    if (effect.category === undefined || !isBuildingOfCategory(row.id, effect.category)) continue;
+    const base = buildingDef(row.id)[effect.from as Voice] ?? 0;
     if (base === 0) continue;
     sum += voiceWeight(ctx, effect.to as Voice) * base * row.discount;
   }

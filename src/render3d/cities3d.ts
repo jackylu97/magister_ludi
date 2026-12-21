@@ -195,6 +195,12 @@ export interface CityLook {
   /** A palisade stands: stakes from `palisade.fromTier`, stone from `wall.fromTier`. */
   walls: boolean;
   shrine: boolean;
+  /**
+   * The town holds an Altar or a Temple, and draws the temple sculpt. The
+   * Altar is the row that was called the Temple until 2026-12-21, so it keeps
+   * the art. The new age 3 Temple has no art of its own yet and uses the same
+   * sculpt.
+   */
   temple: boolean;
   /** The seat of government. See `capitalCityOf` — the sim's own rule, asked. */
   capital: boolean;
@@ -284,7 +290,7 @@ export function cityLook(
     tier: cityTier(state, city),
     walls: holds(city, 'palisade'),
     shrine: holds(city, 'shrine'),
-    temple: holds(city, 'temple'),
+    temple: holds(city, 'altar') || holds(city, 'temple'),
     capital: capitals.has(city.id),
     // Counted off the town's own `buildings` rather than off
     // `GameState.wonders`, and the difference is a captured city: the claim

@@ -161,7 +161,7 @@ describe('faithHoverText, on a foreign town out of sight', () => {
   it('prints every line of the ledger, the temple’s included', () => {
     const { state } = faithWorld();
     const nippur = state.cities[2]!;
-    nippur.buildings.push('temple');
+    nippur.buildings.push('altar');
     bumpRevision(state);
     const reading = faithHoverReading(state, nippur, 0)!;
     const lines = explainPressure(state, nippur);

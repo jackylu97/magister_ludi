@@ -1714,7 +1714,7 @@ describe('a route’s yields', () => {
 
   it('joins the destination city’s own totals', () => {
     const { state, home, partner, trader } = tradeWorld();
-    home.buildings.push('granary', 'amphitheater', 'library', 'workshop', 'barracks');
+    home.buildings.push('granary', 'festivalCourt', 'library', 'workshop', 'barracks');
     bumpRevision(state);
     const before = foldCity(state, partner);
     expect(applyCommand(state, send(0, trader.id, home.id, partner.id)).ok).toBe(true);

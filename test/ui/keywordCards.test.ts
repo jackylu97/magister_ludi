@@ -73,9 +73,10 @@ const EVERY_CARD: CardId[] = [
 
 describe('the short definition', () => {
   it('keeps an entry\'s figures and rules, and leaves its notes and flavour to the full entry', () => {
-    // The Temple: its page has a note. A unit page has none since the notes
-    // rewrite of 2026-11-21, so the Scout no longer shows the cut.
-    const scout = entryOf('building:temple');
+    // The Altar (the Temple row until 2026-12-21): its page has a note. A unit
+    // page has none since the notes rewrite of 2026-11-21, so the Scout no
+    // longer shows the cut.
+    const scout = entryOf('building:altar');
     const definition = shortDefinition(scout);
     expect(definition.name).toBe(scout.name);
     expect(definition.eyebrow).toBe(scout.eyebrow);

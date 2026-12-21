@@ -666,11 +666,12 @@ describe('packChart', () => {
       }
     }
 
-    // The wonder unlocks change card heights. These four lines need a bend
-    // to clear the middle column at the standard chart width.
+    // The unlocks change card heights. These lines need a bend to clear the
+    // middle column at the standard chart width. The town buildings of
+    // 2026-12-21 moved rows between cards, and the Shipwrights line no longer
+    // needs one.
     expect(packed.bowed).toEqual([
       { bow: 16, from: 'currency', to: 'stateWorkforce' },
-      { bow: 16, from: 'shipwrights', to: 'paperMoney' },
       { bow: -16, from: 'philosophy', to: 'theology' },
     ]);
   });
@@ -711,8 +712,9 @@ describe('packChart', () => {
     /** The age-label strip above the cards, measured in Chrome. */
     const STRIP = 22;
     const packed = packChart(shippedCards(), shippedEdges(), PACK_GAP_MAX, GEOMETRY);
-    // The new wonder unlocks add one overflow row to the tallest column.
-    expect(Math.round(packed.height)).toBe(541);
+    // The new wonder unlocks add one overflow row to the tallest column, and
+    // the town buildings of 2026-12-21 add a little more.
+    expect(Math.round(packed.height)).toBe(556);
     expect(STRIP + packed.height).toBeLessThanOrEqual(STAGE);
     // So nothing is shrunk and nothing scrolls — the two fallbacks stay unused
     // at the size the game is actually played at.

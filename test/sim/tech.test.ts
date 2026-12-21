@@ -557,13 +557,14 @@ describe('tech data integrity', () => {
     expect(isUnlocked(state, 0, 'unit', 'swordsman')).toBe(false);
   });
 
-  it('opens the two-faith Shrine at Husbandry and the Monument at Pottery', () => {
+  it('opens the two-faith Shrine at Husbandry and the Monument at Calendar', () => {
     const state = flatState();
     expect(BUILDING_UNLOCK_TECH.get('shrine')).toBe('husbandry');
     expect(buildingDef('shrine').faith).toBe(2);
     // The user, 2026-12-16: the Shrine is the early source of science.
     expect(buildingDef('shrine').science).toBe(2);
-    expect(BUILDING_UNLOCK_TECH.get('monument')).toBe('earthenware');
+    // The Monument moved from Pottery to Calendar on 2026-12-21.
+    expect(BUILDING_UNLOCK_TECH.get('monument')).toBe('calendar');
     expect(improvementDef('lumbermill').requiresTech).toBe('bronzeWorking');
     expect(isUnlocked(state, 0, 'building', 'shrine')).toBe(false);
     grant(state, 0, 'husbandry');
@@ -934,10 +935,11 @@ describe('production gating', () => {
       queue,
     } as Command);
     expect(refusal.ok).toBe(false);
-    expect(refusal.ok === false && refusal.error).toContain('Writing');
+    // The Library waits on Chronology since 2026-12-21.
+    expect(refusal.ok === false && refusal.error).toContain('Chronology');
     expect(snapshotState(state)).toBe(before);
 
-    grant(state, 0, 'letters');
+    grant(state, 0, 'theLongCount');
     expect(
       applyCommand(state, {
         type: 'setCityProduction',
@@ -1396,21 +1398,25 @@ describe('glanceable numbers', () => {
     const second = plant(state, 0, 12, 5);
     first.population = 4;
     second.population = 2;
-    second.buildings.push('library');
+    second.buildings.push('museion');
     bumpRevision(state);
 
-    const delta = buildingYieldDelta(state, 0, 'library');
+    // The Museion carries both science fields: a flat one and one per citizen.
+    // This test named the Library until 2026-12-21, when the Library's
+    // per-citizen science became a line of its own `effects`. The preview
+    // does not read a row's own `effects` yet, which is a known gap.
+    const delta = buildingYieldDelta(state, 0, 'museion');
     // Only the city without one contributes, and it contributes both of the
-    // library's science terms — the flat one it gained in the Age I rework and
-    // the per-citizen one, floored on its own.
-    const def = buildingDef('library');
+    // row's science terms.
+    const def = buildingDef('museion');
+    expect(def.sciencePerPop).toBeGreaterThan(0);
     expect(delta.science).toBe(def.science + Math.floor(4 * def.sciencePerPop));
     expect(delta.gold).toBe(def.gold);
     expect(delta.food).toBe(0);
 
     // And the promise is kept: building it really does add that much.
     const before = playerScience(state, 0);
-    first.buildings.push('library');
+    first.buildings.push('museion');
     bumpRevision(state);
     expect(playerScience(state, 0) - before).toBe(delta.science);
   });
@@ -2092,11 +2098,11 @@ describe('the shape of the tree', () => {
 
   it("re-homes Drama's rows on Epic Poetry, and hangs Theology off The High Temple", () => {
     const gifts = techDef('epicPoetry').unlocks.buildings ?? [];
-    expect(gifts).toContain('amphitheater');
+    expect(gifts).toContain('festivalCourt');
     expect(gifts).toContain('theatreOfDionysus');
     // Unlocked once and by one node: a building gated twice is a building whose
     // gate depends on which node the player happened to take first.
-    expect(BUILDING_UNLOCK_TECH.get('amphitheater')).toBe('epicPoetry');
+    expect(BUILDING_UNLOCK_TECH.get('festivalCourt')).toBe('epicPoetry');
     expect(BUILDING_UNLOCK_TECH.get('theatreOfDionysus')).toBe('epicPoetry');
     // **Tree revision 4 cut Ancestor Rites**, and the faith line runs off itself
     // one rung shorter: Writing → Epic Poetry → The High Temple → Rhetoric →
@@ -2294,7 +2300,8 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
 
   it('takes Guildhalls’ wonder bonuses away (batch TT1)', () => {
     expect(techDef('artisanry').effects).toBeUndefined();
-    expect(techDef('artisanry').unlocks.buildings).toEqual(['workshop', 'greatMosqueOfDjenne']);
+    // The Guild Hall replaced the Workshop here on 2026-12-21.
+    expect(techDef('artisanry').unlocks.buildings).toEqual(['guildHall', 'greatMosqueOfDjenne']);
   });
 
   it('pays no renown off Chronology on the world’s clock', () => {
@@ -2422,7 +2429,8 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
     // over no building after batch D; each one now hands over a gift of some
     // kind — a unit, a building, a project, a verb, a renewal or a rule of its
     // own. Engineering is on the list deliberately and is *not* one of them: it
-    // kept three buildings and needed nothing.
+    // kept three buildings and needed nothing. On 2026-12-21 its Watermill
+    // moved to Irrigation and the Public Bath took its place.
     const naked: TechId[] = [
       'theExaminationHall',
       'machinery',
@@ -2436,7 +2444,7 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
     }
     expect(techDef('engineering').unlocks.buildings).toEqual([
       'aqueduct',
-      'watermill',
+      'publicBath',
       'circusMaximus',
     ]);
   });

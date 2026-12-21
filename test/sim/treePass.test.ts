@@ -206,7 +206,8 @@ describe('the pass’s two new houses', () => {
       expect(buildingDef(id).size).toBeTruthy();
     }
     expect(techDef('irrigation').unlocks.buildings ?? []).toContain('garden');
-    expect(techDef('stateWorkforce').unlocks.buildings ?? []).toContain('publicBath');
+    // The Bath moved from State Workforce to Engineering on 2026-12-21.
+    expect(techDef('engineering').unlocks.buildings ?? []).toContain('publicBath');
   });
 
   it('prints the Garden’s two clauses and the Bath’s one', () => {

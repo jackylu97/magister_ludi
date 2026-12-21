@@ -29,7 +29,8 @@ import { describe, expect, it } from 'vitest';
 import SUGGESTION_DATA from '../../data/suggestions.json';
 import { readSeatRanking } from '../../src/ai/advisor';
 import { withAiTuning } from '../../src/ai/aiConfig';
-import { botSitting, techGoalTable } from '../../src/ai/bot';
+import { botSitting, techGoalTable, valueContext } from '../../src/ai/bot';
+import { techChain } from '../../src/ai/chain';
 import type { BotCandidate, ValueTerm } from '../../src/ai/decision';
 import { buildingDef } from '../../src/sim/buildingData';
 import { foundCityAt } from '../../src/sim/cities';
@@ -171,19 +172,34 @@ describe('an unlock counts only where the empire could use it', () => {
     expect(trireme).toEqual({ label: `${unitDef('trireme').name}: no town of this empire is on the coast`, value: 0 });
   });
 
-  it('owes no building whose parent the road never opens', () => {
-    // Epic Poetry opens the Amphitheatre, which wants a Monument; Pottery opens
-    // the Monument, and Pottery is not on Epic Poetry's road.
-    const name = buildingDef('amphitheater').name;
+  it('owes a building no parent: the Festival Court with no Monument standing', () => {
+    // No building needs another building since 2026-12-21, so Epic Poetry's
+    // Festival Court is owed in a town that holds no Monument.
+    const name = buildingDef('festivalCourt').name;
     const step = (state: GameState): boolean =>
       allTerms(row(state, 'epicPoetry').terms).some((term) => term.label.startsWith(`${name} — in`));
     const { state, city } = town();
-    expect(buildingDef('amphitheater').requiresBuilding).toBe('monument');
-    expect(playerById(state, 0)!.techsResearched).not.toContain('earthenware');
-    expect(step(state)).toBe(false);
-    city.buildings.push('monument');
-    bumpRevision(state);
+    expect(city.buildings).not.toContain('monument');
     expect(step(state)).toBe(true);
+  });
+
+  it('owes a Cathedral only in a town that follows a religion', () => {
+    // A Cathedral may be built only in a town that follows a religion
+    // (`BuildingDef.requiresReligion`, the user's ruling of 2026-12-21).
+    // Castellany is too deep for the goal table on turn one, so this reads
+    // the chain to the node directly.
+    const cathedralStep = (state: GameState): boolean => {
+      const player = playerById(state, 0)!;
+      return techChain(state, player, valueContext(state, player), 'feudalism').steps.some(
+        (step) => step.kind === 'building' && step.id === 'cathedral',
+      );
+    };
+    const { state, city } = town();
+    expect(buildingDef('cathedral').requiresReligion).toBe(true);
+    expect(cathedralStep(state)).toBe(false);
+    city.followers = { 0: city.population };
+    bumpRevision(state);
+    expect(cathedralStep(state)).toBe(true);
   });
 
   it('prices a piece that needs a resource only when the empire has one on its land', () => {

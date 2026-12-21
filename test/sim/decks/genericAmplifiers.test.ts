@@ -84,7 +84,7 @@ describe('The Builders’ Lodge', () => {
 
   it('adds its share beside The Grand Vizier, The Personal Union and a type amplifier', () => {
     const { state, capital } = board();
-    addBuilding(state, capital, 'temple');
+    addBuilding(state, capital, 'altar');
     addBuilding(state, capital, 'monument');
     seat(state, 'civicGranaries', 'commonTheTithe', 'theGrandVizier', LODGE, UNION);
     const flat = { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 20 };
@@ -155,7 +155,7 @@ describe('The Summer Palace', () => {
 describe('The Personal Union', () => {
   it('raises the numbers of seated shared Orders and merges the percentages before rounding', () => {
     const { state, capital } = board('theCuria');
-    addBuilding(state, capital, 'temple');
+    addBuilding(state, capital, 'altar');
     addBuilding(state, capital, 'monument');
     const [chair] = seat(state, 'theMonasteryLibraries', 'theBlessedForges', 'thePalaceSchool', UNION);
     state.players[0]!.statecraft.orders.push('commonTheTithe');
@@ -186,7 +186,7 @@ it('prices all three Orders from eligible current payments', () => {
   // Use the actual commands so effects enter the bot's context the same way as a draft and seating.
   player.statecraft.orders = [];
   addBuilding(state, capital, 'monument');
-  addBuilding(state, capital, 'temple');
+  addBuilding(state, capital, 'altar');
   seat(state, 'thePalaceSchool', 'theMonasteryLibraries');
   for (const card of [LODGE, PALACE, UNION] as const) expect(worth(card), card).toBeGreaterThan(0);
 });

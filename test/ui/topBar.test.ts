@@ -72,7 +72,7 @@ describe('readEmpire carries the empire-scale card lines', () => {
     const city = found(g.state, 0);
     // Two faith buildings, three faith a turn — enough for one helping of the
     // Litany's "+1 culture per 3 faith gained per turn".
-    city.buildings.push('shrine', 'temple');
+    city.buildings.push('shrine', 'altar');
     g.state.players[0]!.statecraft.doctrines.push('theApoikia');
 
     const cardCulture = foldCardYields(explainEmpireCardYields(g.state, 0)).culture;
@@ -95,7 +95,7 @@ describe('readEmpire carries the empire-scale card lines', () => {
     const withoutDoctrine = (() => {
       const bare = game();
       const c = found(bare.state, 0);
-      c.buildings.push('shrine', 'temple');
+      c.buildings.push('shrine', 'altar');
       return readEmpire(bare.state, 0).totals.culture;
     })();
     expect(readEmpire(g.state, 0).totals.culture - withoutDoctrine).toBe(banked);

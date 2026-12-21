@@ -66,7 +66,7 @@
  * `BuildingDef.renown` is the marker (the ruling's own words), and it is a
  * happy one rather than an arbitrary one: the rows that pay renown are exactly
  * the rows that are *institutions* — a barracks, a library, a market, a
- * workshop, a watermill, an amphitheater, a university — while a granary, a
+ * workshop, a watermill, a festival court, a university — while a granary, a
  * palisade or a monument is a thing you built once. **Wonders are exempt**, and
  * that is a design decision rather than a consequence: a wonder pays renown by
  * the same field, and the orchestrator's ruling is that a marvel is not a

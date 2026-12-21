@@ -20,6 +20,7 @@ import {
   buildingRowSupplies,
   isEmpireBuilding,
   isFaithHouse,
+  isBuildingOfCategory,
   isFortification,
   isPublicWork,
   isWonder,
@@ -66,7 +67,9 @@ const KINDS: readonly [string, (id: BuildingId) => boolean][] = [
   ...(['food', 'production', 'gold', 'science', 'culture', 'faith', 'military'] as const).map(
     (category): [string, (id: BuildingId) => boolean] => [
       BUILDING_KIND_PAGES.category(category),
-      (id) => buildingDef(id).category === category,
+      // A row of two kinds is on both pages (2026-12-21): the Shrine is faith
+      // and science, and the Gymnasium is science and military.
+      (id) => isBuildingOfCategory(id, category),
     ],
   ),
   ...(['food', 'production', 'gold', 'science', 'culture', 'faith'] as const).map(
@@ -108,6 +111,17 @@ describe('the page of a kind of building', () => {
     expect(other).toBeDefined();
     expect(linked(page(BUILDING_KIND_PAGES.publicWork))).toContain(other);
     expect(linked(page(BUILDING_KIND_PAGES.category('food')))).not.toContain(other);
+  });
+
+  it('lists the Shrine and the Gymnasium on the pages of both their kinds', () => {
+    for (const [id, kinds] of [
+      ['shrine', ['faith', 'science']],
+      ['gymnasium', ['science', 'military']],
+    ] as const) {
+      for (const kind of kinds) {
+        expect(linked(page(BUILDING_KIND_PAGES.category(kind))), `${id} · ${kind}`).toContain(id);
+      }
+    }
   });
 
   it('gives a hover card the list, since the list is the first paragraph', () => {

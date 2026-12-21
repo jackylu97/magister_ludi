@@ -152,16 +152,17 @@ describe('the fold prints the standard one line at a time', () => {
 
   it('prints the column it read, and carries the multiplier as the line’s value', () => {
     const cathedral = explainBuildingCost('cathedral');
+    // The Cathedral moved to Castellany, column 9, on 2026-12-21.
     expect(cathedral.map((line) => line.source)).toEqual([
       'Large building',
-      'Column 8 ×6.62',
+      'Column 9 ×8.67',
     ]);
     // The list is the arithmetic: each line carries the *difference* it makes,
     // so the fold is exact however the floors fall.
     expect(cathedral[0]!.amount).toBe(RULES.production.sizeHammers.large);
     expect(foldUnitCost(cathedral)).toBe(buildingProductionCost('cathedral'));
     expect(foldUnitCost(cathedral)).toBe(
-      Math.floor(RULES.production.sizeHammers.large * RULES.production.columnRate ** 7),
+      Math.floor(RULES.production.sizeHammers.large * RULES.production.columnRate ** 8),
     );
   });
 

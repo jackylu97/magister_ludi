@@ -114,10 +114,10 @@ const RECIPES: readonly {
 }[] = [
   { age: 1, capital: true, population: 3, buildings: [] },
   { age: 2, capital: true, population: 5, buildings: ['palisade', 'shrine'] },
-  { age: 3, capital: true, population: 7, buildings: ['palisade', 'temple'] },
+  { age: 3, capital: true, population: 7, buildings: ['palisade', 'altar'] },
   { age: 1, capital: false, population: 3, buildings: [] },
   { age: 2, capital: false, population: 5, buildings: ['palisade', 'shrine'] },
-  { age: 3, capital: false, population: 7, buildings: ['palisade', 'temple'] },
+  { age: 3, capital: false, population: 7, buildings: ['palisade', 'altar'] },
 ];
 
 /**

@@ -335,10 +335,10 @@ describe('a completion rider fires at the pace of its own rows', () => {
       grant: GOLD,
     };
     expect(scoreEffects([named], valueContext(state, player))).toBe(0);
-    player.techsResearched.push('earthenware');
+    player.techsResearched.push('calendar');
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    // After Pottery, both towns can build their first Monument.
+    // After Calendar, both towns can build their first Monument.
     expect(scoreEffects([named], ctx)).toBeCloseTo((2 / HORIZON) * worth(ctx), 10);
   });
 });
@@ -473,7 +473,7 @@ describe('a bonus on named buildings reaches the hammers those rows cost', () =>
 
   it('reads a bonus on one row at that row’s share of what the seat could still raise', () => {
     const { state, player, towns } = board([6, 6]);
-    player.techsResearched.push('stonecraft' as never, 'earthenware' as never, 'writing' as never);
+    player.techsResearched.push('stonecraft' as never, 'calendar' as never, 'writing' as never);
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const row: CardEffect = { kind: 'productionBonus', category: 'building', building: 'monument' as never, percent: 100 };

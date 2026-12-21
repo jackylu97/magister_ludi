@@ -252,7 +252,7 @@ import { authorityOf, happinessOf } from '../sim/meters';
 import { type ResourceEffect, ageLabel, resourceDef } from '../sim/resourceData';
 import { type ProjectId, projectDef } from '../sim/projectData';
 import { renownPerTurn, renownThreshold } from '../sim/renown';
-import { type City, type GameState, type Player, citiesOf, playerById, realPlayers } from '../sim/state';
+import { type City, type GameState, type Player, citiesOf, cityReligion, playerById, realPlayers } from '../sim/state';
 import {
   buildError,
   gatingTech,
@@ -568,16 +568,12 @@ export function techChain(
   // is printed on that node and no other — a road that crosses into Æra III at
   // its third node carries one crossing, however many Æra III nodes follow.
   let ageSoFar = ctx.age;
-  // The nodes of the road walked so far, this one included: a building whose
-  // parent one of them opens can follow the parent in the same town.
-  const reached = new Set<TechId>();
   // **The rows this chain raises in each town, in order** (by `folds` index). A
-  // row's site and parent are asked of the town as it would stand by then: with
+  // row's site is asked of the town as it would stand by then: with
   // the rows counted earlier on this road (`townByThen`). So a University
   // counted first lets The Turning Heavens, which wants one in its town, follow.
   const planned: BuildingId[][] = folds.towns.map(() => []);
   for (const node of nodes) {
-    reached.add(node);
     const landing = held ? 0 : landings.get(node)!;
     const gifts = nodeGifts(ctx, node, levy, folds);
     const why = held
@@ -638,10 +634,10 @@ export function techChain(
       let value = 0;
       let first = Number.POSITIVE_INFINITY;
       for (const copy of row.copies) {
-        // A town whose site the row refuses, or that could not stand the row's
-        // parent by then, does not owe the row (`standsByThen`).
+        // A town whose site the row refuses, or that follows no religion for a
+        // Cathedral, does not owe the row (`standsByThen`).
         const town = townByThen(copy.city, planned[copy.index]!);
-        if (!standsByThen(state, player, town, row.id, reached)) continue;
+        if (!standsByThen(state, town, row.id)) continue;
         planned[copy.index]!.push(row.id);
         // Its own town's queue, and its own town's rate. The copy starts when the
         // node lands or when this town's earlier copies are up, whichever is
@@ -1557,29 +1553,17 @@ function townByThen(city: City, planned: readonly BuildingId[]): City {
  *     capital priced Sailing for a Lighthouse it could never raise. A site the
  *     ground has to satisfy (a Stable's Pasture) is asked of the ground as it
  *     stands, so the copy waits until that work stands;
- *   - **the parent** (`BuildingDef.requiresBuilding`): it stands in the town by
- *     then, or it is open to the empire through a technology it holds or one on
- *     the road so far (`reached`), and its own site admits the town. Three rows
- *     today want a parent whose technology is not a prerequisite of their own:
- *     an Amphitheatre's Monument, a Castle's Stone Walls and a Forge's
- *     Workshop. Without this a town priced the row on a road that never opens
- *     its parent.
+ *   - **the town's religion** (`BuildingDef.requiresReligion`, the Cathedral):
+ *     the town follows a religion now. A town that follows none does not
+ *     price the row.
+ *
+ * No building needs another building since 2026-12-21, so there is no parent
+ * to ask about.
  */
-function standsByThen(
-  state: GameState,
-  player: Player,
-  town: City,
-  id: BuildingId,
-  reached: ReadonlySet<TechId>,
-): boolean {
+function standsByThen(state: GameState, town: City, id: BuildingId): boolean {
   const def = buildingDef(id);
   if (def.requiresSite !== undefined && !cityScopeAdmits(state, town, def.requiresSite)) return false;
-  const parent = def.requiresBuilding;
-  if (parent === undefined || town.buildings.includes(parent)) return true;
-  const site = buildingDef(parent).requiresSite;
-  if (site !== undefined && !cityScopeAdmits(state, town, site)) return false;
-  const gate = gatingTech('building', parent);
-  return gate === null || player.techsResearched.includes(gate) || reached.has(gate);
+  return def.requiresReligion !== true || cityReligion(town) !== null;
 }
 
 /**

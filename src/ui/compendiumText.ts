@@ -284,7 +284,7 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
     'gods, prophets, beliefs, followers',
     '🕯',
     [
-      'Faith is a yield. [[building:shrine|Shrines]], [[building:temple|Temples]] and [[improvement:holySite|holy sites]] make it. You spend it on gods, on [[rite:about|rites]] and on religious units.',
+      'Faith is a yield. [[building:shrine|Shrines]], [[building:altar|Altars]], [[building:temple|Temples]] and [[improvement:holySite|holy sites]] make it. You spend it on gods, on [[rite:about|rites]] and on religious units.',
       'Gods: when you have saved enough faith, the game offers you a hand of gods for your pantheon. A god you take is a bonus in every city you own for the rest of the game. Each god costs more faith than the last. The gods are on the [[belief:about|Beliefs]] shelf.',
       'A religion is a faith of your own, with a name. A [[unit:prophet|Prophet]] founds it; see [[concept:foundingReligion|Founding a religion]]. A world holds fewer religions than players, so founding one is a race.',
       'Spread: a religion spreads to people, not to places. Each turn, holy sites, nearby cities that follow, cities that follow and are joined to the city by road (more weakly, unless a belief says otherwise), trade routes and [[improvement:mission|missions]] press on each city in reach. A capital that follows presses twice as hard as another city. A [[concept:proclamation|proclamation]] presses one time, when it is made. When enough pressure is saved, one citizen of that city changes religion. A city follows a religion when more than half its citizens do. A new citizen follows nothing, so a large city converts slowly.',

@@ -103,7 +103,7 @@ describe('the ledger', () => {
 
   it('is the fold of its own list and nothing else', () => {
     const g = game();
-    town(g.state, 0, 'library', 'market', 'workshop', 'amphitheater');
+    town(g.state, 0, 'library', 'market', 'workshop', 'festivalCourt');
     const lines = explainRenown(g.state, 0);
     let sum = 0;
     for (const line of lines) sum += line.amount;

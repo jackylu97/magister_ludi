@@ -328,7 +328,7 @@
       "type": "civic",
       "line": "none",
       "flavor": "He funds the study and reads only the dedication.",
-      "text": "Towns with an Amphitheater gain science equal to 30% of their culture.",
+      "text": "Towns with a Festival Court gain science equal to 30% of their culture.",
       "effects": [
         {
           "kind": "pays",
@@ -339,7 +339,7 @@
           "percent": 30,
           "scope": {
             "test": "hasBuilding",
-            "building": "amphitheater"
+            "building": "festivalCourt"
           }
         }
       ]

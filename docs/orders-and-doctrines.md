@@ -658,7 +658,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Double Feast | 2 | ○ | S | Your towns may keep two rites at once. |
 | The Tithe Barns | 0 | ● | P | Cities with a Granary gain +1 faith and +1 production. |
 | The Royal Cult | 0 | ◆ | P | Your capital gains +1 faith for each citizen. |
-| The Temple Storehouses | 1 | ● | P | Temples give +2 food and +2 happiness. |
+| The Temple Storehouses | 1 | ● | P | Altars give +2 food and +2 happiness. |
 | The Household Gods | 0 | ● | S | +2 faith in every town. |
 | The First Offering | 0 | ● | S | On draft: gain 20 faith and three free rerolls. |
 | Commission: The Anointing | 3 | ◆ | S | Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production. |
@@ -788,7 +788,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Commission: The Roll of the Senate | 1 | ◆ | S | Goal: hold eight Orders. Reward: one more Wildcard chair. |
 | The Wandering Muse | 1 | ◆ | S | On draft: gain a free great-person draft. |
 | The Landmark Bounds | 1 | ◆ | S | Laying a great-person work claims every unowned hex beside it. |
-| The Learned Patron | 2 | ● | P | Towns with an Amphitheater gain science equal to 30% of their culture. |
+| The Learned Patron | 2 | ● | P | Towns with a Festival Court gain science equal to 30% of their culture. |
 | The Senate Charter | 2 | ◆ | S | Unlocks the Assembly Hall in your capital: one more Wildcard chair and +3 happiness. |
 | The Honoured Dead | 2 | ◆ | P | Gains +5 science and +5 production in your capital each time you gain a great person. |
 | The Prefects | 2 | ◆ | E | +5% production for each Economic card you have seated. |
@@ -853,8 +853,8 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Assay | Expansionist · Scientific | 1 | ● | S | Hexes with a strategic resource gain +2 science. |
 | The Mountain Observatories | Expansionist · Scientific | 0 | ● | P | Cities with a mountain in their borders gain +3 science. |
 | The Sculpted Landscape | Expansionist · Magisterial | 3 | ◆ | S | Farms beside a great-person work gain +2 food and +2 culture. |
-| The Tithe | Commerce · Devotion | 2 | ○ | P | Towns with a Temple gain gold equal to 25% of their faith. |
-| The Cloister | Devotion · Scientific | 2 | ○ | P | Towns with a Temple gain science equal to 30% of their faith. |
+| The Tithe | Commerce · Devotion | 2 | ○ | P | Towns with an Altar gain gold equal to 25% of their faith. |
+| The Cloister | Devotion · Scientific | 2 | ○ | P | Towns with an Altar gain science equal to 30% of their faith. |
 | Sacred Commissions | Devotion · Magisterial | 2 | ◆ | S | Towns with a Holy Site build wonders 30% faster. |
 | Illuminated Treatises | Scientific · Magisterial | 0 | ● | S | Completing a technology grants culture equal to a tenth of its cost. |
 | The House of Wisdom | Scientific · Magisterial | 3 | ◆ | S | Towns working an Academy build wonders 30% faster. |
@@ -893,7 +893,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Commission: The Apocrypha | Devotion · Magisterial | 2 | ◆ | S | Goal: reroll six times. Reward: a hand you reroll deals one extra card. |
 | The Festival Calendar | Devotion · Magisterial | 2 | ◆ | P | Cities keeping a rite gain +3% culture and +3% faith for every three points of spare happiness. |
 | The Ambarvalia | Expansionist · Devotion | 0 | ● | P | Each town gains +1 faith for every two improved tiles. |
-| The Monastery Libraries | Devotion · Scientific | 1 | ● | P | Towns with a Shrine may buy science buildings with faith. Temples give +2 science. |
+| The Monastery Libraries | Devotion · Scientific | 1 | ● | P | Towns with a Shrine may buy science buildings with faith. Altars give +2 science. |
 | The Shrine Guards | Dominion · Devotion | 1 | ● | S | Towns with a Shrine may buy melee units with faith. |
 | The Blessed Forges | Devotion · Scientific | 1 | ◆ | S | Improved strategic resources gain +1 faith and +1 production. |
 | The Schoolmen's Charter | Devotion · Scientific | 2 | ◆ | S | Opens Scholasticism, which unlocks the Cathedral School: +2 science for each faith building in its town, doubled while the town keeps a rite. |

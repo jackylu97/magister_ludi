@@ -228,6 +228,10 @@ as buying outright.
   "Each of these is a wonder — it must be built, not bought" once.
 - When a shelf has two or more shared reasons, each line and each dash it
   covers carry the same small number.
+- No building needs another building since 2026-12-21, so no row is refused
+  for a missing building. A Cathedral in a town that follows no religion is
+  refused in the gate's words ("Cathedral can be built only in a town that
+  follows a religion, and Aldermarch follows none").
 - A dash whose reason the row already prints adds nothing: a unit greyed for
   its missing horses, or a harbour inland, is refused for sale in the same
   words its row already shows.

@@ -1632,7 +1632,8 @@ describe('city yields', () => {
     // The monument's two, the town's own one, and the palace's note (2026-09-08).
     expect(smallFlats.culture).toBe(CITIES.baseCulturePerCity + 2 + CITIES.palaceCulture);
     expect(smallFlats.food).toBe(CITIES.baseCityYields.food + granary.food);
-    // The Library supplies the same flat amount at either population.
+    // The Library supplies its flat amount in a town of one. Since 2026-12-21
+    // it also pays 1 science for every 4 citizens, so it adds one at four.
     expect(smallFlats.science).toBe(
       CITIES.sciencePerPop + library.science + CITIES.palaceScience,
     );
@@ -1649,7 +1650,7 @@ describe('city yields', () => {
     // fraction that falls out is what the pool banks.
     const factor = yieldFactor(meterEffects(state, city.ownerId), 'science');
     expect(foldCity(state, city).science).toBe(
-      (4 * CITIES.sciencePerPop + library.science + CITIES.palaceScience) *
+      (4 * CITIES.sciencePerPop + library.science + 1 + CITIES.palaceScience) *
         factor,
     );
   });
@@ -3142,9 +3143,10 @@ describe('setCityProduction', () => {
   it('replaces the whole queue, in the order given', () => {
     const state = flatState();
     const city = plant(state, 0, 8, 5);
-    // Monuments moved to Stonecraft in the Age I rework, and this test is about
-    // the queue rather than about the tree, so the seat is simply given it.
-    state.players[0]!.techsResearched.push('husbandry', 'earthenware', 'stonecraft');
+    // The Monument has moved between nodes more than once (Calendar since
+    // 2026-12-21), and this test is about the queue rather than about the
+    // tree, so the seat is simply given it.
+    state.players[0]!.techsResearched.push('husbandry', 'earthenware', 'stonecraft', 'calendar');
     bumpRevision(state);
     const queue = [
       { kind: 'building', id: 'monument' },

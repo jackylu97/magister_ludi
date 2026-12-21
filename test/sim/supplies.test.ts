@@ -155,12 +155,12 @@ const FAITH_ON_LIBRARY: CardEffect = {
 
 describe('building yields during a single read', () => {
   it('counts indexed building effects like individual full package readings', () => {
-    const { state, city } = town('library', 'temple', 'monument', 'granary', 'workshop');
+    const { state, city } = town('library', 'altar', 'monument', 'granary', 'workshop');
     lendBuildingEffects('library', [{ kind: 'pays', where: 'city', gold: 2 }]);
     seat(state, CARD_A, [
       { kind: 'pays', where: 'city', faith: 1, scope: { test: 'all', of: [
         { test: 'hasBuilding', building: 'library' },
-        { test: 'hasBuilding', building: 'temple' },
+        { test: 'hasBuilding', building: 'altar' },
         { test: 'hasBuilding', building: 'library' },
       ] } },
       { kind: 'pays', where: 'city', basis: 'count', count: 'buildingsOfKind',
@@ -198,7 +198,7 @@ describe('building yields during a single read', () => {
   it('keeps local effects separate and clears them when a read throws', () => {
     lendBuildingEffects('library', [FAITH_ON_LIBRARY]);
     const a = town('library');
-    const b = town('temple');
+    const b = town('altar');
     const read = (fixture: typeof a) => ({
       effects: liveCityEffects(fixture.state, fixture.city),
       lines: explainCardCityYields(fixture.state, fixture.city),
@@ -243,7 +243,7 @@ describe('building yields during a single read', () => {
 
 describe('a building’s own counted lines are in its package', () => {
   it('holds the Cathedral School’s science, and its count of faith suppliers ends', () => {
-    const { state, city } = town('cathedralSchool', 'shrine', 'temple');
+    const { state, city } = town('cathedralSchool', 'shrine', 'altar');
     const faith = suppliers(state, city, 'faith');
     // The school, the Shrine and the Temple at least: all three are faith
     // buildings, and the school counts itself.
@@ -259,7 +259,7 @@ describe('a building’s own counted lines are in its package', () => {
   });
 
   it('lets a doubler on the school double its counted science', () => {
-    const { state, city } = town('cathedralSchool', 'shrine', 'temple');
+    const { state, city } = town('cathedralSchool', 'shrine', 'altar');
     const science = foldBuildingPackage(explainBuildingPackage(state, city, 'cathedralSchool')).science;
     expect(science).toBeGreaterThan(0);
     seat(state, CARD_A, [{ kind: 'buildingYieldPercent', building: 'cathedralSchool', percent: 100 }]);
@@ -288,7 +288,7 @@ describe('a building’s own counted lines are in its package', () => {
         scope: { test: 'hasBuilding', building: 'library' },
       },
     ]);
-    const { state, city } = town('library', 'temple');
+    const { state, city } = town('library', 'altar');
     const byRows = townBuildings(state, city).filter((id) => buildingRowSupplies(id, 'faith')).length;
     expect(byRows).toBeGreaterThanOrEqual(1);
     // The town counts the Library among the buildings that supply faith.
@@ -360,11 +360,11 @@ describe('the rows that counted science buildings', () => {
     expect(townPays(state, city, 'aryabhata', 'faith')).toBe(base + 1);
     // A Temple pays no science by its row; a card that puts science on it
     // makes it supply science.
-    city.buildings.push('temple');
+    city.buildings.push('altar');
     bumpRevision(state);
     expect(townPays(state, city, 'aryabhata', 'faith')).toBe(base + 1);
     seat(state, CARD_B, [
-      { kind: 'pays', where: 'city', science: 1, scope: { test: 'hasBuilding', building: 'temple' } },
+      { kind: 'pays', where: 'city', science: 1, scope: { test: 'hasBuilding', building: 'altar' } },
     ]);
     expect(townPays(state, city, 'aryabhata', 'faith')).toBe(base + 2);
   });

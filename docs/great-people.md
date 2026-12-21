@@ -257,7 +257,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Ilimilku | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +2 production, +2 culture in every coastal city |  |
 | Senenmut | Engineer | ◆ strong | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +6 production in every city with a mountain hex inside its borders |  |
 | Amenhotep son of Hapu | Engineer | ○ situational | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +4 production and +15% production toward wonders, in your capital |  |
-| Bezalel | Engineer | ○ situational | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +1 production and +1 faith in every city per Temple there |  |
+| Bezalel | Engineer | ○ situational | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +1 production and +1 faith in every city per Altar there |  |
 | Ea-nāṣir | Merchant | ● defining | The Fair in every city | Customs House (+4 gold) | +2 gold on every hex with a Mine · -2 happiness |  |
 | Kushim | Merchant | ◆ strong | The Fair in every city | Customs House (+4 gold) | +2 gold in every city with a Granary |  |
 | Aššur-idī | Merchant | ○ situational | The Fair in every city | Customs House (+4 gold) | +2 gold in every city but your capital |  |
@@ -342,7 +342,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Maria Hebraea | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | +1 science on every hex with a Mine |  |
 | Euclid | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | +30% production toward Libraries · +30% production toward Universities · +30% production toward Observatories |  |
 | Ban Zhao | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | +3 science in your capital · +1 authority capacity |  |
-| Sophocles | Artist | ◆ strong | The Festival in every city | Landmark (+4 culture) | Amphitheaters supply +1 happiness · +1 culture in every city with an Amphitheater |  |
+| Sophocles | Artist | ◆ strong | The Festival in every city | Landmark (+4 culture) | Festival Courts supply +1 happiness · +1 culture in every city with a Festival Court |  |
 | Tiruvalluvar | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +2 culture on every hex with a Plantation |  |
 | Auvaiyar | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | while you are at peace: +3 culture in every city |  |
 | Hero of Alexandria | Engineer | ◆ strong | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +1 science per building in your cities that supplies production |  |
@@ -367,7 +367,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Roger Bacon | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | completing a technology grants +15% food and +15% production in every city for 3 turns | proposed name, family and tier (fold-in 2026-09-09) — yours to change |
 | Āryabhaṭa | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | Each building that supplies science gains +1 faith · Each building that supplies science gains +1 renown per turn |  |
 | Murasaki Shikibu | Artist | ◆ strong | The Festival in every city | Landmark (+4 culture) | +4 culture per melee unit in the field |  |
-| Rūmī | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | your Temples pay +100%, counted after every other bonus on them |  |
+| Rūmī | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | your Altars pay +100%, counted after every other bonus on them |  |
 | Sei Shōnagon | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +5% culture in every city per unique luxury there |  |
 | al-Jazarī | Engineer | ◆ strong | 60 production × age and The Harvest Feast | Manufactory (+4 production) | your buildings that supply production pay +40%, counted after every other bonus on them |  |
 | Su Song | Engineer | ○ situational | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +1 production, +1 science on every hex with a Mine, in every city with a Workshop |  |
@@ -380,7 +380,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Tomoe Gozen | General | ◆ strong | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +3 combat strength for mounted units · +3 combat strength for units with a ranged attack |  |
 | Jan Žižka | General | ○ situational | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +5 combat strength when defending while fortified |  |
 | El Cid | General | ○ situational | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +6 combat strength inside the borders of a city you captured |  |
-| Mimar Sinan | Engineer | ○ situational | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +2 production, +2 culture in every city with a Temple |  |
+| Mimar Sinan | Engineer | ○ situational | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +2 production, +2 culture in every city with an Altar |  |
 | Paracelsus | Scholar | ● defining | The Symposium in every city | Academy (+4 science) | +20% science and -1 happiness in every city |  |
 | Tycho Brahe | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | +2 science on every hill hex beside a mountain |  |
 | John Dee | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | when spent, open 2 free Order drafts |  |

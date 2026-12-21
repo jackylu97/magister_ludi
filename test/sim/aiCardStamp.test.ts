@@ -74,7 +74,7 @@ function board(): GameState {
     for (const [row, population] of [[3, 6], [10, 3]] as const) {
       const city = foundCityAt(state, player.id, at(state, 3 + player.id * 12, row));
       city.population = city.largestSize = population;
-      city.buildings.push('market', 'library', 'monument', 'workshop', 'temple');
+      city.buildings.push('market', 'library', 'monument', 'workshop', 'altar');
       refreshCityDerived(state, city);
     }
   }

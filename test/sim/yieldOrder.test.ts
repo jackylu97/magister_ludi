@@ -223,7 +223,7 @@ describe('the hex is folded before the town reads it', () => {
 describe('the town folds its flats before it meets a percentage', () => {
   it('c. takes a building share over the row plus the law’s lines on it, as a flat', () => {
     const { state, city } = bench();
-    city.buildings.push('temple');
+    city.buildings.push('altar');
     bumpRevision(state);
     // Rule input 8 pays +3 culture in a town with a Temple — a `cityYields` line
     // whose scope names the building, which is what `explainBuildingPackage`
@@ -245,7 +245,7 @@ describe('the town folds its flats before it meets a percentage', () => {
     expect(quote.percents.some((line) => line.source.includes('Rule input 9'))).toBe(false);
     const withoutSynod = (() => {
       const g = bench();
-      g.city.buildings.push('temple');
+      g.city.buildings.push('altar');
       bumpRevision(g.state);
       slot(g.state, 0, 'privatePatronage');
       return explainCity(g.state, g.city).flats;
@@ -346,7 +346,7 @@ describe('the empire folds its own lines before its own stage', () => {
     const { state, city } = bench();
     // A faith rate for the conversion to read, an empire card that reads it,
     // and a payroll the treasury cannot pay: one income line and one bill.
-    city.buildings.push('shrine', 'temple');
+    city.buildings.push('shrine', 'altar');
     bumpRevision(state);
     hold(state, 0, 'theDelianLeague'); // +1 gold per faith per turn, at empire scale
     for (let i = 0; i < 8; i++) createUnit(state, 0, 'warrior', city.col, city.row);
@@ -394,7 +394,7 @@ describe('the empire folds its own lines before its own stage', () => {
 
   it('g. leaves the city stage out of the empire’s own fold', () => {
     const { state, city } = bench();
-    city.buildings.push('shrine', 'temple');
+    city.buildings.push('shrine', 'altar');
     bumpRevision(state);
     hold(state, 0, 'theDelianLeague');
     // A card's `stage: 'empire'` percentage is written about a **town** and is

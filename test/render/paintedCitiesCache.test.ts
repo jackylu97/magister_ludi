@@ -140,7 +140,7 @@ describe('the painted city recipes', () => {
       ['tier', (state) => { state.players[0]!.techsResearched = [...state.players[0]!.techsResearched, 'currency', 'kingship', 'irrigation']; }],
       ['walls', (_state, city) => { city.buildings = [...city.buildings, 'palisade']; }],
       ['shrine', (_state, city) => { city.buildings = [...city.buildings, 'shrine']; }],
-      ['temple', (_state, city) => { city.buildings = [...city.buildings, 'temple']; }],
+      ['temple', (_state, city) => { city.buildings = [...city.buildings, 'altar']; }],
       ['wonders', (_state, city) => { city.buildings = [...city.buildings, 'pyramids']; }],
       ['capital', (state) => { state.cities.reverse(); }],
     ];

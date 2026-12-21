@@ -471,7 +471,8 @@ describe('a building is priced by its size and its column', () => {
     // Four rows read off the standard, one per size, across the tree.
     expect(buildingProductionCost('granary')).toBe(30);
     expect(buildingProductionCost('market')).toBe(89);
-    expect(buildingProductionCost('cathedral')).toBe(397);
+    // The Cathedral moved to Castellany, column 9, on 2026-12-21.
+    expect(buildingProductionCost('cathedral')).toBe(520);
     expect(buildingProductionCost('university')).toBe(520);
   });
 
@@ -485,7 +486,7 @@ describe('a building is priced by its size and its column', () => {
     // A later row says which column made it dear.
     expect(explainBuildingCost('cathedral').map((line) => line.source)).toEqual([
       'Large building',
-      'Column 8 ×6.62',
+      'Column 9 ×8.67',
     ]);
     // A wonder is a building row and takes the same rule: `wonder` is a size
     // here and a production category there, never a pricing exception.
@@ -671,8 +672,9 @@ describe('the palisade is a wall the town built', () => {
     expect(buildingCityStat(city, 'sight')).toEqual([]);
   });
 
-  it('unlocks the Palisade with Stonecraft and the Monument with Pottery', () => {
-    expect(techGifts('earthenware')).toContainEqual(expect.objectContaining({ kind: 'building', id: 'monument' }));
+  it('unlocks the Palisade with Stonecraft and the Monument with Calendar', () => {
+    // The Monument moved from Pottery to Calendar on 2026-12-21.
+    expect(techGifts('calendar')).toContainEqual(expect.objectContaining({ kind: 'building', id: 'monument' }));
     const gifts = techGifts('stonecraft').filter((gift) => gift.kind === 'building');
     expect(gifts.map((gift) => gift.id)).toEqual([
       'palisade',

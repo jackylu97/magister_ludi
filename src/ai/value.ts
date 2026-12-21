@@ -96,6 +96,7 @@ import {
   buildingDef,
   buildingRowSupplies,
   isBuildingId,
+  isBuildingOfCategory,
   isPublicWork,
   isWonder,
 } from '../sim/buildingData';
@@ -1187,7 +1188,7 @@ export function explainBuildingRow(
  *   · **a Doctrine offer** (`doctrineDraft`, the Theatre of Dionysus): the bot's
  *     price for a Doctrine offer (`doctrineOfferWorth`), the reading a commission's
  *     Doctrine offer takes. A Doctrine is held for good, so it is a rate;
- *   · **a building, free** (`building`, the Theatre's Amphitheatre): the hammers
+ *   · **a building, free** (`building`, the Theatre's Festival Court): the hammers
  *     it would cost this seat to raise (`buildingProductionCost`), as a lump.
  *     Nothing in a town that already holds it, because the grant then does not
  *     land.
@@ -1242,7 +1243,7 @@ function completionGrantTerm(
  * **A building's written effects.** A wonder or a capstone is read by the empire's
  * walk, so its rows say which towns they reach. An ordinary building's rows reach only
  * the town it stands in (`cityBuildingEffects`), so a counted row is read in that town
- * (batch DT19b): an Amphitheatre pays for its own town's citizens, not the realm's.
+ * (batch DT19b): a Festival Court pays for its own town's citizens, not the realm's.
  * With no town named, it is read for the mean town. Its other rows, such as a Workshop's
  * bonus, still read the realm. That over-read is older than this batch, and fixing it
  * would re-price every shelf at once, so it is left for its own change.
@@ -1564,6 +1565,7 @@ export const BUILDING_ROW_SILENT: Readonly<Record<string, string>> = {
   deferred: 'the half of the row that is not built; there is nothing to price',
   placeholder: 'a stand-in row’s own confession, read by the data tests',
   category: 'a label the caravan reads — what it pays a route is priced in `routeYields.ts`, folded by `routeOutlook`',
+  alsoCategory: 'a second kind the row counts as; the card readings that name a kind ask `isBuildingOfCategory`, and the caravan’s count does too',
   size: 'the price, not the worth: `explainBuildingCost`, which every caller charges as cost and turns',
   column: 'the price again — the column a row with no node is priced at',
   costPercent:
@@ -1592,7 +1594,7 @@ export const BUILDING_ROW_SILENT: Readonly<Record<string, string>> = {
   unlockedByLeader: 'availability again, one table over — the figure’s own sheet names it, asked by `isUnlocked` before the fold',
   worldUnlockTech: 'availability, asked by `isUnlocked` before the fold',
   followingOnly: 'availability, asked of the congregation by `purchaseError` before the fold',
-  requiresBuilding: 'the chain’s one link, refused by `buildError` in the parent’s own name',
+  requiresReligion: 'availability in one town, asked by `buildError` of the town’s religion before the fold',
   requiresSite: 'a refusal rather than a worth — `siteRefusal` prints the simulation’s own sentence for the sited rows',
   oncePerEmpire: 'one per realm: a refusal `buildError` makes, which a card may lift (batch C7) — never a worth',
   empireBuilding:
@@ -2036,9 +2038,8 @@ function scorePays(effect: CardPaysEffect, ctx: ValueContext, town?: City): numb
       // What the town holds for the row's effects, a card's grant included
       // (`townBuildings`, Expansionist batch E13), as the fold pays it.
       for (const id of townBuildings(ctx.state, city)) {
-        const def = buildingDef(id);
-        if (def.category !== effect.category) continue;
-        const base = def[effect.from as Voice] ?? 0;
+        if (effect.category === undefined || !isBuildingOfCategory(id, effect.category)) continue;
+        const base = buildingDef(id)[effect.from as Voice] ?? 0;
         if (base === 0) continue;
         sum += voiceWeight(ctx, effect.to as Voice) * base;
       }
@@ -2593,7 +2594,7 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
           total += want.worth;
           if (item.kind === 'building') {
             if (effect.on !== 'building' && effect.on !== 'all' && effect.on !== 'everyPurchase') continue;
-            if (effect.buildingCategory && buildingDef(item.id).category !== effect.buildingCategory) continue;
+            if (effect.buildingCategory && !isBuildingOfCategory(item.id, effect.buildingCategory)) continue;
             if (effect.buildingFilter && !buildingMatchesAge(item.id, ctx.age, effect.buildingFilter)) continue;
           } else if (effect.on === 'building' || !unitMatches(item.id, effect.class)) continue;
           eligible += want.worth;
@@ -7040,12 +7041,10 @@ function explainHexCounted(effect: CardPaysEffect, ctx: ValueContext, card?: Car
  * own cost exactly, which is the common case and the one the tests pin.
  *
  * The gate is `buildError`, the simulation's own — the tech, the age marker, the
- * site, the world's one copy of a wonder, **the parent a chained row wants
- * standing** (`BuildingDef.requiresBuilding`) and **a row the cut withdrew**
- * (`retired`) are all its and none of them is restated here. That is why the
- * fewer-things chains cost this file nothing: a University's potential is
- * already gated on a Library standing, because the town is handed in and the
- * simulation answers for it. The one clause this file adds is not a rule but the count's own
+ * site, the world's one copy of a wonder, the Cathedral's town that follows a
+ * religion (`BuildingDef.requiresReligion`) and **a row the cut withdrew**
+ * (`retired`) are all its and none of them is restated here, because the town
+ * is handed in and the simulation answers for it. The one clause this file adds is not a rule but the count's own
  * arithmetic: a town that already holds the row is realized, not potential (see
  * the loop). Bounded by construction: towns × the building table once, asked of
  * a card that is being appraised rather than per turn of a game.
@@ -7072,12 +7071,12 @@ function potentialTownsFor(
     effect.building !== undefined
       ? [effect.building]
       : effect.category !== undefined
-        ? BUILDING_IDS.filter((id) => buildingDef(id).category === effect.category)
+        ? BUILDING_IDS.filter((id) => isBuildingOfCategory(id, effect.category!))
         : // The list form (`buildingsOfCategories`) — the same reading with more
           // than one word in it, so a row counting science *and* faith houses has
           // a promise half like every other row that names what a town builds.
           effect.categories !== undefined && effect.categories.length > 0
-          ? BUILDING_IDS.filter((id) => effect.categories?.includes(buildingDef(id).category))
+          ? BUILDING_IDS.filter((id) => effect.categories?.some((kind) => isBuildingOfCategory(id, kind)))
           : effect.count === 'publicWorks'
             ? BUILDING_IDS.filter(isPublicWork)
             : // The buildings that supply a voice (batch R2b): the rows whose
@@ -11933,7 +11932,7 @@ function readFaithShelf(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: Valu
   for (const id of BUILDING_IDS) {
     const def = buildingDef(id);
     if (isWonder(id) || def.endsTheGame === true) continue;
-    if (effect.buildingCategory !== undefined && def.category !== effect.buildingCategory) continue;
+    if (effect.buildingCategory !== undefined && !isBuildingOfCategory(id, effect.buildingCategory)) continue;
     const price = Math.floor(buildingProductionCost(id, ctx.state, ctx.playerId) * rate);
     if (price <= 0) continue;
     const bag: YieldBag = {};

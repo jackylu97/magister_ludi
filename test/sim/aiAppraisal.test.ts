@@ -398,8 +398,8 @@ describe('the route scorer', () => {
     'university',
     'monument',
     'hallOfDeeds',
-    'amphitheater',
-    'amphitheater',
+    'festivalCourt',
+    'festivalCourt',
     'forum',
     'courthouse',
     'cathedralSchool',
@@ -1109,9 +1109,10 @@ describe('the delay discount', () => {
     const { state, player, cities } = towns(6);
     for (const city of cities.slice(0, 2)) city.buildings.push('monument');
     bumpRevision(state);
-    // The row's own gate is the simulation's: without Stonecraft `buildError`
-    // refuses every town and the potential is honestly nought.
-    for (const step of researchExpansion(state, 0, 'stonecraft')) {
+    // The row's own gate is the simulation's: without Calendar, which opens the
+    // Monument since 2026-12-21, `buildError` refuses every town and the
+    // potential is honestly nought.
+    for (const step of researchExpansion(state, 0, 'calendar')) {
       if (!player.techsResearched.includes(step)) player.techsResearched.push(step);
       bumpRevision(state);
     }
@@ -1780,9 +1781,10 @@ describe('the tech chain', () => {
     // left to pay** and its buildings still outstanding, so every town's build
     // arm sees them as steps — which is the next test, and the measured half of
     // it is in `docs/bot-priorities.md` (buildings standing at t75, 30 → 55).
-    const { state, player, cities } = chained(2, 'letters');
+    // Chronology opens the Library since 2026-12-21.
+    const { state, player, cities } = chained(2, 'theLongCount');
     const ctx = valueContext(state, player);
-    const chain = liveChains(state, player, ctx).find((live) => live.goal === 'letters');
+    const chain = liveChains(state, player, ctx).find((live) => live.goal === 'theLongCount');
     expect(chain).toBeDefined();
     expect(chain!.held).toBe(true);
     expect(chain!.remainingBeakers).toBe(0);
@@ -1795,7 +1797,7 @@ describe('the tech chain', () => {
     for (const city of cities) city.buildings.push('library');
     bumpRevision(state);
     const after = liveChains(state, player, valueContext(state, player));
-    const still = after.find((live) => live.goal === 'letters');
+    const still = after.find((live) => live.goal === 'theLongCount');
     expect(still?.steps.some((step) => step.id === 'library') ?? false).toBe(false);
   });
 
@@ -2431,7 +2433,7 @@ describe('the engine shapes, priced', () => {
     ];
     const bare = priced(each);
     const built = priced(each, (state, _player, city) => {
-      city.buildings.push('temple');
+      city.buildings.push('altar');
       bumpRevision(state);
     });
     expect(bare).toBe(0);
@@ -2458,7 +2460,7 @@ describe('the engine shapes, priced', () => {
     const share: CardEffect[] = [{ kind: 'buildingYieldPercent', pays: 'faith', percent: 100 }];
     const bare = priced(share);
     const built = priced(share, (_state, _player, city) => {
-      city.buildings.push('temple');
+      city.buildings.push('altar');
       bumpRevision(_state);
     });
     expect(bare).toBe(0);
@@ -2469,16 +2471,16 @@ describe('the engine shapes, priced', () => {
     // Rumi's shape: double the temples. A card that puts science on temples
     // puts that science in the Temple's package, so the share is worth more
     // beside it, as step 9 pays it.
-    const share: CardEffect[] = [{ kind: 'buildingYieldPercent', building: 'temple', percent: 100 }];
+    const share: CardEffect[] = [{ kind: 'buildingYieldPercent', building: 'altar', percent: 100 }];
     const bare = priced(share, (state, _player, city) => {
-      city.buildings.push('temple');
+      city.buildings.push('altar');
       bumpRevision(state);
     });
     let undo = (): void => undefined;
     const dressed = priced(share, (state, player, city) => {
-      city.buildings.push('temple');
+      city.buildings.push('altar');
       undo = fixture(state, player, 0, 'theHearthFire', [
-        { kind: 'pays', where: 'city', science: 2, scope: { test: 'hasBuilding', building: 'temple' } },
+        { kind: 'pays', where: 'city', science: 2, scope: { test: 'hasBuilding', building: 'altar' } },
       ]);
     });
     undo();
@@ -2705,7 +2707,7 @@ describe('the engine shapes, priced', () => {
     };
     const { state, player, city } = board();
     const before = explainCounted(effect, valueContext(state, player));
-    city.buildings.push('library', 'temple');
+    city.buildings.push('library', 'altar');
     bumpRevision(state);
     const after = explainCounted(effect, valueContext(state, player));
     expect(before.terms[0]!.value).toBe(0);
@@ -3060,11 +3062,11 @@ describe('the whole deck, priced (batch H2)', () => {
     ];
     const { state, player, city } = board();
     expect(scoreEffects(share, valueContext(state, player))).toBe(0);
-    city.buildings.push('temple');
+    city.buildings.push('altar');
     bumpRevision(state);
     refreshCityDerived(state, city);
     const ctx = valueContext(state, player);
-    const faith = buildingDef('temple').faith ?? 0;
+    const faith = buildingDef('altar').faith ?? 0;
     expect(faith).toBeGreaterThan(0);
     expect(scoreEffects(share, ctx)).toBe(faith * ctx.ai.weights.science[ctx.age - 1]!);
   });
@@ -3154,7 +3156,7 @@ describe('the whole deck, priced (batch H2)', () => {
     // `explainEmpireCardYields`, so an engine whose lines land at empire scale
     // is no longer worth exactly zero to the margin.
     const { state, player, city } = board();
-    city.buildings.push('shrine', 'temple');
+    city.buildings.push('shrine', 'altar');
     bumpRevision(state);
     refreshCityDerived(state, city);
     const before = foldEmpireRates(state, player.id).goldPerTurn ?? 0;

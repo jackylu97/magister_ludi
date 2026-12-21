@@ -351,10 +351,10 @@ describe('the fold', () => {
       'shrine',
       'granary',
       'library',
-      'temple',
+      'altar',
       'market',
       'garden',
-      'amphitheater',
+      'festivalCourt',
     ] as BuildingId[]) {
       if (!city.buildings.includes(id)) city.buildings.push(id);
     }

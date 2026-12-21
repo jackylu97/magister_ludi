@@ -290,7 +290,7 @@ describe('the bots’ price of the new card and moments', () => {
   it('prices The Pilgrim Staff at the faith a turn brings in', () => {
     const state = bareState();
     const city = town(state, 5, 5, 4);
-    city.buildings.push('shrine', 'temple');
+    city.buildings.push('shrine', 'altar');
     refreshCityDerived(state, city);
     bumpRevision(state);
     const ctx = valueContext(state, playerById(state, 0)!);

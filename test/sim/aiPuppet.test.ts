@@ -88,8 +88,22 @@ function bench(options: {
   return { state, puppet };
 }
 
-/** The four rows every fixture here has already raised before it asks anything. */
-const CHEAP_ROWS: BuildingId[] = ['monument', 'granary', 'shrine', 'palisade'];
+/**
+ * The cheap rows every fixture here has already raised before it asks anything.
+ * The Well, the Kiln and the Tablet House joined on 2026-12-21: they are the
+ * small rows of the first age, so a town raises them before a Library.
+ */
+const CHEAP_ROWS: BuildingId[] = ['monument', 'granary', 'shrine', 'palisade', 'well', 'kiln', 'tabletHouse'];
+
+/**
+ * The bench the switch tests read: the cheap rows and the Stone Walls are up,
+ * in a town of three. Here the Festival Court outscores The Fair by more than
+ * `puppet.switchMargin`. Until 2026-12-21 these tests named the Library. It
+ * then moved to Chronology and became a medium row with a larger wage, and on
+ * this bench it no longer beats The Fair at any town size.
+ */
+const RAISED: BuildingId[] = [...CHEAP_ROWS, 'stoneWalls'];
+const SMALL_TOWN = 3;
 
 /** Everything a town of this age could hold, so that nothing is left to raise. */
 const EVERYTHING: BuildingId[] = [
@@ -104,7 +118,7 @@ const EVERYTHING: BuildingId[] = [
   'caravanserai',
   'bourse',
   'highTemple',
-  'temple',
+  'altar',
   'stoneWalls',
   'university',
   'bazaar',
@@ -123,7 +137,7 @@ describe('what a puppet raises', () => {
     // emergent reading rather than a rule anybody wrote, and that is why it is
     // worth pinning: the day the meter's price stops moving, this fails.
     const { state, puppet } = bench({
-      buildings: ['granary', 'shrine'] as BuildingId[],
+      buildings: ['granary', 'shrine', 'well', 'kiln', 'tabletHouse'] as BuildingId[],
       extraTowns: 5,
     });
     const chosen = pick(state, puppet);
@@ -133,15 +147,15 @@ describe('what a puppet raises', () => {
   });
 
   it('raises the yield row over a project when there is one worth raising', () => {
-    // The cheap rows are up, so what is left is the maintained ones — a Library
-    // against the city projects. A project pays once, on completion, and the
-    // Library is beakers minus a wage, so this is exactly the comparison the
-    // puppet profile's thumb decides, and the thumb was re-cut on this bench.
-    const { state, puppet } = bench({ buildings: CHEAP_ROWS });
-    expect(buildError(state, 0, 'building', 'library', puppet)).toBeNull();
+    // The cheap rows and the Stone Walls are up, so what is left is the
+    // maintained ones: a Festival Court against the city projects. A project
+    // pays once, on completion, and the Festival Court is culture minus a wage.
+    // This is the comparison the puppet profile's thumb decides.
+    const { state, puppet } = bench({ buildings: RAISED, population: SMALL_TOWN });
+    expect(buildError(state, 0, 'building', 'festivalCourt', puppet)).toBeNull();
     expect(buildError(state, 0, 'project', 'fair', puppet)).toBeNull();
     const chosen = pick(state, puppet);
-    expect(chosen).toEqual({ kind: 'building', id: 'library' });
+    expect(chosen).toEqual({ kind: 'building', id: 'festivalCourt' });
   });
 
   it('falls back to a project when there is nothing left to raise', () => {
@@ -161,12 +175,13 @@ describe('a puppet re-decides', () => {
     // queue is non-empty for the rest of the game and the two doors that give a
     // puppet something to build both only ever fired on an empty one.
     const { state, puppet } = bench({
-      buildings: CHEAP_ROWS,
+      buildings: RAISED,
+      population: SMALL_TOWN,
       queue: [{ kind: 'project', id: 'fair' }],
     });
     expect(puppetRedecision(state, state.players[0]!, puppet)).toEqual({
       kind: 'building',
-      id: 'library',
+      id: 'festivalCourt',
     });
   });
 
@@ -181,14 +196,15 @@ describe('a puppet re-decides', () => {
 
   it('compares a building and a project even when their display names match', () => {
     const { state, puppet } = bench({
-      buildings: CHEAP_ROWS,
+      buildings: RAISED,
+      population: SMALL_TOWN,
       queue: [{ kind: 'project', id: 'fair' }],
     });
     const project = projectDef('fair');
     const original = project.name;
     try {
-      project.name = buildingDef('library').name;
-      expect(puppetRedecision(state, state.players[0]!, puppet)).toEqual({ kind: 'building', id: 'library' });
+      project.name = buildingDef('festivalCourt').name;
+      expect(puppetRedecision(state, state.players[0]!, puppet)).toEqual({ kind: 'building', id: 'festivalCourt' });
     } finally {
       project.name = original;
     }
@@ -218,32 +234,33 @@ describe('a puppet re-decides', () => {
 
   it('defends the project by puppet.switchMargin, and the knob turns', () => {
     // A knob that turns nothing is a dial wearing a number. Same board, same
-    // scorer: at a margin of nought the Library wins, and at a margin wide
-    // enough to swallow it the town keeps its project.
+    // scorer: at a margin of nought the Festival Court wins, and at a margin
+    // wide enough to swallow it the town keeps its project.
     //
     // The margin is a share of the project's own score, so the project must
-    // score above nought and below the Library. A city project pays on
+    // score above nought and below the Festival Court. A city project pays on
     // completion (2026-12-20), and on this bench an unstarted one is too far
     // off to score anything. So the test banks hammers toward it until it
     // scores in that band, and reads the margin it needs from the two scores.
     const { state, puppet } = bench({
-      buildings: CHEAP_ROWS,
+      buildings: RAISED,
+      population: SMALL_TOWN,
       queue: [{ kind: 'project', id: 'fair' }],
     });
     const player = state.players[0]!;
     expect(aiJson.puppet.switchMargin).toBeGreaterThan(0);
     const cost = queueItemCost(state, 0, { kind: 'project', id: 'fair' })!;
-    let scores: { project: number; library: number } | null = null;
+    let scores: { project: number; court: number } | null = null;
     for (let banked = 0; banked < cost && scores === null; banked += 1) {
       puppet.hammerBasket = banked;
       bumpRevision(state);
       const ranked = productionTable(state, player, puppet).ranked;
       const project = ranked.find((row) => row.item.kind === 'project' && row.item.id === 'fair')?.score ?? 0;
-      const library = ranked.find((row) => row.item.kind === 'building' && row.item.id === 'library')?.score ?? 0;
-      if (project > 0 && project < library) scores = { project, library };
+      const court = ranked.find((row) => row.item.kind === 'building' && row.item.id === 'festivalCourt')?.score ?? 0;
+      if (project > 0 && project < court) scores = { project, court };
     }
     expect(scores).not.toBeNull();
-    const wide = (2 * scores!.library) / scores!.project;
+    const wide = (2 * scores!.court) / scores!.project;
     const quiet = { switchMargin: 0, strandWeight: 0 };
     expect(withAiTuning({ puppet: quiet }, () => puppetRedecision(state, player, puppet))).not.toBeNull();
     expect(
@@ -255,7 +272,8 @@ describe('a puppet re-decides', () => {
 describe('the switch as a command', () => {
   it('promotes the row in front of the conversion, which is never cancelled', () => {
     const { state, puppet } = bench({
-      buildings: CHEAP_ROWS,
+      buildings: RAISED,
+      population: SMALL_TOWN,
       queue: [{ kind: 'project', id: 'fair' }],
     });
     const player = state.players[0]!;
@@ -270,7 +288,8 @@ describe('the switch as a command', () => {
     // Clause 4 of the ruling: the switch is its own decision line, and the
     // subject already says whose choice it was not.
     const { state, puppet } = bench({
-      buildings: CHEAP_ROWS,
+      buildings: RAISED,
+      population: SMALL_TOWN,
       gold: 45,
       boughtToday: true,
       queue: [{ kind: 'project', id: 'fair' }],
@@ -278,13 +297,13 @@ describe('the switch as a command', () => {
     const decision = nextBotDecision(state, 0);
     expect(decision).not.toBeNull();
     expect(decision!.subject).toBe(`${puppet.name} (puppet)`);
-    expect(decision!.summary).toBe(`${puppet.name} turns from The Fair to Library.`);
+    expect(decision!.summary).toBe(`${puppet.name} turns from The Fair to Festival Court.`);
     expect(decision!.command).toEqual({
       type: 'setCityProduction',
       playerId: 0,
       cityId: puppet.id,
       queue: [
-        { kind: 'building', id: 'library' },
+        { kind: 'building', id: 'festivalCourt' },
         { kind: 'project', id: 'fair' },
       ],
     });

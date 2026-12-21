@@ -168,7 +168,7 @@ describe('the new readings', () => {
     const city = town(g);
     addBuilding(g.state, city, 'shrine', 'gold');
     addBuilding(g.state, city, 'granary', 'gold');
-    addBuilding(g.state, city, 'temple', 'faith');
+    addBuilding(g.state, city, 'altar', 'faith');
     const count = (extra: Record<string, unknown>) =>
       countOf(
         g.state,

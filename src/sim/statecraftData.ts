@@ -1123,7 +1123,7 @@ export type CityScope =
    * disagree about how many there are.
    *
    * The shelf is `BuildingDef.category`, the one word every row declares, so an
-   * eighth amphitheatre joins every card written on it without an edit here —
+   * eighth festival court joins every card written on it without an edit here —
    * `CardPaysEffect.category`'s bargain one table over. `atLeast` is on the row
    * rather than fixed here for `queueDepth`'s reason: the figure is the card's,
    * and a row wanting three of them is a JSON row. Inclusive, exactly as
@@ -3490,7 +3490,7 @@ export type FirstKind =
    * A town's **first building of a shelf** — Master Masons' guild, paid for the
    * wall that had no wall before it. Keyed on the town and the
    * `BuildingCategory`, so a second Monument in a second town is a second
-   * record and a Monument and an Amphitheatre in one town are one.
+   * record and a Monument and a Festival Court in one town are one.
    *
    * The town, and not the realm, because that is the sentence the cards make:
    * *"completing a culture building for the first time in a city"*. Its sibling

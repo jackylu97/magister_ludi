@@ -205,7 +205,7 @@ describe('a bench that moves the board says so', () => {
     const caught = [
       "sc.slots.push({ card: id, sealedUntil: 0 });",
       "player.statecraft.doctrines.push('theTithe');",
-      "city.buildings.push('temple');",
+      "city.buildings.push('altar');",
       "player.techsResearched = [...TECH_IDS];",
       "player.pantheon.beliefs.push('godOfTheForge');",
       "seat.legacies.push({ id: 'imhotep', age: 1 });",

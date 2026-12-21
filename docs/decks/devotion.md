@@ -54,7 +54,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **Consecrated Labor** | common | implemented | Towns with a Shrine may buy settlers and workers with faith. | Economic |
 | **First Rites** | common | implemented | Shrines give +2 faith and +1 culture. | Civic |
 | **The Pilgrim Staff** | common | implemented | Spending faith grants culture equal to a fourth of it. | Civic |
-| **The Temple Storehouses** | common | implemented | Temples give +2 food and +2 happiness. | Economic |
+| **The Temple Storehouses** | common | implemented | Altars give +2 food and +2 happiness. | Economic |
 | **The Temple Workshops** | common | implemented | Faith buildings give +1 food and +1 production each. | Economic |
 | **The Votive Gifts** | common | implemented | Towns keeping a rite gain production equal to half their faith. | Economic |
 | **The Zealots** | common | implemented | Your units gain +1 strength for every 10 faith you make each turn, at most +5. | Military |
@@ -187,7 +187,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **The Blessed Forges** | uncommon | Scientific | I | implemented | Improved strategic resources gain +1 faith and +1 production. | Civic |
 | **The Hearth Fire** | uncommon | Expansionist | I | implemented | Towns you found start with a Shrine. | Economic |
 | **The Incense Road** | common | Commerce | I | implemented | +2 faith for each different luxury you hold. | Civic |
-| **The Monastery Libraries** | common | Scientific | I | implemented | Towns with a Shrine may buy science buildings with faith. Temples give +2 science. | Civic |
+| **The Monastery Libraries** | common | Scientific | I | implemented | Towns with a Shrine may buy science buildings with faith. Altars give +2 science. | Civic |
 | **The Observers' Charter** | uncommon | Scientific | I | implemented | Opens Astronomy: your towns may keep the Night Watch, a rite: for ten turns the city gains +1 science for each citizen. | Civic |
 | **The Oriflamme** | uncommon | Dominion | I | implemented | Military units beside one of your religious units gain +4 strength. | Military |
 | **The Painted Chapels** | uncommon | Magisterial | I | implemented | Finishing or buying a faith building gives you one free reroll. | Civic |
@@ -200,11 +200,11 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 | **The Votive Accounts** | uncommon | Commerce | I | implemented | Starts at +2 culture and +2 faith for your empire. Gains +1 of each every time you buy something with gold or faith, or start a rite, at most +20. | Civic |
 | **Pilgrim Markets** | uncommon | Commerce | II | implemented | Trade routes to or from a town that follows your religion gain +3 gold and +3 faith. | Civic |
 | **Sacred Commissions** | uncommon | Magisterial | II | implemented | Towns with a Holy Site build wonders 30% faster. | Economic |
-| **The Cloister** | rare | Scientific | II | implemented | Towns with a Temple gain science equal to 30% of their faith. | Civic |
+| **The Cloister** | rare | Scientific | II | implemented | Towns with an Altar gain science equal to 30% of their faith. | Civic |
 | **The Crusader Orders** | uncommon | Dominion | II | implemented | Military units gain +3 strength in land that does not follow your religion. | Military |
 | **The Festival Calendar** | uncommon | Magisterial | II | implemented | Cities keeping a rite gain +3% culture and +3% faith for every three points of spare happiness. | Civic |
 | **The Temple Baths** | common | Expansionist | II | implemented | Each public work gives its town +2 faith and +1 happiness. | Civic |
-| **The Tithe** | rare | Commerce | II | implemented | Towns with a Temple gain gold equal to 25% of their faith. | Economic |
+| **The Tithe** | rare | Commerce | II | implemented | Towns with an Altar gain gold equal to 25% of their faith. | Economic |
 | **Sacred Patronage** | rare | Magisterial | III | implemented | You may buy a great-person draft with faith, at 5 faith for each point of renown the next great person costs. | Civic |
 | **The Field Mass** | uncommon | Dominion | III | implemented | Capturing a town turns it to your religion. | Military |
 | **The Monastic University** | rare | Scientific | III | implemented | Your Holy Sites count as Academies for your cards, and your Academies count as Holy Sites. | Civic |

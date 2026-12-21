@@ -515,7 +515,7 @@ describe('the Sainte-Chapelle', () => {
 
 describe('the Funduq', () => {
   it('stands in a town holding no caravanserai, and is not once an empire', () => {
-    expect(buildingDef('funduq').requiresBuilding).toBeUndefined();
+    expect(Object.keys(buildingDef('funduq'))).not.toContain('requiresBuilding');
     expect(buildingDef('funduq').requiresSite).toBeUndefined();
     expect(buildingDef('funduq').oncePerEmpire).toBeUndefined();
     // The row it replaces is the one that carries both restrictions.
@@ -839,7 +839,7 @@ describe('November leader rulings', () => {
     expect(grant('warrior').find((line) => line.card === 'royalArmy')?.amount).toBe(7);
     expect(grant('worker').some((line) => line.card === 'royalArmy')).toBe(false);
     const byz = game('justinian').state, city = byz.cities[0]!, player = byz.players[0]!;
-    expect(BUILDING_UNLOCK_TECH.get('basilica')).toBe(BUILDING_UNLOCK_TECH.get('temple'));
+    expect(BUILDING_UNLOCK_TECH.get('basilica')).toBe(BUILDING_UNLOCK_TECH.get('altar'));
     expect(BUILDING_UNLOCK_TECH.get('schoolOfMieza')).toBe('bronzeWorking');
     const before = player.faithPool;
     const cost = buildingProductionCost('stonehenge', byz, 0);
@@ -861,16 +861,16 @@ describe('November leader rulings', () => {
     const { explainBuildingPackage, foldBuildingPackage } = await import('../../src/sim/statecraft');
     for (const leader of ['mehmedTheConqueror', 'harunAlRashid'] as const) {
       const state = game(leader).state, city = state.cities[0]!;
-      city.buildings.push('barracks', 'temple');
+      city.buildings.push('barracks', 'altar');
       state.players[0]!.greatPeopleByFamily = { scholar: 2, general: 3, artist: 1 };
       bumpRevision(state);
       const source = leader === 'mehmedTheConqueror' ? 'enderun' : 'storehouseOfWisdom';
       const shelf = (id: BuildingId) => foldBuildingPackage(explainBuildingPackage(state, city, id).filter((line) => line.card === source));
       if (source === 'enderun') {
         expect(shelf('barracks').science).toBe(6);
-        expect(shelf('temple').science).toBe(0);
+        expect(shelf('altar').science).toBe(0);
       } else {
-        expect(shelf('temple')).toMatchObject({ faith: 1, science: 1 });
+        expect(shelf('altar')).toMatchObject({ faith: 1, science: 1 });
         expect(shelf('barracks')).toMatchObject({ faith: 0, science: 0 });
       }
     }

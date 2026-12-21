@@ -1837,11 +1837,11 @@ describe('the one-row shapes, built generically', () => {
     bear(g.state, 0, 'mimarSinan');
     // Batch GP1 of 2026-11-12 took away the two build bonuses (Temples and
     // Cathedrals). The town line is all that is left.
-    expect(cardProduction(g.state, city, 'building', undefined, 'temple')).toHaveLength(0);
+    expect(cardProduction(g.state, city, 'building', undefined, 'altar')).toHaveLength(0);
     expect(cardProduction(g.state, city, 'building', undefined, 'cathedral')).toHaveLength(0);
     const paid = () => foldCardYields(explainCardCityYields(g.state, city));
     expect(paid().production).toBe(0);
-    city.buildings.push('temple');
+    city.buildings.push('altar');
     bumpRevision(g.state);
     expect(paid().production).toBe(2);
     expect(paid().culture).toBe(2);

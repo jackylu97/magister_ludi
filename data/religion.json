@@ -676,7 +676,7 @@
       "name": "Cathedrals of the Sky",
       "axis": "sky",
       "flavor": "They built the roof first and reasoned downwards.",
-      "text": "Temples supply +2 science and +2 culture.",
+      "text": "Altars supply +2 science and +2 culture.",
       "effects": [
         {
           "kind": "pays",
@@ -691,7 +691,7 @@
               },
               {
                 "test": "hasBuilding",
-                "building": "temple"
+                "building": "altar"
               }
             ]
           }
@@ -929,11 +929,11 @@
       "name": "Reliquaries",
       "axis": "stone",
       "flavor": "A bone in a box, and a queue around the block.",
-      "text": "An apostle can spend a charge to leave a relic in one of your towns with a Temple. Each relic adds +4 science and +4 culture to that Temple.",
+      "text": "An apostle can spend a charge to leave a relic in one of your towns with an Altar. Each relic adds +4 science and +4 culture to that Altar.",
       "effects": [
         {
           "kind": "buildingRelic",
-          "building": "temple",
+          "building": "altar",
           "science": 4,
           "culture": 4
         }

@@ -61,6 +61,7 @@ import {
   type GameState,
   SCHEMA_VERSION,
   createUnit,
+  cityReligion,
   playerById,
   bumpRevision,
 } from '../../src/sim/state';
@@ -811,7 +812,8 @@ describe('the bank’s shortfall, read beside the gate', () => {
   it('is what a building’s faith price needs beyond the faith bank', () => {
     // al-Khwārizmī's legacy lets faith buy the buildings that supply science.
     const g = game();
-    learn(g.state, 0, 'letters');
+    // The Library waits on Chronology since 2026-12-21.
+    learn(g.state, 0, 'theLongCount');
     const city = found(g.state, 0);
     const library: PurchasableItem = { kind: 'building', id: 'library' };
     expect(explainPurchaseCost(g.state, 0, city.id, library, 'faith')).toBeNull();
@@ -969,7 +971,7 @@ describe('a town holding a Cathedral sells its units for faith', () => {
   /** A town with the stones standing in it, and a full faith bank. */
   function withReliquary() {
     const g = game();
-    learn(g.state, 0, 'divination', 'theHighTemple', 'theology');
+    learn(g.state, 0, 'feudalism');
     const city = found(g.state, 0);
     city.buildings.push('cathedral');
     bumpRevision(g.state);
@@ -1028,19 +1030,70 @@ describe('a town holding a Cathedral sells its units for faith', () => {
     expect(refused.ok === false && refused.error).toMatch(/bought with faith, not gold/);
   });
 
-  it('is a build row like any other, unlocked by Theology', () => {
+  it('is a build row unlocked by Castellany, for a town that follows a religion', () => {
+    // The Cathedral moved from Theology to Castellany on 2026-12-21, and since
+    // then a town may queue, build or buy one only while it follows a
+    // religion. Any religion counts, whoever founded it.
     const g = game();
     const city = found(g.state, 0);
     expect(isPurchaseOnly(CATHEDRAL)).toBe(false);
-    expect(gatingTech('building', 'cathedral')).toBe('theology');
+    expect(gatingTech('building', 'cathedral')).toBe('feudalism');
     expect(buildError(g.state, 0, 'building', 'cathedral', city)).not.toBeNull();
-    learn(g.state, 0, 'divination', 'theHighTemple', 'theology');
+    learn(g.state, 0, 'feudalism');
+    // The tree's question, asked with no town in hand, is answered.
+    expect(buildError(g.state, 0, 'building', 'cathedral')).toBeNull();
+    // The town's question is refused in plain words while it follows none.
+    const refusal = buildError(g.state, 0, 'building', 'cathedral', city);
+    expect(refusal).toBe(`Cathedral can be built only in a town that follows a religion, and ${city.name} follows none`);
+    const queued = applyCommand(g.state, {
+      type: 'setCityProduction',
+      playerId: 0,
+      cityId: city.id,
+      queue: [{ kind: 'building', id: 'cathedral' }],
+    });
+    expect(queued.ok === false && queued.error).toBe(refusal);
+    playerById(g.state, 0)!.gold = 5000;
+    bumpRevision(g.state);
+    expect(purchaseError(g.state, 0, city.id, CATHEDRAL, 'gold')).toBe(refusal);
+    // A majority of followers of any religion opens it.
+    city.followers = { 1: city.population };
+    bumpRevision(g.state);
     expect(buildError(g.state, 0, 'building', 'cathedral', city)).toBeNull();
+    expect(purchaseError(g.state, 0, city.id, CATHEDRAL, 'gold')).toBeNull();
     // The happiness is the row's own plain field, as it always was.
     expect(buildingDef('cathedral').happiness).toBe(3);
     // A **word** since the charters (2026-09-04): the Almshouse opens the same
     // bank for civilians alone, so the marker names whose roster it sells.
     expect(buildingDef('cathedral').faithPurchases).toBe('all');
+  });
+
+  it('keeps a queued Cathedral when the town stops following, and refuses to buy it', () => {
+    const g = game();
+    const city = found(g.state, 0);
+    learn(g.state, 0, 'feudalism');
+    city.followers = { 1: city.population };
+    bumpRevision(g.state);
+    const queue = [{ kind: 'building', id: 'cathedral' }, { kind: 'unit', id: 'warrior' }];
+    const send = () => applyCommand(g.state, { type: 'setCityProduction', playerId: 0, cityId: city.id, queue } as Command);
+    expect(send()).toEqual({ ok: true });
+    // The town loses its religion. The row in its queue stays, and the queue
+    // can still be sent again, but buying it is a new decision and is refused.
+    city.followers = {};
+    bumpRevision(g.state);
+    expect(send()).toEqual({ ok: true });
+    expect(city.queue[0]).toEqual({ kind: 'building', id: 'cathedral' });
+    playerById(g.state, 0)!.gold = 5000;
+    bumpRevision(g.state);
+    expect(purchaseError(g.state, 0, city.id, CATHEDRAL, 'gold')).toMatch(/follows a religion/);
+  });
+
+  it('keeps a standing Cathedral and its faith bank in a town that follows no religion', () => {
+    // One that stands stays (the user, 2026-12-21). The faith bank it opens
+    // does not ask about the town's religion either.
+    const { g, city } = withReliquary();
+    expect(cityReligion(city)).toBeNull();
+    expect(city.buildings).toContain('cathedral');
+    expect(explainPurchaseCost(g.state, 0, city.id, WARRIOR, 'faith')?.currency).toBe('faith');
   });
 
   it('pays a quarter more faith in the town the High Temple stands in', () => {
@@ -1052,7 +1105,7 @@ describe('a town holding a Cathedral sells its units for faith', () => {
     // edit.
     const g = game();
     const city = found(g.state, 0);
-    city.buildings.push('shrine', 'temple');
+    city.buildings.push('shrine', 'altar');
     bumpRevision(g.state);
     const before = foldCity(g.state, city).faith;
     expect(before).toBeGreaterThan(0);

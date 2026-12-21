@@ -315,11 +315,13 @@ describe('the order, and the bots’ ranking', () => {
 
   it('finds a general fact for the bots’ first choice when no hand-written one covers it', () => {
     const { state } = town();
-    // Pottery opens the Monument and no soldier, and no resource waits on it.
+    // Pottery opens the Kiln (since 2026-12-21) and no soldier, and no
+    // resource waits on it. The Kiln is a production building, so the fact is
+    // filed under the economy.
     const list = techSuggestions(state, 0, ranking(state, ['earthenware']));
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ tech: 'earthenware', fact: 'newBuilding', kind: 'learning' });
-    expect(reasonText(list[0]!.reason)).toBe('Pottery lets your towns build a Monument. None of them has one yet.');
+    expect(list[0]).toMatchObject({ tech: 'earthenware', fact: 'newBuilding', kind: 'economy' });
+    expect(reasonText(list[0]!.reason)).toBe('Pottery lets your towns build a Kiln. None of them has one yet.');
   });
 
   it('reads a resource in the town\'s reach that it does not own yet', () => {

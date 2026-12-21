@@ -206,30 +206,50 @@ House, for the town that holds it, and Bronze Panoply gained a second extra
 worker charge. Batch TT2 (2026-11-11) moved that charge to The Wheel, removed
 Divine Right, and moved the Courthouse to The Civil Service.
 
-**The ten chains** (`BuildingDef.requiresBuilding`, a parent standing in the same
-town): Palisade → Stone Walls → Castle · Monument → Amphitheater · Market →
-Bazaar and Bank · Harbour → Shipyard · Library → University → Observatory ·
-Workshop → Forge · Shrine → Temple.
+**Town buildings for each age** (the user's rulings of 2026-12-21,
+`docs/plans/town-buildings-2026-12-21.md`). Age 1 is before bronze, age 2 is
+the bronze age, age 3 is classical and age 4 is medieval. Each kind of town
+building has a row in most ages. The table shows the rows the rulings placed
+and some older rows beside them. It is not the full list: the tables under
+each age below list every row under its technology.
 
-The Library adds 3 science and the University adds another 6. The Amphitheater
-adds 4 culture. Each building pays its full yield at any town size.
+| Kind | Age 1 | Age 2 | Age 3 | Age 4 |
+|---|---|---|---|---|
+| Science | Tablet House (Writing), Shrine | Library (Chronology) | Gymnasium (Mathematics) | University, Observatory |
+| Culture | Monument (Calendar) | Festival Court (Epic Poetry), Garden | Theater (Rhetoric) | — |
+| Faith | Shrine (Husbandry) | Altar (The High Temple) | Temple (Theology) | Cathedral (Castellany) |
+| Production | Kiln (Pottery) | Watermill (Irrigation), Smithy | Workshop (State Workforce) | — |
+| Military | Barracks | — | Gymnasium | Armoury (Machinery) |
+| Gold | — | Market | Guild Hall (Guildhalls) | — |
+| Public works | Well (Mining), Granary | Watermill, Garden | Public Bath (Engineering), Aqueduct | Bimaristan (Natural Philosophy) |
+
+- The old Temple row is the Altar (id `altar`). The new Temple row has the id
+  `temple`. The Festival Court was the Amphitheater (id `festivalCourt`).
+- The Shrine counts as a faith and a science building, and the Gymnasium as a
+  science and a military building (`BuildingDef.alsoCategory`).
+- **No building needs another building.** The ten chains of the fewer-things
+  pass (`requiresBuilding`) are gone. A site requirement (`requiresSite`)
+  stays, and a Cathedral needs a town that follows a religion.
+- The Library adds 3 science and 1 more for every 4 citizens. The Theater adds
+  3 culture and 1 more for every 4 citizens. The Festival Court adds 4
+  culture. The University adds 6 science.
 
 ### Æra I — The Age of Omens (12 nodes, 5–50🔬)
 
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
 | Agriculture | 5 | — | Settler, Warrior, Scout, Worker | Granary, Hall of Deeds ‡ | workers may build Farm |
-| Calendar | 11 | Agriculture | — | **The Hanging Gardens**, *The Fair* (project) | workers may build Plantation |
+| Calendar | 11 | Agriculture | — | Monument, **The Hanging Gardens**, *The Fair* (project) | workers may build Plantation |
 | Husbandry | 11 | Agriculture | — | **The Temple of Artemis**, Shrine | workers may build Pasture · workers may build Camp · reveals **Horses** · reveals **Camels** |
-| Mining | 11 | Agriculture | — | **The Great Sphinx** | workers may build Mine · Clear Forest · reveals **Copper** |
-| Pottery | 11 | Agriculture | — | Monument, *The Harvest Feast* (project) | — |
+| Mining | 11 | Agriculture | — | Well, **The Great Sphinx** | workers may build Mine · Clear Forest · reveals **Copper** |
+| Pottery | 11 | Agriculture | — | Kiln, *The Harvest Feast* (project) | — |
 | Sailing | 11 | Agriculture | Trireme | Lighthouse, **The Great Lighthouse** | workers may build Fishing Boat · Embark |
 | Bronzeworking | 24 | Mining | Spearman | Barracks, The School of Mieza, **The Walls of Uruk** | workers may build Lumbermill · Clear Jungle · Blessing of Arms |
 | Divination | 24 | Husbandry | — | **The Oracle**, **The Temple of Thoth**, *The Procession* (project) | Rite of the Harvest · Omen Reading |
 | Fletching | 24 | Calendar | Slinger | — | — |
 | Stonecraft | 24 | Pottery | — | Palisade, **Stonehenge**, **The Pyramids** | workers may build Quarry · Consecration of the Bounds |
 | The Wheel | 50 | Bronzeworking, Stonecraft | War Chariot *(needs improved Horses or Camels)*, Chariot Archer *(needs improved Horses or Camels)* | Stable | — |
-| Writing | 50 | Divination, Fletching | — | Library, **The Great Ziggurat**, *The Symposium* (project) | Open Borders |
+| Writing | 50 | Divination, Fletching | — | Tablet House, **The Great Ziggurat**, *The Symposium* (project) | Open Borders |
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
@@ -242,13 +262,13 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
 | Bronze Panoply | 100 | The Wheel | Spear Guard *(needs improved Obsidian or Copper)*, Swordsman *(needs improved Obsidian or Copper)* | Smithy, War Hall, **The Statue of Zeus** | reveals **Iron** |
-| Chronology | 100 | Writing | — | The Alembic ‡, **The Pyramid of the Sun** | The Long Count |
+| Chronology | 100 | Writing | — | Library, The Alembic ‡, **The Pyramid of the Sun** | The Long Count |
 | Currency | 100 | The Wheel | Trader *(never built — comes with a route bought in gold)* | Market, **The Mausoleum** | Rite of Plenty · renewals: Plantation +1💰 |
-| Epic Poetry | 100 | Writing | — | Amphitheater, **The Theatre of Dionysus**, Heroic Epic ‡ | Ancestor Rites |
+| Epic Poetry | 100 | Writing | — | Festival Court, **The Theatre of Dionysus**, Heroic Epic ‡ | Ancestor Rites |
 | Code of Laws | 190 | Chronology | — | Imperial Throne ‡, **The Library of Ashurbanipal**, **The Weiyang Palace**, *The Festival* (project) | — |
-| Irrigation | 190 | Chronology, Bronze Panoply | — | Garden, **Petra** | renewals: Farm +1🌾 on fresh water |
+| Irrigation | 190 | Chronology, Bronze Panoply | — | Garden, Watermill, **Petra** | renewals: Farm +1🌾 on fresh water |
 | Siegecraft | 190 | Bronze Panoply | Archer | Stone Walls, **The Iron Pillar** | Siege · renewals: Quarry +1⚙ |
-| The High Temple | 190 | Epic Poetry | Prophet | Temple, The Basilica, High Temple ‡, **Solomon's Temple** | — |
+| The High Temple | 190 | Epic Poetry | Prophet | Altar, The Basilica, High Temple ‡, **Solomon's Temple** | — |
 | Wayfinding | 190 | Sailing, Currency | Bireme, War Galley | Harbour, **The Colossus** | Sea Legs |
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
@@ -266,19 +286,19 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
 | Iron Working | 360 | Irrigation, Siegecraft | Heavy Swordsman *(needs improved Iron)*, Phalanx | **The Terracotta Army** | renewals: Mine +1⚙ |
-| Rhetoric | 360 | The High Temple | — | Forum ‡, **The Great Library** | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
-| State Workforce | 360 | Currency | — | Public Bath, **Angkor Wat** | — |
+| Rhetoric | 360 | The High Temple | — | Forum ‡, Theater, **The Great Library** | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
+| State Workforce | 360 | Currency | — | Workshop, **Angkor Wat** | — |
 | The Silk Road | 360 | Wayfinding | — | Caravanserai ‡, **The Great Stelae of Aksum** | — |
-| Mathematics | 650 | Iron Working | Catapult, Composite Bowman | Armoury | — |
+| Mathematics | 650 | Iron Working | Catapult, Composite Bowman | Gymnasium | — |
 | Satrapies | 650 | State Workforce | — | **The Forbidden City** | — |
 | Shipwrights | 650 | The Silk Road | Galley, Tower Ship, Fire Ship | Shipyard | — |
 | The Civil Service | 650 | Code of Laws | — | Courthouse, **The Great Wall** | — |
 | The Saddle | 650 | Iron Working | Horseman *(needs improved Horses or Camels)*, Horse Archer *(needs improved Horses or Camels)*, War Elephant *(needs improved Ivory)* | — | renewals: Pasture +1⚙ |
 | Daughter Cities | 1150 | The Civil Service | — | Town Charter ◇, **Machu Picchu** | — |
-| Engineering | 1150 | The Saddle | — | Aqueduct, Watermill, **The Circus Maximus** | renewals: Lumbermill +1⚙ |
-| Guildhalls | 1150 | Satrapies | — | Workshop, **The Great Mosque of Djenné** | — |
+| Engineering | 1150 | The Saddle | — | Aqueduct, Public Bath, **The Circus Maximus** | renewals: Lumbermill +1⚙ |
+| Guildhalls | 1150 | Satrapies | — | Guild Hall, **The Great Mosque of Djenné** | — |
 | Horology | 1150 | Mathematics | — | **Chichen Itza** | — |
-| Theology | 1150 | Rhetoric | Apostle | Cathedral, **Hagia Sophia** | — |
+| Theology | 1150 | Rhetoric | Apostle | Temple, **Hagia Sophia** | — |
 
 What the nodes say (the rules the chart prints, then each node's own note in *italics*):
 
@@ -294,11 +314,11 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | node | 🔬 | prereqs | units | buildings | abilities & gifts |
 |---|---|---|---|---|---|
 | Cartography | 1960 | Daughter Cities, Horology | — | — | — |
-| Castellany | 1960 | Guildhalls | Pikeman | Castle, **Notre-Dame** | renewals: Quarry +1⚙ |
-| Machinery | 1960 | Horology, Engineering | Crossbowman | — | renewals: Mine +1⚙, Lumbermill +1⚙ |
+| Castellany | 1960 | Guildhalls | Pikeman | Castle, Cathedral, **Notre-Dame** | renewals: Quarry +1⚙ |
+| Machinery | 1960 | Horology, Engineering | Crossbowman | Armoury | renewals: Mine +1⚙, Lumbermill +1⚙ |
 | Paper Money | 1960 | Shipwrights, Guildhalls | — | Bazaar, Bourse ‡ | — |
 | Scholarship | 1960 | Theology | — | University, **The House of Wisdom**, Uraniborg ‡ | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
-| Natural Philosophy | 3250 | Scholarship | Trebuchet | Observatory | reveals **Niter** |
+| Natural Philosophy | 3250 | Scholarship | Trebuchet | Observatory, Bimaristan | reveals **Niter** |
 | Steel | 3250 | Machinery | Man-at-Arms *(needs improved Iron)* | Forge | — |
 | The Golden Roads | 3250 | Paper Money | — | — | — |
 | Militant Orders | 5150 | Steel | Knight *(needs improved Horses or Camels)* | **The Alhambra** | — |

@@ -1585,7 +1585,7 @@ describe("the apostle", () => {
     const { g, city, player, apostle } = ready();
     const religion = faith(g.state, player.id);
     religion.enhancer = ["reliquaries"];
-    city.buildings.push("temple", "cathedral");
+    city.buildings.push("altar", "cathedral");
     bumpRevision(g.state);
     const turnMovement = apostle.movesLeft;
     for (let count = 1; count <= 2; count++) {
@@ -1598,7 +1598,7 @@ describe("the apostle", () => {
       expect(placeRelicError(g.state, player.id, apostle.id, "belief")).toBeNull();
       placeRelicAt(g.state, player, apostle, "belief");
       expect(city.buildingRelics?.[0]?.count).toBe(count);
-      const income = explainBuildingPackage(g.state, city, "temple").find(line => line.card === "reliquaries")!;
+      const income = explainBuildingPackage(g.state, city, "altar").find(line => line.card === "reliquaries")!;
       expect(income.science).toBe(4 * count);
       expect(income.culture).toBe(4 * count);
     }
@@ -2021,7 +2021,7 @@ describe("The High Temple", () => {
     // Temple → Rhetoric → Theology.
     expect(def.prereqs).toEqual(["epicPoetry"]);
     expect(def.unlocks.units ?? []).toContain("prophet");
-    expect(def.unlocks.buildings ?? []).toContain("temple");
+    expect(def.unlocks.buildings ?? []).toContain("altar");
     // The Preaching went with the fewer-things pass: a prophet makes that noise
     // now, and makes it louder.
     expect(def.unlocks.abilities ?? []).not.toContain("thePreaching");
@@ -2038,7 +2038,7 @@ describe("The High Temple", () => {
     // and a building unlocked twice would be a building whose gate depends on
     // which node the player happened to take first.
     expect(techDef("philosophy").unlocks.buildings ?? []).not.toContain(
-      "temple",
+      "altar",
     );
     // And the slot is a JSON row, not a code change — `slotsFromTechs`' rule.
     expect(slotsFromTechs(["divination"] as never)).toBe(2);
@@ -2652,7 +2652,7 @@ describe("the pressure ledger", () => {
     expect(cityReligion(target)).toBe(theirs.id);
 
     const bare = pressureTotals(g.state, target);
-    target.buildings.push("temple");
+    target.buildings.push("altar");
     bumpRevision(g.state);
     const walled = pressureTotals(g.state, target);
     // Its own faith is doubled: one multiplication, taken once, carried as the
@@ -2665,10 +2665,10 @@ describe("the pressure ledger", () => {
     expect(bare[mine.id]).toBeGreaterThan(0);
     expect(walled[mine.id]).toBe(bare[mine.id]);
     const lines = explainPressure(g.state, target).filter(
-      (line) => line.source === "Temple",
+      (line) => line.source === "Altar",
     );
     expect(lines).toEqual([
-      { religion: theirs.id, source: "Temple", amount: walled[theirs.id]! - bare[theirs.id]! },
+      { religion: theirs.id, source: "Altar", amount: walled[theirs.id]! - bare[theirs.id]! },
     ]);
   });
 
@@ -2740,7 +2740,7 @@ describe("the pressure ledger", () => {
 
   it("lets a rival's bomb through a Temple at full strength, as the tide is", () => {
     const { g, religion, target, prophet } = bombWorld(7);
-    target.buildings.push("temple");
+    target.buildings.push("altar");
     bumpRevision(g.state);
     proclaim(g, prophet.id);
     // The whole 60 lands: six citizens of seven. A Temple doubles only the
@@ -2811,7 +2811,7 @@ describe("the pressure ledger", () => {
     const { g, religion, target, prophet } = bombWorld(7);
     const guarded = town(g.state, 1, 9, 6);
     guarded.population = 7;
-    guarded.buildings.push("temple");
+    guarded.buildings.push("altar");
     bumpRevision(g.state);
 
     const preview = proclaimPreview(g.state, prophet.id)!;
@@ -3225,7 +3225,7 @@ describe("what a religion pays whom", () => {
       city.followers = { [religion.id]: city.population };
     following[0]!.population = 4;
     following[0]!.followers = { [religion.id]: 4 };
-    following[3]!.buildings.push("temple");
+    following[3]!.buildings.push("altar");
     bumpRevision(g.state);
 
     // Every one of the five counts is asked by a row, which is what stops a
@@ -4426,20 +4426,20 @@ describe("the beliefs balance pass", () => {
     const religion = faith(g.state, 0);
     religion.follower = ["cathedralsOfTheSky"];
     city.followers = { [religion.id]: city.population };
-    city.buildings.push("temple");
+    city.buildings.push("altar");
     bumpRevision(g.state);
 
     // The card lines on the temple: its package without its own row.
-    const cardLinesOn = (town: typeof city, id: "temple") =>
+    const cardLinesOn = (town: typeof city, id: "altar") =>
       foldBuildingPackage(
         explainBuildingPackage(g.state, town, id).filter((line) => line.card !== undefined),
       );
-    const onIt = cardLinesOn(city, "temple");
+    const onIt = cardLinesOn(city, "altar");
     expect(onIt.science).toBe(2);
     expect(onIt.culture).toBe(2);
     // The temple's own row pays faith and nothing else, so what the belief put
     // on it is the whole of the shelf's science.
-    expect(buildingDef("temple").science).toBe(0);
+    expect(buildingDef("altar").science).toBe(0);
 
     // Banked once as the card's own — this reading is only what a share would be
     // *over*, never a second banking.
@@ -4450,7 +4450,7 @@ describe("the beliefs balance pass", () => {
     // And a town that does not follow, or has no temple, is not lit at all.
     const bare = town(g.state, 0, 9, 6);
     bumpRevision(g.state);
-    expect(cardLinesOn(bare, "temple").science).toBe(0);
+    expect(cardLinesOn(bare, "altar").science).toBe(0);
   });
 
   it("Feast Days pays following citizens only during a rite", () => {
@@ -5220,7 +5220,7 @@ describe("the second beliefs pass", () => {
     expect(science()).toBe(0);
 
     // **The buildings, not the towns**: two roofs in one following city are two.
-    mine.buildings.push("shrine", "temple");
+    mine.buildings.push("shrine", "altar");
     bumpRevision(g.state);
     expect(science()).toBe(2);
 
@@ -5233,7 +5233,7 @@ describe("the second beliefs pass", () => {
     bumpRevision(g.state);
     expect(science()).toBe(3);
 
-    pagan.buildings.push("shrine", "temple");
+    pagan.buildings.push("shrine", "altar");
     bumpRevision(g.state);
     expect(science()).toBe(3);
   });
@@ -5429,7 +5429,7 @@ describe("Inquisition", () => {
   it("takes its share before a Temple doubles the faith the town keeps", () => {
     const { g, theirs, target, hold } = inquisitionWorld();
     target.followers = { [theirs.id]: 4 };
-    target.buildings.push("temple");
+    target.buildings.push("altar");
     bumpRevision(g.state);
     const sites = explainPressure(g.state, target)
       .filter((line) => line.religion === theirs.id && line.source === "Holy site")
@@ -5439,7 +5439,7 @@ describe("Inquisition", () => {
     const lines = explainPressure(g.state, target).filter(
       (line) => line.religion === theirs.id,
     );
-    expect(lines.map((line) => line.source)).toEqual(["Holy site", "Resisted", "Temple"]);
+    expect(lines.map((line) => line.source)).toEqual(["Holy site", "Resisted", "Altar"]);
     const resisted = share(sites);
     const walled = Math.floor((resisted * RULES.religion.templeOwnPercent) / 100);
     expect(lines[1]!.amount).toBe(resisted - sites);

@@ -202,7 +202,7 @@ export function createSceneFixture(age?: number) {
   // Three towns: a large walled capital, a small town and a middling one.
   const capital = foundCityAt(state, 0, tile(3, 7));
   capital.population = 9;
-  capital.buildings.push('palisade' as never, 'shrine' as never, 'temple' as never, 'pyramids' as never, 'stonehenge' as never);
+  capital.buildings.push('palisade' as never, 'shrine' as never, 'altar' as never, 'pyramids' as never, 'stonehenge' as never);
   const hamlet = foundCityAt(state, 0, tile(9, 11));
   hamlet.population = 2;
   const east = foundCityAt(state, 1, tile(15, 6));

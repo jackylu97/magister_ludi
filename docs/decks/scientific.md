@@ -176,7 +176,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Herbalists' Charter** | common | Expansionist | 0 | implemented | Opens Herbals: workers may plant one Physic Garden in each town, on flat land with fresh water: +2 science and +2 happiness, and +1 science more for each forest or jungle hex beside it. | Civic |
 | **The Mountain Observatories** | common | Expansionist | 0 | implemented | Cities with a mountain in their borders gain +3 science. | Civic |
 | **The Assay** | common | Expansionist | I | implemented | Hexes with a strategic resource gain +2 science. | Civic |
-| **The Monastery Libraries** | common | Devotion | I | implemented | Towns with a Shrine may buy science buildings with faith. Temples give +2 science. | Civic |
+| **The Monastery Libraries** | common | Devotion | I | implemented | Towns with a Shrine may buy science buildings with faith. Altars give +2 science. | Civic |
 | **The Priest-Astronomers** | common | Devotion | I | implemented | Your capital gains +2 science and +2 faith for each town keeping a rite. | Civic |
 | **Field Academies** | uncommon | Dominion | I | implemented | Your first kill each turn grants 25 science for each age you have reached. | Civic |
 | **The Blessed Forges** | uncommon | Devotion | I | implemented | Improved strategic resources gain +1 faith and +1 production. | Civic |
@@ -186,7 +186,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Schoolmen's Charter** | uncommon | Devotion | II | implemented | Opens Scholasticism, which unlocks the Cathedral School: +2 science for each faith building in its town, doubled while the town keeps a rite. | Civic |
 | **The Merchant Navigators** | common | Commerce | II | implemented | A town's fishing boats gain +2 science for its Lighthouse and +2 science for its Harbour. | Civic |
 | **The Soldier-Scholars** | uncommon | Dominion | II | implemented | Each military unit in your towns gives +2 science. | Military |
-| **The Cloister** | rare | Devotion | II | implemented | Towns with a Temple gain science equal to 30% of their faith. | Civic |
+| **The Cloister** | rare | Devotion | II | implemented | Towns with an Altar gain science equal to 30% of their faith. | Civic |
 | **The Hanlin Academy** | uncommon | Magisterial | II | implemented | +20% renown toward scholars. Great-person works give +2 science. | Civic |
 | **The Lodge Books** | rare | Magisterial | II | implemented | Completing a wonder completes the technology you are researching. | Civic |
 | **Carried-Off Scholars** | uncommon | Dominion | III | implemented | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Civic |

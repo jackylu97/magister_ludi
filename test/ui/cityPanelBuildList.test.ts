@@ -236,13 +236,18 @@ describe('a row blocked for a reason the player can fix folds under “Not yet�
     });
   });
 
-  it('folds a building that needs another standing first, in the queue’s own words', () => {
+  it('folds a Cathedral in a town that follows no religion, in the queue’s own words', () => {
+    // No building needs another building since 2026-12-21. The Cathedral's
+    // religion condition is the refusal a player can fix that took its place.
     const { state, city } = developed();
     const buildings = shelf(buildListModel(state, city, 0, 'all', false), 'building');
-    expect(buildings.notYet.find(({ row }) => row.id === 'university')?.reason).toEqual({
+    const reason = buildError(state, 0, 'building', 'cathedral', city);
+    expect(reason).toMatch(/follows a religion/);
+    expect(buildings.notYet.find(({ row }) => row.id === 'cathedral')?.reason).toEqual({
       kind: 'text',
-      text: buildError(state, 0, 'building', 'university', city),
+      text: reason,
     });
+    expect(buildings.notYet.some(({ row }) => row.id === 'university')).toBe(false);
   });
 
   it('folds what a technology will open on the Faith shelf, in the purchase gate’s words', () => {
@@ -564,6 +569,6 @@ describe('the site sentence’s article', () => {
     expect(refusal).toContain('wants The Alchemical Society;');
     expect(refusal).not.toContain('a The ');
     // And a name that takes "a" still takes it.
-    expect(buildError(state, 0, 'building', 'university', city)).toContain('needs a Library standing in');
+    expect(buildError(state, 0, 'building', 'theAlembic', city)).toContain('wants a Library;');
   });
 });

@@ -130,7 +130,7 @@ function religionAt(state: GameState, site: City, followers: readonly City[], be
 /** A follower row's lines with the faith part of each scope taken off, written out by hand. */
 function cathedralsInAFollowingTown(): CardEffect[] {
   return [
-    { kind: 'pays', where: 'city', scope: { test: 'hasBuilding', building: 'temple' }, science: 2, culture: 2 },
+    { kind: 'pays', where: 'city', scope: { test: 'hasBuilding', building: 'altar' }, science: 2, culture: 2 },
   ] as CardEffect[];
 }
 

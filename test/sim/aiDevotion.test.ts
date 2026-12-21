@@ -430,7 +430,7 @@ describe('a counted wall (Rule input 1)', () => {
     const { state, player, towns } = board([6, 6]);
     const ctx0 = valueContext(state, player);
     expect(scoreEffects(effectsOf(PRECINCTS), ctx0)).toBe(0);
-    towns[0]!.buildings.push('shrine', 'temple');
+    towns[0]!.buildings.push('shrine', 'altar');
     refreshCityDerived(state, towns[0]!);
     bumpRevision(state);
     const ctx = valueContext(state, player);

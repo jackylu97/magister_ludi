@@ -434,7 +434,7 @@ describe('the breakdown with every source at once', () => {
     const capital = town(state, 0, 7);
     const religion = faith(state, 0);
     follows(capital, religion);
-    capital.buildings.push('temple');
+    capital.buildings.push('altar');
     at(state, 8).improvement = 'holySite';
     state.tileOwner[tileIndex(state.map, 8, ROW)] = capital.id;
     const target = town(state, 1, 12, 6);

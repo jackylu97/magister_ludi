@@ -175,6 +175,7 @@
       ],
       "unlocks": {
         "buildings": [
+          "well",
           "greatSphinx"
         ]
       },
@@ -191,7 +192,7 @@
       ],
       "unlocks": {
         "buildings": [
-          "monument"
+          "kiln"
         ],
         "projects": [
           "harvestFeast"
@@ -258,6 +259,7 @@
           "fair"
         ],
         "buildings": [
+          "monument",
           "hangingGardens"
         ]
       },
@@ -301,7 +303,7 @@
       ],
       "unlocks": {
         "buildings": [
-          "library",
+          "tabletHouse",
           "greatZiggurat"
         ],
         "projects": [
@@ -381,6 +383,7 @@
       "unlocks": {
         "buildings": [
           "garden",
+          "watermill",
           "petra"
         ]
       },
@@ -422,7 +425,7 @@
       ],
       "unlocks": {
         "buildings": [
-          "amphitheater",
+          "festivalCourt",
           "theatreOfDionysus",
           "heroicEpic"
         ],
@@ -505,6 +508,7 @@
           "theLongCount"
         ],
         "buildings": [
+          "library",
           "theAlembic",
           "pyramidOfTheSun"
         ]
@@ -523,7 +527,7 @@
       ],
       "unlocks": {
         "buildings": [
-          "publicBath",
+          "workshop",
           "angkorWat"
         ]
       },
@@ -555,7 +559,7 @@
           "prophet"
         ],
         "buildings": [
-          "temple",
+          "altar",
           "basilica",
           "highTemple",
           "solomonsTemple"
@@ -619,6 +623,7 @@
       "unlocks": {
         "buildings": [
           "forum",
+          "theater",
           "greatLibrary"
         ]
       },
@@ -653,7 +658,7 @@
       ],
       "unlocks": {
         "buildings": [
-          "workshop",
+          "guildHall",
           "greatMosqueOfDjenne"
         ]
       },
@@ -674,7 +679,7 @@
           "compositeBowman"
         ],
         "buildings": [
-          "armoury"
+          "gymnasium"
         ]
       },
       "flavor": "The siege begins as a diagram."
@@ -751,7 +756,7 @@
           "apostle"
         ],
         "buildings": [
-          "cathedral",
+          "temple",
           "hagiaSophia"
         ]
       },
@@ -827,7 +832,7 @@
       "unlocks": {
         "buildings": [
           "aqueduct",
-          "watermill",
+          "publicBath",
           "circusMaximus"
         ]
       },
@@ -923,6 +928,9 @@
       "unlocks": {
         "units": [
           "crossbowman"
+        ],
+        "buildings": [
+          "armoury"
         ]
       },
       "flavor": "A crank is a servant that never sleeps."
@@ -992,6 +1000,7 @@
         ],
         "buildings": [
           "castle",
+          "cathedral",
           "notreDame"
         ]
       },
@@ -1103,7 +1112,8 @@
           "trebuchet"
         ],
         "buildings": [
-          "observatory"
+          "observatory",
+          "bimaristan"
         ]
       },
       "flavor": "Weight, argued into flight."

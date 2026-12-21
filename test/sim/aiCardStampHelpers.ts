@@ -236,7 +236,7 @@ export function meterAuditPosition(): GameState {
   const city = foundCityAt(state, 0, at(state, 3, 5));
   foundCityAt(state, 1, at(state, 9, 5));
   city.population = 12;
-  addBuilding(state, city, 'temple');
+  addBuilding(state, city, 'altar');
   recordWarLoss(state, 0, 1, 'town');
   bumpRevision(state);
   const player = state.players[0]!;
@@ -255,7 +255,7 @@ export function meterAuditPosition(): GameState {
 export function amplifierAuditPosition(): GameState {
   const state = bareState();
   const city = foundCityAt(state, 0, at(state, 3, 5));
-  addBuilding(state, city, 'temple');
+  addBuilding(state, city, 'altar');
   const sc = state.players[0]!.statecraft;
   sc.government = 'councilOfElders';
   const layout = slotLayout(sc.government);

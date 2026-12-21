@@ -3680,7 +3680,7 @@ function shareOf(value: number, percent: number): number {
  * number, and the remainder subtracts exactly). A save writes and reads a
  * quarter exactly. Nothing is scaled and no field is added.
  *
- * The town's own two lines ("Resisted", "Temple") still floor to a whole
+ * The town's own two lines ("Resisted", "Altar") still floor to a whole
  * point, as they did, so a town with either may drop a quarter.
  */
 const PRESSURE_QUARTERS = 4;
@@ -4192,7 +4192,7 @@ export const MISSION_LINE = 'Mission';
 /** One labelled contribution to one religion's pull on one town. Rule 5, for a tide. */
 export interface PressureLine {
   religion: ReligionId;
-  /** Player-facing, and plain: "Holy site", "Trade route", "Temple". */
+  /** Player-facing, and plain: "Holy site", "Trade route", "Altar". */
   source: string;
   /**
    * The faith this line presses, already what the bank receives. Whole, or a
@@ -4229,7 +4229,7 @@ export interface PressureLine {
  * walked in `state.religions` order, which is founding order, so a fold is the
  * same on every machine. The **town's two lines are last** within each religion,
  * because each is a percentage of everything above it: first "Resisted" (the
- * owner's cards on a rival, `rivalShare`), then "Temple". Each is taken once,
+ * owner's cards on a rival, `rivalShare`), then "Altar". Each is taken once,
  * floored once, and carried as the *difference* it makes so that the list still
  * sums to the total (`explainUnitCost`'s discipline for the fourth time).
  *
@@ -4255,7 +4255,7 @@ export interface PressureSourceLine extends PressureLine {
    * mission, a nearby town that follows the religion (a capital included), a
    * following town joined by road, the far end of a trade route, or the town
    * whose building presses. `null` for the town's own two lines ("Resisted"
-   * and "Temple"), which change the town's whole total, and for a holy site or
+   * and "Altar"), which change the town's whole total, and for a holy site or
    * a mission outside every town's borders, which is where a mission is raised.
    */
   fromCityId: number | null;
@@ -4326,7 +4326,7 @@ function pressureWalk(
   const eye = tileHex(here);
   // What the town holds (`townHoldsBuilding`, Expansionist batch E12). Asked
   // once for the town rather than once for each religion.
-  const hasTemple = townHoldsBuilding(state, city, TEMPLE);
+  const hasAltar = townHoldsBuilding(state, city, ALTAR);
   // Every empire's capital, asked once for the town (the ruling of
   // 2026-11-27). Read for membership only.
   const capitals = new Set<number>();
@@ -4490,7 +4490,7 @@ function pressureWalk(
     //      Inquisition on every line, The Consistory on the three lines that
     //      reach far). No temple is needed (the user's ruling of 2026-11-23,
     //      "Follow-ups to the eight simpler rules").
-    //   2. "Temple": a Temple doubles the faith the town already keeps. Other
+    //   2. "Altar": an Altar doubles the faith the town already keeps. Other
     //      religions press at full strength (the user's ruling of 2026-11-23).
     // These are the same steps a proclamation's lump goes through
     // (`templeShare`), so a slow tide and a bomb are treated the same way.
@@ -4505,18 +4505,23 @@ function pressureWalk(
       lines.push({ religion: religion.id, source: RESISTED_LINE, amount: resisted - subtotal });
       parts?.push({ religion: religion.id, source: RESISTED_LINE, amount: resisted - subtotal, fromCityId: null, from: null });
     }
-    if (!hasTemple) continue;
+    if (!hasAltar) continue;
     const after = templeShare(state, city, religion, subtotal, founder, far);
     if (after !== resisted) {
-      lines.push({ religion: religion.id, source: TEMPLE_LINE, amount: after - resisted });
-      parts?.push({ religion: religion.id, source: TEMPLE_LINE, amount: after - resisted, fromCityId: null, from: null });
+      lines.push({ religion: religion.id, source: ALTAR_LINE, amount: after - resisted });
+      parts?.push({ religion: religion.id, source: ALTAR_LINE, amount: after - resisted, fromCityId: null, from: null });
     }
   }
   return lines;
 }
 
-/** The building a town defends its faith with. Named once, read twice. */
-const TEMPLE: BuildingId = 'temple';
+/**
+ * The building a town defends its faith with. Named once, read twice. It was
+ * the Temple row until 2026-12-21, when the row was renamed the Altar and a new
+ * Temple row was added in age 3 (`docs/plans/town-buildings-2026-12-21.md`).
+ * The new Temple does not carry this rule.
+ */
+const ALTAR: BuildingId = 'altar';
 
 /**
  * The labels of the two lines `explainPressure` adds for what the town itself
@@ -4525,7 +4530,7 @@ const TEMPLE: BuildingId = 'temple';
  * (`faithHover.ts`).
  */
 export const RESISTED_LINE = 'Resisted';
-export const TEMPLE_LINE = 'Temple';
+export const ALTAR_LINE = 'Altar';
 
 /**
  * The fold of `explainPressure`, by religion id — one entry per religion in
@@ -4857,7 +4862,7 @@ export function templeShare(
 ): number {
   const shielded = rivalShare(state, city, religion, amount, far);
   // What the town holds (`townHoldsBuilding`, Expansionist batch E12).
-  if (!townHoldsBuilding(state, city, TEMPLE)) return shielded;
+  if (!townHoldsBuilding(state, city, ALTAR)) return shielded;
   if (cityReligion(city) !== religion.id) return shielded;
   const percent =
     RULES.religion.templeOwnPercent + cardPressureRule(state, founder, 'templeOwnPercent');

@@ -52,7 +52,7 @@
 
 import SUGGESTION_DATA from '../../data/suggestions.json';
 import type { SeatRanking } from '../ai/advisor';
-import { BUILDING_IDS, buildingDef, isWonder, isFortification } from '../sim/buildingData';
+import { BUILDING_IDS, buildingCategories, buildingDef, isWonder, isFortification } from '../sim/buildingData';
 import { openedResource, workRadiusOf } from '../sim/cities';
 import { improvementDef, improvementForResource } from '../sim/improvementData';
 import { buildsImprovements } from '../sim/improvements';
@@ -67,7 +67,7 @@ import {
   resourceYield,
 } from '../sim/resourceData';
 import { RULES } from '../sim/rulesData';
-import { type City, type GameState, type Player, type QueueItem, type Unit, citiesOf, playerById } from '../sim/state';
+import { type City, type GameState, type Player, type QueueItem, type Unit, citiesOf, cityReligion, playerById } from '../sim/state';
 import { cityScopeAdmits, indefinite, ref, stripRefs } from '../sim/statecraft';
 import { type OrderId, isOrderId, orderDef } from '../sim/statecraftData';
 import { buildError, gatingTech, isUnlocked, researchExpansion, researchPlan } from '../sim/tech';
@@ -606,14 +606,14 @@ function generalTechCandidate(view: SeatView, tech: TechId, steps: number): Cand
     const kind = kindOfBuilding(id);
     if (kind === null) continue;
     // A building is a reason only if a town of the seat could stand it: the
-    // site (a coast for a Lighthouse) and the building it needs first. An
-    // inland empire was told to learn Sailing for a Lighthouse it could never
-    // build (the user, 2026-11-26).
+    // site (a coast for a Lighthouse) and, for a Cathedral, a town that
+    // follows a religion. An inland empire was told to learn Sailing for a
+    // Lighthouse it could never build (the user, 2026-11-26).
     const def = buildingDef(id);
     const fits = towns.some(
       (city) =>
         (def.requiresSite === undefined || cityScopeAdmits(state, city, def.requiresSite)) &&
-        (def.requiresBuilding === undefined || city.buildings.includes(def.requiresBuilding)),
+        (def.requiresReligion !== true || cityReligion(city) !== null),
     );
     if (!fits) continue;
     if (isWonder(id)) {
@@ -735,7 +735,7 @@ export function itemKey(item: { kind: string; id: string }): string {
 /** Does the Order's own row name this building, or the category it belongs to? */
 function orderNamesBuilding(order: OrderId, id: BuildingId): boolean {
   const row = JSON.stringify(orderDef(order).effects ?? []);
-  return row.includes(`"${id}"`) || row.includes(`"category":"${buildingDef(id).category}"`);
+  return row.includes(`"${id}"`) || buildingCategories(id).some((kind) => row.includes(`"category":"${kind}"`));
 }
 
 /** The seat's soldiers standing in the town. */

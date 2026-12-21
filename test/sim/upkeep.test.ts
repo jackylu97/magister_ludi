@@ -152,7 +152,9 @@ describe('what a building costs to keep', () => {
     // The ruling's list, in full — it is exactly the set of rows that feed the
     // renown bucket, which is the set of rows that are *institutions*.
     expect(buildingUpkeep('barracks')).toBe(1);
-    expect(buildingUpkeep('library')).toBe(1);
+    // The Library moved to Chronology, an age 2 node, on 2026-12-21.
+    expect(buildingUpkeep('library')).toBe(2);
+    expect(buildingUpkeep('tabletHouse')).toBe(1);
     // Re-read against the four-age tree of 2026-08-30: the market is a Heroes
     // institution now, the workshop and the university are Empire ones, and the
     // printing house is the first Cathedrals row to draw a wage.
@@ -161,8 +163,13 @@ describe('what a building costs to keep', () => {
     // Paper Money is Æra IV since revision 4.2 (the user's column ruling).
     expect(buildingUpkeep('bazaar')).toBe(4);
     expect(buildingUpkeep('workshop')).toBe(3);
-    expect(buildingUpkeep('watermill')).toBe(3);
-    expect(buildingUpkeep('amphitheater')).toBe(2);
+    // The Watermill moved to Irrigation, an age 2 node, on 2026-12-21.
+    expect(buildingUpkeep('watermill')).toBe(2);
+    expect(buildingUpkeep('festivalCourt')).toBe(2);
+    // The age 3 rows of the same build.
+    expect(buildingUpkeep('theater')).toBe(3);
+    expect(buildingUpkeep('gymnasium')).toBe(3);
+    expect(buildingUpkeep('guildHall')).toBe(3);
     // Scholarship is Æra IV since revision 4.2, and the university with it.
     expect(buildingUpkeep('university')).toBe(4);
     expect(buildingUpkeep('printingHouse')).toBe(4);
@@ -173,7 +180,7 @@ describe('what a building costs to keep', () => {
     expect(buildingUpkeep('monument')).toBe(0);
     expect(buildingUpkeep('granary')).toBe(0);
     expect(buildingUpkeep('palisade')).toBe(0);
-    expect(buildingUpkeep('temple')).toBe(0);
+    expect(buildingUpkeep('altar')).toBe(0);
     // A wonder pays renown by the same field and is exempt anyway — the
     // orchestrator's decision, and the one line that carries it.
     expect(buildingUpkeep('pyramids')).toBe(0);
@@ -259,7 +266,7 @@ describe('the empire ledger', () => {
       ['Swordsman', 2],
     ]);
     expect(explainBuildingUpkeep(state, 0).map((line) => [line.source, line.gold])).toEqual([
-      [`Library · ${city.name}`, 1],
+      [`Library · ${city.name}`, 2],
       [`Market · ${city.name}`, 2],
     ]);
   });

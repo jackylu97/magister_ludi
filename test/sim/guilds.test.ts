@@ -252,7 +252,7 @@ describe('apportionment', () => {
 
   it('breaks a dead tie by the fixed family order', () => {
     const g = game();
-    const city = town(g.state, 0, 20, 'library', 'market', 'workshop', 'amphitheater');
+    const city = town(g.state, 0, 20, 'library', 'market', 'workshop', 'festivalCourt');
     // One point each, nobody seated: every quotient is 1, so the order decides.
     expect(SPECIALIST_FAMILIES[0]).toBe('scholar');
     expect(nextGuildFamily(city)).toBe('scholar');
@@ -679,7 +679,7 @@ describe('the cadence', () => {
       12,
       'library',
       'market',
-      'amphitheater',
+      'festivalCourt',
       'pyramids',
     );
     openGround(g.state, city, 12);

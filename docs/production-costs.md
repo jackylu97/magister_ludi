@@ -99,11 +99,11 @@ the trader (28 → engine), the composite bowman (14 → line), the fire ship
 (20 → heavy), the spear wall (17 → line, the tie broken toward the infantry it
 fights as).
 
-Two rows sit on a boundary and were sized by the rule rather than by the
-examples above it: the **Library** printed 28 and is `small`, where §2's list of
-what a medium building is names a library; the **Chapel** printed 53 and is
-`medium`, where the same list names a chapel among the small ones. Both are one
-JSON field if the user wants them moved.
+One row sits on a boundary and was sized by the rule rather than by the
+examples above it: the **Chapel** printed 53 and is `medium`, where §2's list
+names a chapel among the small ones. It is one JSON field if the user wants it
+moved. The **Library** was `small` until 2026-12-21, when it moved to
+Chronology and became `medium` (`docs/plans/town-buildings-2026-12-21.md`).
 
 Charters — a building no technology opens, handed over by a card — take the
 **first column of their pool's age**: chiefdom 1, Government I 2, II 4, III 6,
@@ -111,16 +111,16 @@ IV 9, V 11. The Gilded Hall is a Doctrine of the Government III tier and takes
 column 6 with them.
 
 A building a **charter technology** opens (Scientific batch S4: the
-Specularium, the Mouseion, the Aldine Press, the Bimaristan, the Tophane, the
-Scriptorium and the Bastion; batch R2c: Scholasticism's Cathedral School) is a
+Specularium, the Mouseion, the Aldine Press, the Tophane, the Scriptorium and
+the Bastion; batch R2c: Scholasticism's Cathedral School) is a
 row the tree names, so it takes that technology's column like any other. Only the charter's holder can research the
 technology, so only the holder can build the row.
 
 The **four faith houses** a follower belief opens (batch B3 — the Mosque, the
-Wat, the Gurdwara, the Dar-e Mehr) take the column of the **Temple's** node,
+Wat, the Gurdwara, the Dar-e Mehr) take the column of the **Altar's** node,
 `theHighTemple`'s 5: a belief has no tier to read a column off, and the faith
-house of that age is exactly what the Temple costs. They are `medium` like the
-Temple, so all four price at 117⚙ — which is 234🕯 through the faith bank, the
+house of that age is what the Altar costs. They are `medium` like the
+Altar, so all four price at 117⚙ — which is 234🕯 through the faith bank, the
 only one that sells them (`BuildingDef.purchase`, `faithPerHammer` 2).
 
 ## 4. The fold
@@ -163,20 +163,27 @@ reading for a once-per-empire row.
 |---|---|---|---|---|
 | `monument` | Monument | small | 1 | 30 |
 | `granary` | Granary | small | 1 | 30 |
+| `well` | Well | small | 1 | 30 |
+| `kiln` | Kiln | small | 1 | 30 |
 | `shrine` | Shrine | small | 1 | 30 |
 | `barracks` | Barracks | small | 2 | 39 |
 | `stable` | Stable | medium | 3 | 68 |
 | `palisade` | Palisade | medium | 2 | 52 |
 | `stoneWalls` | Stone Walls | medium | 5 | 117 |
-| `library` | Library | small | 3 | 51 |
-| `temple` | Temple | medium | 5 | 117 |
+| `tabletHouse` | Tablet House | small | 3 | 51 |
+| `library` | Library | medium | 4 | 89 |
+| `altar` | Altar | medium | 5 | 117 |
+| `temple` | Temple | medium | 8 | 264 |
 | `market` | Market | medium | 4 | 89 |
 | `aqueduct` | Aqueduct | medium | 8 | 264 |
-| `workshop` | Workshop | medium | 8 | 264 |
-| `watermill` | Watermill | medium | 8 | 264 |
-| `amphitheater` | Amphitheater | medium | 4 | 89 |
+| `workshop` | Workshop | medium | 6 | 154 |
+| `watermill` | Watermill | medium | 5 | 117 |
+| `festivalCourt` | Festival Court | medium | 4 | 89 |
+| `theater` | Theater | medium | 6 | 154 |
+| `gymnasium` | Gymnasium | medium | 7 | 202 |
+| `guildHall` | Guild Hall | medium | 8 | 264 |
 | `university` | University | large | 9 | 520 |
-| `cathedral` | Cathedral | large | 8 | 397 |
+| `cathedral` | Cathedral | large | 9 | 520 |
 | `gildedHall` | Gilded Hall | large | 6 | 231 |
 | `hallOfDeeds` | Hall of Deeds | large | 1 | 60 |
 | `bazaar` | Bazaar | medium | 9 | 346 |
@@ -184,14 +191,15 @@ reading for a once-per-empire row.
 | `forum` | Forum | large | 6 | 231 |
 | `courthouse` | Courthouse | large | 7 | 303 |
 | `shipyard` | Shipyard | medium | 7 | 202 |
-| `armoury` | Armoury | medium | 7 | 202 |
+| `armoury` | Armoury | medium | 9 | 346 |
 | `castle` | Castle | large | 9 | 520 |
 | `forge` | Forge | large | 10 | 681 |
 | `caravanserai` | Caravanserai | large | 6 | 231 |
 | `printingHouse` | Printing House | large | 11 | 893 |
 | `observatory` | Observatory | large | 10 | 681 |
 | `garden` | Garden | medium | 5 | 117 |
-| `publicBath` | Public Bath | medium | 6 | 154 |
+| `publicBath` | Public Bath | medium | 8 | 264 |
+| `bimaristan` | Bimaristan | medium | 10 | 454 |
 | `lighthouse` | Lighthouse | small | 1 | 30 |
 | `townCharter` | Town Charter | small | 8 | 198 |
 | `bank` | Bank | large | 11 | 893 |

@@ -142,7 +142,7 @@ export function useFixtures(): void {
         "culture": 3,
         "scope": {
           "test": "hasBuilding",
-          "building": "temple"
+          "building": "altar"
         }
       },
       {
@@ -151,7 +151,7 @@ export function useFixtures(): void {
         "per": "city",
         "scope": {
           "test": "hasBuilding",
-          "building": "temple"
+          "building": "altar"
         }
       }
     ],

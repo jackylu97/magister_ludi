@@ -1617,7 +1617,7 @@ describe("every hook family, end to end", () => {
     // is the answer for an empire that does hold one.
     const g = game();
     const city = found(g.state, 0);
-    city.buildings.push("shrine", "temple");
+    city.buildings.push("shrine", "altar");
     bumpRevision(g.state);
     refreshCityDerived(g.state, city);
     g.state.players[0]!.statecraft.doctrines.push("theLaurionLeases");
@@ -2652,7 +2652,7 @@ describe("the master-list cut of 2026-08-28", () => {
       "granary",
       "library",
       "monument",
-      "amphitheater",
+      "festivalCourt",
     );
     bumpRevision(g.state);
     const before = foldRouteYield(explainRouteYieldBetween(g.state, from, to));
@@ -3654,7 +3654,7 @@ describe("the engine shapes", () => {
       () => {
         const g = game();
         const city = found(g.state, 0);
-        city.buildings.push("temple");
+        city.buildings.push("altar");
         bumpRevision(g.state);
         seat(g.state, 0, 0, "theHearthFire");
         seat(g.state, 0, 1, "theTempleOfTheMuses");
@@ -3681,14 +3681,15 @@ describe("the engine shapes", () => {
       () => {
         const g = game();
         const city = found(g.state, 0);
-        city.buildings.push("library", "temple");
+        city.buildings.push("library", "altar");
         bumpRevision(g.state);
         city.population = 4;
         seat(g.state, 0, 0, "theHearthFire");
         const lines = explainCardBuildingYields(g.state, city);
-        // Only the Library supplies science. Doubling its flat yield adds three.
+        // Only the Library supplies science. It pays three flat and, since
+        // 2026-12-21, one more for its four citizens, so doubling it adds four.
         expect(lines).toHaveLength(1);
-        expect(lines[0]!.science).toBe(3);
+        expect(lines[0]!.science).toBe(4);
         expect(lines[0]!.faith).toBe(0);
       },
     );
@@ -4112,7 +4113,7 @@ describe("the engine shapes", () => {
   it("counts buildings across two categories at once", () => {
     const g = game();
     const city = found(g.state, 0);
-    city.buildings.push("library", "temple", "market");
+    city.buildings.push("library", "altar", "market");
     bumpRevision(g.state);
     const probe = (categories?: string[]): CardEffect => ({
       kind: "pays",
@@ -4161,7 +4162,7 @@ describe("the engine shapes", () => {
       // Batch GP2's two selectors: one named row (Rūmī) and the marvels (Dürer).
       // Their own block is `greatPeopleShapes.test.ts`; they are here because
       // this is the register of what the describer has words for.
-      { kind: "buildingYieldPercent", building: "temple", percent: 100 },
+      { kind: "buildingYieldPercent", building: "altar", percent: 100 },
       { kind: "buildingYieldPercent", wonder: true, percent: 50 },
       { kind: "slotPosition", slot: "economic", position: 1, factor: 2 },
       { kind: "periodic", everyTurns: 10, pays: "gold", amount: 25 },
@@ -4733,7 +4734,7 @@ describe("D2a — the predicates", () => {
     expect(cityScopeAdmits(g.state, city, two)).toBe(false);
     city.buildings.push("monument" as never);
     expect(cityScopeAdmits(g.state, city, two)).toBe(false);
-    city.buildings.push("amphitheater" as never);
+    city.buildings.push("festivalCourt" as never);
     expect(cityScopeAdmits(g.state, city, two)).toBe(true);
     // **The shelf, not the roster**: a library is a science house and buys
     // nothing here, which is the whole of what `BuildingDef.category` says.
@@ -5066,7 +5067,7 @@ describe("D2b — counts and reach", () => {
     const g = game(7405);
     const city = found(g.state, 0);
     slot(g.state, 0, "theLearnedPatron" as never);
-    city.buildings.push("monument" as never, "amphitheater" as never);
+    city.buildings.push("monument" as never, "festivalCourt" as never);
     bumpRevision(g.state);
     const beakers = (culture: number): number =>
       cardYieldConversions(g.state, city, {
@@ -5100,7 +5101,7 @@ describe("D2b — counts and reach", () => {
     expect(writ()).toBe(0);
     const raise = (): void => {
       const town = found(g.state, 0);
-      town.buildings.push("monument" as never, "amphitheater" as never, "garden" as never);
+      town.buildings.push("monument" as never, "festivalCourt" as never, "garden" as never);
     };
     raise();
     bumpRevision(g.state);
@@ -5129,12 +5130,12 @@ describe("D2b — counts and reach", () => {
     // shelf: the trickle is nought where a *flat* per-city line would have paid.
     expect(trickle()).toBe(0);
     const province = found(g.state, 0);
-    province.buildings.push("monument" as never, "amphitheater" as never);
+    province.buildings.push("monument" as never, "festivalCourt" as never);
     bumpRevision(g.state);
     expect(trickle()).toBe(2);
     // The capital keeps its shelves and still pays nothing — which is the whole
     // sentence a scope-less trickle could not say.
-    capital.buildings.push("monument" as never, "amphitheater" as never);
+    capital.buildings.push("monument" as never, "festivalCourt" as never);
     bumpRevision(g.state);
     expect(trickle()).toBe(2);
     expect(stripRefs(describeCard("theMoneyLenders" as never)[0]!.text)).toBe(
@@ -5230,7 +5231,7 @@ describe("D2b — counts and reach", () => {
     // A town already at one stays at one rather than going free: two deltas sum,
     // exactly as two deltas on any other constant here do.
     slot(g.state, 0, "theScholarsRoads" as never);
-    town.buildings.push("monument" as never, "amphitheater" as never, "garden" as never);
+    town.buildings.push("monument" as never, "festivalCourt" as never, "garden" as never);
     bumpRevision(g.state);
     expect(cardCityCostRows(g.state, town).delta).toBe(-2);
     expect(priceOf(town)).toBe(Math.max(1, before - 2));
@@ -5262,7 +5263,7 @@ describe("D2b — counts and reach", () => {
     city.buildings.length = 0;
     bumpRevision(g.state);
     expect(ask("distinctBuildingCategories")).toBe(0);
-    city.buildings.push("monument" as never, "amphitheater" as never);
+    city.buildings.push("monument" as never, "festivalCourt" as never);
     bumpRevision(g.state);
     expect(ask("distinctBuildingCategories")).toBe(1);
     city.buildings.push("library" as never);
@@ -5342,7 +5343,7 @@ describe("D2b — counts and reach", () => {
     const building = (city: City, id: string): number =>
       explainPurchaseCost(g.state, 0, city.id, { kind: "building", id: id as never }, "gold")!
         .total;
-    expect(building(marvel, "amphitheater")).toBeLessThan(building(bare, "amphitheater"));
+    expect(building(marvel, "festivalCourt")).toBeLessThan(building(bare, "festivalCourt"));
     expect(building(marvel, "library")).toBe(building(bare, "library"));
   });
 

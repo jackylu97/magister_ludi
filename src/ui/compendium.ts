@@ -79,6 +79,7 @@ import {
   buildingDef,
   type BuildingCategory,
   buildingRowSupplies,
+  isBuildingOfCategory,
   isEmpireBuilding,
   isFaithHouse,
   isFortification,
@@ -1577,8 +1578,8 @@ const BUILDING_KINDS: readonly BuildingKind[] = [
       page: BUILDING_KIND_PAGES.category(category),
       name: `${capital(category)} buildings`,
       chip: `${capital(category)} building`,
-      has: (id) => buildingDef(id).category === category,
-      rule: `Each building has one category, and this is the list for ${category}. A card that says "${category} building" means these. A wonder has a category too, and it counts unless the card says "other than wonders".`,
+      has: (id) => isBuildingOfCategory(id, category),
+      rule: `Each building has one category, and a few count as a second category too. This is the list for ${category}. A card that says "${category} building" means these. A wonder has a category too, and it counts unless the card says "other than wonders".`,
     }),
   ),
   ...SUPPLY_VOICES.map(
@@ -1675,6 +1676,14 @@ export function buildingMarkers(id: BuildingId): CompendiumClause[] {
       note: true,
     });
   }
+  // The Cathedral's condition on the town (the user, 2026-12-21). The
+  // refusal in `buildError` says the same thing for one named town.
+  if (def.requiresReligion === true) {
+    out.push({
+      text: 'A city can build or buy this only while it follows a religion. Any religion counts. One already built stays if the city stops following.',
+      note: true,
+    });
+  }
   if (def.consecrated === true) {
     out.push({
       text: 'When it is finished, the city gets one consecration, picked at random. The consecrations are at the end of the Beliefs shelf.',
@@ -1758,12 +1767,6 @@ function buildingEntry(id: BuildingId): CompendiumEntry {
     // `None` on purpose: a wonder has no upkeep.
     ...row('Upkeep each turn', upkeepRow(buildingUpkeep(id))),
     ...row('Can only be built in', siteRequirement(def)),
-    // The chain (`BuildingDef.requiresBuilding`): the building that must
-    // already stand in the same city, as a link to its page.
-    ...row(
-      'Needs standing here',
-      def.requiresBuilding === undefined ? '' : buildingRef(def.requiresBuilding),
-    ),
   ];
   // What it does, in the simulation's own words. `describeBuildingRow` carries
   // the yields, the renown, the trade routes, the production bonus and every

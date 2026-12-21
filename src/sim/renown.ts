@@ -53,7 +53,7 @@
  * hang forever behind a blocker nobody can answer.
  */
 
-import { type BuildingId, BUILDING_IDS, buildingDef, isPublicWork, isWonder } from './buildingData';
+import { type BuildingId, BUILDING_IDS, buildingDef, isBuildingOfCategory, isPublicWork, isWonder } from './buildingData';
 import type { Family } from './greatPeopleData';
 import { drawGreatPersonOffer } from './greatPeople';
 import { resourceRenown } from './resourceEffects';
@@ -400,7 +400,7 @@ function cityRenownRows(
  */
 export function renownShareReaches(id: BuildingId, rows: RenownShareRows): boolean {
   return (
-    buildingDef(id).category === rows.category ||
+    (rows.category !== undefined && isBuildingOfCategory(id, rows.category)) ||
     (rows.wonder === true && isWonder(id)) ||
     (rows.publicWork === true && isPublicWork(id))
   );

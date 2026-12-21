@@ -234,7 +234,7 @@ describe('Devotion’s rows', () => {
     const state = bareState(24, 10);
     const city = town(state, 5, 5, 6);
     town(state, 15, 5, 4);
-    addBuilding(state, city, 'temple');
+    addBuilding(state, city, 'altar');
     const player = faithful(state);
     performRiteAt(state, player, city, FASTING);
     bumpRevision(state);
@@ -248,7 +248,7 @@ describe('Devotion’s rows', () => {
   it('has no drawback: no row adds an authority line, and only a rite town gains happiness', () => {
     const state = bareState(24, 10);
     const city = town(state, 5, 5, 6);
-    addBuilding(state, city, 'temple');
+    addBuilding(state, city, 'altar');
     bumpRevision(state);
     const before = [explainAuthority(state, 0), explainHappiness(state, 0)];
     for (const [id] of ROWS) hold(state, id);
@@ -588,7 +588,7 @@ describe('The Imarets', () => {
 
 describe('The Canons of the Holy Sepulchre', () => {
   const WARRIOR = { kind: 'unit', id: 'warrior' } as const;
-  const TEMPLE = { kind: 'building', id: 'temple' } as const;
+  const TEMPLE = { kind: 'building', id: 'altar' } as const;
 
   /** A town with a holy site inside its borders, off its centre, and a plain town. */
   function board(): { state: GameState; holy: City; plain: City } {
@@ -768,7 +768,7 @@ describe('The Martyr’s Crown', () => {
     const { state, near, faith } = board();
     near.population = 12;
     near.followers = { [faith.id]: 7 };
-    addBuilding(state, near, 'temple');
+    addBuilding(state, near, 'altar');
     bumpRevision(state);
     hold(state, 'theMartyrsCrown', 1);
     killSeatOnesWarrior(state);
@@ -781,7 +781,7 @@ describe('The Martyr’s Crown', () => {
     // Other religions press a town with a Temple at full strength (the user's
     // ruling of 2026-11-23).
     const { state, near, faith } = board();
-    addBuilding(state, near, 'temple');
+    addBuilding(state, near, 'altar');
     bumpRevision(state);
     hold(state, 'theMartyrsCrown', 1);
     killSeatOnesWarrior(state);
@@ -1344,11 +1344,11 @@ describe('The Ribats (batch DT14)', () => {
       const theirSeat = town(state, 15, 5, 6, 1);
       const target = town(state, 5, 5, 6, 1);
       const theirs = religionAt(state, theirSeat, [theirSeat, target]);
-      addBuilding(state, target, 'temple');
+      addBuilding(state, target, 'altar');
       target.hp = 1;
       const striker = createUnit(state, 0, 'swordsman', 5, 6);
       bumpRevision(state);
-      expect(townHoldsBuilding(state, target, 'temple')).toBe(true);
+      expect(townHoldsBuilding(state, target, 'altar')).toBe(true);
       expect(cityReligion(target)).toBe(theirs.id);
       return { state, target, mine, theirs, striker };
     }
@@ -1742,7 +1742,7 @@ describe('The Seven Councils (batch DT15)', () => {
   it('prices each slot at a share of the best belief left in that house', () => {
     const { state, mine, faith } = board();
     teach(state, faith, FOLLOWERS.slice(0, 1));
-    addBuilding(state, mine, 'temple');
+    addBuilding(state, mine, 'altar');
     bumpRevision(state);
     const ctx = valueContext(state, seat(state));
     const best = (pool: 'follower' | 'enhancer'): number =>
@@ -1929,8 +1929,8 @@ describe('The Apostolic Camera (batch DT15)', () => {
     const temple = town(state, 20, 5, 8, 1);
     const plain = town(state, 27, 5, 9, 1);
     const pagan = town(state, 34, 5, 9, 1);
-    addBuilding(state, temple, 'temple');
-    addBuilding(state, mine, 'temple');
+    addBuilding(state, temple, 'altar');
+    addBuilding(state, mine, 'altar');
     const faith = religionAt(state, mine, [mine, temple, plain]);
     teach(state, faith, ['cathedralsOfTheSky', 'choirs']);
     // Seat 0's town of eight stands two points under the palace's happiness,

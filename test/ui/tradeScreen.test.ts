@@ -120,7 +120,7 @@ function wideWorld(): { state: GameState; mine: City[]; theirs: City[] } {
     foundCityAt(state, 1, at(state, 19, 5)),
   ];
   // Four buildings that feed a caravan's food, so a route carries some.
-  mine[0]!.buildings.push('market', 'market', 'market', 'granary', 'library', 'monument', 'amphitheater', 'barracks');
+  mine[0]!.buildings.push('market', 'market', 'market', 'granary', 'library', 'monument', 'festivalCourt', 'barracks');
   mine[0]!.population = 9;
   for (const town of theirs) {
     town.population = 6;

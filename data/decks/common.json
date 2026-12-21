@@ -560,7 +560,7 @@
       "rarity": "rare",
       "type": "economic",
       "flavor": "A tenth of everything, counted twice.",
-      "text": "Towns with a Temple gain gold equal to 25% of their faith.",
+      "text": "Towns with an Altar gain gold equal to 25% of their faith.",
       "effects": [
         {
           "kind": "pays",
@@ -571,7 +571,7 @@
           "percent": 25,
           "scope": {
             "test": "hasBuilding",
-            "building": "temple"
+            "building": "altar"
           }
         }
       ]
@@ -623,7 +623,7 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "The walls keep the world out and the argument in.",
-      "text": "Towns with a Temple gain science equal to 30% of their faith.",
+      "text": "Towns with an Altar gain science equal to 30% of their faith.",
       "effects": [
         {
           "kind": "pays",
@@ -634,7 +634,7 @@
           "percent": 30,
           "scope": {
             "test": "hasBuilding",
-            "building": "temple"
+            "building": "altar"
           }
         }
       ]
@@ -773,7 +773,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Copy it twice: once for God, once for the shelf.",
-      "text": "Towns with a Shrine may buy science buildings with faith. Temples give +2 science.",
+      "text": "Towns with a Shrine may buy science buildings with faith. Altars give +2 science.",
       "effects": [
         {
           "kind": "rule",
@@ -788,7 +788,7 @@
           "where": "city",
           "scope": {
             "test": "hasBuilding",
-            "building": "temple"
+            "building": "altar"
           },
           "science": 2
         }

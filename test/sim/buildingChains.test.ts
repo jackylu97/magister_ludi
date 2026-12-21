@@ -10,9 +10,9 @@
  * claims, and every one of them is written so that a thirteenth cut row, an
  * eleventh chain or a sixth unique would need no line here.
  *
- * Five concerns, in the order a player meets them: the chain, the withdrawn
- * rows, the founding artefact, the empire buildings, and the deeds that used to name
- * cut rows.
+ * The chains were removed on 2026-12-21, so the first block now checks that
+ * no building needs another building. Then the founding artefact and the
+ * empire buildings.
  */
 import { describe, expect, it } from 'vitest';
 
@@ -77,117 +77,49 @@ function learnUpTo(state: GameState, playerId: number, id: BuildingId): void {
   }
 }
 
-/** Every row that names a parent, read off the marker rather than off a list. */
-const CHAINED = BUILDING_IDS.filter((id) => buildingDef(id).requiresBuilding !== undefined);
 const UNIQUES = BUILDING_IDS.filter(
   (id) => buildingDef(id).oncePerEmpire === true && buildingDef(id).endsTheGame !== true,
 );
 
-// --- the chain ---------------------------------------------------------------
+// --- no chains ---------------------------------------------------------------
 
-describe('a chained building wants its parent standing in the same town', () => {
-  /**
-   * The chains the pass ruled, as the field rather than as a sentence: the table
-   * is the spec, and a chain added or removed has to move this list. Three
-   * joined it in batch L6a — a figure's unique that stands on the line it
-   * replaces asks for that line, exactly as a University asks for a Library.
-   */
-  it('is the chains the pass ruled, and nothing else', () => {
-    const chains = Object.fromEntries(
-      CHAINED.map((id) => [id, buildingDef(id).requiresBuilding]),
-    );
-    expect(chains).toEqual({
-      stoneWalls: 'palisade',
-      castle: 'stoneWalls',
-      amphitheater: 'monument',
-      bazaar: 'market',
-      bank: 'market',
-      shipyard: 'harbour',
-      theNavyRoyal: 'harbour',
-      university: 'library',
-      observatory: 'university',
-      forge: 'workshop',
-      temple: 'shrine',
-      sainteChapelle: 'temple',
-      sankoreMadrasa: 'library',
-      // M2 (`docs/flags.md` (eeeeee), 2026-09-15): the two middle-age military
-      // halls stand on the drill yard, as the Shipyard stands on the Harbour.
-      warHall: 'barracks',
-      armoury: 'barracks',
-    });
+/**
+ * **No building needs another building** (the user, 2026-12-21: *"lets just
+ * make every building have no build requirements"*,
+ * `docs/plans/town-buildings-2026-12-21.md` section 2). The chains of the
+ * fewer-things pass are gone. A condition on the town itself (`requiresSite`,
+ * and the Cathedral's religion) is not a chain and stays.
+ */
+describe('no building needs another building', () => {
+  it('has no row that names a parent', () => {
+    for (const id of BUILDING_IDS) {
+      expect(Object.keys(buildingDef(id)), id).not.toContain('requiresBuilding');
+    }
   });
 
-  it('refuses the queue in the parent’s own words, and byte-identically', () => {
+  it('opens each former chain in a town that holds none of the old parents', () => {
     const g = game();
     const city = found(g.state, 0);
-    learnUpTo(g.state, 0, 'university');
+    // The rows that used to want a parent: the University its Library, the
+    // Castle its Stone Walls, the Festival Court its Monument, the Bank its
+    // Market and the Armoury its Barracks.
+    for (const id of ['university', 'castle', 'festivalCourt', 'bank', 'armoury'] as const) {
+      learnUpTo(g.state, 0, id);
+    }
+    for (const id of ['university', 'castle', 'festivalCourt', 'bank', 'armoury'] as const) {
+      expect(buildError(g.state, 0, 'building', id, city), id).toBeNull();
+    }
+    expect(city.buildings).not.toContain('library');
+    expect(city.buildings).not.toContain('monument');
 
-    // The technology is held, so what is left is the chain — and the sentence
-    // names the parent and the town, which is the whole of what a player can act
-    // on. Both halves are read off the rows, so a retune of either name moves
-    // this line without anybody rewriting it.
-    expect(buildError(g.state, 0, 'building', 'university', city)).toBe(
-      `${buildingDef('university').name} needs a ${buildingDef('library').name} standing in ${city.name}`,
-    );
-
-    // A rejected command leaves the state byte-identical (hard rule 1).
-    const before = snapshotState(g.state);
-    const refused = applyCommand(g.state, {
+    // And the queue takes one, so the reducer agrees with the gate.
+    const accepted = applyCommand(g.state, {
       type: 'setCityProduction',
       playerId: 0,
       cityId: city.id,
       queue: [{ kind: 'building', id: 'university' }],
     } as never);
-    expect(refused.ok).toBe(false);
-    expect(snapshotState(g.state)).toEqual(before);
-
-    // And the parent standing is the whole of the gate.
-    city.buildings.push('library');
-    bumpRevision(g.state);
-    expect(buildError(g.state, 0, 'building', 'university', city)).toBeNull();
-  });
-
-  it('asks about the parent and never about the parent’s parent', () => {
-    // One link, deliberately (`BuildingDef.requiresBuilding`): a town holding
-    // Stone Walls held a Palisade to build them, so a Castle asks for the walls
-    // and stops. Asserted through a town that was *given* the middle rung.
-    const g = game();
-    const city = found(g.state, 0);
-    learnUpTo(g.state, 0, 'castle');
-    expect(buildError(g.state, 0, 'building', 'castle', city)).not.toBeNull();
-    city.buildings.push('stoneWalls');
-    bumpRevision(g.state);
-    expect(buildError(g.state, 0, 'building', 'castle', city)).toBeNull();
-  });
-
-  it('says nothing about the chain to a caller with no town in hand', () => {
-    // The site clause's rule exactly: "could this empire ever raise one" is a
-    // question about the tree, and the Compendium and the tech chart ask it.
-    const g = game();
-    found(g.state, 0);
-    learnUpTo(g.state, 0, 'university');
-    expect(buildError(g.state, 0, 'building', 'university')).toBeNull();
-  });
-
-  /**
-   * **A grant ignores the chain** (RULED, `docs/history/fewer-things.md` §6.4).
-   *
-   * The Theatre of Dionysus hands over an Amphitheater, and the Amphitheater now
-   * wants a Monument. The grant path is `realiseItem`, which never asks
-   * `buildError` about anything — so the promise is kept in a town with no
-   * Monument, and this is the test that says the two paths really are different.
-   */
-  it('is ignored by a grant, which reaches the town through realiseItem', () => {
-    const g = game();
-    const city = found(g.state, 0);
-    learnUpTo(g.state, 0, 'amphitheater');
-    expect(city.buildings).not.toContain('monument');
-    expect(buildError(g.state, 0, 'building', 'amphitheater', city)).toBe(
-      `${buildingDef('amphitheater').name} needs a ${buildingDef('monument').name} standing in ${city.name}`,
-    );
-    realiseItem(g.state, city, { kind: 'building', id: 'amphitheater' });
-    expect(city.buildings).toContain('amphitheater');
-    expect(city.buildings).not.toContain('monument');
+    expect(accepted.ok).toBe(true);
   });
 });
 
@@ -298,7 +230,7 @@ describe('empire buildings on the ordinary research tree', () => {
         (tile) => tile.terrain === 'grassland' && Math.abs(tile.col - city.col) > 5,
       )!,
     );
-    for (const town of [city, other]) town.buildings.push('library', 'amphitheater');
+    for (const town of [city, other]) town.buildings.push('library', 'festivalCourt');
     bumpRevision(g.state);
     const townRenown = (town: City): number =>
       explainCityRenown(town, cardCityRenownShares(g.state, town)).reduce(

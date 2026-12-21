@@ -55,7 +55,7 @@ import {
   type PressureSourceLine,
   MISSION_LINE,
   RESISTED_LINE,
-  TEMPLE_LINE,
+  ALTAR_LINE,
   explainPressureBySource,
   foldPressureBySource,
   foundReligionError,
@@ -251,7 +251,7 @@ export interface TownPressure {
   total: number;
   /** Each source town's parts in words. */
   sources: { from: string; words: string }[];
-  /** The town's own lines ("Resisted", "Temple"). */
+  /** The town's own lines ("Resisted", "Altar"). */
   extras: { source: string; amount: number }[];
 }
 
@@ -467,7 +467,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
       >();
       const extras: { source: string; amount: number }[] = [];
       for (const part of own) {
-        if (part.source === RESISTED_LINE || part.source === TEMPLE_LINE) {
+        if (part.source === RESISTED_LINE || part.source === ALTAR_LINE) {
           extras.push({ source: part.source, amount: part.amount });
           continue;
         }

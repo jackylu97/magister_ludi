@@ -169,8 +169,10 @@ Lighthouse); **Abbasid Baghdad, Umayyad Córdoba** (science by patronage);
 Tenochtitlan** (few cities, enormous ones, monumental building; engineered
 fields).
 
-The Alchemical Society adds 1 science per citizen. The Library and University
-add 3 and 6 flat science. The Amphitheater adds 4 flat culture. Other rewards include the Observatory and Capital of the World wagers;
+The Alchemical Society adds 1 science per citizen. The Library adds 3 science
+and 1 more for every 4 citizens, and the University adds 6 flat science. The
+Festival Court adds 4 flat culture, and the Theater adds 3 culture and 1 more
+for every 4 citizens. Other rewards include the Observatory and Capital of the World wagers;
 wonders' renown; great people through the Reliquary; per-follower religion rows
 (§8). What does **not** scale by size: **happiness** (every building pays a flat
 figure; only the Assize Court's demand relief exists), **city strength**

@@ -58,7 +58,7 @@ describe('Generic Orders that count finished buildings', () => {
 
     finish(state, rival, 'granary');
     finish(state, home, 'theatreOfDionysus');
-    expect(home.buildings).toContain('amphitheater');
+    expect(home.buildings).toContain('festivalCourt');
     for (const item of [{ kind: 'unit', id: 'warrior' }, { kind: 'project', id: 'fair' }] as const) {
       home.queue = [item];
       home.hammerBasket = 100000;

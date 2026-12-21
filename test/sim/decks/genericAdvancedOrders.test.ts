@@ -62,7 +62,7 @@ describe('The Long Memory', () => {
     expect(worth()).toBeGreaterThan(0);
 
     player.gold = 100000;
-    const buy = (id: 'monument' | 'library' | 'workshop' | 'market') => {
+    const buy = (id: 'monument' | 'library' | 'guildHall' | 'market') => {
       expect(applyCommand(state, {
         type: 'purchaseItem', playerId: 0, cityId: home.id, item: { kind: 'building', id }, currency: 'gold',
       }).ok).toBe(true);
@@ -75,7 +75,9 @@ describe('The Long Memory', () => {
     expect(tallyOf(sc, KILNS)).toBe(2);
     seat(state, MEMORY, 2);
     expect(tallyOf(sc, KILNS)).toBe(2);
-    buy('workshop');
+    // The Guild Hall stands where the Workshop stood until 2026-12-21. The
+    // Workshop now waits on State Workforce, which this board does not hold.
+    buy('guildHall');
     expect(tallyOf(sc, KILNS)).toBe(4);
     expect(tallyOf(sc, PROGRAMME)).toBe(3);
 

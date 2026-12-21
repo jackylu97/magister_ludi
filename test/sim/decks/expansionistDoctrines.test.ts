@@ -1138,7 +1138,8 @@ describe('The Curator of Waters (batch DT6)', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
     hold(state, 'theCuratorOfWaters');
-    for (const id of ['granary', 'aqueduct', 'watermill', 'garden', 'publicBath', 'cistern']) {
+    // The Well and the Bimaristan are public works since 2026-12-21.
+    for (const id of ['granary', 'aqueduct', 'watermill', 'garden', 'publicBath', 'cistern', 'well', 'bimaristan']) {
       expect(curatorPercent(state, city, { kind: 'building', id }), id).toBe(50);
     }
     // The Harbour is a gold building since the build of 2026-12-18.
@@ -1166,7 +1167,7 @@ describe('The Curator of Waters (batch DT6)', () => {
     const open = scoreEffects([bonus], valueContext(state, seat(state)));
     expect(open).toBeGreaterThan(0);
     expect(open).toBeLessThan(scoreEffects([every], valueContext(state, seat(state))));
-    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'garden', 'publicBath', 'cistern']) {
+    for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'garden', 'publicBath', 'cistern', 'well', 'bimaristan']) {
       addBuilding(state, city, id as never);
     }
     bumpRevision(state);

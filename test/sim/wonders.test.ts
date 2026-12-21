@@ -991,7 +991,7 @@ describe('the new counts', () => {
     bumpRevision(g.state);
     expect(happinessOf(g.state, 0)).toBe(bare + 2);
     // A temple is not a barracks: the row names which building it counts.
-    second.buildings.push('temple');
+    second.buildings.push('altar');
     bumpRevision(g.state);
     expect(happinessOf(g.state, 0)).toBe(bare + 2);
   });
@@ -1231,7 +1231,7 @@ function finish(state: GameState, city: City, id: BuildingId) {
 describe('a completion grant', () => {
   it('raises a building through `realiseItem`, and never a second copy', () => {
     // `CompletionGrant`'s fourth arm (the tree re-cut of 2026-09-02): the
-    // Theatre of Dionysus builds the Amphitheater it is named for. It goes
+    // Theatre of Dionysus builds the Festival Court it is named for. It goes
     // through `realiseItem` — the one seam that means "this town now has the
     // thing" — so the granted row pays its renown and joins the list exactly as
     // a built one does, and a town that already holds it gets nothing rather
@@ -1239,26 +1239,26 @@ describe('a completion grant', () => {
     const g = game();
     const city = found(g.state, 0);
     learn(g.state, 0, 'letters', 'epicPoetry');
-    expect(city.buildings).not.toContain('amphitheater');
+    expect(city.buildings).not.toContain('festivalCourt');
 
     const done = finish(g.state, city, 'theatreOfDionysus');
     const raised = done!.grants!.find((one) => one.grant === 'building')!;
-    expect(raised).toEqual({ grant: 'building', name: 'Amphitheater', done: true });
-    expect(city.buildings).toContain('amphitheater');
+    expect(raised).toEqual({ grant: 'building', name: 'Festival Court', done: true });
+    expect(city.buildings).toContain('festivalCourt');
     // Once, and once only — the town holds one of each row.
-    expect(city.buildings.filter((id) => id === 'amphitheater')).toHaveLength(1);
+    expect(city.buildings.filter((id) => id === 'festivalCourt')).toHaveLength(1);
 
     // And a town that already has one is told so rather than given a second.
     const other = foundCityAt(g.state, 0, at(g.state.map, city.col + 4, city.row));
-    other.buildings.push('amphitheater');
+    other.buildings.push('festivalCourt');
     bumpRevision(g.state);
     const again = realiseItem(g.state, other, { kind: 'building', id: 'theatreOfDionysus' });
     expect(again.grants).toContainEqual({
       grant: 'building',
-      name: 'Amphitheater',
+      name: 'Festival Court',
       done: false,
     });
-    expect(other.buildings.filter((id) => id === 'amphitheater')).toHaveLength(1);
+    expect(other.buildings.filter((id) => id === 'festivalCourt')).toHaveLength(1);
   });
 
   it('calls the best melee unit the empire can build, through the ordinary spawn', () => {
@@ -1381,12 +1381,12 @@ describe('a completion grant', () => {
 
 describe('a wonder in words', () => {
   it('gives an ordinary building its article and a wonder its name', () => {
-    // "an Amphitheater", not "a Amphitheater" — a sound rule, in one place. The
+    // "a Festival Court", not "a Festival Court" — a sound rule, in one place. The
     // Theatre's own clause became a count with the re-cut of 2026-09-02 (+1
-    // happiness per Amphitheater held); the Great Library below still carries
+    // happiness per Festival Court held); the Great Library below still carries
     // the scoped shape, so both readings of the article are still on trial.
     expect(describeCard('theatreOfDionysus').map((c) => stripRefs(c.text))).toContain(
-      '+1 happiness per Amphitheater',
+      '+1 happiness per Festival Court',
     );
     expect(describeCard('greatZiggurat').map((c) => stripRefs(c.text))).toContain(
       '+2 science in every city with a Shrine',

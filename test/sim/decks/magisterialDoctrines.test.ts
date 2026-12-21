@@ -297,7 +297,7 @@ describe('The Choregia', () => {
     const rich = town(state, 5, 5);
     const poor = town(state, 15, 5);
     addBuilding(state, rich, 'monument');
-    addBuilding(state, rich, 'amphitheater');
+    addBuilding(state, rich, 'festivalCourt');
     addBuilding(state, poor, 'granary');
     bumpRevision(state);
     const before = [explainCity(state, rich).flats.culture, explainCity(state, poor).flats.culture];
@@ -310,7 +310,7 @@ describe('The Choregia', () => {
     const state = bareState(24, 10);
     const city = town(state, 5, 5);
     addBuilding(state, city, 'monument');
-    addBuilding(state, city, 'amphitheater');
+    addBuilding(state, city, 'festivalCourt');
     addBuilding(state, city, 'granary');
     bumpRevision(state);
     const before = explainCity(state, city).flats.culture;
@@ -321,7 +321,7 @@ describe('The Choregia', () => {
         explainBuildingPackage(state, city, id as never).filter((entry) => entry.card === 'theChoregia'),
       ).culture;
     expect(onIt('monument')).toBe(3);
-    expect(onIt('amphitheater')).toBe(3);
+    expect(onIt('festivalCourt')).toBe(3);
     expect(onIt('granary')).toBe(0);
     expect(foldBuildingPackage(explainBuildingPackage(state, city, 'monument' as never)).culture).toBe(withoutCard + 3);
     // The package is a view of the line. The town still banks it once.
@@ -345,7 +345,7 @@ describe('The Choregia', () => {
     const first = town(state, 5, 5);
     const second = town(state, 15, 5);
     addBuilding(state, first, 'monument');
-    addBuilding(state, first, 'amphitheater');
+    addBuilding(state, first, 'festivalCourt');
     addBuilding(state, second, 'monument');
     addBuilding(state, second, 'granary');
     bumpRevision(state);

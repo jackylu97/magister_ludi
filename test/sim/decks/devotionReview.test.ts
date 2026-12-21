@@ -149,11 +149,11 @@ describe('the three new cards', () => {
     expect(words('theRoyalCult')).toEqual(['+1 faith in your capital per citizen there']);
   });
 
-  it('The Temple Storehouses gives a town with a Temple +2 food and +2 happiness', () => {
+  it('The Temple Storehouses gives a town with an Altar +2 food and +2 happiness', () => {
     const state = bareState(20, 10);
     const temple = town(state, 0, 4, 5, 3);
     const bare = town(state, 0, 12, 5, 3);
-    raise(state, temple, 'shrine', 'temple');
+    raise(state, temple, 'shrine', 'altar');
     slot(state, 0, 'theTempleStorehouses');
     expect(townPays(state, temple, 'theTempleStorehouses', 'food')).toBe(2);
     expect(townPays(state, bare, 'theTempleStorehouses', 'food')).toBe(0);
@@ -162,12 +162,12 @@ describe('the three new cards', () => {
     expect(happiness.reduce((sum, line) => sum + line.amount, 0)).toBe(2);
     // The food is on the Temple (batch R2b's package), so a doubler on
     // temples doubles it.
-    const onTemple = explainBuildingPackage(state, temple, 'temple').filter(
+    const onTemple = explainBuildingPackage(state, temple, 'altar').filter(
       (line) => line.card === 'theTempleStorehouses',
     );
     expect(foldBuildingPackage(onTemple).food).toBe(2);
     expect(words('theTempleStorehouses')).toEqual([
-      '+2 food and +2 happiness in every city with a Temple',
+      '+2 food and +2 happiness in every city with an Altar',
     ]);
   });
 
@@ -218,7 +218,7 @@ describe('the Cathedral School', () => {
     raise(state, school, 'cathedralSchool');
     // The school is a religious building, so it counts itself (reading 8).
     expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(2);
-    raise(state, school, 'shrine', 'temple');
+    raise(state, school, 'shrine', 'altar');
     expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(6);
     // A building of another category does not supply faith on its own.
     raise(state, school, 'library', 'granary');
@@ -228,7 +228,7 @@ describe('the Cathedral School', () => {
     expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(6);
     // Another town's religious buildings count for nothing here, and a town
     // without the school is paid nothing.
-    raise(state, other, 'shrine', 'temple');
+    raise(state, other, 'shrine', 'altar');
     expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(6);
     expect(townPays(state, other, 'cathedralSchool', 'science')).toBe(0);
   });
@@ -236,7 +236,7 @@ describe('the Cathedral School', () => {
   it('doubles the science while the town keeps a rite', () => {
     const state = bareState(20, 10);
     const school = town(state, 0, 4, 5, 4);
-    raise(state, school, 'cathedralSchool', 'shrine', 'temple');
+    raise(state, school, 'cathedralSchool', 'shrine', 'altar');
     expect(townPays(state, school, 'cathedralSchool', 'science')).toBe(6);
     const player = playerById(state, 0)!;
     const fasting = 'riteOfFasting' as RiteId;

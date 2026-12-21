@@ -12,7 +12,7 @@ useFixtures();
  *
  *   - Stonehenge's free god is the faith the next rung costs, as a lump;
  *   - the Theatre of Dionysus' Doctrine offer is the reading a commission's
- *     Doctrine offer takes, and its free Amphitheatre the hammers it would cost,
+ *     Doctrine offer takes, and its free Festival Court the hammers it would cost,
  *     as a lump, and nothing in a town that holds one;
  *   - no grant of the three falls to the stand-in any more;
  *   - one more Wildcard chair is the best card off the chairs, then the card the
@@ -110,14 +110,14 @@ describe('the three completion grants', () => {
     expect(term!.value).toBeCloseTo(bull!, 8);
   });
 
-  it('prices the Theatre’s free Amphitheatre at the hammers it would cost, and nothing where one stands', () => {
+  it('prices the Theatre’s free Festival Court at the hammers it would cost, and nothing where one stands', () => {
     const { state, player, city } = bench();
     const ctx = valueContext(state, player);
-    const term = grantTerm('theatreOfDionysus', 'a free Amphitheater', ctx);
+    const term = grantTerm('theatreOfDionysus', 'a free Festival Court', ctx);
     expect(term).toBeDefined();
-    const hammers = buildingProductionCost('amphitheater', state, 0);
+    const hammers = buildingProductionCost('festivalCourt', state, 0);
     expect(term!.value).toBeCloseTo(explainLump({ production: hammers }, ctx).total, 8);
-    city.buildings.push('amphitheater');
+    city.buildings.push('festivalCourt');
     bumpRevision(state);
     const held = valueContext(state, player);
     const there = explainBuildingRow('theatreOfDionysus', held, city).terms.find((one) => one.label.includes('already holds one'));

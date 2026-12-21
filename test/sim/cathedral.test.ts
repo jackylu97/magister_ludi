@@ -331,7 +331,7 @@ describe('a patron is a card', () => {
   it('the Treasury of Relics pays for the faith buildings standing here', () => {
     const g = game();
     const city = found(g.state, 0);
-    city.buildings.push('shrine', 'temple');
+    city.buildings.push('shrine', 'altar');
     bumpRevision(g.state);
     const before = foldCity(g.state, city).gold;
     city.consecration = 'treasuryOfRelics';

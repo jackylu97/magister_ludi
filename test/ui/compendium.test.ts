@@ -829,25 +829,21 @@ describe('never hand-written prose about a number', () => {
   });
 
   /**
-   * **The chain, on the shelf** (batch D, `docs/history/fewer-things.md` §2). A row that
-   * wants a parent standing says so where the site requirement says its own
-   * thing — both answer "where may I put one", one about the ground and one
-   * about what is on it — and it says it off the field, so the tenth chain and
-   * the eleventh both print without a line here.
+   * **No chain, and the Cathedral's town** (the user, 2026-12-21). No building
+   * needs another building, so no page prints a parent. The Cathedral's page
+   * says it needs a city that follows a religion, read off the row's marker.
    */
-  it('prints the parent a chained building wants, and only for a chained one', () => {
-    const chained = BUILDING_IDS.filter((id) => buildingDef(id).requiresBuilding !== undefined);
-    expect(chained.length).toBeGreaterThan(0);
-    for (const id of chained) {
-      const entry = everyEntry().find((row) => row.id === `building:${id}`)!;
-      const needs = entry.rows.find((row) => row.label === 'Needs standing here');
-      expect(needs, id).toBeDefined();
-      // A link to the parent's own page since the pass of 2026-11-21.
-      expect(stripRefs(needs!.figures), id).toBe(buildingDef(buildingDef(id).requiresBuilding!).name);
-      expect(needs!.figures, id).toContain(`:${buildingDef(id).requiresBuilding!}|`);
+  it('prints no parent on any page, and the religion condition on a marked row', () => {
+    for (const entry of everyEntry()) {
+      expect(entry.rows.some((row) => row.label === 'Needs standing here'), entry.id).toBe(false);
     }
+    const marked = BUILDING_IDS.filter((id) => buildingDef(id).requiresReligion === true);
+    expect(marked).toEqual(['cathedral']);
+    const cathedral = everyEntry().find((row) => row.id === 'building:cathedral')!;
+    const said = cathedral.clauses.map((clause) => clause.text).join(' ');
+    expect(said).toContain('follows a religion');
     const plain = everyEntry().find((row) => row.id === 'building:library')!;
-    expect(plain.rows.some((row) => row.label === 'Needs standing here')).toBe(false);
+    expect(plain.clauses.map((clause) => clause.text).join(' ')).not.toContain('follows a religion');
   });
 
   /**

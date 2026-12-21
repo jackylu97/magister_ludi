@@ -367,11 +367,11 @@ describe('the writ and the borders', () => {
     //
     // **Buildings alone no longer reach ten.** The shrine and the temple moved
     // off culture onto faith on 2026-08-26, so the whole table now pays a town
-    // 7 culture (monument 2, amphitheater 3, monastery 2) over the 1 it makes
+    // 7 culture (monument 2, festival court 3, monastery 2) over the 1 it makes
     // for being a town. The two culture *seams* below make up the difference,
     // which is the honest fixture rather than a smaller assertion: a town that
     // wants its borders to run needs more than a build order now.
-    city.buildings.push('monument', 'temple', 'amphitheater', 'cathedral', 'shrine');
+    city.buildings.push('monument', 'altar', 'festivalCourt', 'cathedral', 'shrine');
     bumpRevision(state);
     state.players[0]!.techsResearched = [...TECH_IDS];
     bumpRevision(state);

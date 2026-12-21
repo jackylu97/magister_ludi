@@ -84,14 +84,14 @@ function town(...buildings: string[]): { state: GameState; city: City } {
 }
 
 /** "Double the yields on temples". */
-const DOUBLE_TEMPLES: CardEffect = { kind: 'buildingYieldPercent', building: 'temple', percent: 100 };
+const DOUBLE_TEMPLES: CardEffect = { kind: 'buildingYieldPercent', building: 'altar', percent: 100 };
 
 /** "+2 science on temples", written by scope. */
 const SCIENCE_BY_SCOPE: CardEffect = {
   kind: 'pays',
   where: 'city',
   science: 2,
-  scope: { test: 'hasBuilding', building: 'temple' },
+  scope: { test: 'hasBuilding', building: 'altar' },
 };
 
 /** "+2 science on temples", written by count: two for each Temple in the town. */
@@ -100,7 +100,7 @@ const SCIENCE_BY_COUNT: CardEffect = {
   where: 'city',
   basis: 'count',
   count: 'buildingsOfKind',
-  building: 'temple',
+  building: 'altar',
   within: 'city',
   to: 'science',
   amount: 2,
@@ -127,20 +127,22 @@ function suppliers(state: GameState, city: City, voice: CardPaysEffect['voice'])
 }
 
 describe('a building’s package', () => {
-  it('keeps Library, University and Amphitheater yields flat at different town sizes', () => {
-    const { state, city } = town('library', 'university', 'amphitheater');
-    for (const population of [1, 4, 10, 12]) {
+  it('keeps University and Festival Court yields flat, and adds a Library line for every 4 citizens', () => {
+    // Since 2026-12-21 the Library pays 3 science and 1 more for every 4
+    // citizens. The University and the Festival Court stay flat.
+    const { state, city } = town('library', 'university', 'festivalCourt');
+    for (const [population, library] of [[1, 3], [4, 4], [10, 5], [12, 6]] as const) {
       city.population = population;
       bumpRevision(state);
       const yields = (id: BuildingId) => foldBuildingPackage(explainBuildingPackage(state, city, id));
-      expect(yields('library').science).toBe(3);
+      expect(yields('library').science, `population ${population}`).toBe(library);
       expect(yields('university').science).toBe(6);
-      expect(yields('amphitheater').culture).toBe(4);
+      expect(yields('festivalCourt').culture).toBe(4);
     }
   });
 
   it('gives +4 science for a doubler on temples beside “+2 science on temples”, written by scope', () => {
-    const { state, city } = town('temple');
+    const { state, city } = town('altar');
     const before = explainCity(state, city).flats.science;
     seat(state, CARD_A, [DOUBLE_TEMPLES]);
     // The doubler alone has no science to double: the Temple's row pays none.
@@ -148,7 +150,7 @@ describe('a building’s package', () => {
     seat(state, CARD_B, [SCIENCE_BY_SCOPE]);
 
     // The line is on the Temple, as the card's own line.
-    expect(cardLinesOn(state, city, 'temple').science).toBe(2);
+    expect(cardLinesOn(state, city, 'altar').science).toBe(2);
     // It banks once, at step 3, and the doubler takes its share over it at step 9.
     const banked = explainCardCityYields(state, city).filter((line) => line.card === CARD_B);
     expect(banked.reduce((sum, line) => sum + line.science, 0)).toBe(2);
@@ -158,18 +160,18 @@ describe('a building’s package', () => {
   });
 
   it('gives the same +4 science when the line is written as a count of Temples in the town', () => {
-    const { state, city } = town('temple');
+    const { state, city } = town('altar');
     const before = explainCity(state, city).flats.science;
     seat(state, CARD_A, [DOUBLE_TEMPLES]);
     seat(state, CARD_B, [SCIENCE_BY_COUNT]);
-    expect(cardLinesOn(state, city, 'temple').science).toBe(2);
+    expect(cardLinesOn(state, city, 'altar').science).toBe(2);
     const doubled = explainCardBuildingYields(state, city).find((line) => line.card === CARD_A)!;
     expect(doubled.science).toBe(2);
     expect(explainCity(state, city).flats.science - before).toBe(4);
   });
 
   it('puts a line counted by category on each building of that category, one helping each', () => {
-    const { state, city } = town('shrine', 'temple', 'library');
+    const { state, city } = town('shrine', 'altar', 'library');
     seat(state, CARD_B, [
       {
         kind: 'pays',
@@ -183,7 +185,7 @@ describe('a building’s package', () => {
       },
     ]);
     expect(cardLinesOn(state, city, 'shrine').culture).toBe(1);
-    expect(cardLinesOn(state, city, 'temple').culture).toBe(1);
+    expect(cardLinesOn(state, city, 'altar').culture).toBe(1);
     // The Library is a science building: no helping is on it.
     expect(cardLinesOn(state, city, 'library').culture).toBe(0);
     // The town still banks the whole line once.
@@ -197,11 +199,11 @@ describe('a building’s package', () => {
   });
 
   it('leaves a rite’s line out of the package, and the town still banks it', () => {
-    const { state, city } = town('temple');
+    const { state, city } = town('altar');
     const rite = LIVE_RITE_IDS[0]!;
     city.timed = [{ card: rite, effect: SCIENCE_BY_SCOPE, expiresTurn: state.turn + 10 }];
     bumpRevision(state);
-    expect(cardLinesOn(state, city, 'temple').science).toBe(0);
+    expect(cardLinesOn(state, city, 'altar').science).toBe(0);
     const banked = explainCardCityYields(state, city).filter((line) => line.card === rite);
     expect(banked.reduce((sum, line) => sum + line.science, 0)).toBe(2);
     // So a doubler on temples has no science to double.
@@ -211,7 +213,7 @@ describe('a building’s package', () => {
   });
 
   it('keeps a technology’s line in the package', () => {
-    const { state, city } = town('temple');
+    const { state, city } = town('altar');
     const player = playerById(state, 0)!;
     // A technology the seat does not know and whose row carries no effects, so
     // the line below is the whole of what it adds.
@@ -236,17 +238,17 @@ describe('a building’s package', () => {
     });
     player.techsResearched.push(tech);
     bumpRevision(state);
-    const onIt = explainBuildingPackage(state, city, 'temple').filter((line) => line.card === tech);
+    const onIt = explainBuildingPackage(state, city, 'altar').filter((line) => line.card === tech);
     expect(onIt).toHaveLength(1);
     expect(onIt[0]!.science).toBe(2);
   });
 
   it('counts a conditional line only while its condition holds', () => {
-    const { state, city } = town('temple');
+    const { state, city } = town('altar');
     const scope: CityScope = {
       test: 'all',
       of: [
-        { test: 'hasBuilding', building: 'temple' },
+        { test: 'hasBuilding', building: 'altar' },
         { test: 'populationAtLeast', value: 5 },
       ],
     };
@@ -254,19 +256,19 @@ describe('a building’s package', () => {
     seat(state, CARD_A, [DOUBLE_TEMPLES]);
     city.population = 1;
     bumpRevision(state);
-    expect(cardLinesOn(state, city, 'temple').science).toBe(0);
+    expect(cardLinesOn(state, city, 'altar').science).toBe(0);
     expect(explainCardBuildingYields(state, city).find((l) => l.card === CARD_A)!.science).toBe(0);
     city.population = 5;
     bumpRevision(state);
-    expect(cardLinesOn(state, city, 'temple').science).toBe(2);
+    expect(cardLinesOn(state, city, 'altar').science).toBe(2);
     expect(explainCardBuildingYields(state, city).find((l) => l.card === CARD_A)!.science).toBe(2);
   });
 
   it('carries only its row for a building the town does not hold', () => {
     const { state, city } = town();
     seat(state, CARD_B, [SCIENCE_BY_SCOPE]);
-    const lines = explainBuildingPackage(state, city, 'temple');
-    expect(lines.map((line) => line.building)).toEqual(['temple']);
+    const lines = explainBuildingPackage(state, city, 'altar');
+    expect(lines.map((line) => line.building)).toEqual(['altar']);
   });
 });
 
@@ -283,7 +285,7 @@ describe('the buildings that supply a yield', () => {
   });
 
   it('counts the buildings in a town that supply a yield, and a building a card makes pay it', () => {
-    const { state, city } = town('shrine', 'temple', 'library');
+    const { state, city } = town('shrine', 'altar', 'library');
     const before = suppliers(state, city, 'faith');
     // The Shrine and the Temple, and whatever the new town already held.
     expect(before).toBeGreaterThanOrEqual(2);
@@ -308,7 +310,7 @@ describe('the buildings that supply a yield', () => {
   });
 
   it('counts across the realm without `within`', () => {
-    const { state, city } = town('shrine', 'temple');
+    const { state, city } = town('shrine', 'altar');
     // A second town of the seat's, some hexes away, with one faith building.
     const far = state.map.tiles.find(
       (tile) =>
@@ -337,7 +339,7 @@ describe('the buildings that supply a yield', () => {
   });
 
   it('pays a line counted per supplier, and says so in plain words', () => {
-    const { state, city } = town('shrine', 'temple');
+    const { state, city } = town('shrine', 'altar');
     const line: CardEffect = {
       kind: 'pays',
       where: 'city',
@@ -373,7 +375,7 @@ describe('the buildings that supply a yield', () => {
     const before = suppliers(state, city, 'faith');
     // No faith building, so the line is on nothing and the Library supplies none.
     expect(cardLinesOn(state, city, 'library').faith).toBe(0);
-    city.buildings.push('temple');
+    city.buildings.push('altar');
     bumpRevision(state);
     expect(cardLinesOn(state, city, 'library').faith).toBe(1);
     // The Temple and now the Library.

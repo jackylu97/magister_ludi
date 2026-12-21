@@ -464,7 +464,7 @@ describe('Devotion batch DV2: the new Devotion cards', () => {
         .reduce((sum, grant) => sum + grant.amount, 0);
     expect(grants('cathedral', 'food')).toBe(60);
     expect(grants('cathedral', 'culture')).toBe(60);
-    expect(grants('temple', 'food')).toBe(60);
+    expect(grants('altar', 'food')).toBe(60);
     expect(grants('library', 'culture')).toBe(0);
     // On the board, through the one completion routine. The next draft is put
     // out of reach so the pool is not spent on one.
@@ -474,8 +474,11 @@ describe('Devotion batch DV2: the new Devotion cards', () => {
     realiseItem(state, city, { kind: 'building', id: 'cathedral' as never });
     expect(player.culturePool - culture).toBe(60);
     // A Cathedral bought with gold is finished through the same routine, so it
-    // pays too (the row's note).
+    // pays too (the row's note). The town must follow a religion to buy one
+    // (2026-12-21).
     const bought = town(state, 0, 10, 2, 3);
+    bought.followers = { 0: bought.population };
+    bumpRevision(state);
     const cathedral = { kind: 'building', id: 'cathedral' } as const;
     player.gold = 100_000;
     expect(purchaseError(state, 0, bought.id, cathedral, 'gold')).toBeNull();
@@ -523,7 +526,7 @@ describe('Devotion batch DV2: the shared cards', () => {
     const temple = town(state, 0, 12, 5, 4);
     slot(state, 0, 'theMonasteryLibraries');
     raise(state, library, 'library');
-    raise(state, temple, 'temple');
+    raise(state, temple, 'altar');
     expect(townPays(state, library, 'theMonasteryLibraries', 'faith')).toBe(0);
     expect(townPays(state, library, 'theMonasteryLibraries', 'science')).toBe(0);
     expect(townPays(state, temple, 'theMonasteryLibraries', 'science')).toBe(2);
@@ -558,7 +561,7 @@ describe('Devotion batch DV2: the shared cards', () => {
     expect(townPays(state, city, 'theBlessedForges', 'faith')).toBe(0);
     // Batch DS5 (`docs/plans/deck-simplification-2026-11-10.md`) removed the
     // +2 faith and +2 production in a town with a Temple.
-    raise(state, city, 'temple');
+    raise(state, city, 'altar');
     expect(townPays(state, city, 'theBlessedForges', 'faith')).toBe(0);
     expect(townPays(state, city, 'theBlessedForges', 'production')).toBe(0);
     expect(orderDef('theBlessedForges' as OrderId).effects).toHaveLength(1);
@@ -589,14 +592,16 @@ describe('Devotion batch DV2: the shared cards', () => {
     const state = bareState();
     const city = town(state, 0, 5, 5, 4);
     const player = playerById(state, 0)!;
-    player.techsResearched = player.techsResearched.filter((id) => id !== 'theology');
+    // The Cathedral waits for Castellany since 2026-12-21, and the Apostle
+    // for Theology.
+    player.techsResearched = player.techsResearched.filter((id) => id !== 'theology' && id !== 'feudalism');
     player.faithPool = 100_000;
     bumpRevision(state);
     const apostle = { kind: 'unit', id: 'apostle' };
     expect(researchError(state, 0, 'scholasticism')).toMatch(/charter/);
     expect(isUnlocked(state, 0, 'building', 'cathedralSchool', city)).toBe(false);
     // Drafted: the technology may be researched. Known: the school opens, and
-    // the Cathedral and the Apostle still wait for Theology.
+    // the Cathedral and the Apostle still wait for their own technologies.
     player.charteredTechs.push('scholasticism');
     expect(researchError(state, 0, 'scholasticism')).toBeNull();
     player.techsResearched.push('scholasticism');
@@ -610,10 +615,12 @@ describe('Devotion batch DV2: the shared cards', () => {
     rival.techsResearched.push('theology');
     bumpRevision(state);
     expect(isUnlocked(state, 1, 'building', 'cathedralSchool')).toBe(false);
-    // Theology opens the Cathedral and the Apostle for everybody.
-    player.techsResearched.push('theology');
+    // Theology opens the Apostle for everybody, and Castellany the Cathedral.
+    // The tree's question is asked with no town, because this town follows no
+    // religion and a town that follows none may not build a Cathedral.
+    player.techsResearched.push('theology', 'feudalism');
     bumpRevision(state);
-    expect(isUnlocked(state, 0, 'building', 'cathedral', city)).toBe(true);
+    expect(isUnlocked(state, 0, 'building', 'cathedral')).toBe(true);
     expect(isUnlocked(state, 0, 'unit', 'apostle')).toBe(true);
     expect(isUnlocked(state, 1, 'unit', 'apostle')).toBe(true);
   });

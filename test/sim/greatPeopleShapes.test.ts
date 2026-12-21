@@ -115,11 +115,11 @@ function counts(count: CardPaysEffect['count'], rest: Partial<CardPaysEffect> = 
 describe('a share on one named building, and on the marvels', () => {
   it('reaches the row it names and nothing else — Rūmī’s temples', () => {
     withCards(
-      [['theHearthFire', [{ kind: 'buildingYieldPercent', building: 'temple', percent: 100 }]]],
+      [['theHearthFire', [{ kind: 'buildingYieldPercent', building: 'altar', percent: 100 }]]],
       () => {
         const g = game();
         const city = found(g.state, 0);
-        city.buildings.push('temple', 'shrine');
+        city.buildings.push('altar', 'shrine');
         bumpRevision(g.state);
         seat(g.state, 0, 0, 'theHearthFire');
         const lines = explainCardBuildingYields(g.state, city);
@@ -128,7 +128,7 @@ describe('a share on one named building, and on the marvels', () => {
         expect(lines).toHaveLength(1);
         // Doubled, off the Temple's **own row** — the share is taken before the
         // stages, so the row is the honest figure to compare against.
-        expect(lines[0]!.faith).toBe(buildingDef('temple').faith);
+        expect(lines[0]!.faith).toBe(buildingDef('altar').faith);
       },
     );
   });
@@ -181,13 +181,13 @@ describe('a share on one named building, and on the marvels', () => {
 
   it('names the building in plain words, as a keyword ref', () => {
     const clauses = describeEffects([
-      { kind: 'buildingYieldPercent', building: 'temple', percent: 100 },
+      { kind: 'buildingYieldPercent', building: 'altar', percent: 100 },
     ]);
     expect(clauses).toHaveLength(1);
-    // The row's own name, and no category word beside it — "your faith Temples"
+    // The row's own name, and no category word beside it. "Your faith Altars"
     // says the same thing twice.
-    expect(stripRefs(clauses[0]!.text)).toContain('Temples');
-    expect(stripRefs(clauses[0]!.text)).not.toContain('faith Temples');
+    expect(stripRefs(clauses[0]!.text)).toContain('Altars');
+    expect(stripRefs(clauses[0]!.text)).not.toContain('faith Altars');
     expect(stripRefs(clauses[0]!.text).includes('[[')).toBe(false);
     const marvels = describeEffects([{ kind: 'buildingYieldPercent', wonder: true, percent: 50 }]);
     expect(stripRefs(marvels[0]!.text)).toContain('wonders');
@@ -347,9 +347,10 @@ describe('faith buying a building that supplies science', () => {
         // The **tree** still gates the row: the law widens which bank may pay
         // and never what may be built, so a Library that nobody has invented is
         // refused in faith exactly as it is refused in gold.
-        // The Library waits on Writing — `letters` in the tree's own ids.
-        if (!player.techsResearched.includes('letters' as never)) {
-          player.techsResearched.push('letters' as never);
+        // The Library waits on Chronology (`theLongCount` in the tree's own
+        // ids) since 2026-12-21.
+        if (!player.techsResearched.includes('theLongCount' as never)) {
+          player.techsResearched.push('theLongCount' as never);
         }
         bumpRevision(g.state);
         // Before the law, a building is bought with gold and nothing else.
@@ -650,7 +651,7 @@ describe('the twelve legacies GP3 wired', () => {
   it('Rūmī doubles what a temple pays, and leaves the shrine beside it alone', () => {
     const g = game();
     const city = found(g.state, 0);
-    city.buildings.push('temple', 'shrine');
+    city.buildings.push('altar', 'shrine');
     bumpRevision(g.state);
     expect(buildingShare(g.state, city)).toHaveLength(0);
     bear(g.state, 0, 'rumi');
@@ -658,7 +659,7 @@ describe('the twelve legacies GP3 wired', () => {
     expect(lines).toHaveLength(1);
     // The Temple's own faith over again — the Shrine pays faith too and is not
     // a Temple, which is what naming one row buys over naming a category.
-    expect(lines[0]!.faith).toBe(buildingDef('temple').faith);
+    expect(lines[0]!.faith).toBe(buildingDef('altar').faith);
   });
 
   it('Aristotle takes a quarter again off every house that supplies science', () => {
@@ -732,8 +733,9 @@ describe('the twelve legacies GP3 wired', () => {
     const city = found(g.state, 0);
     const player = playerById(g.state, 0)!;
     player.faithPool = 5000;
-    if (!player.techsResearched.includes('letters' as never)) {
-      player.techsResearched.push('letters' as never);
+    // The Library waits on Chronology since 2026-12-21.
+    if (!player.techsResearched.includes('theLongCount' as never)) {
+      player.techsResearched.push('theLongCount' as never);
     }
     bumpRevision(g.state);
     const library = { kind: 'building', id: 'library' } as const;
@@ -829,7 +831,7 @@ describe('every shape the pass declared is read somewhere', () => {
   it('words each of them without a silent clause', () => {
     const unread: string[] = [];
     const fixtures: CardEffect[] = [
-      { kind: 'buildingYieldPercent', building: 'temple', percent: 100 },
+      { kind: 'buildingYieldPercent', building: 'altar', percent: 100 },
       { kind: 'buildingYieldPercent', wonder: true, percent: 50 },
       { kind: 'combatLine', amount: 3, side: 'attack', when: { test: 'vsWiderEmpire' } },
       { kind: 'rule', rule: 'tradersUnplunderable' },

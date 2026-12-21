@@ -90,7 +90,7 @@ describe('Commerce purchases', () => {
       const production = city.hammerBasket;
       const result = applyCommand(state, {
         type: 'purchaseItem', playerId: 0, cityId: city.id, currency: 'faith',
-        item: { kind: 'building', id: 'temple' },
+        item: { kind: 'building', id: 'altar' },
       });
       expect(result.ok, JSON.stringify(result)).toBe(true);
       return { fromSpend, fromBuild, culture: player.culturePool - before, production: city.hammerBasket - production };

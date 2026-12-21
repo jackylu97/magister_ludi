@@ -285,7 +285,7 @@ describe('Rites of Passage and The Sacred Host', () => {
     const player = playerById(g.state, 0)!;
     player.faithPool = 10_000;
     clearTown(g.state, city);
-    city.buildings.push('temple' as never);
+    city.buildings.push('altar' as never);
     bumpRevision(g.state);
     expect(purchaseError(g.state, 0, city.id, { kind: 'unit', id: 'warrior' }, 'faith')).not.toBeNull();
     expect(windfallPayout(g.state, 0, 'kill', 0, 0, { strength: 24 }).grants).toEqual([

@@ -131,7 +131,7 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   helping on its category).
   Every live source counts but a rite.
   - The building shares of step 9 are taken over the package, so a doubler
-    on temples doubles "+2 science on temples", and a doubler on the
+    on altars doubles "+2 science on altars", and a doubler on the
     Cathedral School doubles its counted science.
   - A building **supplies** a voice when its category is that voice or its
     package pays it (`buildingSupplies`). Every reader of "a building that
@@ -286,6 +286,35 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
   `columnRate` is 1.31. A city project costs a figure by its owner's research
   age (`production.projects.hammersByAge`); the Great Work project keeps a flat
   `cost`.
+- **Town buildings for each age** (the user's rulings of 2026-12-21,
+  `docs/plans/town-buildings-2026-12-21.md`, schema 286). Each kind of town
+  building has a row in most of the first four ages. The rows and their
+  technologies are in `docs/tech-tree.md`.
+  - New rows: the Well (Mining), the Kiln (Pottery), the Tablet House
+    (Writing), the Theater (Rhetoric), the Gymnasium (Mathematics), the Guild
+    Hall (Guildhalls), the Temple (Theology) and the Bimaristan (Natural
+    Philosophy). The Well and the Bimaristan are public works.
+  - Moved rows: the Monument to Calendar, the Library to Chronology (and it is
+    now medium, with +1 science for every 4 citizens), the Watermill to
+    Irrigation, the Public Bath to Engineering, the Workshop to State
+    Workforce, the Armoury to Machinery and the Cathedral to Castellany.
+  - **The old Temple row is now the Altar** (id `altar`, The High Temple). It
+    keeps its faith, its free reroll and its hold on its town's religion. The
+    new Temple row (id `temple`) gives faith and culture and no card names it
+    yet. The age 2 culture building is now the **Festival Court** (id
+    `festivalCourt`, was the Amphitheater).
+  - **No building needs another building.** `BuildingDef.requiresBuilding` and
+    its readers are gone. `requiresSite` stays: it is a condition on the town.
+  - **A row may count as two kinds** (`BuildingDef.alsoCategory`): the Shrine is
+    faith and science, the Gymnasium science and military. Every "is this an X
+    building" question asks `isBuildingOfCategory` (`buildingData.ts`), and
+    `test/sim/buildingKinds.test.ts` reads the source to keep it the one
+    reader. `category` alone files the row (the build list, the city panel, the
+    Compendium heading).
+  - **A Cathedral needs a town that follows a religion**, of any founder
+    (`BuildingDef.requiresReligion`, read in `buildError`). The queue and the
+    purchase are refused in other towns. A Cathedral that stands stays, and one
+    already in a town's queue stays legal and finishes.
 - **Beakers and hammers are committed to the thing they were spent on.** Progress
   is per technology (`Player.techProgress`) and per queue row
   (`City.itemProgress`); switching starts the new thing at nought and the old
@@ -1311,9 +1340,10 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
   ruling of 2026-11-27 (`docs/flags.md` part A) restored the roads, doubled the
   capital and added the apostle's mission (`buildMission`, on land no empire
   owns, half a town's strength out to 12 hexes; the religion is stored on the
-  hex as `Tile.missionFaith`). A wonder can add a line. A Temple doubles the
-  pressure of the faith its city follows, and other religions press it at full
-  strength.
+  hex as `Tile.missionFaith`). A wonder can add a line. An Altar (the row that
+  was called the Temple until 2026-12-21) doubles the pressure of the faith its
+  city follows, and other religions press it at full strength. The new Temple
+  row does not.
 - **A road presses a quarter of a town's strength** (`roadStrengthPercent` 25,
   the user's ruling of 2026-11-27), and the belief The Long Road makes it a
   town's full strength (`pressureRule roadStrengthPercent` +75). The figure is
@@ -1336,14 +1366,14 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
 - **The enhancer belief Inquisition** (ruled 2026-11-23, `docs/flags.md`,
   "Follow-ups to the eight simpler rules"): rival religions press the holder's
   towns at 70% strength (`pressureRule rivalPressurePercent` −30, read by
-  `rivalShare`), with or without a Temple, in the tide and in every lump. In
-  `explainPressure` it is the "Resisted" line, before the Temple's line. Its
+  `rivalShare`), with or without an Altar, in the tide and in every lump. In
+  `explainPressure` it is the "Resisted" line, before the Altar's line. Its
   second effect is +1 authority for every two of the holder's cities that
   follow the holder's religion (`pays` count `citiesAdmitted` on
   `ownersFaith`, `per` 2), a labelled line in `explainAuthority`. "Your" is
   the holder of the holy site, as for every enhancer belief. The Order The
-  Holy Inquisition's −80% now also applies in the tide in towns with no Temple,
-  as its text says; before, the tide applied it only in towns with a Temple.
+  Holy Inquisition's −80% now also applies in the tide in towns with no Altar,
+  as its text says; before, the tide applied it only in towns with an Altar.
 - **Religion is a tide, not a verb.** A city's religion is derived (the faith
   more than half its citizens follow), never stored. `spreadReligion` measures
   every town against one board, then moves every town; `bankPressure` has exactly

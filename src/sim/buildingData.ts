@@ -266,7 +266,7 @@ interface ProductionBonus {
  *     the game, and a second one dealt on top of it would destroy the first.
  *   · **`building`** — through `realiseItem` itself, which is the seam that
  *     means "this town now has the thing" (the Theatre of Dionysus' free
- *     Amphitheater). So a granted building claims a wonder, rolls a
+ *     Festival Court). So a granted building claims a wonder, rolls a
  *     consecration, pays its completion riders and joins the town's list
  *     exactly as a built one does, and there is still one implementation of
  *     what it means to gain a building. A town that already holds the row gets
@@ -408,6 +408,22 @@ export interface BuildingDef {
    * every new building worth a hammer to somebody's caravan.
    */
   category: BuildingCategory;
+  /**
+   * **A second kind this row also counts as**, or absent for a row of one kind.
+   * The Gymnasium is a science building and also a military building. The
+   * Shrine is a faith building and also a science building (the user,
+   * 2026-12-21, `docs/plans/town-buildings-2026-12-21.md` section 3).
+   *
+   * Every question of the form "is this a building of kind X" asks
+   * `isBuildingOfCategory`, which answers yes for `category` and for this
+   * field. Card selectors and counts, renown shares, the bots' readings and the
+   * Compendium's kind pages all ask it, so a card that counts science buildings
+   * counts a Shrine.
+   *
+   * `category` stays the one place the row is filed: the production list's
+   * group, the city panel's group and the Compendium's heading read it alone.
+   */
+  alsoCategory?: BuildingCategory;
   /**
    * The indefinite article this name takes, when the vowel rule gets it wrong —
    * **"a University"**, and one day "an hour-glass".
@@ -619,33 +635,25 @@ export interface BuildingDef {
    */
   awaitsTech?: boolean;
   /**
-   * **A parent that must already stand in the same town** — the University's
-   * Library, the Castle's Stone Walls (`docs/history/fewer-things.md` §2, RULED). Absent
-   * means a row anybody may raise, which is most of them.
+   * **This row may be queued or bought only in a town that follows a
+   * religion**, of any founder. The Cathedral carries it (the user,
+   * 2026-12-21: *"cathedrals can be built if the city is following a
+   * religion, does not need the owner to have founded the religion"*).
+   * Absent means a row that asks nothing of the town's faith.
    *
-   * The shape the cut list is built on: ten chains replace thirty-eight
-   * unrelated rows, so a tall town's third decision is a *consequence* of its
-   * first rather than another line on the same list. One field, one clause,
-   * three surfaces — `buildError` refuses the queue and the purchase in the
-   * parent's own name, the add-list greys the row with that sentence, and the
-   * Compendium prints a "Needs standing here" row off the same field.
+   * A marker, so nothing in `src/sim/` compares a building id against
+   * `"cathedral"`. `buildError` (`tech.ts`) reads it with the town in hand,
+   * and it asks `cityReligion`. A Cathedral that stands stays when its town
+   * later follows nothing, because the rule is about the decision to build.
+   * A row already in the town's queue stays legal when the queue is edited
+   * and still finishes, as an obsolete unit does; buying it is refused.
    *
-   * **A grant ignores the chain**, and that is a ruling rather than an oversight
-   * (`docs/history/fewer-things.md` §6.4). The two paths that hand a town a building —
-   * `realiseItem`'s `CompletionGrant` (the Theatre of Dionysus' Amphitheater)
-   * and `cardFoundingRider`'s founding list (Charter Towns' Granary) — never ask
-   * `buildError` about anything, so neither asks about this: a wonder that
-   * promises an Amphitheatre keeps its promise in a town with no Monument. The
-   * chain is a rule about what a town may *decide to build*, not about what may
-   * stand in it.
-   *
-   * A chain of one link only: the parent is asked about, never *its* parent, so
-   * a Castle asks for Stone Walls and the walls' own Palisade is the walls'
-   * problem. That falls out of the clause being a single reading rather than a
-   * walk, and it is the right reading — a town holding Stone Walls held a
-   * Palisade to build them.
+   * No building needs another building since 2026-12-21 (the user: *"lets
+   * just make every building have no build requirements"*). The old
+   * `requiresBuilding` field and its readers are gone; this marker and
+   * `requiresSite` are the conditions on a town that remain.
    */
-  requiresBuilding?: BuildingId;
+  requiresReligion?: true;
   /** Hide this row from new offers and build lists. Version 270 removes
    * previously retired rows; this marker does not preserve old saves. */
   retired?: boolean;
@@ -929,10 +937,11 @@ export interface BuildingDef {
   empireBuilding?: boolean;
   /**
    * **This row is a public work** (Expansionist batch E11): one of the
-   * buildings that let a town grow. The six rows that carry it are the
-   * Granary, Aqueduct, Watermill, Harbour, Public Bath and Cistern
-   * (`docs/plans/expansionist-themes-triage.md`, reading 30). The Lighthouse
-   * and the Workshop are not public works.
+   * buildings that let a town grow. The six rows that carried it first are
+   * the Granary, Aqueduct, Watermill, Harbour, Public Bath and Cistern
+   * (`docs/plans/expansionist-themes-triage.md`, reading 30). The Well and the
+   * Bimaristan joined them on 2026-12-21. The Lighthouse and the Workshop are
+   * not public works.
    *
    * A marker beside `empireBuilding`, for the same reason: cards read the six
    * rows as one group, so the group is a fact on each row and not a list of
@@ -1306,6 +1315,36 @@ export function isFaithHouse(id: BuildingId): boolean {
 export const ANY_EMPIRE_BUILDING: boolean = BUILDING_IDS.some(isEmpireBuilding);
 
 /**
+ * **The kinds this row counts as**: its `category` first, then its
+ * `alsoCategory` when it has one. The Shrine answers faith and science.
+ *
+ * For a reader that walks kinds rather than asking about one, such as the
+ * Compendium's kind pages or an index keyed by kind.
+ */
+export function buildingCategories(id: BuildingId): readonly BuildingCategory[] {
+  const def = buildingDef(id);
+  return def.alsoCategory === undefined || def.alsoCategory === def.category
+    ? [def.category]
+    : [def.category, def.alsoCategory];
+}
+
+/**
+ * **Does this row count as a building of this kind?** Yes for its `category`
+ * and for its `alsoCategory`, so the Gymnasium counts as a science building
+ * and as a military building.
+ *
+ * The one reading of the question. Every card selector, count, renown share,
+ * bot reading and Compendium filter that asks "is this an X building" asks it
+ * here, and `test/sim/buildingKinds.test.ts` checks that no other module
+ * compares a building's `category` with a kind. The wider type lets a caller
+ * ask with a yield word (a `CityYieldKey`) as well.
+ */
+export function isBuildingOfCategory(id: BuildingId, category: BuildingCategory | CityYieldKey): boolean {
+  const def = buildingDef(id);
+  return def.category === category || def.alsoCategory === category;
+}
+
+/**
  * **Does this row supply this voice before anything is put on it?** Its
  * category is the voice, or its own row pays the voice: a flat figure above
  * nothing, and for science the per-citizen line too, so a Library whose whole
@@ -1326,7 +1365,7 @@ export const ANY_EMPIRE_BUILDING: boolean = BUILDING_IDS.some(isEmpireBuilding);
  */
 export function buildingRowSupplies(id: BuildingId, voice: CityYieldKey): boolean {
   const def = buildingDef(id);
-  if (def.category === voice) return true;
+  if (isBuildingOfCategory(id, voice)) return true;
   if (voice === 'science') return (def.science ?? 0) > 0 || (def.sciencePerPop ?? 0) > 0;
   return (def[voice] ?? 0) > 0;
 }

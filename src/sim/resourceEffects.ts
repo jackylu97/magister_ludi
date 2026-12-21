@@ -128,7 +128,7 @@
  * in this file may grow a top-level call into `cities.ts`.
  */
 
-import { type BuildingId, type ProductionCategory, buildingDef } from './buildingData';
+import { type BuildingId, type ProductionCategory, buildingDef, isBuildingOfCategory } from './buildingData';
 import { signedPlain as signed } from './yieldFormat';
 import type { ModifierStage } from './yields/stages';
 import {
@@ -788,8 +788,8 @@ function matchingBuildings(state: GameState, city: City, effect: BuildingCategor
 
 /** Does a `buildingCategoryYields` selector reach this building? See `matchingBuildings`. */
 function selectorNames(effect: BuildingCategoryEffect, id: BuildingId): boolean {
-  const def = buildingDef(id);
-  return effect.wonders === true ? def.wonder === true : def.category === effect.category;
+  if (effect.wonders === true) return buildingDef(id).wonder === true;
+  return effect.category !== undefined && isBuildingOfCategory(id, effect.category);
 }
 
 /**

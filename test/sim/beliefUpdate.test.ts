@@ -117,7 +117,7 @@ describe('the Faith house keyword', () => {
       expect(isFaithHouse(id), id).toBe(true);
       expect([def.purchaseOnly, def.purchase?.currency, def.followingOnly], id).toEqual([true, 'faith', true]);
     }
-    expect(isFaithHouse('temple')).toBe(false);
+    expect(isFaithHouse('altar')).toBe(false);
     expect(isFaithHouse('cathedral')).toBe(false);
   });
 
@@ -172,7 +172,7 @@ describe('the changed and new follower beliefs, paid in the town that follows', 
     bumpRevision(g.state);
     expect(paid(g.state, city, 'theQuietHours', 'culture')).toBe(2);
     expect(cheer()).toBe(1);
-    city.buildings.push('temple', 'monument');
+    city.buildings.push('altar', 'monument');
     bumpRevision(g.state);
     expect(paid(g.state, city, 'theQuietHours', 'culture')).toBe(4);
     expect(cheer()).toBe(2);

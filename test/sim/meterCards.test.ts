@@ -59,17 +59,17 @@ describe('a meter line names the card that paid it', () => {
     const { state, capital } = world();
     capital.timed = [
       { card: 'feastDays', expiresTurn: state.turn + 1, effect:
-      { kind: 'happiness', amount: 1, per: 'city', scope: { test: 'hasBuilding', building: 'temple' }, building: 'temple' } },
+      { kind: 'happiness', amount: 1, per: 'city', scope: { test: 'hasBuilding', building: 'altar' }, building: 'altar' } },
       { card: 'feastDays', expiresTurn: state.turn + 1, effect: { kind: 'happiness', amount: 1, per: 'city' } },
     ];
-    capital.buildings.push('temple');
+    capital.buildings.push('altar');
     bumpRevision(state);
     const temple = explainHappiness(state, 0).find(
-      (line) => line.source.includes(buildingDef('temple').name) && line.cards !== undefined,
+      (line) => line.source.includes(buildingDef('altar').name) && line.cards !== undefined,
     );
     expect(temple).toBeDefined();
     expect(temple!.cards).toEqual([{ card: 'feastDays', value: 1 }]);
-    expect(temple!.value).toBe((buildingDef('temple').happiness ?? 0) + 1);
+    expect(temple!.value).toBe((buildingDef('altar').happiness ?? 0) + 1);
     expect(temple!.card).toBeUndefined();
     expect(meterCardShares(temple!)).toEqual(temple!.cards);
     // Feast Days' other half, a point in every town that follows, is a line of

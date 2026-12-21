@@ -72,7 +72,7 @@ function tideWorld() {
   state.tileOwner[tileIndex(state.map, holyCol, 6)] = holy.id;
   holy.population = 4;
   holy.followers = { [mine.id]: 4 };
-  holy.buildings.push('temple');
+  holy.buildings.push('altar');
   const near = town(state, 0, 8, 7);
   near.population = 3;
   near.followers = { [mine.id]: 3 };
@@ -115,7 +115,7 @@ describe('the tide split by source town', () => {
     const sources = new Set(
       [contested, holy].flatMap((city) => explainPressureBySource(state, city, sites).map((part) => part.source)),
     );
-    for (const kind of ['Holy site', 'Nearby city', 'Trade route', 'Resisted', 'Temple']) {
+    for (const kind of ['Holy site', 'Nearby city', 'Trade route', 'Resisted', 'Altar']) {
       expect(sources, kind).toContain(kind);
     }
   });

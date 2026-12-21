@@ -66,10 +66,12 @@ import {
   type BuildingCategory,
   type BuildingId,
   type ProductionCategory,
+  buildingCategories,
   buildingDef,
   buildingRowSupplies,
   grantsABead,
   isBuildingId,
+  isBuildingOfCategory,
   isEmpireBuilding,
   isFortification,
   isPublicWork,
@@ -2549,7 +2551,7 @@ function buildingSuppliesFrom(
   voice: CityYieldKey,
   readPayments?: BuildingPaymentReader,
 ): boolean {
-  if (buildingDef(id).category === voice) return true;
+  if (isBuildingOfCategory(id, voice)) return true;
   if (suppliesDepth > 0) return buildingRowSupplies(id, voice);
   suppliesDepth += 1;
   try {
@@ -2651,7 +2653,7 @@ function buildingsOfCategoryIn(state: GameState, city: City, category: BuildingC
   // What the town holds (`townBuildings`, Expansionist batch E12), so a
   // building a card grants counts on its shelf.
   for (const id of townBuildings(state, city)) {
-    if ((!excludeWonders || !isWonder(id)) && buildingDef(id).category === category) here += 1;
+    if ((!excludeWonders || !isWonder(id)) && isBuildingOfCategory(id, category)) here += 1;
   }
   return here + countsAsBuildings(state, city, category, here);
 }
@@ -2675,12 +2677,15 @@ function buildingsOfCategoryIn(state: GameState, city: City, category: BuildingC
 function countsAsBuildings(state: GameState, city: City, category: BuildingCategory | CityYieldKey, plain: number): number {
   if (category !== 'gold' && category !== 'faith' && category !== 'science') return 0;
   const owner = city.ownerId;
+  // A building that is already of the asked kind is in the plain count, so a
+  // row of two kinds (the Gymnasium is science and military) is not counted a
+  // second time here.
   const ofCategory = (wanted: BuildingCategory): number =>
-    townBuildings(state, city).filter((id) => buildingDef(id).category === wanted).length;
+    townBuildings(state, city).filter((id) => isBuildingOfCategory(id, wanted) && !isBuildingOfCategory(id, category)).length;
   let extra = 0;
   if (category === 'science') {
     if (cardBehaviorRule(state, owner, 'publicWorksCountAsScience')) {
-      extra += townBuildings(state, city).filter((id) => isPublicWork(id) && buildingDef(id).category !== 'science').length;
+      extra += townBuildings(state, city).filter((id) => isPublicWork(id) && !isBuildingOfCategory(id, 'science')).length;
     }
     if (cardBehaviorRule(state, owner, 'militaryBuildingsCountAsScience')) extra += ofCategory('military');
     return extra;
@@ -4030,7 +4035,7 @@ function rawCountOf(
           const bank = buildingBank(town, id);
           if (bank === undefined) continue;
           if (effect.bank !== undefined && bank !== effect.bank) continue;
-          if (effect.category !== undefined && buildingDef(id).category !== effect.category) continue;
+          if (effect.category !== undefined && !isBuildingOfCategory(id, effect.category)) continue;
           found += 1;
         }
         return found;
@@ -4055,7 +4060,7 @@ function rawCountOf(
         if (!city) return 0;
         let here = 0;
         for (const id of townBuildings(state, city)) {
-          if (wanted.includes(buildingDef(id).category)) here += 1;
+          if (wanted.some((kind) => isBuildingOfCategory(id, kind))) here += 1;
         }
         return here;
       }
@@ -4063,7 +4068,7 @@ function rawCountOf(
       for (const town of state.cities) {
         if (town.ownerId !== playerId) continue;
         for (const id of townBuildings(state, town)) {
-          if (wanted.includes(buildingDef(id).category)) total += 1;
+          if (wanted.some((kind) => isBuildingOfCategory(id, kind))) total += 1;
         }
       }
       return total;
@@ -4124,7 +4129,7 @@ function rawCountOf(
       // Expansionist batch E12).
       let total = 0;
       for (const id of townBuildings(state, city)) {
-        if (isFortification(id) || buildingDef(id).category === effect.category) total += 1;
+        if (isFortification(id) || (effect.category !== undefined && isBuildingOfCategory(id, effect.category))) total += 1;
       }
       return total;
     }
@@ -4482,8 +4487,10 @@ function rawCountOf(
       if (!city) return 0;
       const shelves: BuildingCategory[] = [];
       for (const id of townBuildings(state, city)) {
-        const shelf = buildingDef(id).category;
-        if (!shelves.includes(shelf)) shelves.push(shelf);
+        // A row of two kinds stands on both shelves.
+        for (const shelf of buildingCategories(id)) {
+          if (!shelves.includes(shelf)) shelves.push(shelf);
+        }
       }
       return shelves.length;
     }
@@ -4519,7 +4526,7 @@ function rawCountOf(
       return countFirsts(state, playerId, 'buildingInCity', (key) => {
         if (effect.category === undefined) return true;
         const row = firstKeyTail(key);
-        return isBuildingId(row) && buildingDef(row).category === effect.category;
+        return isBuildingId(row) && isBuildingOfCategory(row, effect.category);
       });
     case 'firstConversions':
       // Its sibling off the same ledger. *Foreign* is decided where the record
@@ -4775,7 +4782,7 @@ function followingCount(
     // count's own stated answer for a question that never said which.
     if (effect.category !== undefined) {
       for (const id of townBuildings(state, city)) {
-        if (buildingDef(id).category === effect.category) shelved += 1;
+        if (isBuildingOfCategory(id, effect.category)) shelved += 1;
       }
     }
     if (!empires.includes(city.ownerId)) empires.push(city.ownerId);
@@ -5211,9 +5218,8 @@ export function explainCardCityYields(state: GameState, city: City): CardYieldLi
     if (!cityScopeAdmits(state, city, effect.scope)) continue;
     let mirrored = 0;
     for (const id of townBuildings(state, city)) {
-      const def = buildingDef(id);
-      if (def.category !== effect.category) continue;
-      mirrored += def[effect.from] ?? 0;
+      if (effect.category === undefined || !isBuildingOfCategory(id, effect.category)) continue;
+      mirrored += buildingDef(id)[effect.from] ?? 0;
     }
     if (mirrored === 0) continue;
     const line = emptyLine(card, label(source, `${effect.from} → ${effect.to}`));
@@ -6185,7 +6191,7 @@ export function buildingMatchesYieldPercent(
   // `CountKind`'s `wonders` asked of one row. Absent reaches the marvels too.
   if (effect.wonder === true && !isWonder(id)) return false;
   if (effect.publicWork && !isPublicWork(id)) return false;
-  if (effect.category !== undefined && buildingDef(id).category !== effect.category) return false;
+  if (effect.category !== undefined && !isBuildingOfCategory(id, effect.category)) return false;
   return effect.pays === undefined || buildingSupplies(state, city, id, effect.pays);
 }
 
@@ -6369,11 +6375,13 @@ function buildingPaymentReader(read: () => readonly LiveOfKind<'pays'>[]): Build
   let prepared: ReturnType<typeof indexBuildingPayments> | undefined;
   return (id) => {
     prepared ??= indexBuildingPayments(read());
+    const index = prepared;
     const rows = [
-      ...(prepared.named.get(id) ?? []),
-      ...(prepared.categories.get(buildingDef(id).category) ?? []),
-      ...(isPublicWork(id) ? prepared.publicWorks : []),
-      ...prepared.suppliers,
+      ...(index.named.get(id) ?? []),
+      // A row of two kinds is reached by the lines that name either kind.
+      ...buildingCategories(id).flatMap((kind) => index.categories.get(kind) ?? []),
+      ...(isPublicWork(id) ? index.publicWorks : []),
+      ...index.suppliers,
     ];
     // The original effect order also determines the order of amplifier lines.
     rows.sort((a, b) => a.position - b.position);
@@ -6490,7 +6498,6 @@ function cardLinesOnBuilding(
   readPayments?: BuildingPaymentReader,
 ): BuildingPackageLine[] {
   const owner = city.ownerId;
-  const category = buildingDef(id).category;
   const list: BuildingPackageLine[] = [];
   const targeted = targetedYieldRises<BuildingPackageLine>(state, owner, scaleYieldLine);
   const payments = readPayments ? readPayments(id) : cityEffectsOfKind(state, city, 'pays');
@@ -6524,7 +6531,7 @@ function cardLinesOnBuilding(
     if (byShelf) {
       const counted =
         (effect.count === 'buildingsOfKind' && effect.building === id) ||
-        (effect.count === 'buildingsOfCategory' && effect.category === category) ||
+        (effect.count === 'buildingsOfCategory' && effect.category !== undefined && isBuildingOfCategory(id, effect.category)) ||
         (effect.count === 'publicWorks' && isPublicWork(id)) ||
         (effect.count === 'buildingsSupplying' && effect.voice !== undefined &&
           buildingSuppliesFrom(state, city, id, effect.voice, readPayments));
@@ -8317,7 +8324,7 @@ export function buildingProductionBonusMatches(
       effect.buildingFilter === undefined && effect.supplies === undefined;
   }
   if (effect.supplies !== undefined && !buildingSupplies(state, city, building, effect.supplies)) return false;
-  if (effect.buildingCategory !== undefined && buildingDef(building).category !== effect.buildingCategory) {
+  if (effect.buildingCategory !== undefined && !isBuildingOfCategory(building, effect.buildingCategory)) {
     return false;
   }
   if (effect.empireBuilding !== undefined && isEmpireBuilding(building) !== effect.empireBuilding) {
@@ -11222,7 +11229,7 @@ export function windfallPayoutIsEmpty(payout: WindfallPayout): boolean {
  */
 export function buildingPassesTest(building: BuildingId, test: RiderBuildingTest): boolean {
   if (test.building !== undefined && building !== test.building) return false;
-  if (test.buildingCategory !== undefined && buildingDef(building).category !== test.buildingCategory) {
+  if (test.buildingCategory !== undefined && !isBuildingOfCategory(building, test.buildingCategory)) {
     return false;
   }
   if (test.empireBuilding !== undefined && isEmpireBuilding(building) !== test.empireBuilding) return false;
@@ -11369,7 +11376,7 @@ export function windfallPayout(
     // marker are two readings of one thing the seam already handed over.
     if (effect.buildingCategory !== undefined) {
       if (facts.building === undefined) return false;
-      if (buildingDef(facts.building).category !== effect.buildingCategory) return false;
+      if (!isBuildingOfCategory(facts.building, effect.buildingCategory)) return false;
     }
     if (effect.empireBuilding !== undefined) {
       if (facts.building === undefined) return false;
@@ -13514,7 +13521,7 @@ export function cardActionRuleAt(
       if (type === undefined || !unitMatches(type, effect.class)) continue;
     }
     if (effect.buildingCategory !== undefined) {
-      if (building === undefined || buildingDef(building).category !== effect.buildingCategory) continue;
+      if (building === undefined || !isBuildingOfCategory(building, effect.buildingCategory)) continue;
     }
     if (effect.scope !== undefined && !cityScopeAdmits(state, city, effect.scope)) continue;
     return true;
@@ -13676,7 +13683,7 @@ export function secondBuildingCopyOpen(state: GameState, city: City, id: Buildin
   if (!city.buildings.includes(id)) return false;
   if (city.buildingCopies?.includes(id) === true) return false;
   const def = buildingDef(id);
-  if (def.category !== 'gold' || isWonder(id) || def.oncePerEmpire === true) return false;
+  if (!isBuildingOfCategory(id, 'gold') || isWonder(id) || def.oncePerEmpire === true) return false;
   return cardActionRule(state, city.ownerId, 'secondGoldBuildings');
 }
 
@@ -14582,7 +14589,7 @@ export function cardPurchaseRiders(
     // its filter says. See `CardPurchaseRiderEffect.buildingCategory`.
     if (effect.buildingCategory !== undefined) {
       if (kind !== 'building' || building === undefined) continue;
-      if (buildingDef(building).category !== effect.buildingCategory) continue;
+      if (!isBuildingOfCategory(building, effect.buildingCategory)) continue;
     }
     if (effect.buildingFilter !== undefined) {
       if (kind !== 'building' || building === undefined) continue;

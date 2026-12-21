@@ -287,7 +287,7 @@
           "to": "production",
           "amount": 1,
           "count": "buildingsOfKind",
-          "building": "temple"
+          "building": "altar"
         },
         {
           "kind": "pays",
@@ -297,7 +297,7 @@
           "to": "faith",
           "amount": 1,
           "count": "buildingsOfKind",
-          "building": "temple"
+          "building": "altar"
         }
       ]
     },
@@ -1178,7 +1178,7 @@
       "legacy": [
         {
           "kind": "buildingYieldPercent",
-          "building": "temple",
+          "building": "altar",
           "percent": 100,
           "appliedLast": true
         }
@@ -1454,7 +1454,7 @@
           "culture": 2,
           "scope": {
             "test": "hasBuilding",
-            "building": "temple"
+            "building": "altar"
           }
         }
       ]
@@ -3160,9 +3160,9 @@
           "per": "city",
           "scope": {
             "test": "hasBuilding",
-            "building": "amphitheater"
+            "building": "festivalCourt"
           },
-          "building": "amphitheater"
+          "building": "festivalCourt"
         },
         {
           "kind": "pays",
@@ -3170,7 +3170,7 @@
           "culture": 1,
           "scope": {
             "test": "hasBuilding",
-            "building": "amphitheater"
+            "building": "festivalCourt"
           }
         }
       ]

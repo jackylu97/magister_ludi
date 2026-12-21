@@ -788,7 +788,16 @@ import {
 // place of turns of income, and the engineer's holds one in its town. No field
 // joins the state, but a v284 log names project ids this build does not know
 // and replays to different yields. Nothing is migrated.
-export const SCHEMA_VERSION = 285;
+// Version 286: town buildings for each age (the user's rulings of 2026-12-21,
+// `docs/plans/town-buildings-2026-12-21.md`). Seven buildings are new, seven
+// move to other technologies, the old Temple row is now the Altar (id `altar`)
+// and a new Temple row opens at Theology. The Amphitheater row is now the
+// Festival Court (id `festivalCourt`). No building needs another building,
+// the Shrine and the Gymnasium count as two kinds, and a Cathedral needs a
+// town that follows a religion. A v285 log names a `temple` that is now a
+// different building and an `amphitheater` that no longer exists, and
+// replays to different yields. Nothing is migrated.
+export const SCHEMA_VERSION = 286;
 
 /**
  * One effect that expires on a city or a unit

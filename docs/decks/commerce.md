@@ -208,7 +208,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | **The Votive Accounts** | uncommon | Devotion | I | implemented | Starts at +2 culture and +2 faith for your empire. Gains +1 of each every time you buy something with gold or faith, or start a rite, at most +20. | Civic |
 | **The Incense Road** | common | Devotion | I | implemented | +2 faith for each different luxury you hold. | Civic |
 | **Pilgrim Markets** | uncommon | Devotion | II | implemented | Trade routes to or from a town that follows your religion gain +3 gold and +3 faith. | Civic |
-| **The Tithe** | rare | Devotion | II | implemented | Towns with a Temple gain gold equal to 25% of their faith. | Economic |
+| **The Tithe** | rare | Devotion | II | implemented | Towns with an Altar gain gold equal to 25% of their faith. | Economic |
 | **The Art Dealers** | common | Magisterial | I | implemented | +3 gold for each card seated in your government. | Economic |
 | **The Brokers' Redraw** | rare | Magisterial | II | implemented | You may reroll any hand with gold. | Wildcard |
 | **The Patrons' Quarter** | uncommon | Magisterial | II | implemented | Great-person works gain +2 production and +2 culture for each gold building in their town. | Civic |

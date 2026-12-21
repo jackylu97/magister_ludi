@@ -242,7 +242,7 @@ describe('a town shows what stands in it', () => {
 
   it('stands a shrine from Æra II and a ziggurat from Æra III', () => {
     const state = townState();
-    state.cities[0]!.buildings.push('shrine', 'temple');
+    state.cities[0]!.buildings.push('shrine', 'altar');
 
     const first = build(state);
     expect(drew(first, first.geometry.shrine)).toBe(0);
@@ -409,7 +409,7 @@ describe('the city fingerprint carries every sculpt fact', () => {
     ['reaching a new era', (s) => ageUp(s, 0, 2)],
     ['raising a palisade', (s) => void s.cities[0]!.buildings.push('palisade')],
     ['building a shrine', (s) => void s.cities[0]!.buildings.push('shrine')],
-    ['building a temple', (s) => void s.cities[0]!.buildings.push('temple')],
+    ['building a temple', (s) => void s.cities[0]!.buildings.push('altar')],
     // The world's one permitted spectacle, and the sixth fact `CityLook` names.
     ['finishing a wonder', (s) => void s.cities[0]!.buildings.push('theOracle')],
     // Founding an *older* city cannot happen, so the capital moves the way it
@@ -500,7 +500,7 @@ describe('the city fingerprint carries every sculpt fact', () => {
   it('folds the same look the layer draws', () => {
     const state = townState();
     ageUp(state, 0, 3);
-    state.cities[0]!.buildings.push('palisade', 'temple');
+    state.cities[0]!.buildings.push('palisade', 'altar');
     const look = cityLook(state, state.cities[0]!, capitalIds(state));
     expect(look).toEqual({
       tier: 3,
@@ -626,7 +626,7 @@ describe('a town is drawn wherever the seat has explored', () => {
   it('draws nothing at all for a seat that has never explored the hex', () => {
     const state = townState();
     ageUp(state, 0, 3);
-    state.cities[0]!.buildings.push('palisade', 'shrine', 'temple');
+    state.cities[0]!.buildings.push('palisade', 'shrine', 'altar');
 
     const watched = build(state, 0);
     const shapes = watched.shapes.size;
@@ -644,7 +644,7 @@ describe('a town is drawn wherever the seat has explored', () => {
     // cities that are out of view". The same parts, the same counts.
     const state = townState();
     ageUp(state, 0, 3);
-    state.cities[0]!.buildings.push('palisade', 'shrine', 'temple');
+    state.cities[0]!.buildings.push('palisade', 'shrine', 'altar');
     const inSight = build(state, 0);
     const counts = [...inSight.shapes.values()];
     inSight.layer.dispose();
@@ -660,7 +660,7 @@ describe('a town is drawn wherever the seat has explored', () => {
     // call the houses always were, rather than by one of their own.
     const state = townState();
     ageUp(state, 0, 3);
-    state.cities[0]!.buildings.push('palisade', 'shrine', 'temple');
+    state.cities[0]!.buildings.push('palisade', 'shrine', 'altar');
     const levels = state.visibility[0]!;
     levels[tileIndex(state.map, 6, 5)] = HIDDEN;
 

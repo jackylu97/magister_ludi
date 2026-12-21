@@ -27,9 +27,12 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * wins the duel game on turn 106, so its turn moved from 105 to 97 and the
  * window is turns 97 to 101. In the standard game seat 0 now begins its
  * Projection on turn 115 and wins on turn 122, so its turn moved from 101 to
- * 113 and the window is turns 113 to 117.
+ * 113 and the window is turns 113 to 117. After the town buildings of
+ * 2026-12-21 (a science building in each age, no building needs another),
+ * seat 0 begins its Projection on turn 97 and wins on turn 104, so the
+ * standard turn moved from 113 to 95 and the window is turns 95 to 99.
  */
-export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 113 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 95 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

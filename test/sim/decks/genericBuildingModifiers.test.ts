@@ -87,7 +87,9 @@ describe('The Old Patterns', () => {
     const state = bareState();
     const capital = foundCityAt(state, 0, at(state, 3, 5));
     const town = foundCityAt(state, 0, at(state, 8, 5));
-    buildings(state, capital, 'library');
+    // The Tablet House is the age 1 science row since 2026-12-21. The
+    // Library moved to age 2.
+    buildings(state, capital, 'tabletHouse');
     studyThrough(state, 1);
     expect(price(state, PATTERNS)).toBe(0);
     seat(state, PATTERNS);
@@ -97,11 +99,11 @@ describe('The Old Patterns', () => {
       productionModifiers(state, town, { kind: 'building', id }).filter((line) =>
         line.card === PATTERNS || line.card === EXAMPLE,
       ).map(({ card, percent, stage }) => ({ card, percent, stage }));
-    expect(bonuses('library')).toEqual([{ card: EXAMPLE, percent: 25, stage: 'city' }]);
+    expect(bonuses('tabletHouse')).toEqual([{ card: EXAMPLE, percent: 25, stage: 'city' }]);
 
     studyThrough(state, 2);
     expect(price(state, PATTERNS)).toBeGreaterThan(0);
-    expect(bonuses('library')).toEqual(expect.arrayContaining([
+    expect(bonuses('tabletHouse')).toEqual(expect.arrayContaining([
       { card: EXAMPLE, percent: 25, stage: 'city' },
       { card: PATTERNS, percent: 40, stage: 'city' },
     ]));
@@ -134,18 +136,20 @@ describe('The Old Foundations', () => {
     const bills = () => explainEmpireGold(state, 0);
     const before = bills();
     const chair = seat(state, FOUNDATIONS);
+    // Each Library costs two since it moved to age 2 on 2026-12-21, so the
+    // rebate is two Libraries, the Market and the Smithy: eight.
     expect(bills().filter(({ card }) => card === FOUNDATIONS)).toEqual([
-      { source: 'Order · The Old Foundations', card: FOUNDATIONS, gold: 6, kind: 'bill' },
+      { source: 'Order · The Old Foundations', card: FOUNDATIONS, gold: 8, kind: 'bill' },
     ]);
     expect(bills().filter(({ card }) => card !== FOUNDATIONS)).toEqual(before);
     expect(explainEmpireGold(state, 1).some(({ card }) => card === FOUNDATIONS)).toBe(false);
     expect(explainEmpireLines(state, 0).find(({ card }) => card === FOUNDATIONS)).toMatchObject({
-      gold: 6, bill: true,
+      gold: 8, bill: true,
     });
-    expect(explainDeckLedger(state, 0).find(({ card }) => card === FOUNDATIONS)?.paid.gold).toBe(6);
+    expect(explainDeckLedger(state, 0).find(({ card }) => card === FOUNDATIONS)?.paid.gold).toBe(8);
     expect(buildingUpkeepFor(state, 0, 'library')).toBe(0);
     expect(buildingUpkeepFor(state, 0, 'publicBath')).toBe(3);
-    expect(buildingUpkeepFor(state, 1, 'library')).toBe(1);
+    expect(buildingUpkeepFor(state, 1, 'library')).toBe(2);
 
     // An overlapping waiver can cover the remaining baths but never refund an old bill twice.
     state.players[0]!.timed = [{
@@ -154,7 +158,7 @@ describe('The Old Foundations', () => {
       expiresTurn: state.turn + 10,
     }];
     bumpRevision(state);
-    expect(bills().filter(({ card }) => card !== undefined).reduce((sum, line) => sum + line.gold, 0)).toBe(9);
+    expect(bills().filter(({ card }) => card !== undefined).reduce((sum, line) => sum + line.gold, 0)).toBe(11);
     state.players[0]!.timed = [];
     state.turn = state.players[0]!.statecraft.slots[chair]!.sealedUntil;
     expect(applyCommand(state, { type: 'unslotOrder', playerId: 0, slotIndex: chair }).ok).toBe(true);

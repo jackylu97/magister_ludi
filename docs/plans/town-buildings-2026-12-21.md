@@ -46,8 +46,10 @@ make every building have no build requirements."*
 
 - Remove `requiresBuilding` from every row in `data/buildings.json`, wonders
   and leader buildings included.
-- `requiresSite` stays. It is a condition on the place, not on another
-  building.
+- `requiresSite` stays. Three alchemy empire buildings use it to name another
+  building (The Alembic needs a Library, Uraniborg a University, The Book of
+  Fires The Alchemical Society). They are left as they are and the question
+  is open with the user.
 - Keep the code that reads `requiresBuilding` only if a test or a card still
   needs it. If nothing does, remove the field and its readers.
 

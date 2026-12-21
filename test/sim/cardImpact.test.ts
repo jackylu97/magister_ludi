@@ -91,8 +91,8 @@ useCardEffectFixtures({
   ] },
   theHearthFire: { effects: [] },
   theTempleOfTheMuses: { effects: [
-    { kind: 'pays', where: 'city', culture: 3, scope: { test: 'hasBuilding', building: 'temple' } },
-    { kind: 'happiness', amount: 1, per: 'city', scope: { test: 'hasBuilding', building: 'temple' } },
+    { kind: 'pays', where: 'city', culture: 3, scope: { test: 'hasBuilding', building: 'altar' } },
+    { kind: 'happiness', amount: 1, per: 'city', scope: { test: 'hasBuilding', building: 'altar' } },
   ] },
   thePythagoreanBrotherhood: { effects: [
     { kind: 'percentYields', yield: 'culture', percent: -10, stage: 'empire' },
@@ -447,7 +447,7 @@ describe('a card that pays a meter', () => {
     expect(bare.filter((line) => line.kind === 'meter')).toEqual([]);
     expect(foldCardImpact(bare).culture).toBe(0);
 
-    city.buildings.push('temple');
+    city.buildings.push('altar');
     bumpRevision(state);
     refreshCityDerived(state, city);
     const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theTempleOfTheMuses' });
@@ -657,7 +657,7 @@ describe('the evaluator itself', () => {
    */
   it('leaves the state exactly as it found it', () => {
     const { state, city } = bench();
-    city.buildings.push('hallOfDeeds', 'amphitheater', 'circusMaximus');
+    city.buildings.push('hallOfDeeds', 'festivalCourt', 'circusMaximus');
     bumpRevision(state);
     refreshCityDerived(state, city);
     const before = JSON.stringify(state);
@@ -904,7 +904,7 @@ describe('the engine shapes stamp', () => {
       [['theHearthFire', [{ kind: 'buildingYieldPercent', pays: 'faith', percent: 100 }]]],
       () => {
         const { state, city } = bench();
-        city.buildings.push('temple');
+        city.buildings.push('altar');
         bumpRevision(state);
         refreshCityDerived(state, city);
         const lines = explainCardImpact(state, 0, { kind: 'order', id: 'theHearthFire' });
@@ -983,7 +983,7 @@ describe('the engine shapes stamp', () => {
       ]]],
       () => {
         const { state, city } = bench();
-        city.buildings.push('temple', 'library');
+        city.buildings.push('altar', 'library');
         bumpRevision(state);
         refreshCityDerived(state, city);
         const before = snapshotState(state);
