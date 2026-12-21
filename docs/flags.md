@@ -5612,3 +5612,5 @@ The user, on Claude's table of buildings and technologies: *"I don't like bard's
 - The technologies in Claude's table are approved for the playtest.
 - Open: the name of the age 2 culture building. "Bard's Hall" is rejected.
 - The build list is `docs/plans/town-buildings-2026-12-21.md`.
+
+The user, on the names for the age 2 culture building: *"Festival Court sounds good to me"*. The Amphitheater becomes the Festival Court.

@@ -33,8 +33,10 @@ carries a `cost`.
 
 - The Well and the Bimaristan are public works (`publicWork: true`). Give each
   the engineer renown line that the Granary and the Aqueduct carry.
-- The age 2 culture building keeps the id and the name Amphitheater in this
-  build. The user wants a new name and has not chosen one.
+- The age 2 culture building is the **Festival Court** (the user, 2026-12-21:
+  *"Festival Court sounds good to me"*). Today's `amphitheater` row takes the
+  id `festivalCourt` and the name "Festival Court". Its technology and yields
+  do not change. Every row, test and doc that names `amphitheater` follows.
 - The Shrine is unchanged apart from section 3.
 
 ## 2. No building needs another building
@@ -110,6 +112,5 @@ moved or repriced. `docs/tech-tree.md` and any synced table follow.
 ## 8. Not in this build
 
 - The recorded test games. The orchestrator records them after the build.
-- New names for the Amphitheater.
 - Any change to card numbers. Cards that count science buildings will count
   Shrines and Gymnasiums; the user checks them in the playtest.
