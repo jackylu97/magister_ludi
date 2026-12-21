@@ -240,9 +240,11 @@ describe('build stage 3 (the user: "lets proceed")', () => {
     expect(braceBody(card, 'function measureRoster(')).toContain('LIVE_GREAT_PERSON_IDS');
     // The name wraps, and steps down one size at most.
     expect(GREAT_PERSON_NAME_SIZES).toHaveLength(2);
-    // The Reliquary's desk is the offer card's size.
+    // The Reliquary keeps the roster measurement. Recruitment stretches
+    // the shared hand to its tallest card.
     expect(CSS).toContain('--rel-card-h: calc(var(--gp-height, 39.2) * 10px);');
-    expect(uiSource('main.ts')).toContain('shape: greatPersonOfferShape(),');
+    expect(uiSource('main.ts')).toContain('draftFace(recruitmentPrint(id), index)');
+    expect(uiSource('draftTable.css')).toContain('align-items: stretch;');
   });
 
   it('draws the great person card quieter: a round arch, no rules by the name, and no visible Flavour label (2026-11-19)', () => {
@@ -265,9 +267,11 @@ describe('build stage 3 (the user: "lets proceed")', () => {
   });
 
   it('sets one text size for every card in an Order draft', () => {
-    expect(uiSource('main.ts')).toContain('fitHand: fitOrderHand,');
-    const offer = uiSource('offerCard.ts');
-    expect(offer).toContain('offer.fitHand?.(drawnFaces)');
+    const sheet = uiSource('draftTable.css');
+    expect(sheet).toContain('width: var(--dh-width);');
+    expect(braceBody(sheet, '& .dh-rules ')).toContain('font: 500 clamp(');
+    // Long hands trim art across the entire sheet, preserving the type.
+    expect(braceBody(uiSource('offerCard.ts'), 'function fitDraft(')).toContain("sheet.style.setProperty('--dh-trim'");
   });
 
   it('asks for a leader in plain words, with no face and no colour words in the list', () => {

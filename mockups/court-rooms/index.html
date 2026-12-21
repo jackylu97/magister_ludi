@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rooms of the Court · Magister Ludi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz@0,6..72;1,6..72&family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <link rel="stylesheet" href="./rooms.css" />
+    <link rel="stylesheet" href="./desk.css" />
+    <link rel="stylesheet" href="./study.css" />
+  </head>
+  <body>
+    <canvas id="chamber" aria-label="The Magister’s study"></canvas>
+    <div id="finish"></div>
+    <main>
+      <header id="room-controls">
+        <div class="where">
+          <h1>The Reliquary</h1>
+          <span id="subtitle"></span>
+        </div>
+        <select id="collection" aria-label="Reliquary collection">
+          <option value="81">Six courts · Turn 81</option>
+          <option value="131">Six courts · Turn 131</option>
+          <option value="61">Six courts · Turn 61</option>
+          <option value="41">Six courts · Turn 41</option>
+          <option value="1">Six courts · Turn 1</option>
+          <option value="gallery">All Great People</option>
+        </select>
+        <div id="council-turn">
+          <select id="card-finish" aria-label="Card design">
+            <option value="ink">Court tarot</option>
+            <option value="gouache">Gouache</option>
+            <option value="living">Living ink</option>
+            <option value="paint">Illuminated</option>
+            <option value="print">Woodcut</option>
+            <option value="seal">Enamel</option>
+            <option value="original">Original</option>
+          </select>
+          <button id="card-lift" class="btn" aria-pressed="true" aria-label="Lift cards in hand">Lift on</button>
+          <select id="council-save" aria-label="Recorded Council">
+            <option value="21">Turn 21 · First government</option>
+            <option value="41">Turn 41 · 5 chairs</option>
+            <option value="61">Turn 61 · 6 chairs</option>
+            <option value="81" selected>Turn 81 · 8 chairs</option>
+            <option value="131">Turn 131 · 14 chairs</option>
+          </select>
+          <button id="council-draft" class="btn">Next draft</button>
+          <button id="council-reset" class="btn">Reset turn</button>
+        </div>
+        <div id="faith-turn">
+          <select id="faith-save" aria-label="Recorded turn">
+            <option value="81-2" selected>Epoptai · Turn 81</option>
+            <option value="practice">Epoptai · Practice (+300 faith)</option>
+            <option value="41">Turn 41</option>
+            <option value="61">Turn 61</option>
+            <option value="81">Hypsistarians · Turn 81</option>
+            <option value="101">Turn 101</option>
+            <option value="131">Turn 131</option>
+          </select>
+          <button id="faith-reset" class="btn">Reset turn</button>
+          <button id="faith-offer" class="btn" hidden>Choose belief</button>
+        </div>
+        <nav aria-label="Court rooms">
+          <a class="btn" href="#title">Title</a>
+          <a class="btn" href="#standings">Standings</a>
+          <a class="btn" href="#diplomacy">Diplomacy</a>
+          <a class="btn" href="#research">Research</a>
+          <a class="btn" href="#compendium">Compendium</a>
+          <a class="btn" href="#drafts">Drafts</a>
+          <a class="btn" href="#ledger">Ledger</a>
+          <a class="btn" href="#census">Census</a>
+          <a class="btn" href="#war">War</a>
+          <a class="btn" href="#leader">Leader</a>
+          <a class="btn" href="#payouts">Payouts</a>
+          <a class="btn" href="#work">Great Work</a>
+          <a class="btn" href="#faith">Faith</a>
+          <a class="btn" href="#orders">Orders</a>
+          <a class="btn" href="#reliquary">Reliquary</a><a class="btn" href="#trade">Trade</a>
+        </nav>
+      </header>
+      <div id="targets"></div>
+      <section id="title" class="court-page" aria-label="Magister Ludi" hidden></section>
+      <section id="setup" class="court-page" aria-label="World setup" hidden></section>
+      <section id="leaders" class="court-page" aria-label="Leader choice" hidden></section>
+      <section id="research" class="court-page" aria-label="Research" hidden></section>
+      <section id="compendium" class="court-page" aria-label="Compendium" hidden></section>
+      <section id="drafts" class="court-page" aria-label="Drafts" hidden></section>
+      <section id="ledger" class="court-page" aria-label="The Ledger" hidden></section>
+      <section id="census" class="court-page" aria-label="Census" hidden></section>
+      <section id="war" class="court-page" aria-label="War declarations" hidden></section>
+      <section id="leader" class="court-page" aria-label="Leader details" hidden></section>
+      <section id="payouts" class="court-page" aria-label="Card payouts" hidden></section>
+      <section id="work" class="court-page" aria-label="The Great Work" hidden></section>
+      <section id="victory" class="court-page" aria-label="Result preview" hidden></section>
+      <section id="chronicle" class="court-page" aria-label="The Chronicle" hidden></section>
+      <section id="reliquary" hidden>
+        <div id="families" role="group" aria-label="Families"></div>
+        <div class="people">
+          <button class="btn" id="prev" aria-label="Previous person">‹</button>
+          <select id="person" aria-label="Great Person"></select
+          ><button class="btn" id="next" aria-label="Next person">›</button>
+        </div>
+        <article id="inscription" aria-label="The reading stand">
+          <div id="legacy-page" aria-live="polite"></div>
+          <button id="open-renown" hidden aria-expanded="false" aria-controls="renown-page"></button>
+          <section id="renown-page" aria-label="Renown" hidden></section>
+        </article>
+      </section>
+      <section id="orders" hidden>
+        <div id="council-status" role="status">Laying out the Council…</div>
+        <div id="statecraft-overlay" class="statecraft-overlay" aria-label="Council" hidden>
+          <div class="statecraft-sheet">
+            <header class="statecraft-head">
+              <div class="statecraft-head-titles"><h2 class="statecraft-title">Council</h2></div>
+              <button id="show-controls" type="button" aria-expanded="false" aria-controls="room-controls" aria-label="Demo controls" title="Demo controls">•••</button>
+              <p class="statecraft-hint"></p>
+              <button id="statecraft-close" class="tech-close" aria-label="Close Council">×</button>
+            </header>
+            <div id="statecraft-body" class="statecraft-body"></div>
+          </div>
+        </div>
+        <div id="inplay-overlay" class="statecraft-overlay" aria-label="In play" hidden>
+          <div class="statecraft-sheet">
+            <header class="statecraft-head">
+              <div class="statecraft-head-titles"><h2 class="statecraft-title">In play</h2></div>
+              <p class="statecraft-hint">Everything in force</p>
+              <button id="inplay-close" class="tech-close" aria-label="Back to Council">×</button>
+            </header>
+            <div id="inplay-body" class="statecraft-body"></div>
+          </div>
+        </div>
+      </section>
+      <section id="diplomacy" hidden>
+        <div id="dp-status" role="status">Opening the audience chamber…</div>
+        <div id="diplomacy-overlay" class="statecraft-overlay" role="dialog" aria-modal="true" aria-label="Diplomacy" hidden>
+          <div class="statecraft-sheet dp-sheet">
+            <header class="statecraft-head dp-head">
+              <div class="statecraft-head-titles dp-titles">
+                <h2 class="statecraft-title">Diplomacy</h2>
+                <button type="button" id="dp-menu" aria-label="Recorded turn and rooms" aria-haspopup="dialog">•••</button>
+              </div>
+              <div class="dp-head-acts"></div>
+              <button id="diplomacy-close" class="statecraft-close" type="button" aria-label="Close Diplomacy">×</button>
+            </header>
+            <div class="dp-vista" aria-hidden="true"></div>
+            <div id="diplomacy-body" class="statecraft-body dp-body"></div>
+          </div>
+        </div>
+        <dialog id="dp-settings" aria-label="Diplomacy controls">
+          <form method="dialog"><button aria-label="Close">×</button></form>
+          <h2>Six Courts</h2>
+          <select id="dp-turn" aria-label="Recorded turn">
+            <option value="81">Turn 81 · Negotiations</option>
+            <option value="101">Turn 101 · Incoming offer</option>
+            <option value="127">Turn 127 · At war</option>
+            <option value="41">Turn 41 · First contacts</option>
+          </select>
+          <button id="dp-reset">Reset turn</button>
+          <label class="dp-setting">Audience chamber
+            <select id="dp-chamber">
+              <option value="portrait" selected>Leader portrait</option>
+              <option value="balance">Grand scales</option>
+              <option value="banner">Banner and portrait</option>
+              <option value="desk">Writing desk</option>
+              <option value="gallery">Paired portraits</option>
+              <option value="original">Original</option>
+            </select>
+          </label>
+          <label class="dp-setting">3D trade cases
+            <input type="checkbox" id="dp-cases">
+          </label>
+          <nav aria-label="Court rooms"></nav>
+        </dialog>
+        <div id="dp-confirm" class="confirm-overlay" role="alertdialog" aria-modal="true" aria-label="Declare war" hidden></div>
+      </section>
+      <section id="standings" hidden>
+        <div id="st-pan" role="region" aria-label="Pan across the standings"><div></div></div>
+        <header class="st-switch">
+          <h2>Standings</h2>
+          <div class="st-options" role="group" aria-label="Standings view">
+            <button data-study="hall" type="button">Standards</button>
+            <button data-study="scores" type="button">Score breakdown</button>
+          </div>
+          <div class="st-side">
+            <select id="st-turn" aria-label="Recorded turn"></select>
+            <a href="#victory" class="st-end">Ending</a>
+            <a href="#faith" aria-label="Return to Faith">×</a>
+          </div>
+        </header>
+        <p id="st-loading" role="status">Hanging the portraits…</p>
+        <div id="st-hint"></div>
+        <div id="st-compare" hidden></div>
+      </section>
+      <section id="faith" hidden>
+        <div id="faith-status" role="status">Lighting the sanctuary…</div>
+        <div id="religion-overlay" class="statecraft-overlay" role="dialog" aria-modal="true" aria-label="Faith" hidden>
+          <div class="statecraft-sheet">
+            <header class="statecraft-head">
+              <div class="statecraft-head-titles">
+                <h2 class="statecraft-title">Faith</h2>
+                <button type="button" id="faith-menu" aria-controls="room-controls" aria-expanded="false" aria-label="Demo controls">•••</button>
+              </div>
+              <button id="religion-close" class="statecraft-close" type="button" aria-label="Close">×</button>
+            </header>
+            <div id="religion-body" class="statecraft-body"></div>
+          </div>
+        </div>
+      </section>
+      <section id="trade" hidden>
+        <div id="trade-overlay" hidden>
+          <div class="statecraft-sheet">
+            <div class="statecraft-head">
+              <select id="world" aria-label="Recorded game">
+                <option value="six">Six courts · Turn 81</option>
+                <option value="coast">Coastal towns · Turn 51</option>
+              </select>
+              <button id="restore" class="btn" title="Restore the start of this turn">Reset turn</button>
+              <button id="trade-close" class="statecraft-close" aria-label="Close trade">×</button>
+            </div>
+            <div id="trade-body" class="statecraft-body"></div>
+          </div>
+        </div>
+        <div role="status" id="trade-status">Unrolling the chart…</div>
+      </section>
+      <div id="loading" role="status">Opening the court…</div>
+    </main>
+    <dialog id="reading" aria-labelledby="reading-title">
+      <h2 id="reading-title"></h2>
+      <div id="reading-body"></div>
+      <form method="dialog"><button class="btn" autofocus>Close</button></form>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

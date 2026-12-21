@@ -1,0 +1,245 @@
+/* The card occupies the top of its hit region. Keep the caption anchored
+   to the foot even if the yields wrap onto a second line. */
+.syn-table[data-cards][data-mode='links'] :is(.cab-lead, .cab-partner) {
+  transform: translate(-50%, calc(-1 * var(--card-height)));
+  height: auto;
+  padding: 0;
+  gap: 0.58cqh;
+  justify-content: flex-start;
+}
+.syn-table[data-cards][data-mode='links'] .cab-object {
+  flex: none;
+  height: var(--card-height);
+  margin-bottom: 3.7cqh;
+}
+.syn-table[data-cards][data-mode='links'] .cab-lead .cab-object {
+  margin-bottom: 7.9cqh;
+}
+.syn-table[data-cards][data-mode='links'] .cab-partner .syn-name {
+  color: #ffe7b0;
+  font-size: clamp(14px, min(1.46cqw, 2.67cqh), 31px);
+}
+.syn-table[data-cards][data-mode='links'] .cab-partner .syn-name:before,
+.syn-table[data-cards][data-mode='links'] .cab-partner .syn-name:after {
+  content: none;
+}
+.syn-table[data-cards][data-mode='links'] .cab-partner .syn-figures {
+  font-size: clamp(13px, min(1.14cqw, 2.08cqh), 25px);
+}
+.syn-table[data-cards][data-mode='links'] .cab-reading {
+  top: 85.15%;
+  height: 10.65%;
+  width: 74%;
+  left: 13%;
+  padding: 0 1.3cqw;
+  border: 0;
+  align-items: center;
+}
+.syn-table[data-cards] .cab-reading .syn-copy {
+  max-height: 100%;
+  font: 500 clamp(14px, min(1.18cqw, 2.12cqh), 23px)/1.25 var(--face-ui);
+}
+.syn-table[data-cards] .cab-lead .syn-figures {
+  font-size: clamp(15px, min(1.48cqw, 3cqh), 31px);
+}
+.syn-table[data-cards][data-companions='1'] .cab-partner .cab-object,
+.syn-table[data-cards][data-companions='2'] .cab-partner .cab-object,
+.syn-table[data-cards][data-companions='3'] .cab-partner .cab-object,
+.syn-table[data-cards][data-companions='4'] .cab-partner .cab-object {
+  margin-bottom: 5.6cqh;
+}
+.syn-table[data-cards] .cab-reading .syn-copy:has(p:nth-child(5)) {
+  font-size: clamp(14px, min(1.18cqw, 2.04cqh), 23px);
+  line-height: 1.13;
+}
+.syn-table[data-cards] .cab-reading .syn-copy:has(.syn-city) :is(.syn-name, .syn-city) {
+  display: inline;
+  font-size: 1em;
+}
+.syn-table[data-cards] .cab-reading .syn-name + .syn-city::before {
+  content: '   ✦   ';
+  white-space: pre;
+  font-size: 0.65em;
+  color: #edb865;
+  vertical-align: middle;
+}
+.syn-table[data-cards] .cab-reading .syn-name {
+  margin-bottom: 0.18em;
+}
+.syn-table[data-cards][data-mode='links'] .cab-reading:empty:before {
+  content: none;
+}
+.syn-table[data-cards] .syn-nav button {
+  background: #301928;
+  color: #f7d59e;
+  border: 1px solid #bd8048;
+  box-shadow: 0 2px #170f1e;
+  font: 600 clamp(13px, 1.12cqw, 20px)/1.15 var(--face-ui);
+}
+.syn-table[data-cards] .syn-nav .syn-home {
+  background: #f1bd77;
+  border-color: #884a2d;
+  color: #321627;
+  box-shadow: 0 2px #864427;
+}
+.syn-table[data-cards] .syn-nav button:is(:hover, :focus-visible) {
+  background: #ffdaa0;
+  color: #451e22;
+}
+.syn-table[data-cards] .syn-nav button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.syn-table[data-cards] .cab-reading .syn-copy p:not(.syn-city, .syn-scaler) {
+  display: inline;
+}
+.syn-table[data-cards] .cab-reading p:not(.syn-city, .syn-scaler) + p:not(.syn-city)::before {
+  content: '   ◆   ';
+  font-size: 0.6em;
+  white-space: pre;
+  vertical-align: middle;
+  color: #dfab55;
+}
+.syn-table[data-cards] .cab-reading p.syn-city:not(:last-child)::after {
+  content: '\A';
+  white-space: pre;
+}
+.syn-table[data-cards]:has(.cab-synergies) .syn-title {
+  top: 5%;
+  font-size: clamp(18px, min(2.05cqw, 3.6cqh), 42px);
+}
+.cab-synergies {
+  position: absolute;
+  top: 10.1%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+  font: 650 clamp(12px, min(1.02cqw, 1.85cqh), 21px) var(--face-ui);
+  letter-spacing: 0.13em;
+  color: #91e9d3;
+  text-transform: uppercase;
+}
+.cab-synergies:before {
+  content: '';
+  display: inline-block;
+  width: 1.65em;
+  height: 1.1em;
+  background: #8decda;
+  mask: url('./conjunction.svg') center/contain no-repeat;
+  font-size: 1.2em;
+  margin: 0;
+}
+.syn-table[data-cards][data-mode='links'] .cab-partner:is(:hover, :focus-visible) .syn-name {
+  color: #c6fff3;
+}
+
+/* A caption rises inside the same alcove. The current plate remains
+   in its usual place, below the title. */
+.cab-note {
+  position: absolute;
+  bottom: 0;
+  left: -3%;
+  width: 106%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 0.55em 0.62em;
+  max-height: 100%;
+  background: #172334;
+  box-shadow: 0 -1px #e0b572;
+  font: 500 clamp(13px, min(5.2cqw, 5.1cqh), 19px)/1.25 var(--face-ui);
+  color: #ffefca;
+  border-radius: 4px 4px 0 0;
+  z-index: 2;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+}
+.syn-choice:is(:hover, :focus-visible) .cab-note {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.cab-case .syn-choice:is(:hover, :focus-visible) .cab-note {
+  pointer-events: auto;
+}
+.cab-note .syn-copy {
+  margin: 0;
+  padding: 0 0.18em;
+  padding-block: 1px;
+  line-height: inherit;
+  scrollbar-color: #d49e5a transparent;
+}
+.cab-note .syn-copy p {
+  margin: 0.14em 0;
+}
+.cab-note .syn-copy p:not(.syn-city, .syn-scaler) {
+  display: inline;
+}
+.cab-note .syn-copy p:not(.syn-city, .syn-scaler) + p:not(.syn-city):before {
+  content: '   ◆   ';
+  color: #d59954;
+  font-size: 0.55em;
+  white-space: pre;
+  vertical-align: middle;
+}
+.cab-note .syn-copy:has(p:nth-child(4)) {
+  font-size: max(14px, 0.94em);
+}
+
+.cab-note .syn-scaler {
+  display: none;
+}
+.cab-note .syn-city {
+  color: #dcba84;
+}
+#orders .cab-note .syn-copy:empty {
+  display: none;
+}
+#orders .cab-reading .court-paid {
+  padding: 0.2em 0 0.2em 1.6em;
+  margin-left: 1.6em;
+  border-left: 1px solid;
+  border-image: linear-gradient(transparent, #dcab60, transparent) 1;
+  max-width: 31%;
+  font-size: 1.09em;
+}
+.syn-table .cab-reading .syn-copy {
+  min-width: 0;
+}
+.syn-table .cab-reading {
+  pointer-events: none;
+}
+
+[data-theme='atlas'] .syn-choice .cab-note {
+  left: calc(50% + min(9cqw, 10cqh));
+  top: min(1cqh, 2cqw);
+  bottom: auto;
+  max-height: 28cqh;
+  width: min(27cqw, 48cqh);
+  border: 1px solid #ecbf7c;
+  box-shadow: 0 3px 7px #09082266;
+  border-radius: 8px;
+  font-size: clamp(14px, min(1.14cqw, 2cqh), 24px);
+}
+[data-theme='atlas'] .syn-choice[data-west] .cab-note {
+  left: auto;
+  right: calc(50% + min(9cqw, 10cqh));
+}
+.cab-case .syn-choice > .cab-note {
+  bottom: 28%;
+  width: 96%;
+  max-height: 70%;
+  left: 2%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cab-note {
+    transition:
+      transform 0.18s ease-out,
+      opacity 0.16s ease-out,
+      visibility 0.16s;
+  }
+}

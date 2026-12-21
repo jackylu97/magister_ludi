@@ -1,0 +1,58 @@
+#orders .court-paid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28em;
+  flex: none;
+  text-align: center;
+  font: 600 1em/1.12 var(--face-ui);
+  pointer-events: none;
+}
+#orders .court-paid-label {
+  font-size: max(10px, 0.7em);
+  color: #f6cf89;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  white-space: nowrap;
+}
+#orders .court-paid-figures {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.14em 0.59em;
+}
+#orders .court-paid .of-pay-fig {
+  display: inline-flex;
+  align-items: center;
+  color: #ffe099;
+  font-size: 1em;
+  gap: 0.14em;
+}
+#orders .court-paid .yield-mark {
+  height: 1em;
+  width: 1em;
+}
+#orders .court-paid [data-voice='food'] {
+  color: #bce394;
+}
+#orders .court-paid [data-voice='production'] {
+  color: #ffba75;
+}
+#orders .court-paid [data-voice='science'] {
+  color: #a9dfff;
+}
+#orders .court-paid [data-voice='culture'] {
+  color: #e6b7ff;
+}
+#orders .court-paid [data-voice='faith'] {
+  color: #ffa8be;
+}
+#orders #inplay-body .court-paid [data-sign='minus'] {
+  color: #ff9f96;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #orders .court-paid {
+    animation: appear-ink 0.18s ease-out;
+  }
+}

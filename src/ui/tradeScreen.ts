@@ -106,7 +106,7 @@ import {
 } from './tradeLines';
 
 export { type PostReading, type PostStatus, postReading };
-import { setYieldText } from './yieldMark';
+import { setYieldText, splitYieldText } from './yieldMark';
 import { createModalShell } from './modalShell';
 import { element } from './dom';
 import { stripRefs } from './keywords';
@@ -1356,6 +1356,11 @@ export interface TradeScreen {
 }
 
 interface TradeScreenOptions {
+  /** Let a different presentation share the same route book and town controls. */
+  createChart?: typeof createCaravanChart;
+  /** Show the chosen mode's yields once, in its list row when present. */
+  compactRouteDetail?: boolean;
+  onClose?: () => void;
   overlay: HTMLElement;
   body: HTMLElement;
   closeButton: HTMLElement;
@@ -1439,6 +1444,9 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
   let tab: BookTab = 'send';
   let kind: RouteKindId = 'richest';
   let choice: BookChoice = { origin: null, chosen: null, lit: null };
+  // A proposal belongs to Send. Keep it when inspecting another page, but
+  // never draw it as a running route or let it intercept a post's town press.
+  let draft: BookChoice | null = null;
   /** A line about the last press: sent, cancelled, or why a town cannot be reached. */
   let said: { text: string; wanting: boolean } | null = null;
   /** True until the first paint of an opening, which picks the default route. */
@@ -1455,7 +1463,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
   let framedKey: string | null = null;
   /**
    * What the book was last built from (`bookKey`). While it stands, a new
-   * choice of route only marks the chosen line and redraws the detail card
+   * choice of route only updates affected lines and the detail card
    * (`patchChosen`): building the whole book again took most of a press.
    */
   let bookBuilt: string | null = null;
@@ -1469,7 +1477,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
 
   function build(): void {
     if (room !== null) return;
-    chart = createCaravanChart({ onTown: pressTown });
+    chart = (options.createChart ?? createCaravanChart)({ onTown: pressTown });
     room = element('div', 'cv-room');
     book = element('aside', 'cv-book');
     book.setAttribute('aria-label', 'Route book');
@@ -1623,6 +1631,10 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       node.dataset.key = `tab:${entry.id}`;
       if (entry.count !== undefined) node.append(element('b', 'cv-num', figure(entry.count)));
       node.addEventListener('click', () => {
+        if (tab !== entry.id) {
+          if (tab === 'send') draft = choice;
+          choice = entry.id === 'send' && draft !== null ? draft : { origin: null, chosen: null, lit: null };
+        }
         tab = entry.id;
         said = null;
         draw();
@@ -1747,6 +1759,40 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     return chip;
   }
 
+  function selectedMode(row: RouteReadingRow): RouteMode | null {
+    const chosen = choice.chosen;
+    return chosen?.from === row.from.id && chosen.to === row.to.id ? chosen.mode : null;
+  }
+
+  /** Keep the ranking stable while previewing a different way to the same town. */
+  function updateCandidate(ctx: TradeContext, line: HTMLElement, entry: RouteCandidate, index: number): void {
+    const { row } = entry;
+    const selected = selectedMode(row);
+    const active = String(selected !== null);
+    if (line.getAttribute('aria-selected') !== active) line.setAttribute('aria-selected', active);
+    const mode = options.compactRouteDetail ? selected ?? entry.mode : entry.mode;
+    if (line.dataset.mode === mode) return;
+    line.dataset.mode = mode;
+    line.onclick = () => choose(row, mode);
+
+    const pair = element('span', 'cv-pair');
+    if (choice.origin === null) pair.append(document.createTextNode(`${row.from.name} `));
+    pair.append(element('span', 'cv-arrow', '→'));
+    pair.append(element('b', '', row.to.name));
+    if (row.to.ownerId !== ctx.seat) pair.append(swatch(ctx.state, row.to.ownerId));
+    // The ranking's fact (growth, paving, etc.) can depend on its recommended mode.
+    const words = mode === entry.mode ? entry.fact : turnsAway(legOf(row, mode)?.turns ?? row.turns ?? 0);
+    const fact = element('span', 'cv-fact');
+    fact.append(wayChip(mode), document.createTextNode(words));
+    line.replaceChildren(element('span', 'cv-no', figure(index + 1)), pair, drawEnds(ctx, row, mode, true), fact);
+    const postWords = candidatePostWords(ctx.state, ctx.seat, row.from, row.to);
+    if (postWords !== null) line.append(postLineNode(postWords));
+    line.setAttribute(
+      'aria-label',
+      `${index + 1}. ${row.from.name} to ${row.to.name}, by ${mode}. ${words}.${postWords === null ? '' : ` ${postWords}`}`,
+    );
+  }
+
   function drawList(ctx: TradeContext, list: readonly RouteCandidate[]): HTMLElement {
     const box = element('div', 'cv-list');
     box.setAttribute('role', 'listbox');
@@ -1760,34 +1806,12 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       return box;
     }
     list.forEach((entry, index) => {
-      const { row, mode } = entry;
-      const chosen =
-        choice.chosen !== null &&
-        choice.chosen.from === row.from.id &&
-        choice.chosen.to === row.to.id;
+      const { row } = entry;
       const line = button('cv-cand');
       line.setAttribute('role', 'option');
-      line.setAttribute('aria-selected', String(chosen));
       line.dataset.key = `cand:${row.from.id}:${row.to.id}`;
       line.dataset.index = String(index);
-      line.append(element('span', 'cv-no', figure(index + 1)));
-      const pair = element('span', 'cv-pair');
-      if (choice.origin === null) pair.append(document.createTextNode(`${row.from.name} `));
-      pair.append(element('span', 'cv-arrow', '→'));
-      pair.append(element('b', '', row.to.name));
-      if (row.to.ownerId !== ctx.seat) pair.append(swatch(ctx.state, row.to.ownerId));
-      line.append(pair);
-      line.append(drawEnds(ctx, row, mode, true));
-      const fact = element('span', 'cv-fact');
-      fact.append(wayChip(mode), document.createTextNode(entry.fact));
-      line.append(fact);
-      const postWords = candidatePostWords(ctx.state, ctx.seat, row.from, row.to);
-      if (postWords !== null) line.append(postLineNode(postWords));
-      line.setAttribute(
-        'aria-label',
-        `${index + 1}. ${row.from.name} to ${row.to.name}, by ${mode}. ${entry.fact}.${postWords === null ? '' : ` ${postWords}`}`,
-      );
-      line.addEventListener('click', () => choose(row, mode));
+      updateCandidate(ctx, line, entry, index);
       box.append(line);
     });
     if (kind === 'paves') {
@@ -1846,7 +1870,9 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     const top = element('div', 'cv-d-pair');
     top.append(element('b', '', row.from.name), element('span', 'cv-arrow', ' → '), element('b', '', row.to.name));
     card.append(top);
-    card.append(drawEnds(ctx, row, chosen.mode, false));
+    // A town picked on the map may be outside the current filter or list limit.
+    const yieldsInList = options.compactRouteDetail && current?.list.some((entry) => entry.row === row);
+    if (!yieldsInList) card.append(drawEnds(ctx, row, chosen.mode, false));
 
     const road = element('p', 'cv-d-road');
     if (row.modes.length > 1) {
@@ -1877,6 +1903,14 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     const go = button('cv-send');
     go.dataset.key = 'send';
     go.append(element('span', 'cv-send-verb', words.verb), element('small', 'cv-send-small', words.small));
+    // Keep the amounts available at the action for screen readers.
+    if (yieldsInList) {
+      const payouts = routeEnds(ctx.state, row.from, row.to, chosen.mode).map(({ who, figures }) => {
+        const amounts = splitYieldText(figures).map((part) => part.kind === 'text' ? part.text : ` ${part.key}`);
+        return `${who} ${amounts.join('')}`;
+      });
+      if (payouts.length) go.setAttribute('aria-description', payouts.join('. '));
+    }
     const can = ctx.slotFree && command !== null;
     go.disabled = !can;
     if (!ctx.slotFree) go.title = NO_ROUTE_CAPACITY;
@@ -2212,17 +2246,13 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     if (rebuild) drawStrip(ctx);
   }
 
-  /**
-   * A new choice of route in a book that is otherwise the same: marks the
-   * chosen line and draws the detail card again. The lines, the tabs, the
-   * kinds, the head and the roads strip read nothing that changed.
-   */
+  /** Keep the list in place across changes of route or mode. */
   function patchChosen(ctx: TradeContext): void {
-    if (book === null) return;
-    const chosen = choice.chosen === null ? null : `cand:${choice.chosen.from}:${choice.chosen.to}`;
+    if (book === null || current === null) return;
     for (const line of book.querySelectorAll<HTMLElement>('.cv-cand')) {
-      const selected = String(line.dataset.key === chosen);
-      if (line.getAttribute('aria-selected') !== selected) line.setAttribute('aria-selected', selected);
+      const index = Number(line.dataset.index);
+      const entry = current.list[index];
+      if (entry !== undefined) updateCandidate(ctx, line, entry, index);
     }
     book.querySelector('.cv-detail')?.replaceWith(drawDetail(ctx));
   }
@@ -2295,6 +2325,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       tab = 'send';
       kind = 'richest';
       choice = { origin: null, chosen: null, lit: null };
+      draft = null;
       said = null;
     },
     draw,
@@ -2302,6 +2333,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     onClose: () => {
       painted = null;
       said = null;
+      options.onClose?.();
     },
     onDispose: () => {
       chart?.dispose();

@@ -1373,8 +1373,8 @@ export function cityRites(state: GameState, city: City): RiteId[] {
  * while the empire holds The Double Feast (the `twoRites` rule; Devotion
  * batch DV8, the triage's reading 31).
  *
- * The one reading of the rule. The rite gate (`riteGate`) refuses a town
- * whose places are all taken, a prophet's rite over the realm takes the
+ * The rite gate protects occupied places unless a manual order names
+ * the rites being replaced. A prophet's rite over the realm takes the
  * place of a town's older rite only when they are (`ritesDisplacedBy`), and
  * the faith screen draws a town with a free place among the free towns. Two
  * is the card's own number: the rule names it, as `secondAttack` names a
@@ -1507,8 +1507,9 @@ export function riteError(
   playerId: number,
   cityId: number,
   rite: unknown,
+  replace?: readonly RiteId[],
 ): string | null {
-  return riteGate(state, playerId, cityId, rite).refusal;
+  return riteGate(state, playerId, cityId, rite, replace).refusal;
 }
 
 /** The rite gate's two answers about one rite in one town. */
@@ -1555,8 +1556,9 @@ export function riteGate(
   playerId: number,
   cityId: number,
   rite: unknown,
+  replace?: readonly RiteId[],
 ): RiteGateAnswer {
-  const reached = riteClausesBeforeTheBank(state, playerId, cityId, rite);
+  const reached = riteClausesBeforeTheBank(state, playerId, cityId, rite, replace);
   if (typeof reached === 'string') return { refusal: reached, shortfall: null };
   const { player, name, cost } = reached;
   if (player.faithPool < cost) {
@@ -1587,6 +1589,7 @@ function riteClausesBeforeTheBank(
   playerId: number,
   cityId: number,
   rite: unknown,
+  replace?: readonly RiteId[],
 ): string | AtTheRiteBank {
   const player = playerById(state, playerId);
   if (!player) return `No player with id ${String(playerId)}`;
@@ -1605,7 +1608,15 @@ function riteClausesBeforeTheBank(
   // word for word: the town keeps one rite, and that is the one it names.
   const kept = cityRites(state, city);
   if (kept.includes(rite)) return `${city.name} is already keeping ${def.name}`;
-  if (kept.length >= ritePlacesFor(state, playerId)) {
+  if (replace !== undefined) {
+    // Never let a stale drop evict a different rite. No replacement is
+    // needed when there is room, and repeating a rite stays illegal.
+    const expected = ritesDisplacedBy(state, city, rite);
+    if (!Array.isArray(replace) || !expected.length || expected.length !== replace.length ||
+        expected.some((id, i) => id !== replace[i])) {
+      return `The rites in ${city.name} have changed. Choose the town again`;
+    }
+  } else if (kept.length >= ritePlacesFor(state, playerId)) {
     return `${city.name} is already keeping ${kept.map((id) => riteDef(id).name).join(' and ')}`;
   }
   // **An offering needs something to be given to** (`RiteDef.atOnce`): the
@@ -1689,6 +1700,7 @@ export function performRiteAt(
   player: Player,
   city: City,
   rite: RiteId,
+  replace?: readonly RiteId[],
 ): RitePerformance {
   const def = riteDef(rite);
   const cost = riteCostFor(state, player.id, city);
@@ -1700,6 +1712,8 @@ export function performRiteAt(
     const { expiresTurn, chapelCulture, wonders } = sayRiteOverRealm(state, player, rite);
     return { rite, name: def.name, city, cost, expiresTurn, turns: expiresTurn - state.turn, chapelCulture, wonders };
   }
+  // The new season costs the full price. Never settle or refund the old one.
+  if (replace !== undefined) clearCityRite(state, city, replace);
   const expiresTurn = stampRite(state, player.id, rite, city) ?? state.turn;
   // **A rite started is a season** (Devotion batch DV4, the triage's reading
   // 9). The tally that The Founding Vows and The Rogations count, and the
@@ -1962,8 +1976,7 @@ export function cityTimedWithRite(
 }
 
 /**
- * Takes these rites off a town — the one thing that ends a blessing early,
- * and the prophet's empire-wide word is the only caller. The rites are
+ * Ends the named blessings early for a manual swap or realm rite. These are
  * `ritesDisplacedBy`'s: every rite the town keeps when it has one place, and
  * under The Double Feast the same rite or the older one, only when every
  * place is taken (Devotion batch DV8, the triage's reading 31).

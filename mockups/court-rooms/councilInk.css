@@ -1,0 +1,310 @@
+/* Leave the names in small caps. Give numbers an even baseline and the
+   spacing of the interface rather than the lettering on the tarot prints. */
+#orders
+  :is(
+    .council-total-fig,
+    .of-pay-fig,
+    .of-pay-zero,
+    .ip-yf,
+    .ip-turn b,
+    .ip-ends b,
+    .ip-legend-count,
+    .council-chip,
+    .court-power
+  ) {
+  font-family: var(--face-num);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0;
+}
+#orders :is(.council-total-fig, .of-pay-fig, .ip-yf) b {
+  font-weight: inherit;
+}
+#orders .of-pay-fig {
+  font-size: 0.9em;
+  gap: 0.12em;
+}
+#orders .council-totals {
+  gap: clamp(8px, 1.15vw, 21px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 4px;
+}
+#orders :is(.council-total-fig, .court-strength .court-power) {
+  font-size: clamp(14px, 1.15vw, 18px);
+}
+#orders #statecraft-overlay .council-totals {
+  column-gap: clamp(7px, 0.95vw, 18px);
+}
+#orders #statecraft-overlay :is(.council-total-fig, .court-strength .court-power) {
+  font-size: clamp(13px, 1vw, 17px);
+  font-weight: 500;
+}
+#orders .council-totals[data-pending] {
+  column-gap: 9px;
+}
+#orders .orders-sheet .orders-hand-label .statecraft-hint:not(.wanting),
+#orders .orders-changes:not(.wanting),
+#orders .orders-sheet[data-holding] :is(.council-empty-words, .of-sub, .of-colo),
+#orders .orders-seat .order-face[data-staged] .of-colo,
+#orders .orders-seat:has(.power-only):not(:hover, :focus-visible) .of-sub {
+  display: none;
+}
+#orders .orders-sheet[data-holding] .council-gov {
+  opacity: 0.62;
+}
+#orders .orders-chair.is-faded .orders-seat {
+  opacity: 0.62;
+}
+#orders .court-strength {
+  background: none;
+  color: #f79783;
+  cursor: pointer;
+  border: 0;
+  padding: 2px 0;
+}
+.court-strength:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.court-power {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  color: #952927;
+  white-space: nowrap;
+  font-size: 0.9em;
+}
+.court-strength .court-power {
+  color: inherit;
+  flex-direction: row-reverse;
+}
+.power-mark {
+  display: inline-block;
+  width: 0.99em;
+  height: 1em;
+  background: currentColor;
+  mask: url('./strength.svg') center/contain no-repeat;
+}
+#orders .ip-edge-foot .court-power {
+  margin-left: auto;
+  font-size: 13px;
+}
+#orders .court-strength .power-delta {
+  white-space: nowrap;
+}
+#orders .orders-seat .order-face .power-only {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.94em;
+}
+#orders .orders-seat .order-face[data-compact] .power-only {
+  font-size: 1.56em;
+}
+.strength-lines {
+  font: 15px/1.35 var(--face-ui);
+  text-align: left;
+}
+.strength-lines b {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.strength-lines h3 {
+  border-bottom: 1px solid #9c724b;
+  margin: 16px 0 5px;
+  padding-bottom: 5px;
+  font: 21px var(--face-card-title);
+}
+.strength-source {
+  padding: 5px 0;
+}
+.strength-lines small {
+  display: block;
+  font-size: 14px;
+  opacity: 0.85;
+}
+.strength-lines > small {
+  margin-top: 15px;
+  font-style: italic;
+}
+[data-room='orders']:has(#statecraft-overlay:not([hidden])) #finish {
+  background: none;
+}
+[data-room='orders'] #finish::before {
+  opacity: 0.055;
+}
+
+/* Reserve the chair furniture for placement. The Order has its own suit
+   ink, and its wax seal already carries the remaining lock duration. */
+#orders[data-tarot] .orders-sheet:not([data-holding]) .orders-chair:not(:hover, :has(:focus-visible)) {
+  & .council-leg:not(:has(.council-tie, .council-leg-note)) {
+    opacity: 0;
+  }
+}
+#orders[data-tarot] .orders-seat .of-cord {
+  width: 3.3em;
+  left: auto;
+  right: -0.4em;
+  height: 0.42em;
+  background: repeating-linear-gradient(115deg, #c44c2b 0 2px, #90201c 2px 4px);
+  box-shadow: inset 0 1px #ffac65, 1px 2px #290e2966;
+}
+#orders[data-tarot] .orders-seat .order-face[data-compact='brief'] .of-wax {
+  top: 54%;
+}
+#orders[data-tarot] .orders-seat .of-wax {
+  --seal: clamp(31px, 3.95em, 43px);
+  left: auto;
+  right: 0.48em;
+  top: calc(var(--of-cord-y) + 0.21em);
+  transform: translateY(-50%);
+  width: var(--seal);
+  height: var(--seal);
+  border: 1px solid #751515;
+  border-radius: 49% 51% 45% 55% / 54% 47% 53% 46%;
+  background:
+    radial-gradient(ellipse at 29% 15%, #ffbc70, transparent 14%),
+    linear-gradient(138deg, #ff7743 9%, #c53220 44%, #891020 81%, #c32a15);
+  box-shadow:
+    inset 1px 1px 1px #ffaf66,
+    inset -2px -3px 2px #710f1f,
+    2px 3px 0 #21112b77,
+    4px 5px 5px #1208265c;
+}
+#orders[data-tarot] .orders-seat .of-wax::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 1px solid #ffb867;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #a21517, #db4122);
+  box-shadow: 0 1px #790e16, inset 1px 2px 2px #7a1118;
+}
+#orders[data-tarot] .orders-seat .of-wax b {
+  position: relative;
+  color: #fff4c6;
+  font: 600 calc(var(--seal) * 0.46) / 1 var(--face-num);
+  text-shadow: 0 1px 1px #5b071a;
+}
+
+/* Ink the figures into the binding and keep the suit colors on their marks. */
+#orders[data-tarot] #statecraft-body .orders-seat .of-pay:not([data-plate='idle']) {
+  background: var(--tab);
+  border-top: 0;
+  font-size: clamp(12px, min(1vw, calc(var(--print-w, 195px) / 10.8)), 17px);
+  padding: 0.32em 0.08em;
+  margin: 0;
+  gap: 0.15em 0.45em;
+}
+#orders[data-tarot] #statecraft-body .orders-seat .of-pay :is(.of-pay-fig, .court-power) {
+  font-weight: 500;
+  font-variant-numeric: proportional-nums;
+  font-size: 1em;
+  align-items: center;
+  color: #ffedc6;
+  gap: 0.15em;
+}
+#orders[data-tarot] #statecraft-body .orders-seat .of-pay {
+  & :is(.yield-mark, .meter-mark, .power-mark) {
+    height: 0.9em;
+    width: 0.9em;
+  }
+  & [data-voice='science'] .yield-mark {
+    color: #84d1ff;
+  }
+  & [data-voice='faith'] .yield-mark {
+    color: #ff95b2;
+  }
+  & [data-voice='culture'] .yield-mark {
+    color: #daacff;
+  }
+  & [data-voice='gold'] .yield-mark {
+    color: #ffe36d;
+  }
+  & [data-voice='food'] .yield-mark {
+    color: #a5e796;
+  }
+  & [data-voice='production'] .yield-mark {
+    color: #ffb06e;
+  }
+  & .of-pay-fig[data-sign='minus'] {
+    color: #ff9f96;
+  }
+}
+
+/* Reveal the government and Doctrine figures with their rules. */
+#orders[data-tarot]
+  .council-gov
+  :is(.council-tuck, .council-gov-card):not(:hover, :focus-visible)
+  :is(.of-tuck-pay, .gov-side) {
+  display: none;
+}
+#orders[data-tarot] .council-gov .council-tucks {
+  gap: 8px;
+}
+#orders[data-tarot] .council-gov .council-tuck .of-tuck-in {
+  border-color: #b98857;
+  background: #251829;
+  padding: 3px;
+}
+#orders[data-tarot] .council-gov .council-tuck .of-tuck-name {
+  font-size: clamp(13px, 0.9vw, 15px);
+  padding: 1px 0 4px;
+}
+/* When the new arrangement clears the bottom rail, remove the
+   overflow fade calculated for the game's original rows. */
+#orders[data-tarot] #statecraft-overlay .orders-sheet[data-scroll] .orders-table[data-spread] {
+  mask-image: none;
+  overflow: visible;
+}
+#orders[data-tarot] .orders-table[data-spread] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: var(--row-air) 0;
+  & .orders-chair {
+    width: var(--seat-w);
+  }
+  & .council-slot {
+    width: fit-content;
+    margin: auto;
+    padding: 4px;
+  }
+  & .orders-seat > :is(.order-face, .council-empty) {
+    width: var(--print-w);
+    height: var(--print-h);
+  }
+  & .orders-seat .order-face .of-name {
+    font-size: clamp(13px, calc(var(--print-w) * 0.091), 15px);
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.12;
+    letter-spacing: 0;
+  }
+}
+#orders[data-tarot] #statecraft-body .orders-seat:not(:hover, :focus-visible) .of-pay:has([data-minor]) {
+  & [data-minor] {
+    display: none;
+  }
+  &::after {
+    content: '…';
+    color: #f0c987;
+    font: 600 0.95em/1 var(--face-ui);
+    align-self: center;
+    margin-top: -0.32em;
+  }
+}
+#orders[data-tarot] .council-fan .orders-handcard > .order-face .of-motto {
+  width: min(100%, calc(var(--step, 160px) - 7px));
+  align-self: flex-start;
+  padding: 0 0 0 3px;
+  min-height: 2.5em;
+}
+#orders[data-tarot] .council-fan .orders-handcard > .order-face .of-name {
+  font-size: clamp(10px, calc(var(--step, 160px) * 0.136), 1.32em);
+  line-height: 1;
+  letter-spacing: 0;
+  text-wrap: balance;
+}

@@ -1,0 +1,185 @@
+.court-page {
+  --gold: #f4c673;
+  --cream: #fff0cc;
+  --type: var(--face-card-title, var(--face-display));
+  --shine: inset 0 0 0 1px #d48746, inset 0 0 0 4px #56252c, inset 0 0 0 5px #d89650a6;
+  --relief: 1px 3px 0 #1e0d1c, 3px 8px 18px #0d071c75;
+  color: var(--cream);
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  pointer-events: auto;
+  font: 500 clamp(14px, 1.1vw, 18px)/1.4 var(--face-ui);
+  scrollbar-color: #c2905c #271528;
+}
+.court-page :is(h2, h3, p, figure, fieldset) {
+  margin: 0;
+}
+.court-page :is(h2, h3) {
+  font: 400 2.5em/1.04 var(--face-display);
+}
+.court-page :is(button, a) {
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+  color: inherit;
+}
+.court-page button {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.court-page button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+.court-page :focus-visible {
+  outline: 2px solid #ffe584;
+  outline-offset: 3px;
+}
+.cp-wood {
+  background:
+    linear-gradient(110deg, #35121f8c, #160b1f7d),
+    var(--walnut) center / cover;
+  box-shadow: var(--shine), var(--relief);
+  border: 2px solid #371a24;
+  border-radius: 6px;
+}
+.court-page :is(.cp-action, .cp-button) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  padding: 0.65em 1.25em;
+  border: 1px solid #bd804c99;
+  color: #f8ddab;
+  background: linear-gradient(#2b1521ec, #1e101edb);
+  box-shadow:
+    inset 0 2px 3px #190a1b,
+    0 1px #ffca904a;
+  font: 600 1em/1.2 var(--face-ui);
+  text-align: center;
+}
+.court-page :is(.cp-action, .cp-button[aria-pressed='true']) {
+  color: #331224;
+  background:
+    var(--grain) center / 470px,
+    linear-gradient(120deg, #ffde91, #f0ae5a);
+  background-blend-mode: soft-light;
+  box-shadow:
+    0 3px #9d4c27,
+    0 5px 4px #15091e99,
+    inset 0 1px #fff0bb;
+  border-color: #f5ba64;
+}
+.court-page .cp-action {
+  font: 600 1.25em/1.1 var(--type);
+}
+.court-page :is(.cp-button, .cp-action):hover:not(:disabled) {
+  filter: brightness(1.18);
+  border-color: #fadd91;
+}
+.court-page :is(.cp-button, .cp-action):active {
+  transform: translateY(1px);
+}
+
+.cp-box {
+  margin: auto;
+  padding: 32px;
+  width: min(440px, 94vw);
+  color: #ffe5ae;
+}
+.cp-box::backdrop {
+  background: #0c0b29a8;
+}
+.cp-box form {
+  float: right;
+}
+.cp-box {
+  max-height: 94vh;
+  overflow: auto;
+}
+.cp-box form button.cp-button {
+  font-size: 20px;
+  padding: 4px 10px;
+}
+.cp-box h2 {
+  font-size: 30px;
+  margin: 4px 0 18px;
+}
+.cp-frame {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 9px;
+  background:
+    var(--grain) center / 410px,
+    linear-gradient(34deg, #100f3db8 18%, transparent 18.2% 76%, #090c348c 76.2%),
+    radial-gradient(ellipse at 40% 40%, #435baf, #243586 60%, #0e1440);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 4px #44202b,
+    inset 0 0 0 6px #b66a36,
+    inset 0 0 0 7px #ffcd76;
+}
+.cp-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1em;
+  padding: 0.9em 1.55em;
+  position: relative;
+  z-index: 2;
+}
+.cp-bar > :first-child {
+  justify-self: start;
+}
+.cp-bar > :last-child {
+  justify-self: end;
+}
+.cp-bar h2 {
+  font-size: clamp(24px, 2.5vw, 44px);
+  text-align: center;
+}
+.cp-bar h2:before,
+.cp-bar h2:after {
+  content: '✦';
+  color: var(--gold);
+  font-size: 0.53em;
+  margin: 0 1em;
+  vertical-align: middle;
+}
+.cp-kicker {
+  color: var(--gold);
+  font: 600 1.1em/1.2 var(--type);
+  letter-spacing: 0.04em;
+}
+.cp-foot {
+  display: flex;
+  flex-wrap: wrap;
+}
+.cp-foot > :last-child {
+  margin-left: auto;
+}
+@media (max-width: 680px) {
+  .cp-bar {
+    padding: 14px;
+    gap: 8px;
+    grid-template-columns: auto 1fr;
+  }
+  .cp-bar > h2 {
+    justify-self: end;
+    font-size: 22px;
+  }
+  .cp-bar h2:before,
+  .cp-bar h2:after,
+  .cp-bar > .cp-kicker {
+    display: none;
+  }
+  .cp-foot .cp-action {
+    flex: 1 0 auto;
+  }
+  .cp-bar .cp-button {
+    padding: 10px;
+  }
+}

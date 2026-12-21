@@ -884,8 +884,20 @@ describe('the drawing', () => {
     bumpRevision(state);
     const altar = byKey(draw(state, held(OMEN), recorder().handlers), 'altar')!;
     const price = byClass(altar, 'rt-al-cost')[0]!;
-    expect(textOf(price)).toBe(`${cost}short 7`);
+    expect(textOf(price)).toBe(`${cost}need 7 faith`);
     expect(byClass(price, 'wanting')).toHaveLength(1);
+  });
+
+  it('shows the missing faith, not the full price, when pointing at the great rite', () => {
+    const { state } = world();
+    holdHolyCity(state);
+    const price = foldGreatRiteCost(explainGreatRiteCost(state, 0));
+    playerById(state, 0)!.faithPool = price - 9;
+    bumpRevision(state);
+    const drawing = drawRitesTab(model(state, held(OMEN)), recorder().handlers);
+    const altar = byKey(drawing.element as unknown as FakeNode, 'altar')!;
+    drawing.sayFor({ closest: () => altar } as unknown as Element);
+    expect(textOf(byClass(altar, 'wanting')[0]!)).toBe('need 9 faith');
   });
 
   it('names the price of a rite on each tablet for the keyboard', () => {
@@ -989,8 +1001,8 @@ describe('the sheet’s wiring', () => {
   const screen = (): string => uiSource('religionScreen.ts');
 
   it('sends each start as one performRite through the page, after asking the gate again', () => {
-    const send = braceBody(screen(), '  function sendRite(cityId: number, rite: RiteId): boolean {');
-    expect(send).toContain('const refusal = riteError(state, seat, cityId, rite);');
+    const send = braceBody(screen(), '  function sendRite(cityId: number, rite: RiteId, replace?: readonly RiteId[]): boolean {');
+    expect(send).toContain('const refusal = riteError(state, seat, cityId, rite, replace);');
     expect(send).toContain('refuse(refusal, cityId);');
     expect(send).toContain('send(cityId, rite);');
     // Taken only when the board shows the town keeping the rite, among the

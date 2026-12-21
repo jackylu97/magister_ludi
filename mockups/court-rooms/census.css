@@ -1,0 +1,360 @@
+/* The standalone study uses a view of the board under the same
+   unbroken band as a painted Wonder. Only the scroll sits above the band. */
+body:not([data-room='census']) .census-ribbon {
+  display: none;
+}
+body[data-room='census'] {
+  --report-width: min(66vw, max(630px, 86vh), 860px);
+}
+.census-ribbon {
+  --plate-w: calc(var(--report-width) * 1.156);
+  --plate-gilt: #e7a848;
+  --plate-gilt-lit: #ffd586;
+  --plate-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+body[data-room='census'] #finish {
+  background: radial-gradient(ellipse at 50% 47%, transparent 55%, #120a243d);
+}
+body[data-room='census'] #chamber {
+  filter: drop-shadow(4px 8px 3px #120e2980) drop-shadow(12px 20px 19px #16092085);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-room='census'] #chamber {
+    animation: census-dim 0.24s ease-out;
+  }
+}
+#census .census-overlay {
+  background: transparent;
+}
+#census .census-scroll {
+  --census-dur: 830ms;
+  --census-room: calc(var(--report-width) * 0.093);
+  --census-rod: calc(var(--report-width) * 0.044);
+  --census-edge: 2.34%;
+  --census-max: calc(100dvh - 2 * var(--census-rod) - 1.6 * var(--census-room) - var(--census-end, 56px));
+  --plate-gilt: #db913f;
+  --plate-gilt-lit: #ffcf7e;
+  margin-top: max(
+    8px,
+    calc(
+      (
+          100dvh - min(var(--census-h, 480px), var(--census-max)) - var(--census-end, 56px) - 2 *
+            var(--census-rod) - var(--census-room) * 0.55
+        ) /
+        2
+    )
+  );
+  width: var(--report-width);
+  color: #341c21;
+}
+#census .census-rod {
+  visibility: hidden;
+}
+#census :is(.census-edge, .census-rod-marks, .census-finial) {
+  display: none;
+}
+#census :is(.census-paper, .census-wrap) {
+  background: transparent;
+  box-shadow: none;
+}
+#census .census-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: #955426 #eec480;
+}
+#census .census-head {
+  height: clamp(114px, 17.5vh, 192px);
+  aspect-ratio: auto;
+  box-shadow: 0 2px #bd6931;
+}
+#census .census-head-picture {
+  filter: saturate(1.1);
+}
+#census .census-head-shade {
+  background:
+    linear-gradient(0deg, #140e27d9, transparent 67%, #24103030 90%, #21102c99),
+    linear-gradient(110deg, #180e23be, #260d2333 55%, transparent 75%);
+}
+#census .census-head-words {
+  padding: 0 5% 2.9%;
+  gap: 0;
+}
+#census .census-book {
+  color: #ffdc89;
+  font: 650 clamp(11px, 1.1vw, 15px)/1.2 var(--face-ui);
+  letter-spacing: 0.17em;
+}
+#census .census-title {
+  margin-top: 0.18em;
+  font: 400 clamp(30px, min(3.6vw, 5.42vh), 59px)/1 var(--face-display);
+  color: #fff1d7;
+  letter-spacing: -0.027em;
+}
+#census .census-title small {
+  font: italic 400 0.51em/1 var(--face-display);
+  letter-spacing: 0;
+  color: #ffdfae;
+  white-space: nowrap;
+}
+#census .census-band {
+  height: 16px;
+  border-color: #ca7837;
+}
+#census .census-band::before {
+  inset-block: 1px;
+}
+#census .census-rows {
+  padding: 1.4vh 3.6% 1vh;
+}
+#census .census-corner {
+  background: #a15726;
+  width: 16px;
+  height: 16px;
+}
+#census .census-row {
+  --cameo: clamp(30px, 4.65vh, 51px);
+  grid-template-columns: 1.7em 44% minmax(0, 1fr);
+  gap: 1.8%;
+  padding: clamp(5px, 0.77vh, 10px) 2.4% clamp(5px, 0.77vh, 10px) 1.25%;
+  border-color: #793e243b;
+}
+#census .census-row.is-you {
+  background: linear-gradient(108deg, #dd923963, #efaa4275 62%, #d9823447);
+  outline-color: #ad652790;
+}
+#census .census-rank {
+  color: #7e351e;
+  font: 400 clamp(14px, min(1.45vw, 2.16vh), 22px)/1 var(--face-display);
+  text-transform: uppercase;
+  text-align: center;
+}
+#census .census-people {
+  display: flex;
+  align-items: center;
+  gap: 5.6%;
+  flex-wrap: nowrap;
+}
+#census .census-leader {
+  font: 500 clamp(16px, min(1.61vw, 2.48vh), 25px)/1.06 var(--face-display);
+  color: #321926;
+  letter-spacing: -0.02em;
+}
+#census .census-you {
+  font: 600 0.73em/1 var(--type);
+  color: #932915;
+  font-variant: small-caps;
+  letter-spacing: 0.045em;
+}
+#census .census-swatch {
+  width: var(--cameo);
+  height: var(--cameo);
+  transform: none;
+  border: 2px solid var(--census-ink);
+  box-shadow:
+    0 0 0 1px #7a3c20,
+    0 0 0 2px #ffdb8a,
+    2px 3px 3px #6f38285a;
+  overflow: hidden;
+}
+#census .census-swatch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#census .census-measure {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  gap: 6%;
+}
+#census .census-figure {
+  min-width: 5.1ch;
+  font: 600 clamp(15px, min(1.58vw, 2.5vh), 25px)/1 var(--face-num);
+  color: #331c22;
+}
+#census .census-track {
+  flex: 1;
+  margin: 0;
+  height: clamp(8px, 1.28vh, 14px);
+  background: #914f2626;
+  border-radius: 1px;
+  box-shadow: inset 0 1px 2px #793c2254;
+}
+#census .census-fill {
+  background:
+    var(--grain) center/220px,
+    linear-gradient(175deg, #fff5d838 28%, transparent 29% 55%, #3813232e 56%),
+    var(--census-ink);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow: inset 0 0 0 1px #4a1c256c;
+}
+#census .is-you .census-track {
+  background: #64351c57;
+  box-shadow: inset 1px 2px 2px #58282169;
+}
+#census .is-you .census-fill {
+  box-shadow: inset 0 0 0 1px #47222bb0;
+}
+#census .census-by {
+  color: #642f26;
+  font: italic 400 clamp(16px, min(1.6vw, 2.4vh), 25px)/1.22 var(--face-display);
+  margin: 1.16vh auto 1.36vh;
+  max-width: 90%;
+  text-align: center;
+  text-wrap: balance;
+}
+#census .census-by cite {
+  display: inline-block;
+  margin-left: 0.54em;
+  font: 600 0.75em/1.2 var(--type);
+  font-variant: small-caps;
+  color: #84341e;
+}
+#census .census-by cite::before {
+  content: '— ';
+}
+#census .census-triumph {
+  margin: 0 3.6% 0.85vh;
+  justify-content: center;
+  gap: 0.6em;
+  padding: 6px;
+  border: 1px solid #873621;
+  border-radius: 1px;
+  color: #fff0bd;
+  background:
+    var(--grain) center/320px,
+    linear-gradient(112deg, #642031, #a1361c 54%, #67202a);
+  background-blend-mode: soft-light;
+  box-shadow:
+    inset 0 0 0 2px #79201f,
+    inset 0 0 0 3px #dc9352;
+}
+#census .census-triumph-name {
+  font: 600 1.12em/1 var(--type);
+  font-variant: small-caps;
+}
+#census .census-triumph-pays {
+  margin: 0;
+  color: #ffe287;
+  font: 600 1em/1.2 var(--face-num);
+}
+#census .census-laurel {
+  font-size: 21px;
+  line-height: 1;
+  color: #ffd577;
+}
+#census .census-paper.census-end {
+  padding: 1.34vh 6% 1.95vh 16%;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 4px;
+  background: linear-gradient(#91532969, #91532969) center top/calc(100% - 12%) 1px no-repeat;
+}
+#census .accounts-books {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 14px/1 var(--face-ui);
+  white-space: nowrap;
+}
+#census .accounts-books button {
+  width: 34px;
+  height: 32px;
+  font-size: 22px;
+  background: #ffedc35c;
+  border: 1px solid #9d653e88;
+  color: #6c301b;
+  border-radius: 4px;
+}
+#census .accounts-books button:hover {
+  background: #f3c06b;
+}
+#census .census-close-book {
+  margin: 0;
+  padding: 0.73em 1.62em;
+}
+#census button:focus-visible {
+  outline-color: #8c331e;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+@media (max-height: 780px) {
+  #census .census-head {
+    height: 15.6vh;
+    min-height: 94px;
+  }
+  #census .census-row {
+    padding-block: 5px;
+  }
+  #census .census-rows {
+    padding-block: 7px;
+  }
+}
+@media (max-width: 960px) {
+  body[data-room='census'] {
+    --report-width: min(77vw, 640px);
+  }
+  #census .census-row {
+    grid-template-columns: 1.6em 48% minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  body[data-room='census'] {
+    --report-width: 84vw;
+  }
+  .census-ribbon .plate-ribbon-mark {
+    display: none;
+  }
+  #census .census-row {
+    grid-template-columns: 1.35em 57% minmax(0, 1fr);
+    --cameo: 29px;
+  }
+  #census .census-rows {
+    padding-inline: 3%;
+  }
+  #census .census-corner {
+    display: none;
+  }
+  #census .census-leader {
+    font-size: 15px;
+  }
+  #census .census-head {
+    height: clamp(92px, 15vh, 127px);
+  }
+  #census .census-figure {
+    min-width: 3ch;
+    font-size: 14px;
+  }
+  #census .accounts-books {
+    gap: 5px;
+    font-size: 12px;
+  }
+  #census .accounts-books button {
+    width: 27px;
+  }
+  #census .census-close-book {
+    font-size: 13px;
+    padding: 0.72em 1em;
+  }
+  #census .census-paper.census-end {
+    padding-inline: 12% 4%;
+  }
+}
+@media (max-width: 460px) {
+  #census .census-measure {
+    display: block;
+  }
+  #census .census-figure {
+    text-align: right;
+  }
+  #census .census-track {
+    height: 4px;
+    margin-top: 4px;
+  }
+  #census .census-row {
+    grid-template-columns: 1.15em 62% minmax(0, 1fr);
+  }
+  #census .census-title {
+    font-size: 27px;
+  }
+}

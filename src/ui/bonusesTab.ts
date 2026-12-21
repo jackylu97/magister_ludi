@@ -199,7 +199,7 @@ export interface BonusesModel {
 
 /** The words the tab prints. Plain, and no number in any of them. */
 export const BONUS_WORDS = {
-  rest: 'Rest on a tablet to read what it does.',
+  rest: 'Hover over a tablet to read its effects.',
   nothing: 'Nothing pays yet.',
   townsFollow: 'towns follow',
   followers: 'followers',
@@ -375,17 +375,17 @@ function godGhosts(state: GameState, seat: number): BonusGhost[] {
   return ghosts;
 }
 
-/** The empty places of one pool after `skip` of them (the next belief takes the first). */
-function poolGhosts(state: GameState, seat: number, pool: ReligionBeliefPool, empty: number): BonusGhost[] {
+/** The remaining places in a pool, numbered after its beliefs and next action. */
+function poolGhosts(state: GameState, seat: number, pool: ReligionBeliefPool, slots: number, empty: number): BonusGhost[] {
   const ghosts: BonusGhost[] = [];
   const tech = poolTech(pool);
   const shut = pool === 'enhancer' && tech !== null && !hasTech(state, seat, tech);
-  const title = pool === 'follower' ? 'Follower belief' : 'Enhancer belief';
+  const text = shut ? `Needs ${poolTechName(pool)}.` : 'Needs a prophet.';
   for (let index = 0; index < empty; index++) {
     ghosts.push({
       key: `ghost:${pool}:${index}`,
-      title,
-      text: shut && index === 0 ? `Needs ${poolTechName(pool)}.` : '',
+      title: `A ${ordinal(slots - empty + index + 1)} ${pool} belief`,
+      text,
       progress: null,
     });
   }
@@ -536,8 +536,8 @@ export function bonusesTabModel(state: GameState, seat: number): BonusesModel {
       note: `followers ${followers.length} of ${followerSlots} · enhancers ${enhancers.length} of ${enhancerSlots}`,
       followers,
       enhancers,
-      followerGhosts: poolGhosts(state, seat, 'follower', emptyFollowers),
-      enhancerGhosts: poolGhosts(state, seat, 'enhancer', emptyEnhancers),
+      followerGhosts: poolGhosts(state, seat, 'follower', followerSlots, emptyFollowers),
+      enhancerGhosts: poolGhosts(state, seat, 'enhancer', enhancerSlots, emptyEnhancers),
     },
     next,
     nextPool,

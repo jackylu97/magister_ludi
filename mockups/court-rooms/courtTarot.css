@@ -1,0 +1,470 @@
+/* A chair and an Order have independent inks. An Economic Order keeps its
+   own ochre frame when it is seated in a violet Wildcard chair. */
+#orders[data-tarot] {
+  --vellum: #ead8b5;
+  --type-leaf: #eace91;
+}
+#orders[data-tarot] [data-ink='military'] {
+  --binding: #a3352d;
+  --rim: #d85c43;
+  --tab: #591d28;
+}
+#orders[data-tarot] [data-ink='civic'] {
+  --binding: #254e90;
+  --rim: #4c79be;
+  --tab: #112950;
+}
+#orders[data-tarot] [data-ink='economic'] {
+  --binding: #a15b12;
+  --rim: #e1a53c;
+  --tab: #59300f;
+}
+#orders[data-tarot] [data-ink='wildcard'] {
+  --binding: #65428b;
+  --rim: #9564ba;
+  --tab: #341e54;
+}
+#orders[data-tarot] .council-leg {
+  background: var(--tab);
+  border: 1px solid var(--rim);
+  color: #fbe6bb;
+  top: -12px;
+  line-height: 16px;
+  text-shadow: none;
+}
+#orders[data-tarot] .order-face[data-frame] {
+  --frame: var(--binding, #3f353f);
+  --stock: var(--vellum);
+  --heading: #fff0cb;
+  --keyline: #efce88;
+  --of-rubric: #8d291a;
+  padding: 0.46em;
+  background: var(--frame);
+  border-color: #130f1d;
+  box-shadow:
+    inset 0 0 0 2px var(--rim, #bb8a51),
+    0 2px #643d2a,
+    0 4px #16111e;
+}
+#orders[data-tarot] .order-face[data-frame] .of-in {
+  background: var(--frame);
+  outline: 0;
+  border-color: #efcf8499;
+}
+#orders[data-tarot] .order-face[data-frame] .of-in::after {
+  background-image: var(--grain), var(--grain);
+  background-position: 0 0, 91px 43px;
+  background-size: 228px, 344px;
+  background-blend-mode: overlay;
+  opacity: 0.86;
+}
+#orders[data-tarot] .order-face[data-frame] .of-plate {
+  background: var(--tab, #372337);
+  border: 1px solid #d7b171;
+  border-top: none;
+  border-radius: 0 0 45% 45%;
+  height: 1.5em;
+  color: #ffe8ad;
+}
+#orders[data-tarot] .of-motto {
+  margin-top: 1.23em;
+  letter-spacing: 0.03em;
+}
+#orders[data-tarot] .of-name {
+  color: var(--heading);
+}
+#orders[data-tarot] .order-face[data-frame] :is(.of-sub, .of-pay, .of-colo) {
+  background: var(--stock);
+  width: 100%;
+}
+#orders[data-tarot] .order-face .of-colo {
+  margin: 0;
+}
+#orders[data-tarot] .order-face[data-frame] .of-pay {
+  border-top: 1px solid #c49b60;
+}
+#orders[data-tarot] .of-pay-fig[data-voice='gold'] {
+  color: #864a10;
+}
+#orders[data-tarot] .order-face[data-frame] .of-pict {
+  background-image: var(--dusk, var(--landscape, none));
+}
+#orders[data-tarot] [data-print] .of-pict::before {
+  background-image: var(--etched);
+}
+#orders[data-tarot] .of-pict .of-keyword {
+  background: var(--vellum);
+  color: #322035;
+}
+#orders[data-tarot] .of-pict .of-ring {
+  stroke: #e2c885;
+}
+#orders[data-tarot] .of-pict .of-disc {
+  fill: var(--tab, #271e32);
+}
+/* Keep the full-size suit on orders that don't have their own illustration. */
+#orders[data-tarot][data-cards] .order-face[data-print] .of-pict .of-device {
+  display: none;
+}
+#orders[data-tarot] .order-face .of-in::before {
+  color: var(--type-leaf);
+  font-size: clamp(10px, 1.15em, 14px);
+  top: 2px;
+  z-index: 3;
+}
+#orders[data-tarot] .order-face[data-form='hand'] .of-pict {
+  margin-top: 2.6em;
+}
+#orders[data-tarot] .order-face[data-compact='brief'] .of-plate {
+  top: -0.1em;
+  height: 1.17em;
+}
+#orders[data-tarot] .order-face[data-compact='brief'] .of-name {
+  font-size: 1.19em;
+}
+#orders[data-tarot] .orders-seat .order-face[data-compact='brief'] .of-motto {
+  margin-top: 0.52em;
+}
+#orders[data-tarot] .order-face[data-compact='brief'] .of-pict {
+  margin: 0.15em 0 0.25em;
+}
+
+/* A single rule, a clipped gilt frame, then a double arch with hanging stars. */
+#orders[data-tarot] .order-face[data-frame='uncommon'] {
+  --rim: #e9b765;
+  --type-leaf: #ffda8a;
+}
+#orders[data-tarot] .order-face[data-frame='rare'] {
+  --rim: #ffda73;
+  --type-leaf: #ffdf8e;
+  background: linear-gradient(135deg, #fff0ac, #c87a31 31%, #ffe194 68%, #d69a42);
+}
+#orders[data-tarot] .order-face[data-frame='rare'] .of-plate {
+  background: #ffdc85;
+  color: #411e22;
+  border-color: #74442a;
+}
+#orders[data-tarot] .order-face[data-frame='common'] .of-pict {
+  outline: 1px solid #dbbe8299;
+}
+#orders[data-tarot] .order-face:is([data-frame='uncommon'], [data-frame='rare']) .of-in {
+  border-color: var(--keyline);
+}
+#orders[data-tarot] .order-face:is([data-frame='uncommon'], [data-frame='rare']) .of-plate::before,
+#orders[data-tarot] .order-face:is([data-frame='uncommon'], [data-frame='rare']) .of-plate::after {
+  content: '';
+  position: absolute;
+  height: 8px;
+  width: 23px;
+  right: calc(100% + 2px);
+  top: 4px;
+  background-color: var(--type-leaf);
+  clip-path: polygon(0 50%, 67% 43%, 45% 3%, 81% 23%, 100% 48%, 80% 75%, 45% 97%, 67% 57%);
+}
+#orders[data-tarot] .order-face:is([data-frame='uncommon'], [data-frame='rare']) .of-plate::after {
+  right: auto;
+  left: calc(100% + 2px);
+  transform: scaleX(-1);
+}
+#orders[data-tarot] .order-face[data-frame='uncommon'] .of-in .of-pict {
+  clip-path: polygon(0 13%, 11% 0, 89% 0, 100% 13%, 100% 87%, 89% 100%, 11% 100%, 0 87%);
+}
+#orders[data-tarot] .order-face[data-frame='uncommon'] .of-pict::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: url('./cut-corners.svg') center/100% 100%;
+}
+#orders[data-tarot] .order-face[data-frame='rare'] .of-in .of-pict {
+  outline: 3px solid #ffd889;
+  outline-offset: 0;
+  border-radius: 50% 50% 4px 4px / 40% 40% 4px 4px;
+}
+#orders[data-tarot] .order-face[data-frame='rare'] .of-in .of-pict::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid #ffdf93;
+  border-radius: inherit;
+  pointer-events: none;
+}
+#orders[data-tarot] .order-face[data-frame='rare'] .of-pict .of-cn {
+  display: block;
+  top: 0;
+  height: 47%;
+  width: 14%;
+  mask: none;
+  background: url('./pendant.svg') center bottom / 100% 100% no-repeat;
+}
+#orders[data-tarot] .order-face[data-frame='rare'] .of-pict .is-sun {
+  left: 4%;
+}
+#orders[data-tarot] .order-face[data-frame='rare'] .of-pict .is-moon {
+  right: 4%;
+}
+#orders[data-tarot] .order-face[data-frame='uncommon'] .of-keyword {
+  left: 17%;
+  bottom: 3px;
+  border-radius: 3px 3px 0 0;
+}
+#orders[data-tarot] .order-face[data-frame='rare'] .of-keyword {
+  left: 5px;
+  bottom: 4px;
+}
+#orders[data-tarot] .order-face[data-frame='rare'] .of-plate::before,
+#orders[data-tarot] .order-face[data-frame='rare'] .of-plate::after {
+  height: 10px;
+  width: 35px;
+  top: 3px;
+  clip-path: polygon(
+    0 48%,
+    32% 39%,
+    38% 10%,
+    44% 39%,
+    64% 39%,
+    52% 0,
+    78% 20%,
+    100% 45%,
+    80% 74%,
+    52% 100%,
+    64% 58%,
+    44% 58%,
+    38% 90%,
+    32% 58%
+  );
+}
+#orders[data-tarot] .order-face[data-frame='rare'][data-form='hand'] .of-plate::before,
+#orders[data-tarot] .order-face[data-frame='rare'][data-form='hand'] .of-plate::after {
+  width: 19px;
+}
+
+/* The register uses a neutral binding. Keep each hit area fixed even when a
+   long clause has to borrow space over the picture of its neighbour. */
+#orders:not([data-tarot]) .council-tuck :is(.law-art, .law-rules) {
+  display: none;
+}
+#orders[data-tarot] .council-main .council-gov {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  --law-binding: #2c2235;
+  --council-gov-w: clamp(154px, 11.5vw, 182px);
+  &[data-narrow] {
+    --council-gov-w: 140px;
+  }
+  & .council-label {
+    font-size: clamp(10px, calc(var(--council-gov-w) / 15.5), 12px);
+    gap: 4px;
+    letter-spacing: 0;
+  }
+  & .council-label > span + span::before {
+    margin-right: 4px;
+  }
+}
+#orders[data-tarot] .council-label {
+  flex: none;
+}
+#orders[data-tarot] .council-gov-card {
+  flex: none;
+  height: calc(var(--council-gov-w) * 0.49);
+}
+#orders[data-tarot] .council-gov-card .gov-banner,
+#orders[data-tarot] .council-tuck .of-tuck-in {
+  position: absolute;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: min-content;
+  gap: 0;
+  padding: 4px;
+  background: var(--law-binding);
+  border: 1px solid #e3ba7e;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 1px #1b111c,
+    0 3px #140e1e;
+  pointer-events: none;
+}
+#orders[data-tarot] .council-gov-card .gov-window {
+  flex: 1 1 0;
+  min-height: 36px;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: auto;
+  box-shadow: inset 0 0 0 1px #edca8199;
+}
+#orders[data-tarot] .council-gov-card .gov-side {
+  flex: none;
+  background: var(--vellum);
+  padding: 5px 2px 2px;
+  gap: 4px;
+}
+#orders[data-tarot] .council-gov-card .gov-pay {
+  padding: 3px 0 0;
+  border-top: 1px solid #be9962;
+  gap: 1px 5px;
+  font-size: 16px;
+}
+#orders[data-tarot] .council-gov[data-narrow] .gov-pay {
+  font-size: 13px;
+}
+#orders[data-tarot] .council-tucks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 0 auto;
+  filter: none;
+}
+#orders[data-tarot] .council-tucks .council-tuck {
+  min-height: 64px;
+  flex: 1 0 64px;
+  max-height: calc(var(--council-gov-w) * 0.61);
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#orders[data-tarot] .council-tuck .of-tuck-in {
+  top: auto;
+  bottom: 0;
+  justify-content: start;
+  padding: 3px;
+}
+#orders[data-tarot] .council-tuck .of-tuck-name {
+  flex: none;
+  font-size: 15px;
+  text-align: center;
+  color: #ffe2a8;
+  padding: 0 0 3px;
+}
+#orders[data-tarot] .council-gov[data-narrow] .of-tuck-name {
+  font-size: 13px;
+}
+#orders[data-tarot] .council-tuck .law-art {
+  flex: 1 1 0;
+  min-height: 17px;
+  position: relative;
+  overflow: hidden;
+  background:
+    var(--emblem, none) center/contain no-repeat,
+    var(--landscape) center/100% 100%;
+  box-shadow: inset 0 0 0 1px #e5be7e80;
+}
+#orders[data-tarot] .law-art::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: url(/terrain-study/gouache-grain.png) center/300px;
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+#orders[data-tarot] .law-art .of-device {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  color: var(--type-leaf);
+}
+#orders[data-tarot] .council-tuck .of-tuck-pay {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1px 5px;
+  padding: 2px 0;
+  background: var(--vellum);
+  border-top: 1px solid #be9962;
+  font-size: 15px;
+}
+#orders[data-tarot] .council-gov[data-narrow] .of-tuck-pay {
+  font-size: 13px;
+}
+/* The late Council has fourteen chairs. Group these into a single strip
+   so every Doctrine still has a picture on shorter laptop screens. */
+#orders[data-tarot] .council-gov:has(.council-tuck:nth-child(5)) {
+  gap: 4px;
+}
+#orders[data-tarot] .council-gov:has(.council-tuck:nth-child(5)) .gov-chair-row {
+  gap: 3px;
+  font-size: 6px;
+}
+#orders[data-tarot] .council-gov:has(.council-tuck:nth-child(5)) .gov-side {
+  padding: 3px 0;
+  gap: 2px;
+}
+#orders[data-tarot] .council-gov:has(.council-tuck:nth-child(5)) .gov-chair-group {
+  gap: 1px;
+}
+#orders[data-tarot] .council-gov:has(.council-tuck:nth-child(5)) .council-tuck {
+  flex-basis: 50px;
+  min-height: 50px;
+}
+/* In a packed register, open the first Doctrine down into the others
+   so its rules never run into the top of the tray. */
+#orders[data-tarot] .council-tucks:has(.council-tuck:nth-child(5)) .council-tuck:first-child .of-tuck-in {
+  top: 0;
+  bottom: auto;
+}
+#orders[data-tarot] .council-gov:has(.council-tuck:nth-child(5)) .law-art {
+  min-height: 10px;
+}
+#orders[data-tarot] .council-gov .council-tucks .council-tuck:has(.of-tuck-pay > :nth-child(5)) {
+  flex-basis: 64px;
+}
+#orders[data-tarot] .council-gov .council-tucks:has(.council-tuck:nth-child(5)) {
+  gap: 4px;
+}
+#orders[data-tarot] .council-gov-card .gov-rules,
+#orders[data-tarot] .council-tuck .law-rules {
+  display: none;
+  margin: 0;
+  padding: 0 6px;
+  width: 100%;
+  box-sizing: border-box;
+  font: 14px/1.17 var(--face-card-text);
+  text-align: center;
+  color: #2a1a25;
+  background: var(--vellum);
+}
+#orders[data-tarot] .council-gov :is(.of-clause, .gov-clause) {
+  display: block;
+  margin: 2px 0;
+}
+#orders[data-tarot] .law-rules .of-initial {
+  text-transform: uppercase;
+}
+#orders[data-tarot] .council-gov :is(.council-tuck, .council-gov-card):is(:hover, :focus-visible) {
+  z-index: 20 !important;
+  filter: none;
+}
+#orders[data-tarot] .council-gov .council-gov-card:is(:hover, :focus-visible) .gov-rules,
+#orders[data-tarot] .council-gov .council-tuck:is(:hover, :focus-visible) .law-rules {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: center;
+}
+#orders[data-tarot] .council-gov .council-tuck:is(:hover, :focus-visible) .law-art {
+  display: none;
+}
+#orders[data-tarot] .council-gov .council-gov-card:is(:hover, :focus-visible) .gov-window {
+  min-height: 23px;
+  flex: none;
+  --ink: #ffe2a8;
+  --ink-faint: #e9cfad;
+  background: var(--law-binding) !important;
+  box-shadow: none;
+  border: 0;
+}
+#orders[data-tarot] .council-gov .council-gov-card:is(:hover, :focus-visible) .gov-fall {
+  position: static;
+  display: block;
+  padding: 1px 3px 4px;
+  background: none;
+}
+#orders[data-tarot] .council-gov .council-gov-card:is(:hover, :focus-visible) .gov-device {
+  display: none;
+}

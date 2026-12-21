@@ -500,8 +500,7 @@ function sourceLinesOfTown<T extends string>(
 ): PaidSource<T>[] {
   const result: PaidSource<T>[] = [];
   const flats = flatsByClass(town.reading.lines);
-  // Resolve each source once for the six voices. Empty classes can skip the
-  // inner split unless one of their percentages earned a share of this voice.
+  // Resolve each source once for the six voices.
   const groups = classes.map((cls) => {
     const lines = town.reading.lines.filter((line) => line.class === cls)
       .map((line) => ({ source: sourceOf(line), line }));
@@ -511,7 +510,7 @@ function sourceLinesOfTown<T extends string>(
     const percents = percentLines(state, town.city, town.reading, key);
     const { gain, shares } = shareVoice(state, town.city, town, flats, key, percents);
     for (const { cls, lines, hasSource } of groups) {
-      if (!hasSource && gain[cls] === 0) continue;
+      if (!hasSource && gain[cls] === 0 && unclaimed === undefined) continue;
       const sources: (T | undefined)[] = [];
       const owed: number[] = [];
       const owe = (source: T | undefined, amount: number): void => {
@@ -535,10 +534,14 @@ function sourceLinesOfTown<T extends string>(
         // `other`) goes to `unclaimed` when the caller names one.
         if (sum === 0) owe(unclaimed, change);
       }
+      // The final class carries the rounding remainder, even for a yield
+      // with no contributing flat or percentage in that class.
+      const share = shares[LEDGER_CLASSES.indexOf(cls)]!;
+      if (sources.length === 0 && unclaimed !== undefined && share !== 0) owe(unclaimed, share);
       if (!sources.some((source) => source !== undefined)) continue;
       // Include ordinary income in the split so a source shares its class with
       // all other contributors, including the ground and the town's buildings.
-      const parts = shareOut(shares[LEDGER_CLASSES.indexOf(cls)]!, owed);
+      const parts = shareOut(share, owed);
       sources.forEach((source, at) => {
         if (source !== undefined) lineFor(result, source).paid[key] += parts[at]!;
       });

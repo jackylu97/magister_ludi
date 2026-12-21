@@ -27,6 +27,7 @@ import { describe, expect, it } from 'vitest';
 import { foundCityAt } from '../../src/sim/cities';
 import { applyCommand } from '../../src/sim/commands';
 import { purchaseError, routePrice } from '../../src/sim/purchase';
+import { postGold } from '../../src/sim/routes';
 import { type GameState, unitById, bumpRevision } from '../../src/sim/state';
 import { explainEmpireGold } from '../../src/sim/trade';
 import { runEndOfTurn } from '../../src/sim/turn';
@@ -163,7 +164,9 @@ describe('a caravan, from the treasury to the ledger', () => {
         .reduce((sum, line) => sum + line.gold, 0),
     });
     const empire = explainEmpireGold(state, 0);
-    // Five heads since 2026-12-14: an established trading post pays gold.
+    const posts = { source: 'Trading posts · 2 posts', gold: postGold(state, home, 0) + postGold(state, partner, 0) };
+    expect(posts.gold).toBeGreaterThan(0);
+    expect(empire).toContainEqual(expect.objectContaining(posts));
     expect(empire.length).toBeLessThanOrEqual(5);
     for (const line of empire) {
       expect(line.source).toMatch(
@@ -178,6 +181,7 @@ describe('a caravan, from the treasury to the ledger', () => {
     // way a command would.
     bumpRevision(state);
     const after = ledger();
+    expect(explainEmpireGold(state, 0)).toContainEqual(expect.objectContaining(posts));
     const treasuryLoss = before.treasury - after.treasury;
     const stageChange = before.stage - after.stage;
     expect(treasuryLoss).toBeGreaterThan(0);

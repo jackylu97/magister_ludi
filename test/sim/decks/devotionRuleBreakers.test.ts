@@ -34,6 +34,7 @@ import {
   greatRiteAt,
   performRiteAt,
   riteError,
+  riteCostFor,
   ritePlacesFor,
   ritesDisplacedBy,
   riteTurnsFor,
@@ -313,6 +314,39 @@ function realm(columns: readonly number[]): { state: GameState; player: Player; 
 }
 
 describe('The Double Feast: the gate', () => {
+  it('charges full price for a manual replacement, rejecting stale drops and insufficient funds atomically', () => {
+    const { state, player, towns: [city] } = realm([5]);
+    performRiteAt(state, player, city, OMEN);
+    const price = riteCostFor(state, 0, city);
+    const order = { type: 'performRite', playerId: 0, cityId: city.id, rite: HARVEST, replace: [OMEN] } as const;
+    player.faithPool = price - 1;
+    expect(applyCommand(state, order).ok).toBe(false);
+    expect(player.faithPool).toBe(price - 1);
+    expect(cityRites(state, city)).toEqual([OMEN]);
+    player.faithPool = price + 3;
+    expect(applyCommand(state, { ...order, replace: [PLENTY] }).ok).toBe(false);
+    expect(applyCommand(state, { ...order, rite: OMEN }).ok).toBe(false);
+    expect(player.faithPool).toBe(price + 3);
+    expect(applyCommand(state, order).ok).toBe(true);
+    expect(player.faithPool).toBe(3);
+    expect(cityRites(state, city)).toEqual([HARVEST]);
+  });
+
+  it('previews only the older Double Feast rite for replacement and keeps the bulk plan safe', () => {
+    const { state, player, towns: [full, free] } = realm([3, 9]);
+    slot(state, 0, FEAST);
+    performRiteAt(state, player, full, OMEN);
+    performRiteAt(state, player, full, HARVEST);
+    const preview = (cityId: number, rite: RiteId) => explainRitePreview(state, 0, cityId, rite);
+    const readings: RitesReadings = { preview, voice: (rite) => riteChipVoice(state, 0, rite, preview) };
+    const shown = ritesTabModel(state, 0, holdRite(freshRitesView(), PLENTY), readings, true);
+    expect(shown.best?.cityIds).toEqual([free.id]);
+    const replace = shown.towns.find(t => t.cityId === full.id)?.replace;
+    expect(replace).toEqual([OMEN]);
+    expect(applyCommand(state, {type: 'performRite', playerId: 0, cityId: full.id, rite: PLENTY, replace}).ok).toBe(true);
+    expect(cityRites(state, full)).toEqual([HARVEST, PLENTY]);
+  });
+
   it('refuses a second rite without the card, in the old words', () => {
     const { state, player, towns } = realm([5]);
     const city = towns[0]!;

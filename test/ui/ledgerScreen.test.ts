@@ -1017,6 +1017,19 @@ describe('the twelve headings and three costs', () => {
     }
   });
 
+  it('keeps the rounding remainder even when no source paid Other for that yield', () => {
+    const { state } = game();
+    found(state, 0);
+    const sc = playerById(state, 0)!.statecraft;
+    sc.orders.push('theBookOfSettlements');
+    sc.slots[0] = { card: 'theBookOfSettlements', sealedUntil: state.turn };
+    bumpRevision(state);
+    const gold = readEmpire(state, 0).totals.gold;
+    expect(Number.isInteger(gold)).toBe(false);
+    const lines = explainLedgerSheet(state, 0);
+    expect(foldLedgerSheet(lines).gold).toBeCloseTo(gold, 9);
+  });
+
   it('splits only the land and the deck, and takes each cost out of its own class', () => {
     for (const [name, { state, playerId }] of benches()) {
       const lines = explainLedgerSheet(state, playerId);

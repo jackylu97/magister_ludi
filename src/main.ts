@@ -39,6 +39,7 @@
  */
 
 import './style.css';
+import './ui/draftTable.css';
 import { getMapSize } from './sim/mapgen';
 import { NEW_WORLD } from './sim/mapgenData';
 import { type Game, dispatch } from './sim/game';
@@ -211,7 +212,6 @@ import { type ConfirmCard, type ConfirmRequest, createConfirmCard } from './ui/c
 import { triumphDef } from './sim/triumphData';
 import type { TriumphAward } from './sim/triumphs';
 import { beliefCardType, beliefOfferEyebrow } from './ui/religionScreen';
-import { beliefWindowNode } from './ui/beliefPictures';
 import { beliefDef } from './sim/religionData';
 import {
   type RerollKind,
@@ -253,15 +253,9 @@ import {
 import { doctrineFaceOf, orderPayoff } from './ui/deckBadges';
 import { offerBackNode } from './ui/cardDeal';
 import {
-  GOVERNMENT_HAND_SHAPE,
-  OFFER_FACE_SHAPES,
-  fitGovernmentHand,
-  fitOrderHand,
-  governmentOfferFace,
-  greatPersonOfferFace,
-  greatPersonOfferShape,
-  orderOfferFace,
-} from './ui/offerFaces';
+  draftFace, orderPrint, governmentPrint, doctrinePrint, recruitmentPrint, discoveryPrint, beliefPrint,
+} from './ui/draftFaces';
+import { discoveryKindDef } from './sim/discoveryData';
 import { scalerFace } from './ui/scalerValue';
 import { createTurnSplash, techSplashReading } from './ui/turnSplash';
 import { charterOfferParts } from './ui/charterTech';
@@ -1965,6 +1959,29 @@ const landing: LandingFlow = createLandingFlow({
   },
 });
 
+// Keep the standard landing available if the painted renderer cannot start.
+let courtChart: typeof import('./court/live').createChart | undefined;
+let liveCourt: import('./court/live').CourtGame | undefined;
+void import('./court/live')
+  .then(async ({ mountCourt, createChart }) => {
+    await mountCourt({
+      storage: saveStorage,
+      game: () => liveCourt,
+      next: () => landing.go('civ'),
+      start: () => landing.go('world'),
+      back: () => landing.back(),
+      load: () => openSaves(),
+      book: (entry) => compendium.open(entry),
+      begin: (options) => {
+        courtSetup = options;
+        void beginGame();
+      },
+    });
+    courtChart = createChart;
+  })
+  .catch((error) => console.error('Court renderer unavailable', error))
+  .finally(() => landingEl.querySelector('.landing-stage')?.removeAttribute('data-court-loading'));
+
 fillCrumb(crumbWorldEl, 'world');
 fillCrumb(crumbCivEl, 'civ');
 newGameButton.addEventListener('click', () => landing.go('world'));
@@ -2053,7 +2070,9 @@ restartYesButton.addEventListener('click', () => {
 
 showLanding();
 
+let courtSetup: GameConfig | undefined;
 function currentConfig(): GameConfig {
+  if (courtSetup) return courtSetup;
   const seed = parseSeed(seedInput.value);
   return {
     wagerSetup: defaultWagerSetup(),
@@ -3692,7 +3711,7 @@ async function boot(initial: Game | null): Promise<void> {
     // never a poll (`tutorial.ts`).
     tutorial.note({ kind: 'event', event: 'discoveryOffer' });
 
-    const options = explainDiscoveryOffer(game.state, seat, offer).map((payoff) => {
+    const options = explainDiscoveryOffer(game.state, seat, offer).map((payoff, index) => {
       const parts: string[] = [];
       if (payoff.yield !== null) {
         parts.push(`+${payoff.amount}${YIELD_GLYPH[payoff.yield]}`);
@@ -3703,6 +3722,7 @@ async function boot(initial: Game | null): Promise<void> {
       }
       const option: OfferOption = {
         title: payoff.name,
+        dress: () => draftFace(discoveryPrint(payoff), index),
         payoff: parts.join(' '),
         flavor: payoff.flavor,
       };
@@ -3719,8 +3739,10 @@ async function boot(initial: Game | null): Promise<void> {
 
     offerCard.show(
       {
-        eyebrow: offer.kind === 'ruins' ? 'an ancient ruin' : 'a tribal village',
-        title: offer.kind === 'ruins' ? 'The stones remember' : 'They come to meet you',
+        kind: 'discovery',
+        eyebrow: 'Discovery',
+        title: discoveryKindDef(offer.kind).name,
+        back: () => offerBackNode('sun'),
         options,
         widening: wideningLines('discovery'),
       },
@@ -3753,18 +3775,20 @@ async function boot(initial: Game | null): Promise<void> {
     const player = playerById(game.state, seat);
     if (!player) return;
     const sc = player.statecraft;
-    tutorial.note({ kind: 'event', event: 'statecraftOffer' });
 
     if (sc.pendingOrder !== undefined) {
+      // The first draft lesson explains placing Orders in chairs. A saved
+      // game can open on a permanent Doctrine or a charter instead.
+      tutorial.note({ kind: 'event', event: 'statecraftOffer' });
       const offer = sc.pendingOrder;
       const sheet = cardImpactSheet(game.state, seat);
-      const options: OfferOption[] = offer.options.map((id) => {
+      const options: OfferOption[] = offer.options.map((id, index) => {
         const charter = charterOfferParts(game.state, seat, id);
         const scaler = scalerFace(game.state, seat, id);
         return {
           title: orderDef(id).name,
           payoff: orderPayoff(id),
-          dress: () => orderOfferFace(id),
+          dress: () => draftFace(orderPrint(id), index),
           flavor: orderDef(id).flavor,
           progress: commissionCounters(game.state, seat, id),
           ...(scaler === null ? {} : { scaler }),
@@ -3773,15 +3797,11 @@ async function boot(initial: Game | null): Promise<void> {
       });
       offerCard.show(
         {
-          // The board's head: the title and what the offer is, on one line.
-          eyebrow: 'a new Order joins your collection',
-          title: 'Write it into law',
+          kind: 'order',
+          eyebrow: 'The Council',
+          title: 'Choose an Order',
           options,
-          // The draft pile's own back, and the engraved face's shape.
           back: () => offerBackNode('sun'),
-          shape: OFFER_FACE_SHAPES.order,
-          // A hand reads alike: one size for every card's rules.
-          fitHand: fitOrderHand,
           widening: wideningLines('order'),
           // The second answer (the ruling of 2026-09-04). Plain words on both
           // halves: what it does, and what it costs — the culture is already
@@ -3836,11 +3856,12 @@ async function boot(initial: Game | null): Promise<void> {
       const offer = sc.pendingDoctrine;
       offerCard.show(
         {
-          eyebrow: 'a doctrine · held for the whole game, in no chair',
-          title: 'What this age will be remembered for',
-          note:
-            'A Doctrine takes no chair and is never given up. The offer holds Doctrines of your ' +
-            'government\'s tier, one from each of your decks and a third from either. Take one, or pass.',
+          kind: 'doctrine',
+          eyebrow: 'Doctrine draft',
+          title: 'Choose a doctrine',
+          note: 'A Doctrine lasts for the rest of the game and needs no Council chair.',
+          takeVerb: 'Adopt',
+          back: () => offerBackNode('crown'),
           weight: 'heavy',
           widening: wideningLines('doctrine'),
           // **The Doctrine hand may be asked again, at twice the Order price**
@@ -3854,10 +3875,11 @@ async function boot(initial: Game | null): Promise<void> {
             figure: 'No Doctrine',
             note: 'Take no Doctrine from this offer. Nothing is spent, and the Doctrines on it stay unheld.',
           },
-          options: offer.options.map((id) => {
+          options: offer.options.map((id, index) => {
             const face = doctrineFaceOf(id);
             return {
               title: doctrineDef(id).name,
+              dress: () => draftFace(doctrinePrint(id), index),
               payoff: face?.payoff ?? 'permanent doctrine',
               note: describeCard(id).map((clause) => clause.text).join(' · '),
               flavor: doctrineDef(id).flavor,
@@ -3898,6 +3920,7 @@ async function boot(initial: Game | null): Promise<void> {
       const offer = sc.pendingGovernment;
       offerCard.show(
         {
+          kind: 'government',
           eyebrow: `tier ${offer.tier} · a charter is ready`,
           title: 'Swear a government',
           // The consequences, said before the choice rather than discovered
@@ -3911,18 +3934,11 @@ async function boot(initial: Game | null): Promise<void> {
           // The government's banners lie on the crown's back, and the choice is sworn.
           back: () => offerBackNode('crown'),
           takeVerb: 'Swear',
-          // **The government banners** (frame 7, "Three banners"): one row a
-          // government, one under another, every row one size.
-          shape: GOVERNMENT_HAND_SHAPE,
-          stacked: true,
-          fitHand: fitGovernmentHand,
-          options: offer.options.map((id) => ({
+          options: offer.options.map((id, index) => ({
             title: governmentDef(id).name,
             payoff: slotWords(seat, id),
             flavor: governmentDef(id).flavor,
-            // The banner draws the name, the tier, the rules and the chairs
-            // this seat would lay out (`governmentOfferFace`).
-            dress: () => governmentOfferFace(id, chairLayoutUnder(game.state, seat, id)),
+            dress: () => draftFace(governmentPrint(id, chairLayoutUnder(game.state, seat, id)), index),
             // The charter's stamp carries the **re-seating**: adoption lays
             // the new chairs out and re-seats the cards that fit them (batch
             // C2, `reseatCouncil`), so the figure is the new law with the
@@ -4073,6 +4089,8 @@ async function boot(initial: Game | null): Promise<void> {
         // your followers pay you, an enhancer is how far they spread. The word
         // for each is `beliefOfferEyebrow`'s, which is the screen that houses
         // them — one table, both surfaces, exactly as `AXIS_MARK` is.
+        kind: 'belief',
+        back: () => offerBackNode('sun'),
         eyebrow: beliefOfferEyebrow(offer.pool),
         // **Two wordings, one per bag.** There was a third, for an offer dealt
         // *in place of* a god handed back, and it went with `BeliefOffer.givenBack`
@@ -4100,7 +4118,7 @@ async function boot(initial: Game | null): Promise<void> {
         // an Order or a Doctrine hand would be lying about which hand it was
         // rerolling. `beliefRerollControl` asks that question itself.
         ...rerollControls(seat, 'belief'),
-        options: offer.options.map((id) => {
+        options: offer.options.map((id, index) => {
           const def = beliefDef(id);
           return {
             // What kind of thing this is, in the mono eyebrow, exactly where an
@@ -4111,15 +4129,8 @@ async function boot(initial: Game | null): Promise<void> {
             title: def.name,
             note: describeCard(id).map((clause) => clause.text).join(' · '),
             flavor: def.flavor,
-            // The picture is the belief's arched window (the user, 2026-11-21:
-            // "i notice that the belief art for pantheons isn't in yet?"): its
-            // vignette, or its drawn mark when it has none. It is the window
-            // the Faith sheet's tablet and the In play tablet show, so the card
-            // that offers a belief and the tablet that holds it look alike. It
-            // takes the place of the axis glyph, and it is never one of the
-            // Statecraft deck's seven marks, which would say a god belongs to
-            // the Wild Hunt.
-            picture: () => beliefWindowNode(id),
+            // The painting is the same one used by the Faith and In play tablets.
+            dress: () => draftFace(beliefPrint(id, offer.pool), index),
             // The accent key, resolved by `style.css`'s axis block — the same
             // `--line-ink` mechanism a Statecraft card's line uses, so a votive
             // card and an Order card are painted by one rule.
@@ -4232,13 +4243,11 @@ async function boot(initial: Game | null): Promise<void> {
 
     offerCard.show(
       {
-        // The board's head (Quiet Table, build stage 2, frame a5).
-        eyebrow: 'the age offers you one name',
-        title: 'Who will serve you',
-        // The laurel's back, and the great person card's shape.
+        kind: 'greatPerson',
+        eyebrow: 'Great People',
+        title: 'Who will serve you?',
+        takeVerb: 'Recruit',
         back: () => offerBackNode('laurel'),
-        // The roster's one card height (Quiet Table, build stage 3).
-        shape: greatPersonOfferShape(),
         widening: wideningLines('greatPerson'),
         // **A name may be asked for again, at twice the Order price** (ruling q,
         // 2026-09-07) — one ladder with the Order and the Doctrine drafts, so
@@ -4246,19 +4255,14 @@ async function boot(initial: Game | null): Promise<void> {
         // dealt narrow (The Academy's scholars, bought with faith) is dealt
         // narrow again: `GreatPersonOffer.family` travels with it.
         ...rerollControls(seat, 'greatPerson'),
-        options: offer.options.map((id) => {
+        options: offer.options.map((id, index) => {
           const def = greatPersonDef(id);
           const option: OfferOption = {
             // The family, in the mono eyebrow — the one fact that decides both
             // verbs, so it is the first thing read.
             payoff: def.family,
             title: def.name,
-            // **The great person card** (Quiet Table, build stage 2): the
-            // family's tab, the picture window, the name, the legacy and what
-            // the person does when spent (`greatPersonOfferFace`). The fields
-            // below are kept for the sheet's spoken name and for the tests that
-            // read them; the card draws its own words.
-            dress: () => greatPersonOfferFace(id),
+            dress: () => draftFace(recruitmentPrint(id), index),
             notes: describeCard(id).map((clause) =>
               clause.deferred === true ? { text: clause.text, deferred: true } : { text: clause.text },
             ),
@@ -5169,6 +5173,37 @@ async function boot(initial: Game | null): Promise<void> {
     ranker.dispose();
     if (suggestionRanker === ranker) suggestionRanker = null;
   });
+  function recruit(purchase?: Parameters<import('./court/live').CourtGame['recruit']>[0]): void {
+    if (purchase) {
+      const result = send({
+        type: 'purchaseGreatPersonOffer',
+        playerId: controls.localPlayerId(),
+        buys: purchase,
+      });
+      if (!result.ok) {
+        controls.guide(`☞ ${result.error}`);
+        reliquary?.refresh();
+        return;
+      }
+    }
+    reliquary?.close();
+    showGreatPersonOffer();
+  }
+  liveCourt = {
+    recruit,
+    history: () => chronicle?.open(),
+    scores: () => victory?.open(),
+    abacus: () => abacus?.open(),
+    doctrine: showStatecraftOffer,
+    pressure: (id) => religion?.previewPressure(id),
+    state: () => game.state,
+    seat: () => controls.localPlayerId(),
+    send,
+    signal,
+  };
+  gameDisposers.push(() => {
+    liveCourt = undefined;
+  });
   techTree = createTechTree({
     signal,
     adviceStrip: requireElement('tech-advice'),
@@ -5376,6 +5411,8 @@ async function boot(initial: Game | null): Promise<void> {
    * reaches the camera: `MapView` is `controls.ts`'s to drive.
    */
   trade = createTradeScreen({
+    compactRouteDetail: !!courtChart,
+    createChart: courtChart,
     overlay: tradeOverlayEl,
     body: tradeBodyEl,
     closeButton: requireElement('trade-close'),
@@ -5547,21 +5584,7 @@ async function boot(initial: Game | null): Promise<void> {
      * reducer's own sentence in the guide, and the rail redraws so its greyed
      * button says the same thing.
      */
-    onCall: (purchase) => {
-      const seat = controls.localPlayerId();
-      const result = send({
-        type: 'purchaseGreatPersonOffer',
-        playerId: seat,
-        buys: purchase,
-      });
-      if (!result.ok) controls.guide(`☞ ${result.error}`);
-      if (!result.ok) {
-        reliquary?.refresh();
-        return;
-      }
-      reliquary?.close();
-      showGreatPersonOffer();
-    },
+    onCall: recruit,
   });
   gameDisposers.push(() => reliquary?.dispose());
 

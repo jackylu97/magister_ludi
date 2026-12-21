@@ -104,6 +104,7 @@ import {
   type SpreadWorld,
   createSpreadChart,
   drawSpreadSide,
+  drawPressurePreview,
   freshSpreadView,
   inFieldElement,
   railTypes,
@@ -221,6 +222,8 @@ export interface ReligionScreen {
    * screen's way in, from its Faith card, and End Turn's "Renew rites".
    */
   openRitesFor(cityId: number): void;
+  /** Temporarily show one town's incoming sources without changing the selected town. */
+  previewPressure(cityId: number | null): void;
   /** The state changed. Redraws if the screen is up; cheap enough to call always. */
   refresh(): void;
   dispose(): void;
@@ -254,6 +257,8 @@ interface ReligionScreenOptions {
    * the Rites tab, and a press on a town does nothing.
    */
   performRite?: (cityId: number, rite: RiteId) => void;
+  /** Hosts that support explicit replacements may offer occupied towns as targets. */
+  replaceRite?: (cityId: number, rite: RiteId, previous: readonly RiteId[]) => void;
   /**
    * Starts the great rite over the whole realm: one `greatRite` command, with
    * no prophet (the ruling of 2026-11-26).
@@ -336,7 +341,7 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
 
   /** The Rites tab's model, read with this paint's shared sheet when a paint is under way. */
   function ritesModel(state: GameState, seat: number): RitesTabModel {
-    return ritesTabModel(state, seat, viewFor(seat), riteReadings.readings(state, seat, sheet ?? undefined));
+    return ritesTabModel(state, seat, viewFor(seat), riteReadings.readings(state, seat, sheet ?? undefined), !!options.replaceRite);
   }
 
   /** Says a refusal on the tab, in the rule's own words, and shakes what refused. */
@@ -351,17 +356,18 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
    * instead of being sent. Whether the command was taken is read off the board
    * afterwards (the town keeps the rite). True when it was.
    */
-  function sendRite(cityId: number, rite: RiteId): boolean {
+  function sendRite(cityId: number, rite: RiteId, replace?: readonly RiteId[]): boolean {
     const send = options.performRite;
     if (send === undefined) return false;
     const state = options.getState();
     const seat = options.getPlayerId();
-    const refusal = riteError(state, seat, cityId, rite);
+    const refusal = riteError(state, seat, cityId, rite, replace);
     if (refusal !== null) {
       refuse(refusal, cityId);
       return false;
     }
-    send(cityId, rite);
+    if (replace) options.replaceRite?.(cityId, rite, replace);
+    else send(cityId, rite);
     const after = options.getState();
     const city = after.cities.find((one) => one.id === cityId);
     // Among the rites it keeps, so a second rite under The Double Feast
@@ -392,7 +398,8 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     }
     const seat = options.getPlayerId();
     const before = bankOf(options.getState(), seat);
-    if (sendRite(cityId, rite)) {
+    const replace = options.replaceRite ? ritesDrawing?.replacements.get(cityId) : undefined;
+    if (sendRite(cityId, rite, replace)) {
       const after = options.getState();
       const view = noteNews(viewFor(seat), startedNews(after, seat, rite, [cityId], before, bankOf(after, seat)));
       ritesView = letGo ? { ...view, held: null } : view;
@@ -548,6 +555,15 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
   let spreadChart: SpreadChart | null = null;
   /** The side as drawn now, so a change of the conversation can replace it alone. */
   let spreadSide: HTMLElement | null = null;
+  let hoveredTown: number | null = null;
+  function previewPressure(cityId: number | null): void {
+    hoveredTown = cityId;
+    if (!spreadSide || !spreadKept) return;
+    spreadSide.querySelector('.sp-preview')?.remove();
+    if (cityId === null) return;
+    const preview = drawPressurePreview(spreadKept.world, cityId, spreadViewFor(spreadKept.seat));
+    if (preview) spreadSide.querySelector('.sp-card')?.after(preview);
+  }
   /**
    * The board's readings the tab draws from, kept while the board is unchanged:
    * the world (towns, lines, the table) and the purchase gates. The key is the
@@ -621,6 +637,7 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     const side = drawSide(world, gates, spreadViewFor(seat));
     spreadSide.replaceWith(side);
     spreadSide = side;
+    if (hoveredTown !== null) previewPressure(hoveredTown);
     const asked = focusKey;
     focusKey = null;
     giveBackFocus(asked ?? before.focus);
@@ -899,6 +916,7 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     ritesDrawing?.dispose();
     ritesDrawing = null;
     spreadSide = null;
+    hoveredTown = null;
     body.replaceChildren();
     if (!playerById(state, seat)) return;
     const tab = faithTabFor(seat);
@@ -1046,6 +1064,7 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
       else shell.open();
       focusPendingTown();
     },
+    previewPressure,
     refresh: shell.refresh,
     dispose: shell.dispose,
   };

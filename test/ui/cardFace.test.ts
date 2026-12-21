@@ -255,20 +255,15 @@ describe('one rank a rarity', () => {
 });
 
 describe('every surface draws an Order from orderSuitFace', () => {
-  it('deals the draft’s hand as the Council’s engraved face (Quiet Table, build stage 2)', () => {
+  it('prints the draft hand with its own Order and Doctrine details', () => {
     const draft = braceBody(uiSource('main.ts'), 'function showStatecraftOffer()');
-    // The user: "basically the same as the great people draft screen, just with
-    // order cards". The face is the Council's hand card, in a control.
-    expect(draft).toContain('dress: () => orderOfferFace(id),');
-    expect(uiSource('offerFaces.ts')).toContain("dressOrderFace(face, id, { where: 'hand', inControl: true, plate: null });");
-    // No chip (batch DS8): the keyword is the face's own label.
+    const prints = uiSource('draftFaces.ts');
+    expect(draft).toContain('dress: () => draftFace(orderPrint(id), index),');
+    expect(draft).toContain('dress: () => draftFace(doctrinePrint(id), index),');
+    expect(braceBody(prints, 'function orderPrint(')).toContain('RARITY_WORD[def.rarity]');
+    expect(braceBody(prints, 'function doctrinePrint(')).toContain('def.decks.map(deckWord)');
+    expect(braceBody(prints, 'function illustration(')).toContain('plateFor(');
     expect(draft).not.toContain('badges:');
-    // The U1 deck face is gone from the draft. A deck's Doctrine wears its
-    // deck (batch C3), and a pre-rework Doctrine still reads its thread.
-    expect(draft).not.toContain('orderFace(');
-    expect(draft).toContain('const face = doctrineFaceOf(id);');
-    expect(draft).toContain('? cardFace(doctrineDef(id))');
-    expect(draft).not.toContain('cardFace(orderDef(id))');
     // The A3 hand card is still the offer sheet's for an option that carries a
     // suit, and the flair gallery shows it.
     const offer = uiSource('offerCard.ts');

@@ -368,6 +368,8 @@ export interface OfferShape {
 
 /** What the card is asking about. */
 interface Offer {
+  /** The illustrated hand uses the same controls, timing and focus as any other offer. */
+  kind?: 'order' | 'government' | 'doctrine' | 'greatPerson' | 'belief' | 'discovery';
   /** The small caps line above the title. "an ancient ruin". */
   eyebrow: string;
   /** The heading. "The stones remember". */
@@ -1173,10 +1175,22 @@ export function createOfferCard(
     container.style.setProperty('--offer-suit-scale', String(spread.suitScale));
   }
 
+  // Trim the picture windows together on hands with long rules. Keep a
+  // scrollable sheet as a fallback on very small screens.
+  function fitDraft(): void {
+    if (!standing?.offer.kind) return;
+    const sheet = container.querySelector<HTMLElement>('.offer-sheet');
+    if (!sheet) return;
+    sheet.style.removeProperty('--dh-trim');
+    const overflow = sheet.scrollHeight - sheet.clientHeight;
+    if (overflow > 0) sheet.style.setProperty('--dh-trim', (overflow + 1) + 'px');
+  }
+
   function onResize(): void {
     if (container.hidden) return;
     applySpread();
     fitPictures();
+    fitDraft();
   }
 
   /**
@@ -1533,6 +1547,12 @@ export function createOfferCard(
     chosen = 0;
     container.replaceChildren();
 
+    container.classList.toggle('dh-offer', offer.kind !== undefined);
+    if (offer.kind !== undefined) {
+      container.dataset.kind = offer.kind;
+      container.dataset.size = String(offer.options.length);
+      container.setAttribute('aria-label', offer.title);
+    }
     const sheet = element('div', 'offer-sheet');
     /**
      * **The quiet head** (Quiet Table, build stage 2; the great person board's
@@ -1548,6 +1568,7 @@ export function createOfferCard(
       element('h2', 'offer-title', offer.title),
       element('p', 'eyebrow offer-eyebrow', offer.eyebrow),
     );
+    if (offer.kind && offer.note) titles.append(element('p', 'dh-advice', offer.note));
     head.append(titles, element('p', 'offer-head-hint', OFFER_WORDS.waits));
     const look = document.createElement('button');
     look.className = 'statecraft-close offer-look';
@@ -1564,8 +1585,8 @@ export function createOfferCard(
     // A note for the choice stands in the foot when the foot's left is free
     // (the government board's sentence beside its button), and under the head
     // when the reroll holds that place.
-    const noteAtFoot = offer.note !== undefined && offer.reroll === undefined;
-    if (offer.note !== undefined && !noteAtFoot) sheet.append(element('p', 'offer-lede', offer.note));
+    const noteAtFoot = !offer.kind && offer.note !== undefined && offer.reroll === undefined;
+    if (!offer.kind && offer.note !== undefined && !noteAtFoot) sheet.append(element('p', 'offer-lede', offer.note));
     // Why the hand is wider than the table deals, in the register the rest of
     // the interface states a source in: one small line per card that widened it.
     // Silent at the base size, which is the common case and wants no furniture.
@@ -1666,6 +1687,12 @@ export function createOfferCard(
         button.style.setProperty('--deal-delay', `${revealDelay(index)}ms`);
         button.style.setProperty('--deal-turn', `${OFFER_REVEAL.turnMs}ms`);
         button.append((offer.back ?? cardBack)());
+      }
+      // A widened hand may extend past the edge on a small screen.
+      if (offer.kind) {
+        button.addEventListener('focus', () => {
+          if (list.scrollWidth > list.clientWidth) button.scrollIntoView({ inline: 'center', block: 'nearest' });
+        });
       }
       button.addEventListener('click', () => chooseCard(index));
       return button;
@@ -1844,6 +1871,7 @@ export function createOfferCard(
     const fitAll = (): void => {
       for (const fit of fits) fit();
       offer.fitHand?.(drawnFaces);
+      fitDraft();
       fitPictures();
     };
     fitAll();

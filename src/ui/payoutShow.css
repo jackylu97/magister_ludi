@@ -473,3 +473,104 @@
     transition: none;
   }
 }
+
+/* The same printed stock as the Council, over the live board. */
+.payout-card::before {
+  content: '';
+  position: absolute;
+  inset: -33%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ffb330e6 0%, #ffbc4773 39%, transparent 66%);
+}
+.payout-card .order-face {
+  --edge: #f2bd6d;
+  --shade: #45101a;
+  border: 1px solid #1f0d15;
+  outline: 1px solid var(--edge);
+  padding: 0.52em;
+  background: linear-gradient(140deg, var(--of-ink), var(--shade));
+  box-shadow:
+    inset 0 0 0 2px var(--edge),
+    0 4px 0 #8e431b,
+    2px 7px 0 #24152a,
+    8px 15px 19px #10072391;
+}
+.payout-card .order-face[data-ink='civic'] {
+  --shade: #132858;
+  --edge: #a1caff;
+}
+.payout-card .order-face[data-ink='military'] {
+  --edge: #ff9263;
+}
+.payout-card .order-face .of-in {
+  border: 0.1em solid #ffdd89b3;
+  color: #fff5d3;
+  background: transparent;
+}
+.payout-card .order-face .of-orn {
+  background-color: #ffdd95;
+  top: 0.64em;
+}
+.payout-card .of-rule,
+.payout-card .of-plate,
+.payout-card .of-pict > * {
+  display: none;
+}
+.payout-card .of-motto {
+  height: 3.26em;
+  justify-content: center;
+  margin: 0;
+  white-space: normal;
+  padding: 0.2em;
+}
+.payout-card .of-name {
+  font-size: 1.49em;
+  letter-spacing: 0;
+  line-height: 1.04;
+  white-space: normal;
+  text-wrap: balance;
+}
+.payout-card .order-face .of-pict {
+  flex: 1;
+  width: 100%;
+  margin: 0;
+  outline: none;
+  border: 0;
+  border-block: 0.12em solid #ffc776;
+  background:
+    var(--picture) center/contain no-repeat,
+    var(--sky) center/cover;
+}
+.payout-card .order-face .of-pay {
+  width: 100%;
+  margin: 0;
+  padding: 0.18em 0 0.24em;
+  border: 0;
+  font: 600 2.65em/1.15 var(--face-num);
+  background: linear-gradient(120deg, #edc88a, #fff2c9 30%, #f5dda4);
+}
+.payout-card .order-face .of-pay.is-counted {
+  box-shadow:
+    inset 0 0 0.66em #ffb332,
+    0 0 0.52em #ffb33273;
+}
+.payout-card .of-pay-fig {
+  align-items: center;
+  gap: 0.24em;
+}
+.payout-card .of-pay-fig .yield-mark {
+  width: 0.76em !important;
+  height: 0.76em !important;
+}
+.payout-card .of-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain) center/275px;
+  mix-blend-mode: overlay;
+  opacity: 0.66;
+}
+
+.payout-token-disc{box-shadow:inset 1px 2px 2px #ffebb9, inset -2px -3px 2px #864122,2px 4px 5px #160a2599;background:linear-gradient(145deg,#fff0bd,#e9a646)}
+.payout-result{background:linear-gradient(115deg,#411e2ddc,#201527ef),var(--walnut) center/cover;color:#fff1d5;border:1px solid #ffc173}
+.payout-result :is(.payout-result-title,.payout-result-by,.payout-result-detail){color:#ffebcd}

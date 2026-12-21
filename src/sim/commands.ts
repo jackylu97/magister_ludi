@@ -1235,6 +1235,8 @@ interface PerformRiteCommand extends PlayerCommand {
   type: 'performRite';
   cityId: number;
   rite: RiteId;
+  /** Manual swaps name the exact rites the player saw about to end. */
+  replace?: readonly RiteId[];
 }
 
 /**
@@ -3947,12 +3949,12 @@ function applyPerformRite(state: GameState, command: PerformRiteCommand): Comman
     return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot perform rites`);
   }
 
-  const problem = riteError(state, actor.id, command.cityId, command.rite);
+  const problem = riteError(state, actor.id, command.cityId, command.rite, command.replace);
   if (problem) return fail(problem);
 
   const city = state.cities.find((row) => row.id === command.cityId)!;
   const mark = actor.triumphs.length;
-  const done = performRiteAt(state, actor, city, command.rite);
+  const done = performRiteAt(state, actor, city, command.rite, command.replace);
   // A rider's hammers may finish a wonder, and a wonder is news to every seat —
   // the gap the wonders framework left and named. Its triumphs ride out the
   // same way every other command's do, as a diff of this seat's own list.

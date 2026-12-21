@@ -1,0 +1,596 @@
+/* Keep the demo tools off the playing surface and out of the game. */
+[data-room='orders'] #orders {
+  top: 0;
+}
+[data-room='orders'] #room-controls {
+  top: 68px;
+  left: 18px;
+  right: auto;
+  padding: 12px;
+  display: none;
+  background: #321c23;
+  border: 1px solid #d79654;
+  border-radius: 6px;
+  box-shadow: 0 6px 14px #1a0c17aa;
+  pointer-events: auto;
+  max-width: calc(100vw - 36px);
+  flex-wrap: wrap;
+  z-index: 200;
+}
+[data-room='orders'][data-demo] #room-controls {
+  display: flex;
+}
+[data-room='orders'] #room-controls :is(.where, nav [aria-current='page']) {
+  display: none;
+}
+[data-room='orders'] #council-turn {
+  flex-wrap: wrap;
+}
+#orders #show-controls {
+  color: #eac476;
+  font: 14px var(--face-ui);
+  letter-spacing: 1px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+#orders
+  :is(
+    :where(#show-controls),
+    .orders-head-tools .btn,
+    .council-band .council-tab,
+    .council-inplay-link,
+    .tech-close
+  ) {
+  background: #210e179c;
+  border: 1px solid #200c13;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 2px 3px #0c061387,
+    0 1px 0 #ffbe7f73;
+  font-family: var(--face-ui);
+}
+#orders .council-inplay-link {
+  min-height: 34px;
+  padding: 4px 10px;
+}
+#orders .council-inplay-link > span {
+  text-decoration: none;
+}
+#orders .council-band .council-tabs {
+  gap: 5px;
+}
+#orders .council-band .council-tab {
+  padding: 0 13px;
+  height: 34px;
+  color: #f0ddc7;
+}
+#orders .council-band .council-tab[aria-pressed='true'] {
+  background: #f1bd63;
+  color: #351d25;
+}
+#orders .orders-head-tools .btn {
+  height: 35px;
+  min-height: 0;
+  min-width: 98px;
+  opacity: 1;
+  color: #fff1da;
+}
+#orders .orders-head-tools .orders-confirm {
+  min-width: 138px;
+  background: var(--cinnabar);
+}
+#orders .orders-head-tools .btn:disabled {
+  color: #b78f78;
+  background: #28131880;
+}
+#orders .orders-head-tools .orders-confirm:disabled {
+  background: #702b23;
+  color: #d6a28a;
+}
+#orders
+  :is(
+    :where(#show-controls),
+    .orders-head-tools .btn,
+    .council-band .council-tab,
+    .council-inplay-link,
+    .tech-close
+  ):is(:hover:not(:disabled), :focus-visible) {
+  border-color: #ffdb85;
+}
+#orders .orders-head-tools {
+  gap: 8px;
+}
+#orders .orders-sheet:not([data-holding]) .orders-hand-label .statecraft-hint:not(.wanting),
+#orders .orders-hand-key-words,
+#orders .orders-head-tools:has(.orders-revert:disabled) .orders-changes:not(.wanting),
+#orders .council-gov-card .gov-chair-words,
+#orders .council-gov-card .gov-label {
+  display: none;
+}
+#orders .council-gov-card .gov-chairs {
+  margin: 0;
+  padding: 0;
+}
+#orders .council-gov-card .gov-chair-row {
+  justify-content: center;
+}
+#orders .council-gov-card .gov-side {
+  min-height: 0;
+}
+#orders .council-gov-card .gov-rules {
+  height: auto;
+  min-height: 0;
+}
+#orders .council-gov-card .gov-banner {
+  height: auto;
+}
+#orders .council-leg {
+  border: 0;
+  box-shadow: none;
+  background: #122538;
+  color: #ffdc99;
+  padding-inline: 9px;
+}
+#orders .orders-chair[data-state='seated']:not(.is-fit, .is-over) .council-slot {
+  box-shadow: none;
+  background: transparent;
+  border-color: #cfb98155;
+}
+#orders .orders-chair[data-state='seated']:not(.is-fit, .is-over) .council-slot::before,
+#orders .orders-chair[data-state='seated']:not(.is-fit, .is-over) .council-slot::after {
+  border-color: #ebc16d96;
+}
+
+/* Rarity is in the paper, aperture and pip count. The chair's ink still
+   marks the tier tab. All three stocks use the board's own pigment. */
+#orders[data-cards='ink'] .order-face {
+  --stock: #f8ebca;
+  --body: #291c26;
+  --keyline: #b17d48;
+  --heading: var(--body);
+  --frame: #f2db9e;
+  --pip: '◆';
+  --of-paper: var(--stock);
+  --of-ink-text: var(--body);
+  border: 1px solid #251525;
+  border-radius: 0.75em;
+  background: var(--frame);
+  box-shadow:
+    0 2px 0 #854e30,
+    0 4px 0 #1b1221;
+  padding: 0.48em;
+}
+#orders[data-cards='ink'] .order-face[data-frame='uncommon'] {
+  --stock: #f9edcf;
+  --frame: #256361;
+  --heading: #fff0c5;
+  --keyline: #98d7b4;
+  --pip: '◆ ◆';
+}
+#orders[data-cards='ink'] .order-face:is([data-frame='rare'], [data-frame='doctrine']) {
+  --stock: #ffedbf;
+  --frame: #f2af39;
+  --keyline: #ffda72;
+  --heading: #ffde87;
+  --pip: '◆ ◆ ◆';
+  box-shadow:
+    0 0 0 1px #ffe399,
+    0 2px 0 #944024,
+    0 4px 0 #1d1227;
+}
+#orders[data-cards='ink'] .of-in {
+  background: var(--stock);
+  border: 1px solid var(--keyline);
+  border-radius: 0.35em;
+  isolation: isolate;
+}
+#orders[data-cards='ink'] .order-face[data-frame='uncommon'] .of-in {
+  background: var(--frame);
+}
+#orders[data-cards='ink'] .order-face:is([data-frame='rare'], [data-frame='doctrine']) .of-in {
+  background: #33214b;
+  outline: 1px solid #592446;
+}
+#orders[data-cards='ink'] .of-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: url(/terrain-study/gouache-grain.png) center / 390px;
+  mix-blend-mode: overlay;
+  opacity: 0.84;
+}
+#orders[data-cards='ink'] .of-plate {
+  border: 0;
+  border-radius: 0 0 0.3em 0.3em;
+  background: var(--deep);
+  color: #fff2c1;
+  top: -0.54em;
+  height: 1.32em;
+  line-height: 1.36;
+}
+#orders[data-cards='ink'] .order-face .of-in::before {
+  content: var(--pip) / '';
+  font: 10px/1 var(--face-ui);
+  position: absolute;
+  left: 0.65em;
+  top: 0.13em;
+  color: var(--keyline);
+  letter-spacing: -0.06em;
+}
+#orders[data-cards='ink'] .of-orn {
+  display: none;
+}
+#orders[data-cards='ink'] .of-motto {
+  justify-content: center;
+  color: var(--heading);
+  margin-top: 1.05em;
+  padding: 0 0.35em;
+}
+#orders[data-cards='ink'] .of-name {
+  font-size: 1.38em;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  line-height: 1.1;
+}
+#orders[data-cards='ink'] :is([data-name='long'], [data-name='tight'], [data-compact='narrow']) .of-name {
+  font-size: 1.18em;
+  letter-spacing: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+#orders[data-cards='ink'] .of-rule {
+  display: none;
+}
+#orders[data-cards='ink'] [data-form='fan'] .of-motto {
+  justify-content: flex-start;
+  padding: 0 4.8em 0 0.6em;
+}
+#orders[data-cards='ink'] .of-pict {
+  background: var(--landscape, none) center / 100% 100% var(--wash);
+  border: 0;
+  outline: 0;
+  width: calc(100% - 1.1em);
+  margin-top: 0.4em;
+  border-radius: 0.25em;
+}
+#orders[data-cards='ink'] [data-print] .of-pict::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--emblem) center / contain no-repeat;
+}
+#orders[data-cards='ink'] .order-face[data-frame='uncommon'] .of-pict {
+  clip-path: polygon(
+    0 10px,
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+#orders[data-cards='ink'] .order-face:is([data-frame='rare'], [data-frame='doctrine']) .of-pict {
+  border-radius: 50% 50% 3px 3px / 35% 35% 3px 3px;
+  outline: 1px solid #ffcc58;
+  outline-offset: 2px;
+}
+#orders[data-cards='ink'] .of-pict .of-device {
+  color: #ffe4a5;
+}
+#orders[data-cards='ink'] [data-print] .of-device {
+  left: 2px;
+  top: auto;
+  bottom: 2px;
+  height: min(42%, 3em);
+  width: auto;
+  transform: none;
+}
+#orders[data-cards='ink'] [data-print] .of-pict:has(.of-keyword) .of-device {
+  display: none;
+}
+#orders[data-cards='ink'] .of-pict .of-disc {
+  fill: var(--deep);
+}
+#orders[data-cards='ink'] .of-pict :is(.of-hatch, .of-suit-shadow, .of-rays) {
+  display: none;
+}
+#orders[data-cards='ink'] .of-pict :is(.of-ring, .of-ring-inner) {
+  stroke: #ffe4a5;
+}
+#orders[data-cards='ink'] .of-pict .of-suit {
+  color: #ffe4a5;
+}
+#orders[data-cards='ink'] :is(.of-cn, .of-keyword, .of-tablet) {
+  z-index: 2;
+}
+#orders[data-cards='ink'] .of-cn {
+  background-color: #ffdf76;
+}
+#orders[data-cards='ink'] .of-keyword {
+  background: #fff0be;
+  border: 0;
+  left: 0;
+  bottom: 0;
+}
+#orders[data-cards='ink'] .of-wax {
+  background: #a73328;
+  border: 2px solid #f3ad61;
+  box-shadow: none;
+}
+#orders[data-cards='ink'] .of-cord {
+  background: #952d22;
+  box-shadow: none;
+}
+#orders[data-cards='ink'] .of-pay {
+  background: var(--stock);
+  width: 100%;
+  padding: 0.32em 0.2em;
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 0.18em 0.18em;
+  column-gap: 0.38em;
+}
+#orders[data-cards='ink'] .order-face:not([data-frame='common']) :is(.of-sub, .of-colo) {
+  background: var(--stock);
+  width: 100%;
+}
+#orders[data-cards='ink'] .of-sub {
+  padding: 0.35em 0.65em;
+  margin-top: 0.4em;
+}
+#orders[data-cards='ink'] .order-face[data-staged] {
+  outline: 2px dashed #fbc550;
+  outline-offset: 2px;
+}
+#orders[data-cards='ink'] .order-face[data-staged] .of-pict {
+  opacity: 0.82;
+}
+#orders[data-cards='ink'] .order-face[data-staged] .of-sub {
+  opacity: 1;
+}
+#orders[data-cards='ink'] .council-fan .orders-preview {
+  box-shadow: 0 5px 9px #16112255;
+}
+
+/* On the cloth keep the name and actual payout. Preserve the full rules
+   for the reading copy. A rule with no numbers keeps its effect in view. */
+#orders[data-cards='ink'] .orders-seat .order-face:not([data-compact='brief']) .of-pict {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-bottom: 0.5em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face:not([data-compact='brief']) .of-sub {
+  flex: 0 1 auto;
+  margin: 0;
+  min-height: 2.8em;
+  font-size: 1.3em;
+  text-align: center;
+  text-wrap: balance;
+  mask: none;
+}
+#orders[data-cards='ink'] .orders-seat .order-face:not([data-plate='none']) .of-sub {
+  display: none;
+}
+#orders[data-cards='ink'] .orders-seat .order-face:not([data-compact]) .of-sub {
+  max-height: 54%;
+  overflow: auto;
+}
+#orders[data-cards='ink']
+  .orders-sheet:not([data-holding])
+  .orders-seat:is(:hover, :focus-visible)
+  .order-face:not([data-compact])
+  .of-sub {
+  display: block;
+}
+#orders[data-cards='ink']
+  .orders-seat
+  .order-face:not([data-compact='brief'])
+  .of-pay:not([data-plate='idle']) {
+  font-size: 1.95em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='narrow'] .of-pay:not([data-plate='idle']) {
+  font-size: 1.65em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face:not([data-compact='brief']) {
+  --of-cord-y: 56%;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='brief'] .of-type {
+  display: none;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='brief'] .of-in {
+  border-radius: 0.25em;
+  padding: 0.85em 0 0;
+  gap: 0;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='brief'] .of-plate {
+  top: -0.05em;
+  height: 1.08em;
+  line-height: 1.15;
+  font-size: 0.95em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='brief'] .of-name {
+  font-size: 1.2em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='brief'] .of-pict {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0.3em 0;
+  container-type: size;
+  clip-path: none;
+  border-radius: 2px;
+  outline: 0;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='brief'] .of-pay {
+  padding: 0.22em 0.2em;
+  column-gap: 0.32em;
+  margin-top: auto;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='brief'] :is(.of-keyword, .of-cn) {
+  display: none;
+}
+#orders[data-cards='ink'] .orders-seat .of-sub .of-initial {
+  float: none;
+  line-height: inherit;
+  font-size: inherit;
+  font-family: inherit;
+  color: inherit;
+  padding: 0;
+}
+#orders[data-cards='ink'] .orders-seat [data-compact='brief'] .of-wax {
+  top: 0.15em;
+  right: 0.2em;
+}
+#orders[data-cards='ink'] .orders-preview .of-pict {
+  flex: 1 0 auto;
+  max-height: 14em;
+}
+#orders[data-cards='ink'] .orders-preview .of-sub {
+  flex: 1 1 auto;
+}
+#orders[data-cards='ink'] .order-face[data-where='hand'] .of-colo {
+  margin-bottom: 0;
+  padding-bottom: 0.3em;
+}
+#orders[data-cards='ink'] .order-face[data-where='hand'] .of-sub {
+  padding-top: 0.8em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='narrow'] .of-name {
+  font-size: 1.14em;
+}
+#orders[data-cards='ink'] .order-face[data-compact] .of-plate {
+  letter-spacing: 0;
+}
+#orders[data-cards='ink'] .order-face[data-compact] .of-keyword {
+  font-size: 1em;
+  min-height: 1.3em;
+}
+#orders[data-cards='ink'] .order-face[data-compact] .of-pict:has(.of-keyword) .of-device {
+  display: block;
+  left: auto;
+  right: 2px;
+}
+#orders[data-cards='ink'] .order-face[data-frame='uncommon'] .of-device {
+  bottom: 5px;
+  left: 5px;
+}
+#orders[data-cards='ink']
+  .orders-seat
+  .order-face[data-compact='brief']
+  .of-pay:has(.of-pay-fig:nth-child(5)) {
+  font-size: 1.36em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-pay='least'] .of-pay {
+  font-size: 1.25em;
+}
+
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='brief'] .of-motto {
+  margin-top: 0.2em;
+}
+
+/* Keep the deck seal out of tiny picture strips. */
+@container (height < 26px) {
+  #orders[data-cards='ink'] .orders-seat [data-compact='brief'] .of-pict .of-device {
+    display: none;
+  }
+}
+#orders[data-cards='ink'] .order-face:not([data-print]) .of-pict .of-device {
+  width: 80%;
+  height: 80%;
+}
+#orders[data-cards='ink'] .orders-seat [data-frame='rare'] .of-cn {
+  display: none;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-frame='rare']:not([data-compact='brief']) .of-pict {
+  margin-top: 0.75em;
+  margin-bottom: 0.75em;
+}
+#orders[data-cards='ink'] .order-face[data-frame='rare'] .of-plate {
+  background: #ffce66;
+  color: #301933;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-frame='rare'] .of-pict::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid #ffd461;
+  border-radius: inherit;
+}
+#orders[data-cards='ink'] .order-face[data-frame='rare'] .of-in::before {
+  color: #ffdf85;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-frame='rare'] .of-name {
+  letter-spacing: 0.02em;
+}
+#orders[data-cards='ink'] .council-fan .orders-handcard > .order-face .of-sub {
+  display: none;
+}
+#orders[data-cards='ink'] .council-fan .orders-handcard > .order-face .of-pict {
+  height: 10em;
+  flex: none;
+}
+#orders[data-cards='ink'] .orders-seat .order-face:not([data-compact]) .of-pay:has(.of-pay-fig:nth-child(5)) {
+  font-size: 1.83em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='mid'] .of-pay:has(.of-pay-fig:nth-child(5)) {
+  font-size: 1.72em;
+}
+#orders[data-cards='ink']
+  .orders-seat
+  .order-face[data-compact='narrow']
+  .of-pay:has(.of-pay-fig:nth-child(5)) {
+  font-size: 1.4em;
+}
+#orders[data-cards='ink'] .orders-seat .order-face[data-compact='narrow'] .of-keyword {
+  display: none;
+}
+#orders[data-cards='ink']
+  .orders-seat
+  .order-face[data-compact='narrow']
+  .of-pict:has(.of-keyword)
+  .of-device {
+  left: 5px;
+  right: auto;
+}
+
+/* The whole-hand view can show the titles in full with no overlap. */
+#orders[data-cards='ink'] .orders-ranks {
+  --order-face-width: 136px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--order-face-width));
+  align-content: start;
+  gap: 20px 14px;
+  padding: 10px 6px;
+  overflow: auto;
+}
+#orders[data-cards='ink'] .orders-rank {
+  display: contents;
+}
+#orders[data-cards='ink'] .orders-rankcard {
+  position: static;
+}
+#orders[data-cards='ink'] [data-form='hand'] .of-pict {
+  width: calc(100% - 1.4em);
+  margin-top: 2em;
+  overflow: hidden;
+}
+#orders[data-cards='ink'] [data-form='hand'] .of-hand-name {
+  color: var(--heading);
+  margin: auto 0;
+  font-size: 2.25em;
+  padding: 0.35em;
+}
+#orders[data-cards='ink'] [data-form='hand'] .of-plate {
+  top: -0.25em;
+}
+#orders[data-cards='ink'] [data-form='hand'] .of-in::before {
+  font-size: 9px;
+}
+#orders[data-cards='ink'] [data-form='hand'] .of-device {
+  display: block;
+}

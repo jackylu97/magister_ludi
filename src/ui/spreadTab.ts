@@ -25,8 +25,8 @@
  * - **The land** as the Caravans chart's hand-drawn outline (`chartShape.ts`),
  *   drawn in the night-sky style and clipped to the explored ground.
  *
- * The rail at the top right lists the religious units: every unit row that
- * faith buys. Press a portrait, then a town of yours: that second press sends
+ * The rail at the top right lists the religious units. A unit granted by a
+ * card appears once unlocked. Press a portrait, then a town of yours to send
  * the ordinary `purchaseItem` command. Every refusal is `purchaseError`'s
  * sentence. Units already in the field are not drawn (the user, 2026-11-26).
  *
@@ -81,6 +81,7 @@ import {
   hasEndedTurn,
 } from '../sim/state';
 import { cardPressureRule } from '../sim/statecraft';
+import { isUnlocked } from '../sim/tech';
 import { seatName } from '../sim/leaderData';
 import { tileOwnerCityId } from '../sim/cities';
 import { type UnitTypeId, UNIT_TYPE_IDS, unitDef } from '../sim/unitData';
@@ -640,11 +641,14 @@ export interface TownGate {
 /** By unit type, then by town id: what the purchase gate says for each town of the seat's own. */
 export type SpreadGates = Map<UnitTypeId, Map<number, TownGate>>;
 
-/** The purchase gate for every religious unit in every town of the seat's own. */
+/** The purchase gate for each visible portrait in every town of the seat's own. */
 export function spreadGates(state: GameState, seat: number): SpreadGates {
   const gates: SpreadGates = new Map();
   const ours = state.cities.filter((city) => city.ownerId === seat);
   for (const type of railTypes()) {
+    // Holy Order grants a new portrait. Once granted, it stays even if the
+    // seat cannot afford it or has no suitable town to call it in.
+    if (unitDef(type).unlockedByCard && !isUnlocked(state, seat, 'unit', type)) continue;
     const item: PurchasableItem = { kind: 'unit', id: type };
     const byTown = new Map<number, TownGate>();
     for (const city of ours) {
@@ -702,13 +706,11 @@ export interface SpreadScene {
 export function spreadScene(state: GameState, seat: number, world: SpreadWorld, view: SpreadView, gates: SpreadGates): SpreadScene {
   const home = homeTown(state, seat);
   const paused = hasEndedTurn(state, seat) ? `You have ended turn ${state.turn}` : null;
-  const types = railTypes();
   const rail: RailUnit[] = [];
-  for (const type of types) {
+  for (const [type, byTown] of gates) {
     const def = unitDef(type);
     const item: PurchasableItem = { kind: 'unit', id: type };
     const price = home === undefined ? null : (explainPurchaseCost(state, seat, home.id, item, 'faith')?.total ?? null);
-    const byTown = gates.get(type) ?? new Map<number, TownGate>();
     const answers = [...byTown.values()];
     const anyOpen = answers.some((gate) => gate.refusal === null);
     const allShort = answers.length > 0 && answers.every((gate) => gate.refusal !== null && gate.short);
@@ -778,7 +780,7 @@ export function spreadScene(state: GameState, seat: number, world: SpreadWorld, 
   // held by a seat with no religion, a town's reach is drawn as the pointer
   // finds it (the chart does that; the scene says whether it may).
   const prophetHeld = heldUnit !== undefined && unitDef(heldUnit.type).prophesies === true && world.religion === null;
-  const rails = new Set(types);
+  const rails = new Set(railTypes());
   const inField = state.units.filter((unit) => unit.ownerId === seat && rails.has(unit.type)).length;
   return { rail, card, open, paused, reach: prophetHeld ? -1 : null, inField };
 }
@@ -1112,7 +1114,7 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
       const index = linesByIndex.length;
       linesByIndex.push(line);
       drawn.push(
-        `<path class="sp-line" data-line="${index}" data-religion="${line.religion}" d="${d}" style="stroke:${line.ink};stroke-width:${round(lineWidth(line.total))}px"/>`,
+        `<path class="sp-line" data-line="${index}" data-to="${line.to}" data-source="${line.mission ?? line.from}" data-religion="${line.religion}" d="${d}" style="stroke:${line.ink};stroke-width:${round(lineWidth(line.total))}px"/>`,
       );
       hits.push(`<path class="sp-hit" data-line="${index}" d="${d}"/>`);
     }
@@ -1137,6 +1139,9 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
     }
     for (const town of next.towns) {
       const mark = drawTownMark(town, handlers.town);
+      // Reuse the chart's own pressure ledger, including local and unseen contributions.
+      const incoming = next.pressure.get(town.id) ?? [];
+      mark.dataset.pressure = String(incoming.reduce((sum, row) => sum + row.total, 0));
       markOf.set(town.id, mark);
       nodes.push(mark);
     }
@@ -1229,7 +1234,7 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
 
   // --- the tip --------------------------------------------------------------------------
 
-  function tipWordsForTown(cityId: number): { text: string; wanting: boolean } | null {
+  function tipWordsForTown(cityId: number, totalPressure: number): { text: string; wanting: boolean } | null {
     const town = world?.towns.find((one) => one.id === cityId);
     if (town === undefined || world === null) return null;
     if (held !== null && scene?.open !== null && scene?.open !== undefined) {
@@ -1245,10 +1250,13 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
     const row = rows.find((one) => one.religion === focus);
     if (row !== undefined && row.following + row.total > 0) {
       const who = world.religion !== null && row.religion === world.religion.id ? 'you' : row.name;
-      const press = row.total > 0 ? ` · ${signedPressure(row.total)}` : '';
+      const press = totalPressure > row.total
+        ? ` · ${netFigure(row.total)} of ${netFigure(totalPressure)} pressure`
+        : totalPressure > 0 ? ` · ${signedPressure(totalPressure)} pressure` : '';
       return { text: `${town.name} · ${row.following} of ${town.population} follow ${who}${press}`, wanting: false };
     }
-    return { text: `${town.name} · ${citizensWords(town.population)}`, wanting: false };
+    const pressure = totalPressure > 0 ? ` · ${signedPressure(totalPressure)} pressure` : '';
+    return { text: `${town.name} · ${citizensWords(town.population)}${pressure}`, wanting: false };
   }
 
   function showTip(text: string, wanting: boolean, x: number, y: number): void {
@@ -1306,7 +1314,7 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
 
   function townTip(mark: HTMLElement): void {
     const cityId = Number(mark.dataset.town);
-    const words = tipWordsForTown(cityId);
+    const words = tipWordsForTown(cityId, Number(mark.dataset.pressure));
     if (words === null) return;
     const box = mark.getBoundingClientRect();
     const stage = root.getBoundingClientRect();
@@ -1565,6 +1573,47 @@ function sub(text: string, extra = ''): HTMLElement {
   return element('p', extra === '' ? 'sp-sub' : `sp-sub ${extra}`, text);
 }
 
+function appendPressure(card: HTMLElement, pressure: TownPressure[]): void {
+  if (pressure.length === 0) {
+    card.append(sub(SPREAD_WORDS.nothingPresses));
+  } else {
+    const rows = element('ul', 'sp-rows');
+    for (const row of pressure) {
+      const line = element('li', 'sp-row');
+      const dot = element('i', 'sp-dot-ink');
+      dot.style.setProperty('--c', row.ink);
+      line.append(dot, element('span', 'sp-row-name', `${row.name} · ${row.following}`));
+      line.append(element('b', 'sp-row-figure', row.total > 0 ? signedPressure(row.total) : '0'));
+      rows.append(line);
+      for (const source of row.sources) {
+        const from = element('li', 'sp-from');
+        from.append(element('span', '', source.from), element('span', '', source.words));
+        rows.append(from);
+      }
+      for (const extra of row.extras) {
+        const from = element('li', 'sp-from');
+        from.append(element('span', '', extra.source), element('span', '', signedPressure(extra.amount)));
+        rows.append(from);
+      }
+    }
+    card.append(rows);
+  }
+}
+
+/** Hover reads the published ledger only, without recomputing any purchase gates. */
+export function drawPressurePreview(world: SpreadWorld, cityId: number, view: SpreadView): HTMLElement | null {
+  if (view.held !== null) return null;
+  const town = world.towns.find(t => t.id === cityId);
+  if (town === undefined) return null;
+  const pressure = (world.pressure.get(cityId) ?? []).filter(row =>
+    (view.religion === null || row.religion === view.religion) && (row.total > 0 || row.sources.length > 0 || row.extras.length > 0)
+  );
+  const preview = element('section', 'sp-card sp-preview');
+  preview.append(element('h3', 'sp-card-title', town.name));
+  appendPressure(preview, pressure);
+  return preview;
+}
+
 function drawCard(world: SpreadWorld, scene: SpreadScene, handlers: SpreadSideHandlers): HTMLElement {
   const card = element('section', 'sp-card');
   card.setAttribute('aria-live', 'polite');
@@ -1584,6 +1633,10 @@ function drawCard(world: SpreadWorld, scene: SpreadScene, handlers: SpreadSideHa
     card.append(element('h3', 'sp-card-title', info.name));
     card.append(sub(`of your ${info.total} ${info.total === 1 ? 'town' : 'towns'}`));
     const three = element('div', 'sp-three');
+    if (info.total > 0) {
+      three.style.setProperty('--follow-share', `${(100 * info.follow) / info.total}%`);
+      three.style.setProperty('--rival-share', `${(100 * info.rival) / info.total}%`);
+    }
     const cell = (value: number, label: string, extra: string): HTMLElement => {
       const box = element('div', `sp-three-cell ${extra}`);
       box.append(element('b', '', String(value)), element('span', '', label));
@@ -1627,30 +1680,7 @@ function drawCard(world: SpreadWorld, scene: SpreadScene, handlers: SpreadSideHa
     bar.append(rest);
     card.append(bar);
   }
-  if (info.pressure.length === 0) {
-    card.append(sub(SPREAD_WORDS.nothingPresses));
-  } else {
-    const rows = element('ul', 'sp-rows');
-    for (const row of info.pressure) {
-      const line = element('li', 'sp-row');
-      const dot = element('i', 'sp-dot-ink');
-      dot.style.setProperty('--c', row.ink);
-      line.append(dot, element('span', 'sp-row-name', `${row.name} · ${row.following}`));
-      line.append(element('b', 'sp-row-figure', row.total > 0 ? signedPressure(row.total) : '0'));
-      rows.append(line);
-      for (const source of row.sources) {
-        const from = element('li', 'sp-from');
-        from.append(element('span', '', source.from), element('span', '', source.words));
-        rows.append(from);
-      }
-      for (const extra of row.extras) {
-        const from = element('li', 'sp-from');
-        from.append(element('span', '', extra.source), element('span', '', signedPressure(extra.amount)));
-        rows.append(from);
-      }
-    }
-    card.append(rows);
-  }
+  appendPressure(card, info.pressure);
   if (town.mine) {
     const called = info.news?.called;
     if (called !== undefined && called !== null && called.cityId === town.id) {

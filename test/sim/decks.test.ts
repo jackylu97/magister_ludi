@@ -1082,7 +1082,7 @@ describe('with the shelf stocked', () => {
   // of 2026-09-16), so a seat at four drafts in age one was still dealt Tier 0.
   // The tests below hold the deal to the draft count in every research age.
 
-  it('deals Tier I from draft 4 while the seat is still in research age 1', () => {
+  it('opens Tier I at draft 4 and deals it at draft 5 while the seat is still in research age 1', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     const sc = ada.statecraft;
@@ -1096,8 +1096,11 @@ describe('with the shelf stocked', () => {
     expect(sc.drafts).toBe(4);
     expect(researchAgeOf(ada)).toBe(1);
     expect(currentBandOf(ada)).toBe(1);
-    expect(dealt!.offer.options.length).toBeGreaterThan(0);
-    for (const id of dealt!.offer.options) expectInBand(id, 1);
+    expect(dealt!.offer).toBeNull();
+    expect(sc.pendingGovernment?.tier).toBe(4);
+    const next = dealTo(g.state, ada);
+    expect(next?.offer?.options.length).toBeGreaterThan(0);
+    for (const id of next!.offer!.options) expectInBand(id, 1);
   });
 
   // One test per tier: at its rung, in each research age, the bag is that
@@ -1233,7 +1236,7 @@ describe('with the shelf stocked', () => {
     expect(eligibleFor(g.state, ada).filter((id) => orderDef(id).rarity === 'rare')).toEqual([]);
   });
 
-  it('reads the waiting draft at its own count, so the draft that reaches a rung is dealt from the new band', () => {
+  it('opens the charter even if the previous band is spent, then deals the new band', () => {
     // Band 0 is spent at three drafts. The fourth draft reaches band 1's rung,
     // so it is dealt from band 1 rather than refused as exhausted.
     const g = seated();
@@ -1249,8 +1252,11 @@ describe('with the shelf stocked', () => {
     const dealt = settleDraft(g.state, ada);
     expect(dealt).not.toBeNull();
     expect(sc.drafts).toBe(4);
-    expect(dealt!.offer.options.length).toBeGreaterThan(0);
-    for (const id of dealt!.offer.options) expectInBand(id, 1);
+    expect(dealt!.offer).toBeNull();
+    expect(sc.pendingGovernment?.tier).toBe(4);
+    const next = dealTo(g.state, ada);
+    expect(next?.offer?.options.length).toBeGreaterThan(0);
+    for (const id of next!.offer!.options) expectInBand(id, 1);
   });
 
   it('deals two positions from the seat’s decks and the third by the cadence, over twenty seeded hands', () => {
@@ -1480,7 +1486,7 @@ describe('with the shelf stocked', () => {
     const ada = playerById(g.state, 0)!;
     const sc = ada.statecraft;
     const dealt = dealTo(g.state, ada)!;
-    const id = dealt.offer.options[0]!;
+    const id = dealt.offer!.options[0]!;
     expect(applyCommand(g.state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
     // **Typed chairs** (batch C2; the decks rework had made every chair
     // universal): the fit rule decides chair by chair, a misfit is refused in
@@ -1638,7 +1644,7 @@ describe('a charter', () => {
     // other card it is eligible for, the hand is the charter and nothing else.
     ada.statecraft.orders.push(...eligibleFor(g.state, ada).filter((id) => id !== CHARTER_ROW));
     const dealt = dealTo(g.state, ada)!;
-    expect(dealt.offer.options).toEqual([CHARTER_ROW]);
+    expect(dealt.offer!.options).toEqual([CHARTER_ROW]);
     const result = applyCommand(g.state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 });
     expect(result.ok).toBe(true);
     expect(ada.statecraft.orders).toContain(CHARTER_ROW);

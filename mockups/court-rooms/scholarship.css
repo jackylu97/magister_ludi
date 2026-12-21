@@ -1,0 +1,6 @@
+body[data-room='compendium'] #finish {
+  background: radial-gradient(ellipse at center, transparent 67%, #18092368);
+}
+body[data-room='research'] #finish {
+  background: none;
+}

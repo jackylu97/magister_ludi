@@ -2,10 +2,10 @@
  * **The draft** — the ladder, the pools, the offers, the rerolls and the
  * governments. The chairs and the slots are in `council.ts`.
  *
- * Culture fills an escalating meter; each fill is a draft, and *tier is the
- * draft count*. A draft offers three new cards and a pass; a government is
- * offered at the tier ladder's rungs; adopting swaps the chairs, re-seats the
- * cards that fit the new ones, lifts every seal and opens a Doctrine offer of
+ * Culture fills an escalating meter. Each fill advances the draft count.
+ * A government milestone replaces the regular Order hand with a charter.
+ * Adopting swaps the chairs, re-seats the cards that fit the new ones,
+ * lifts every seal and opens a Doctrine offer of
  * the government's tier from the seat's decks. All of it is `state.rng` at the
  * moment an offer opens, an ordinary command to spend it, and both halves in
  * the log — `discoveries.ts`' shape inherited rather than re-invented.
@@ -1618,12 +1618,15 @@ export function expectedHandBags(
 ): OrderId[][] {
   const sc = player.statecraft;
   const standing = foreignThird === undefined ? sc.pendingOrder?.positions : undefined;
-  const drafts = standing ? sc.drafts : sc.drafts + 1;
+  // A charter milestone advances the ladder but has no Order hand. Forecast
+  // the next actual hand, including its third position and band.
+  let drafts = standing ? sc.drafts : sc.drafts + 1;
+  if (!standing) while (GOVERNMENT_TIERS.includes(drafts)) drafts++;
   const eligible = eligibleFor(state, player, drafts);
   if (eligible.length === 0) return [];
   const size = offerSize(state, player.id, 'order');
   const bags: OrderId[][] = [];
-  const third = thirdPositionOf(sc.drafts + 1);
+  const third = thirdPositionOf(drafts);
   const rainbow = isRainbowSeat(player);
   const anyDeck = eligible.filter((id) => {
     const home = orderDef(id).decks;
@@ -1633,7 +1636,7 @@ export function expectedHandBags(
     ? [...standing]
     : rainbow
       ? ['anyDeck', 'anyDeck', third.turn === 'generic' ? { kind: 'generic' } : third.turn === 'cross' ? { kind: 'cross' } : 'anyDeck']
-      : drawHandPositions(state, player, sc.drafts + 1, foreignThird);
+      : drawHandPositions(state, player, drafts, foreignThird);
   for (const position of positions.slice(0, size)) {
     let bag = anyDeck;
     if (position !== 'anyDeck') {
@@ -1726,7 +1729,7 @@ export function draftExhausted(state: GameState, player: Player): boolean {
   const sc = player.statecraft;
   if (sc.pendingOrder !== undefined || sc.pendingDoctrine !== undefined) return false;
   const plan = planDraft(state, player);
-  if (plan === null) return false;
+  if (plan === null || plan.offersGovernment) return false;
   return eligibleFor(state, player, plan.tier).length === 0;
 }
 
@@ -1851,14 +1854,9 @@ export function planDraft(
 }
 
 /** What a draft did, for the line the interface announces it in. */
-export interface DraftCompletion {
-  /** The tier the empire reached. */
-  tier: number;
-  /** The offer it opened. */
-  offer: OrderOffer;
-  /** The government triple this tier banked, or `null`. */
-  government: GovernmentOffer | null;
-}
+export type DraftCompletion =
+  | { tier: number; offer: OrderOffer; government: null }
+  | { tier: number; offer: null; government: GovernmentOffer };
 
 /**
  * Spends one fill of the meter: the tier climbs, the pool keeps the overflow,
@@ -1876,9 +1874,9 @@ export interface DraftCompletion {
  * draft happens the moment the outstanding one is answered — which the phase
  * does, on the next resolution, with no state of its own to remember it by.
  *
- * A **government** offer is banked at tiers 4/10/18 and does not block anything:
- * Entry XV makes adoption bankable on purpose, so an empire may climb two tiers
- * holding an unclaimed triple and take it when its slots are worth swapping.
+ * A government milestone banks a charter instead. Its one card draft is the
+ * Doctrine hand drawn on adoption, when the new government is known. Banking
+ * remains optional and does not block later turns.
  */
 export function settleDraft(state: GameState, player: Player, waiveCost = false): DraftCompletion | null {
   const sc = player.statecraft;
@@ -1893,12 +1891,17 @@ export function settleDraft(state: GameState, player: Player, waiveCost = false)
   // decks have run dry serialises exactly as it did the turn before. The bag is
   // read at this draft's own count, the one the hand below is dealt at; see
   // `draftExhausted` for why the old count would be the wrong question.
-  if (eligibleFor(state, player, plan.tier).length === 0) return null;
+  if (!plan.offersGovernment && eligibleFor(state, player, plan.tier).length === 0) return null;
 
   if (!waiveCost) player.culturePool = plan.overflow;
   // The banks are a line of the meters too — see `collectYields` (batch M3).
   bumpEconomy(state);
   sc.drafts = plan.tier;
+  if (plan.offersGovernment) {
+    const government = { tier: plan.tier, options: governmentsAtTier(plan.tier) };
+    sc.pendingGovernment = government;
+    return { tier: plan.tier, offer: null, government };
+  }
   const offer = drawOrderOffer(state, player);
   // **The hand keeps its price** (Magisterial batch MG5; the triage's reading
   // 11): the culture just taken from the pool, for the cards that pay from it
@@ -1906,15 +1909,7 @@ export function settleDraft(state: GameState, player: Player, waiveCost = false)
   if (!waiveCost) offer.price = plan.cost;
   sc.pendingOrder = offer;
 
-  let government: GovernmentOffer | null = null;
-  if (plan.offersGovernment) {
-    const options = governmentsAtTier(plan.tier);
-    if (options.length > 0) {
-      government = { tier: plan.tier, options };
-      sc.pendingGovernment = government;
-    }
-  }
-  return { tier: plan.tier, offer, government };
+  return { tier: plan.tier, offer, government: null };
 }
 
 /**
@@ -1928,22 +1923,13 @@ export function settleDraft(state: GameState, player: Player, waiveCost = false)
  * mid-turn register no refresh — the empire owes the player a *decision*, and
  * the End Turn blocker is what collects it.
  *
- * It loops, because one lump of culture can cross two thresholds and a windfall
- * that paid only the first would leave the empire owed a draft it had earned.
- * The loop terminates on the first iteration in practice — `settleDraft` refuses
- * while an offer is outstanding, and it has just made one.
+ * One payment advances one tier. A government can be kept for later, so
+ * looping here could also deal the next Order before the player decides.
  */
 export function settleCultureWindfall(state: GameState, player: Player): DraftCompletion | null {
-  let first: DraftCompletion | null = null;
-  for (;;) {
-    const done = settleDraft(state, player);
-    if (!done) {
-      // The culture a card paid has been settled: it opened a draft or it did not.
-      settleCardPayouts(player, 'culture', undefined, first === null ? null : { kind: 'draft' });
-      return first;
-    }
-    if (first === null) first = done;
-  }
+  const done = settleDraft(state, player);
+  settleCardPayouts(player, 'culture', undefined, done ? { kind: 'draft' } : null);
+  return done;
 }
 
 /** What a lump of culture would complete, in words, or `null`. The card's preview. */
@@ -1974,8 +1960,10 @@ export function draftSettledBy(state: GameState, player: Player, grant: number):
 export function runStatecraft(state: GameState): void {
   for (const player of state.players) {
     if (player.barbarian) continue;
+    const before = player.statecraft.drafts;
     openWaitingOrderOffer(state, player);
-    settleDraft(state, player);
+    // An earned ladder draft can itself have banked a government.
+    if (player.statecraft.drafts === before) settleDraft(state, player);
     openWaitingDoctrineOffer(state, player);
   }
 }

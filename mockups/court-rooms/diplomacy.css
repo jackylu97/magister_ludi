@@ -1,0 +1,969 @@
+[data-room='diplomacy'] #room-controls {
+  display: none;
+}
+[data-room='diplomacy'] #finish {
+  background: radial-gradient(ellipse at 50% 30%, transparent 44%, #1b0b204d);
+}
+#diplomacy {
+  --brass: #f2b45d;
+  --panel: linear-gradient(115deg, #361928a1, #170f26d9), var(--dp-wood) center/cover;
+  --bead: inset 0 0 0 1px #f4ba70, inset 0 0 0 4px #54202a, inset 0 0 0 5px #c97a45, 0 4px 10px #160c23aa;
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+#dp-status {
+  position: absolute;
+  inset: 40% 10% auto;
+  text-align: center;
+}
+#diplomacy #diplomacy-overlay {
+  position: absolute;
+  inset: 0;
+  background: none;
+  overflow: auto;
+}
+#diplomacy #diplomacy-overlay .dp-sheet {
+  --crown: clamp(68px, 9vh, 102px);
+  --view: clamp(226px, min(40vh, 32vw), 550px);
+  --wing: 27%;
+  --dp-seat: #341827;
+  --dp-gilt: #ffcc7f;
+  --fg: #fff2d5;
+  --fg2: #e4c6a4;
+  --dp-paper: linear-gradient(114deg, #ffe9ae, #f9dfae 76%, #e9b57d);
+  background: none;
+  min-height: 640px;
+}
+#diplomacy .dp-sheet::before,
+#diplomacy .dp-head::after {
+  display: none;
+}
+#diplomacy #diplomacy-overlay .dp-sheet::after {
+  inset: 3px;
+  border-color: #f6b260;
+  box-shadow: 0 0 0 3px #4a2228;
+}
+#diplomacy #diplomacy-overlay .dp-head {
+  margin: 0;
+  padding: 0 1.6vw;
+  height: var(--crown);
+  background: var(--panel);
+  box-shadow: var(--bead);
+  gap: 1vw;
+}
+#diplomacy .dp-titles {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+}
+#diplomacy #diplomacy-overlay .statecraft-title {
+  font: 400 clamp(23px, 2.55vw, 46px)/1 var(--face-display);
+}
+#dp-menu,
+#diplomacy .dp-door,
+#dp-settings :is(button, select, a) {
+  background: #1b1020c7;
+  color: #ffe5b1;
+  border: 1px solid #bb7b46a8;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0.62em 0.84em;
+  font: 600 clamp(12px, 1.08vw, 18px)/1.25 var(--face-ui);
+}
+#dp-menu:hover,
+#diplomacy .dp-door:hover,
+#dp-settings :is(button, a):hover {
+  border-color: var(--brass);
+  background: #753523;
+}
+#diplomacy #diplomacy-overlay .dp-body {
+  overflow: visible;
+}
+#diplomacy .dp-vista {
+  position: absolute;
+  top: var(--crown);
+  width: 100%;
+  height: var(--view);
+  pointer-events: none;
+}
+#diplomacy .dp-room {
+  position: relative;
+  grid-template-columns: var(--wing) minmax(0, 1fr) var(--wing);
+  grid-template-rows: 100%;
+  background:
+    linear-gradient(115deg, #37131d66, transparent 48%, #2213258c) bottom/100% calc(100% - var(--view))
+      no-repeat,
+    var(--dp-wood) center bottom/100% calc(100% - var(--view)) no-repeat;
+}
+#diplomacy .dp-rail {
+  position: absolute;
+  top: calc(-1 * var(--crown));
+  height: var(--crown);
+  left: 20%;
+  right: 22%;
+  padding: 0;
+  z-index: 6;
+}
+#diplomacy .dp-rail-head {
+  display: none;
+}
+#diplomacy .dp-rail-list {
+  flex-direction: row;
+  justify-content: safe center;
+  overflow: auto;
+  gap: 0.2vw;
+  padding: 0 4px;
+  height: 100%;
+}
+#diplomacy .dp-court {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 0.56vw;
+  align-items: end;
+  padding: 0.56em 0.7vw;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+#diplomacy .dp-court:hover {
+  background: #ffa4181c;
+}
+#diplomacy .dp-court[aria-selected='true'] {
+  background: linear-gradient(125deg, #974528, #3a1724);
+  box-shadow:
+    inset 0 0 0 2px #391425,
+    0 2px 6px #1f0b22;
+  border-color: var(--brass);
+}
+#diplomacy .dp-banner {
+  grid-row: 1/3;
+  width: clamp(25px, min(2.7vw, 4.6vh), 54px);
+  align-self: center;
+}
+#diplomacy .dp-court-name {
+  font: 600 clamp(13px, 1.22vw, 21px)/1.1 var(--face-card-title);
+  font-variant-caps: normal;
+  color: var(--fg);
+  letter-spacing: 0;
+  max-width: none;
+}
+#diplomacy .dp-court-st {
+  align-self: start;
+  font: 500 clamp(11px, 0.93vw, 16px)/1.1 var(--face-ui);
+}
+#diplomacy .dp-court-badge {
+  top: 0;
+  left: 0;
+  right: auto;
+}
+#diplomacy .dp-empty {
+  grid-column: 1/-1;
+  align-self: end;
+  margin: 5vh auto;
+  background: var(--panel);
+  padding: 2em;
+  box-shadow: var(--bead);
+}
+
+/* Two painted arches and their paired goods cabinets. */
+#diplomacy .dp-side {
+  background: none;
+  gap: 0;
+  padding: 0 1vw 1.6vh;
+}
+#diplomacy .dp-seat {
+  height: calc(var(--view) + 4.2vh);
+  padding: 20px 0 0;
+  align-items: center;
+  justify-content: end;
+  flex-direction: column;
+  gap: 0;
+}
+#diplomacy .dp-seat .dp-portrait {
+  flex: 1;
+  min-height: 0;
+  width: min(86%, calc(var(--view) * 0.74));
+  border-radius: 50% 50% 2% 2% / 41% 41% 2% 2%;
+  background-size: cover;
+  background-position: 50% 10%;
+  box-shadow:
+    0 0 0 2px #67311c,
+    0 0 0 5px #ffcb7d,
+    0 0 0 9px #7c321d,
+    0 0 0 10px #ffdc91,
+    0 2px 0 15px #542538,
+    0 3px 0 16px #dc8744,
+    6px 8px 16px 13px #1a0c20b3;
+}
+#diplomacy .dp-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    var(--grain) center/380px,
+    linear-gradient(135deg, #210d373d 15%, transparent 15.5% 72%, #24092f44 73%);
+  background-blend-mode: soft-light;
+  mix-blend-mode: soft-light;
+  opacity: 0.48;
+  border-radius: inherit;
+}
+#diplomacy .dp-portrait:is([data-seat='1'], [data-seat='3'], [data-seat='5']) {
+  scale: -1 1;
+}
+#diplomacy .dp-who {
+  flex: none;
+  position: relative;
+  width: 100%;
+  display: grid;
+  text-align: left;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 0.25em;
+  background: var(--panel);
+  box-shadow: var(--bead);
+  padding: 0.82em 1.1em;
+  margin-top: -1em;
+}
+#diplomacy .dp-seat {
+  z-index: 1;
+}
+#diplomacy .dp-shelf .dp-grp-t:has(> .dp-tok.is-luxury:nth-child(6):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+}
+#diplomacy .dp-shelf .dp-grp-t:has(> .dp-tok.is-luxury:nth-child(6):last-child) .dp-tok-name {
+  font-size: clamp(11px, 0.93vw, 15px);
+}
+#diplomacy .dp-who-name {
+  grid-row: 1;
+  grid-column: 1/-1;
+  padding-inline-end: 3.3em;
+  font: 500 clamp(18px, 1.8vw, 35px)/1.08 var(--face-card-title);
+  white-space: normal;
+}
+#diplomacy .dp-who-of {
+  grid-row: 2;
+  font: 400 clamp(13px, 1.12vw, 20px)/1.2 var(--face-display);
+  letter-spacing: 0;
+}
+#diplomacy .dp-who-st {
+  grid-row: 2;
+  grid-column: 2;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: 600 clamp(11px, 1vw, 18px)/1.12 var(--face-ui);
+  justify-self: end;
+  align-self: center;
+}
+#diplomacy .dp-who-gold {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  font-size: clamp(14px, 1.4vw, 22px);
+}
+#diplomacy .dp-who-st.is-war {
+  max-width: min(10em, 10vw);
+  white-space: normal;
+  text-align: right;
+}
+#diplomacy .dp-side > .dp-seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  width: 62%;
+  max-height: 25vh;
+  margin: 0 auto auto;
+  color: var(--metal);
+  filter: drop-shadow(5px 5px 3px #1c0518c7);
+}
+#diplomacy .dp-side > .dp-seal::before,
+#diplomacy .dp-side > .dp-seal::after {
+  content: '';
+  position: absolute;
+  width: 87%;
+  height: 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 83%, 50% 100%, 0 83%);
+  background: linear-gradient(110deg, #f6c773 50%, #b86536 51%);
+}
+#diplomacy .dp-side > .dp-seal::after {
+  width: 81%;
+  height: 95%;
+  top: 0;
+  background:
+    var(--grain) center/300px,
+    linear-gradient(116deg, #130f3966 27%, transparent 28% 84%, #2a183a57 85%),
+    linear-gradient(#130b25b3, transparent 25%),
+    var(--court);
+  background-blend-mode: soft-light, normal, normal;
+}
+#diplomacy .dp-seal-mark {
+  z-index: 1;
+  display: block;
+  width: 78%;
+  height: 78%;
+  margin-bottom: 10%;
+  mask: var(--charge) center/contain no-repeat;
+  background:
+    var(--grain) center/340px,
+    linear-gradient(135deg, #310b2d45 27%, transparent 28%),
+    var(--metal);
+  background-blend-mode: soft-light, normal;
+}
+#diplomacy .dp-got {
+  padding: 0.65em 0.8em;
+  margin: 0 0.27vw;
+  background: var(--panel);
+  box-shadow: var(--bead);
+}
+#diplomacy .dp-shelf {
+  margin: 0 0.27vw;
+  padding: clamp(10px, 1.65vh, 22px) 1.1vw;
+  gap: clamp(8px, 1.3vh, 19px);
+  background:
+    linear-gradient(104deg, #2d1528be, #190f28ed),
+    var(--dp-wood) center/cover;
+  box-shadow:
+    inset 0 0 0 1px #d99f62,
+    inset 0 0 0 4px #28122b,
+    inset 0 0 0 5px #a5533770,
+    0 5px 9px #1a081daa;
+}
+#diplomacy .dp-grp-h {
+  position: static;
+  background: none;
+  padding-bottom: 0.22em;
+  font-size: clamp(13px, 1.24vw, 21px);
+  margin-bottom: 0.42em;
+}
+#diplomacy .dp-grp-t {
+  row-gap: 0.48em;
+}
+#diplomacy .dp-grp:not(.is-gold, .is-other) .dp-grp-t {
+  grid-template-columns: repeat(auto-fit, minmax(clamp(48px, 4.3vw, 80px), 1fr));
+}
+#diplomacy .dp-tok {
+  gap: 4px;
+  width: 100%;
+}
+#diplomacy .dp-tok.is-other {
+  width: auto;
+}
+#diplomacy .dp-shelf.is-off {
+  padding-top: 11px;
+  gap: 8px;
+}
+#diplomacy .dp-tok-name {
+  white-space: normal;
+  text-wrap: balance;
+}
+#diplomacy .dp-grp-t .dp-tok.is-other .dp-tok-name {
+  white-space: nowrap;
+}
+#diplomacy .dp-tok-disc {
+  width: clamp(30px, min(3.05vw, 4.18vh), 47px);
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow:
+    inset 0 0 0 2px #ffcd7d,
+    inset 0 0 0 3px #bd7539,
+    1px 3px #8f4627,
+    3px 5px 4px #12091894;
+}
+#diplomacy .dp-tok.is-on .dp-tok-disc {
+  outline: 2px solid #ffde7d;
+  box-shadow: 0 0 14px #ffa21b;
+}
+#diplomacy .dp-tok-name {
+  font: 500 clamp(11px, 1vw, 16px)/1.1 var(--face-ui);
+  letter-spacing: 0;
+}
+#diplomacy .dp-side-foot {
+  padding: 0.7em 0.25vw 0;
+}
+#diplomacy .dp-war-btn {
+  border-color: #c4764e;
+  background: linear-gradient(105deg, #61152a, #3d0e20);
+  color: #ffcca5;
+}
+#diplomacy .dp-war-btn:hover:not(:disabled) {
+  background: #a12621;
+}
+
+/* Cloth, proposal, signatures and seal */
+#diplomacy .dp-table {
+  margin-top: var(--view);
+  margin-bottom: 1.6vh;
+  box-shadow: var(--bead);
+  border: 0;
+  --cloth: #213e91;
+  background:
+    var(--grain) center/400px,
+    linear-gradient(137deg, #14102e80 22%, transparent 22.5% 76%, #200f2480 76.5%),
+    radial-gradient(ellipse at top, var(--cloth), #111735 134%);
+  background-blend-mode: soft-light, normal, normal;
+}
+#diplomacy .dp-table[data-ground='offer'] {
+  --cloth: #793491;
+}
+#diplomacy .dp-table[data-ground='war'] {
+  --cloth: #971d2a;
+}
+#diplomacy .dp-ribbon {
+  background: none;
+  border: 0;
+  height: clamp(36px, 5vh, 65px);
+  color: #ffe1a0;
+  font: 500 clamp(16px, 1.5vw, 25px)/1.05 var(--face-card-title);
+  letter-spacing: 0.075em;
+}
+#diplomacy .dp-ribbon::before,
+#diplomacy .dp-ribbon::after {
+  content: '✦';
+  color: var(--brass);
+  font-size: 0.7em;
+}
+#diplomacy .dp-mid {
+  justify-content: start;
+  padding: 0 2.1vw 1.5vh;
+}
+#diplomacy .dp-paper {
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-width: none;
+  padding: clamp(14px, 1.95vh, 28px) 1.65vw;
+  background:
+    var(--grain) center/320px,
+    linear-gradient(121deg, #ffe0a8, #fff0c3 42%, #f1ce8e);
+  background-blend-mode: soft-light;
+  border: 1px solid #65321b;
+  box-shadow:
+    4px 7px 8px #1008268a,
+    inset 0 0 18px #a059153d;
+  border-radius: 0;
+  outline: 1px solid #a9603975;
+  outline-offset: -8px;
+}
+#diplomacy .dp-paper::before,
+#diplomacy .dp-paper::after {
+  content: '';
+  inset: -10px auto -10px -9px;
+  border: 1px solid #6b361b;
+  pointer-events: none;
+  width: 15px;
+  position: absolute;
+  background:
+    linear-gradient(90deg, #ffda88, #fff7cc66 26%, transparent 56%, #662516ad),
+    linear-gradient(
+      #d97d2b 6px,
+      #783120 6px 10px,
+      #f6c16e 10px calc(100% - 10px),
+      #783120 calc(100% - 10px) calc(100% - 6px),
+      #d97d2b calc(100% - 6px)
+    );
+  border-radius: 4px;
+  box-shadow: 2px 3px 4px #481d2066;
+}
+#diplomacy .dp-paper::after {
+  left: auto;
+  right: -9px;
+}
+#diplomacy .dp-paper-scroll:has(.dp-paper-empty)::before {
+  content: '';
+  inset: 8% 0;
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.074;
+  background: repeating-conic-gradient(from 0deg, #a0531a 0deg 0.85deg, transparent 1deg 6deg);
+  mask: radial-gradient(
+    circle closest-side,
+    transparent 53%,
+    black 54% 55%,
+    transparent 56% 61%,
+    black 62% 93%,
+    transparent 94% 97%,
+    black 98%,
+    transparent 100%
+  );
+}
+#diplomacy .dp-paper-scroll:has(.dp-paper-empty) .dp-paper-rows {
+  position: relative;
+}
+#diplomacy .dp-paper-title {
+  font: 500 clamp(18px, 1.78vw, 32px)/1.07 var(--face-display);
+  letter-spacing: 0;
+}
+#diplomacy .dp-paper-heads {
+  border-bottom: 1px solid #833a21;
+}
+#diplomacy .dp-paper-head {
+  font-size: clamp(14px, 1.36vw, 22px);
+}
+#diplomacy .dp-paper-top {
+  gap: 0.2em 0.55em;
+  flex-wrap: wrap;
+  min-height: auto;
+}
+#diplomacy .dp-paper-heads {
+  margin-top: 0.55em;
+}
+#diplomacy .dp-chip {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+#diplomacy .dp-chip-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#diplomacy .dp-got-list {
+  overflow: auto;
+  max-height: 12vh;
+}
+#diplomacy .dp-paper-scroll {
+  flex: 1 1 auto;
+}
+#diplomacy .dp-paper-scroll:has(.dp-paper-empty) {
+  display: grid;
+  align-items: center;
+}
+#diplomacy .dp-paper-empty {
+  font: italic clamp(16px, 1.44vw, 25px)/1.3 var(--face-display);
+  text-wrap: balance;
+}
+#diplomacy .dp-acts {
+  padding: 1.9vh 4px 0;
+  gap: 0.65em 1.1vw;
+}
+#diplomacy .dp-acts.is-answer .dp-act-col {
+  flex-direction: row;
+  align-items: center;
+}
+#diplomacy .dp-table .dp-edge {
+  display: none;
+}
+#diplomacy .dp-act {
+  min-width: 0;
+  padding: 0.54em 1.18em;
+  font: 600 clamp(16px, 1.43vw, 25px)/1 var(--face-card-title);
+  letter-spacing: 0;
+  border: 1px solid var(--brass);
+  box-shadow:
+    0 3px 0 #5c291c,
+    0 5px 8px #110d29;
+}
+#diplomacy .dp-act:not(.is-yes, .is-no) {
+  background: linear-gradient(115deg, #ffdf94, #e7a653);
+  color: #35151c;
+}
+#diplomacy .dp-act:disabled {
+  opacity: 0.68;
+}
+#diplomacy .dp-quiet {
+  font-size: clamp(12px, 1.08vw, 19px);
+}
+#diplomacy .dp-quiet:disabled {
+  color: #fff0cb;
+  opacity: 0.67;
+}
+#diplomacy .dp-deals,
+#dp-settings {
+  background: var(--panel);
+  box-shadow: var(--bead);
+  color: #ffecd0;
+}
+#dp-settings {
+  margin: auto;
+  padding: 28px 32px;
+  width: min(94vw, 480px);
+  border: 1px solid #6a3121;
+}
+#dp-settings::backdrop {
+  background: #100a20a6;
+}
+#dp-settings form {
+  float: right;
+}
+#dp-settings h2 {
+  margin: 0 0 0.7em;
+  font: 400 28px var(--face-display);
+}
+#dp-settings nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  text-align: center;
+  margin-top: 16px;
+}
+#dp-confirm {
+  z-index: 2400;
+}
+#dp-confirm .confirm-card {
+  background: var(--panel);
+  box-shadow: var(--bead);
+  color: #ffedcf;
+}
+
+#dp-confirm :is(.confirm-body, .confirm-points) {
+  color: #ffebcb;
+  font: 400 17px/1.35 var(--face-display);
+}
+#dp-confirm .confirm-foot {
+  gap: 12px;
+}
+#dp-settings select {
+  color-scheme: dark;
+}
+@media (min-width: 901px) and (max-width: 1110px), (min-width: 901px) and (max-height: 746px) {
+  #diplomacy #diplomacy-overlay .dp-sheet {
+    --view: min(35vh, 31vw);
+    --wing: 25%;
+  }
+  #diplomacy .dp-grp:not(.is-gold, .is-other) .dp-grp-t {
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  }
+  #diplomacy .dp-shelf {
+    padding: 11px 10px;
+    gap: 8px;
+  }
+  #diplomacy .dp-who {
+    padding: 11px 12px;
+  }
+  #diplomacy .dp-who-name {
+    font-size: clamp(15px, 1.64vw, 18px);
+  }
+  #diplomacy .dp-who-st.is-war {
+    max-width: 7.3em;
+  }
+  #diplomacy .dp-who-gold {
+    font-size: 14px;
+  }
+  #diplomacy .dp-tok-name {
+    font-size: 11px;
+  }
+  #diplomacy .dp-tok-disc {
+    width: 29px;
+  }
+  #diplomacy .dp-paper-title {
+    font-size: 18px;
+  }
+  #diplomacy .dp-act {
+    padding: 0.5em 0.8em;
+    font-size: 16px;
+  }
+  #diplomacy .dp-paper {
+    padding: 14px 18px;
+  }
+  #diplomacy .dp-paper-heads {
+    margin-top: 0.2em;
+  }
+  #diplomacy .dp-court {
+    padding: 6px 0.5vw;
+  }
+  #diplomacy .dp-court-name {
+    font-size: 13px;
+  }
+  #diplomacy .dp-banner {
+    width: 25px;
+  }
+}
+@media (min-width: 901px) and (max-height: 645px) {
+  #diplomacy #diplomacy-overlay .dp-sheet {
+    --view: 218px;
+  }
+}
+
+/* In portrait the courts keep their sides of the exchange. Both trays sit
+   just below the shared paper, so a term can be tapped without panning. */
+@media (max-width: 900px) {
+  #diplomacy #diplomacy-overlay .dp-sheet {
+    --crown: 117px;
+    --view: clamp(156px, 37vw, 270px);
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+  #diplomacy #diplomacy-overlay .dp-head {
+    height: 55px;
+    margin-bottom: 62px;
+    padding: 0 14px;
+  }
+  #diplomacy .dp-titles {
+    gap: 8px;
+  }
+  #diplomacy #diplomacy-overlay .statecraft-title {
+    font-size: clamp(19px, 5.3vw, 28px);
+  }
+  #dp-menu,
+  #diplomacy .dp-door {
+    padding: 7px 8px;
+  }
+  #diplomacy .dp-door-mark {
+    display: none;
+  }
+  #diplomacy .dp-rail {
+    top: -62px;
+    left: 0;
+    right: 0;
+    height: 62px;
+    background: var(--panel);
+  }
+  #diplomacy .dp-court {
+    padding: 5px 7px;
+    column-gap: 6px;
+  }
+  #diplomacy .dp-room {
+    height: auto;
+    min-height: calc(100dvh - var(--crown));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr auto;
+    padding-bottom: 10px;
+  }
+  #diplomacy .dp-side {
+    display: contents;
+  }
+  #diplomacy .dp-side.is-you > * {
+    grid-column: 1;
+  }
+  #diplomacy .dp-side.is-them > * {
+    grid-column: 2;
+  }
+  #diplomacy .dp-seat {
+    height: calc(var(--view) + 48px);
+    grid-row: 1;
+    padding: 10px 4px 0;
+  }
+  #diplomacy .dp-seat .dp-portrait {
+    width: min(52%, 185px);
+    align-self: start;
+    margin-left: 6%;
+    box-shadow:
+      0 0 0 2px #feca7a,
+      0 0 0 6px #6b251d,
+      0 0 0 7px #de9555,
+      3px 3px 10px 6px #13072b80;
+  }
+  #diplomacy .is-them .dp-portrait {
+    align-self: end;
+    margin-left: 0;
+    margin-right: 6%;
+  }
+  #diplomacy .dp-who {
+    height: 56px;
+    padding: 8px 10px;
+    gap: 1px 4px;
+    margin: 0;
+  }
+  #diplomacy .dp-who-name {
+    font-size: clamp(14px, 3.6vw, 19px);
+    white-space: normal;
+  }
+  #diplomacy .dp-who-st,
+  #diplomacy .dp-who-of {
+    font-size: clamp(11px, 2vw, 13px);
+  }
+  #diplomacy .dp-who-gold {
+    font-size: 13px;
+  }
+  #diplomacy .dp-side > .dp-seal {
+    display: none;
+  }
+  #diplomacy .dp-who-st.is-war {
+    max-width: 9em;
+  }
+  #diplomacy .dp-table {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 4px;
+    grid-template-rows: auto auto auto;
+  }
+  #diplomacy .dp-mid {
+    padding: 0 20px 14px;
+  }
+  #diplomacy .dp-ribbon {
+    height: 34px;
+  }
+  #diplomacy .dp-paper {
+    padding: 14px 16px;
+    min-height: 156px;
+    max-height: none;
+  }
+  #diplomacy .dp-paper::before,
+  #diplomacy .dp-paper::after {
+    width: 11px;
+  }
+  #diplomacy .dp-paper-title {
+    font-size: 18px;
+  }
+  #diplomacy .dp-paper-head {
+    font-size: 14px;
+  }
+  #diplomacy .dp-paper-sub {
+    font-size: 11px;
+  }
+  #diplomacy .dp-acts {
+    padding: 14px 0 0;
+    gap: 10px;
+  }
+  #diplomacy .dp-act {
+    font-size: 16px;
+    padding: 9px 14px;
+  }
+  #diplomacy .dp-got {
+    margin: 0 5px;
+    grid-row: 3;
+  }
+  #diplomacy .dp-got-list {
+    max-height: none;
+  }
+  #diplomacy .dp-shelf {
+    margin: 0 5px;
+    grid-row: 4;
+    padding: 13px 11px;
+    gap: 14px;
+    overflow: visible;
+  }
+  #diplomacy .dp-shelf::before {
+    content: 'You give';
+    text-align: center;
+    color: var(--parchment);
+    font: 600 16px/1 var(--face-card-title);
+  }
+  #diplomacy .is-them .dp-shelf::before {
+    content: 'They give';
+  }
+  #diplomacy .dp-grp-h {
+    font-size: 15px;
+  }
+  #diplomacy [data-mode='letter'] .dp-side-foot {
+    grid-column: 1/-1;
+    justify-self: center;
+    width: min(100%, 330px);
+  }
+  #diplomacy [data-mode='letter'] {
+    grid-template-rows: auto auto auto auto 1fr;
+    align-items: start;
+  }
+  #diplomacy [data-mode='letter'] .dp-side > .dp-seal {
+    grid-row: 4;
+    display: grid;
+    width: 88px;
+    height: min(10vh, 106px);
+  }
+  #diplomacy .dp-side-foot {
+    grid-row: 5;
+    padding: 8px 5px 0;
+  }
+  #diplomacy .dp-deals {
+    position: fixed;
+    top: 55px;
+    width: min(100%, 490px);
+    padding: 16px;
+  }
+}
+@media (max-width: 565px) {
+  #diplomacy .dp-grp-pair {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #diplomacy .dp-who {
+    height: 61px;
+  }
+  #diplomacy .dp-seat {
+    height: calc(var(--view) + 53px);
+  }
+  #diplomacy .dp-acts .dp-act {
+    padding: 8px 10px;
+  }
+  #diplomacy .dp-shelf {
+    padding: 12px 10px;
+    gap: 10px;
+  }
+  #diplomacy .dp-grp-h {
+    white-space: normal;
+  }
+  #diplomacy .dp-grp:not(.is-gold, .is-other) .dp-grp-t {
+    grid-template-columns: repeat(auto-fit, minmax(53px, 1fr));
+  }
+  #diplomacy .dp-tok {
+    width: auto;
+    justify-self: stretch;
+  }
+  #diplomacy .dp-court-st {
+    font-size: 11px;
+  }
+  #diplomacy .dp-paper-heads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #diplomacy .dp-paper-head {
+    white-space: normal;
+    line-height: 1.05;
+  }
+  #diplomacy .dp-paper-head + .dp-paper-head {
+    padding-left: 5px;
+  }
+  #diplomacy .dp-cell {
+    padding: 4px;
+  }
+  #diplomacy .dp-chip {
+    gap: 3px;
+    font-size: 14px;
+  }
+  #diplomacy .dp-step-in {
+    width: 3.4em;
+    font-size: 13px;
+  }
+  #diplomacy .dp-step-b {
+    width: 22px;
+    height: 26px;
+  }
+  #diplomacy .dp-chip-x {
+    width: 22px;
+    height: 22px;
+  }
+  #diplomacy .dp-acts .dp-kbd {
+    display: none;
+  }
+  #diplomacy .dp-who-st.is-war {
+    display: none;
+  }
+  #diplomacy .dp-who:has(.is-war) .dp-who-of {
+    grid-column: 1/-1;
+  }
+  #diplomacy .dp-who-name {
+    font-size: 14px;
+  }
+  #diplomacy .dp-who {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #diplomacy .dp-war-note {
+    white-space: normal;
+  }
+  #diplomacy .dp-acts.is-answer .dp-act-col {
+    flex-direction: column;
+  }
+  #diplomacy .dp-shelf.is-off {
+    display: none;
+  }
+  #diplomacy .dp-war-btn {
+    white-space: normal;
+  }
+  #dp-settings {
+    padding: 22px 18px;
+  }
+  #dp-settings nav {
+    gap: 4px;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #dp-settings select {
+    max-width: 100%;
+    margin-bottom: 6px;
+  }
+  #dp-confirm .confirm-foot {
+    flex-wrap: wrap;
+  }
+}

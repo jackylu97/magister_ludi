@@ -194,6 +194,13 @@ export const SHEET_OPEN_CLASS = 'has-open-sheet';
 /** The full-screen overlays that are up now, keyed by the element. */
 const shownSheets = new Set<HTMLElement>();
 
+// A painted room must be visible before the controller measures its table,
+// cards or chart. A MutationObserver runs too late for that first layout.
+const sheetSurrounds = new WeakMap<HTMLElement, () => void>();
+export function prepareSheetOnOpen(overlay: HTMLElement, reveal: () => void): void {
+  sheetSurrounds.set(overlay, reveal);
+}
+
 /**
  * Records that a full-screen overlay was shown or hidden, and puts
  * `SHEET_OPEN_CLASS` on `<html>` while at least one is up. Call it beside every
@@ -201,8 +208,10 @@ const shownSheets = new Set<HTMLElement>();
  * chart and the Abacus call it themselves.
  */
 export function noteSheetShown(overlay: HTMLElement, shown: boolean): void {
-  if (shown) shownSheets.add(overlay);
-  else shownSheets.delete(overlay);
+  if (shown) {
+    sheetSurrounds.get(overlay)?.();
+    shownSheets.add(overlay);
+  } else shownSheets.delete(overlay);
   document.documentElement.classList.toggle(SHEET_OPEN_CLASS, shownSheets.size > 0);
 }
 
@@ -293,7 +302,7 @@ export function createModalShell(options: ModalShellOptions): ModalShell {
   }
 
   function onKeyDown(event: KeyboardEvent): void {
-    if (!isOpen() || event.defaultPrevented) return;
+    if (!isOpen() || overlay.inert || event.defaultPrevented) return;
     if (options.onKey?.(event) === true) return;
     if (event.key !== 'Escape') return;
     event.preventDefault();

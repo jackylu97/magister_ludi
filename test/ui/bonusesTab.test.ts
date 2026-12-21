@@ -118,8 +118,13 @@ describe('the tablets', () => {
     bumpRevision(state);
     const model = bonusesTabModel(state, 0);
     expect(model.beliefs.note).toBe('followers 2 of 4 · enhancers 1 of 3');
-    expect(model.beliefs.followerGhosts).toHaveLength(1);
-    expect(model.beliefs.enhancerGhosts).toHaveLength(2);
+    expect(model.beliefs.followerGhosts).toMatchObject([
+      { title: 'A fourth follower belief', text: 'Needs a prophet.' },
+    ]);
+    expect(model.beliefs.enhancerGhosts).toMatchObject([
+      { title: 'A second enhancer belief', text: 'Needs Theology.' },
+      { title: 'A third enhancer belief', text: 'Needs Theology.' },
+    ]);
   });
 
   it('say a building-gated belief pays once its building stands, and then that the building pays', () => {

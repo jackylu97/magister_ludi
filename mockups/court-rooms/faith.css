@@ -1,0 +1,940 @@
+#faith-turn,
+#faith-offer[hidden] {
+  display: none;
+}
+[data-room='faith'] #reading-body .btn {
+  height: auto;
+  white-space: normal;
+  margin: 5px;
+  padding: 12px;
+}
+[data-room='faith'] #faith-turn {
+  display: flex;
+  gap: 8px;
+}
+[data-room='faith'] #room-controls {
+  display: none;
+}
+#faith {
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+}
+#faith-status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#faith #religion-overlay {
+  position: absolute;
+  inset: 0;
+}
+[data-room='faith'] #finish {
+  background: radial-gradient(ellipse at center, transparent 42%, #0809213d 88%, #14061890);
+}
+[data-room='faith'] #finish::before {
+  opacity: 0.18;
+}
+[data-room='faith'][data-faith-menu] #room-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  top: 66px;
+  left: 18px;
+  right: auto;
+  padding: 12px;
+  background: #301d2c;
+  border: 1px solid #c79958;
+  border-radius: 6px;
+  box-shadow: 0 8px 30px #0007;
+  pointer-events: auto;
+  z-index: 2400;
+}
+[data-room='faith'] #room-controls :is(.where, nav [aria-current='page']) {
+  display: none;
+}
+#faith-menu {
+  cursor: pointer;
+  padding: 6px 10px;
+  font: 14px var(--face-ui);
+  letter-spacing: 2px;
+  color: #ffd28e;
+  background: #170f20b3;
+  border-radius: 5px;
+  border: 1px solid #da99494d;
+}
+#faith #religion-overlay[data-faith-tab],
+#faith #religion-overlay[data-faith-tab] .statecraft-sheet {
+  background: none;
+  box-shadow: none;
+}
+#faith #religion-overlay .statecraft-sheet::before {
+  display: none;
+}
+#faith #religion-overlay .faith-tabs {
+  padding: 4px;
+  border-radius: 6px;
+  gap: 2px;
+  background: #150e1dba;
+  box-shadow:
+    inset 0 2px 3px #120713ce,
+    0 1px #ba745961;
+}
+#faith #religion-overlay .faith-tab {
+  border: 0;
+  padding: 7px 15px;
+  border-radius: 4px;
+  color: #e6cda9;
+  font-family: var(--face-ui);
+  cursor: pointer;
+}
+#faith #religion-overlay .faith-tab.is-on {
+  background: #efc27b;
+  color: #331726;
+  box-shadow: 0 2px #92502b;
+}
+#faith #religion-overlay .faith-tab:not(.is-on):hover {
+  background: #693532;
+  color: white;
+}
+#faith #religion-overlay .faith-head-facts {
+  color: #dfc398;
+  letter-spacing: 0.04em;
+  order: 1;
+}
+#faith #religion-overlay .statecraft-head-titles {
+  gap: 9px;
+  align-items: center;
+}
+#faith .faith-rename:not(:hover, :focus) {
+  border-color: transparent;
+}
+#faith .rt-field {
+  margin: 12px clamp(32px, 10.2vw, 198px) 13px;
+}
+#faith .rt-orbit {
+  visibility: hidden;
+}
+#faith .rt-town .rt-disc {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#faith .rt-town .rt-disc::before,
+#faith .rt-empty,
+#faith .rt-rail-ribbon,
+#faith .rt-ribbon .plate-ribbon-edge,
+#faith .rt-al-pic::after {
+  display: none;
+}
+#faith .rt-town {
+  transform: none;
+}
+#faith .rt-name {
+  color: #ffefd1;
+  margin-top: 7px;
+  letter-spacing: 0.045em;
+}
+#faith .is-holy .rt-name,
+#faith .is-best .rt-name,
+#faith .rt-town:hover .rt-name {
+  color: #ffce74;
+}
+#faith .rt-tab.is-holding .rt-town.is-kept {
+  opacity: 0.65;
+}
+#faith .rt-town .rt-disc > .rt-wax:not(.is-small) {
+  position: absolute;
+  right: -10%;
+  top: 4%;
+  width: 51%;
+  height: 51%;
+  outline: 1.5px solid #efc171;
+  background: var(--c);
+  box-shadow: 0 2px var(--ink);
+}
+#faith .rt-town .rt-burn {
+  inset: -9%;
+  opacity: 0.83;
+}
+#faith .rt-disc > .rt-fig {
+  flex-direction: row;
+  gap: 3px;
+  align-items: center;
+  font-size: var(--size-name);
+  background: var(--parchment);
+  box-shadow: none;
+  padding: 3px 7px;
+  border-radius: 5px;
+  margin-top: 61%;
+}
+#faith .rt-disc > .rt-fig .yield-mark {
+  width: 0.82em;
+  height: 0.82em;
+}
+#faith .rt-town:hover .rt-disc,
+#faith .rt-town.is-over .rt-disc,
+#faith .rt-town.is-best .rt-disc {
+  outline: 2px solid #ffda7e;
+  outline-offset: 5px;
+}
+#faith .rt-town.is-best .rt-disc:after {
+  display: none;
+}
+#faith .rt-al-pic {
+  background: none !important;
+  box-shadow: none;
+  border: 0;
+  outline: none;
+  border-radius: 0;
+  overflow: visible;
+}
+#faith .rt-al-words {
+  width: max-content;
+  max-width: 124%;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  bottom: 0;
+  font-size: calc(1.12 * var(--rt-size-say));
+  color: #ffe7b6;
+}
+#faith .rt-al-price .rt-fig {
+  font-size: var(--size-name);
+}
+#faith .rt-altar .rt-ribbon {
+  width: 90%;
+  left: 5%;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+#faith .rt-ribbon::before,
+#faith .rt-ribbon::after {
+  display: none;
+}
+#faith .rt-al-side {
+  width: calc(50% - 100 * var(--u));
+}
+#faith .rt-al-cost {
+  flex-direction: column;
+  gap: 4px;
+}
+#faith .rt-al-side .rt-big-mark {
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  background: #e9b569;
+}
+#faith .rt-tab.is-holding .rt-altar:not(.is-shut) .rt-al-words,
+#faith .rt-altar:hover .rt-al-words {
+  color: #ffcd66;
+}
+#faith .rt-cap {
+  height: clamp(51px, 6.6vh, 75px);
+  padding-inline: 30px;
+}
+#faith .rt-say {
+  font-family: var(--face-ui);
+  color: var(--parchment);
+  font-size: clamp(15px, 1.89vh, 21px);
+}
+#faith .rt-rail {
+  height: calc(203 * var(--u));
+  margin-bottom: calc(17 * var(--u));
+  gap: clamp(10px, 1.55vw, 32px);
+}
+#faith .rt-tablet {
+  --edge: color-mix(in srgb, var(--k) 65%, #583221);
+  border-color: #eabb72;
+  background: #f5e3bb;
+  box-shadow:
+    0 0 0 2px var(--edge),
+    0 4px 0 2px var(--ink);
+}
+#faith .rt-tablet.is-held {
+  transform: translateY(-11px);
+  box-shadow:
+    0 0 0 2px var(--edge),
+    0 0 0 5px #ffe397,
+    0 9px 9px #110a1b80;
+}
+#faith .rt-tablet .rt-window,
+#faith .bo-tablet .faith-window {
+  box-shadow: none;
+  border-color: #995631;
+}
+#faith .rt-rail .rt-key {
+  top: 6px;
+  left: -6px;
+}
+#faith .rt-tablet-kept {
+  color: #412119;
+}
+#faith .sp-tab {
+  padding: clamp(48px, 6.6vh, 76px) 3vw clamp(55px, 7.6vh, 86px) clamp(65px, 5.8vw, 114px);
+  gap: clamp(70px, 6vw, 130px);
+  position: relative;
+}
+#faith .bo-stats {
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+}
+@media (max-width: 1250px) {
+  #faith #religion-overlay .faith-head-facts {
+    display: none;
+  }
+  #faith .rt-field {
+    margin-inline: 7vw;
+  }
+  #faith .rt-al-side {
+    width: calc(50% - 78px);
+  }
+}
+@media (max-height: 800px) {
+  #faith .rt-al-words {
+    bottom: -7px;
+  }
+}
+
+/* The pressure traces and names still belong to the original chart. */
+#faith .sp-stage {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px #8b5430;
+}
+#faith .sp-land {
+  fill: transparent;
+}
+#faith .sp-coast {
+  stroke: #ffe1a5ad;
+  stroke-width: 1.2px;
+}
+#faith .sp-coast.is-wide {
+  stroke: #87bfc433;
+  stroke-width: 5px;
+}
+#faith .sp-key {
+  display: none;
+}
+#faith .sp-halo {
+  background: #191329;
+  box-shadow: 0 1px var(--ink);
+  border-color: #c6a773;
+}
+#faith .sp-town.is-mine .sp-halo {
+  border-color: var(--ring);
+  box-shadow:
+    0 0 0 2px #171227,
+    0 0 0 3px #ffcd76;
+}
+#faith .sp-town:is(.is-open, .is-called, .is-sel) .sp-halo {
+  box-shadow:
+    0 0 0 2px #16141a,
+    0 0 0 4.5px var(--y-gold-lit);
+}
+#faith .sp-town.is-sel .sp-halo {
+  box-shadow:
+    0 0 0 2px #16141a,
+    0 0 0 4.5px var(--parchment);
+}
+#faith .sp-name {
+  font-size: var(--size-label);
+  top: calc(100% + 7px);
+  color: #ffeed0;
+}
+#faith .sp-card {
+  background: #17122691;
+  box-shadow: none;
+}
+/* At rest, the three numbers are a key to the strip of towns above them. */
+#faith .sp-card:has(.sp-three) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 12px 8px;
+  padding: 14px 12px;
+  background: #17152ee0;
+  border: 1px solid #d49659;
+  border-radius: 3px;
+}
+#faith .sp-card:has(.sp-three) .sp-card-title {
+  color: #ffda91;
+  overflow-wrap: anywhere;
+}
+#faith .sp-card:has(.sp-three) .sp-card-title::before {
+  content: '✦';
+  font-size: 0.76em;
+  margin-right: 7px;
+}
+#faith .sp-card:has(.sp-three) .sp-sub {
+  font-family: var(--face-ui);
+  color: #ebd7bd;
+}
+#faith .sp-three {
+  grid-column: 1 / -1;
+  margin: 0;
+  gap: 12px 0;
+}
+#faith .sp-three::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--y-gold-lit) var(--follow-share),
+    var(--fg) var(--follow-share) calc(100% - var(--rival-share)),
+    var(--vermilion-lit) calc(100% - var(--rival-share))
+  );
+}
+#faith .sp-three-cell + .sp-three-cell {
+  border-left: 1px solid #c38e5b69;
+}
+#faith .sp-three-cell span {
+  color: #efdfc8;
+  letter-spacing: 0.03em;
+}
+#faith .sp-side:has(.sp-preview) .sp-card:not(.sp-preview),
+#faith .sp-card:not(.sp-preview) .sp-from {
+  display: none;
+}
+#faith .sp-preview .sp-card-title {
+  margin-bottom: 8px;
+}
+#faith .sp-preview .sp-from > span:first-child {
+  flex-shrink: 0;
+}
+#faith .sp-rail .sp-head-note {
+  white-space: normal;
+  font: var(--size-note)/1.15 var(--face-ui);
+}
+#faith .sp-side {
+  padding: 14px 12px;
+  overflow-y: auto;
+}
+#faith .sp-side > * {
+  flex-shrink: 0;
+}
+#faith .sp-medal {
+  box-shadow: none;
+}
+#faith .sp-tab {
+  --sp-side-w: clamp(334px, 24vw, 422px);
+}
+#faith .sp-stage :is(.sp-hit, .sp-line) {
+  pointer-events: none;
+  display: none;
+}
+#faith .san-threads {
+  pointer-events: none;
+}
+#faith .san-spark {
+  transform: scale(calc(1 / var(--k, 30)));
+}
+#faith .sp-town .sp-halo {
+  border-width: 2px;
+}
+#faith .sp-town:is(:hover, :focus-visible) .sp-halo {
+  outline: 2px solid #fff1af;
+  outline-offset: 5px;
+  box-shadow:
+    0 0 0 2px #492433,
+    0 0 14px 6px #ffcf6796;
+}
+#faith .sp-town.is-source .sp-halo,
+#faith .sp-mission.is-source {
+  outline: 2px solid #fff3b4;
+  outline-offset: 3px;
+}
+#faith .sp-stage:has(.sp-town:hover) .sp-town:not(:hover, .is-source, .is-sel) {
+  opacity: 0.49;
+}
+#faith .sp-stage .sp-tip {
+  max-width: 85%;
+  white-space: normal;
+  text-align: center;
+}
+#faith .sp-tab .sp-side {
+  margin-block: -18px;
+}
+@media (max-width: 1150px) {
+  #faith .sp-tab {
+    padding-inline: 64px 22px;
+    gap: 58px;
+    --sp-side-w: 314px;
+  }
+  #faith .sp-rail .sp-head-note {
+    font-size: 12px;
+    text-overflow: clip;
+  }
+}
+
+#faith .sp-unit {
+  border-color: #ddab67a3;
+}
+#faith .sp-zoom-button[aria-pressed='true'] {
+  background: #e6b873;
+}
+#faith .rt-tab:has(.rt-town:nth-child(21)) {
+  & .rt-field {
+    margin-inline: 7vw;
+  }
+  & .rt-name {
+    font-size: 12px;
+    letter-spacing: 0;
+    margin-top: 7px;
+  }
+  & .rt-town[data-label='above'] .rt-name {
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+  & .rt-town:is([data-label='left'], [data-label='right']) .rt-name {
+    position: absolute;
+    margin-top: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: 94px;
+  }
+  & .rt-town[data-label='left'] .rt-name {
+    right: calc(50% + var(--rt-disc) / 2 + 4px);
+  }
+  & .rt-town[data-label='right'] .rt-name {
+    left: calc(50% + var(--rt-disc) / 2 + 4px);
+  }
+  & .rt-disc > .rt-wax:not(.is-small) {
+    width: 44%;
+    height: 44%;
+    right: 0;
+    top: 9%;
+  }
+  & .rt-burn {
+    inset: -2px;
+    opacity: 0.55;
+  }
+  & .rt-left {
+    bottom: 0;
+    right: -1px;
+    font-size: 10px;
+    min-width: 17px;
+    height: 17px;
+    padding-inline: 2px;
+  }
+}
+#faith .rt-tab.is-crowded .rt-disc > .rt-fig {
+  font-size: 13px;
+  padding: 2px 4px;
+  margin-top: 49%;
+}
+#faith .rt-tab.is-crowded .rt-al-side .rt-fig {
+  font-size: 20px;
+}
+#faith .rt-tab.is-crowded .rt-al-side .rt-al-small {
+  font-size: 12px;
+}
+#faith .rt-tab.is-crowded .rt-al-pic {
+  height: 80%;
+}
+#faith .rt-tab.is-crowded .rt-al-words {
+  bottom: -4px;
+}
+#faith .bo-stats {
+  grid-template-columns: 1fr 1fr 1.8fr 1.3fr;
+}
+#faith .bo-stat-value {
+  font-size: clamp(27px, 3vw, 48px);
+}
+#faith .bo-stat.is-wide .bo-stat-value {
+  font-size: clamp(17px, 1.6vw, 25px);
+}
+@media (max-height: 865px), (max-height: 990px) and (min-width: 1600px) {
+  #faith .rt-rail {
+    height: 182px;
+    margin-bottom: 16px;
+  }
+  #faith .rt-rail .rt-tablet {
+    width: 103px;
+    padding: 6px;
+  }
+  #faith .rt-rail .rt-window {
+    height: 90px;
+  }
+  #faith .rt-rail .rt-tablet-kept {
+    font: 500 12px var(--face-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  #faith .bo-cap {
+    height: 50px;
+  }
+  #faith .bo-stats {
+    padding: 5px 13px;
+  }
+}
+@media (max-height: 740px) {
+  #faith .rt-rail {
+    height: 158px;
+  }
+  #faith .rt-rail .rt-window {
+    height: 72px;
+  }
+  #faith .rt-rail .rt-tablet {
+    width: 93px;
+  }
+  #faith .rt-rail .rt-tablet-name {
+    font-size: 13px;
+  }
+  #faith .bo-stat {
+    gap: 3px 6px;
+  }
+  #faith .bo-stats {
+    padding: 4px 9px;
+    gap: 7px;
+  }
+  #faith .bo-stat-note {
+    font-size: 11px;
+  }
+  #faith .bo-stat.is-wide .bo-stat-value {
+    gap: 5px;
+  }
+  #faith .rt-cap {
+    padding: 0 18px;
+  }
+}
+
+/* Pick up the wax sign on the tablet, then press it into a matching socket. */
+#faith .rt-rail .rt-tablet {
+  overflow: visible;
+  cursor: grab;
+}
+#faith .san-seal,
+#faith .san-target {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+  border: 2px solid #ffdd94;
+  border-radius: 50%;
+  background: var(--wax);
+  color: #fff3cc;
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 2px var(--ink);
+}
+#faith .san-seal {
+  right: 3%;
+  top: 9%;
+  transition: transform 0.2s;
+}
+#faith .san-seal::before,
+#faith .san-target::before {
+  content: '';
+  width: 68%;
+  height: 68%;
+  background: currentColor;
+  mask: var(--stamp) center / contain no-repeat;
+}
+#faith .rt-tablet:hover .san-seal,
+#faith .rt-tablet.is-held .san-seal {
+  transform: translateY(-7px) scale(1.12);
+}
+#faith .rt-tab.is-holding .rt-town[data-rite-action] {
+  opacity: 1;
+  cursor: copy;
+}
+#faith .rt-tab.is-holding .rt-town[data-rite-action] .rt-disc {
+  outline: 2px solid #ffdf86;
+  outline-offset: 5px;
+  box-shadow: 0 0 15px 6px #f4b75053;
+}
+#faith .rt-tab.is-holding .rt-town[data-rite-action='replace'] .rt-disc {
+  outline-color: #ffae79;
+}
+#faith .san-target {
+  width: 39%;
+  height: 39%;
+  min-width: 21px;
+  min-height: 21px;
+  right: -18%;
+  top: -13%;
+  font: 600 19px/1 var(--face-ui);
+  background: #177560;
+}
+#faith [data-rite-action='replace'] .san-target {
+  background: #b44829;
+}
+#faith .san-target::before {
+  display: none;
+}
+#faith .rt-town[data-rite-action]:is(.is-over, :hover, :focus-visible) .san-target {
+  font-size: 0;
+  transform: scale(1.17);
+  background: var(--wax);
+}
+#faith .rt-town[data-rite-action]:is(.is-over, :hover, :focus-visible) .san-target::before {
+  display: block;
+  position: absolute;
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+}
+#faith .rt-town[data-rite-action]:is(.is-over, :hover, :focus-visible) .rt-disc {
+  outline: 3px solid #fff6c4;
+  outline-offset: 6px;
+  box-shadow: 0 0 22px 7px #ffce72b0;
+}
+#faith .rt-tab.is-holding .rt-town[data-rite-action] .rt-disc > .rt-wax.is-small {
+  left: -14%;
+  top: 0;
+  width: 40%;
+  height: 40%;
+  outline: 1px solid #e7bb75;
+}
+#faith .rt-tab.is-holding .rt-town[data-rite-action] .rt-disc > .rt-fig {
+  margin-top: 64%;
+}
+#faith .rt-tab.is-holding .rt-town[data-rite-action] .rt-name {
+  margin-top: 11px;
+}
+#faith .rt-tab.is-holding .rt-town:not([data-rite-action]) {
+  cursor: default;
+}
+#faith .rt-tab.is-holding .rt-town[data-rite-action]:is(.is-over, :hover, :focus-visible) {
+  z-index: 12;
+}
+#faith .rt-tab.is-holding .rt-town[data-rite-action]:is(.is-over, :hover, :focus-visible) .rt-name {
+  color: #fff3bf;
+}
+/* The header pairs the reserve with one town's price. The bowl keeps the total. */
+#faith .rt-tab > .rt-cap {
+  gap: 16px;
+}
+#faith .rt-tab > .rt-cap .rt-say {
+  flex: 1;
+}
+#faith .rt-altar[data-offer='short'] .rt-al-price .rt-fig {
+  color: #ffac99;
+}
+#faith .rt-altar[data-offer='short'] .rt-al-pic {
+  cursor: not-allowed;
+}
+#faith .san-town-cost,
+#faith .san-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+#faith .san-town-cost {
+  font: 500 var(--size-ui)/1 var(--face-ui);
+  color: #f6dfbf;
+  padding-right: calc(12 * var(--u));
+  border-right: 1px solid #de986e88;
+}
+#faith .san-town-cost::before {
+  content: '/';
+  color: #e6bd9e;
+  font: 400 1.4em/1 var(--face-ui);
+}
+#faith .san-town-cost .san-price {
+  font-size: calc(var(--rt-size-title) * 0.8);
+}
+#faith .san-price {
+  font: 600 clamp(17px, 1.45vw, 22px)/1 var(--face-num);
+  color: var(--y-faith-lit);
+  gap: 3px;
+}
+#faith .san-price .yield-mark {
+  width: 0.85em;
+  height: 0.85em;
+}
+#faith .rt-disc > .san-price {
+  display: none;
+  position: absolute;
+  top: -13%;
+  height: max(39%, 21px);
+  left: 98%;
+  border-radius: 0 12px 12px 0;
+  background: #27152d;
+  box-shadow: 0 2px #621b26;
+  border: 1px solid #ffd28a;
+  padding: 0 7px 0 15px;
+  font-size: 15px;
+  z-index: 3;
+}
+#faith .rt-town[data-rite-action]:is(.is-over, :hover, :focus-visible) .san-price {
+  display: flex;
+}
+#faith .rt-altar {
+  pointer-events: none;
+}
+#faith .rt-altar .rt-al-pic {
+  pointer-events: auto;
+  width: min(100%, clamp(146px, 24vh, 234px));
+}
+#faith .rt-altar .rt-ribbon {
+  pointer-events: none;
+}
+#faith .rt-altar:not([data-hand='great']) .rt-ribbon,
+#faith .rt-altar[data-hand='great'] .is-left .rt-fig {
+  display: none;
+}
+#faith .rt-altar .rt-al-words {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.08;
+  border-radius: 6px;
+  box-shadow: 0 2px var(--ink);
+  background: #261429;
+  border: 1.5px solid #ca8f4e;
+  bottom: -8px;
+  padding: 5px 18px;
+  max-width: none;
+  font-size: clamp(16px, 2.1vh, 22px);
+}
+#faith .rt-altar .rt-al-price {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font: 500 clamp(12px, 1.6vh, 16px)/1.1 var(--face-ui);
+  color: #ffeccc;
+  white-space: pre;
+}
+#faith .rt-altar .rt-al-price .rt-fig {
+  font-size: 1.12em;
+}
+#faith .rt-altar .rt-al-price.wanting {
+  max-width: 220px;
+  white-space: normal;
+}
+#faith .rt-altar.is-shut .rt-al-words {
+  width: max-content;
+  max-width: 145%;
+}
+#faith .rt-altar[data-offer='buy'] .rt-al-words {
+  background: #693135;
+  border-color: #ffd88d;
+  color: #ffe5a3;
+}
+#faith .rt-altar[data-offer='buy'] .rt-al-words::before {
+  content: '+';
+  border-radius: 50%;
+  position: absolute;
+  top: -9px;
+  right: -11px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #ffdc90;
+  color: #fff4ca;
+  background: #18715c;
+  font: 600 20px/1.04 var(--face-ui);
+  box-shadow: 0 2px #44242a;
+}
+#faith .rt-altar[data-offer='buy'][data-hand='great'] .rt-al-words {
+  background: #873f2e;
+  box-shadow:
+    0 3px #59242c,
+    0 0 18px #f6bf6d77;
+}
+#faith .rt-altar[data-offer='buy'][data-hand='great'] .rt-al-words::before {
+  font-size: 0;
+  background-color: var(--wax);
+}
+#faith .rt-altar[data-offer='buy'][data-hand='great'] .rt-al-words::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  width: 16px;
+  height: 16px;
+  background: #fff3cc;
+  mask: var(--stamp) center / contain no-repeat;
+}
+#faith .rt-altar[data-hand='great'] .rt-al-side {
+  width: calc(50% - clamp(80px, 12.8vh, 133px));
+}
+/* Set both halves of the preview on the same light paper as the town yields. */
+#faith .rt-altar[data-hand='great'] :is(.rt-al-cost, .rt-al-col) {
+  background: var(--grain) center / 240px, linear-gradient(115deg, #fff4d7, #f6dfb2);
+  background-blend-mode: soft-light;
+  color: #342137;
+  border: 1px solid #b87c45;
+  border-radius: 4px;
+  padding: 5px 9px;
+  min-height: 46px;
+  min-width: 96px;
+  justify-content: center;
+  box-shadow: inset 0 0 0 2px #ffefcd, 1px 2px #26132988;
+}
+#faith .rt-tab.is-crowded .rt-altar[data-hand='great'] :is(.rt-al-cost, .rt-al-col) {
+  min-width: 86px;
+  padding: 4px;
+}
+#faith .rt-altar[data-hand='great'] .rt-al-small {
+  white-space: normal;
+  font: 500 clamp(14px, 1.7vh, 18px)/1.1 var(--face-name);
+  color: inherit;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+#faith .rt-altar[data-hand='great'] .rt-al-small.wanting {
+  color: #a4241d;
+  font-weight: 700;
+}
+#faith .rt-al-col .rt-fig.is-lit {
+  color: #342137;
+  font-size: clamp(17px, 2.45vh, 25px);
+}
+#faith .rt-al-col .rt-fig[data-voice='food'] { color: var(--y-food); }
+#faith .rt-al-col .rt-fig[data-voice='production'] { color: var(--y-prod); }
+#faith .rt-al-col .rt-fig[data-voice='gold'] { color: var(--y-gold); }
+#faith .rt-al-col .rt-fig[data-voice='science'] { color: var(--y-sci); }
+#faith .rt-al-col .rt-fig[data-voice='culture'] { color: var(--y-cul); }
+#faith .rt-al-col .rt-fig[data-voice='faith'] { color: var(--y-faith); }
+#faith .rt-tab.is-crowded .rt-al-words {
+  padding: 4px 10px;
+  bottom: -12px;
+}
+@media (max-height: 740px) {
+  #faith .rt-altar .rt-al-words {
+    bottom: -2px;
+    padding: 3px 12px;
+  }
+  #faith .rt-tab > .rt-cap {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+}
+#faith .rt-tab:has(.rt-town:nth-child(21)) .san-target {
+  font-size: 14px;
+  min-width: 16px;
+  min-height: 16px;
+  border-width: 1px;
+}
+#faith .rt-tab.is-holding:has(.rt-town:nth-child(21)) .rt-town[data-rite-action] .rt-disc {
+  outline-offset: 0;
+  outline-width: 1px;
+}
+#faith .rt-tab.is-holding:has(.rt-town:nth-child(21)) .rt-town[data-rite-action] .rt-name {
+  margin-top: 5px;
+}
+@media (max-height: 865px) {
+  #faith .san-seal {
+    width: 25px;
+    height: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #faith .rt-tablet,
+  #faith .san-seal {
+    transition: none;
+  }
+}

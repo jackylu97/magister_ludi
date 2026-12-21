@@ -17,7 +17,8 @@
  * out, and nothing flies.
  */
 
-import type { OrderId } from '../sim/statecraftData';
+import { plateFor } from './orderPrints';
+import { orderDef, type OrderId } from '../sim/statecraftData';
 import { element } from './dom';
 import type { YieldKey } from './figures';
 import { type PlateVoice, orderFaceNode, plateFigureNode } from './orderFace';
@@ -346,6 +347,11 @@ export function createPayoutShow(): PayoutShow {
         where: 'played',
         plate: { kind: 'pays', figures: [{ voice: event.voice, amount: still ? event.amount : 0 }] },
       });
+      const def = orderDef(event.card);
+      const art = plateFor(event.card, def.decks[0], true, def.rarity);
+      face.style.setProperty('--picture', art.mark || 'none');
+      face.style.setProperty('--sky', art.land);
+      face.querySelector('.of-sub')?.remove();
       holder.append(ring, face);
       layer.append(holder);
       if (still) {

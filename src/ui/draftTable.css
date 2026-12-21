@@ -1,0 +1,591 @@
+/* Let the original room or map show outside the hand. The dialog is
+   transparent and only owns focus while a study is open. */
+dialog.dh-table {
+  position: fixed;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+dialog.dh-table::backdrop {
+  background: none;
+}
+.dh-table,
+.offer-overlay.dh-offer {
+  --type: var(--face-card-title, var(--face-display));
+  --gold: #f4c673;
+  --cream: #fff0cc;
+  --grain: url('/terrain-study/gouache-grain.png');
+  --dh-title: clamp(25px, min(3vw, 4.4dvh), 44px);
+}
+.offer-overlay.dh-offer:not([hidden]) {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #100e245e;
+  --dh-width: clamp(196px, min(70vw / var(--offer-count), 30.5dvh), 303px);
+  --dh-gap: clamp(14px, 1.65vw, 32px);
+  --dh-inset: clamp(20px, 2.5vw, 44px);
+  &[data-size='5'] {
+    --dh-width: clamp(181px, min(16vw, 30.5dvh), 286px);
+  }
+  & .offer-sheet.is-dressed {
+    display: flex;
+    flex-flow: column;
+    position: relative;
+    width: min(
+      93vw,
+      max(
+        min(62vw, 780px),
+        calc(
+          (var(--dh-width) + var(--dh-gap)) * var(--offer-count) - var(--dh-gap) + 2 * var(--dh-inset) + 11px
+        )
+      )
+    );
+    max-height: 87dvh;
+    padding: 4px;
+    border: 1px solid #ffcf7c;
+    border-radius: 9px;
+    color: var(--cream);
+    background:
+      var(--grain) center / 460px,
+      linear-gradient(136deg, #354682 0%, #253a7c 53%, #1b2054 100%);
+    background-blend-mode: soft-light, normal;
+    box-shadow:
+      inset 0 0 0 3px #652e2c,
+      inset 0 0 0 4px #e7ae5e,
+      inset 0 0 50px #15092491,
+      0 4px 0 #581d18,
+      0 6px 0 #2a1020,
+      0 18px 32px #09092194;
+    scrollbar-width: thin;
+    overflow: auto;
+  }
+  & .offer-sheet > * {
+    flex: none;
+  }
+  & .offer-head {
+    justify-content: center;
+    padding: clamp(12px, 2dvh, 24px) 50px 0;
+    border: 0;
+    margin: 0;
+    color: var(--cream);
+    text-shadow: 0 2px 1px #180e3a;
+  }
+
+  & .offer-widening {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 4px auto 0;
+    color: #ffe3a7;
+    font-size: 12px;
+  }
+  & .offer-widening-line {
+    color: inherit;
+  }
+  & .offer-head::after,
+  & .offer-head-hint {
+    display: none;
+  }
+  & .offer-head-titles {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: center;
+    gap: 0.6dvh;
+    text-align: center;
+  }
+  & .offer-eyebrow {
+    order: -1;
+    color: var(--gold);
+    font: 600 clamp(15px, 2.2dvh, 23px)/1.1 var(--type);
+    text-transform: none;
+    letter-spacing: 0.065em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .offer-eyebrow::before,
+  & .offer-eyebrow::after {
+    content: '';
+    width: clamp(52px, 8vw, 130px);
+    height: 10px;
+    background: linear-gradient(to right, transparent, #eaa548);
+    clip-path: polygon(0 46%, 91% 46%, 95% 0, 100% 50%, 95% 100%, 91% 57%, 0 57%);
+  }
+  & .offer-eyebrow::after {
+    transform: scaleX(-1);
+  }
+  & .offer-title {
+    font: 400 var(--dh-title)/1.12 var(--face-display);
+    color: #fff2d5;
+    letter-spacing: -0.024em;
+  }
+  & .offer-title::first-letter {
+    color: inherit;
+  }
+  & .dh-advice {
+    margin: 0;
+    font: 500 clamp(14px, 1.94dvh, 20px)/1.25 var(--face-ui);
+    color: #f0e5db;
+    text-wrap: balance;
+  }
+  & .offer-head .offer-look {
+    z-index: 3;
+    position: absolute;
+    top: 12px;
+    color: var(--cream);
+    font: 600 20px/1 var(--face-ui);
+    height: 32px;
+    background: #16143580;
+    border: 1px solid #d5b27899;
+    border-radius: 4px;
+    cursor: pointer;
+    right: 14px;
+    width: 32px;
+  }
+  & .offer-options[data-face='dressed'] {
+    margin: 0;
+    align-content: center;
+    padding: clamp(23px, 3.1dvh, 34px) 0 clamp(28px, 3.9dvh, 44px);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+  & .offer-options[data-face='dressed'] .offer-row {
+    display: flex;
+    justify-content: center;
+    width: max-content;
+    min-width: 100%;
+    gap: var(--dh-gap);
+    padding: 0 var(--dh-inset);
+    align-items: stretch;
+  }
+  & .offer-options[data-face='dressed'] .offer-option {
+    background: transparent;
+    width: var(--dh-width);
+    container-type: inline-size;
+    flex: none;
+    scroll-snap-align: center;
+    --angle: 0deg;
+    --lift: 0px;
+    transform: translateY(var(--lift)) rotate(var(--angle));
+    text-align: center;
+  }
+  & .offer-row .offer-option:first-child:not(:only-child) {
+    --angle: -1.8deg;
+  }
+  & .offer-row .offer-option:last-child:not(:only-child) {
+    --angle: 1.8deg;
+  }
+  & .offer-row .offer-option:hover {
+    --lift: -5px;
+  }
+  & .offer-row .offer-option.is-chosen {
+    --lift: -10px;
+  }
+  & .offer-options .offer-option:focus-visible .dh-card {
+    outline: 2px solid #fff6bc;
+    outline-offset: 5px;
+  }
+  & .offer-options .offer-option.is-chosen .dh-card {
+    outline: 3px solid #ffd26a;
+    outline-offset: 1px;
+    box-shadow:
+      var(--dh-relief),
+      0 0 24px 7px #ffb73955;
+  }
+  & .offer-options .offer-option.is-chosen .dh-card::after {
+    content: '✓';
+    position: absolute;
+    right: -2.5cqw;
+    top: -2.5cqw;
+    font: 700 7.2cqw/1 var(--face-ui);
+    color: #fff5ca;
+    width: 13cqw;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 30% 25%, #eb6a37, #aa251e 72%, #6d1b2b);
+    border: 2px solid #ffd374;
+    border-radius: 54% 46% 51% 45%;
+    text-shadow: 1px 1px #5b1116;
+    box-shadow:
+      1px 3px 0 #732229,
+      2px 6px 6px #17081766,
+      inset 0 0 0 2px #be3922,
+      inset 1px 1px 0 2px #f99050;
+  }
+  & .dh-card {
+    --paint: #66332d;
+    --dh-relief:
+      inset 0 0 0 1px #ffe6a9, inset 0 0 0 4px var(--paint), inset 0 0 0 5px #e9ac53, 1px 3px #9d532c,
+      2px 5px #411e2b, 10px 14px 0 #0d0c325e, 10px 20px 15px #0d052e59;
+    position: relative;
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    width: 100%;
+    min-height: min(144cqw, 42dvh);
+    flex: 1;
+    border: 1px solid #6f351e;
+    border-radius: 3.5cqw;
+    padding: 3.2cqw 3.2cqw 5cqw;
+    box-shadow: var(--dh-relief);
+    color: #27172a;
+    background: linear-gradient(128deg, #ffefc9, #f6e5bf 59%, #e7c995);
+  }
+  & .dh-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--grain) center / 390px;
+    mix-blend-mode: multiply;
+    opacity: 0.16;
+    z-index: 1;
+  }
+  & .dh-card[data-ink='wildcard'] {
+    --paint: #612e4d;
+  }
+  & .dh-card[data-ink='civic'] {
+    --paint: #1f3866;
+  }
+  & .dh-card[data-ink='military'] {
+    --paint: #8c2724;
+  }
+  & .dh-card[data-ink='economic'] {
+    --paint: #804011;
+  }
+  & .dh-card[data-ink='doctrine'] {
+    --paint: #482457;
+  }
+  & .dh-card[data-ink='defining'] {
+    --paint: #862f37;
+  }
+  & .dh-card[data-ink='strong'] {
+    --paint: #894613;
+  }
+  & .dh-card[data-ink='situational'] {
+    --paint: #1d5653;
+  }
+  &[data-kind='belief'] .dh-card {
+    --paint: #532a51;
+  }
+  &[data-kind='discovery'] .dh-card {
+    --paint: #185350;
+  }
+  & .dh-key {
+    position: absolute;
+    left: 5.6cqw;
+    top: 5.6cqw;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 9.5cqw;
+    aspect-ratio: 1;
+    font: 600 clamp(13px, 5.3cqw, 21px)/1 var(--face-num);
+    background: #221630;
+    color: #ffdc96;
+    border: 1px solid #ffca71;
+    border-radius: 50%;
+    box-shadow: 1px 2px 3px #17092382;
+  }
+  & .dh-art {
+    position: relative;
+    width: 100%;
+    height: max(32cqw, calc(63cqw - var(--dh-trim, 0px)));
+    border-radius: 1.7cqw;
+    overflow: hidden;
+    background-color: var(--paint);
+    background-repeat: no-repeat;
+    background-size:
+      76% 96%,
+      cover;
+    background-position: center;
+    border: 1px solid var(--paint);
+  }
+  & .dh-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 37%;
+  }
+  &[data-kind='greatPerson'] .dh-art img {
+    object-position: 50% 23%;
+  }
+  & .dh-art::after {
+    content: '';
+    position: absolute;
+    inset: 1.2cqw;
+    pointer-events: none;
+    border: 1px solid #ffd67dba;
+    border-radius: 1cqw;
+    background: linear-gradient(128deg, #ffdf9920, transparent 55%, #1c073225);
+  }
+  & .dh-class {
+    margin-top: -3.4cqw;
+    z-index: 1;
+    font: 600 clamp(13px, 5.1cqw, 19px)/1.1 var(--type);
+    padding: 0.25em 1em 0.23em;
+    letter-spacing: 0.025em;
+    color: #ffe6ac;
+    background: var(--paint);
+    box-shadow: 0 1px 0 #794320;
+    border: 1px solid #f4be67;
+    border-radius: 3px;
+  }
+  & .dh-name {
+    font: 600 clamp(19px, 8.55cqw, 32px)/1.03 var(--face-display);
+    margin: 4.2cqw 2cqw 0;
+    text-wrap: balance;
+  }
+  & .dh-rules {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    gap: 0.26em;
+    width: 92%;
+    margin: 2.3cqw 0 3cqw;
+    font: 500 clamp(14px, 5.7cqw, 22px)/1.22 var(--face-display);
+    text-wrap: pretty;
+  }
+  & .dh-rules::before {
+    content: '';
+    width: 70%;
+    height: 2.7cqw;
+    margin-bottom: 1.3cqw;
+    background: linear-gradient(90deg, transparent, #a95025 45% 55%, transparent);
+    clip-path: polygon(0 44%, 47% 44%, 50% 0, 53% 44%, 100% 44%, 100% 56%, 53% 56%, 50% 100%, 47% 56%, 0 56%);
+  }
+  & .dh-keyword {
+    font: 600 0.9em/1.2 var(--type);
+    color: var(--paint);
+  }
+  &[data-kind='discovery'] .dh-effect {
+    font-weight: 600;
+    font-size: 1.1em;
+    color: var(--paint);
+  }
+  & .dh-seat {
+    width: 94%;
+    font-size: clamp(12px, 4.65cqw, 18px);
+    margin-top: auto;
+  }
+  & .dh-seat .card-stamp {
+    margin: 0;
+    min-height: 18px;
+    line-height: 18px;
+  }
+  & .dh-footer {
+    width: 90%;
+    margin-top: 2.2cqw;
+    padding-top: 2.1cqw;
+    border-top: 1px solid #9e602665;
+    font: 600 clamp(13px, 5cqw, 20px)/1.16 var(--type);
+    color: var(--paint);
+    text-wrap: balance;
+  }
+  &:is([data-kind='belief'], [data-kind='discovery']) .dh-footer {
+    font: italic 500 clamp(14px, 5.4cqw, 21px)/1.18 var(--face-display);
+  }
+  &[data-kind='greatPerson'] .dh-rules {
+    font-size: clamp(14px, 5.4cqw, 20px);
+  }
+  & .offer-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-height: 58px;
+    margin: 0;
+    padding: 11px 20px;
+    border: 0;
+    color: var(--cream);
+    text-shadow: 1px 2px 2px #220918;
+    background:
+      var(--grain) center / 460px,
+      linear-gradient(114deg, #502934, #2a1529);
+    background-blend-mode: soft-light, normal;
+    border-top: 1px solid #d8a356;
+    border-radius: 0 0 5px 5px;
+  }
+  & .offer-foot-left:empty {
+    display: none;
+  }
+  & .offer-foot-left,
+  & .offer-foot-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 1 auto;
+    margin-left: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  & .offer-foot-left:not(:empty) {
+    margin-right: auto;
+  }
+  & .offer-foot .btn {
+    min-height: 36px;
+    padding: 8px 15px;
+    border-radius: 4px;
+    font: 600 clamp(14px, 1.8dvh, 17px)/1.25 var(--face-ui);
+    letter-spacing: normal;
+    border: 1px solid #d5b27899;
+    background: #251525;
+    color: var(--cream);
+    box-shadow: none;
+    text-shadow: none;
+    transform: none;
+    transition: background-color 100ms, border-color 100ms;
+  }
+  & .offer-foot .offer-answer-label {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  & .offer-foot .offer-take {
+    max-width: 80vw;
+    white-space: normal;
+    background: #efc480;
+    border-color: #efc480;
+    color: #29141d;
+    font-weight: 700;
+  }
+  & .offer-foot .offer-answer:enabled:hover,
+  & .offer-head .offer-look:hover {
+    background: #432535;
+    border-color: var(--gold);
+  }
+  & .offer-foot .offer-take:enabled:hover {
+    background: #ffda96;
+    border-color: #ffda96;
+  }
+  & .offer-foot .btn:disabled {
+    opacity: 0.5;
+  }
+  & .offer-foot .btn:focus-visible,
+  & .offer-head .offer-look:focus-visible {
+    outline: 2px solid var(--cream);
+    outline-offset: 3px;
+  }
+  & .offer-purse {
+    font: 500 14px/1.15 var(--face-ui);
+    color: var(--cream);
+    max-width: 25ch;
+  }
+
+  & .offer-purse.wanting {
+    color: #ffb498;
+  }
+  & .offer-slip {
+    background: #f6e3b5;
+    color: #22162f;
+    border-radius: 3px;
+    padding: 3px;
+  }
+}
+.dh-table > .dh-offer {
+  position: absolute;
+  z-index: 1;
+}
+.dh-table {
+  & .dh-samples {
+    position: absolute;
+    z-index: 3;
+    left: 2vw;
+    top: 1.5dvh;
+    background-color: #20172f;
+    color: var(--cream);
+    border: 1px solid #e1ae52;
+    border-radius: 4px;
+    padding: 5px 9px;
+    font: 600 13px/1 var(--face-ui);
+  }
+  & .dh-result :is(a, button) {
+    padding: 8px 15px;
+    background: #251525;
+    border-radius: 4px;
+    color: var(--cream);
+    font: 600 clamp(14px, 1.8dvh, 17px)/1.25 var(--face-ui);
+    border: 1px solid #d5b27899;
+  }
+  & .dh-result .dh-again {
+    background: #efc480;
+    color: #29141d;
+    font-weight: 700;
+  }
+  & .dh-result:not([hidden]) {
+    position: absolute;
+    inset: 27% 5% 35%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    align-content: center;
+    text-align: center;
+  }
+  & .dh-result h2 {
+    flex-basis: 100%;
+    font-size: var(--dh-title);
+    text-shadow: 1px 2px 3px #0b122f;
+  }
+}
+@media (max-width: 900px) {
+  .offer-overlay.dh-offer:not([hidden]) {
+    & .offer-sheet.is-dressed {
+      width: 95vw;
+    }
+    & .offer-head {
+      padding: 10px 40px 0;
+    }
+    & .offer-head .offer-look {
+      right: 5px;
+      top: 6px;
+    }
+    & .offer-options[data-face='dressed'] {
+      --dh-width: clamp(202px, min(72vw, 30dvh), 263px);
+    }
+    & .offer-foot {
+      gap: 10px;
+      padding: 12px;
+    }
+    & .offer-foot-left:not(:empty) {
+      margin-right: 0;
+    }
+    & .offer-foot .btn {
+      padding: 9px 12px;
+    }
+    & .offer-foot-left,
+    & .offer-foot-right {
+      gap: 8px;
+    }
+    & .offer-purse {
+      max-width: 46vw;
+      font-size: 13px;
+    }
+    & .offer-foot-left .offer-answer {
+      font-size: 14px;
+    }
+    & .offer-foot-right .offer-take {
+      flex: 1 1 156px;
+      text-wrap: balance;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offer-overlay.dh-offer:not([hidden]) .offer-options[data-face='dressed'] .offer-option {
+    transition: none;
+  }
+}

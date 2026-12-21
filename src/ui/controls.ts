@@ -7546,9 +7546,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * of the mid-turn windfalls that route through `settleCultureWindfall`
    * (clearing a camp, a ruin, a completed improvement, a finished tech) — a
    * check that only ran inside `endTurn` would miss every one of those. The
-   * tier a first draft lands on is always 1: `settleDraft` deals an Order at
-   * every draft and never a government before whatever tier the ladder first
-   * gates one at, so "drafts went from 0 to nonzero" is unambiguous.
+   * first draft is always an Order, before the first government milestone,
+   * so "drafts went from 0 to nonzero" is unambiguous.
    *
    * `statecraftDraftAnnounced` is the flag, not a before/after snapshot,
    * because the moment worth catching can be several commands after the one

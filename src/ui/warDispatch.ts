@@ -73,6 +73,7 @@ export function createWarDispatch(options: {
     draw:()=>{
       if(!current)return;
       body.replaceChildren();
+      overlay.dataset.by = String(current.byId);
       const title=element('h2','',`${current.name} has declared war on you.`);title.id='war-dispatch-title';body.append(title);
       // The dispatch and its turn are a fact under the title (batch SS1).
       body.append(element('p','eyebrow title-fact',`Urgent dispatch · Turn ${current.turn}`));

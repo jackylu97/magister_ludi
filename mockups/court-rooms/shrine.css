@@ -1,0 +1,262 @@
+/* The two groups occupy the same 3D viewport. The title and tally stay
+   level. Only the surfaces of the individual votives follow the camera. */
+#faith .bo-main {
+  display: grid;
+  grid-template-rows: max-content minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: clamp(14px, 2.1vh, 28px) 0 3px;
+}
+#faith .bo-main .bo-stats {
+  margin: 0 2.2vw;
+  width: auto;
+}
+#faith .bo-main .bo-stat.is-wide .bo-pay {
+  gap: clamp(7px, 0.8vw, 14px);
+  font-size: clamp(15px, 1.45vw, 26px);
+}
+#faith .bo-block {
+  grid-area: 2 / 1;
+  position: relative;
+  overflow: clip;
+  padding: 0;
+  margin: 0 12px;
+  pointer-events: none;
+  min-width: 0;
+  min-height: 0;
+}
+#faith .bo-hd {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  gap: 11px;
+  top: 5.5%;
+  margin: 0;
+  color: #ffdb8f;
+  font-size: clamp(16px, 2.2vh, 24px);
+}
+#faith .is-beliefs .bo-hd {
+  top: 95.1%;
+}
+#faith .bo-hd small {
+  color: #f8e3c9;
+  font-size: clamp(11px, 1vw, 15px);
+}
+#faith .bo-hd:before,
+#faith .bo-hd:after {
+  content: '';
+  height: 1px;
+  width: clamp(24px, 4vw, 80px);
+  background: linear-gradient(90deg, transparent, #d0a15e);
+}
+#faith .bo-hd:after {
+  transform: scaleX(-1);
+}
+/* A gold dedication and the effect share the carved rail below the altar. */
+#faith .bo-cap {
+  gap: clamp(8px, 1.55vw, 24px);
+  padding-inline: 3vw;
+}
+#faith .bo-cap::before,
+#faith .bo-cap::after {
+  content: '';
+  flex: 0 1 clamp(32px, 6vw, 106px);
+  height: 12px;
+  background: linear-gradient(90deg, transparent, #e4ae68 86%, #ffe193);
+  clip-path: polygon(0 45%, calc(100% - 10px) 45%, calc(100% - 6px) 0,
+    100% 50%, calc(100% - 6px) 100%, calc(100% - 10px) 55%, 0 55%);
+}
+#faith .bo-cap::after {
+  transform: scaleX(-1);
+}
+#faith .bo-cap .rt-say {
+  font: 400 clamp(15px, 2vh, 21px)/1.18 var(--face-card-text);
+  color: #ffeed3;
+  text-shadow: 0 1px 2px #180a1b;
+  text-wrap: balance;
+}
+#faith .bo-cap .rt-say:not(:has(.rt-say-lead)) {
+  font-style: italic;
+  color: #efcea5;
+}
+#faith .bo-cap .rt-say-lead {
+  color: #ffcf7e;
+  font: 500 1.1em/1.1 var(--face-card-title);
+  letter-spacing: 0.025em;
+  margin-right: 0.38em;
+}
+#faith .bo-cap .rt-n {
+  margin-left: 0.12em;
+  font-size: 0.91em;
+}
+#faith .bo-cap .rt-n + .yield-mark {
+  color: inherit;
+  margin-inline: 0.12em;
+  vertical-align: -0.1em;
+}
+#faith .bo-cap .rt-say.wanting {
+  color: #ffb69f;
+}
+#faith .bo-sep {
+  display: none;
+}
+#faith .bo-row .bo-tablet,
+#faith .bo-row .bo-ghost {
+  width: 168px;
+  height: 222px;
+  min-height: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  transform-origin: 0 0;
+  transform: scale(0);
+  transition: none;
+  flex: none;
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: #ffebbd;
+}
+#faith .bo-row .bo-tablet {
+  --ink: #ffe5aa;
+  --y-gold: var(--y-gold-lit);
+  --y-food: var(--y-food-lit);
+  --y-faith: var(--y-faith-lit);
+  --y-sci: var(--y-sci-lit);
+  --y-cul: var(--y-cul-lit);
+  --y-prod: var(--y-prod-lit);
+}
+#faith .bo-row .faith-window {
+  position: relative;
+  align-self: center;
+  width: 148px;
+  height: 148px;
+  border: 1px solid #f5bf70;
+  border-radius: 50% 50% 2% 2%;
+  box-shadow: none;
+  transition:
+    filter 0.18s,
+    box-shadow 0.18s;
+}
+#faith .is-gods .bo-tablet .faith-window {
+  border-radius: 50%;
+}
+/* The gilt rim casts a shallow shadow into the picture. Keep the plaque,
+   yield marks and empty niches clear of the coloured light. */
+#faith .bo-tablet .faith-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(126deg, #ffb45531, #ffd8930d 47%, #26204d26 54%, #17143357);
+  box-shadow:
+    inset 3px 5px 0 #150d3b40,
+    inset 0 -2px 1px #ffcc7540;
+}
+#faith .bo-tablet:is(:hover, :focus-visible) .faith-window::after {
+  opacity: 0.63;
+}
+#faith .bo-tablet:is(:focus-visible, :hover) .faith-window {
+  filter: brightness(1.1);
+  box-shadow: 0 0 0 2px #ffdf91;
+}
+#faith .bo-tablet .rt-tablet-name {
+  margin: 0;
+  padding: 4px 4px 0;
+  min-height: 0;
+  flex: 1;
+  line-height: 0.98;
+  color: inherit;
+  font-size: 21px;
+}
+#faith .bo-tablet:is(:hover, :focus-visible) .rt-tablet-name {
+  color: #fff9d5;
+}
+#faith .bo-tablet .ip-plate {
+  height: 26px;
+  margin: 0 auto 5px;
+  padding: 0 0 3px;
+  border: none;
+  overflow: visible;
+}
+#faith .bo-tablet .ip-plate.is-idle {
+  display: none;
+}
+#faith .bo-tablet .ip-plate .ip-yf {
+  font-size: 21px;
+}
+#faith .bo-row .bo-ghost {
+  padding: 23px 8px 5px;
+  border: 1.5px dashed #fdce835c;
+  font-size: 17px;
+  color: #f7dec5;
+  gap: 9px;
+  text-wrap: balance;
+}
+#faith .bo-ghost:before {
+  content: '✧';
+  font: 400 32px/1 var(--face-name);
+  color: #ffe097;
+}
+#faith .bo-ghost-title {
+  font-size: 20px;
+  color: #f5ce87;
+}
+#faith .bo-ghost:has(.bo-next-act):before {
+  display: none;
+}
+#faith .bo-ghost .rt-light {
+  font-size: 15px;
+  padding: 4px 7px;
+}
+#faith .bo-next-refusal {
+  font: 500 13px/1.05 var(--face-ui);
+  color: #ffc6ab;
+}
+@media (max-height: 785px) {
+  #faith .bo-main {
+    --u: 1px;
+  }
+}
+
+#faith .bo-row .ip-stripes {
+  display: none;
+}
+#faith .bo-ghost:has(.bo-next-act) .bo-ghost-text {
+  font-size: 14px;
+}
+#faith .bo-ghost:has(.bo-next-act) {
+  gap: 4px;
+  padding-top: 31px;
+}
+
+#faith .is-gods .bo-ghost {
+  border: none;
+  padding: 0;
+  gap: 0;
+}
+#faith .is-gods .bo-ghost:before {
+  display: none;
+}
+#faith .is-gods .bo-ghost-title {
+  position: absolute;
+  top: 105px;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+#faith .is-gods .bo-ghost-text {
+  margin: 148px 7px 0;
+  line-height: 1.08;
+}
+#faith .is-gods .bo-ghost:has(.bo-ghost-bar) .bo-ghost-text {
+  font-size: 13.5px;
+  letter-spacing: -0.03em;
+}
+#faith .is-gods .bo-ghost-bar {
+  margin-top: 4px;
+}

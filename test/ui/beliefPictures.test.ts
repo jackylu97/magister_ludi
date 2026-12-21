@@ -85,7 +85,7 @@ describe('the belief window', () => {
     }
   });
 
-  it('is the one window the three surfaces draw', () => {
+  it('uses the same painting for the shrine, In play and the draft', () => {
     // Only the window's own module asks which picture a belief has.
     for (const name of ['bonusesTab.ts', 'inPlayForms.ts', 'offerCard.ts', 'offerFaces.ts', 'main.ts']) {
       expect(uiSource(name), name).not.toContain('beliefPicture(');
@@ -98,6 +98,7 @@ describe('the belief window', () => {
     );
     const main = uiSource('main.ts');
     const offer = main.slice(main.indexOf('function showReligionOffer('), main.indexOf('function showGreatPersonOffer('));
-    expect(offer).toContain('picture: () => beliefWindowNode(id),');
+    expect(offer).toContain('draftFace(beliefPrint(id, offer.pool), index)');
+    expect(braceBody(uiSource('draftFaces.ts'), 'function beliefPrint(')).toContain('image: beliefPictureUrl(id)');
   });
 });

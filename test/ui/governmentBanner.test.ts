@@ -167,13 +167,12 @@ describe('one size in a hand', () => {
 describe('the government offer keeps its behaviour', () => {
   const OFFER = braceBody(MAIN, 'if (sc.pendingGovernment !== undefined) {');
 
-  it('deals the banners on the crown’s back, one under another, and sends the same command', () => {
+  it('deals government cards side by side on the crown’s back and sends the same command', () => {
     expect(OFFER).toContain("back: () => offerBackNode('crown'),");
     expect(OFFER).toContain("takeVerb: 'Swear',");
-    expect(OFFER).toContain('shape: GOVERNMENT_HAND_SHAPE,');
-    expect(OFFER).toContain('stacked: true,');
-    expect(OFFER).toContain('fitHand: fitGovernmentHand,');
-    expect(OFFER).toContain('dress: () => governmentOfferFace(id, chairLayoutUnder(game.state, seat, id)),');
+    expect(OFFER).toContain("kind: 'government',");
+    expect(OFFER).not.toContain('stacked: true,');
+    expect(OFFER).toContain('dress: () => draftFace(governmentPrint(id, chairLayoutUnder(game.state, seat, id)), index),');
     // The stamp is asked once at the deal, as before.
     expect(OFFER).toContain("...cardStamp(seat, { kind: 'government', id }),");
     expect(OFFER).toContain("const result = send({ type: 'adoptGovernment', playerId: seat, choiceIndex: index });");

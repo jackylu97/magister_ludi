@@ -78,8 +78,9 @@
          answer byte for byte the same config for the same choices. The step
          logic is src/ui/landingFlow.ts; the stylesheet does the showing.
          ============================================================ -->
+    <style>.landing-stage[data-court-loading] { visibility: hidden }</style>
     <div id="landing" data-step="title" data-title-art="painting">
-      <div class="landing-stage">
+      <div class="landing-stage" data-court-loading>
         <!-- ---- step one of three: the title -------------------------------
              Frame a8 of the Quiet Table boards, which the user approved on
              2026-11-19 ("great, i like this"; the ruling is in

@@ -31,8 +31,10 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * 2026-12-21 (a science building in each age, no building needs another),
  * seat 0 begins its Projection on turn 97 and wins on turn 104, so the
  * standard turn moved from 113 to 95 and the window is turns 95 to 99.
+ * With a single government hand at each milestone, the first Projection
+ * begins on turn 111. Record turns 108 and 112 to cover its start.
  */
-export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 95 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 108 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

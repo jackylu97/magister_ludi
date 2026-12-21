@@ -1,0 +1,257 @@
+/* Prototype controls live in the gap between the Council link and totals. */
+.archive-switch {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 5px;
+  background: #1b0e18c9;
+  box-shadow:
+    0 1px #e7ad6d5c,
+    inset 0 2px 4px #0a0412;
+}
+.archive-switch button {
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  color: #e9c7a9;
+  font: 600 13px var(--face-ui);
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.archive-switch button:hover {
+  color: #fff3bd;
+}
+.archive-switch button[aria-pressed='true'] {
+  background: #e7b973;
+  color: #381b25;
+  box-shadow:
+    inset 0 1px #fff3bd,
+    0 2px #692f26;
+}
+@media (max-width: 1300px) {
+  #orders #inplay-overlay .statecraft-head {
+    gap: 9px;
+  }
+  #orders .archive-switch button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  #orders #inplay-overlay .ip-link kbd {
+    display: none;
+  }
+  #orders #inplay-overlay .council-totals {
+    gap: 3px 8px;
+  }
+  #orders #inplay-overlay .council-total-fig {
+    font-size: 14px;
+  }
+}
+#orders:not([data-theme='book']) #inplay-body {
+  margin: 0 -24px;
+  animation: none;
+}
+#orders:not([data-theme='book']) #inplay-body .ip-cloth {
+  display: block;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+#orders:not([data-theme='book']) #inplay-body .ip-stacks,
+#orders:not([data-theme='book']) #inplay-body .ip-cloth:not([data-laws]) .ip-left {
+  display: none;
+}
+#orders:not([data-theme='book']) #inplay-body .ip-left {
+  position: absolute;
+  inset: 2% auto auto 2%;
+  width: clamp(226px, 19vw, 350px);
+  background: #efd3a0;
+  border: 4px double #622a23;
+  border-radius: 5px;
+  padding: 12px;
+  max-height: 95%;
+  overflow: auto;
+  box-sizing: border-box;
+  z-index: 4;
+  box-shadow: 0 7px 26px #13091edb;
+}
+#orders .archive-close {
+  cursor: pointer;
+  color: #773222;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  margin: 0 0 6px auto;
+  flex: none;
+  height: 26px;
+  width: 26px;
+  font: 18px var(--face-ui);
+  padding: 0;
+}
+#orders:not([data-theme='book']) #inplay-body .ip-tray {
+  bottom: 2%;
+  left: 2%;
+  right: 2%;
+}
+.archive-display {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.archive-seal {
+  position: absolute;
+  border: 0;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  color: #ffedc1;
+  padding: 0;
+  cursor: pointer;
+}
+.archive-title,
+.archive-summary {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+}
+.archive-title {
+  font: clamp(19px, 1.66vw, 33px)/1.12 var(--face-card-title);
+  gap: 0.44em;
+}
+.archive-count {
+  font: 600 0.72em/1 var(--face-ui);
+  font-variant-numeric: tabular-nums;
+  color: #ffd080;
+}
+.archive-summary {
+  font: 600 clamp(13px, 1.02vw, 20px)/1.25 var(--face-ui);
+  gap: 9px;
+}
+#orders .archive-summary :is(.of-pay-fig, .court-power) {
+  font-size: 1em;
+  color: #f4dcba;
+  gap: 3px;
+}
+#orders #inplay-body .archive-summary [data-voice='food'] {
+  color: #a4db99;
+}
+#orders #inplay-body .archive-summary [data-voice='production'] {
+  color: #f6b780;
+}
+#orders #inplay-body .archive-summary [data-voice='gold'] {
+  color: #ffdf85;
+}
+#orders #inplay-body .archive-summary [data-voice='culture'] {
+  color: #ddb6ff;
+}
+#orders #inplay-body .archive-summary [data-voice='science'] {
+  color: #9bc8ff;
+}
+#orders #inplay-body .archive-summary [data-voice='faith'] {
+  color: #f4a6cc;
+}
+#orders .archive-summary .court-power {
+  color: #ffa79a;
+}
+.archive-seal:not(:hover):not(:focus-visible):not([aria-expanded='true']) .archive-summary {
+  opacity: 0.92;
+}
+.archive-seal:is(:hover, :focus-visible, [aria-expanded='true']) .archive-title,
+[data-voice-open] .archive-seal.lit .archive-title {
+  color: #fff5ba;
+}
+[data-voice-open] .archive-seal:not(.lit) {
+  opacity: 0.54;
+}
+.archive-empty {
+  font:
+    italic 1em Georgia,
+    serif;
+  opacity: 0.8;
+}
+[data-theme='cabinet'] .archive-seal {
+  container-type: size;
+}
+[data-theme='cabinet'] .archive-seal .archive-title {
+  font-size: clamp(13px, min(7.15cqw, 8.1cqh), 33px);
+  top: 64%;
+  color: #421923;
+}
+[data-theme='cabinet'] .archive-count {
+  color: #743416;
+}
+[data-theme='cabinet'] .archive-summary {
+  top: 79.5%;
+}
+[data-theme='cabinet'] .archive-seal:is(:hover, :focus-visible, [aria-expanded='true'], .lit) .archive-title {
+  color: #551425;
+}
+[data-theme='tapestry'] .archive-title {
+  top: 43%;
+  font-size: clamp(14px, 1.39vw, 27px);
+  display: block;
+}
+[data-theme='tapestry'] .archive-count {
+  position: absolute;
+  display: block;
+  left: 0;
+  width: 100%;
+  top: 153%;
+  font-size: 0.85em;
+}
+[data-theme='tapestry'] .archive-summary {
+  top: 54%;
+  transform: none;
+  display: grid;
+  gap: clamp(5px, 1.35vh, 19px);
+  justify-items: center;
+  color: #ffeac7;
+  font: clamp(13px, 1.04vw, 19px)/1.15 var(--face-card-title);
+}
+[data-theme='tapestry'] .archive-word {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  width: 88%;
+  text-wrap: balance;
+}
+[data-theme='tapestry'] .archive-rest {
+  color: #ffda90;
+  font: 500 0.88em var(--face-ui);
+}
+[data-theme='atlas'] .archive-title {
+  top: 72%;
+  letter-spacing: 0.035em;
+}
+[data-theme='atlas'] .archive-summary {
+  top: 88%;
+  font-size: clamp(13px, 1vw, 18px);
+}
+@media (max-height: 760px) {
+  [data-theme='tapestry'] .archive-summary {
+    gap: 5px;
+    font-size: 13px;
+  }
+  [data-theme='tapestry'] .archive-title {
+    font-size: 17px;
+  }
+  [data-theme='atlas'] .archive-title {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .archive-display {
+    animation: study-appear 250ms ease-out;
+  }
+  @keyframes study-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

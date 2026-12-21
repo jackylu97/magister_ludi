@@ -153,7 +153,7 @@ describe("the hand's price (reading 11)", () => {
     const done = settleDraft(state, player);
     expect(done).not.toBeNull();
     expect(player.statecraft.pendingOrder?.price).toBe(cost);
-    expect(done!.offer.price).toBe(cost);
+    expect(done!.offer?.price).toBe(cost);
     expect(player.culturePool).toBe(4);
   });
 

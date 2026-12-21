@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Sunlit Court · Magister Ludi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz@0,6..72;1,6..72&family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+    <link rel="stylesheet" href="./table.css" />
+  </head>
+  <body>
+    <canvas id="chamber" aria-label="Wager board and seven-bead abacus in the sunlit court"></canvas>
+    <div id="finish"></div>
+    <main>
+      <header>
+        <div class="age">Age III <span>Turn 75</span></div>
+        <a class="btn" id="work-study" href="../court-rooms/#work" hidden>The Great Work</a>
+        <button id="switch" class="btn">
+          <span class="destination">The Abacus</span><span class="count"></span>
+        </button>
+      </header>
+      <nav id="finishes" aria-label="Painting study" hidden>
+        <button value="original" aria-keyshortcuts="1">Original</button>
+        <button value="painted" aria-keyshortcuts="2">Painted</button>
+        <button value="gouache" aria-keyshortcuts="3">Gouache</button>
+        <button value="fresco" aria-keyshortcuts="4">Fresco</button>
+      </nav>
+      <nav id="seats" aria-label="Players"></nav>
+      <nav id="marks" aria-label="Wager milestones" hidden></nav>
+      <div id="compact" hidden>
+        <button class="btn" id="previous" aria-label="Previous track">‹</button><span></span
+        ><button class="btn" id="next" aria-label="Next track">›</button>
+      </div>
+      <section id="detail" class="simple">
+        <div class="summary" aria-live="polite">
+          <span id="note"></span>
+          <div id="metric">“What will you wager, Lorenzo?”</div>
+          <div id="desc"></div>
+        </div>
+        <button id="commit" class="btn btn-primary">Choose a wager</button>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

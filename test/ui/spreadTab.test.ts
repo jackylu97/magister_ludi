@@ -275,6 +275,22 @@ describe('the rail and the call', () => {
     }
   });
 
+  it('only shows Knights Templar after Holy Order, even when the faith bank is empty', () => {
+    const { state, ours } = faithTabsWorld();
+    const player = playerById(state, 0)!;
+    player.techsResearched.push('theWheel');
+    bumpRevision(state);
+    const templars = () => scene(state).scene.rail.find((unit) => unit.type === 'knightsTemplar');
+    expect(templars()).toBeUndefined();
+
+    ours.enhancer.push('holyOrder');
+    bumpRevision(state);
+    expect(templars()).toMatchObject({ shut: null, short: false });
+    player.faithPool = 0;
+    bumpRevision(state);
+    expect(templars()?.price).toBeGreaterThan(0);
+  });
+
   it('prices each portrait in the capital, and shuts one no town can call with the gate’s sentence', () => {
     const { state, uruk } = faithTabsWorld();
     const { scene: shown } = scene(state);

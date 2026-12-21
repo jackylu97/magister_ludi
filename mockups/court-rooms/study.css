@@ -1,0 +1,417 @@
+body:not([data-room='reliquary']) #collection {
+  display: none;
+}
+[data-room='reliquary'] .where {
+  margin-right: auto;
+}
+[data-room='reliquary'] #finish {
+  background:
+    linear-gradient(0deg, #0c0d25d9, transparent 22%, transparent 78%, #150c254d),
+    radial-gradient(ellipse at center, transparent 49%, #190c2959 94%, #160a25a1);
+}
+#reliquary {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 1.5% 3.1vh;
+  gap: clamp(15px, 3vw, 48px);
+}
+#families {
+  gap: 4px;
+}
+#families .btn {
+  padding-inline: clamp(7px, 0.8vw, 14px);
+}
+#families button:disabled {
+  opacity: 0.73;
+  cursor: default;
+}
+.family-size {
+  font: 500 0.9em var(--face-num);
+  margin-left: 0.5em;
+  opacity: 0.77;
+}
+#person {
+  width: clamp(168px, 15vw, 235px);
+}
+.people button {
+  font: 25px/0.7 var(--face-name);
+  padding: 5px 12px;
+}
+#inscription {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  transform-origin: top left;
+  background: radial-gradient(ellipse at 42% 36%, #fff8e1, #f4dfb4 76%, #ecc791);
+  color: var(--ink);
+  pointer-events: auto;
+  container-type: inline-size;
+  outline: 1px solid var(--edge);
+  outline-offset: -9px;
+  padding: 15px;
+  text-align: center;
+  font: 500 var(--size-ui)/1.32 var(--face-ui);
+}
+#inscription::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  opacity: 0.26;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+#legacy-page,
+#renown-page {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #94573399 transparent;
+  padding: 3cqw 5cqw;
+}
+#legacy-page {
+  display: flex;
+  flex-direction: column;
+  gap: 3.4cqw;
+  justify-content: safe center;
+}
+#inscription :where(button:not(.btn)) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+#inscription .rubric,
+#reading .rubric {
+  font: 600 clamp(11px, 3.55cqw, 17px)/1.25 var(--face-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--rubric);
+  margin: 0;
+}
+#inscription h2 {
+  font: 400 clamp(25px, 9cqw, 48px)/1 var(--face-display);
+  color: var(--ink);
+  margin: 0;
+}
+#inscription .legacy-title {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+}
+.legacy-title::before,
+.legacy-title::after {
+  content: '';
+  width: 13cqw;
+  height: 7px;
+  background: linear-gradient(#9f4b26, #9f4b26) left center/100% 1px no-repeat;
+}
+#inscription .clauses {
+  display: grid;
+  gap: 0.4em;
+}
+#inscription .effect,
+#inscription blockquote {
+  margin: 0;
+  font: 500 clamp(16px, 4.75cqw, 24px)/1.32 var(--face-ui);
+  text-wrap: pretty;
+}
+#inscription blockquote {
+  font: italic clamp(14px, 4.7cqw, 23px)/1.24 var(--face-display);
+  color: #85402b;
+  text-wrap: balance;
+}
+.impact {
+  display: grid;
+  gap: 6px;
+  padding-block: 3.3cqw;
+  border-block: 1px solid var(--rule);
+}
+#reading .impact {
+  padding: 13px 0;
+}
+.returns {
+  display: flex;
+  gap: 8px 5cqw;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.income {
+  display: grid;
+  gap: 2px;
+  font: 600 clamp(12px, 3.8cqw, 18px)/1.15 var(--face-ui);
+  text-transform: capitalize;
+}
+.income strong {
+  font: 600 clamp(20px, 7cqw, 36px)/1.1 var(--face-num);
+}
+.income.science {
+  color: #204a9c;
+}
+.income.culture {
+  color: #762974;
+}
+.income.gold {
+  color: #925400;
+}
+.income.production {
+  color: #9a411c;
+}
+.income.food {
+  color: #3d6820;
+}
+.income.faith {
+  color: #135f66;
+}
+.quiet {
+  color: var(--ink-soft);
+}
+#inscription #open-renown {
+  padding: 3cqw;
+  border-top: 1px solid #a6683f80;
+  background: #a6693315;
+}
+
+#inscription #open-renown:hover {
+  background: #9c5f3929;
+}
+#open-renown .rel-renown-pool {
+  font-size: clamp(12px, 4.1cqw, 19px);
+  gap: 0.42em;
+}
+#open-renown .rel-renown-pool-figure {
+  margin-left: auto;
+}
+#open-renown .rel-renown-bar {
+  margin-top: 7px;
+}
+#open-renown .rel-renown-fill {
+  background: #be7b24;
+}
+.renown-rate {
+  font-weight: 600;
+  color: #88501f;
+}
+#open-renown .rel-renown-pool::after {
+  content: '';
+  width: 0.42em;
+  height: 0.42em;
+  margin-inline: 0.28em;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(-135deg);
+}
+
+#renown-page {
+  order: -1;
+  padding: 0 3cqw 3cqw;
+  text-align: left;
+}
+#renown-page h3.rubric {
+  margin: 1.3em 0 0.6em;
+}
+#renown-page .btn {
+  margin-top: 0.75em;
+}
+#renown-page .renown-odds-row {
+  font-size: var(--size-ui);
+}
+#renown-page .renown-odds-fill {
+  background: var(--deep-lapis);
+}
+#reading {
+  container-type: inline-size;
+  width: min(92vw, 490px);
+  max-width: 92vw;
+  max-height: 90dvh;
+}
+
+#reliquary.stacked {
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-bottom: 2vh;
+}
+#reliquary.stacked #inscription {
+  position: relative;
+  order: 2;
+  height: 36vh;
+  width: min(94%, 510px);
+  padding: 12px;
+}
+.stacked #families {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.stacked #families .btn {
+  min-height: 28px;
+  font-size: 12px;
+  padding: 5px 7px;
+}
+.stacked #legacy-page {
+  gap: 9px;
+  padding: 5px 12px;
+}
+.stacked #inscription .legacy-title {
+  font-size: 23px;
+}
+.stacked #inscription .effect {
+  font-size: 17px;
+}
+.stacked .impact {
+  padding: 6px;
+}
+.stacked #inscription #open-renown {
+  padding: 7px;
+}
+.stacked #inscription blockquote {
+  font-size: 15px;
+}
+#reliquary[hidden],
+#reliquary [hidden] {
+  display: none;
+}
+#inscription .expand {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 28px;
+  height: 28px;
+  font: 21px/1 var(--face-ui);
+  color: #85402b;
+  z-index: 1;
+}
+#inscription .expand:hover {
+  background: #b1753c25;
+}
+#inscription .rel-renown-pool {
+  line-height: 1.18;
+}
+#inscription #open-renown[aria-expanded='true'] .rel-renown-pool::after {
+  transform: rotate(45deg);
+}
+#inscription .renown-odds-bag {
+  margin-top: 4px;
+  font-size: var(--size-ui);
+}
+
+@container (max-width: 300px) {
+  #legacy-page {
+    padding-inline: 2cqw;
+    gap: 2.8cqw;
+  }
+  #open-renown .rel-renown-pool {
+    gap: 4px;
+    font-size: 12px;
+  }
+  #inscription .expand {
+    top: 12px;
+    right: 12px;
+  }
+  #inscription .impact {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 770px) {
+  .stacked #legacy-page {
+    gap: 5px;
+    padding: 2px 7px;
+  }
+  .stacked #inscription .effect {
+    font-size: 16px;
+  }
+  .stacked #inscription .rubric {
+    font-size: 11px;
+  }
+  .stacked #inscription .legacy-title {
+    font-size: 20px;
+  }
+  .stacked .impact {
+    gap: 3px;
+    padding: 4px;
+  }
+  .stacked .income strong {
+    font-size: 18px;
+  }
+  .stacked #inscription blockquote {
+    font-size: 14px;
+  }
+}
+@media (max-height: 660px) {
+  .stacked #families {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+    pointer-events: auto;
+    padding-bottom: 4px;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  #reliquary.stacked {
+    width: 55%;
+    left: auto;
+  }
+  #reliquary.stacked #inscription {
+    height: 60vh;
+  }
+  #inscription .rel-renown-pool {
+    font-size: 11px;
+    gap: 3px;
+  }
+  #inscription #open-renown {
+    padding: 3px;
+  }
+  #inscription .rel-renown-pool-figure {
+    white-space: nowrap;
+  }
+  #inscription .expand {
+    top: 12px;
+    right: 12px;
+  }
+  #legacy-page {
+    padding: 12px 4px 8px;
+  }
+}
+@media (max-width: 1020px) {
+  #reliquary:not(.stacked) {
+    gap: 10px;
+  }
+  #families .btn {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .people {
+    gap: 4px;
+  }
+  #reliquary:not(.stacked) .people button {
+    padding-inline: 7px;
+  }
+  #person {
+    width: 145px;
+  }
+  #reliquary:not(.stacked) #families .btn {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 620px) {
+  [data-room='reliquary'] main > header {
+    flex-wrap: wrap;
+    top: 1.4%;
+  }
+  #collection {
+    order: 3;
+    margin-inline: auto;
+    min-height: 30px;
+    padding-block: 4px;
+  }
+}

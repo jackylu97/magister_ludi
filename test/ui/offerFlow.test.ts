@@ -33,6 +33,13 @@ function offerSource(name: string): string {
 }
 
 describe('the statecraft offer chain checks its results', () => {
+  it('only introduces Council chairs on the first Order hand', () => {
+    const offer = offerSource('showStatecraftOffer');
+    const lesson = offer.indexOf("event: 'statecraftOffer'");
+    expect(lesson).toBeGreaterThan(offer.indexOf('if (sc.pendingOrder !== undefined)'));
+    expect(lesson).toBeLessThan(offer.indexOf('if (sc.pendingDoctrine !== undefined)'));
+  });
+
   it('captures every statecraft pick result and guides on refusal', () => {
     for (const kind of [
       "'chooseOrder'",
@@ -105,7 +112,7 @@ describe('every statecraft offer carries a stamp', () => {
     expect(card).toContain('footnote: def.kernel');
     // Drawn as the great person card since Quiet Table's build stage 2, whose
     // seat the offer leaves empty.
-    expect(card).toContain('dress: () => greatPersonOfferFace(id),');
+    expect(card).toContain('dress: () => draftFace(recruitmentPrint(id), index),');
   });
 
   /**
@@ -311,7 +318,7 @@ describe('every draft deals a tarot face', () => {
     const offer = offerSource('showReligionOffer');
     // The plate is the belief's arched window (the user, 2026-11-21): its
     // vignette, or its drawn mark. It replaced the axis glyph.
-    expect(offer).toContain('picture: () => beliefWindowNode(id),');
+    expect(offer).toContain('dress: () => draftFace(beliefPrint(id, offer.pool), index),');
     expect(offer).not.toContain('emblemGlyph:');
     // A belief joins no Statecraft line, so it may not wear one of that deck's
     // seven drawings — the whole reason the glyph plate exists.
@@ -330,15 +337,14 @@ describe('every draft deals a tarot face', () => {
     // a Doctrine and a government, still read the thread.
     // Since Quiet Table's build stage 2 the Order draft draws the Council's
     // engraved face (`orderOfferFace`), a drawn face, which is dealt.
-    expect(offerSource('showStatecraftOffer')).toContain('dress: () => orderOfferFace(id),');
+    expect(offerSource('showStatecraftOffer')).toContain('dress: () => draftFace(orderPrint(id), index),');
     expect(OFFER_CARD).toContain('option.suit !== undefined');
-    // A government is offered on its banner since Quiet Table's frame 7, a
-    // drawn face, so the charter triple is still dealt; its banners stand one
-    // under another.
+    // All three statecraft choices, and discoveries, use the same illustrated face.
     expect(offerSource('showStatecraftOffer')).toContain(
-      'dress: () => governmentOfferFace(id, chairLayoutUnder(game.state, seat, id)),',
+      'dress: () => draftFace(governmentPrint(id, chairLayoutUnder(game.state, seat, id)), index),',
     );
-    expect(offerSource('showStatecraftOffer')).toContain('stacked: true,');
+    expect(offerSource('showStatecraftOffer')).toContain('dress: () => draftFace(doctrinePrint(id), index),');
+    expect(offerSource('showDiscoveryOffer')).toContain('dress: () => draftFace(discoveryPrint(payoff), index),');
     expect(MAIN).not.toContain('function governmentFace(');
     expect(OFFER_CARD).toContain('option.chairs !== undefined');
     // A deck's Doctrine wears its deck's suit and ink (batch C3,

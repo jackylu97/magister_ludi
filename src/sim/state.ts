@@ -797,7 +797,9 @@ import {
 // town that follows a religion. A v285 log names a `temple` that is now a
 // different building and an `amphitheater` that no longer exists, and
 // replays to different yields. Nothing is migrated.
-export const SCHEMA_VERSION = 286;
+// Version 287. A government milestone replaces the regular Order hand.
+// Earlier logs picked an extra card and used different random draws.
+export const SCHEMA_VERSION = 287;
 
 /**
  * One effect that expires on a city or a unit

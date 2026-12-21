@@ -1,0 +1,471 @@
+body[data-room='payouts'] :is(#chamber, #finish) {
+  display: none;
+}
+#payouts {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 48% 48%, #150b261a 25%, #06082f75 100%),
+    url('../../docs/plans/mockups/scholars-study/council-and-in-play/map-wide.jpg') center/cover;
+}
+#payouts[hidden],
+#payouts [hidden] {
+  display: none;
+}
+#payouts::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--grain) center/560px;
+  opacity: 0.35;
+  mix-blend-mode: soft-light;
+}
+#payouts .pay-top,
+#payouts .pay-playback,
+.pay-banks,
+.pay-bank,
+#payouts .pay-town,
+.pay-disc,
+.pay-delta,
+.pay-tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pay-top {
+  margin: 10px 12px 0;
+  position: relative;
+  padding: 12px 18px;
+}
+#payouts .pay-top h2 {
+  font-size: clamp(23px, 2.3vw, 46px);
+  margin-right: auto;
+}
+#payouts .pay-top .cp-button {
+  padding: 8px 12px;
+}
+.pay-banks {
+  gap: 1.4em;
+  margin-inline: 1em;
+}
+.pay-bank {
+  gap: 0.35em;
+  font: 600 1.18em var(--face-num);
+  padding: 4px;
+}
+#payouts [data-voice='gold'] {
+  --tone: #ffcf5b;
+}
+#payouts [data-voice='culture'] {
+  --tone: #e6b3ff;
+}
+#payouts [data-voice='production'] {
+  --tone: #ffaf54;
+}
+#payouts [data-voice='faith'] {
+  --tone: #ffa9d5;
+}
+#payouts :is(.pay-bank, .pay-delta, .pay-disc) {
+  color: var(--tone);
+}
+#payouts .yield-mark {
+  margin: 0;
+  width: 0.98em;
+  height: 0.98em;
+}
+.pay-ground {
+  position: relative;
+  flex: 1;
+}
+#payouts .pay-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+#payouts .pay-map:focus-visible {
+  outline-offset: -5px;
+}
+#payouts .pay-town {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  gap: 0.5em;
+  background: linear-gradient(#242d5b, #101530);
+  border: 1px solid #ffd988;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 2px #422431,
+    0 4px 8px #130e26ac;
+  color: #fff0cc;
+  padding: 0.4em 0.82em 0.4em 0.51em;
+  font: 600 clamp(13px, 1.3vw, 20px) var(--type);
+}
+#payouts .pay-town::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top: 7px solid #ffd988;
+}
+#payouts .pay-town .yield-mark {
+  color: #ffb259;
+}
+#payouts .pay-town.east {
+  left: 72%;
+  top: 72%;
+}
+#payouts .pay-town.west {
+  left: 28%;
+  top: 76%;
+}
+#payouts .pay-town:hover,
+#payouts .pay-lit {
+  filter: brightness(1.34) drop-shadow(0 0 10px #ffcc50);
+}
+#payouts .pay-layer,
+#payouts .pay-layer * {
+  pointer-events: none;
+}
+.pay-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pay-reveal,
+.pay-receipt,
+.pay-disc,
+.pay-delta,
+.pay-tick {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.pay-reveal {
+  transform-origin: center bottom;
+}
+.pay-reveal::before {
+  content: '';
+  position: absolute;
+  inset: -33%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ffb330e6 0%, #ffbc4773 39%, transparent 66%);
+}
+.pay-reveal .order-face {
+  --edge: #f2bd6d;
+  --shade: #45101a;
+  border: 1px solid #1f0d15;
+  outline: 1px solid var(--edge);
+  padding: 0.52em;
+  background: linear-gradient(140deg, var(--of-ink), var(--shade));
+  box-shadow:
+    inset 0 0 0 2px var(--edge),
+    0 4px 0 #8e431b,
+    2px 7px 0 #24152a,
+    8px 15px 19px #10072391;
+}
+.pay-reveal .order-face[data-ink='civic'] {
+  --shade: #132858;
+  --edge: #a1caff;
+}
+.pay-reveal .order-face[data-ink='military'] {
+  --edge: #ff9263;
+}
+.pay-reveal .order-face .of-in {
+  border: 0.1em solid #ffdd89b3;
+  color: #fff5d3;
+  background: transparent;
+}
+.pay-reveal .order-face .of-orn {
+  background-color: #ffdd95;
+  top: 0.64em;
+}
+.pay-reveal .of-rule,
+.pay-reveal .of-plate,
+.pay-reveal .of-pict > * {
+  display: none;
+}
+.pay-reveal .of-motto {
+  height: 3.26em;
+  justify-content: center;
+  margin: 0;
+  white-space: normal;
+  padding: 0.2em;
+}
+.pay-reveal .of-name {
+  font-size: 1.49em;
+  letter-spacing: 0;
+  line-height: 1.04;
+  white-space: normal;
+  text-wrap: balance;
+}
+.pay-reveal .order-face .of-pict {
+  flex: 1;
+  width: 100%;
+  margin: 0;
+  outline: none;
+  border: 0;
+  border-block: 0.12em solid #ffc776;
+  background:
+    var(--picture) center/contain no-repeat,
+    var(--sky) center/cover;
+}
+.pay-reveal .order-face .of-pay {
+  width: 100%;
+  margin: 0;
+  padding: 0.18em 0 0.24em;
+  border: 0;
+  font: 600 2.65em/1.15 var(--face-num);
+  background: linear-gradient(120deg, #edc88a, #fff2c9 30%, #f5dda4);
+}
+.pay-reveal .order-face .of-pay.charged {
+  box-shadow:
+    inset 0 0 0.66em #ffb332,
+    0 0 0.52em #ffb33273;
+}
+.pay-reveal .of-pay-fig {
+  align-items: center;
+  gap: 0.24em;
+}
+.pay-reveal .of-pay-fig .yield-mark {
+  width: 0.76em !important;
+  height: 0.76em !important;
+}
+.pay-reveal .of-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain) center/275px;
+  mix-blend-mode: overlay;
+  opacity: 0.66;
+}
+.pay-disc {
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  font-size: 17px;
+  border-radius: 50%;
+  border: 2px solid var(--tone);
+  background: radial-gradient(circle at 32% 28%, #593449, #221428 66%);
+  box-shadow:
+    inset 0 0 0 2px #250f1d,
+    1px 2px 0 #682d1c,
+    0 0 6px 2px var(--tone),
+    0 0 16px #ffbf35;
+}
+.pay-delta,
+.pay-tick,
+.pay-receipt {
+  transform: translate(-50%, -100%);
+  text-align: center;
+  background:
+    linear-gradient(120deg, #261327cb, #16102bd9),
+    var(--walnut) center/cover;
+  border: 1px solid #fbc269;
+  border-radius: 5px;
+  box-shadow:
+    0 2px 0 #240f1e,
+    0 6px 12px #16072888;
+}
+.pay-receipt {
+  min-width: 200px;
+  max-width: min(275px, 44vw);
+  padding: 13px 22px;
+  background:
+    var(--grain) center/330px,
+    linear-gradient(120deg, #2f427c, #121634 86%);
+  background-blend-mode: soft-light;
+  box-shadow: var(--shine), var(--relief);
+}
+.pay-receipt::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 8px + var(--tip));
+  border: 8px solid transparent;
+  border-top: 10px solid #edb352;
+}
+.pay-receipt.below::after {
+  top: auto;
+  bottom: 100%;
+  transform: rotate(180deg);
+}
+.pay-receipt > * {
+  display: block;
+}
+.pay-receipt strong {
+  font: 500 1.8em/1.15 var(--face-display);
+  padding: 0.11em 0 0.23em;
+}
+.pay-overline {
+  font: 700 0.78em/1.4 var(--face-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+.pay-by {
+  font: 550 1.07em/1.25 var(--type);
+  border-top: 1px solid #dcab5c88;
+  padding-top: 0.35em;
+}
+.pay-receipt small {
+  font-size: 0.86em;
+  color: #eed8af;
+}
+.pay-delta {
+  font: 600 1.28em/1.2 var(--face-num);
+  gap: 0.25em;
+  padding: 0.32em 0.65em;
+  transform: translate(-50%, -50%);
+}
+.pay-tick {
+  padding: 11px 16px;
+  gap: 7px;
+  font: 600 1.13em/1.3 var(--type);
+  white-space: nowrap;
+}
+.pay-tick b {
+  font: 600 1.1em var(--face-num);
+}
+.pay-tick.changed b {
+  color: var(--gold);
+}
+.pay-tick i {
+  background: #673b39;
+  border: 1px solid #d19445;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+}
+.pay-tick .filled {
+  background: var(--gold);
+}
+.pay-controls {
+  width: min(810px, 96vw);
+  margin: 0 auto 2.4vh;
+  padding: 16px 19px 18px;
+}
+.pay-cases {
+  display: grid;
+  grid-template-columns: 1.34fr 0.93fr 1fr 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+#payouts .pay-cases button {
+  padding: 0.67em 0.32em;
+}
+.pay-playback {
+  justify-content: space-between;
+}
+#payouts .pay-start {
+  min-width: 120px;
+  padding: 0.62em;
+}
+.pay-info {
+  flex: 1;
+  text-align: center;
+  color: #ffdeaf;
+  font: 500 1.1em/1.26 var(--face-display);
+}
+.pay-info input {
+  width: 100%;
+  height: 10px;
+  display: block;
+  margin: 7px 0 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+@media (max-width: 660px) {
+  #payouts .pay-top {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 7px 6px 0;
+    padding: 10px;
+  }
+  #payouts .pay-top h2 {
+    margin: 0;
+    font-size: clamp(17px, 4.5vw, 22px);
+  }
+  #payouts .pay-top .cp-button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .pay-banks {
+    width: 100%;
+    order: 1;
+    justify-content: space-evenly;
+    font-size: 0.85em;
+  }
+  #payouts .pay-controls {
+    padding: 11px;
+    margin-bottom: 10px;
+  }
+  #payouts .pay-cases {
+    gap: 3px;
+    margin-bottom: 10px;
+  }
+  #payouts .pay-cases button {
+    font-size: clamp(10px, 2.68vw, 13px);
+    padding: 8px 1px;
+  }
+  #payouts .pay-start,
+  #payouts .pay-slow {
+    padding: 8px 5px;
+    min-width: 61px;
+    font: 600 12px var(--face-ui);
+  }
+  .pay-info {
+    font-size: 13px;
+  }
+  .pay-playback {
+    gap: 8px;
+  }
+  .pay-receipt {
+    font-size: 12px;
+    min-width: 40vw;
+    padding: 11px 6px;
+  }
+  .pay-tick {
+    font-size: 13px;
+    gap: 4px;
+    padding: 9px;
+  }
+  .pay-disc {
+    width: 23px;
+    height: 23px;
+    font-size: 12px;
+  }
+  .pay-reveal .of-name {
+    font-size: max(10px, 1.4em);
+  }
+  .pay-reveal .of-motto {
+    height: max(25px, 3.24em);
+  }
+}
+@media (max-height: 490px) {
+  #payouts .pay-top {
+    margin: 0;
+    padding: 6px 12px;
+  }
+  #payouts .pay-controls {
+    margin-bottom: 2px;
+    padding: 9px;
+  }
+  #payouts .pay-cases {
+    margin-bottom: 4px;
+  }
+  #payouts .pay-cases button,
+  #payouts .pay-start,
+  #payouts .pay-slow {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .pay-receipt {
+    font-size: 11px;
+    padding: 7px;
+  }
+}

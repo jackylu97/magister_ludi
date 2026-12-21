@@ -1,0 +1,233 @@
+#council-turn {
+  display: none;
+}
+[data-room='orders'] #council-turn {
+  display: flex;
+  gap: 8px;
+}
+[data-room='orders'] .where {
+  background: transparent;
+  margin-right: auto;
+}
+[data-room='orders'] main > header {
+  top: 10px;
+}
+#orders {
+  position: absolute;
+  inset: 62px 0 0;
+  pointer-events: auto;
+}
+#orders #council-status {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+}
+#orders .statecraft-overlay {
+  position: absolute;
+  inset: 0;
+}
+#orders .statecraft-overlay[hidden] {
+  display: none;
+}
+[data-room='orders'] #finish {
+  background: radial-gradient(ellipse at center, transparent 53%, #1d0b2244 92%, #11072460);
+}
+#orders {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#orders .statecraft-overlay {
+  min-width: 995px;
+  min-height: 685px;
+}
+#orders :is(#statecraft-overlay, #inplay-overlay),
+#orders :is(#statecraft-overlay, #inplay-overlay) .statecraft-sheet {
+  background: transparent;
+  box-shadow: none;
+  --fg: #fff4d9;
+  --fg2: #e6d6c4;
+  --council-gilt: #ffda85;
+}
+#orders .statecraft-head {
+  border: none;
+}
+#orders .statecraft-head .tech-close {
+  background: #2d161cc4;
+}
+#orders .council-slot {
+  background: #101b2c99;
+  box-shadow: none;
+  border-color: #daa557aa;
+}
+#orders .council-slot:before,
+#orders .council-slot:after {
+  border-color: #f4c676;
+}
+/* The light on a legal chair spreads over the cloth and up the inside
+   edges. A second, brighter rim follows the current drop target. */
+#orders .orders-chair:is(.is-fit, .is-over) .council-slot,
+#orders .orders-sheet:not([data-holding]) .council-slot:has(.orders-seat:is(:hover, :focus-visible) .council-empty) {
+  border-color: #ffda8c;
+  background: radial-gradient(ellipse at 31% 20%, #ffca7345, #ff974d18 63%, #1b143332);
+  box-shadow:
+    inset 0 0 16px #ffb04986,
+    0 0 5px #ffde8e99,
+    0 0 17px #ff974b91;
+}
+#orders .orders-chair.is-over .council-slot {
+  border-color: #fff6cf;
+  box-shadow:
+    inset 0 0 8px #ffe395,
+    inset 0 0 34px #ffad4580,
+    0 0 11px #ffcf79,
+    0 0 26px #ff88348a;
+}
+#orders .council-leg {
+  background: #132339;
+  border: 1px solid #b38143;
+  border-radius: 3px;
+  box-shadow: none;
+  font-weight: 500;
+  line-height: 16px;
+}
+#orders .council-empty-type {
+  color: #ffe3a4;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+#orders .council-empty-words {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#orders .orders-seat > .order-face,
+#orders .council-gov-card,
+#orders .council-tucks,
+#orders .council-fan .orders-handcard {
+  filter: none;
+}
+#orders .council-pile {
+  color: #fff1db;
+}
+#orders .council-tab:not([aria-pressed='true']) {
+  background: #261c21b5;
+}
+#orders .council-tab:hover {
+  border-color: var(--council-gilt);
+}
+#orders .council-band {
+  top: 1px;
+}
+#orders .orders-head-tools .orders-confirm:disabled {
+  background: #903723;
+  opacity: 0.7;
+}
+#orders .orders-head-tools .orders-revert:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 1210px) {
+  #orders .council-totals {
+    gap: 12px;
+  }
+  #orders .council-total-fig {
+    font-size: 18px;
+  }
+}
+@media (max-width: 1000px) {
+  [data-room='orders'] .where {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  [data-room] main > header nav [aria-current='page'] {
+    display: none;
+  }
+  [data-room='orders'] main > header :is(select, .btn) {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+}
+
+/* The government can be taller than its chairs. Keep it above the hand. */
+#orders .council-main .council-gov {
+  margin: -4px -8px 8px;
+  padding: 4px 8px 8px;
+  box-sizing: content-box;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c28b46 transparent;
+}
+#orders .council-gov[data-narrow] .gov-pay {
+  font-size: 15px;
+  gap: 3px 6px;
+}
+#orders .council-gov[data-narrow] .council-label {
+  gap: 3px;
+  letter-spacing: 0;
+  font-size: 10px;
+}
+#orders .council-gov[data-narrow] .council-label > span + span::before {
+  margin-right: 3px;
+}
+#orders .orders-sheet[data-holding] .council-totals {
+  gap: 10px;
+}
+#orders .orders-sheet[data-holding] .council-total-fig {
+  font-size: 18px;
+}
+#orders .orders-chair.is-faded .council-slot {
+  background: #102033;
+}
+#orders .orders-chair.is-faded .council-leg {
+  opacity: 0.72;
+}
+#orders .orders-sheet:not([data-holding]) .orders-seat:hover > .order-face {
+  translate: 0 -2px;
+  filter: drop-shadow(0 4px 4px #0c091855);
+}
+#orders[data-tarot] .council-pile .order-back {
+  /* The measured back anchors the painted stack. Keep the button intact. */
+  opacity: 0;
+}
+#orders[data-tarot] .council-pile-door:is(:hover, :focus-visible) .council-pile-name {
+  color: #fff4c9;
+  text-shadow: 0 0 8px #ff9935;
+}
+#orders .council-pile .order-back {
+  height: clamp(56px, calc(var(--council-fan-h) - 41px), 94px);
+  width: auto;
+  aspect-ratio: 76 / 94;
+  filter: none;
+}
+#orders .ip-cloth {
+  overflow: auto;
+}
+[data-room='orders'] #reading:has(table) {
+  background: #201d26;
+  color: var(--parchment);
+  width: 435px;
+}
+[data-room='orders'] #reading .ldg-table {
+  margin: 18px auto 0;
+  width: 100%;
+  color: inherit;
+}
+[data-room='orders'] #reading .lc-ability {
+  margin-top: 14px;
+  text-align: left;
+}
+@media (max-width: 1120px) {
+  #orders .council-totals,
+  #orders .orders-sheet[data-holding] .council-totals {
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  #orders .orders-head-tools .orders-confirm {
+    min-width: 110px;
+    width: auto;
+  }
+}

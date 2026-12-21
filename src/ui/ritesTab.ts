@@ -80,6 +80,7 @@ import {
   availableRites,
   cityRite,
   cityRiteTurnsLeft,
+  cityRiteCoversRealm,
   cityRites,
   explainGreatRiteCost,
   foldGreatRiteCost,
@@ -524,9 +525,11 @@ export interface TownToken {
   kept: KeptSeal[];
   /** True while it has a place for a rite: none kept, or one under The Double Feast. */
   free: boolean;
-  /** While a rite is held and the town is free: the one figure it would give. */
+  /** An explicit manual drop only. Never part of the automatic best-town list. */
+  replace?: readonly RiteId[];
+  /** While holding a rite, the change from applying it. */
   figure: VoiceFigure | null;
-  /** While a rite is held and the town is free: the rite adds no yield here, so the seal stands for it. */
+  /** The prospective rite adds no yield here, so the seal stands for it. */
   noYield: boolean;
   /** One of the three best free towns for the held rite. */
   best: boolean;
@@ -679,6 +682,7 @@ export function ritesTabModel(
   seat: number,
   view: RitesView,
   readings: RitesReadings,
+  allowReplacement = false,
 ): RitesTabModel {
   const player = playerById(state, seat);
   const bank = player?.faithPool ?? 0;
@@ -750,15 +754,31 @@ export function ritesTabModel(
       return { rite, name: riteDef(rite).name, turnsLeft: left, turnsTotal: Math.max(left, schedule?.duration ?? left, 1) };
     });
     const free = isFree(city);
-    const lines = previews.get(city.id);
-    const look = looks.get(city.id) ?? null;
+    const replace = allowReplacement && held !== null && !free && !kept.some((seal) => seal.rite === held)
+      ? ritesDisplacedBy(state, city, held) : undefined;
+    const gate = replace && held ? riteGate(state, seat, city.id, held, replace) : null;
+    const look = gate === null ? looks.get(city.id) ?? null
+      : priceLook({ bank: 'faith', price: riteCostFor(state, seat, city), ...gate });
+    const lines = replace && held && look?.look === 'buy' ? readings.preview(city.id, held) : previews.get(city.id);
+    let action = '';
     let found: VoiceFigure | null = null;
     let say: SayLine;
-    if (held !== null && free && lines !== undefined) {
-      found = previewFigure(lines, main);
+    if (held !== null && lines !== undefined) {
+      found = previewFigure(lines, main ?? (replace ? riteVoicesByGain([lines])[0] ?? null : null));
+    }
+    if (held !== null && (free || replace) && look?.look === 'none') {
+      say = line(`${name}.`, [words(` ${look.refusal}.`)], true);
+    } else if (allowReplacement && held !== null && paused === null && look?.look === 'short') {
+      say = line(`${name}.`, [words(` Need ${netFigure(look.need)} more faith.`)], true);
+    } else if (held !== null && lines !== undefined) {
       const turns = riteTurnsFor(state, seat, held, city) ?? 0;
-      if (look?.look === 'none') {
-        say = line(`${name}.`, [words(` ${look.refusal}.`)], true);
+      if (allowReplacement && paused === null && look?.look === 'buy') {
+        const destination = cityRiteCoversRealm(state, seat, city) ? 'all towns' : name;
+        const previous = replace?.map(id => riteDef(id).name).join(' and ');
+        action = previous ? `Replace ${previous} with ${heldName} in ${destination}` : `Apply ${heldName} to ${destination}`;
+        const lead = `${action} · ${netFigure(look.price)} faith`;
+        const detail = previous ? ' · No refund' : turns ? ` · ${turns} ${turnsWord(turns)}` : '';
+        say = line(lead, [words(detail)]);
       } else if (found !== null && found.amount !== 0) {
         say = line(`${name}.`, [
           words(` ${heldName} gives `),
@@ -776,6 +796,7 @@ export function ritesTabModel(
       say = line(name, [words(' keeps no rite.')]);
     }
     const parts = [name];
+    if (action) parts.push(action);
     if (holy) parts.push('the holy city');
     if (kept.length > 0) parts.push(kept.map((seal) => `keeps ${seal.name}, ${seal.turnsLeft} ${turnsWord(seal.turnsLeft)} left`).join(', '));
     else parts.push('keeps no rite');
@@ -786,8 +807,9 @@ export function ritesTabModel(
       holy,
       kept,
       free,
+      replace,
       figure: found !== null && found.amount !== 0 ? found : null,
-      noYield: held !== null && free && (found === null || found.amount === 0),
+      noYield: held !== null && (free || !!replace) && (found === null || found.amount === 0),
       best: bestIds.has(city.id),
       rank: rankOf.get(city.id) ?? null,
       look,
@@ -888,6 +910,7 @@ export function ritesTabModel(
   else if (held !== null) say = rail.find((tablet) => tablet.rite === held)!.say;
   else if (towns.length === 0) say = line(null, [words(RITES_WORDS.noTowns)]);
   else if (rail.length === 0) say = line(null, [words(RITES_WORDS.noRites)]);
+  else if (allowReplacement && closed === null) say = line(null, [words('Choose a rite, then a town or the bowl for all towns.')]);
   else say = line(null, [words(RITES_WORDS.rest)]);
 
   return {
@@ -1102,6 +1125,8 @@ export interface RitesTabHandlers {
 
 /** The drawn tab, and what the sheet asks of it while it stands. */
 export interface RitesTabDrawing {
+  /** Rites shown as displaced at paint time, checked again when sent. */
+  replacements: ReadonlyMap<number, readonly RiteId[]>;
   element: HTMLElement;
   /** Lays the towns and the altar out for the field's size now. */
   place(): void;
@@ -1234,7 +1259,11 @@ function drawTown(town: TownToken, model: RitesTabModel, handlers: RitesTabHandl
   button.dataset.say = `town:${town.cityId}`;
   button.setAttribute('aria-label', town.label);
   const disc = element('span', 'rt-disc');
-  const showFigure = model.held !== null && town.free;
+  if (model.held && !model.paused && town.look?.look === 'buy') {
+    button.dataset.riteAction = town.replace ? 'replace' : 'apply';
+    button.dataset.ritePrice = netFigure(town.look.price);
+  }
+  const showFigure = model.held !== null && (town.free || button.dataset.riteAction === 'replace');
   if (showFigure && town.figure !== null) {
     disc.append(figureElement(town.figure));
   } else if (showFigure && town.noYield) {
@@ -1298,7 +1327,7 @@ export function plateHand(model: RitesTabModel, say: string | null): PlateHand {
 function platePrice(price: number, caption: string, shortfall: number | null): HTMLElement {
   const cost = element('span', 'rt-al-cost');
   cost.append(faithElement(price, 'rt-fig is-lit'));
-  if (shortfall !== null) cost.append(element('small', 'rt-al-small wanting', `short ${netFigure(shortfall)}`));
+  if (shortfall !== null) cost.append(element('small', 'rt-al-small wanting', `need ${netFigure(shortfall)} faith`));
   else cost.append(element('small', 'rt-al-small', caption));
   return cost;
 }
@@ -1320,6 +1349,7 @@ function drawAltar(model: RitesTabModel, handlers: RitesTabHandlers): AltarDrawi
   const button = element('button', classes.join(' '));
   button.type = 'button';
   button.dataset.key = 'altar';
+  if (altar.held) button.dataset.offer = altar.held.look.look;
   button.dataset.say = 'altar';
   if (altar.closed === null) button.dataset.drop = 'altar';
   button.setAttribute('aria-label', altar.label);
@@ -1503,6 +1533,7 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
   const rail = element('div', 'rt-rail');
   rail.setAttribute('role', 'group');
   rail.setAttribute('aria-label', 'Rites you know');
+  rail.dataset.ritePrice = netFigure(model.cost);
   const band = element('span', 'plate-ribbon rt-rail-ribbon');
   band.setAttribute('aria-hidden', 'true');
   band.append(element('span', 'plate-ribbon-edge is-top'), element('span', 'plate-ribbon-edge is-foot'));
@@ -1617,6 +1648,7 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
 
   return {
     element: tab,
+    replacements: new Map(model.towns.flatMap(t => t.replace ? [[t.cityId, t.replace] as const] : [])),
     place,
     sayFor: (target) => {
       quiet = false;

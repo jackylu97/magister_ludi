@@ -1,0 +1,275 @@
+/* A single dark writing surface. Its physical frame is drawn at the bounds
+   of .accounts-frame so the type can grow independently of the scenery. */
+body[data-room='ledger'] #finish {
+  background:
+    radial-gradient(ellipse at 38% 45%, transparent 40%, #1a09214a),
+    linear-gradient(0deg, #130a2599, transparent 16%);
+}
+#ledger #ledger-overlay {
+  position: absolute;
+  inset: 0;
+  background: none;
+}
+#ledger #ledger-overlay .ledger-sheet {
+  --ldg-fg: #fff1d9;
+  --ldg-fg2: #e4c9ad;
+  --ldg-fg3: #aba7b1;
+  --ldg-hair: #dfc29b36;
+  --ldg-gilt: #dfaa65;
+  --ldg-gilt-faint: #be864e99;
+  --ldg-w: 100%;
+  --inset: clamp(12px, 2.6vmin, 32px);
+  --rail: clamp(20px, 3.25vh, 42px);
+  --tab: clamp(42px, 6.4vh, 68px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(640px, 58%);
+  padding: var(--inset) var(--inset) calc(var(--inset) + 8px) 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+#ledger .accounts-bay {
+  position: relative;
+  padding-top: 1.4vh;
+  text-align: center;
+  text-shadow: 1px 2px 6px #110922;
+}
+#ledger h2 {
+  font: 400 clamp(36px, min(5vw, 7.7vh), 104px)/1.08 var(--face-display);
+  letter-spacing: -0.04em;
+}
+#ledger .ledger-subtitle {
+  margin: 0.6vh auto 0;
+  font: 500 clamp(14px, min(1.44vw, 2.3vh), 26px)/1.3 var(--type);
+  font-variant: small-caps;
+  color: #ffd688;
+  letter-spacing: 0.045em;
+}
+#ledger .accounts-link,
+#ledger .accounts-close,
+#census .census-close-book {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #221627ef;
+  color: #ffdf9d;
+  font: 600 clamp(14px, 1.12vw, 20px)/1 var(--face-ui);
+  border-radius: 4px;
+  border: 1px solid #dba85ea8;
+}
+#ledger .accounts-link {
+  position: absolute;
+  bottom: 4.1vh;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.76em 1.42em;
+  gap: 0.75em;
+}
+#ledger .accounts-link span {
+  font-size: 1.17em;
+}
+#ledger .accounts-close {
+  position: absolute;
+  z-index: 2;
+  width: calc(var(--tab) * 0.72);
+  height: calc(var(--tab) * 0.72);
+  top: calc(var(--inset) + var(--rail) + var(--tab) * 0.14);
+  right: calc(var(--inset) + var(--rail));
+  font: 500 21px/1 var(--face-ui);
+}
+#ledger :is(.accounts-link, .accounts-close):hover,
+#census .census-close-book:hover {
+  color: #241020;
+  background: #ffcf82;
+}
+#ledger .accounts-frame {
+  min-height: 0;
+  padding: calc(var(--rail) * 0.61);
+  border-radius: 5px;
+  box-shadow: 8px 15px 23px #0c071a84;
+}
+#ledger #ledger-overlay .ledger-body {
+  height: 100%;
+  padding: calc(var(--rail) * 0.39);
+  background:
+    linear-gradient(42deg, transparent 64%, #766a9230 64.2%, #c4a4a90d 85%, transparent 85.2%),
+    var(--grain) left top/490px,
+    linear-gradient(126deg, #353653, #1b223e 69%, #21192d);
+  background-blend-mode: normal, soft-light, normal;
+  border: 1px solid #bf834a;
+  box-shadow:
+    inset 2px 3px 12px #100a20b8,
+    0 2px 0 #4c2122;
+  overflow: hidden;
+}
+#ledger .ldg-tabs {
+  height: var(--tab);
+  align-items: center;
+  padding-right: calc(var(--tab) * 0.83);
+  gap: 2px;
+}
+#ledger .ldg-tab {
+  height: 77%;
+  margin: 0;
+  color: #f5e5cd;
+  border-radius: 3px;
+  font: 600 clamp(12px, 1.04vw, 20px)/1.15 var(--face-ui);
+  letter-spacing: 0;
+  gap: 0.42em;
+}
+#ledger .ldg-tab .yield-mark {
+  width: 1.12em;
+  height: 1.12em;
+  margin: 0;
+  opacity: 1;
+}
+#ledger .ldg-tab:hover {
+  background: #fff0cf1c;
+}
+#ledger .ldg-tab.is-open {
+  background: #f2c476;
+  color: #251529;
+}
+#ledger .ldg-tab.is-open .yield-mark {
+  color: inherit;
+}
+#ledger .ldg-panel {
+  max-height: none;
+  margin-top: 0.7vh;
+  padding: 0 2.1%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+#ledger .ldg-device {
+  opacity: 0.052;
+}
+#ledger .ldg-device .yield-mark {
+  width: min(45vh, 60%);
+  height: 70%;
+  transform: rotate(-12deg);
+}
+#ledger .ldg-table {
+  font-size: clamp(16px, min(2.65vh, 1.65vw), 30px);
+  line-height: 1.14;
+}
+#ledger .ldg-table .ldg-name {
+  font-family: var(--face-display);
+  font-size: 1.08em;
+}
+#ledger .ldg-row > * {
+  padding: 2px 1.45%;
+}
+#ledger .ldg-row:not(.is-empty, .is-total, .is-net):hover {
+  background: #ffeecc0e;
+}
+#ledger .is-empty .ldg-name {
+  color: #a39eb1;
+}
+#ledger .ldg-figure.is-cost {
+  color: #ff957d;
+}
+#ledger .ldg-row.is-total > * {
+  color: #ffda93;
+  font-weight: 600;
+}
+#ledger .ldg-row.is-net > * {
+  font-size: 1.42em;
+  font-weight: 600;
+  border-top: 3px double var(--ldg-gilt);
+  border-bottom: 0;
+  padding-top: 0.2em;
+}
+#ledger .ldg-row.is-net .ldg-name {
+  font-family: var(--type);
+  font-variant: small-caps;
+}
+#ledger .ldg-row.is-net .ldg-figure::after {
+  content: '';
+  display: inline-block;
+  width: 0.81em;
+  height: 0.81em;
+  margin-left: 0.36em;
+  background: currentColor;
+  mask: var(--yield-mark) center/contain no-repeat;
+}
+
+@media (max-width: 1100px) {
+  #ledger #ledger-overlay .ledger-sheet {
+    grid-template-columns: 1fr 60%;
+    --rail: 18px;
+  }
+  #ledger .ldg-tab {
+    flex-direction: column;
+    gap: 0.15em;
+  }
+  #ledger .ldg-tab.is-open {
+    height: 90%;
+  }
+  #ledger .ldg-tabs {
+    height: max(48px, var(--tab));
+  }
+}
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  #ledger #ledger-overlay .ledger-sheet {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 10px 9px 14px;
+    gap: 10px;
+    --rail: 15px;
+  }
+  #ledger .accounts-bay {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    padding: 0 44px 0 8px;
+  }
+  #ledger h2 {
+    font-size: clamp(24px, 4.8vw, 33px);
+  }
+  #ledger .ledger-subtitle {
+    font-size: 14px;
+    margin: 0;
+  }
+  #ledger .accounts-link {
+    position: static;
+    margin-left: auto;
+    transform: none;
+    padding: 10px;
+    gap: 0.4em;
+  }
+  #ledger .accounts-close {
+    right: 12px;
+    top: 10px;
+    width: 36px;
+    height: 36px;
+  }
+  #ledger .ldg-tabs {
+    padding: 0;
+  }
+  #ledger .ldg-panel {
+    overscroll-behavior: contain;
+  }
+  #ledger .ldg-table {
+    font-size: clamp(15px, 2.35vh, 22px);
+  }
+}
+@media (max-width: 600px) {
+  #ledger .ledger-subtitle,
+  #ledger .accounts-link span {
+    display: none;
+  }
+  #ledger .ldg-tab {
+    font-size: clamp(9px, 2.65vw, 12px);
+  }
+  #ledger .ldg-tab .yield-mark {
+    width: 17px;
+    height: 17px;
+  }
+  #ledger .ldg-tab-name {
+    letter-spacing: -0.04em;
+  }
+  #ledger .ldg-row > * {
+    padding-block: 4px;
+  }
+}

@@ -218,7 +218,7 @@ const SURFACES: { file: string; says: string; carries: string }[] = [
   // altar is closed. On the dark table the voice takes the lit vermilion
   // (`ritesTab.css`), as the night card's restatement below does.
   { file: 'ritesTab.ts', says: 'a refusal in the line under the field', carries: "into.classList.toggle('wanting', say.wanting);" },
-  { file: 'ritesTab.ts', says: 'the faith the great rite is short of', carries: "element('small', 'rt-al-small wanting', `short ${netFigure(shortfall)}`)" },
+  { file: 'ritesTab.ts', says: 'the faith the great rite is short of', carries: "element('small', 'rt-al-small wanting', `need ${netFigure(shortfall)} faith`)" },
   { file: 'ritesTab.ts', says: 'why the altar is closed', carries: "element('small', altar.closed === null ? 'rt-al-price' : 'rt-al-price wanting')" },
 ];
 

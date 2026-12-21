@@ -1,0 +1,444 @@
+/* The header and the ink stay in the real In Play UI. Only the leaves and
+   the six objects above the columns are in the moving 3D scene. */
+#orders #inplay-overlay .statecraft-head {
+  height: 68px;
+  border: 0;
+}
+#orders #inplay-overlay .ip-link {
+  background: #230f19a8;
+  padding: 5px 11px;
+  border: 1px solid #140b19;
+  border-radius: 4px;
+  color: #ffdb95;
+  box-shadow:
+    inset 0 2px 3px #0c06138a,
+    0 1px #ffcd8799;
+}
+#orders .ip-link > span {
+  text-decoration: none;
+}
+#orders .ip-readonly {
+  display: none;
+}
+#orders #inplay-body {
+  margin: clamp(90px, 12.2vh, 125px) 16px 48px;
+}
+#orders #inplay-body .ip-cloth {
+  --ink: #32222a;
+  --ink-soft: #6a4937;
+  --ink-faint: #725440;
+  --fg: #372131;
+  --fg2: #683d2e;
+  --council-gilt: #7c3021;
+  --ip-paper: #fff3d983;
+  --ip-shadow: 0 1px #83563475;
+  --gap: clamp(10px, 1.3vw, 28px);
+  /* Pile entries carry their own z-indices, up to the size of the stack.
+     Keep even a two-hundred-piece pile behind the tray and source sheet. */
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 14px repeat(3, minmax(0, 1fr));
+  align-items: start;
+  grid-auto-flow: column;
+  grid-template-rows: auto;
+  column-gap: var(--gap);
+  margin: 0;
+  padding: 3px 12px 3px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #9964409c transparent;
+  color: var(--ink);
+}
+#orders #inplay-body .ip-stacks {
+  display: contents;
+}
+#orders #inplay-body .ip-stack[data-stack='beliefs'] {
+  grid-column: 5;
+}
+#orders #inplay-body .ip-stack[data-stack='legacies'] {
+  grid-column: 6;
+}
+#orders #inplay-body .ip-stack[data-stack='temporary'] {
+  grid-column: 7;
+}
+#orders #inplay-body .ip-stack,
+#orders #inplay-body .ip-left {
+  --ip-w: 100%;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+#orders #inplay-body .ip-stack.is-under {
+  margin: 0;
+  gap: 0;
+}
+#orders #inplay-body .ip-stack-body {
+  gap: 17px;
+  width: 100%;
+}
+#orders .ip-cloth .ip-legend {
+  gap: 5px;
+  margin: 0 0 6px;
+  text-align: center;
+  align-items: center;
+  align-self: stretch;
+  color: #632819;
+  font-weight: 500;
+  font-size: clamp(17px, 1.39vw, 25px);
+}
+#orders .ip-cloth .ip-legend-title,
+#orders .ip-left .council-label {
+  justify-content: center;
+  color: #7c3021;
+  width: 100%;
+  border-block: 1px solid #9d6c4880;
+  padding: 5px 0;
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+}
+#orders .ip-legend-count {
+  color: #6f4933;
+  font-size: 13px;
+}
+#orders .ip-cloth .ip-legend .ip-fig {
+  justify-content: center;
+  gap: 2px 7px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+#orders .ip-cloth .ip-legend .of-pay-fig {
+  color: var(--ink);
+}
+#orders .ip-cloth .ip-legend [data-voice='food'] {
+  color: var(--y-food);
+}
+#orders .ip-cloth .ip-legend [data-voice='production'] {
+  color: var(--y-prod);
+}
+#orders .ip-cloth .ip-legend [data-voice='gold'] {
+  color: var(--y-gold);
+}
+#orders .ip-cloth .ip-legend [data-voice='science'] {
+  color: var(--y-sci);
+}
+#orders .ip-cloth .ip-legend [data-voice='culture'] {
+  color: var(--y-cul);
+}
+#orders .ip-cloth .ip-legend [data-voice='faith'] {
+  color: var(--y-faith);
+}
+#orders .ip-cloth .ip-legend [data-sign='minus'] {
+  color: var(--rubric);
+}
+#orders .ip-stack.is-open::before,
+#orders .ip-cloth [data-folded],
+#orders .ip-tray-head > span {
+  display: none;
+}
+#orders .ip-cloth .is-under:has([data-folded]) .ip-legend-title {
+  background: #7743341c;
+  border-block-color: #864a35;
+}
+#orders .ip-cloth .is-under:has([data-folded]) .ip-legend-title::after {
+  content: '→';
+  margin-left: 6px;
+}
+#orders .folio-more {
+  background: #88422f12;
+  border: 0;
+  width: 100%;
+  height: 33px;
+  font: 600 13px var(--face-ui);
+  cursor: pointer;
+  color: #732d1a;
+}
+#orders .folio-more:hover {
+  background: #fff0c1;
+}
+#orders .ip-tray-head {
+  align-items: center;
+}
+#orders .folio-close,
+#orders .ip-bd-close {
+  margin-left: auto;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: #ffe2a2;
+  cursor: pointer;
+  padding: 0;
+  width: 26px;
+  height: 26px;
+  font: 18px var(--face-ui);
+}
+#orders .ip-bd-close {
+  color: #742a25;
+}
+#orders .ip-bd-close > * {
+  display: none;
+}
+#orders .ip-bd-close::after {
+  content: '×';
+}
+#orders .ip-stack.is-open > .ip-legend .ip-legend-title,
+#orders .ip-legend:is(:hover, :focus-visible) .ip-legend-title {
+  background: #872e21;
+  color: #ffebbe;
+}
+#orders .ip-stack.is-open > .ip-legend .ip-legend-count,
+#orders .ip-legend:is(:hover, :focus-visible) .ip-legend-count {
+  color: inherit;
+}
+#orders .ip-left .council-label {
+  font: clamp(14px, 1.12vw, 21px)/1.1 var(--face-card-title);
+  text-transform: none;
+  height: auto;
+  text-shadow: none;
+  gap: 4px;
+}
+#orders .ip-left .council-label > span + span::before {
+  margin-right: 4px;
+}
+#orders .ip-left .ip-gov {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  --gov-width: 100%;
+  --council-gov-w: 100%;
+  --law-binding: #3c2830;
+}
+#orders #inplay-body .ip-gov .council-gov-card {
+  height: clamp(135px, 18.5vh, 194px);
+  width: 100%;
+}
+#orders .ip-gov .council-gov-card .gov-banner {
+  width: 100%;
+}
+#orders .ip-gov .gov-chair-row {
+  font-size: 7px;
+  gap: 2px;
+}
+#orders .ip-gov .council-tucks {
+  gap: 6px;
+}
+#orders #inplay-body .ip-gov .council-tuck {
+  flex: 0 0 clamp(74px, 10vh, 108px);
+  width: 100%;
+}
+#orders #inplay-body .ip-gov:has(.council-tuck:nth-child(5)) .council-tuck {
+  flex-basis: clamp(54px, calc((100vh - 416px) / 5), 100px);
+  min-height: 54px;
+}
+#orders #inplay-body .ip-gov:has(.council-tuck:nth-child(5)) .council-gov-card {
+  height: clamp(110px, 15vh, 180px);
+}
+#orders .ip-gov .of-tuck-in {
+  --law-binding: #403142;
+}
+#orders .ip-gov .of-tuck-pay > .ip-plate {
+  margin: 0 auto;
+}
+#orders .ip-gov .council-gov-card .gov-rules {
+  display: none;
+}
+#orders .ip-cloth .ip-piece {
+  filter: none;
+}
+#orders .ip-cloth .ip-crest {
+  background: #353041;
+  box-shadow: 0 2px #ad793e;
+  color: white;
+}
+#orders .ip-cloth .ip-crest-name {
+  color: #fbda93;
+}
+#orders .ip-cloth .ip-edge,
+#orders .ip-cloth .ip-empty {
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  align-items: center;
+  padding: 5px 4px;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid #995d3247;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  gap: 5px;
+}
+#orders .ip-cloth .ip-empty {
+  text-align: center;
+  color: var(--ink-soft);
+  padding-top: 11px;
+}
+#orders .ip-cloth .ip-edge[data-form='chair'] {
+  opacity: 0.72;
+  border: 1px dashed #85533266;
+}
+#orders .ip-cloth .ip-edge-name {
+  text-overflow: unset;
+  white-space: normal;
+  font-size: clamp(13px, 1vw, 17px);
+  line-height: 1.08;
+}
+#orders .ip-cloth .ip-seal {
+  border: 0;
+  width: 21px;
+  height: 21px;
+  background: #fff2cf83;
+  box-shadow: 0 0 0 1px #8b674b47;
+}
+#orders .ip-cloth .ip-seal .ip-mark {
+  width: 14px;
+  height: 14px;
+}
+#orders .ip-cloth .ip-seal[data-ink] {
+  background: var(--k);
+  color: #fff5ce;
+}
+#orders .ip-cloth .ip-piece:is(:hover, :focus-visible),
+#orders .ip-cloth .ip-more:hover {
+  background-color: #fff7cfa8;
+  outline: 1px solid #a65b27;
+  outline-offset: 1px;
+}
+#orders .ip-cloth :is(.ip-edge-sub, .ip-ends, .ip-ends b, .ip-sub, .ip-chair) {
+  font: 12px/1.25 var(--face-ui);
+  letter-spacing: 0;
+}
+#orders .ip-cloth .ip-ends b {
+  font-weight: 700;
+}
+#orders .ip-cloth .ip-yf {
+  font-size: 13px;
+}
+#orders .ip-cloth .ip-top {
+  width: 100%;
+  box-shadow: 0 2px #693c2f63;
+  margin-bottom: 4px;
+  border-width: 1px;
+}
+#orders .ip-cloth .ip-wonder .ip-window {
+  aspect-ratio: 2.55/1;
+}
+#orders .ip-cloth .ip-belief {
+  padding: 7px 7px 5px;
+  border-radius: 60% 60% 5px 5px / 75px 75px 5px 5px;
+}
+#orders .ip-cloth .ip-belief .faith-window {
+  width: 100%;
+  height: clamp(77px, 10vh, 140px);
+  background-size: cover;
+  aspect-ratio: auto;
+  border-radius: 60% 60% 0 0 / 70px 70px 0 0;
+}
+#orders .ip-cloth .ip-top .ip-name {
+  font-size: 16px;
+}
+#orders .ip-cloth .ip-tag {
+  padding: 15px 4px 6px;
+}
+#orders .ip-cloth .ip-top .ip-turn b {
+  font-size: 22px;
+}
+#orders .ip-cloth .ip-medal {
+  width: 46px;
+  height: 46px;
+  background-color: var(--vellum);
+  box-shadow: none;
+}
+#orders .ip-cloth .ip-ribbon {
+  padding-bottom: 10px;
+}
+#orders .ip-cloth :is(.ip-deed, .ip-legacy) {
+  filter: none;
+  box-shadow: none;
+}
+#orders .ip-cloth .ip-deed-in {
+  background: #f8e7c3;
+}
+#orders .ip-cloth .ip-more {
+  gap: 1px;
+  color: #773225;
+  background: #7e462219;
+}
+#orders .ip-more-hint {
+  display: none;
+}
+#orders #inplay-body .ip-tray {
+  bottom: 0;
+  left: 3px;
+  right: 3px;
+  max-height: 78%;
+  background: #211725f7;
+  border: 1px solid #ddac66;
+  box-shadow: 0 -3px 10px #24112733;
+}
+#orders #inplay-body .ip-tray-row {
+  overflow: auto;
+}
+#orders #inplay-body .ip-tray-row:has(> :nth-child(12)) {
+  flex-wrap: wrap;
+  justify-content: center;
+  scrollbar-color: #a97448 transparent;
+}
+#orders #inplay-body .ip-breakdown {
+  left: 50%;
+  transform: translateX(-50%);
+  max-height: 86%;
+}
+#orders .ip-cloth :focus-visible {
+  outline-color: var(--rubric);
+}
+@media (max-width: 1160px) {
+  #orders #inplay-body {
+    margin-inline: 11px;
+  }
+  #orders #inplay-body .ip-cloth {
+    --gap: 9px;
+    padding-inline: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 22px repeat(3, minmax(0, 1fr));
+  }
+  #orders .ip-cloth .ip-edge {
+    padding-inline: 1px;
+  }
+  #orders .ip-cloth .ip-edge-foot {
+    gap: 1px;
+  }
+  #orders #inplay-body .ip-gov .of-tuck-name {
+    font-size: 12px;
+  }
+  #orders .ip-left .council-label {
+    font-size: 12px;
+    letter-spacing: -0.015em;
+  }
+  #orders #inplay-overlay .council-totals {
+    column-gap: 7px;
+  }
+  #orders #inplay-overlay .council-total-fig {
+    gap: 2px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #orders #inplay-overlay:not([hidden]) #inplay-body {
+    animation: folio-ink 0.41s ease-out both;
+  }
+  @keyframes folio-ink {
+    0%,
+    26% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

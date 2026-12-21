@@ -3983,7 +3983,8 @@ export function createCompendium(options: CompendiumOptions): Compendium {
     draw: () => {
       // With no id and no hash to honour, the book opens on the Introduction's
       // first page rather than wherever the index happens to start.
-      view.show(wanted ?? hashEntry() ?? DEFAULT_ENTRY);
+      options.overlay.dataset.entry = wanted ?? hashEntry() ?? DEFAULT_ENTRY;
+      view.show(options.overlay.dataset.entry);
     },
   });
 

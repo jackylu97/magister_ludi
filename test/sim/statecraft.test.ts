@@ -13,7 +13,7 @@ import { useEngineEffectFixtures } from './statecraftEffectFixtures';
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { dispatch, snapshotState } from "../../src/sim/game";
+import { dispatch, restoreState, snapshotState } from "../../src/sim/game";
 import type { Command } from "../../src/sim/commands";
 import {
   buildingProductionCost,
@@ -115,6 +115,7 @@ import {
   sealRemaining,
   sealTurnsFor,
   slotTypesOf,
+  runStatecraft,
   settleCultureWindfall,
   slotOrderError,
   statecraftBlocker,
@@ -723,6 +724,7 @@ describe("the meter", () => {
     for (let tier = 1; tier <= rung; tier++) {
       player.culturePool = draftCost(player.statecraft.drafts);
       settleCultureWindfall(g.state, player);
+      if (tier === rung) continue;
       dispatch(g, {
         type: "chooseOrder",
         playerId: 0,
@@ -736,6 +738,65 @@ describe("the meter", () => {
     });
     // Bankable by design (Entry XV): it does not block End Turn.
     expect(statecraftBlocker(player)).toBeNull();
+  });
+
+  it.each(GOVERNMENT_TIERS)("replaces the Order at tier %i with one Doctrine draft on adoption", (tier) => {
+    const g = game();
+    const player = g.state.players[0]!;
+    const sc = player.statecraft;
+    sc.drafts = tier - 1;
+    sc.orderSkips = 2;
+    player.culturePool = draftCost(tier - 1) + draftCost(tier);
+    const seed = g.state.rng.state;
+    const done = settleCultureWindfall(g.state, player);
+    expect(done?.offer).toBeNull();
+    expect(done?.government?.tier).toBe(tier);
+    expect(g.state.rng.state).toBe(seed);
+    expect(sc.drafts).toBe(tier);
+    expect(player.culturePool).toBe(draftCost(tier));
+    expect(sc.pendingOrder).toBeUndefined();
+    expect(sc.pendingDoctrine).toBeUndefined();
+    expect(dispatch(g, { type: "adoptGovernment", playerId: 0, choiceIndex: 0 }).ok).toBe(true);
+    expect(sc.pendingDoctrine?.options.length).toBeGreaterThan(0);
+    expect(sc.pendingOrder).toBeUndefined();
+    expect(dispatch(g, { type: "skipDoctrineOffer", playerId: 0 }).ok).toBe(true);
+    expect(sc.orderSkips).toBe(2);
+    expect(statecraftBlocker(player)).toBeNull();
+    runStatecraft(g.state);
+    expect(sc.pendingOrder).toBeDefined();
+    expect(sc.drafts).toBe(tier + 1);
+  });
+
+  it("keeps the same Doctrine hand through a save and never adds an Order", () => {
+    const g = game();
+    const player = g.state.players[0]!;
+    player.statecraft.drafts = GOVERNMENT_TIERS[0]! - 1;
+    player.culturePool = draftCost(player.statecraft.drafts);
+    settleCultureWindfall(g.state, player);
+    g.state = restoreState(snapshotState(g.state));
+    expect(dispatch(g, { type: "adoptGovernment", playerId: 0, choiceIndex: 1 }).ok).toBe(true);
+    const hand = g.state.players[0]!.statecraft.pendingDoctrine!;
+    g.state = restoreState(snapshotState(g.state));
+    const sc = g.state.players[0]!.statecraft;
+    expect(sc.pendingDoctrine).toEqual(hand);
+    expect(dispatch(g, { type: "chooseDoctrine", playerId: 0, optionIndex: 0 }).ok).toBe(true);
+    expect(sc.doctrines).toContain(hand.options[0]);
+    expect(sc.pendingOrder).toBeUndefined();
+    expect(sc.pendingDoctrine).toBeUndefined();
+  });
+
+  it("uses only the earned ladder draft when it reaches a government", () => {
+    const g = game();
+    const player = g.state.players[0]!;
+    const tier = GOVERNMENT_TIERS[0]!;
+    player.statecraft.drafts = tier - 1;
+    player.statecraft.waitingLadderDrafts = 1;
+    player.culturePool = draftCost(tier);
+    runStatecraft(g.state);
+    expect(player.statecraft.pendingGovernment?.tier).toBe(tier);
+    expect(player.statecraft.waitingLadderDrafts).toBeUndefined();
+    expect(player.statecraft.pendingOrder).toBeUndefined();
+    expect(player.culturePool).toBe(draftCost(tier));
   });
 
   it("blocks the turn on an unanswered Order or Doctrine draft", () => {
@@ -1130,6 +1191,7 @@ describe("adoption", () => {
     for (let tier = 1; tier <= FIRST_RUNG; tier++) {
       player.culturePool = draftCost(player.statecraft.drafts);
       settleCultureWindfall(g.state, player);
+      if (tier === FIRST_RUNG) continue;
       dispatch(g, {
         type: "chooseOrder",
         playerId: 0,

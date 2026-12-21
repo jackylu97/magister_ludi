@@ -480,7 +480,7 @@ describe('the Reliquary screen', () => {
     // Claimed only while it is up — the board reads the arrows too, and the
     // shell hands a key on only after checking that the sheet is showing.
     expect(SHELL).toMatch(
-      /function onKeyDown\(event: KeyboardEvent\): void \{\s*if \(!isOpen\(\) \|\| event\.defaultPrevented\) return;\s*if \(options\.onKey/,
+      /function onKeyDown\(event: KeyboardEvent\): void \{\s*if \(!isOpen\(\) \|\| overlay\.inert \|\| event\.defaultPrevented\) return;\s*if \(options\.onKey/,
     );
     expect(SCREEN).toContain("if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return false;");
     expect(SCREEN).toContain("step(event.key === 'ArrowLeft' ? -1 : 1)");
@@ -702,16 +702,18 @@ describe('the calls at the foot', () => {
     // Through the page's one door since `docs/flags.md` (mmmmmm) — a call
     // bought at the ladder is a command like any other, and it is reported.
     expect(around).toContain('const result = send(');
-    expect(around).toContain('if (!result.ok) controls.guide(');
+    expect(around).toMatch(/if \(!result\.ok\)\s*\{\s*controls\.guide\(/);
   });
 
   it('hands the bought hand straight to the tarot offer', () => {
     // What a call buys is a decision the game is now owed, so the pile gets out
     // of the way and the offer comes up exactly as a trickle's would.
     const main = source('main.ts');
-    const site = main.indexOf('onCall: (purchase) => {');
+    expect(main).toContain('onCall: recruit,');
+    expect(main).toMatch(/liveCourt = \{\s*recruit,/);
+    const site = main.indexOf('function recruit(');
     expect(site).toBeGreaterThan(-1);
-    const arm = main.slice(site, main.indexOf('\n    },', site));
+    const arm = main.slice(site, main.indexOf('\n  }', site));
     expect(arm).toContain('reliquary?.close();');
     expect(arm).toContain('showGreatPersonOffer();');
   });

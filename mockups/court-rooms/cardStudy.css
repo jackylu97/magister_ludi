@@ -1,0 +1,406 @@
+/* The same inks run down from each chair into the matching cards in hand. */
+#orders .order-face {
+  --wash: #44316a;
+  --deep: #271c41;
+  --edge: #695485;
+  --foil: #f6d691;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .order-face {
+  --of-paper: #fff3d8;
+  --of-paper-deep: #f0dfb3;
+  --of-ink-text: #271c20;
+  border-color: var(--deep);
+  border-radius: 0.72em;
+  background: linear-gradient(138deg, var(--edge), var(--wash) 66%, var(--deep));
+}
+#orders .order-face[data-ink='military'] {
+  --wash: #a33d2c;
+  --deep: #561824;
+  --edge: #db7451;
+}
+#orders .order-face[data-ink='economic'] {
+  --wash: #96601e;
+  --deep: #542c17;
+  --edge: #e0a642;
+}
+#orders .order-face[data-ink='civic'] {
+  --wash: #244880;
+  --deep: #162849;
+  --edge: #5987bc;
+}
+#orders .order-face[data-ink='gilt'] {
+  --wash: #86521a;
+  --deep: #5b3119;
+  --edge: #caa040;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .order-face:not([data-staged]) {
+  box-shadow:
+    inset 0 1px 0 #fff0b0bd,
+    0 1px 0 #cfad6c,
+    0 3px 0 #604332,
+    0 4px 1px #160e16,
+    1px 5px 8px #17112280;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .order-face[data-frame='uncommon'] {
+  background:
+    repeating-linear-gradient(60deg, #ffdb891a 0 1px, transparent 1px 4px),
+    linear-gradient(140deg, var(--edge), var(--wash), var(--deep));
+}
+#orders:not([data-cards='original'], [data-cards='ink'])
+  .order-face:is([data-frame='rare'], [data-frame='doctrine']) {
+  background:
+    radial-gradient(circle, #67390d 0 0.065em, transparent 0.085em) 0 0/0.43em 0.43em,
+    linear-gradient(120deg, #bd751c, #ffe195 31%, #c99032 46%, #ffde80 65%, #a66116);
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-in {
+  border: 1px solid #a47038;
+  box-shadow:
+    0 0 0 1px #ffe5a499,
+    inset 0 0 1.2em #ab762319;
+  border-radius: 0.32em;
+  background:
+    radial-gradient(ellipse at 26% 27%, #fffbedc9, transparent 69%),
+    linear-gradient(113deg, #f4e4bf, #fcf5dd 58%, #efddb7);
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--grain);
+  opacity: 0.085;
+  mix-blend-mode: multiply;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-plate {
+  color: #ffdf9c;
+  background: var(--deep);
+  border-color: #d9ab60;
+  border-radius: 0 0 0.38em 0.38em;
+  text-shadow: 0 1px #1d1517;
+  font-weight: 600;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-rule {
+  background: #97662f99;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .order-face .of-orn {
+  background-color: var(--wash);
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pict {
+  border-color: var(--deep);
+  border-radius: 0.2em;
+  outline-color: #b88a48;
+  background: radial-gradient(ellipse at 48% 35%, var(--wash), var(--deep));
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pict::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 1px #ffefb451,
+    inset 0 2px 6px #130d2182;
+  pointer-events: none;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) :is(.of-cn, .of-keyword, .of-tablet) {
+  z-index: 3;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-cn {
+  background-color: #ffe0a1;
+  filter: drop-shadow(1px 1px 1px #130922cc);
+}
+#orders:not([data-cards='original'], [data-cards='ink']) :is(.of-tablet, .of-keyword) {
+  border-radius: 0.18em;
+  border-color: #be8740;
+  background: #fff1d1;
+  color: var(--deep);
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pay {
+  border-top-color: transparent;
+  background: linear-gradient(90deg, transparent, #945324ad 15%, #945324ad 85%, transparent) center top / 100%
+    1px no-repeat;
+}
+#orders:not([data-cards='original'], [data-cards='ink'])
+  .order-face[data-sealed]:not([data-compact='brief'])
+  .of-wax {
+  border-color: #752215;
+  box-shadow:
+    0 0 0 1px #ffbc67,
+    1px 2px 4px #210d16b3,
+    inset 0 0 0 2px #7d201e80;
+}
+
+/* One wide vignette and the original suit, stamped in enamel. */
+#orders:is([data-cards='paint'], [data-cards='print'], [data-cards='living'])
+  [data-illustrated]
+  .of-pict::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--illustration) center var(--crop, 50%) / cover;
+}
+#orders [data-illustrated='theMarchmen'] {
+  --crop: 30%;
+}
+#orders [data-illustrated='theEncyclopedia'] {
+  --crop: 63%;
+}
+#orders [data-illustrated='localClerks'] {
+  --crop: 35%;
+}
+/* Grow a vignette only into the room left over after fitting the rules. */
+#orders:is([data-cards='paint'], [data-cards='print'], [data-cards='living'])
+  .orders-seat
+  [data-illustrated]:not([data-sealed], [data-compact='brief'])
+  .of-pict {
+  flex: 1 0 auto;
+  max-height: 13em;
+}
+#orders:is([data-cards='paint'], [data-cards='print'], [data-cards='living'])
+  .orders-seat
+  [data-illustrated]:not([data-sealed], [data-compact='brief'])
+  .of-sub {
+  flex: 1 1 auto;
+}
+#orders:is([data-cards='paint'], [data-cards='print'], [data-cards='living'])
+  .orders-seat
+  [data-illustrated][data-plate='none']:not([data-compact='brief'], [data-overflow])
+  .of-in::before {
+  order: 10;
+  content: '✦';
+  font-size: 1.6em;
+  line-height: 1;
+  margin-bottom: 0.5em;
+  color: #bb8b46;
+  background: linear-gradient(90deg, transparent, #bb8b46 38%, transparent 38% 62%, #bb8b46 62%, transparent)
+    center/100% 1px no-repeat;
+  width: 6em;
+}
+#orders:is([data-cards='paint'], [data-cards='print'], [data-cards='living']) [data-illustrated] .of-device {
+  top: 50%;
+  left: 0;
+  width: 30%;
+  height: 88%;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 1px 2px #140b1aea);
+}
+#orders:is([data-cards='paint'], [data-cards='print'], [data-cards='living'])
+  [data-illustrated]
+  .of-pict:has(.of-keyword)
+  .of-device,
+#orders:is([data-cards='paint'], [data-cards='print'], [data-cards='living'])
+  [data-illustrated='theCommonRoad']
+  .of-device {
+  left: 70%;
+}
+#orders:is([data-cards='paint'], [data-cards='print'], [data-cards='living'])
+  [data-illustrated]
+  .of-pict:has(.of-tablet):has(.of-keyword)
+  .of-device {
+  left: 35%;
+  top: 43%;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pict .of-disc {
+  fill: var(--deep);
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pict .of-hatch {
+  stroke: var(--wash);
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pict :is(.of-ring, .of-ring-inner, .of-rays) {
+  stroke: var(--foil);
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pict .of-ring {
+  stroke-width: 2.8;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pict .of-suit {
+  color: #fff0c4;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .of-pict .of-suit-shadow {
+  color: #130822;
+}
+#orders:not([data-cards='original'], [data-cards='ink']) .order-face[data-staged] .of-pict {
+  opacity: 0.68;
+}
+#orders:is([data-cards='print'], [data-cards='living']) [data-illustrated] .of-pict {
+  isolation: isolate;
+  background: var(--deep);
+}
+#orders:is([data-cards='print'], [data-cards='living']) [data-illustrated] .of-pict::before {
+  filter: grayscale(1) contrast(165%);
+  mix-blend-mode: screen;
+}
+#orders:is([data-cards='print'], [data-cards='living']) [data-illustrated] .of-pict::after {
+  background: repeating-linear-gradient(122deg, #401b0214 0 1px, transparent 1px 3px), #f7e1ae;
+  mix-blend-mode: multiply;
+}
+#orders[data-cards='seal'] .of-pict {
+  background:
+    radial-gradient(circle at center, #ffdb8b49 0 0.65px, transparent 1px) 0 0 / 7px 7px,
+    repeating-conic-gradient(from 0deg at center, var(--wash) 0deg 3deg, transparent 4deg 8deg),
+    radial-gradient(ellipse at 50% 50%, var(--edge), var(--deep));
+}
+#orders[data-cards='seal'] .of-device {
+  filter: drop-shadow(0 2px 1px #190d1777);
+}
+#orders[data-cards='seal'] .order-face[data-form='fan'] .of-device {
+  left: 50%;
+}
+
+/* Warm ink while reading or playing. The rest of the council keeps its
+   single-ink plates, so the location of the held card stays unmistakable. */
+#orders[data-cards='living']
+  :is(
+    .orders-seat:hover,
+    .orders-seat:focus-visible,
+    .orders-ghost,
+    .orders-preview,
+    .orders-handcard,
+    .orders-chair[data-state='staged']
+  )
+  [data-illustrated]
+  .of-pict {
+  background-color: #000;
+}
+#orders[data-cards='living']
+  :is(
+    .orders-seat:hover,
+    .orders-seat:focus-visible,
+    .orders-ghost,
+    .orders-preview,
+    .orders-handcard,
+    .orders-chair[data-state='staged']
+  )
+  [data-illustrated]
+  .of-pict::before {
+  filter: none;
+}
+#orders[data-cards='living']
+  :is(
+    .orders-seat:hover,
+    .orders-seat:focus-visible,
+    .orders-ghost,
+    .orders-preview,
+    .orders-handcard,
+    .orders-chair[data-state='staged']
+  )
+  [data-illustrated]
+  .of-pict::after {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #orders[data-cards='living'] .orders-seat .of-pict {
+    transition: background-color 240ms ease-out;
+  }
+  #orders[data-cards='living'] .orders-seat .of-pict::before {
+    transition: filter 240ms ease-out;
+  }
+  #orders[data-cards='living'] .orders-seat .of-pict::after {
+    transition: opacity 240ms ease-out;
+  }
+}
+
+/* The preview and the fanned card occupy a single button. Its original
+   footprint stays active even while the face swings up over the table. */
+#orders[data-lift] .council-fan .orders-handcard {
+  translate: none;
+  rotate: 0deg !important;
+  transition: none;
+  pointer-events: none;
+}
+#orders[data-lift] .council-fan .orders-handcard > .order-face {
+  rotate: var(--fan-turn);
+}
+#orders[data-lift] .council-fan .orders-handcard:focus-visible .orders-preview {
+  outline: 2px solid #ffdb88;
+  outline-offset: 3px;
+}
+#orders[data-lift] .council-fan .orders-handcard::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(var(--step, 100%), 100%);
+  pointer-events: auto;
+}
+#orders[data-lift] .orders-handcard:has(.orders-preview) {
+  z-index: 101 !important;
+  filter: none;
+}
+#orders[data-lift] .orders-handcard:has(.orders-preview) > .order-face {
+  opacity: 0;
+}
+#orders .council-fan .orders-preview {
+  --order-face-width: 236px;
+  left: 50% !important;
+  top: calc(-1 * var(--rise)) !important;
+  margin-left: calc(var(--order-face-width) / -2);
+  transform-origin: 50% 0;
+  box-shadow:
+    0 16px 18px #150e22b3,
+    0 0 12px #ffd88266;
+  border-radius: 8px;
+  animation: none;
+  pointer-events: none;
+}
+/* Only the upper part needs a new target. The bottom of the hand retains
+   all its original exposed strips, even when cards are tightly stacked. */
+#orders .council-fan .orders-preview::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: var(--rise);
+  pointer-events: auto;
+}
+#orders .council-fan .orders-preview > .order-face {
+  width: var(--order-face-width);
+}
+#orders:not([data-cards='ink']) .council-fan .orders-preview .order-face::after,
+#orders[data-lift]:not([data-cards='ink']) .orders-ghost .order-face::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: linear-gradient(
+    108deg,
+    transparent calc(var(--light, 50%) - 32%),
+    #ffdf9429 var(--light, 50%),
+    transparent calc(var(--light, 50%) + 32%)
+  );
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+#orders[data-lift] .orders-ghost {
+  filter: drop-shadow(4px 14px 8px #100c1b9e);
+}
+#orders[data-lift] .orders-ghost .order-face {
+  box-shadow:
+    0 3px 0 #8d6839,
+    0 5px 0 #34202a;
+}
+#orders[data-lift] .orders-sheet[data-holding] > .orders-preview:has([data-where='hand']) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #orders .council-fan .orders-preview {
+    animation: court-pickup 235ms cubic-bezier(0.16, 0.8, 0.22, 1.09);
+  }
+  #orders[data-lift] .council-fan .orders-handcard > .order-face {
+    transition: transform 155ms ease-out;
+    transform-origin: 50% 0;
+  }
+  #orders[data-lift] .council-fan .orders-handcard:has(.orders-preview) > .order-face {
+    transition: none;
+    transform: translateY(-78px) scale(1.1);
+  }
+  #orders .council-fan .orders-preview .of-pict::before {
+    transform: translateX(var(--parallax, 0px)) scale(1.055);
+    transition: transform 160ms ease-out;
+  }
+  @keyframes court-pickup {
+    from {
+      transform: perspective(920px) translateY(var(--rise)) rotate(var(--fan-turn)) rotateX(-9deg)
+        scale(var(--fan-scale));
+    }
+    to {
+      transform: none;
+    }
+  }
+}

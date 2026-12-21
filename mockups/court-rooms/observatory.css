@@ -1,0 +1,633 @@
+#research {
+  --brass: #ffcf83;
+  --white: var(--parchment);
+  --muted: #c8c1bd;
+  --edge: #e1b37257;
+  --midnight: #18161f;
+  color: var(--white);
+}
+#research .tech-overlay,
+#research .tech-sheet {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  animation: none;
+  gap: 0;
+  max-width: none;
+  width: 100%;
+}
+
+/* Age names travel with their columns on the chart. */
+.scholar-bar {
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: clamp(16px, 2.3vw, 56px);
+  gap: 10px;
+  min-height: clamp(46px, 6.1vh, 60px);
+  flex-shrink: 0;
+  background:
+    linear-gradient(100deg, #211823e8, #0f101cf5 64%, #251b23e8),
+    var(--walnut) center / cover;
+  border-bottom: 1px solid #bb8548;
+  box-shadow: 0 4px 18px #0709195c;
+}
+#research .scholar-bar h2 {
+  font: 400 clamp(23px, 2.06vw, 34px)/1 var(--face-display);
+  letter-spacing: -0.025em;
+  margin-top: 0.16em;
+}
+#research .scholar-bar h2::first-letter {
+  color: #fa835d;
+}
+.scholar-tools,
+.sky-book {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.scholar-menu {
+  position: relative;
+}
+#research :where(.scholar-menu summary, .sky-book, .scholar-close) {
+  cursor: pointer;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  font: 550 1em/1.2 var(--face-ui);
+  white-space: nowrap;
+  padding: 8px 10px;
+}
+#research .scholar-menu summary {
+  list-style: none;
+  letter-spacing: 0.09em;
+}
+.scholar-menu summary::-webkit-details-marker {
+  display: none;
+}
+#research .scholar-close {
+  font: 400 1.6em/1 var(--face-ui);
+  padding: 5px 10px 8px;
+}
+#research .sky-book {
+  color: var(--white);
+}
+#research :is(.sky-book, .scholar-close, .scholar-menu summary):hover {
+  color: var(--white);
+  background: #b6d6fa12;
+}
+.scholar-menu nav {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(310px, 78vw);
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  max-height: 72dvh;
+  overflow-y: auto;
+  background: var(--midnight);
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 12px 40px #050a16a6;
+}
+#research .scholar-menu nav :is(select, a.btn) {
+  background: #2a242d;
+  border: 1px solid var(--edge);
+  font: 500 14px/1.4 var(--face-ui);
+  padding: 8px;
+  border-radius: 4px;
+  color: var(--white);
+  text-align: center;
+  box-shadow: none;
+}
+#research .scholar-menu select {
+  grid-column: 1/-1;
+  color-scheme: dark;
+}
+#research .scholar-menu nav a.btn:hover {
+  color: var(--brass);
+  border-color: currentColor;
+}
+#research .tech-lead {
+  flex-direction: row;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 12px;
+  border: 0;
+  border-inline: 1px solid var(--edge);
+  border-radius: 0;
+  color: var(--muted);
+}
+#research .tech-lead small {
+  font: 500 0.95em var(--face-ui);
+  text-transform: capitalize;
+  letter-spacing: 0;
+}
+#research .tech-lead b {
+  color: var(--brass);
+  font-size: 1em;
+}
+
+/* The packing algorithm measures the actual type and reads the column
+   gap in pixels. Give five columns an unbroken sight line at laptop sizes. */
+#research .tech-chart {
+  scrollbar-color: #a9c1db63 transparent;
+  margin-block: 4px;
+}
+#research .tech-field {
+  margin-left: 24px;
+}
+@media (min-width: 1180px) and (max-width: 1335px) {
+  #research .tech-field {
+    --tech-col-gap: 36px;
+  }
+}
+@media (min-width: 1180px) and (max-width: 1250px) {
+  #research .tech-field {
+    --tech-col-gap: 28px;
+  }
+}
+#research .tech-age {
+  border: none;
+  --tech-age-air: 0px;
+}
+#research .tech-age-numeral,
+#research .tech-node-glyph {
+  display: none;
+}
+#research .tech-age-label {
+  align-items: flex-start;
+  height: 42px;
+  padding: 0;
+  pointer-events: none;
+}
+#research .tech-age-label > span {
+  position: sticky;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#research .tech-era {
+  font: 500 12px/20px var(--face-num);
+  color: var(--brass);
+}
+#research .tech-era-name {
+  color: var(--white);
+  font: 500 17px/20px var(--face-name);
+  font-variation-settings: 'opsz' 90;
+}
+#research .tech-age-label::after {
+  content: '';
+  position: absolute;
+  inset: 26px 0 auto;
+  height: 1px;
+  background: var(--edge);
+}
+#research .tech-line {
+  stroke: #c7defade;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
+}
+#research .tech-line.is-held {
+  stroke: #edc186d8;
+  stroke-dasharray: none;
+}
+#research .tech-line.is-charter {
+  stroke: #d6b57790;
+  stroke-dasharray: 4 4;
+}
+#research .tech-lines.is-reading .tech-line:not(.is-lit) {
+  opacity: 0.78;
+}
+#research .tech-line.is-lit {
+  stroke: #ffe1a3;
+  stroke-width: 2.35;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 3px #ffac47b3);
+}
+#research .tech-shelf-tab {
+  color: var(--brass);
+  background: var(--midnight);
+  border: 1px solid #bb9463;
+  border-radius: 5px;
+  font: 550 13px/1 var(--face-ui);
+  padding: 8px 12px;
+  letter-spacing: 0;
+}
+#research .tech-shelf-tab:hover {
+  background: #253b50;
+}
+@media (min-width: 851px) {
+  #research .tech-shelf-tab[data-side='left'] {
+    margin-left: 10vw;
+  }
+  #research .tech-shelf-tab[data-side='right'] {
+    margin-left: -10vw;
+  }
+}
+
+/* Gilt stars for discoveries, lapis for the active research, like the
+   game's original sheet. Each engraving sits inside a fine orbit. */
+#research .tech-node {
+  --surface: #332937;
+  --rim: #f3c886;
+  --symbol: var(--brass);
+  --figures: #bed8ff;
+  display: grid;
+  align-content: center;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+  min-height: 64px;
+  padding: 10px 10px 10px 55px;
+  background:
+    radial-gradient(
+      circle at 27px 50%,
+      transparent 17px,
+      color-mix(in srgb, var(--symbol) 46%, transparent) 18px,
+      transparent 19px
+    ),
+    var(--grain) center / 320px,
+    linear-gradient(125deg, #ffffff08, #12051333),
+    var(--surface);
+  background-blend-mode: normal, soft-light, normal;
+  color: var(--white);
+  font: 500 13px/1.2 var(--face-ui);
+  border: 1px solid var(--rim);
+  border-radius: 5px;
+  opacity: 1;
+  box-shadow:
+    inset 0 1px #fff2ce1c,
+    0 2px #100e1f99,
+    0 5px 13px #05061e66;
+}
+#research .tech-node::before {
+  content: '';
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  background: var(--symbol);
+  mask: var(--stamp) center/contain no-repeat;
+}
+#research .tech-node.is-locked {
+  --surface: #161723;
+  --rim: #696883;
+  --symbol: #9aa8ca;
+  --figures: #a7b4d0;
+  color: #ccd2e4;
+}
+#research .tech-node.is-researched {
+  --surface: #231c21;
+  --rim: #a07748;
+  --symbol: #edb566;
+  --figures: #baafaa;
+  color: #f3dfb9;
+}
+#research .tech-node.is-planned {
+  --surface: #1e2950;
+  --rim: #91b9ee;
+  --symbol: #afceff;
+  --figures: #bdd9ef;
+  color: var(--white);
+}
+#research .tech-node.is-current {
+  --surface: #204b9b;
+  --rim: #ffda8c;
+  --symbol: #ffe59c;
+  --figures: #e0eeff;
+  box-shadow:
+    inset 0 1px #faefdd4d,
+    0 0 0 1px var(--rim),
+    0 6px 20px #08051a96;
+}
+#research .tech-node.is-ringed,
+#research .tech-field:has(.tech-node:hover) .tech-node:is(.is-prereq, .is-heir) {
+  border-color: var(--brass);
+}
+#research .tech-node:is(:hover, :focus-visible) {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+  z-index: 2;
+}
+#research .tech-node-head {
+  grid-column: 1/-1;
+  align-items: center;
+}
+#research .tech-node-title {
+  align-items: center;
+}
+#research .tech-node-name {
+  font: 550 clamp(15px, 1.12vw, 18px)/1.18 var(--face-name);
+  font-variation-settings: 'opsz' 90;
+  letter-spacing: -0.012em;
+}
+#research .tech-node-star {
+  color: var(--brass);
+  font-size: 14px;
+}
+#research .tech-node-figures {
+  display: contents;
+}
+#research :is(.tech-node-cost, .tech-node-turns, .tech-node-progress) {
+  font: 500 12px/1.2 var(--face-num);
+  color: var(--figures);
+  letter-spacing: 0;
+}
+#research .tech-node-turns {
+  grid-area: 2/2;
+  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  padding-left: 10px;
+}
+#research .tech-node-cost,
+#research .tech-node-progress {
+  grid-area: 2/1;
+  white-space: nowrap;
+}
+#research .tech-node-cost {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#research .tech-node-cost .yield-mark {
+  order: -1;
+  margin: 0;
+  font-size: 13px;
+}
+/* The progress fraction already includes the price. Keep its flask. */
+#research .tech-node:has(.tech-node-progress) .tech-node-cost {
+  font-size: 0;
+}
+#research .tech-node-progress {
+  padding-left: 17px;
+}
+#research .tech-bar {
+  position: absolute;
+  inset: auto 4px 0;
+  margin: 0;
+  height: 3px;
+  background: #0816222e;
+  border-radius: 0;
+  border: 0;
+}
+#research .tech-bar-fill {
+  background: var(--brass);
+}
+#research .tech-node.is-current .tech-bar-fill {
+  background: #a4d8ff;
+  box-shadow: 0 0 6px #72b9ff;
+}
+#research .tech-node-place,
+#research .tech-plan-place {
+  border: 0;
+  border-radius: 4px;
+  font: 600 12px/1 var(--face-num);
+  background: #a9d4fa;
+  color: #10283e;
+  width: 19px;
+  height: 19px;
+}
+#research .tech-node-place {
+  top: 10px;
+  right: 11px;
+  transform: none;
+  box-shadow: none;
+}
+#research .tech-node.is-planned .tech-node-head {
+  padding-right: 22px;
+}
+#research .tech-node.is-current .tech-node-place,
+#research .tech-plan-chip:first-child .tech-plan-place {
+  background: var(--brass);
+  color: #37201a;
+}
+#research .tech-node.is-lead::after {
+  top: 0;
+  right: 0;
+  border-top: 9px solid var(--brass);
+  border-left-width: 9px;
+}
+#research .tech-unlocks {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+[data-room='research'] .info-card.is-night {
+  background: #19171f;
+  color: var(--parchment);
+  border: 1px solid #b6905c;
+  border-radius: 5px;
+  box-shadow: 0 10px 30px #03091288;
+  padding: 16px;
+  width: min(355px, 92vw);
+  max-width: min(355px, 92vw);
+}
+[data-room='research'] .info-card.is-night .info-card-heading {
+  color: #f4d39b;
+}
+[data-room='research'] .info-card.is-night .info-card-glyph {
+  display: none;
+}
+[data-room='research'] .info-card.is-night .info-card-name {
+  font: 600 18px var(--face-name);
+}
+[data-room='research'] .info-card.is-night :is(.info-card-gift-name, .info-card-notes) {
+  font: 500 13px/1.4 var(--face-ui);
+  white-space: normal;
+  overflow: visible;
+}
+[data-room='research'] .info-card.is-night .info-card-gift-note {
+  max-width: 55%;
+  white-space: normal;
+  text-align: right;
+}
+
+/* The brass instruments still stand on the desk beyond the chart. */
+#research .sky-rail {
+  flex: none;
+  min-height: clamp(92px, 14vh, 146px);
+  border-top: 1px solid #d4b4818c;
+  padding: 12px 12%;
+  display: grid;
+  align-content: center;
+  grid-template-columns: 100%;
+  background: linear-gradient(#35142714, #1c0c1a42);
+}
+.sky-console {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--white);
+  background: linear-gradient(105deg, #211b28ef, #15141df7);
+  border: 1px solid #cb9456;
+  box-shadow:
+    inset 0 1px #f5d9ad30,
+    0 5px 20px #150f1c82;
+  border-radius: 5px;
+  padding: 12px 20px;
+}
+#research .sky-status {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  flex: none;
+  min-width: 168px;
+  max-width: 31%;
+  font: 500 13px/1.25 var(--face-num);
+  color: var(--muted);
+  padding: 3px 18px 3px 0;
+  border-right: 1px solid var(--edge);
+  text-align: left;
+}
+.sky-dial {
+  grid-area: 1/1/3/2;
+  position: relative;
+  width: 45px;
+  aspect-ratio: 1;
+  margin-right: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 25%, #334d87, #131429 72%);
+}
+.sky-dial::before,
+.sky-dial::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.sky-dial::before {
+  border-radius: 50%;
+  background: conic-gradient(var(--brass) var(--progress), #ffffff24 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+}
+.sky-dial::after {
+  background: var(--brass);
+  mask: var(--stamp) center/55% no-repeat;
+}
+#research .sky-status:hover .sky-name {
+  color: var(--brass);
+}
+.sky-name {
+  grid-column: 2/-1;
+  color: var(--white);
+  font: 600 16px/1.2 var(--face-name);
+}
+.sky-time {
+  color: var(--brass);
+  margin-left: 8px;
+}
+.sky-path {
+  min-width: 0;
+}
+#research .sky-hint {
+  color: var(--muted);
+  font: 500 0.95em/1.4 var(--face-ui);
+}
+#research .sky-hint.is-refusing {
+  color: #ffb093;
+}
+#research .tech-plan {
+  margin-bottom: 5px;
+  scrollbar-color: #a8cbee55 transparent;
+  mask-image: linear-gradient(to right, black calc(100% - 26px), transparent);
+  scroll-padding-right: 26px;
+}
+#research .tech-plan-list {
+  /* Let the final remove button clear the fade at the end of a long queue. */
+  padding-right: 26px;
+}
+#research .tech-plan-label {
+  font: 600 11px var(--face-ui);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#research .tech-plan-chip {
+  background: none;
+  padding: 2px;
+  border: 0;
+}
+#research .tech-plan-name {
+  font: 550 14px/1.3 var(--face-ui);
+  color: var(--white);
+}
+#research .tech-plan-chip:first-child .tech-plan-name {
+  color: var(--brass);
+}
+#research .tech-plan-turns {
+  color: var(--muted);
+  font-size: 12px;
+}
+#research .tech-plan-drop {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+#research .tech-plan-drop:hover {
+  background: #ffffff19;
+  color: var(--white);
+}
+@media (max-width: 1050px) {
+  #research .tech-lead,
+  #research .tech-plan-label {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .scholar-bar {
+    padding: 0 10px;
+    gap: 3px;
+  }
+  .scholar-tools {
+    gap: 3px;
+  }
+  .scholar-menu nav {
+    position: fixed;
+    top: 50px;
+    left: 12px;
+  }
+  #research .sky-rail {
+    padding: 6px 2%;
+  }
+  .sky-console {
+    padding: 10px;
+    gap: 12px;
+  }
+  #research .sky-status {
+    min-width: 0;
+    max-width: 38%;
+    font-size: 11px;
+    padding-right: 10px;
+  }
+  .sky-name {
+    font-size: 14px;
+    grid-column: 1/-1;
+  }
+  .sky-dial {
+    display: none;
+  }
+  #research .sky-hint {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  #research .sky-book span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+}
