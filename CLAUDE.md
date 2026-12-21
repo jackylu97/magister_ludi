@@ -408,14 +408,19 @@ mean those things.
   the seam it covers ("Iron · academy"); a citadel is a flat defender line.
   Legacies are `liveEffects`' sixth source; revoked by MARKING
   (`LegacyRecord.revoked`, `revokeLegacies` the only writer), never deleting.
-- **Projects** are queue rows that never leave (`settleProduction` returns
-  before the splice, the overflow doubling, and the completion riders — nothing
-  finished). The payout is deliberately NOT an Entry XVIII windfall (already
-  staged going in); `productionModifiers` returns `[]` for a project.
-  `ProjectPayout` = gold/science/faith; a culture project calls
-  `settleCultureWindfall` instead. UI half: `insertionIndex`; the reducer
-  refuses a duplicate project row. Known edge: a project-headed town never
-  re-decides (no blocker) — the bot works around it; human nudge flagged.
+- **Projects complete** (2026-12-20, `docs/plans/city-projects-2026-12-20.md`).
+  A town pays a project's cost like a building's, and the project then leaves
+  the queue; a town may build it again. The cost reads the owner's research
+  age (`projectCost`, the table `production.projects.hammersByAge` in
+  `data/rules.json`), and no card changes it. `completeProject` (`cities.ts`)
+  pays three things: a burst of the project's yield (a multiple of the cost,
+  a one-time grant, so no percentage changes it), renown toward one family
+  (`renownShare` of the cost), and a ten-turn effect on the town (+3
+  happiness and yield for each citizen, an absolute `expiresTurn`). The same
+  project in one town starts its ten turns again; different projects add up.
+  A scholar's, artist's or merchant's act calls `holdProject` for every town
+  the owner has: the burst and the effect, no renown. The Great Work project
+  keeps its own flat row and the old rule.
 - **Buildings' non-yield facts** read in one place (`buildingEffects.ts`):
   `happiness`, `cityStat`, `cityHp` fold through it as lists; `waters` (the
   town's thirst) and `irrigates` (its *fields'* water, read only where the farm's
@@ -429,7 +434,7 @@ mean those things.
   tree names nothing. The folds are `explainBuildingCost`/`explainUnitCost`
   (`cities.ts`, ordered lines; `foldUnitCost` sums either), `unitRosterCost` is
   the empire-free reading the Compendium prints, and the doc's size table
-  carries a sync test. Projects keep a flat `cost`: a conversion is not a thing.
+  carries a sync test. A project's cost is the age table above, not a size.
 - **Triumphs**: `Player.triumphs` append-only, turn-stamped; diffed
   (`triumphMarks`/`triumphsSince`/`triumphsAwarded`), never passed as
   parameters. `triumphs.ts` owns the only trigger switch: announced occasions
