@@ -5583,3 +5583,15 @@ The user, on the names: *"let's just call the age 3 building a theater, to be as
 - Gold, age 3: the Guild Hall.
 - Public works, age 4: the Bimaristan.
 - The Cathedral moves to age 4. The age 3 faith building is open; Claude proposed the Monastery.
+
+The user, on the faith line: *"ok let's do Altar. cathedrals can be built if the city is following a religion, does not need the owner to have founded the religion."*
+
+| Age | Faith building | Condition |
+|---|---|---|
+| 1 | Shrine (also a science building) | none |
+| 2 | Altar (today's Temple row under a new name) | none |
+| 3 | Temple (new row) | none |
+| 4 | Cathedral (moved from age 3) | the town follows a religion, any founder |
+
+- Correction by Claude: today the Cathedral has no religion condition. Its `consecrated` mark only gives the town a patron when the Cathedral is finished. So "the town follows a religion" is a new condition, not a looser one.
+- Open: each card that names a Temple keeps the Temple (age 3) or changes to the Altar (age 2).
