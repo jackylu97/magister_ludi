@@ -5614,3 +5614,13 @@ The user, on Claude's table of buildings and technologies: *"I don't like bard's
 - The build list is `docs/plans/town-buildings-2026-12-21.md`.
 
 The user, on the names for the age 2 culture building: *"Festival Court sounds good to me"*. The Amphitheater becomes the Festival Court.
+
+### The town buildings are on `decks` (2026-12-21)
+
+Commit `cca99145` builds `docs/plans/town-buildings-2026-12-21.md`. Open:
+
+- Three alchemy empire buildings still need another building in their town: The Alembic (a Library), Uraniborg (a University), The Book of Fires (The Alchemical Society). The user has not said whether "every building" covers them.
+- Seven new buildings have no art and use the fallback mark: Well, Kiln, Tablet House, Theater, Gymnasium, Guild Hall, Bimaristan. The Altar and the new Temple share one model.
+- The Library and the Theater pay +1 for every four whole citizens.
+- The recorded standard bot game now ends on turn 104 (122 before the build).
+- Cards that count science buildings now count Shrines and Gymnasiums. Their numbers are not checked.
