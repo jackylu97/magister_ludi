@@ -215,7 +215,7 @@ each age below list every row under its technology.
 
 | Kind | Age 1 | Age 2 | Age 3 | Age 4 |
 |---|---|---|---|---|
-| Science | Tablet House (Writing), Shrine | Library (Chronology) | Gymnasium (Mathematics) | University, Observatory |
+| Science | Tablet House (Writing), Shrine | Library (Chronology) | Gymnasium (Mathematics) | University |
 | Culture | Monument (Calendar) | Festival Court (Epic Poetry), Garden | Theater (Rhetoric) | — |
 | Faith | Shrine (Husbandry) | Altar (The High Temple) | Temple (Theology) | Cathedral (Castellany) |
 | Production | Kiln (Pottery) | Watermill (Irrigation), Smithy | Workshop (State Workforce) | — |
@@ -318,7 +318,7 @@ What the nodes say (the rules the chart prints, then each node's own note in *it
 | Machinery | 1960 | Horology, Engineering | Crossbowman | Armoury | renewals: Mine +1⚙, Lumbermill +1⚙ |
 | Paper Money | 1960 | Shipwrights, Guildhalls | — | Bazaar, Bourse ‡ | — |
 | Scholarship | 1960 | Theology | — | University, **The House of Wisdom**, Uraniborg ‡ | renewals: Academy +2🔬, Landmark +2🎭, Manufactory +2⚙, Customs House +2💰, Citadel +2⚙ |
-| Natural Philosophy | 3250 | Scholarship | Trebuchet | Observatory, Bimaristan | reveals **Niter** |
+| Natural Philosophy | 3250 | Scholarship | Trebuchet | Bimaristan | reveals **Niter** |
 | Steel | 3250 | Machinery | Man-at-Arms *(needs improved Iron)* | Forge | — |
 | The Golden Roads | 3250 | Paper Money | — | — | — |
 | Militant Orders | 5150 | Steel | Knight *(needs improved Horses or Camels)* | **The Alhambra** | — |

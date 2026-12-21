@@ -54,7 +54,6 @@ import {
 import {
   anyCardDef,
   explainCardCityYields,
-  explainCardPercentYields,
   cardRenownLines,
   cardRulePercent,
   cardTileLines,
@@ -85,7 +84,7 @@ import { zocField } from '../../src/sim/pathfind';
 
 import { fullMovement } from '../../src/sim/units';
 import { bumpEconomy } from '../../src/sim/slate';
-import { claimTile, ownedTiles } from '../../src/sim/cities';
+import { claimTile } from '../../src/sim/cities';
 
 
 
@@ -1516,26 +1515,4 @@ describe('the building rows of batch E4a', () => {
     expect(behind('warrior')).toBe(0);
   });
 
-  it('the Observatory pays +10% science, with or without a mountain inside the borders', () => {
-    // The age IV build of 2026-11-27 removed the mountain line and raised the
-    // flat science from 2 to 3.
-    const g = game(4114);
-    const city = found(g.state, 0);
-    city.buildings.push('observatory');
-    bumpRevision(g.state);
-    const share = (): number =>
-      explainCardPercentYields(g.state, city)
-        .filter((line) => line.card === 'observatory' && line.yield === 'science')
-        .reduce((sum, line) => sum + line.percent, 0);
-    // No mountain in sight: the ordinary share alone.
-    const owned = ownedTiles(g.state, city);
-    expect(owned.every((tile) => tile.terrain !== 'mountain')).toBe(true);
-    expect(share()).toBe(10);
-    // One inside the borders changes nothing now.
-    const hex = owned.find((tile) => tile.col !== city.col || tile.row !== city.row)!;
-    hex.terrain = 'mountain';
-    bumpRevision(g.state);
-    expect(share()).toBe(10);
-    expect(buildingDef('observatory').science).toBe(3);
-  });
 });

@@ -218,15 +218,6 @@ describe('the Forge, the Bank and the Observatory', () => {
     bumpRevision(state);
     expect(percentOf(state, city, 'bank', 'gold')).toBe(20);
   });
-
-  it('Observatory: +3 science and +10% science', () => {
-    const state = bareState(24, 10);
-    const city = town(state, 3, 4);
-    addBuilding(state, city, 'observatory');
-    bumpRevision(state);
-    expect(percentOf(state, city, 'observatory', 'science')).toBe(10);
-    expect(rowPays(state, city, 'observatory').science).toBe(3);
-  });
 });
 
 describe('the three alchemy buildings', () => {

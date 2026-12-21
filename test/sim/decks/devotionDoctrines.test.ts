@@ -391,7 +391,7 @@ describe('The Saint Peter’s Indulgence', () => {
     bumpRevision(state);
     expect(toward(state, city, 'greatWork')).toBe(10);
     expect(toward(state, city, 'granary')).toBe(0);
-    expect(toward(state, city, 'observatory')).toBe(0);
+    expect(toward(state, city, 'university')).toBe(0);
     expect(
       cardProduction(state, city, 'wonder', undefined, 'pyramids' as never).filter(
         (line) => line.card === 'theSaintPetersIndulgence',

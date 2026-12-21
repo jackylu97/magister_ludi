@@ -5624,3 +5624,10 @@ Commit `cca99145` builds `docs/plans/town-buildings-2026-12-21.md`. Open:
 - The Library and the Theater pay +1 for every four whole citizens.
 - The recorded standard bot game now ends on turn 104 (122 before the build).
 - Cards that count science buildings now count Shrines and Gymnasiums. Their numbers are not checked.
+
+The user, on the open points: *"let's remove the observatory, the three alchemy empire buildings also lose their rule. You can update the project rule"*
+
+- The Observatory is removed from the game.
+- The Alembic, Uraniborg and The Book of Fires need no other building.
+- Claude may update the "Projects" paragraph in `CLAUDE.md`.
+- Claude's readings: Copernicus's legacy (the Observatory yields twice as much) now reads the University. Euclid's legacy keeps its Library and University lines and loses the Observatory line.

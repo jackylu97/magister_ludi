@@ -1528,7 +1528,7 @@
       "legacy": [
         {
           "kind": "buildingYieldPercent",
-          "building": "observatory",
+          "building": "university",
           "percent": 100,
           "appliedLast": true
         }
@@ -3115,12 +3115,6 @@
           "category": "building",
           "percent": 30,
           "building": "university"
-        },
-        {
-          "kind": "productionBonus",
-          "category": "building",
-          "percent": 30,
-          "building": "observatory"
         }
       ]
     },

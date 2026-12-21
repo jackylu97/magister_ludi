@@ -205,9 +205,6 @@ describe('empire buildings on the ordinary research tree', () => {
       (tile) => tile.terrain === 'grassland' && Math.abs(tile.col - first.col) > 5,
     )!;
     const second = foundCityAt(g.state, 0, spot);
-    // The Alembic wants a Library in its town (`requiresSite`).
-    second.buildings.push('library');
-    bumpRevision(g.state);
     for (const id of expected) {
       learnUpTo(g.state, 0, id);
       expect(buildError(g.state, 0, 'building', id, second), id).toBeNull();

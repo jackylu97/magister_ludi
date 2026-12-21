@@ -2363,9 +2363,8 @@ describe('the tree’s gifts (batch E, 2026-09-06)', () => {
     expect(unitDef('inquisitor').charges).toBe(2);
   });
 
-  it('moves the Observatory to Natural Philosophy and retires The Turning Heavens', () => {
-    expect(techDef('physics').unlocks.buildings).toContain('observatory');
-    expect(techDef('theAstrolabe').unlocks.buildings ?? []).not.toContain('observatory');
+  it('has no Observatory (removed 2026-12-21) and retires The Turning Heavens', () => {
+    expect(techDef('physics').unlocks.buildings).toEqual(['bimaristan']);
     expect(techDef('education').unlocks.buildings).toEqual(['university', 'houseOfWisdom', 'uraniborg']);
     expect(techDef('theLongCount').unlocks.buildings).toContain('theAlembic');
     expect(techDef('alchemy').unlocks.buildings).toEqual(['alchemicalSociety', 'theBookOfFires']);

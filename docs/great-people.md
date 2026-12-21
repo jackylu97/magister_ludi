@@ -340,7 +340,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Lü Buwei | Merchant | ◆ strong | The Fair in every city | Customs House (+4 gold) | +2 authority capacity · gain culture equal to 10% of your gold gained per turn |  |
 | Cai Lun | Engineer | ◆ strong | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +2 science in every city per Library there · +1 culture in every city per Library there |  |
 | Maria Hebraea | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | +1 science on every hex with a Mine |  |
-| Euclid | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | +30% production toward Libraries · +30% production toward Universities · +30% production toward Observatories |  |
+| Euclid | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | +30% production toward Libraries · +30% production toward Universities |  |
 | Ban Zhao | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | +3 science in your capital · +1 authority capacity |  |
 | Sophocles | Artist | ◆ strong | The Festival in every city | Landmark (+4 culture) | Festival Courts supply +1 happiness · +1 culture in every city with a Festival Court |  |
 | Tiruvalluvar | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +2 culture on every hex with a Plantation |  |
@@ -384,7 +384,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Paracelsus | Scholar | ● defining | The Symposium in every city | Academy (+4 science) | +20% science and -1 happiness in every city |  |
 | Tycho Brahe | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | +2 science on every hill hex beside a mountain |  |
 | John Dee | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | when spent, open 2 free Order drafts |  |
-| Copernicus | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | your Observatories pay +100%, counted after every other bonus on them |  |
+| Copernicus | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | your Universities pay +100%, counted after every other bonus on them |  |
 | Christine de Pizan | Artist | ◆ strong | The Festival in every city | Landmark (+4 culture) | +3 culture per public work you hold |  |
 | Dürer | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +2 culture per wonder you hold · your wonders pay +50% |  |
 | Leonardo | Engineer | ● defining | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +20% production toward wonders · a great person's act pays +50% |  |

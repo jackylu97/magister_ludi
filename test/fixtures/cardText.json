@@ -6487,12 +6487,6 @@
     "text": "+3 gold, +3 culture on every trade route sent from every city with a Printing House"
    }
   ],
-  "observatory": [
-   {
-    "raw": "+10% science in every city with an [[building:observatory|Observatory]]",
-    "text": "+10% science in every city with an Observatory"
-   }
-  ],
   "garden": [
    {
     "raw": "+1 happiness per 5 citizens in this city",
@@ -7350,8 +7344,8 @@
   ],
   "copernicus": [
    {
-    "raw": "your [[building:observatory|Observatories]] pay +100%, counted after every other bonus on them",
-    "text": "your Observatories pay +100%, counted after every other bonus on them"
+    "raw": "your [[building:university|Universities]] pay +100%, counted after every other bonus on them",
+    "text": "your Universities pay +100%, counted after every other bonus on them"
    }
   ],
   "christineDePizan": [
@@ -7926,10 +7920,6 @@
    {
     "raw": "+30% production toward [[building:university|Universities]]",
     "text": "+30% production toward Universities"
-   },
-   {
-    "raw": "+30% production toward [[building:observatory|Observatories]]",
-    "text": "+30% production toward Observatories"
    }
   ],
   "banZhao": [

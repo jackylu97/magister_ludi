@@ -2016,32 +2016,6 @@
         }
       ]
     },
-    "observatory": {
-      "name": "Observatory",
-      "category": "science",
-      "size": "large",
-      "food": 0,
-      "production": 0,
-      "gold": 0,
-      "science": 3,
-      "culture": 0,
-      "sciencePerPop": 0,
-      "renown": {
-        "family": "scholar",
-        "perTurn": 2
-      },
-      "effects": [
-        {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 10,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "observatory"
-          }
-        }
-      ]
-    },
     "garden": {
       "name": "Garden",
       "category": "culture",
@@ -2265,10 +2239,6 @@
       "sciencePerPop": 0.5,
       "oncePerEmpire": true,
       "empireBuilding": true,
-      "requiresSite": {
-        "test": "hasBuilding",
-        "building": "library"
-      },
       "renown": {
         "family": "scholar",
         "onComplete": 10,
@@ -2287,10 +2257,6 @@
       "sciencePerPop": 0,
       "oncePerEmpire": true,
       "empireBuilding": true,
-      "requiresSite": {
-        "test": "hasBuilding",
-        "building": "university"
-      },
       "effects": [
         {
           "kind": "pays",
@@ -2320,10 +2286,6 @@
       "sciencePerPop": 0,
       "oncePerEmpire": true,
       "empireBuilding": true,
-      "requiresSite": {
-        "test": "hasBuilding",
-        "building": "alchemicalSociety"
-      },
       "effects": [
         {
           "kind": "combatLine",

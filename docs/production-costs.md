@@ -196,7 +196,6 @@ reading for a once-per-empire row.
 | `forge` | Forge | large | 10 | 681 |
 | `caravanserai` | Caravanserai | large | 6 | 231 |
 | `printingHouse` | Printing House | large | 11 | 893 |
-| `observatory` | Observatory | large | 10 | 681 |
 | `garden` | Garden | medium | 5 | 117 |
 | `publicBath` | Public Bath | medium | 8 | 264 |
 | `bimaristan` | Bimaristan | medium | 10 | 454 |

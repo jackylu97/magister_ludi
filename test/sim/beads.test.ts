@@ -244,10 +244,10 @@ describe("a building shipped ahead of its age", () => {
     // row before the dormancy refusal is the one that answers.
     state.players[0]!.techsResearched = [...TECH_IDS];
     bumpRevision(state);
-    const def = buildingDef("observatory") as { awaitsTech?: boolean };
+    const def = buildingDef("university") as { awaitsTech?: boolean };
     def.awaitsTech = true;
     try {
-      expect(buildError(state, 0, "building", "observatory", city)).toMatch(
+      expect(buildError(state, 0, "building", "university", city)).toMatch(
         /waits on a technology/,
       );
       const player = state.players[0]!;
@@ -256,7 +256,7 @@ describe("a building shipped ahead of its age", () => {
         type: "purchaseItem",
         playerId: 0,
         cityId: city.id,
-        item: { kind: "building", id: "observatory" },
+        item: { kind: "building", id: "university" },
         currency: "gold",
       });
       expect(refused.ok).toBe(false);

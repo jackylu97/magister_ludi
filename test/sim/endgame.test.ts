@@ -54,13 +54,13 @@ const CLOSER = buildingDef(OPUS).worldUnlockTech!;
 /**
  * The three alchemy buildings of the age IV build (2026-11-27): The Alembic,
  * Uraniborg and The Book of Fires. They took the places of the three bead
- * buildings. Each is a live row, one per empire, built and not bought, and each
- * needs another building in its own town. Derived from those markers, so a
- * fourth row of the same kind is covered without a test edit.
+ * buildings. Each is a live row, one per empire, built and not bought. They
+ * are named here because no marker sets them apart: since 2026-12-21 they need
+ * no other building in their town.
  */
-const CAPSTONES = BUILDING_IDS.filter((id) => {
+const CAPSTONES = (['theAlembic', 'uraniborg', 'theBookOfFires'] as const).filter((id) => {
   const def = buildingDef(id);
-  return def.oncePerEmpire === true && !def.retired && !def.purchaseOnly && def.requiresSite?.test === 'hasBuilding';
+  return def.oncePerEmpire === true && !def.retired && !def.purchaseOnly;
 });
 
 /**
@@ -321,30 +321,14 @@ describe('an empire building is one per empire', () => {
   });
 });
 
-describe('an alchemy building wants its building in the same town', () => {
-  /** The alchemy buildings. Each names a building as its site. */
-  const GATED = CAPSTONES;
-
-  it('names a Library, a University and an Alchemical Society, one for each', () => {
-    // As ruled: The Alembic needs a Library, Uraniborg a University and The
-    // Book of Fires an Alchemical Society.
-    const sites = GATED.map((id) => (buildingDef(id).requiresSite as { building: string }).building);
-    expect(sites.sort()).toEqual(['alchemicalSociety', 'library', 'university']);
-  });
-
-  it('refuses a town without it, and admits the one that has it', () => {
+describe('an alchemy building needs no other building', () => {
+  it('can be built in a town that holds nothing else (the ruling of 2026-12-21)', () => {
     const g = game();
     const town = found(g.state, 0);
-    for (const id of GATED) {
-      const site = buildingDef(id).requiresSite as { test: 'hasBuilding'; building: string };
-      // The tree is not what this is about: hand the empire the node that opens
-      // the row, then ask only about the ground.
+    for (const id of CAPSTONES) {
+      expect(buildingDef(id).requiresSite, id).toBeUndefined();
       learn(g.state, 0, BUILDING_UNLOCK_TECH.get(id)!);
-      const wanted = buildingDef(site.building as never).name;
-      expect(buildError(g.state, 0, 'building', id, town)).toContain(wanted);
-      town.buildings.push(site.building as never);
-      bumpRevision(g.state);
-      expect(buildError(g.state, 0, 'building', id, town)).toBeNull();
+      expect(buildError(g.state, 0, 'building', id, town), id).toBeNull();
     }
   });
 });
