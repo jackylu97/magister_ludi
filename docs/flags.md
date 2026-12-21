@@ -5576,3 +5576,10 @@ The user, on Claude's check of the other building kinds: *"what are some other o
 - Gold gets no age 1 building.
 - Build note from Claude: a building row has one `category` today, so a building of two kinds is a new shape. Every card that counts science buildings will count Shrines.
 - Open: the names for culture in age 3, gold in age 3, public works in age 4 and faith in age 4. The user asked for options from outside Europe.
+
+The user, on the names: *"let's just call the age 3 building a theater, to be as generic as possible. Guild hall is great. Bimaristan is good. Could we move cathedral to age 4? What is a classical era faith building, cathedrals should be seen as medieval/renaissance right"*
+
+- Culture, age 3: the Theater.
+- Gold, age 3: the Guild Hall.
+- Public works, age 4: the Bimaristan.
+- The Cathedral moves to age 4. The age 3 faith building is open; Claude proposed the Monastery.
