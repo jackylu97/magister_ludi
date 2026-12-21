@@ -5603,3 +5603,12 @@ The user, on Claude's three questions: *"let's also move water mill to age 2. I'
 - Every card that names a Temple names the Altar for now. The Devotion pass looks at them again.
 - The age 2 culture building may get a new name.
 - Claude proposes yields and technologies for all of it. New technologies are allowed. The unlock order must be judged for play, not only for history.
+
+The user, on Claude's table of buildings and technologies: *"I don't like bard's hall, well is good. what is a good name from all of world cultures? Kiln at +2 prod is fine. +1 for every 4 citizens is fine. For flexibility, let's just make Gymnasium have no requirements. Tbh, the building cost scaling is already prohibitive enough, lets just make every building have no build requirements. The technologies look fine for now, we can playtest in the future."*
+
+- The age 1 public work is the Well.
+- The Kiln gives +2 production. The Library and the Theater gain +1 for every 4 citizens.
+- No building needs another building. Claude's reading: a condition on the place (the coast, a pasture, a captured town) stays.
+- The technologies in Claude's table are approved for the playtest.
+- Open: the name of the age 2 culture building. "Bard's Hall" is rejected.
+- The build list is `docs/plans/town-buildings-2026-12-21.md`.
