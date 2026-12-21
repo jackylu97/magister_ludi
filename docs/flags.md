@@ -5552,3 +5552,17 @@ The user: *"yeah lets cut the mine cards, we should distribute hex improvement c
 - The user will place hex improvement cards in the four themes. Claude does not propose them.
 - The scholar plan (The Royal Tutors to tier 1, Academy cards that pay without an Academy) waits.
 - Not cut, and still reading mines or the smelter: The Smelters' Charter, The Exchange of Discoveries, The Fuggers' Mines, The Mountain Sluices, The Blast Furnaces, The Stone Yards.
+
+### A science building for each age (2026-12-21, not built)
+
+The user, on Claude's finding that a town has no science building to build between the Library (age 1) and the University (age 4): *"ah ok, we need an age 2 and age 3 science building. remember, age 1 is pre-bronze age, age 2 is bronze age, age 3 is classical. What buildings are thematic here? We may need to move library to age 2 for thematic reasons."* Then: *"what about tablet house for age 1? what did the romans use as a place for learning/scholars"*. On Claude's ladder: *"ok this is fine."*
+
+| Age | Building | Opens at |
+|---|---|---|
+| 1 | Tablet House (new, small) | Writing |
+| 2 | Library (moved from age 1) | Chronology |
+| 3 | Gymnasium (new) | Mathematics or Rhetoric |
+| 4 | University, Observatory | no change |
+
+- Yields, sizes and the exact technologies are not ruled. The leader buildings that replace the Library are not reviewed.
+- The user then asked for the same check on culture, military, public works, gold and faith buildings. Claude's findings are in the session of 2026-12-21.
