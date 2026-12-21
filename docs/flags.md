@@ -5566,3 +5566,13 @@ The user, on Claude's finding that a town has no science building to build betwe
 
 - Yields, sizes and the exact technologies are not ruled. The leader buildings that replace the Library are not reviewed.
 - The user then asked for the same check on culture, military, public works, gold and faith buildings. Claude's findings are in the session of 2026-12-21.
+
+The user, on Claude's check of the other building kinds: *"what are some other options from non-western civilizations? I think the gymnasium could be both a science and military building, move armoury to age 4. Shrine is both a faith and science building. Let's add kiln as an early production option, gold doesn't need an age 1 building."*
+
+- The Gymnasium is a science building and a military building.
+- The Armoury moves from age 3 to age 4.
+- The Shrine is a faith building and a science building.
+- A Kiln is the age 1 production building.
+- Gold gets no age 1 building.
+- Build note from Claude: a building row has one `category` today, so a building of two kinds is a new shape. Every card that counts science buildings will count Shrines.
+- Open: the names for culture in age 3, gold in age 3, public works in age 4 and faith in age 4. The user asked for options from outside Europe.
