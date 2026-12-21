@@ -5595,3 +5595,11 @@ The user, on the faith line: *"ok let's do Altar. cathedrals can be built if the
 
 - Correction by Claude: today the Cathedral has no religion condition. Its `consecrated` mark only gives the town a patron when the Cathedral is finished. So "the town follows a religion" is a new condition, not a looser one.
 - Open: each card that names a Temple keeps the Temple (age 3) or changes to the Altar (age 2).
+
+The user, on Claude's three questions: *"let's also move water mill to age 2. I'd also like to add an age 1 public work, maybe fountain? which gives +2 happiness. Lets change all instances to altar for now, and i'll go through it again when we look at devotion. I have a feeling most of those cards are going to change anyways. I thought the amphitheater was a bronze age greek thing, i'm open to a new name. And yes, propose some new yields and technologies. I'm open to creating new technologies in the tree for these as well, we probably need to look at the unlock flow and see what's fun from a gameplay perspective"*
+
+- The Watermill moves from age 3 to age 2.
+- A new age 1 public work gives +2 happiness. The name "Fountain" is a first idea, not ruled.
+- Every card that names a Temple names the Altar for now. The Devotion pass looks at them again.
+- The age 2 culture building may get a new name.
+- Claude proposes yields and technologies for all of it. New technologies are allowed. The unlock order must be judged for play, not only for history.
