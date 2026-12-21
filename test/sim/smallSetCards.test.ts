@@ -17,7 +17,7 @@ import { startRouteAt } from '../../src/sim/trade';
 import { caravanTypeId } from '../../src/sim/unitData';
 import { applyCommand } from '../../src/sim/commands';
 import { claimDiscoveryAt } from '../../src/sim/discoveries';
-import { type Tile, getTileAt, raiseImprovement, tileIndex } from '../../src/sim/map';
+import { getTileAt, raiseImprovement, tileIndex } from '../../src/sim/map';
 import { beliefPool, pantheonSlots, poolSlotsFor, religionBeliefPool } from '../../src/sim/religion';
 import { BELIEF_IDS, FOLLOWER_BELIEF_IDS, SMALL_SET_BELIEF_IDS, beliefDef } from '../../src/sim/religionData';
 import { type City, type GameState, type Religion, addBuilding, bumpRevision, citiesOf, createUnit, playerById } from '../../src/sim/state';
@@ -47,10 +47,6 @@ function town(state: GameState, col: number, row: number, population: number): C
   return city;
 }
 
-function ring(state: GameState, city: City): Tile[] {
-  return ownedTiles(state, city).filter((tile) => !(tile.col === city.col && tile.row === city.row));
-}
-
 function townPays(state: GameState, city: City, card: string, voice: 'food' | 'production' | 'gold' | 'science' | 'culture'): number {
   return explainCardCityYields(state, city)
     .filter((line) => line.card === card)
@@ -61,19 +57,6 @@ function townPercent(state: GameState, city: City, card: string, voice: string):
   return explainCardPercentYields(state, city)
     .filter((line) => line.card === card && line.yield === voice)
     .reduce((sum, line) => sum + line.percent, 0);
-}
-
-function hexPays(state: GameState, tile: Tile, card: OrderId): { food: number; production: number; gold: number; science: number } {
-  const name = orderDef(card).name;
-  const total = { food: 0, production: 0, gold: 0, science: 0 };
-  for (const line of explainTileYield(tile, yieldContextFor(state, 0))) {
-    if (!line.source.includes(name)) continue;
-    total.food += line.food;
-    total.production += line.production;
-    total.gold += line.gold;
-    total.science += line.science ?? 0;
-  }
-  return total;
 }
 
 describe('the small set file', () => {
@@ -133,21 +116,6 @@ describe('small set cards pay what they say', () => {
     slot(state, 0, 'theCensus');
     expect(townPays(state, city, 'theCensus', 'gold')).toBe(2);
     expect(townPays(state, city, 'theCensus', 'culture')).toBe(2);
-  });
-
-  it('The Great Foundry doubles a mine, and leaves a farm alone', () => {
-    const state = bareState();
-    const city = town(state, 5, 5, 4);
-    const [mine, farm] = ring(state, city);
-    raiseImprovement(mine!, 'mine', state.turn);
-    raiseImprovement(farm!, 'farm', state.turn);
-    bumpRevision(state);
-    const before = explainTileYield(mine!, yieldContextFor(state, 0)).reduce((sum, line) => sum + line.production, 0);
-    slot(state, 0, 'theGreatFoundry');
-    const after = explainTileYield(mine!, yieldContextFor(state, 0)).reduce((sum, line) => sum + line.production, 0);
-    expect(before).toBeGreaterThan(0);
-    expect(after).toBe(before * 2);
-    expect(hexPays(state, farm!, 'theGreatFoundry')).toEqual({ food: 0, production: 0, gold: 0, science: 0 });
   });
 
   it('The Guild Halls pays for each category of building a town holds', () => {
@@ -435,8 +403,6 @@ describe('the trade route cards and flat cards of 2026-12-14', () => {
     for (const id of ['spearWonLand', 'theBookOfLife', 'theRollOfScholars', 'theRoyalAnnals', 'theFestivalCalendar', 'theSettledFaith'] as OrderId[]) {
       expect(orderDef(id).small, id).not.toBe(true);
     }
-    expect(orderDef('theBloomeryTowns').band).toBe(2);
-    expect(JSON.stringify(orderDef('theBloomeryTowns').effects)).not.toContain('percent');
     expect(JSON.stringify(orderDef('smallTheBuildingProgramme' as OrderId).commission)).not.toContain('percent');
     // No card of tiers 0 to 2 in the small set adds a percentage to yields.
     const early = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].filter((id) => orderDef(id).small === true && orderDef(id).band <= 2);

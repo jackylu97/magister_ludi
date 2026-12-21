@@ -671,7 +671,6 @@
     },
     "theProspectorsNotes": {
       "name": "The Prospectors' Notes",
-      "small": true,
       "decks": [
         "scientific"
       ],

@@ -1,34 +1,5 @@
 {
   "orders": {
-    "theBloomeryTowns": {
-      "name": "The Bloomery Towns",
-      "small": true,
-      "decks": [
-        "scientific"
-      ],
-      "band": 2,
-      "line": "none",
-      "rarity": "common",
-      "type": "economic",
-      "flavor": "The furnace stood where the ore came out of the hill.",
-      "text": "Towns that work three or more mines or quarries gain +4 production and +4 science.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "city",
-          "production": 4,
-          "science": 4,
-          "scope": {
-            "test": "workingImprovement",
-            "improvements": [
-              "mine",
-              "quarry"
-            ],
-            "atLeast": 3
-          }
-        }
-      ]
-    },
     "theHouseOfTranslation": {
       "name": "The House of Translation",
       "small": true,
@@ -157,33 +128,6 @@
           "kind": "buildingYieldPercent",
           "pays": "science",
           "percent": 100
-        }
-      ]
-    },
-    "theGreatFoundry": {
-      "name": "The Great Foundry",
-      "small": true,
-      "decks": [
-        "scientific"
-      ],
-      "band": 4,
-      "line": "none",
-      "rarity": "rare",
-      "type": "economic",
-      "flavor": "The steel took a month to make and kept its edge for a lifetime.",
-      "text": "Mines and quarries pay twice their yields.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "on": {
-            "test": "anyImprovement",
-            "improvements": [
-              "mine",
-              "quarry"
-            ]
-          },
-          "wholePercent": 100
         }
       ]
     },
@@ -3090,32 +3034,6 @@
           "grant": {
             "yield": "culture",
             "amount": 15
-          }
-        }
-      ]
-    },
-    "theCopperPits": {
-      "name": "The Copper Pits",
-      "small": true,
-      "decks": [
-        "scientific"
-      ],
-      "band": 1,
-      "line": "none",
-      "rarity": "common",
-      "type": "economic",
-      "flavor": "They learned the ore by its colour.",
-      "text": "Mines gain +1 science.",
-      "effects": [
-        {
-          "kind": "pays",
-          "where": "hex",
-          "science": 1,
-          "on": {
-            "test": "anyImprovement",
-            "improvements": [
-              "mine"
-            ]
           }
         }
       ]

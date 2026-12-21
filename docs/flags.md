@@ -5543,3 +5543,12 @@ Claude's readings, not ruled:
 - The average town size is rounded to the nearest whole number.
 - The amount is read when the player picks, not when the unit claims the site.
 - The bot still takes the first option. The user did not answer whether the bot should weigh the options.
+
+### Scientific: the four mine cards are cut (2026-12-21)
+
+The user: *"yeah lets cut the mine cards, we should distribute hex improvement cards throughout the existing themes, but i'll figure out how to do that. Let's reexamine the scholar plan later."*
+
+- Cut from the small playtest set: The Copper Pits, The Prospectors' Notes, The Bloomery Towns, The Great Foundry. The three rows in `data/smallSet.json` are deleted. The Prospectors' Notes stays in the full Scientific deck without the `small` mark.
+- The user will place hex improvement cards in the four themes. Claude does not propose them.
+- The scholar plan (The Royal Tutors to tier 1, Academy cards that pay without an Academy) waits.
+- Not cut, and still reading mines or the smelter: The Smelters' Charter, The Exchange of Discoveries, The Fuggers' Mines, The Mountain Sluices, The Blast Furnaces, The Stone Yards.
