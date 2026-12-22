@@ -5640,3 +5640,19 @@ The user: *"direction 1 still feels somewhat boring, i think the build needs ano
 - Its loop: science makes production, production makes buildings, and cards read the buildings.
 - Scientific now has three builds: buildings and wonders, scholars and academies, charters and technologies.
 - Open: a second theme inside the build. The user asked about happiness, authority and military.
+
+### Scientific: four builds that compete (2026-12-22)
+
+The user wants builds with tension: *"investment in one build will preclude the player form others"*. On the split Claude proposed: *"ok i like that"*. On the fourth build: *"I think the arsenal makes sense - there is an immediate tension for scientific to choose either the military techs to defend/attack or reach the infrastructure techs early for longer term gain."*
+
+| Build | Production goes to | Research goes | Towns |
+|---|---|---|---|
+| Buildings and wonders | buildings and wonders | forward, building technologies | few, large |
+| Scholars and academies | The Symposium | either | with land for Academies |
+| Charters | charter works | sideways, into charters | many |
+| The arsenal | units and walls | forward, military technologies | any |
+
+- The user's card ideas for the new themes: a scaling card for every Symposium completed (a great scholar's act counts once for each town); more yields for completing a Symposium; yields for towns while they have a Symposium's effect (a keyword, perhaps "celebrating"); happiness from defensive buildings; a charter that unlocks a unique defensive building; production from Academies.
+- Twelve placeholder cards for these ideas are in the Deck Workbench (`scripts/deck-workbench/atlas/proposed.json`). None is built.
+- The card labels are a hand list: `scripts/deck-workbench/atlas/sci_builds.json`.
+- Open: which of the cards that join two builds stay as bridges (The Royal Tutors, The Lecture Halls, The Invitations, the four charters that open a building).
