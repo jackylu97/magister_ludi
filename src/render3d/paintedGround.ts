@@ -5,6 +5,7 @@ import type { GameState } from '../sim/state';
 import { EXPLORED, HIDDEN } from '../sim/visibility';
 import { playerColor, playerSecondaryColor, signTerritory } from './cities3d';
 import { type FogLevels, levelAt } from './fog3d';
+import { createTileSurfaceSampler } from './paintedTileSurface';
 import { terraceFarmSurface } from './terraceFarmSurface';
 import { VIEW3D } from './lookData';
 import { hashSigned, hashUnit } from './hash';
@@ -59,8 +60,8 @@ const water = (tile: Tile): boolean => ['ocean', 'coast', 'lake'].includes(tile.
  * ground, so it has to follow the wash), and the plan walk was being repeated
  * every time to discover that not a tile had changed hands. The two fingerprints
  * are the board's own, the same ones the renderer already gates the rebuild on,
- * so the memo cannot disagree with the trigger: `signRoadCells` is presence per
- * cell, `signTerritory` is the ownership array and the towns it points at.
+ * so the memo cannot disagree with the trigger: `signRoadCells` tracks paved cells
+ * and their constructed terraces, `signTerritory` is the ownership array and the towns it points at.
  *
  * Keyed on the prepared map by weak reference — a new board drops its plans with
  * it — and re-checked against the live `GameState` identity, because a second
@@ -264,7 +265,7 @@ export function planPaintedRoads(state: GameState, prepared: GameMap, organic: O
  *
  * A hex's road marks depend on the prepared tile under it and its neighbours
  * (fixed for a board), the style, and its links: which of its six neighbours
- * are paved land hexes. Nothing else in the state reaches them. So each hex's
+ * are paved land hexes. A terraced farm also changes the road height. Each hex's
  * marks are kept with the links they were drawn for, and a change plans again
  * only the hexes whose links moved: the hex that was paved or unpaved, and its
  * paved neighbours. Every other hex keeps the marks it had, the same objects.
@@ -311,13 +312,14 @@ function planRoadCells(state: GameState, prepared: GameMap, organic: OrganicRoad
     let mask = masks[cell]!;
     if (mask < 0) continue;
     if (organic) {
-      // Six bits for the hex, then six for each linked neighbour: 42 bits at most, exact in a number.
+      // Six bits for the hex, then six for each linked neighbour: plus one bit for the terraces below. At most 43 bits.
       const tile = prepared.tiles[cell]!, own = mask;
       for (let d = 0; d < 6; d++) {
         if (!(own & (1 << d))) continue;
         const other = neighbour(tile, prepared, d) as Tile;
         mask = mask * 64 + masks[other.row * prepared.width + other.col]!;
       }
+      mask = mask * 2 + (state.map.tiles[cell]!.improvement === 'terraces' ? 1 : 0);
     }
     links.push([cell, mask]);
     if (kept.cells.get(cell)?.links !== mask) stale.push(cell);
@@ -613,7 +615,7 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
       // below the ground, so the road climbs a terrace as one ramp and does
       // not step. Its sides reach down to the ground wherever it stands above.
       const top = style.raisedHeight, foot = .006, half = style.coreWidth / 2, wide = style.raisedShoulder;
-      const groundAt = (p: Point): number => surfaceHeight(tile, p[0] - c.x, p[1] - c.z) as number;
+      const natural = (p: Point): number => surfaceHeight(tile, p[0] - c.x, p[1] - c.z) as number;
       // A crossing point belongs to two hexes, so both must read one height there.
       const edgeHeight = new Map<Link, number>();
       // Between two hill hexes the ground dips at the shared edge. The road
@@ -628,13 +630,23 @@ function planOrganicRoads(state: GameState, prepared: GameMap, style: OrganicRoa
         const otherAt = (p: Point): number => surfaceHeight(link.other, p[0] - oc.x - shift, p[1] - oc.z) as number;
         let here = -Infinity, there = -Infinity;
         for (let d = .04; d <= .36; d += .04) {
-          here = Math.max(here, groundAt([link.at[0] + link.inward[0] * d, link.at[1] + link.inward[1] * d]));
+          here = Math.max(here, natural([link.at[0] + link.inward[0] * d, link.at[1] + link.inward[1] * d]));
           there = Math.max(there, otherAt([link.at[0] - link.inward[0] * d, link.at[1] - link.inward[1] * d]));
         }
         const join = drifted(link.at);
-        const base = Math.max(groundAt(join), otherAt(join));
+        const base = Math.max(natural(join), otherAt(join));
         // Keep the shallow dirt track close to the surface over a saddle.
         edgeHeight.set(link, Math.max(base, Math.min(here, there, style.limestone ? base + .04 : Infinity)));
+      }
+      // Keep the crossing heights shared with neighbouring roads. Inside the
+      // hex, run the ramp over the planted shelves and exclude the buildings.
+      let groundAt = natural;
+      if (state.map.tiles[cell]!.improvement === 'terraces') {
+        const [shelves, skirt] = terraceFarmSurface(tile);
+        const sample = createTileSurfaceSampler(shelves, c.x, c.z);
+        shelves.dispose();
+        skirt.dispose();
+        groundAt = ([x, z]) => sample(x - c.x, z - c.z) ?? natural([x, z]);
       }
       const coreDeep = core.clone().multiplyScalar(style.slabShade), kerb = new Color(style.kerb), kerbSide = kerb.clone().multiplyScalar(.8);
       // A side grades from the bed's earth at the road's edge to the hex's own ground at its foot, so a ramp reads as a grassy bank.

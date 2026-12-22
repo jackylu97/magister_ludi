@@ -1,6 +1,9 @@
 import { Color, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createRenderWorldCopies, createPreparedTerrainCopies } from '../support/renderFixtures';
+import { createWorksFixture } from '../../src/flairGallery/worksFixture';
+import { createTileSurfaceSampler } from '../../src/render3d/paintedTileSurface';
+import { terraceFarmSurface } from '../../src/render3d/terraceFarmSurface';
 import { VIEW3D } from '../../src/render3d/lookData';
 import { type GroundPlan, type OrganicRoadStyle, PaintedGroundLayer, planPaintedRoads } from '../../src/render3d/paintedGround';
 import { foundCityAt } from '../../src/sim/cities';
@@ -50,6 +53,36 @@ function expectKeptOutside(before: GroundPlan, after: GroundPlan, near: Set<numb
   }
   expect(kept).toBeGreaterThan(0);
 }
+
+it('lifts an existing road over the terraces and returns it to the hill when cleared', () => {
+  const state = createWorksFixture(), cell = tileIndex(state.map, 7, 6);
+  const tile = state.map.tiles[cell]!;
+  for (const offset of [-1, 0, 1]) state.map.tiles[cell + offset]!.road = 0;
+  delete tile.improvement;
+  const prepared = terrain(state.map);
+  const plan = () => planPaintedRoads(state, prepared, VIEW3D.visualTest.organicRoads).get(cell)!;
+  const original = plan();
+  tile.improvement = 'terraces';
+  const raised = plan();
+  expect(raised).not.toEqual(original);
+  expect(plan()).toBe(raised);
+
+  const [surface, skirt] = terraceFarmSurface(prepared.tiles[cell]!);
+  const x = Math.sqrt(3) * tile.col, z = tile.row * 1.5;
+  const height = createTileSurfaceSampler(surface, x, z);
+  surface.dispose();
+  skirt.dispose();
+  const path = raised.filter(mark => mark.trail);
+  expect(path.length).toBeGreaterThan(0);
+  for (const { polygon, heights } of path) {
+    const a = polygon[0]!, b = polygon[3]!;
+    const dx = (a[0] + b[0]) / 2 - x, dz = (a[1] + b[1]) / 2 - z;
+    const ground = height(dx, dz);
+    if (ground !== undefined) expect(heights![0]!).toBeGreaterThan(ground);
+  }
+  delete tile.improvement;
+  expect(plan()).toEqual(original);
+});
 
 describe.each([
   ['the straight roads', null],

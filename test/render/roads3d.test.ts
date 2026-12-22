@@ -364,10 +364,7 @@ describe('the road fingerprint', () => {
     expect(signRoadCells(a)).not.toBe(signRoadCells(b));
   });
 
-  it('is blind to everything else that can change on a tile', () => {
-    // It walks `map.tiles` and reads one field, which is the property that lets
-    // the renderer ask it every frame. A farm built beside a road must not
-    // rebuild the road.
+  it('ignores works that leave the road surface unchanged', () => {
     const state = flatState();
     pave(state, 0, [3, 4]);
     const before = signRoadCells(state);

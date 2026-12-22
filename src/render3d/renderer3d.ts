@@ -4437,7 +4437,7 @@ export class Renderer3D implements MapView {
     }
     // Roads are ground too, and follow the fog for the same reason: they survive
     // on remembered hexes, so a fog move has to reach this layer as well as the
-    // works. Their own fingerprint is presence-only — see `signRoadCells`.
+    // works. Their fingerprint includes paved terraces — see `signRoadCells`.
     if (this.state && (terrainChanged || fogChanged('roads') || signRoadCells(this.state) !== this.roadsSignature)) {
       this.rebuildRoads();
     }

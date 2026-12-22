@@ -272,15 +272,16 @@ export class RoadLayer {
  *
  * It walks `map.tiles` rather than a list of paved cells, because the question
  * is "what does the board look like" and an answer that depended on the order
- * roads were laid in would make two identical boards hash differently. Presence
- * is the whole state, so a pillaged road moves it back to exactly what it was
- * before the caravan came through.
+ * roads were laid in would make two identical boards hash differently. A
+ * terraced farm replaces the hill surface under a road. Complement its index
+ * to distinguish that raised road from one following the natural hill.
  */
 export function signRoadCells(state: GameState): number {
   let h = 2166136261 ^ state.map.tiles.length;
   for (let i = 0; i < state.map.tiles.length; i++) {
-    if (state.map.tiles[i]!.road === undefined) continue;
-    h = Math.imul(h ^ i, 16777619);
+    const tile = state.map.tiles[i]!;
+    if (tile.road === undefined) continue;
+    h = Math.imul(h ^ (tile.improvement === 'terraces' ? ~i : i), 16777619);
   }
   return h >>> 0;
 }

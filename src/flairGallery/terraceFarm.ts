@@ -1,7 +1,8 @@
-import { Box3, BufferGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import { BufferGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, OrthographicCamera, Scene, WebGLRenderer } from 'three';
+import { TERRACE_LIFT } from '../render3d/terraceFarmSurface';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createMap, getTileAt } from '../sim/map';
-import { terraceFarmGeometry } from '../render3d/terraceFarmGeometry';
+import { terraceFarmGeometry, terraceFarmsteadGeometry } from '../render3d/terraceFarmGeometry';
 import { createPaintedLook } from '../render3d/paintedLook.js';
 // @ts-expect-error The approved terrain sculpt is shared with the JavaScript study.
 import { terrainMesh } from '../terrainStudy/terrainMesh.js';
@@ -11,13 +12,13 @@ import { createTerrainPainter } from '../terrainStudy/terrainPigment.js';
 import { prepareTerrainMap, centre } from '../terrainStudy/surface.js';
 import { button, checkbox, controls, element, select } from './sheet';
 
-/** An isolated art proposal: neither the live terrain nor the farm recipe changes. */
+/** Inspect the two meshes used on the painted board from any angle. */
 export async function drawTerraceFarm(into: HTMLElement): Promise<void> {
   const params = new URLSearchParams(location.search);
   let light = ['morning', 'day', 'golden', 'dusk'].includes(params.get('light') ?? '') ? params.get('light')! : 'golden';
   let detail = params.get('detail') !== 'game', cultivated = true, neighbours = true;
   const knobs = controls(into);
-  into.append(element('p', 'sheet-note', 'Broad planted shelves, stone retaining walls and a summit farmhouse. The terraced landform replaces the natural hill within its tile.'));
+  into.append(element('p', 'sheet-note', 'Stone steps climb past irrigated fields to a farmhouse and granary.'));
   const stage = element('div', 'painted-works-stage'), canvas = element('canvas', 'painted-works-canvas terrace-farm-canvas');
   canvas.setAttribute('aria-label', 'Pachacuti terrace farm model. Drag to orbit; scroll to zoom.');
   stage.append(canvas); into.append(stage);
@@ -61,15 +62,12 @@ export async function drawTerraceFarm(into: HTMLElement): Promise<void> {
       (central ? farm ? planted : wild : surrounding).add(base, mesh);
     }
   }
-  const terraces = new Group(); planted.add(terraces); terraces.position.y = .055;
-  const sculpt = new Mesh(own(terraceFarmGeometry()), material);
-  sculpt.castShadow = sculpt.receiveShadow = true; terraces.add(sculpt);
-  const house = new Mesh(look.workAssets.house, look.workAssets.material);
-  const bounds = new Box3().setFromObject(house), size = bounds.getSize(new Vector3()), center = bounds.getCenter(new Vector3());
-  const scale = .23 / Math.max(size.x, size.z);
-  house.scale.setScalar(scale);
-  house.position.set(.07 - center.x * scale, .39 - bounds.min.y * scale, -.32 - center.z * scale);
-  house.castShadow = house.receiveShadow = true; terraces.add(house);
+  for (const geometry of [terraceFarmGeometry(), terraceFarmsteadGeometry()]) {
+    const mesh = new Mesh(own(geometry), material);
+    mesh.position.y = TERRACE_LIFT;
+    mesh.castShadow = mesh.receiveShadow = true;
+    planted.add(mesh);
+  }
   const updateURL = () => {
     const url = new URL(location.href); url.searchParams.set('light', light); url.searchParams.set('detail', detail ? 'close' : 'game');
     history.replaceState(null, '', url);
@@ -84,14 +82,14 @@ export async function drawTerraceFarm(into: HTMLElement): Promise<void> {
   function resize() {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     renderer.setSize(width, height, false);
-    const span = detail ? 1.20 : 3.6;
+    const span = detail ? .97 : 3.6;
     camera.left = -span * width / height; camera.right = span * width / height;
     camera.top = span; camera.bottom = -span; camera.updateProjectionMatrix();
     look.resize(width, height); invalidate();
   }
   function reset() {
     camera.position.set(2.6, 4.3, 5.4); camera.zoom = 1;
-    orbit.target.set(0, .24, 0); orbit.update(); resize(); updateURL();
+    orbit.target.set(0, .32, 0); orbit.update(); resize(); updateURL();
   }
   function updateModel() {
     planted.visible = cultivated; wild.visible = !cultivated; surrounding.visible = neighbours;
@@ -106,7 +104,7 @@ export async function drawTerraceFarm(into: HTMLElement): Promise<void> {
   orbit.addEventListener('change', invalidate);
   look.fitShadows({ minX: -3, maxX: 3, minZ: -3, maxZ: 3 }, 0);
   updateModel(); reset();
-  status.textContent = 'Art mockup · drag to orbit · scroll to zoom. Compare with the original hill or hide surrounding tiles to inspect the model.';
+  status.textContent = 'Drag to orbit · scroll to zoom';
   window.addEventListener('pagehide', () => {
     disposed = true; cancelAnimationFrame(frameId); resizeObserver.disconnect(); orbit.dispose();
     for (const geometry of geometries) geometry.dispose();

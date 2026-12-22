@@ -18,7 +18,7 @@ import { type FogLevels, levelAt } from './fog3d';
 import { type SuppressScope, SUPPRESS } from './instances';
 import { samplePaintedSurface } from './paintedSurface';
 import { createTileSurfaceSampler } from './paintedTileSurface';
-import { terraceFarmGeometry } from './terraceFarmGeometry';
+import { terraceFarmGeometry, terraceFarmsteadGeometry } from './terraceFarmGeometry';
 import { terraceFarmSurface, TERRACE_LIFT } from './terraceFarmSurface';
 import { installHerdMotion } from './paintedAnimals';
 import { VIEW3D } from './lookData';
@@ -204,6 +204,7 @@ export class PaintedWorksLayer {
   private readonly loading = new Set<WorkModelId>();
   private pigment?: MeshStandardMaterial;
   private readonly terrace = terraceFarmGeometry();
+  private readonly farmstead = terraceFarmsteadGeometry();
   private readonly terraceMaterial = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .95, flatShading: true });
 
   get surfaceMeshes(): Mesh[] {
@@ -506,15 +507,10 @@ export class PaintedWorksLayer {
     } finally { top?.forEach(geometry => geometry.dispose()); }
     if (terraced) {
       const x = Math.sqrt(3) * (tile.col + tile.row % 2 * .5), z = tile.row * 1.5;
-      recipe.props.push({ geometry: this.terrace, material: this.terraceMaterial,
-        matrix: new Matrix4().makeTranslation(x, TERRACE_LIFT, z), color: new Color(0xffffff) });
-      const house = this.assets.house;
-      if (!house.boundingBox) house.computeBoundingBox();
-      const bounds = house.boundingBox!, size = bounds.getSize(new Vector3()), center = bounds.getCenter(new Vector3());
-      const scale = .23 / Math.max(size.x, size.z);
-      recipe.props.push({ geometry: house, material: this.assets.material,
-        matrix: new Matrix4().compose(new Vector3(x + .07 - center.x * scale,
-          TERRACE_LIFT + .39 - bounds.min.y * scale, z - .32 - center.z * scale), new Quaternion(), new Vector3(scale, scale, scale)), color: new Color(0xffffff) });
+      for (const geometry of [this.terrace, this.farmstead]) {
+        recipe.props.push({ geometry, material: this.terraceMaterial,
+          matrix: new Matrix4().makeTranslation(x, TERRACE_LIFT, z), color: new Color(0xffffff) });
+      }
     }
     return recipe;
   }
@@ -560,7 +556,7 @@ export class PaintedWorksLayer {
     this.clearMeshes(); this.clearRecipes(); this.art.dispose();
     for (const geometry of this.approved.values()) geometry.dispose();
     this.approved.clear(); this.pigment?.dispose(); this.light?.dispose();
-    this.terrace.dispose(); this.terraceMaterial.dispose();
+    this.terrace.dispose(); this.farmstead.dispose(); this.terraceMaterial.dispose();
     for (const material of this.explored.values()) material.dispose(); this.explored.clear();
     this.entries.length = 0; this.placements.length = 0;
   }
