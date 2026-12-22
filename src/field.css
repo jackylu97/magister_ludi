@@ -805,35 +805,6 @@ body:has(.city-mode:not([hidden])) #info #info-terrain {
   }
 }
 
-.court-layer #wager-overlay .wv-head {
-  min-height: 54px;
-  margin: 0;
-  padding: 0 clamp(18px, 2vw, 32px);
-  gap: clamp(10px, 1.5vw, 22px);
-  border-bottom-color: #db9652;
-}
-.court-layer #wager-overlay .wv-line {
-  white-space: normal;
-}
-.court-layer #wager-overlay .wv-title {
-  font-size: clamp(23px, 2.35vw, 34px);
-}
-.court-layer #wager-overlay .wv-close {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  width: 30px;
-  height: 30px;
-  font: 600 17px/1 var(--face-ui);
-  color: #ffe4b5;
-  border: 1px solid #ca8d55;
-  background: #281724;
-  border-radius: 4px;
-}
-.court-layer #wager-overlay .wv-close:hover {
-  background: #602d2d;
-}
-
 /* Keep the assignment marks upright and small even at close zoom. */
 .assignment-map {
   position: absolute;

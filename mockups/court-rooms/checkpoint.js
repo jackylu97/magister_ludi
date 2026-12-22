@@ -1,3 +1,5 @@
+import { isBuildingId } from '../../src/sim/buildingData';
+
 // The Six Courts recording has numbered seats. Keep each portrait across
 // the hall, score preview and turn history without modifying the simulation.
 export const courtLeaders = ['cleopatra', 'cyrusTheGreat', 'pachacuti', 'lorenzoDeMedici', 'mansaMusa', 'joan'];
@@ -29,6 +31,12 @@ export async function checkpoint(key, turn = games[key][1]) {
 export function restoreRoom(snapshot) {
   const state = JSON.parse(snapshot);
   if (state?.schemaVersion !== 280 || !Array.isArray(state.players)) throw new Error('Unknown court scene');
+  // The frozen scenes still list the Amphitheater and Observatory.
+  // Remove retired buildings before calculating the previews' card effects.
+  for (const city of state.cities) {
+    city.buildings = city.buildings.filter(isBuildingId);
+    city.queue = city.queue.filter(item => item.kind !== 'building' || isBuildingId(item.id));
+  }
   return state;
 }
 

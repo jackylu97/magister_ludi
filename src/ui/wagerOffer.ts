@@ -1,4 +1,8 @@
 /**
+ * In the live court, milestoneTable builds the controls and court/milestones
+ * paints the tracks. The standalone layout described below uses the same
+ * readings, keyboard shortcuts and claim command.
+ *
  * **The wager offer**: Hermes Trismegistus across the top of the page, his
  * words and the player's reply over his painting, and the age's wagers under
  * him. It replaced the old wager sheet (`wagerSheet.ts`) with the design the
@@ -50,6 +54,7 @@ import { milestoneOffer } from '../sim/wagerMilestones';
 import { abacusBeadInk } from './abacusFamilies';
 import { beadsTowardThreshold } from './beadMarks';
 import { element } from './dom';
+import { tableFaces, closeTableNotes, drawTrackTable } from './milestoneTable';
 import { createModalShell } from './modalShell';
 import {
   type WagerPanelModel,
@@ -267,6 +272,7 @@ export function createWagerOffer(options: WagerOfferOptions): WagerOffer {
     const seat = getPlayerId();
     const reading = wagerOfferReading(state, seat, flow);
     body.replaceChildren();
+    tableFaces.delete(body);
     if (reading === null) {
       options.line.textContent = '';
       options.beads.replaceChildren();
@@ -276,6 +282,14 @@ export function createWagerOffer(options: WagerOfferOptions): WagerOffer {
     options.line.textContent = reading.line;
     drawBeads(options.beads, reading.beads);
 
+    if (overlay.closest('#wager[data-live]')) {
+      drawTrackTable(body, reading, select, confirmClaim, options.onOpenAbacus);
+      foldOnDraw = false;
+      const key = focusAfterDraw;
+      focusAfterDraw = null;
+      if (key) body.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     const splash = element('div', 'wo-splash');
     splash.style.backgroundImage = `url("${hermesPaintingUrl()}")`;
     splash.setAttribute('role', 'img');
@@ -312,6 +326,8 @@ export function createWagerOffer(options: WagerOfferOptions): WagerOffer {
     },
     draw,
     onKey: (event) => {
+      if (closeTableNotes(body, event)) return true;
+      if (body.querySelector('details[open]') || (event.target as HTMLElement | null)?.closest?.('.mt-details')) return false;
       const target = event.target as HTMLElement | null;
       // Enter on a button presses that button; the page's own Enter is for
       // everywhere else.

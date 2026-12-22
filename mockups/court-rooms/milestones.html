@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wager and Abacus · Live screen review</title>
+  <style>
+    #review {
+      position: fixed;
+      inset: 0;
+      background: #191b38;
+      color: #ffe4a8;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      font: 18px var(--face-display);
+    }
+    #review a { display: inline-block; padding: 12px; color: #fff0c7; }
+    body > :not(.court-layer, #review, pre) { display: none !important; }
+  </style>
+</head>
+<body>
+  <main id="review">
+    <h1>The Wager &amp; the Abacus</h1>
+    <p>Six Courts · Sample game</p>
+    <nav aria-label="Current screens">
+      <a href="#wager">The Wager</a>
+      <a href="#abacus">The Abacus</a>
+    </nav>
+    <nav aria-label="Original studies">
+      <a href="../hermes-table/#wager">Wager study</a>
+      <a href="../hermes-table/#abacus">Abacus study</a>
+    </nav>
+  </main>
+  <script type="module">
+    // Exercise the game sheets on an isolated recording. No campaign or save is opened.
+    import '../../src/style.css';
+    import '../../src/ui/draftTable.css';
+    import '../../src/field.css';
+    import { mountCourt } from '../../src/court/live';
+    import { createWagerOffer } from '../../src/ui/wagerOffer';
+    import { createAbacusScreen } from '../../src/ui/abacusScreen';
+    import { defaultWagerSetup } from '../../src/sim/wagerMilestoneData';
+    import { openMilestoneAge, pickMilestone } from '../../src/sim/wagerMilestones';
+    import { applyCommand } from '../../src/sim/commands';
+    import { realPlayers } from '../../src/sim/state';
+    import { playerPieceColor } from '../../src/render3d/lookData';
+    import { leaderDef } from '../../src/sim/leaderData';
+    import { shownAge } from '../../src/ui/topBar';
+    import { recordedTurns, restoreRoom, courtLeaders } from './checkpoint';
+
+    const el = id => document.getElementById(id);
+    async function review() {
+      const html = await (await fetch('/index.html')).text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('script').forEach(script => script.remove());
+      document.body.append(...doc.body.children);
+      el('landing').hidden = true;
+      // The recording predates wagers. The default review borrows later bead
+      // counts for the rods. Use ?age=1 to see the automatic score track.
+      const turns = await recordedTurns('six');
+      const first = new URLSearchParams(location.search).get('age') === '1';
+      const state = restoreRoom(turns.get(first ? 1 : 101));
+      const later = restoreRoom(turns.get(127));
+      const age = shownAge(state).age;
+      const players = realPlayers(state);
+      players.forEach(p => {
+        p.name = leaderDef(courtLeaders[p.id]).name;
+        if (!first) p.beads = later.players[p.id].beads;
+      });
+      state.wagerBook = { setup: defaultWagerSetup(), ages: [] };
+      openMilestoneAge(state, age);
+      if (age > 1) for (const p of players.slice(1)) pickMilestone(state, p.id, p.id % 3);
+      const game = { state: () => state, seat: () => 0 };
+      await mountCourt({ game: () => game, storage: null });
+      const shared = id => ({
+        overlay: el(id + '-overlay'),
+        body: el(id + '-body'),
+        closeButton: el(id + '-close'),
+        line: el(id + '-line'),
+        beads: el(id + '-beads'),
+      });
+      const wager = createWagerOffer({
+        ...shared('wager'),
+        getState: game.state,
+        getPlayerId: game.seat,
+        claim: (index, age) => applyCommand(state, { type: 'chooseWager', playerId: game.seat(), index, age }),
+        onOpenAbacus: () => abacus.open(),
+        onOpen: () => abacus.close(),
+      });
+      const abacus = createAbacusScreen({
+        ...shared('abacus'),
+        game,
+        age: () => age,
+        stage: el('abacus-stage'),
+        veil: el('abacus-veil'),
+        trigger: el('victory-abacus'),
+        rows: () => players.map(p => ({
+          playerId: p.id,
+          name: p.name,
+          color: playerPieceColor(p.color, p.id),
+          beads: p.beads,
+        })),
+        onOpen: () => wager.close(),
+        onChooseWager: () => wager.open(),
+      });
+      function open() {
+        (location.hash === '#abacus' ? abacus : wager).open();
+      }
+      el('review').querySelectorAll('a[href^="#"]').forEach(link => {
+        link.onclick = () => {
+          if (location.hash === link.hash) open();
+        };
+      });
+      window.addEventListener('hashchange', open);
+      open();
+    }
+    review().catch(error => {
+      const msg = document.createElement('pre');
+      msg.style = 'position:fixed;inset:0;z-index:99999;color:white;background:#241622';
+      msg.textContent = error.stack;
+      document.body.append(msg);
+    });
+  </script>
+</body>
+</html>

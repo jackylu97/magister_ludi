@@ -1,3 +1,4 @@
+import { milestoneRooms } from './milestones';
 import { prepareSheetOnOpen } from '../ui/modalShell';
 import { caravanDesk, pattern } from '../../mockups/court-rooms/desk';
 import { reliefChart } from '../../mockups/court-rooms/chart';
@@ -369,8 +370,9 @@ export function installRooms(register, ctx) {
   surround('relics', relics, ['reliquary']);
   surround('results', scores, ['victory']);
   surround('history', chronicle, ['chronicle']);
-  const abacus = surround('abacus', abacusRoom);
-  surround('wager', wagerRoom);
+  const milestones = milestoneRooms();
+  const abacus = surround('abacus', milestones);
+  surround('wager', milestones);
   const work = document.createElement('section');
   work.className = 'court-page';
   work.id = 'work';
@@ -455,120 +457,4 @@ export function installRooms(register, ctx) {
       for (const el of change.addedNodes) if (el.classList?.contains('war-dispatch-overlay')) mountWar(el);
   }).observe(document.body, { childList: true });
   if ($('.war-dispatch-overlay')) mountWar($('.war-dispatch-overlay'));
-}
-
-import { T, anchor, bake, box, canvas, picture } from '../../mockups/court-of-seven/studio';
-import { faces } from '../../mockups/court-of-seven/lettering';
-import { interior } from '../../mockups/court-rooms/interior';
-import { trackFrame, coralPawn } from '../../mockups/hermes-table/casework';
-import { veranda } from '../../mockups/hermes-table/veranda';
-let terrace;
-// Share one painted coastal scene. The live Abacus owns its rods and the
-// wager controller owns the entire track, including every milestone.
-function wagerRoom(root) {
-  if (!terrace) {
-    const scene = new T.Scene();
-    scene.background = new T.Color('#172e69');
-    const table = anchor(scene);
-    const lens = new T.PerspectiveCamera(24, 1.6, 0.5, 90);
-    let fresco;
-    terrace = (renderer, time, look, deal) => {
-      if (!fresco) {
-        fresco = veranda(scene, table, renderer);
-        fresco.show(true);
-        fresco.expose(0, false);
-      }
-      lens.aspect = innerWidth / innerHeight;
-      lens.fov = (2 * Math.atan(0.203 * Math.max(1, 1.558 / lens.aspect)) * 180) / Math.PI;
-      lens.updateProjectionMatrix();
-      lens.position.set(look.x * 0.815, 9.55 + look.y * 0.183, 22);
-      lens.lookAt(0, 2.386, 0);
-      fresco.move(time, deal ? 1 : 0);
-      renderer.render(scene, lens);
-    };
-  }
-  const board = root.id === 'wager' ? wagerBoard(root) : null;
-  return {
-    render(r, t, look) {
-      terrace(r, t, look, !!board);
-      board?.(r);
-    },
-  };
-}
-const abacusRoom = wagerRoom;
-
-// The same carved frame as the study, fitted to the live rows. After a claim
-// the other tracks fold up, so the rails and pawns follow their actual bounds.
-function wagerBoard(root) {
-  const scene = new T.Scene();
-  const camera = new T.OrthographicCamera(0, 1, 0, -1, 1, 3000);
-  camera.position.z = 1400;
-  const frame = anchor(scene);
-  const titleY = trackFrame(frame, false);
-  box(frame, 0, 0, -0.1, 11, 5.3, 0.16, '#1b2140', 0.01, 'CLOTH');
-  bake(frame);
-  interior(frame);
-  picture(
-    frame,
-    0,
-    titleY,
-    0.26,
-    2.04,
-    0.48,
-    canvas(512, 120, (ctx, w, h) => {
-      ctx.fillStyle = '#ffe6b3';
-      ctx.textAlign = 'center';
-      ctx.font = '82px ' + faces.display;
-      ctx.fillText('Milestones', w / 2, h * 0.74, w - 8);
-    }),
-  );
-  const tracks = [];
-  return (renderer) => {
-    const rows = root.querySelector('.wo-rows');
-    if (!rows) return;
-    const bounds = rows.getBoundingClientRect();
-    if (!bounds.height || !bounds.width) return;
-    camera.right = innerWidth;
-    camera.bottom = -innerHeight;
-    camera.updateProjectionMatrix();
-    frame.position.set(bounds.left + bounds.width / 2, -bounds.top - bounds.height / 2, 0);
-    frame.scale.set(bounds.width / 10.8, bounds.height / 5.14, 80);
-    for (const track of tracks) track.visible = false;
-    rows.querySelectorAll('.wp-bar').forEach((bar, i) => {
-      const rect = bar.getBoundingClientRect();
-      if (!rect.width) return;
-      if (!tracks[i]) {
-        const group = anchor(scene);
-        const channel = box(group, 0, 0, 0, 1, 1, 0.12, '#411d25', 0.04, 'WOOD');
-        const strip = box(group, 0, 0, 0, 1, 1, 0.14, '#fbad3d', 0.05, 'METAL');
-        const pawn = anchor(group);
-        coralPawn(pawn);
-        pawn.rotation.x = 0.45;
-        bake(pawn);
-        interior(group);
-        group.userData = { channel, strip, pawn };
-        tracks[i] = group;
-      }
-      const group = tracks[i];
-      group.visible = true;
-      group.position.set(rect.left, -rect.top - rect.height / 2, 5);
-      const { channel, strip, pawn } = group.userData;
-      channel.scale.set(rect.width, rect.height, 30);
-      channel.position.x = rect.width / 2;
-      const fill = bar.parentNode.querySelector('.wp-fill')?.getBoundingClientRect();
-      strip.visible = !!fill?.width;
-      pawn.visible = !!fill;
-      if (fill) {
-        strip.scale.set(Math.max(1, fill.width), rect.height - 2, 20);
-        strip.position.set(fill.width / 2, 0, 3);
-        pawn.position.set(fill.width, -rect.height * 0.42, 18);
-        pawn.scale.setScalar(Math.min(rect.height * 2.65, 54));
-      }
-    });
-    const clear = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.clearDepth();
-    renderer.render(scene, camera);
-    renderer.autoClear = clear;
-  };
 }

@@ -378,6 +378,11 @@ export function veranda(scene, table, renderer) {
   let dirty = true,
     previous = -1;
   return {
+    // Live faces are built after the camera is ready, when a hand or roster changes.
+    dress(root) {
+      paint.coat(root, 'TABLE', print.uniforms);
+      dirty = true;
+    },
     show(visible) {
       desk.visible = outside.visible = visible;
       if (visible) {

@@ -1,4 +1,8 @@
 /**
+ * The live court uses the reverse of the wager table for the rods.
+ * Selecting a rod shows the player's current wager. The standalone layout
+ * described below owns a separate stage when the court is unavailable.
+ *
  * **The Abacus page**: the score as a counting frame on a decorated ribbon,
  * and under it the age's wagers with every claimant's progress.
  *
@@ -58,10 +62,11 @@ import { GREAT_WORK } from '../sim/greatWorkData';
 import type { EarnedBead, GameState } from '../sim/state';
 import { playerById } from '../sim/state';
 import { MILESTONE_RULES, wagerMetricText } from '../sim/wagerMilestoneData';
-import { milestonePickNeeded } from '../sim/wagerMilestones';
+import { milestonePickNeeded, wagerClaims } from '../sim/wagerMilestones';
 import { STAGE_FAMILY, abacusBeadInk } from './abacusFamilies';
 import { beadsTowardThreshold, isGoldenBead } from './beadMarks';
 import { element } from './dom';
+import { closeTableNotes, drawCountingTable } from './milestoneTable';
 import { eraNumeralWord } from './figures';
 import { noteSheetShown } from './modalShell';
 import { drawBeads } from './wagerOffer';
@@ -258,6 +263,7 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
   let open = false;
   let restoreTo: HTMLElement | null = null;
 
+  let navigateTable: ((e: KeyboardEvent) => void) | undefined;
   let canvas: HTMLCanvasElement | null = null;
   let abacus: AbacusStage | null = null;
   let labelLayer: HTMLElement | null = null;
@@ -346,6 +352,8 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
    * Called from `open` and from nowhere else, which is what makes "lazy" true.
    */
   function ensureStage(): void {
+    // The court renders both faces on one canvas. Only the standalone view needs its own stage.
+    if (navigateTable) return;
     const table = rows();
     const key = rosterKey(table);
 
@@ -433,6 +441,10 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
     if (options.line) options.line.textContent = reading.line;
     if (options.beads) drawBeads(options.beads, reading.beads);
 
+    if (overlay.closest('#abacus[data-live]')) {
+      navigateTable = drawCountingTable(body, reading, rows(), seat, wagerClaims(state), options.onChooseWager);
+      return;
+    }
     body.replaceChildren();
     const large = reading.panels.filter((panel) => panel.size === 'large');
     const small = reading.panels.filter((panel) => panel.size === 'small');
@@ -502,6 +514,8 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
 
   // Escape belongs to whatever is in front, and while this is up that is this.
   overlay.addEventListener('keydown', (event) => {
+    if (options.body && closeTableNotes(options.body, event)) return;
+    navigateTable?.(event);
     if (event.key === 'Escape') {
       event.stopPropagation();
       if (workOpen) {
