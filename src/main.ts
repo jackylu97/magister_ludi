@@ -4898,7 +4898,7 @@ async function boot(initial: Game | null): Promise<void> {
     onTurnHandedOver: (_turn, research) => {
       scheduleBotPreparation('turn');
       // After the turn card has left, so the cards do not stand over it.
-      payoutNews?.afterHandOver(TURN_CARD_MS);
+      const payout = payoutNews?.afterHandOver(TURN_CARD_MS);
       // A discovery outranks the turn card: "your turn" happens every turn,
       // and a technology lands twenty times in a game. The upgrade tally rides
       // underneath it, because a warrior that quietly became a swordsman is
@@ -4908,10 +4908,11 @@ async function boot(initial: Game | null): Promise<void> {
       const discovery = techSplashReading(research);
       if (discovery) {
         splash.announceTech(discovery.name, discovery.notes, discovery.eyebrow);
-        return;
+      } else {
+        const local = game.state.players[controls.localPlayerId()];
+        if (local) splash.announceTurn(seatName(game.state, local.id));
       }
-      const local = game.state.players[controls.localPlayerId()];
-      if (local) splash.announceTurn(seatName(game.state, local.id));
+      return payout;
     },
     onSeatAdvanced: (playerId) => {
       const player = game.state.players[playerId];

@@ -1683,9 +1683,10 @@ export interface GameControlsOptions {
    * dropped over pieces that are still walking, and both have shipped.
    *
    * It carries the same research difference `onTurnResolved` does, because it is
-   * the half that announces it.
+   * the half that announces it. Return the first payout location to focus
+   * there instead of moving to an idle unit.
    */
-  onTurnHandedOver?: (turn: number, research: ResearchReport) => void;
+  onTurnHandedOver?: (turn: number, research: ResearchReport) => CellRef | undefined;
   /**
    * The harness moved the local seat on, because seats were still open. Carries
    * the seat now being played.
@@ -7622,9 +7623,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    *      the turn that just *ended*;
    *   2. **the card**, once the board has stopped moving — "your turn" is a
    *      hand-over, and a hand-over comes after the handing;
-   *   3. **the camera**, a beat later, to the first piece still awaiting orders
-   *      — the interface pointing, which is a gesture the player has to have
-   *      finished reading the card to follow.
+   *   3. **the camera**, a beat later, to the first payout with a location
+   *      or to a unit that still needs orders.
    *
    * Nothing here delays the *simulation* by so much as a frame: the state is
    * final before beat one, and every one of these beats is a thing said about a
@@ -7701,7 +7701,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   ): void {
     const marching = renderer.pendingAnimationMs?.() ?? 0;
     afterBeat(marching, () => {
-      onTurnHandedOver?.(getGame().state.turn, research);
+      const payout = onTurnHandedOver?.(getGame().state.turn, research);
       // **The army gained its trait in place** (Scientific batch S10): with the
       // splash that names the technology and its tally, each piece that changed
       // glows once, and a toast per group says where they are. After the
@@ -7734,27 +7734,16 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       // A reader who has asked for less motion has asked for fewer beats too:
       // the card and the camera arrive together, as they always did.
       afterBeat(prefersReducedMotion() ? 0 : HANDOVER_PAN_MS, () => {
-        // The Civ gesture: the same click that marched the standing orders hands
-        // the new turn over *on* the first piece worth showing — a unit whose
-        // walk finished with movement to spare would otherwise stand unnoticed
-        // until the next End Turn press tripped over it. Units only:
-        // the blocker gate still catches production and research on the next
-        // press, but auto-opening a city screen or the star chart at every turn
-        // open would be the interface grabbing the wheel, where a camera glide
-        // to a waiting piece is it pointing.
-        //
-        // `nextUnitOffer` rather than `endTurnBlocker`, and that is the 2026-09-08
-        // ruling arriving where it is most visible: the marches were walked on
-        // *this* turn's points, so a column still under orders is standing here
-        // with a full allowance and its route drawn. That is the piece the player
-        // most wants in hand at the top of a turn — and the one thing that must
-        // never bar the button, or every multi-turn march becomes a press to get
-        // past. See `turnBlockers.ts`, "Blocking and offering".
-        //
-        // Asked *here* rather than carried from the resolution, because a player
-        // who spent the marches giving orders has answered it already.
-        const idle = nextUnitOffer();
-        if (idle?.kind === 'idleUnit') focusBlocker(idle);
+        // Make one move. Selecting an unrelated unit would also open its
+        // controls while the camera points at the payout.
+        if (payout) {
+          panToCell(payout);
+        } else {
+          // Check again after the marches. A unit under orders can still
+          // have movement left even though it does not block End Turn.
+          const idle = nextUnitOffer();
+          if (idle?.kind === 'idleUnit') focusBlocker(idle);
+        }
         // A culture meter that filled during the resolution is **news**, and it
         // is said rather than shown: Entry XVIII.4's rule is that a screen
         // auto-opens only when it is already the open subject, and the card is

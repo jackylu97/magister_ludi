@@ -165,7 +165,8 @@
   padding: 0;
   pointer-events: none;
 }
-#research .tech-age-label > span {
+#research .tech-age-caption {
+  white-space: nowrap;
   position: sticky;
   left: 20px;
   display: flex;
@@ -235,8 +236,8 @@
 /* Gilt stars for discoveries, lapis for the active research, like the
    game's original sheet. Each engraving sits inside a fine orbit. */
 #research .tech-node {
-  --surface: #332937;
-  --rim: #f3c886;
+  --surface: #462d2a;
+  --rim: #ffd087;
   --symbol: var(--brass);
   --figures: #bed8ff;
   display: grid;
@@ -286,11 +287,11 @@
   color: #ccd2e4;
 }
 #research .tech-node.is-researched {
-  --surface: #231c21;
-  --rim: #a07748;
-  --symbol: #edb566;
-  --figures: #baafaa;
-  color: #f3dfb9;
+  --surface: #143b3f;
+  --rim: #609e91;
+  --symbol: #9dddc1;
+  --figures: #afd3c9;
+  color: #ceefdc;
 }
 #research .tech-node.is-planned {
   --surface: #1e2950;
@@ -456,13 +457,12 @@
 /* The brass instruments still stand on the desk beyond the chart. */
 #research .sky-rail {
   flex: none;
-  min-height: clamp(92px, 14vh, 146px);
-  border-top: 1px solid #d4b4818c;
-  padding: 12px 12%;
+  min-height: clamp(76px, 11vh, 112px);
+  padding: 9px 13%;
   display: grid;
   align-content: center;
   grid-template-columns: 100%;
-  background: linear-gradient(#35142714, #1c0c1a42);
+  background: transparent;
 }
 .sky-console {
   display: flex;
@@ -475,7 +475,7 @@
     inset 0 1px #f5d9ad30,
     0 5px 20px #150f1c82;
   border-radius: 5px;
-  padding: 12px 20px;
+  padding: 7px 15px;
 }
 #research .sky-status {
   display: grid;
@@ -493,7 +493,7 @@
 .sky-dial {
   grid-area: 1/1/3/2;
   position: relative;
-  width: 45px;
+  width: 39px;
   aspect-ratio: 1;
   margin-right: 14px;
   border-radius: 50%;
@@ -520,7 +520,7 @@
 .sky-name {
   grid-column: 2/-1;
   color: var(--white);
-  font: 600 16px/1.2 var(--face-name);
+  font: 600 15px/1.2 var(--face-name);
 }
 .sky-time {
   color: var(--brass);
@@ -531,7 +531,7 @@
 }
 #research .sky-hint {
   color: var(--muted);
-  font: 500 0.95em/1.4 var(--face-ui);
+  font: 500 13px/1.3 var(--face-ui);
 }
 #research .sky-hint.is-refusing {
   color: #ffb093;

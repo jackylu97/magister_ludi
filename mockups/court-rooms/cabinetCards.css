@@ -76,17 +76,32 @@
   box-shadow: 0 2px #170f1e;
   font: 600 clamp(13px, 1.12cqw, 20px)/1.15 var(--face-ui);
 }
-.syn-table[data-cards] .syn-nav .syn-home {
-  background: #f1bd77;
-  border-color: #884a2d;
+/* A matching way back from a shelf to the Cabinet and from In play to Council. */
+#orders #inplay-overlay .ip-link,
+.syn-table[data-cards] :is(.syn-nav .syn-home, .syn-return) {
+  padding: 0.42em 0.86em;
+  background: linear-gradient(#f8cd8a, #efb86d);
+  border: 1px solid #754024;
+  border-radius: 5px;
+  box-shadow: inset 0 1px #ffe7b6, 0 2px #864427;
   color: #321627;
-  box-shadow: 0 2px #864427;
+  font: 600 clamp(13px, 1.12cqw, 20px)/1.15 var(--face-ui);
 }
-.syn-table[data-cards] .syn-nav button:is(:hover, :focus-visible) {
+#orders .ip-link > span {
+  text-decoration: none;
+}
+#orders .ip-link .orders-key {
+  color: inherit;
+  border-color: #884a2d99;
+  background: #fff2cb55;
+}
+#orders #inplay-overlay .ip-link:is(:hover, :focus-visible),
+.syn-table[data-cards] :is(.syn-nav button, .syn-return):is(:hover, :focus-visible) {
   background: #ffdaa0;
   color: #451e22;
 }
-.syn-table[data-cards] .syn-nav button:active {
+#orders #inplay-overlay .ip-link:active,
+.syn-table[data-cards] :is(.syn-nav button, .syn-return):active {
   transform: translateY(2px);
   box-shadow: none;
 }

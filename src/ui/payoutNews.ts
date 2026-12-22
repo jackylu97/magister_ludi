@@ -12,9 +12,9 @@
  *   - **at the start of the player's turn**, all together: what the turn's
  *     resolution paid, the three largest as cards and the rest as one line.
  *
- * If a payout finished something in a town, the camera goes to that town
- * first. With several such towns it goes to the first, and the others' yields
- * fly toward them, off the screen if needed.
+ * At turn start the camera follows the first card with a location. During
+ * the turn it moves only for a completed build or a new citizen. Other
+ * payouts still fly toward their own destinations.
  *
  * **Scalers.** A card with the Scaler keyword gains each time its moment
  * happens while it is seated. This module also remembers each such card's
@@ -34,6 +34,7 @@ import { CITY_YIELD_KEYS } from '../sim/resourceData';
 import { type City, type GameState, cityById, playerById } from '../sim/state';
 import { type CardId, type OrderId, cardDef, isDoctrineId, isGovernmentId, isOrderId } from '../sim/statecraftData';
 import { type PayoutEvent, type PayoutPlace, type PayoutPoint, type PayoutShow, type ScalerTick, createPayoutShow } from './payoutShow';
+import type { CellRef } from './mapView';
 import { scalerGainedFace } from './scalerValue';
 
 export interface PayoutNewsOptions {
@@ -53,8 +54,8 @@ export interface PayoutNews {
   reset(): void;
   /** The player gave an order: plays what it paid. */
   afterOrder(): void;
-  /** The player's turn began: plays what the resolution paid. `delay` waits for the turn card. */
-  afterHandOver(delay: number): void;
+  /** Queue the cards after the turn announcement and return the camera target now. */
+  afterHandOver(delay: number): CellRef | undefined;
   dispose(): void;
 }
 
@@ -96,6 +97,17 @@ function groupsOf(records: readonly CardPayout[]): PayoutGroup[] {
 /** A card the Order face can draw. */
 function drawable(card: string): card is OrderId {
   return isOrderId(card) || isDoctrineId(card) || isGovernmentId(card);
+}
+
+function payoutSubject(state: GameState, group: PayoutGroup, timing: 'turn' | 'order'): CellRef | undefined {
+  const { col, row, townId } = group.first;
+  const town = townId === undefined ? undefined : cityById(state, townId);
+  const finish = group.finisher?.finished?.kind;
+  if (town && (finish === 'build' || finish === 'citizen')) return { col: town.col, row: town.row };
+  if (timing === 'order') return;
+  // A grant can come from a hex outside the town that receives it.
+  if (col !== undefined && row !== undefined) return { col, row };
+  return town && { col: town.col, row: town.row };
 }
 
 export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
@@ -162,7 +174,7 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
     return (sc?.payouts ?? []).filter((record) => record.seq > from);
   }
 
-  function eventOf(group: PayoutGroup, alone: boolean): { event: PayoutEvent; town: City | null } {
+  function eventOf(group: PayoutGroup, alone: boolean): PayoutEvent {
     const state = options.state();
     const name = cardDef(group.card as CardId).name;
     const town = group.first.townId === undefined ? null : (cityById(state, group.first.townId) ?? null);
@@ -175,13 +187,10 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
       target: town !== null ? townPlace(town) : bank(group.voice),
     };
     const finished = group.finisher?.finished;
-    let resultTown: City | null = null;
     if (finished?.kind === 'build' && town !== null) {
       event.result = { anchor: townPlace(town), eyebrow: 'Finished', title: finished.name, by: name, detail: town.name };
-      resultTown = town;
     } else if (finished?.kind === 'citizen' && town !== null) {
       event.result = { anchor: townPlace(town), eyebrow: 'Grew', title: town.name, by: name, detail: 'a new citizen' };
-      resultTown = town;
     } else if (finished?.kind === 'tech') {
       const anchor = document.getElementById('hud-research');
       if (anchor) event.result = { anchor, eyebrow: 'Learnt', title: finished.name, by: name };
@@ -189,7 +198,7 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
       const anchor = document.getElementById('drawer-culture');
       if (anchor) event.result = { anchor, eyebrow: 'Opened', title: 'A new draft', by: name };
     }
-    return { event, town: resultTown };
+    return event;
   }
 
   /** "and 2 more cards paid +31 gold and +12 culture", or nothing. */
@@ -202,39 +211,42 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
     return `and ${String(cards)} more ${cards === 1 ? 'card' : 'cards'} paid ${parts.join(', ')}`;
   }
 
-  function play(records: readonly CardPayout[], heading: string | undefined, delay: number): void {
+  function play(records: readonly CardPayout[], timing: 'turn' | 'order', delay: number): CellRef | undefined {
     const groups = groupsOf(records);
-    if (groups.length === 0) return;
-    // The largest first. The six yields count as equals, as in the tally.
-    const ranked = groups.map((group, index) => ({ group, index })).sort((a, b) => b.group.amount - a.group.amount || a.index - b.index).map((entry) => entry.group);
-    const cards = ranked.filter((group) => drawable(group.card)).slice(0, CARDS_AT_ONCE);
-    const rest = ranked.filter((group) => !cards.includes(group));
+    // Keep the display order for the camera too. Cards in the summary have no picture.
+    groups.sort((a, b) => b.amount - a.amount);
+    const cards = groups.filter((group) => drawable(group.card)).slice(0, CARDS_AT_ONCE);
     if (cards.length === 0) return;
-    const alone = cards.length === 1 && heading === undefined;
+    const rest = groups.filter((group) => !cards.includes(group));
+    const alone = cards.length === 1 && timing === 'order';
+    const state = options.state();
+    const turn = state.turn;
+    const seat = options.seat();
     window.clearTimeout(waiting);
     const run = (): void => {
-      const built = cards.map((group) => eventOf(group, alone));
+      if (options.seat() !== seat || options.state().turn !== turn) return;
       const more = moreLine(rest);
       show.play(
-        built.map((entry) => entry.event),
-        { ...(heading === undefined ? {} : { heading }), ...(more === undefined ? {} : { more }) },
+        cards.map((group) => eventOf(group, alone)),
+        { ...(timing === 'turn' ? { heading: 'Since your last turn' } : {}), ...(more === undefined ? {} : { more }) },
       );
     };
-    // The camera goes to the first town where something was finished.
-    const state = options.state();
-    const firstTown = cards
-      .map((group) => (group.finisher?.finished?.kind === 'build' || group.finisher?.finished?.kind === 'citizen') && group.first.townId !== undefined ? cityById(state, group.first.townId) : undefined)
-      .find((town) => town !== undefined);
-    if (firstTown !== undefined) {
-      waiting = window.setTimeout(() => {
-        options.panTo(firstTown.col, firstTown.row);
-        waiting = window.setTimeout(run, PAN_WAIT);
-      }, delay);
-    } else if (delay > 0) {
+    const focus = cards.map((group) => payoutSubject(state, group, timing)).find((cell) => cell !== undefined);
+    if (timing === 'turn') {
+      // Controls already schedules one camera move after the marches. A second
+      // timer here would move away from the unit the player started using.
       waiting = window.setTimeout(run, delay);
+      return focus;
+    }
+    if (focus) {
+      waiting = window.setTimeout(() => {
+        options.panTo(focus.col, focus.row);
+        waiting = window.setTimeout(run, PAN_WAIT);
+      }, 0);
     } else {
       run();
     }
+    return undefined;
   }
 
   return {
@@ -248,12 +260,13 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
       takeTicks();
     },
     afterOrder: () => {
-      play(take(), undefined, 0);
+      play(take(), 'order', 0);
       playTicks(0);
     },
     afterHandOver: (delay) => {
-      play(take(), 'Since your last turn', delay);
+      const focus = play(take(), 'turn', delay);
       playTicks(delay);
+      return focus;
     },
     dispose: () => {
       window.clearTimeout(waiting);

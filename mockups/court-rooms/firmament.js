@@ -168,6 +168,11 @@ function sky(open, chart = false) {
       spark(-0.29, 0.276, 0.154, '#fff3b6');
       spark(0.13, -0.12, 0.065, '#fee299');
     }
+    if (chart) {
+      // Shade the chart and stars before painting the foreground clouds.
+      p.fillStyle = 'rgba(5, 7, 27, 0.31)';
+      p.fillRect(-11, -8, 32, 16);
+    }
     // Layer cool and warm cloud banks in the corners of the night sky.
     function bank(x, y, s, direction) {
       p.save();

@@ -1,13 +1,9 @@
-/**
- * The list of leader portraits (`src/ui/leaderPortraits.ts`) against the folder the page loads
- * them from, as `wonderPaintings.test.ts` does for the wonders. None exists
- * yet (Quiet Table, build stage 3): the list is empty and the folder holds only
- * its `.gitkeep`. The test passes as it is, and goes on passing as pictures
- * arrive with their lines.
- */
+/** Check the files, portrait list and the cutouts shown in Diplomacy together. */
+import { ShapeUtils, Vector2 } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { LEADER_IDS } from '../../src/sim/leaderData';
+import { DIPLOMACY_PORTRAITS } from '../../src/ui/diplomacyPortraits';
 import { LEADER_PORTRAITS, LEADER_PORTRAITS_PATH, leaderPortraitUrl } from '../../src/ui/leaderPortraits';
 import { leaderPicture } from '../../src/ui/leaderSelect';
 
@@ -17,7 +13,7 @@ const FILES = Object.keys(import.meta.glob('../../public/art/splash/leaders/*.jp
   .sort();
 
 describe('the leader portraits', () => {
-  it('lists exactly the pictures in the folder, which may be none', () => {
+  it('lists exactly the pictures in the folder', () => {
     expect([...LEADER_PORTRAITS].sort()).toEqual(FILES);
   });
 
@@ -25,6 +21,17 @@ describe('the leader portraits', () => {
     expect(new Set(LEADER_PORTRAITS).size).toBe(LEADER_PORTRAITS.length);
     expect([...LEADER_PORTRAITS]).toEqual([...LEADER_PORTRAITS].sort());
     for (const id of LEADER_PORTRAITS) expect(LEADER_IDS as readonly string[]).toContain(id);
+  });
+
+  it('can cut out each leader’s own portrait for Diplomacy', () => {
+    for (const id of LEADER_IDS) {
+      expect(leaderPortraitUrl(id), id).toBe(LEADER_PORTRAITS_PATH + id + '.jpg');
+      const { outline } = DIPLOMACY_PORTRAITS[id];
+      expect(outline[0][1], id).toBe(outline[outline.length - 1][1]);
+      const points = outline.map(([x, y]) => new Vector2(x, y));
+      // A simple polygon with n corners gives n - 2 triangles on the painted face.
+      expect(ShapeUtils.triangulateShape(points, []), id).toHaveLength(points.length - 2);
+    }
   });
 
   it('loads them from the folder under public', () => {

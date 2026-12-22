@@ -9445,9 +9445,13 @@ p.city-trade-link {
   position: absolute;
   top: 0;
   display: flex;
+  padding: 0 0 5px 2px;
+}
+
+.tech-age-caption {
+  display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 0 0 5px 2px;
 }
 
 /* Behind the cards, always: a line runs *under* the two nodes it joins, which

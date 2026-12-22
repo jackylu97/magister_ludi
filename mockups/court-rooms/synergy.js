@@ -581,12 +581,12 @@ export function synergyStudy(body, scene, draw, getState, captions) {
     layer.setAttribute('aria-label', selected ? selected.name : captions[stack]);
     const hub = atlas ? 'Atlas' : 'Cabinet';
     const nav = element('nav', 'syn-nav');
-    nav.append(button('syn-home', '‹  ' + hub, () => open(null)));
+    nav.append(button('syn-home', '← ' + hub, () => open(null)));
     if (selected) {
       nav.append(
         button('syn-stack', stack === 'council' ? 'All Orders' : captions[stack], () => open(stack)),
       );
-      if (trail.length > 1) nav.append(button('syn-back', '‹  ' + trail.at(-2).name, back));
+      if (trail.length > 1) nav.append(button('syn-back', '← ' + trail.at(-2).name, back));
     }
     const title = element('h2', 'syn-title', selected ? selected.name : captions[stack]);
     if (pages > 1) {

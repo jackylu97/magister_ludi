@@ -209,12 +209,6 @@ export function research(root, { draw, read }) {
     }
     refresh();
     changing = false;
-    for (const label of chart.querySelectorAll('.tech-age-label')) {
-      // A label travels with its age until the last column leaves the viewport.
-      const caption = document.createElement('span');
-      caption.append(...label.children);
-      label.append(caption);
-    }
     rememberScroll();
     draw();
   }

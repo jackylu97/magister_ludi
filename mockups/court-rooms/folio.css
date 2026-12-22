@@ -4,19 +4,6 @@
   height: 68px;
   border: 0;
 }
-#orders #inplay-overlay .ip-link {
-  background: #230f19a8;
-  padding: 5px 11px;
-  border: 1px solid #140b19;
-  border-radius: 4px;
-  color: #ffdb95;
-  box-shadow:
-    inset 0 2px 3px #0c06138a,
-    0 1px #ffcd8799;
-}
-#orders .ip-link > span {
-  text-decoration: none;
-}
 #orders .ip-readonly {
   display: none;
 }
