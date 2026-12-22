@@ -64,6 +64,12 @@
 #orders .council-slot:after {
   border-color: #f4c676;
 }
+#orders :where(.orders-chair[data-state=empty]) .council-slot {
+  background: transparent;
+  border: 1px solid #ffe2a385;
+  outline: 1px solid #ffdfa42b;
+  outline-offset: -6px;
+}
 /* The light on a legal chair spreads over the cloth and up the inside
    edges. A second, brighter rim follows the current drop target. */
 #orders .orders-chair:is(.is-fit, .is-over) .council-slot,
@@ -91,11 +97,27 @@
   font-weight: 500;
   line-height: 16px;
 }
-#orders .council-empty-type {
-  color: #ffe3a4;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+#orders #statecraft-body .council-empty {
+  background: transparent;
+  color: #ffebc3;
+  border: 0;
+  box-shadow: none;
 }
+#orders #statecraft-body .council-empty-type {
+  color: inherit;
+  text-shadow: 0 1px 3px #111949;
+  font: 500 17px var(--face-name);
+  letter-spacing: 0;
+  text-transform: none;
+}
+#orders #statecraft-body .council-empty::before {
+  content: '✧';
+  position: static;
+  color: #ffd893;
+  font-size: 40px;
+  border: 0;
+}
+#orders #statecraft-body .council-empty::after { display: none; }
 #orders .council-empty-words {
   position: absolute;
   clip-path: inset(50%);

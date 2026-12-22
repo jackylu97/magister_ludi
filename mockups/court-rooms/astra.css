@@ -30,8 +30,8 @@
 }
 .trial-tools :is(a,button):hover:not([aria-pressed=true],[aria-current=page]) { background: #394465; }
 .trial-tools :is([aria-pressed=true], [aria-current=page]) {
-  background: var(--iv-base);
-  color: var(--iv-ink);
+  background: #f5ca86;
+  color: #23192d;
 }
 .astra[data-room=orders] .trial-tools { top: auto; bottom: 12px; left: auto; right: 14px; transform: none; }
 @media (max-width: 1040px) {
@@ -41,14 +41,11 @@
   .astra .trial-tools { top: auto; bottom: 0; gap: 3px; }
   .trial-tools :is(a,button) { padding: 6px; font-size: 11px; }
 }
-.astra.floating #research #tech-overlay .scholar-bar {
-  background: transparent;
-  box-shadow: none;
-  border: 0;
+.astra:not(.floating) #research #tech-overlay .scholar-bar {
+  background: var(--iv-base);
+  border-bottom: 1px solid var(--iv-edge);
+  box-shadow: var(--iv-shadow);
 }
-.astra.floating #research #tech-overlay .scholar-bar::before { background: none; }
-.astra.floating #research #tech-overlay .scholar-bar h2 { color: var(--iv-base); }
-.astra.floating #research #tech-overlay .scholar-bar h2::first-letter { color: #ffcd80; }
 
 .trial #research .tech-node {
   min-height: clamp(64px, 9.8vh, 98px);
@@ -132,27 +129,6 @@ body:not(.trial) :is(#trial-draft, #trial-settler) { display: none; }
   transform: translateX(-50%);
   filter: drop-shadow(6px 5px 2px #0c0c3555);
 }
-.trial #orders #statecraft-body .council-empty {
-  background: transparent;
-  color: #ffebc3;
-  border: 0;
-  box-shadow: none;
-}
-.trial #orders #statecraft-body .council-empty-type {
-  color: inherit;
-  text-shadow: 0 1px 3px #111949;
-  font: 500 17px var(--face-name);
-  letter-spacing: 0;
-  text-transform: none;
-}
-.trial #orders #statecraft-body .council-empty::before {
-  content: '✧';
-  position: static;
-  color: #ffd893;
-  font-size: 40px;
-  border: 0;
-}
-.trial #orders #statecraft-body .council-empty::after,
 .trial #orders #statecraft-body .orders-hand-empty { display: none; }
 .trial #orders #statecraft-body .council-gov {
   align-self: flex-start;
@@ -177,12 +153,6 @@ body:not(.trial) :is(#trial-draft, #trial-settler) { display: none; }
   padding: 10px 4px 0;
   border-top: 1px solid #c3975b88;
   font: 500 13px/1.4 var(--face-ui);
-}
-.trial #orders #statecraft-body .orders-chair[data-state=empty] .council-slot {
-  background: transparent;
-  border: 1px solid #ffe2a385;
-  outline: 1px solid #ffdfa42b;
-  outline-offset: -6px;
 }
 /* Only the empty Orders tab needs the explanation. */
 #statecraft-overlay:not(:has(.orders-hand-empty)) #trial-draft,

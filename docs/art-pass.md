@@ -227,16 +227,21 @@ art pass should leave hooks for the annal to *announce* them in register.
 ## III. Apparatus — the interface as instruments
 
 **Current controls.** Keep the painted scenes, the models and the original
-typefaces. Use warm white for controls, dark text, blue for navigation and
-red for commitments. Keep the colours of the yields. A small emblem or
-sprig can mark a heading. Leave room for the figures first.
+typefaces. On the map use warm white controls, dark text and blue navigation.
+Over a 3D scene use dark controls with warm lettering and brass highlights.
+Keep red for commitments and retain the colours of the yields. Leave room
+for the figures first. The cards, charts and book pages keep their paper.
+
+Float the Research title over the sky and the Council title over the cloth.
+Mark each empty chair with a double outline and a star. Set the hand tabs
+into the wooden rail below the chairs.
 
 Show descriptions beside the control or object on hover and keyboard focus.
 Keep prices, decisions and instructions where the player acts. Council
 cards rise to show their rules. They need no separate label or caption.
 
 The title offers Continue Game when an autosave can be loaded. The setup
-fills the screen. The leader sheets use the same light paper as the controls.
+fills the screen. The leader sheets use the same dark controls as setup.
 Keep the city header clear between its figures. Give End Turn a strong
 outline and show Statecraft beside the draft countdown.
 
@@ -245,7 +250,7 @@ reveals the hidden terrain. Omit the Explorer key. Report roads on known
 tiles, shorten long yield breakdowns and use place names or plain words
 instead of grid coordinates. Keep the Controls panel to actions and keys.
 Research labels use the chart's drawings. Standings banners stay still on
-hover and use light plaques. Keep the gold medal for first place.
+hover and use dark enamel plaques. Keep the gold medal for first place.
 
 **A1. Finish the approved flourish set.** Corner stars on panels, card-back weave on
 face-down cards, gold double-frames on the announcement surfaces (turn card, age plate,

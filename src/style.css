@@ -36,6 +36,11 @@
   --iv-red: #b33721;
   --iv-mark: #aa7236;
   --iv-shadow: 0 3px 11px #0a051837;
+  --iv-accent: var(--iv-blue);
+  --iv-wash: var(--iv-bluewash);
+  --iv-danger: var(--iv-red);
+  --iv-on-action: var(--iv-base);
+  --iv-scheme: light;
 
   /* --- ink and paper ---------------------------------------------------- */
   /* The palette is the Ink board's (`Ink.dc.html`, approved 2026-10-16). Each

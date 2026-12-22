@@ -58,7 +58,7 @@
   scrollbar-width: thin;
 }
 .city-row-card .city-row-card-link {
-  color: var(--iv-blue);
+  color: var(--iv-accent);
   padding: 0;
   border: 0;
   background: none;
@@ -77,6 +77,10 @@
   text-align: left;
   text-wrap: pretty;
   overflow-wrap: anywhere;
+}
+
+/* Outside a room these figures sit on light paper. */
+body:not([data-room]) .object-hover {
   --y-food-lit: var(--y-food);
   --y-prod-lit: var(--y-prod);
   --y-gold-lit: var(--y-gold);
@@ -84,12 +88,23 @@
   --y-cul-lit: var(--y-cul);
   --y-faith-lit: var(--y-faith);
 }
+body[data-room] :is(.info-card, .object-hover) {
+  --ink: var(--iv-ink);
+  --ink-soft: var(--iv-muted);
+  --ink-faint: var(--iv-muted);
+  --ink-line: var(--iv-line);
+  --lapis: var(--iv-accent);
+  --deep-gilt: var(--iv-accent);
+  --y-gold: var(--y-gold-lit);
+  --y-prod: var(--y-prod-lit);
+  --vermilion: var(--iv-danger);
+}
 .object-hover-kind,
 .object-hover .court-paid-label {
   font: 600 12px/1.1 var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
-  color: var(--iv-blue);
+  color: var(--iv-accent);
 }
 .object-hover-kind::first-letter {
   text-transform: uppercase;
@@ -133,7 +148,7 @@
   color: var(--iv-muted);
 }
 .object-hover .kw {
-  color: var(--iv-blue);
+  color: var(--iv-accent);
   font-weight: 700;
 }
 .object-hover :is(.court-paid, .court-paid-figures) {
@@ -188,16 +203,17 @@ body[data-room] .info-card.is-shortcut { display: none; }
   width: 35px;
   height: 35px;
   mask: var(--stamp) center / contain no-repeat;
-  background: var(--iv-blue);
+  background: var(--iv-accent);
 }
 .info-card .tech-reading .info-card-name {
   font: 500 21px/1.08 var(--face-display);
   color: var(--iv-ink);
 }
-.info-card .tech-reading .info-card-kind { color: var(--iv-blue); }
+body[data-room] .tech-reading .info-card-cost { color: var(--y-sci-lit); }
+body[data-room] .info-card .info-card-kind { color: var(--iv-accent); }
 .info-card .tech-reading .info-card-mark {
   border: 0;
-  color: var(--iv-blue);
+  color: var(--iv-accent);
   background: transparent;
 }
 .tech-reading .info-card-mark[data-engraving]::before {

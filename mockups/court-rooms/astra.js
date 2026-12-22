@@ -93,7 +93,7 @@ const effects = createInPlayScreen({
 });
 
 const tools = document.querySelector('.trial-tools');
-let trial = true;
+let trial = false;
 let floating = true;
 function update() {
   document.body.classList.toggle('trial', trial);
@@ -123,10 +123,7 @@ function show() {
 }
 tools.addEventListener('click', (e) => {
   const { version, header } = e.target.dataset;
-  if (version) {
-    trial = version === 'trial';
-    if (location.hash !== '#orders') floating = trial;
-  }
+  if (version) trial = version === 'trial';
   if (header) floating = header === 'floating';
   if (e.target.hash) {
     if (e.target.hash === location.hash) show();

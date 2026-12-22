@@ -2,12 +2,11 @@
    measured frames, moving pieces and their transparent targets intact. */
 .court-layer {
   --room-head: clamp(54px, 7vh, 68px);
-  --room-link: color-mix(in srgb, var(--iv-blue) 42%, var(--iv-base));
 }
 
-.court-layer :is(#research .scholar-bar, #standings .st-switch, #work .aw-bar, .caravan-title,
+.court-layer :is(#standings .st-switch, #work .aw-bar, .caravan-title,
                  #diplomacy #diplomacy-overlay .dp-head) {
-  color-scheme: light;
+  color-scheme: var(--iv-scheme);
   background: var(--iv-base);
   color: var(--iv-ink);
   text-shadow: none;
@@ -30,9 +29,19 @@
   }
 }
 
+/* Leave the sky visible between the title and the two floating controls. */
+.court-layer #research .scholar-bar {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  color-scheme: var(--iv-scheme);
+}
+.court-layer #research .scholar-bar .scholar-tools h2 { color: var(--iv-ink); }
+.court-layer #research .scholar-bar h2::first-letter { color: #ffcd80; }
+
 /* Let long titles and controls take precedence over the ornament. */
 @media (min-width: 741px) {
-  .court-layer :is(#research .scholar-bar, #standings .st-switch, #work .aw-bar, .caravan-title)::before {
+  .court-layer :is(#standings .st-switch, #work .aw-bar, .caravan-title)::before {
     content: '';
     order: 1;
     flex: 1;
@@ -50,8 +59,8 @@
   font: 500 clamp(23px, 2.95vw, 35px)/1 var(--face-display);
   letter-spacing: -0.045em;
 }
-.court-layer :is(#research .scholar-bar, #standings .st-switch, #work .aw-bar, .caravan-title) h2::first-letter,
-#diplomacy #diplomacy-overlay .dp-head .statecraft-title::first-letter { color: var(--iv-red); }
+.court-layer :is(#standings .st-switch, #work .aw-bar, .caravan-title) h2::first-letter,
+#diplomacy #diplomacy-overlay .dp-head .statecraft-title::first-letter { color: var(--iv-danger); }
 
 .court-layer :is(
   #research .sky-book, #research .tech-shelf-tab, #standings .st-side button,
@@ -59,14 +68,14 @@
   #diplomacy .dp-door, #abacus .mt-link, #wager .mt-link
 ) {
   background: var(--iv-base);
-  color: var(--iv-blue);
-  border: 1px solid var(--room-link);
+  color: var(--iv-accent);
+  border: 1px solid var(--iv-button-line);
   border-radius: 3px;
   box-shadow: none;
   &:is(:hover:enabled, a:hover, [aria-expanded='true'], [aria-pressed='true']) {
-    background: var(--iv-blue);
+    background: var(--iv-accent);
     color: var(--iv-base);
-    border-color: var(--iv-blue);
+    border-color: var(--iv-accent);
     filter: none;
     transform: none;
   }
@@ -89,12 +98,12 @@
   width: 32px;
   height: 32px;
   &:hover {
-    color: var(--iv-blue);
-    background: var(--iv-bluewash);
+    color: var(--iv-accent);
+    background: var(--iv-wash);
     filter: none;
   }
   &:focus-visible {
-    outline: 2px solid var(--iv-blue);
+    outline: 2px solid var(--iv-accent);
     outline-offset: -2px;
   }
 }
@@ -109,11 +118,26 @@
   background: transparent;
   border-radius: 0;
   box-shadow: none;
-  &:hover { background: var(--iv-bluewash); }
-  &:is([aria-selected='true'], [aria-pressed='true']) {
-    color: var(--iv-blue);
+  &:hover { background: var(--iv-wash); }
+  &:is(.is-open, [aria-selected='true'], [aria-pressed='true']) {
+    color: var(--iv-accent);
     box-shadow: inset 0 -3px currentColor;
   }
+}
+
+/* Keep the enclosed room labels readable without changing the printed pages. */
+.court-layer :is(#trade .cv-book, #faith .rt-disc > .rt-fig, #faith .rt-al-side, #orders .ip-breakdown) {
+  --y-food: var(--y-food-lit);
+  --y-prod: var(--y-prod-lit);
+  --y-gold: var(--y-gold-lit);
+  --y-sci: var(--y-sci-lit);
+  --y-cul: var(--y-cul-lit);
+  --y-faith: var(--y-faith-lit);
+}
+
+/* Give the resource labels their natural widths while the icons sit beside them. */
+@media (min-width: 1101px) {
+  #ledger .ldg-tabs { grid-template-columns: repeat(6, auto); }
 }
 
 /* Research keeps its engraved chart. The console rests between the brass instruments. */
@@ -121,7 +145,7 @@
   --white: var(--iv-ink);
   --muted: var(--iv-muted);
   --edge: var(--iv-line);
-  --brass: var(--iv-blue);
+  --brass: var(--iv-accent);
   color: var(--iv-ink);
   background: var(--iv-base);
   border-color: var(--iv-edge);
@@ -131,11 +155,11 @@
 #research .sky-console .sky-dial { --brass: #ffcf83; }
 #research .sky-console .tech-plan-chip:first-child .tech-plan-place {
   color: var(--iv-base);
-  background: var(--iv-blue);
+  background: var(--iv-accent);
 }
-#research .sky-console .sky-status { color: var(--iv-blue); }
+#research .sky-console .sky-status { color: var(--iv-accent); }
 #research .sky-console .sky-hint.is-refusing,
-#research .sky-console .tech-plan-drop:hover { color: var(--iv-red); }
+#research .sky-console .tech-plan-drop:hover { color: var(--iv-danger); }
 #research .sky-hint kbd {
   color: var(--iv-ink);
   background: transparent;
@@ -148,11 +172,11 @@
   background: transparent;
   border-radius: 3px;
 }
-#research .sky-console .advice-chip:hover { background: var(--iv-bluewash); }
+#research .sky-console .advice-chip:hover { background: var(--iv-wash); }
 #research .advice-chip .advice-shape { color: var(--advice-ink); }
 #research .tech-shelf-tab-count { color: inherit; }
 #research .tech-shelf-tab .charter-seal { --seal-hole: var(--iv-base); }
-#research .tech-shelf-tab:hover .charter-seal { --seal-hole: var(--iv-blue); }
+#research .tech-shelf-tab:hover .charter-seal { --seal-hole: var(--iv-accent); }
 
 /* Turn and navigation controls sit above the banners and score table. */
 .court-layer #standings .st-switch { inset: 0 0 auto; }
@@ -192,11 +216,10 @@
 }
 #diplomacy .dp-court[aria-selected='true'] .dp-banner { filter: none; }
 #diplomacy .dp-rail .dp-court-st.is-offer { color: var(--dp-offer); }
-#diplomacy .dp-rail .dp-court-st.is-war { color: var(--iv-red); }
+#diplomacy .dp-rail .dp-court-st.is-war { color: var(--iv-danger); }
 #diplomacy #diplomacy-overlay :is(.dp-deals, .dp-who) {
   --fg2: var(--iv-muted);
   --parchment: var(--iv-ink);
-  --y-gold-lit: var(--y-gold);
   background: var(--iv-base);
   color: var(--iv-ink);
   border-radius: 3px;
@@ -209,42 +232,43 @@
   margin-bottom: 6px;
   background: url('./ivory-sprig.svg') center / auto 100% no-repeat;
 }
-#diplomacy .dp-who .dp-who-st { color: var(--iv-blue); }
-#diplomacy .dp-who .dp-who-st.is-war { color: var(--iv-red); }
+#diplomacy .dp-who .dp-who-st { color: var(--iv-accent); }
+#diplomacy .dp-who .dp-who-st.is-war { color: var(--iv-danger); }
 #diplomacy .dp-deals .dp-deed {
   background: transparent;
   border-color: var(--iv-line);
   box-shadow: none;
 }
 #diplomacy .dp-deals .dp-deed.is-new {
-  background: var(--iv-bluewash);
-  border-color: var(--room-link);
+  background: var(--iv-wash);
+  border-color: var(--iv-button-line);
 }
 #diplomacy #diplomacy-overlay :is(.dp-act, .dp-war-btn) {
   border: 1px solid var(--iv-edge);
   box-shadow: none;
   border-radius: 3px;
   background: var(--iv-base);
-  color: var(--iv-blue);
+  color: var(--iv-accent);
   outline-offset: 2px;
   transform: none;
 }
 #diplomacy #diplomacy-overlay .dp-act:not(:focus-visible) { outline: none; }
 #diplomacy #diplomacy-overlay .dp-act:focus-visible { outline: 2px solid var(--iv-edge); }
 #diplomacy #diplomacy-overlay .dp-act:is(.is-send, .is-yes) {
-  background: var(--iv-blue);
-  border-color: var(--iv-blue);
+  background: var(--iv-accent);
+  border-color: var(--iv-accent);
   color: var(--iv-base);
 }
-#diplomacy #diplomacy-overlay .dp-war-btn { color: var(--iv-red); }
+#diplomacy #diplomacy-overlay .dp-war-btn { color: var(--iv-danger); }
 #diplomacy #diplomacy-overlay :is(.dp-act, .dp-war-btn):hover:enabled {
   background: var(--iv-red);
   border-color: var(--iv-red);
-  color: var(--iv-base);
+  color: var(--iv-on-action);
 }
 #diplomacy #diplomacy-overlay .dp-act:is(.is-send, .is-yes):hover:enabled {
-  background: #183771;
-  border-color: var(--iv-base);
+  background: #efb76b;
+  color: var(--iv-base);
+  border-color: var(--iv-accent);
 }
 
 /* The trade title and close button live outside the scrolling route book. */
@@ -255,27 +279,37 @@
   box-shadow: none;
   min-height: 0;
 }
+/* Paint the interactive pages independently of the map and its printed key. */
 .atlas #trade #trade-overlay .cv-book {
   --cv-card: var(--iv-base);
   --cv-paper: var(--iv-base);
-  --ink-line: var(--iv-edge);
   --ink: var(--iv-ink);
+  --ink-soft: var(--iv-muted);
+  --ink-faint: var(--iv-muted);
+  --ink-line: var(--iv-line);
+  --deep-gilt: var(--iv-accent);
+  --rubric: var(--iv-danger);
+  --vellum: var(--iv-wash);
 }
-.atlas #trade #trade-overlay :is(.cv-tabs, .cv-kinds, .cv-list, .cv-detail:not(.is-empty)) {
-  background: var(--iv-base);
-  border-color: var(--iv-line);
-  box-shadow: none;
+.atlas #trade #trade-overlay :is(.cv-list, .cv-detail:not(.is-empty)) {
+  border: 1px solid var(--iv-edge);
   border-radius: 3px;
+  box-shadow: var(--iv-shadow);
 }
-.atlas #trade .cv-book :is(.cv-tab, .cv-kind) .cv-num { color: inherit; }
-.atlas #trade #trade-overlay :is(.cv-cand[aria-selected='true'], .cv-posts tr.active, .cv-run.is-lit) {
-  background: var(--iv-bluewash);
-}
-.atlas #trade #trade-overlay .cv-cand[aria-selected='true'] .cv-no {
-  color: var(--iv-base);
-  background: var(--iv-blue);
-}
+.atlas #trade #trade-overlay .cv-cand:not([aria-selected='true']) .cv-no { color: var(--iv-muted); }
+.atlas #trade #trade-overlay .is-established .cv-posts-state b { color: #8dd9be; }
 .atlas #trade #trade-overlay .cv-seg button { box-shadow: none; }
+.atlas #trade #trade-overlay .cv-seg button[aria-pressed='true']::after { border-color: currentColor; }
+.atlas #trade #trade-overlay :is(.cc-note, .cc-key-toggle, .cc-key, .cc-zooms) {
+  background: var(--iv-base);
+  color: var(--iv-ink);
+  border-color: var(--iv-edge);
+}
+.atlas #trade #trade-overlay .cc-zoom { color: var(--iv-ink); }
+.atlas #trade #trade-overlay :is(.cc-zoom:hover, .cc-key-toggle:hover, .cc-key-toggle[aria-expanded='true']) {
+  background: var(--iv-wash);
+  color: var(--iv-accent);
+}
 .atlas #trade .cv-send:enabled {
   background: var(--iv-red);
   border-color: var(--iv-red);
@@ -296,18 +330,18 @@
   & .mt-details summary::after { border-color: currentColor; }
   & .mt-notes h3:not(:first-child) { border-color: var(--iv-line); }
   & :is(.mt-details summary, .mt-step, .mt-notes h3) {
-    color: var(--iv-blue);
+    color: var(--iv-accent);
     border-color: var(--iv-line);
   }
   & :is(.mt-details summary, .mt-step):hover {
-    background: var(--iv-bluewash);
+    background: var(--iv-wash);
     filter: none;
   }
   & .mt-notes { scrollbar-color: var(--iv-edge) transparent; }
   & :is(.mt-notes dl, .mt-notes q, .mt-thresholds) { color: var(--iv-muted); }
-  & .mt-error { color: var(--iv-red); }
+  & .mt-error { color: var(--iv-danger); }
   & .mt-action {
-    color: var(--iv-base);
+    color: var(--iv-on-action);
     background: var(--iv-red);
     border: 1px solid var(--iv-base);
     border-radius: 3px;
@@ -325,106 +359,35 @@
 .court-layer #compendium .lib-pull {
   background: var(--iv-red);
   border: 1px solid var(--iv-base);
-  color: var(--iv-base);
+  color: var(--iv-on-action);
   box-shadow: var(--iv-shadow);
 }
 #compendium #lib-index[open] {
   --text: var(--iv-ink);
   --sepia: var(--iv-muted);
-  --rubric: var(--iv-red);
-  --navy: var(--iv-blue);
+  --rubric: var(--iv-danger);
+  --navy: var(--iv-accent);
   --rule: var(--iv-line);
-  color-scheme: light;
+  color-scheme: var(--iv-scheme);
   border: 1px solid var(--iv-edge);
   outline: none;
   background: var(--iv-base);
   box-shadow: 0 6px 24px #11061748;
 }
 #compendium #lib-index :is(.lib-search, .lib-jump) {
-  background: #fffdf8;
+  background: var(--iv-base);
   border-color: var(--iv-edge);
   box-shadow: none;
 }
-#compendium #lib-index :is(.lib-row[aria-current], .lib-row:hover) { background: var(--iv-bluewash); }
+#compendium #lib-index :is(.lib-row[aria-current], .lib-row:hover) { background: var(--iv-wash); }
 
-/* Ledger and Great Work use the same measured wooden surround. The ink
-   colours below are the game's paper variants of the six yield colours. */
-#ledger #ledger-overlay .ledger-body {
-  --ldg-fg: var(--iv-ink);
-  --ldg-fg2: var(--iv-muted);
-  --ldg-hair: var(--iv-line);
-  --ldg-gilt: var(--iv-edge);
-  --ldg-gilt-faint: var(--iv-line);
-  --y-food-lit: var(--y-food);
-  --y-prod-lit: var(--y-prod);
-  --y-gold-lit: var(--y-gold);
-  --y-sci-lit: var(--y-sci);
-  --y-cul-lit: var(--y-cul);
-  --y-faith-lit: var(--y-faith);
-}
-.court-layer :is(#ledger #ledger-overlay .ledger-body, #work .aw-register, #work .aw-paper),
-#work .aw-frame::before {
-  background: var(--iv-base);
-  color: var(--iv-ink);
-  box-shadow: none;
-  border: 1px solid var(--iv-edge);
-  border-radius: 3px;
-}
-#ledger #ledger-overlay .ldg-panel,
-#work .aw-detail { scrollbar-color: var(--iv-edge) transparent; }
-#ledger #ledger-overlay .ldg-tab.is-open .yield-mark { color: var(--ldg-ink); }
-#ledger #ledger-overlay .ldg-row:not(.is-empty, .is-total, .is-net):hover { background: var(--iv-bluewash); }
-#ledger .ldg-table .ldg-figure.is-cost { color: var(--iv-red); }
-#ledger .ldg-table .is-empty .ldg-name { color: var(--iv-muted); }
-#ledger .ldg-table .is-total > * { color: var(--iv-blue); }
+#compendium #lib-index .lib-number { color: var(--iv-muted); }
 
-#work :is(.aw-frame, .aw-register) {
-  color-scheme: light;
-  --gold: var(--iv-blue);
-  color: var(--iv-ink);
-}
-#work :is(.aw-note, .aw-status, .aw-totals, .aw-stages span:last-child, .aw-gift small, .aw-rival small) {
-  color: var(--iv-muted);
-}
-#work :is(.aw-totals b, .aw-stages .current b, .aw-stages .current span, .aw-plate h3) { color: var(--iv-blue); }
-#work .aw-stages .earned b::before { color: var(--iv-red); }
-#work .aw-amount[data-voice='gold'] { color: var(--y-gold); }
-#work .aw-amount[data-voice='faith'] { color: var(--y-faith); }
-#work .aw-pay .cp-button:hover:enabled .aw-amount { color: inherit; }
-#work .aw-track {
-  background: var(--iv-line);
-  box-shadow: none;
-}
-#work .aw-track i { background: var(--iv-mark); }
-#work .aw-tabs {
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--iv-line);
-  border-radius: 0;
-  padding: 0;
-}
-#work .aw-frame :is(.aw-gift, .aw-rival, .aw-buy input) {
-  color: var(--iv-ink);
-  background: transparent;
-  border-color: var(--iv-line);
-}
-#work .aw-gift img, #work .aw-rival img {
-  border: 1px solid var(--iv-edge);
-  box-shadow: none;
-}
-#work .aw-frame .aw-use { border-color: var(--iv-line); }
-#work .aw-frame .aw-use[aria-pressed='true'] {
-  background: var(--iv-blue);
-  border-color: var(--iv-blue);
-  box-shadow: none;
-}
-#work .aw-frame :is(.aw-gift, .aw-use:not([aria-pressed='true'])):hover:enabled { background: var(--iv-bluewash); }
-
-/* Use a dark outline on paper and keep the chart's gold focus on the sky. */
+/* Keep keyboard focus visible against the room materials. */
 .court-layer :is(#ledger .ledger-body, #research .sky-console, #research .scholar-bar,
                  #work .aw-frame, #work .aw-bar, #standings .st-switch, #compendium .lib-index,
                  #diplomacy #diplomacy-overlay .dp-head, #diplomacy .dp-rail, #trade .cv-book,
                  #abacus .mt-notes, #wager .mt-notes) :focus-visible {
-  outline: 2px solid var(--iv-blue);
+  outline: 2px solid var(--iv-accent);
   outline-offset: -2px;
 }

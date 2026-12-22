@@ -461,9 +461,9 @@ dialog.dh-table::backdrop {
   }
   & .offer-foot .offer-answer:enabled:hover,
   & .offer-head .offer-look:hover {
-    background: var(--iv-bluewash);
-    border-color: var(--iv-blue);
-    color: var(--iv-blue);
+    background: var(--iv-wash);
+    border-color: var(--iv-accent);
+    color: var(--iv-accent);
   }
   & .offer-foot .offer-take:enabled:hover {
     background: #912c1a;
@@ -475,7 +475,7 @@ dialog.dh-table::backdrop {
   }
   & .offer-foot .btn:focus-visible,
   & .offer-head .offer-look:focus-visible {
-    outline: 2px solid var(--iv-blue);
+    outline: 2px solid var(--iv-accent);
     outline-offset: 2px;
   }
   & .offer-purse {
@@ -484,7 +484,7 @@ dialog.dh-table::backdrop {
     max-width: 25ch;
   }
   & .offer-purse.wanting {
-    color: var(--iv-red);
+    color: var(--iv-danger);
   }
   & .offer-slip {
     background: #f6e3b5;

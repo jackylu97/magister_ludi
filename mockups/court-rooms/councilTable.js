@@ -289,15 +289,25 @@ export function councilTable(root, draw, getState) {
     const top = h - head;
     const bottom = foot ? h - foot : -0.14;
     const mid = (top + bottom) / 2;
-    const mat = anchor(desk, w / 2, mid, -0.77);
+    // In Council the cloth continues behind the floating title. Keep the
+    // compass, candle and dial centred on the chairs below the header.
+    const floating = root.hasAttribute('data-live') && !!foot;
+    // Keep the gilt stitch above the title and its focus rings.
+    const clothTop = floating ? h + 0.02 : top;
+    const clothMid = (clothTop + bottom) / 2;
+    const mat = anchor(desk, w / 2, clothMid, -0.77);
     const width = w - 0.21,
-      height = top - bottom + 0.28;
+      height = clothTop - bottom + 0.28;
     box(mat, 0, 0, -0.08, width + 0.08, height + 0.1, 0.1, '#2c1420', 0.04, 'WOOD');
     opaque(mat, 0, 0, 0, width, height, cloth).userData.ground = 'LINEN';
     const span = w - gov;
     const wheel = Math.min(span * 1.14, (top - bottom) * 2.3);
-    picture(mat, gov / 2, 0, 0.02, wheel, wheel, dial, gov ? 0.085 : 0.05);
-    opaque(desk, w / 2, (h + top) / 2, -0.56, w, h - top, oak);
+    picture(mat, gov / 2, mid - clothMid, 0.02, wheel, wheel, dial, gov ? 0.085 : 0.05);
+    if (!floating) {
+      opaque(desk, w / 2, (h + top) / 2, -0.56, w, h - top, oak);
+      const titleH = head - root.offsetTop * u;
+      tray(anchor(desk, w / 2, top + titleH / 2, -0.28), w - 0.16, titleH, rail);
+    }
     for (const side of [-1, 1]) {
       box(mat, 0, side * (height / 2 - 0.265), 0.01, width - 0.45, 0.023, 0.008, gilt, 0, 'METAL');
       box(mat, side * (width / 2 - 0.225), 0, 0.01, 0.023, height - 0.53, 0.008, gilt, 0, 'METAL');
@@ -307,8 +317,6 @@ export function councilTable(root, draw, getState) {
       for (const dy of [-0.23, 0, 0.23])
         star(mat, side * (width / 2 - 0.065), dy, 0.025, dy ? 0.033 : 0.07, gilt, 4, 0.36);
     }
-    const titleH = head - root.offsetTop * u;
-    tray(anchor(desk, w / 2, top + titleH / 2, -0.28), w - 0.16, titleH, rail);
     if (gov) {
       picture(desk, w / 2, h / 2, -0.08, w, h, vignette);
       const lecternTop = top - 0.13,
@@ -409,7 +417,17 @@ export function councilTable(root, draw, getState) {
     }
     if (foot) {
       opaque(desk, w / 2, bottom / 2, -0.58, w, bottom, oak);
-      tray(anchor(desk, w / 2, bottom - 0.31, -0.25), w - 0.16, 0.535, rail);
+      if (floating) {
+        // A recessed strip in the desk. The upper edge catches shade and
+        // the lower lip catches the light. The pile sits above both.
+        const width = w - 0.32;
+        const height = 0.47;
+        opaque(desk, w / 2, bottom - 0.31, -0.55, width, height, rail);
+        box(desk, w / 2, bottom - 0.31 + height / 2, -0.53, width, 0.025, 0.01, '#281420', 0, 'WOOD');
+        box(desk, w / 2, bottom - 0.31 - height / 2, -0.53, width, 0.014, 0.01, brass, 0, 'METAL');
+      } else {
+        tray(anchor(desk, w / 2, bottom - 0.31, -0.25), w - 0.16, 0.535, rail);
+      }
     }
     if (pile.length) draftPile(desk, back, ...pile);
     bake(desk);

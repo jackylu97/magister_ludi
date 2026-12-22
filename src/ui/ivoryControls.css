@@ -1,9 +1,28 @@
-/* The screens set the size and position of each control. Keep the same ink,
-   paper and interaction states on the board, in the rooms and on setup. */
-:root {
-  --iv-button-line: color-mix(in srgb, var(--iv-blue) 42%, var(--iv-base));
+/* Use the same controls throughout, with separate palettes for the map
+   and for the paintings. The floating labels live outside the room DOM. */
+.court-layer, .court-reading, #landing.painted,
+body[data-room] :is(.object-hover, .info-card, .dh-offer, #saves-overlay) {
+  --iv-base: #21192d;
+  --iv-ink: #fff2d9;
+  --iv-muted: #dccabb;
+  --iv-edge: #ba905f;
+  --iv-line: #f8ce893f;
+  --iv-accent: #ffd28c;
+  --iv-mark: #e2a85e;
+  --iv-wash: #493347;
+  --iv-danger: #ffab91;
+  --iv-on-action: #fff7e8;
+  --iv-scheme: dark;
+  --iv-shadow: 0 3px 10px #11091e52;
+  color-scheme: dark;
+}
+
+/* Compute mixed colours in the same scope as the palette. */
+:root, .court-layer, .court-reading, #landing.painted,
+body[data-room] :is(.object-hover, .info-card, .dh-offer, #saves-overlay) {
+  --iv-button-line: color-mix(in srgb, var(--iv-accent) 42%, var(--iv-base));
   --iv-field-line: color-mix(in srgb, var(--iv-muted) 78%, var(--iv-base));
-  --iv-pressed-red: color-mix(in srgb, var(--iv-red) 80%, var(--iv-ink));
+  --iv-pressed-red: color-mix(in srgb, var(--iv-red) 80%, #231f26);
   --iv-focus-gap: 0 0 0 2px var(--iv-base);
 }
 
@@ -25,7 +44,7 @@
   .city-close, .city-leave, .city-chip-card-close, .st-side [data-exit]
 ) {
   appearance: none;
-  color: var(--iv-blue);
+  color: var(--iv-accent);
   background: var(--iv-base);
   border: 1px solid var(--iv-button-line);
   border-radius: 4px;
@@ -39,12 +58,12 @@
   cursor: pointer;
 
   &:where(.save-action.is-danger, .dp-war-btn) {
-    color: var(--iv-red);
+    color: var(--iv-danger);
     border-color: currentColor;
   }
   &:where(.save-action.is-danger, .dp-war-btn):enabled:hover {
     background: var(--iv-red);
-    color: var(--iv-base);
+    color: var(--iv-on-action);
     border-color: var(--iv-red);
   }
 
@@ -57,17 +76,17 @@
   }
   &:where(.cp-modes *, .ng-mode, .city-focus-choice) { border-color: transparent; }
   &:where(:enabled:hover, a:hover) {
-    background: var(--iv-bluewash);
-    border-color: var(--iv-blue);
-    color: var(--iv-blue);
+    background: var(--iv-wash);
+    border-color: var(--iv-accent);
+    color: var(--iv-accent);
   }
   &:where([aria-pressed='true'], [aria-checked='true'], [aria-expanded='true'], .city-focus-choice.is-active,
           .cp-action[data-next], .cp-action[href], .dp-act.is-send, .dp-act.is-yes) {
-    background: var(--iv-blue);
-    border-color: var(--iv-blue);
+    background: var(--iv-accent);
+    border-color: var(--iv-accent);
     color: var(--iv-base);
     &:where(:enabled:hover, a:hover) {
-      background: color-mix(in srgb, var(--iv-blue) 82%, var(--iv-ink));
+      background: color-mix(in srgb, var(--iv-accent) 82%, var(--iv-ink));
     }
   }
 
@@ -75,7 +94,7 @@
      the place of New Game as the primary action on the title screen. */
   &:where(.btn-primary, #continue-game, .ml-start, .ng-btn.is-primary, .cp-action[data-generate],
           .mt-action, .rt-light, .cv-send, .great-work-purchase .great-work-button) {
-    color: var(--iv-base);
+    color: var(--iv-on-action);
     border-color: var(--iv-red);
     background: var(--iv-red);
     & .title-button-sub { color: inherit; }
@@ -85,20 +104,19 @@
     }
   }
   &:where(#continue-game:not([hidden]) ~ .ml-start) {
-    color: var(--iv-blue);
+    color: var(--iv-accent);
     background: var(--iv-base);
     border-color: var(--iv-button-line);
-    &:hover { background: var(--iv-bluewash); }
+    &:hover { background: var(--iv-wash); }
   }
 
-  /* The arrows and the seed tools sit on paper. A light blue fill keeps
-     their edges visible alongside the value they change. */
+  /* Give small adjustment controls a tinted ground. */
   &:where(.cp-seats *, .cp-seed *, .ng-seed *, .ng-step, .tier-arrow, .city-step,
           .dp-step-b, .rt-step, .mt-step, .work-step, .people button, .rel-arrow) {
-    background: var(--iv-bluewash);
-    color: var(--iv-blue);
+    background: var(--iv-wash);
+    color: var(--iv-accent);
     &:where(:enabled:hover) {
-      background: var(--iv-blue);
+      background: var(--iv-accent);
       color: var(--iv-base);
     }
   }
@@ -133,7 +151,7 @@
     }
   }
   &:focus-visible {
-    outline: 2px solid var(--iv-blue);
+    outline: 2px solid var(--iv-accent);
     outline-offset: 2px;
     box-shadow: var(--iv-focus-gap);
   }
@@ -160,7 +178,7 @@
   color: var(--iv-ink);
   border-color: var(--iv-line);
 }
-.ng-step-value:focus-visible { outline-color: var(--iv-blue); }
+.ng-step-value:focus-visible { outline-color: var(--iv-accent); }
 .work-points {
   display: inline-flex;
   align-items: center;
@@ -172,8 +190,8 @@
 
 /* Tabs change the view. Underline the active tab so it stays apparent
    even if the player cannot distinguish the two ink colours. */
+:root #city-panel .city-tab,
 :root :is(
-  .city-mode .city-tab, #orders #statecraft-overlay .council-band .council-tab,
   .council-tab, .faith-tab, .ldg-tab, .cv-tab, .cv-kind, .aw-tabs button,
   .dp-court, .chronicle-tab
 ) {
@@ -187,13 +205,13 @@
   font-weight: 600;
   letter-spacing: normal;
   font-variant-caps: normal;
-  &:hover { background: var(--iv-bluewash); }
+  &:hover { background: var(--iv-wash); }
   &:is(.is-on, .is-open, [aria-pressed='true'], [aria-selected='true']) {
-    color: var(--iv-blue);
-    box-shadow: inset 0 -3px var(--iv-blue);
+    color: var(--iv-accent);
+    box-shadow: inset 0 -3px var(--iv-accent);
   }
   &:focus-visible {
-    outline: 2px solid var(--iv-blue);
+    outline: 2px solid var(--iv-accent);
     outline-offset: -2px;
   }
   & :is(.council-tab-count, .cv-num) { color: inherit; }
@@ -208,16 +226,16 @@
    draws the field on the label so its search icon shares the same border. */
 :root :is(
   #landing.painted #setup .cp-seed input, #reliquary #person,
-  input:not([type='checkbox'], [type='file'], [type='range'], [type='hidden'], .lib-search *),
+  input:not([type='checkbox'], [type='file'], [type='range'], [type='hidden'], .lib-search *, .faith-rename),
   textarea, select, #compendium #lib-index .lib-search
 ) {
   appearance: none;
-  color-scheme: light;
+  color-scheme: var(--iv-scheme);
   border: 1px solid var(--iv-field-line);
   border-radius: 4px;
   background: var(--iv-base);
   color: var(--iv-ink);
-  caret-color: var(--iv-blue);
+  caret-color: var(--iv-accent);
   box-shadow: none;
   font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
@@ -226,20 +244,20 @@
     appearance: textfield;
     font-family: var(--face-num);
   }
-  &:is(.faith-rename, .great-work-panel input) { padding: 0.2em 0.4em; }
+  &:is(.great-work-panel input) { padding: 0.2em 0.4em; }
   &:is(select) {
     padding-right: 2em;
     background-image:
-      linear-gradient(45deg, transparent 49%, var(--iv-blue) 50% 72%, transparent 73%),
-      linear-gradient(-45deg, transparent 49%, var(--iv-blue) 50% 72%, transparent 73%);
+      linear-gradient(45deg, transparent 49%, var(--iv-accent) 50% 72%, transparent 73%),
+      linear-gradient(-45deg, transparent 49%, var(--iv-accent) 50% 72%, transparent 73%);
     background-size: 6px 7px;
     background-repeat: no-repeat;
     background-position: right 14px center, right 8px center;
     cursor: pointer;
   }
-  &:hover { border-color: var(--iv-blue); }
+  &:hover { border-color: var(--iv-accent); }
   &:is(:focus-visible, .lib-search:focus-within) {
-    outline: 2px solid var(--iv-blue);
+    outline: 2px solid var(--iv-accent);
     outline-offset: 2px;
     box-shadow: var(--iv-focus-gap);
   }
@@ -280,10 +298,10 @@ input[type='number']::-webkit-outer-spin-button {
   border: 1.5px solid var(--iv-field-line);
   border-radius: 4px;
   cursor: pointer;
-  &:hover:enabled { border-color: var(--iv-blue); }
+  &:hover:enabled { border-color: var(--iv-accent); }
   &:checked {
-    background: var(--iv-blue);
-    border-color: var(--iv-blue);
+    background: var(--iv-accent);
+    border-color: var(--iv-accent);
   }
   @media (forced-colors: active) {
     &:checked { border-color: CanvasText; color: CanvasText; }
@@ -307,7 +325,7 @@ input[type='number']::-webkit-outer-spin-button {
     cursor: default;
   }
   &:focus-visible {
-    outline: 2px solid var(--iv-blue);
+    outline: 2px solid var(--iv-accent);
     outline-offset: 2px;
     box-shadow: var(--iv-focus-gap);
   }
@@ -329,14 +347,14 @@ input[type='number']::-webkit-outer-spin-button {
     width: 16px;
     border: 2px solid var(--iv-base);
     border-radius: 50%;
-    background: var(--iv-blue);
+    background: var(--iv-accent);
   }
   &::-moz-range-thumb {
     height: 12px;
     width: 12px;
     border: 2px solid var(--iv-base);
     border-radius: 50%;
-    background: var(--iv-blue);
+    background: var(--iv-accent);
   }
   &:focus-visible {
     outline: 2px solid var(--iv-base);

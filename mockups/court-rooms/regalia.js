@@ -23,9 +23,9 @@ export const honey = '#f8c972',
   ivory = '#ffe7a2';
 export const flat = Math.PI / 2;
 
-// Match the ivory controls on both suspended labels. Only the leader's
+// Use dark enamel for both suspended labels. Only the leader's
 // medal is struck in gold.
-const enamel = '#fffaf0', ink = '#231f26', lapis = '#244990', brass = '#aa7236';
+const enamel = '#1a2337', ink = '#fff1d5', gilt = '#ffd283', brass = '#d4a363';
 
 function roundel(parent, r, y, z, map) {
   const m = picture(parent, 0, y, z, 2 * r, 2 * r, map);
@@ -105,7 +105,7 @@ export function scorePlate(g, seat, y, z, width, h) {
     p.fillStyle = ink;
     p.font = '600 ' + height * 0.225 + 'px ' + faces.name;
     p.fillText(seat.name, w / 2, height * 0.36, w * 0.885);
-    p.fillStyle = lapis;
+    p.fillStyle = gilt;
     p.font = '600 ' + height * 0.409 + 'px ' + faces.num;
     p.fillText(String(total), w / 2, height * 0.846, w * 0.626);
     for (const sign of [-1, 1]) {
