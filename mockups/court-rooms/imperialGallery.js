@@ -318,7 +318,7 @@ function plinth(g, seat) {
   ]) {
     box(g, 0, y, 0, w, h, d, c, 0.033, f);
   }
-  scorePlate(g, seat, 1.02, 0.867, 2.164, 1.105, true);
+  scorePlate(g, seat, 1.02, 0.867, 2.164, 1.105);
   if (seat.you) waxSeal(g, 0.866, 0.492, 1.045);
   miniature(anchor(g, 0, 1.944, 0), seat);
 }

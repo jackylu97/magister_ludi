@@ -260,14 +260,9 @@ function standard(parent, seat, fresco) {
     // A pair of brass links suspends the tablet just clear of the moving cloth.
     rod(frame, [s * 1.056, -3.18, 0.133], [s * 1.09, -3.52, 0.378], 0.019, honey);
     ring(frame, s * 1.072, -3.266, 0.195, 0.063, 0.015, gold);
-    for (const v of [-1, 1]) {
-      const join = anchor(frame, s * 1.204, -4.003 + v * 0.52, 0.508);
-      star(join, 0, 0, 0, 0.11, gold, 4, 0.62);
-      ball(join, 0, 0, 0.025, 0.041, 0.041, 0.022, '#16776c');
-    }
   }
 
-  const inscribe = scorePlate(frame, seat, -4.003, 0.388, 2.536, 1.146, true);
+  const inscribe = scorePlate(frame, seat, -4.003, 0.388, 2.536, 1.146);
   if (seat.you) waxSeal(frame, 1.009, -4.575, 0.613);
   ball(knot, 0, -0.075, 0, 0.056, 0.123, 0.058, honey);
   pin(knot, 0, -0.25, 0, 0.071, 0.236, gold, 'METAL', 9, 0.038);
@@ -283,7 +278,6 @@ function standard(parent, seat, fresco) {
     animate,
     rank: seat.rank,
     place: seat.rank,
-    lift: 0,
     focus: 0,
   };
 }
@@ -477,11 +471,10 @@ export function hall(rows, renderer, paint) {
         seat.station.add(seals[row.rank]);
       }
     },
-    move({ time, dt, still, over, chosen, open, hero }) {
+    move({ time, dt, still, chosen, open, hero }) {
       coast(time);
       shade.visible = open > 0;
       shade.material.opacity = 0.48 * open;
-      const rate = still ? 1 : 1 - Math.exp(-dt * 11);
       // Keep the chosen standard on stage until it has travelled back to its
       // place. The rest roll up before the next standard descends on the left.
       if (open === 0) reading = null;
@@ -489,32 +482,29 @@ export function hall(rows, renderer, paint) {
       if (chosen !== null) reading = chosen;
       let index = 0;
       for (const [id, s] of seats) {
-        const lift = (s.lift = mix(s.lift, Number(over === id && chosen === null), rate));
         if (entering || still) s.focus = Number(reading === id);
         else s.focus = T.MathUtils.clamp(s.focus + (reading === id ? 1 : -1) * dt * 3.6, 0, 1);
         const focus = T.MathUtils.smootherstep(s.focus, 0.46, 1);
         const place = (s.place = mix(s.place, s.rank, still ? 1 : 1 - Math.exp(-dt * 7)));
         const x = (place - (rows.length - 1) / 2) * 3.025,
           edge = (x / 7.6) ** 2;
-        // Hover moves the fabric towards the eye. Leave its picking area
-        // anchored to the resting plane so a pointer on the edge stays put.
         s.target.set(x, 7.247 - 0.191 * edge, 0.33 * edge);
         const changing = Math.min(1, Math.abs(place - s.rank) * 2);
         const crossing = changing * (place > s.rank ? 1 : -1);
         const front = open * focus,
           away = open - front;
-        const z = 0.33 * edge + 0.48 * lift + 0.68 * crossing;
+        const z = 0.33 * edge + 0.68 * crossing;
         const offset = mix(x, hero, mix(T.MathUtils.smoothstep(open, 0.72, 1), open, focus));
         const out = away * 11.8;
         s.station.position.set(
           offset * (1 - 0.066 * front),
-          7.247 - (fresco ? 0.115 : 0.191) * edge + 0.18 * lift + 0.142 * front + out,
+          7.247 - (fresco ? 0.115 : 0.191) * edge + 0.142 * front + out,
           mix(z, 1.275, front) - 1.25 * away,
         );
         s.station.scale.setScalar(1 + (fresco ? 0.034 : 0.134) * front);
         s.station.rotation.y = mix(-x * 0.012, 0.105, front);
-        s.light.material.opacity = 0.7 * lift + 0.23 * front;
-        s.shine.material.opacity = 1.25 * lift + 0.44 * front;
+        s.light.material.opacity = 0.23 * front;
+        s.shine.material.opacity = 0.44 * front;
         s.station.visible = away < 0.86;
         if (fresco) {
           const pos = s.station.position;

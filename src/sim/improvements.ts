@@ -260,11 +260,6 @@ function rowNeeds(def: { name: string }): string {
   return def.name.toLowerCase().endsWith('s') ? 'need' : 'needs';
 }
 
-/** A hex as a refusal sentence names it. */
-function whereIs(tile: Tile): string {
-  return `(${tile.col}, ${tile.row})`;
-}
-
 /**
  * The two facts about a hex that `improvementGroundError` asks first, whichever
  * row is being asked about: whose ground it is, and whether a town stands on it.
@@ -321,15 +316,15 @@ export function missionGroundError(
   const mission = IMPROVEMENT_IDS.find(isApostleWork);
   if (mission === undefined) return 'There is no mission to raise';
   const def = improvementDef(mission);
-  if (standing.town !== undefined) return `${standing.town.name} stands on ${whereIs(tile)}`;
+  if (standing.town !== undefined) return `${standing.town.name} stands on this tile`;
   if (standing.owner !== null) return `${def.name}s stand only on land that no empire owns`;
   if (isWaterTerrain(tile.terrain)) return `${ARow(def)} cannot be built on water`;
   if (terrainDef(tile.terrain).moveCost === null) return `${ARow(def)} cannot be built on ${tile.terrain}`;
   if (tile.improvement !== undefined) {
-    return `${whereIs(tile)} already has ${aRow(improvementDef(tile.improvement))}`;
+    return `This tile already has ${aRow(improvementDef(tile.improvement))}`;
   }
   if (state.camps.some((camp) => camp.col === tile.col && camp.row === tile.row)) {
-    return `A barbarian camp stands on ${whereIs(tile)}`;
+    return 'A barbarian camp stands on this tile';
   }
   return null;
 }
@@ -417,12 +412,12 @@ export function improvementGroundError(
   if (isApostleWork(improvementId)) return missionGroundError(state, tile, standing);
 
   const owner = standing.owner;
-  if (owner !== null && owner !== ownerId) return `${whereIs(tile)} belongs to player ${owner}`;
+  if (owner !== null && owner !== ownerId) return `This tile belongs to player ${owner}`;
 
   // A town is what a city tile has instead of an improvement. Refused here
   // rather than left to look odd on the board: the board already clears a city
   // tile's scatter, so a farm there would be furrows drawn through the streets.
-  if (standing.town !== undefined) return `${standing.town.name} stands on ${whereIs(tile)}`;
+  if (standing.town !== undefined) return `${standing.town.name} stands on this tile`;
 
   // **Beyond the borders** (Expansionist batch E4). An outpost goes only there:
   // on unowned ground with no work on it, at most its own reach from the
@@ -436,19 +431,19 @@ export function improvementGroundError(
   }
   if (owner === null) {
     const reach = beyond ?? 0;
-    if (reach <= 0) return `${whereIs(tile)} is not in your territory`;
+    if (reach <= 0) return 'This tile is not in your territory';
     if (!withinReachOfBorders(state, ownerId, tile, reach)) {
-      return `${whereIs(tile)} is more than ${reach} ${reach === 1 ? 'hex' : 'hexes'} beyond your borders`;
+      return `This tile is more than ${reach} ${reach === 1 ? 'hex' : 'hexes'} beyond your borders`;
     }
     // Wild ground only: a work already standing out there is not this
     // worker's to replace.
     if (tile.improvement !== undefined) {
-      return `${whereIs(tile)} already has ${aRow(improvementDef(tile.improvement))}`;
+      return `This tile already has ${aRow(improvementDef(tile.improvement))}`;
     }
   }
 
   if (tile.improvement === improvementId) {
-    return `${whereIs(tile)} already has ${aRow(def)}`;
+    return `This tile already has ${aRow(def)}`;
   }
   // **A row that marks an improved hex** (Expansionist batch E9, The Burning
   // Season; the triage's readings 9 to 11). A hex that already carries the
@@ -458,7 +453,7 @@ export function improvementGroundError(
   // opens the seam stays.
   const mark = def.marksImproved;
   if (mark !== undefined && tile.marks?.includes(mark) === true) {
-    return `${whereIs(tile)} is already ${IMPROVEMENTS.hexMarks[mark].name.toLowerCase()}`;
+    return `This tile is already ${IMPROVEMENTS.hexMarks[mark].name.toLowerCase()}`;
   }
   const marking = markInsteadOf(tile, improvementId) !== undefined;
   // **One in each town** (The Keeps, Expansionist batch E4; the triage's reading
@@ -1427,13 +1422,12 @@ function workerMaintenanceError(state: GameState, unitId: number, action: 'remov
 
   const tile = getTileAt(state.map, unit.col, unit.row);
   if (!tile) return `Unit ${unit.id} is not on the map`;
-  const where = `(${tile.col}, ${tile.row})`;
 
   const owner = tileOwnerPlayerId(state, tile.col, tile.row);
-  if (owner === null) return `${where} is not in your territory`;
-  if (owner !== unit.ownerId) return `${where} belongs to player ${owner}`;
+  if (owner === null) return 'This tile is not in your territory';
+  if (owner !== unit.ownerId) return `This tile belongs to player ${owner}`;
   if (action === 'repair') return repairGroundError(state, tile);
-  if (tile.improvement === undefined) return `There is nothing to remove on ${where}`;
+  if (tile.improvement === undefined) return 'Nothing to remove on this tile';
   return null;
 }
 
@@ -1495,7 +1489,7 @@ export function removeImprovementAt(state: GameState, unit: Unit, tile: Tile): v
 /** Called after the worker's ownership check. A second active work can fill a town's limit. */
 export function repairGroundError(state: GameState, tile: Tile): string | null {
   const damaged = tile.damagedImprovement;
-  if (damaged === undefined) return `There is nothing to repair on ${whereIs(tile)}`;
+  if (damaged === undefined) return 'Nothing to repair on this tile';
   // **A pillaged mission is gone** (the ruling of 2026-11-27): it is an
   // apostle's work, and the damage kept no record of the religion it pressed,
   // so a worker cannot raise it again. An apostle can raise a new one.
@@ -1608,11 +1602,10 @@ export function chopErrorAt(
   ownerId: number,
   tile: Tile,
 ): string | null {
-  const where = `(${tile.col}, ${tile.row})`;
 
   const city = chopCity(state, tile);
-  if (city === null) return `${where} is not in your territory`;
-  if (city.ownerId !== ownerId) return `${where} belongs to player ${city.ownerId}`;
+  if (city === null) return 'This tile is not in your territory';
+  if (city.ownerId !== ownerId) return `This tile belongs to player ${city.ownerId}`;
 
   // A town's tile keeps whatever feature it was founded in — nothing clears it,
   // and the board has already suppressed the trees under the houses. Chopping
@@ -1620,14 +1613,14 @@ export function chopErrorAt(
   // where every other "a town stands here" is refused.
   for (const standing of state.cities) {
     if (standing.col === tile.col && standing.row === tile.row) {
-      return `${standing.name} stands on ${where}`;
+      return `${standing.name} stands on this tile`;
     }
   }
 
   const def = chopDef(tile.feature);
   if (def === null) {
     return tile.feature === 'none'
-      ? `There is nothing to clear on ${where}`
+      ? 'Nothing to chop on this tile'
       : `${featureDef(tile.feature).name} cannot be cleared`;
   }
 
@@ -1664,7 +1657,7 @@ export function chopTechError(
   const def = chopDef(feature);
   if (def === null) {
     return feature === 'none'
-      ? 'There is nothing to clear here'
+      ? 'Nothing to clear here'
       : `${featureDef(feature).name} cannot be cleared`;
   }
   if (hasTech(state, ownerId, def.tech)) return null;
@@ -1871,12 +1864,12 @@ export function pillageError(state: GameState, unitId: number): string | null {
   // A tended work cannot be pillaged (`ImprovementDef.tended`), so a tended
   // hex with no road under it offers nothing to burn.
   if (pillageableImprovement(tile) === undefined && tile.road === undefined) {
-    return `There is nothing to pillage on (${tile.col}, ${tile.row})`;
+    return 'Nothing to pillage on this tile';
   }
 
   const owner = tileOwnerPlayerId(state, tile.col, tile.row);
   if (owner === unit.ownerId) {
-    return `(${tile.col}, ${tile.row}) is your own ground`;
+    return 'You cannot pillage your own tile';
   }
   /**
    * **Burning another empire's works is an act of war** (the war ruling,

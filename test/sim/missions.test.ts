@@ -158,9 +158,9 @@ describe('raising a mission', () => {
     expect(missionGroundError(state, peak)).toBe('A mission cannot be built on mountain');
     const farmed = at(state, 22);
     raiseImprovement(farmed, 'farm', 1);
-    expect(missionGroundError(state, farmed)).toBe('(22, 6) already has a farm');
+    expect(missionGroundError(state, farmed)).toBe('This tile already has a farm');
     state.camps.push({ col: 23, row: ROW } as never);
-    expect(missionGroundError(state, at(state, 23))).toBe('A barbarian camp stands on (23, 6)');
+    expect(missionGroundError(state, at(state, 23))).toBe('A barbarian camp stands on this tile');
     // A resource does not refuse it.
     const seam = at(state, 24);
     seam.resource = 'wheat';
@@ -172,7 +172,7 @@ describe('raising a mission', () => {
     expect(improvementErrorAt(state, 0, seam, 'mission')).toBeNull();
     // A second mission on the same hex is another improvement.
     expect(raise(state, 0, 25).ok).toBe(true);
-    expect(missionGroundError(state, at(state, 25))).toBe('(25, 6) already has a mission');
+    expect(missionGroundError(state, at(state, 25))).toBe('This tile already has a mission');
   });
 
   it('refuses an empire with no religion, a spent apostle, and leaves the state as it was', () => {

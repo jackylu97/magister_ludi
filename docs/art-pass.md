@@ -235,6 +235,18 @@ Show descriptions beside the control or object on hover and keyboard focus.
 Keep prices, decisions and instructions where the player acts. Council
 cards rise to show their rules. They need no separate label or caption.
 
+The title offers Continue Game when an autosave can be loaded. The setup
+fills the screen. The leader sheets use the same light paper as the controls.
+Keep the city header clear between its figures. Give End Turn a strong
+outline and show Statecraft beside the draft countdown.
+
+The map uses Lapis water. Give unexplored land a painted texture that never
+reveals the hidden terrain. Omit the Explorer key. Report roads on known
+tiles, shorten long yield breakdowns and use place names or plain words
+instead of grid coordinates. Keep the Controls panel to actions and keys.
+Research labels use the chart's drawings. Standings banners stay still on
+hover and use light plaques. Keep the gold medal for first place.
+
 **A1. Finish the approved flourish set.** Corner stars on panels, card-back weave on
 face-down cards, gold double-frames on the announcement surfaces (turn card, age plate,
 victory), the "hic svnt dracones" marginalia on the chart with a sea-serpent drawn as path

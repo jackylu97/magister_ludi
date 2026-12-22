@@ -39,7 +39,6 @@ vec2 seaFlecks(vec2 p, float time, float tooth, float pixel) {
 }
 
 vec3 washSea(vec3 water, vec2 p, float time, out float wet) {
-  float lapis = step(1.5, vtestSeaWash);
   float lake = 1.0 - step(0.0, water.z);
   vec3 field = texture2D(vtestSeaField, (p - vtestSeaFieldShape.xy) * vtestSeaFieldShape.zw).rgb;
   float shore = max(0.0, field.r);
@@ -57,12 +56,12 @@ vec3 washSea(vec3 water, vec2 p, float time, out float wet) {
   // painter's own strokes keeps the colour of each seafaring tile legible.
   float shelf = field.g + wash * 1.94 + water.y * .054;
   float offshore = smoothstep(-.55, .55, shelf);
-  vec3 coast = mix(${ink('#288fa5')}, ${ink('#307fc0')}, lapis);
-  vec3 ocean = mix(${ink('#235998')}, ${ink('#294693')}, lapis);
-  vec3 light = mix(${ink('#71d4b8')}, ${ink('#69c4d6')}, lapis);
-  light = mix(light, mix(${ink('#83b99d')}, ${ink('#83b9ae')}, lapis), lake);
+  vec3 coast = ${ink('#307fc0')};
+  vec3 ocean = ${ink('#294693')};
+  vec3 light = ${ink('#69c4d6')};
+  light = mix(light, ${ink('#83b9ae')}, lake);
   vec3 paint = mix(coast, ocean, offshore);
-  paint = mix(paint, mix(${ink('#267775')}, ${ink('#377a93')}, lapis), lake);
+  paint = mix(paint, ${ink('#377a93')}, lake);
   float tone = dot(vtestSeaBase, vec3(.2126, .7152, .0722)) / ${bodyTone.toFixed(4)};
   paint *= .99 + clamp(tone - 1.0, -.12, .12) * .75 + wash * .39 + speckle;
   paint = mix(paint, light, smoothstep(.08, .34, wash) * mix(.13, .055, offshore));
@@ -73,7 +72,7 @@ vec3 washSea(vec3 water, vec2 p, float time, out float wet) {
   float shoal = .53 * (1.0 - smoothstep(.14, .88, shoalEdge))
               + .47 * (1.0 - smoothstep(.24, .39, shoalEdge + wash * .11));
   shoal *= 1.0 - .19 * lake;
-  paint = mix(paint, light, min(1.0, shoal * (.79 - .12 * lapis + speckle)) * clear);
+  paint = mix(paint, light, min(1.0, shoal * (.67 + speckle)) * clear);
   paint = mix(paint, vtestSeaMouth, (1.0 - clear) * (1.0 - smoothstep(.0, .78, shore)) * .86);
   wet = 1.0;
   if (shore < .84) {
@@ -99,8 +98,8 @@ vec3 washSea(vec3 water, vec2 p, float time, out float wet) {
     paint = mix(paint, vtestSeaFoam, .72 * smoothstep(.24, .71, spray));
   }
   vec2 glints = seaFlecks(along, time, tooth, pixel) * smoothstep(.17, .57, shore);
-  paint *= 1.0 - glints.y * (.19 + lapis * .05);
-  return mix(paint, vtestSeaGlint, min(1.0, glints.x) * (.45 + lapis * .13) * (1.0 - .48 * lake));
+  paint *= 1.0 - glints.y * .24;
+  return mix(paint, vtestSeaGlint, min(1.0, glints.x) * .58 * (1.0 - .48 * lake));
 }
 `;
 }

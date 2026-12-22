@@ -156,12 +156,9 @@
               <button id="landing-new" class="btn btn-primary title-button" type="button" aria-keyshortcuts="N">
                 New game <kbd class="title-key" aria-hidden="true">N</kbd>
               </button>
-              <!-- Continue is the newest save of any kind, autosave or named,
-                   whichever is later, named by its leader and its turn
-                   (`refreshResumeRow`). It hides itself when there is nothing to
-                   resume, so a first visit sees nothing dead on the screen. -->
+              <!-- Also used by the painted title when a compatible autosave exists. -->
               <button id="continue-game" class="btn title-button" type="button" aria-keyshortcuts="Enter" hidden>
-                Continue <span id="continue-label" class="title-button-sub"></span>
+                Continue Game <span id="continue-label" class="title-button-sub"></span>
               </button>
               <button id="landing-load" class="btn title-button" type="button" aria-keyshortcuts="L">
                 Load a game <kbd class="title-key" aria-hidden="true">L</kbd>
@@ -179,7 +176,7 @@
             <!-- The recent worlds: the newest slots of the save list, newest
                  first, each a leader and a turn. A row is a button that loads
                  that world. Empty markup: `refreshResumeRow` fills it from
-                 `recentWorlds` (savesPanel.ts), the one reading of the save list
+                 `titleWorlds` (savesPanel.ts), the one reading of the save list
                  that Continue and this panel share. -->
             <section class="title-worlds" aria-labelledby="title-worlds-head">
               <p id="title-worlds-head" class="eyebrow">Recent worlds</p>
@@ -846,71 +843,36 @@
           </button>
         </div>
         <ul class="help-list">
-          <li><b>Left click</b> a unit to select it. Click again to cycle through a stack, or click a city to open it.</li>
-          <li>
-            <b>Right click</b> a tile to move there, or an enemy to attack it. Hover
-            over the enemy first to see the odds. On a trackpad, press <kbd>M</kbd>
-            and then <b>left click</b> to do the same.
-          </li>
-          <li>
-            A move ordered with <b>no movement left</b> is still taken: the whole
-            route is stored, and the piece walks it at the start of next turn
-          </li>
-          <li><b>Drag</b> with either button to pan · <b>wheel</b> or pinch to zoom</li>
-          <li>
-            <kbd>T</kbd> opens the star chart. Click a star to research it, or
-            <b>shift-click</b> it to queue it after what you are learning now.
-          </li>
-          <li>
-            <kbd>Y</kbd> yield glyphs · <kbd>R</kbd> resource marks ·
-            <kbd>1</kbd><kbd>2</kbd> pick a lens in the order the <b>Lens</b> menu
-            lists them · <kbd>0</kbd> clears it. <b>Lens</b> and the chronicle
-            <b>❧</b> are the two small buttons beside End Turn
-          </li>
-          <li>
-            The panel at the top left names your research and the next draft:
-            click either name to open the star chart or Statecraft. Its five
-            marks open <b>Diplomacy</b>, the trade routes, Faith, <b>In play</b>
-            and the <b>Standings</b>. Click anywhere else on it, or press <kbd>Q</kbd>,
-            to open it, with the names of the five, your leader, the age wager
-            and your strategic resources
-          </li>
-          <li>
-            <kbd>C</kbd> Statecraft · <kbd>I</kbd> In play · <kbd>H</kbd> Faith · <kbd>L</kbd> your leader ·
-            <kbd>W</kbd> Diplomacy · <kbd>E</kbd> Trade · <kbd>S</kbd> the Standings ·
-            <kbd>A</kbd> or <kbd>V</kbd> the Abacus
-          </li>
-          <li>
-            In the top bar, click any yield to see where it comes from. The
-            renown figure opens the Reliquary and the bead figure the Abacus;
-            the standings sheet opens the Abacus
-          </li>
-          <li>
-            <b>Buy Tiles</b> on a city panel arms the price tags; click a tag to
-            buy that hex. Select a trader and choose <b>Start route</b>: pick any
-            available route in the <b>Trade</b> screen and the trader moves to the
-            origin city and begins
-          </li>
-          <li>
-            <kbd>Enter</kbd> ends your turn. It stops first on anything left
-            undone: an idle unit, a city building nothing, no research chosen or a
-            draft unanswered. <kbd>Shift</kbd><kbd>Enter</kbd> ends it anyway.
-          </li>
-          <li data-only="2d"><kbd>G</kbd> toggles the hex grid</li>
-          <li><kbd>Esc</kbd> backs out: move mode, then this panel, then the selection</li>
-          <li>
-            The <b>tutorial</b> walks you through a first turn and explains each
-            new thing once as you reach it. Switch it on or off on the opening
-            screen, or ask for it again from <b>☰</b>
-          </li>
+          <li>Select, cycle or open a city <b>Click</b></li>
+          <li>Move or attack <b>Right click or <kbd>M</kbd> + click</b></li>
+          <li>Pan <b>Drag</b></li>
+          <li>Zoom <b>Scroll or pinch</b></li>
+          <li>Queue research <b><kbd>Shift</kbd> + click</b></li>
+          <li>Next action or end turn <kbd>Enter</kbd></li>
+          <li>End turn anyway <b><kbd>Shift</kbd> + <kbd>Enter</kbd></b></li>
+          <li>Back or deselect <kbd>Esc</kbd></li>
         </ul>
-        <!-- The one link at the foot: everything this card used to list, and
-             every table behind it. See src/ui/compendium.ts. -->
+        <ul class="help-list help-keys">
+          <li>Empire <kbd>Q</kbd></li>
+          <li>Leader <kbd>L</kbd></li>
+          <li>Research <kbd>T</kbd></li>
+          <li>Statecraft <kbd>C</kbd></li>
+          <li>In play <kbd>I</kbd></li>
+          <li>Faith <kbd>H</kbd></li>
+          <li>Diplomacy <kbd>W</kbd></li>
+          <li>Trade <kbd>E</kbd></li>
+          <li>Standings <kbd>S</kbd></li>
+          <li>Abacus <b><kbd>A</kbd> or <kbd>V</kbd></b></li>
+          <li>Yields <kbd>Y</kbd></li>
+          <li>Resources <kbd>R</kbd></li>
+          <li>Lenses <kbd>1–3</kbd></li>
+          <li>Clear lens <kbd>0</kbd></li>
+          <li data-only="2d">Grid <kbd>G</kbd></li>
+        </ul>
         <p class="help-foot">
           <button id="help-compendium" class="btn btn-second" type="button">
             Open the Compendium
           </button>
-          <span class="hint">every unit, building, card and rule, read off the tables; also in <b>☰</b></span>
         </p>
       </div>
     </div>
@@ -924,7 +886,7 @@
            #empire-top     the banner and two lines. Each line is a button,
                            drawn as an underlined name with an arrow: the
                            technology being learnt opens the star chart (T),
-                           and "Next draft" opens Statecraft (C). The banner
+                           and the draft timer opens Statecraft (C). The banner
                            (#empire-panel, the card's toggle) and every other
                            part of the top grow the card in place, as Q does.
            #empire-quick   four marks with no words: Diplomacy (W), Routes (E)
@@ -1007,7 +969,7 @@
           >
             <span class="empire-line-head">
               <span class="empire-line-name"
-                ><span class="empire-line-title">Next draft</span
+                ><span class="empire-line-title">Statecraft</span
                 ><span class="empire-line-arrow" aria-hidden="true"> →</span
               ></span>
               <span id="empire-draft-turns" class="empire-line-turns">—</span>
@@ -1942,6 +1904,10 @@
           aria-keyshortcuts="Y R 0 1 2 3 4 5 6 7 8 9"
           title="Map lens (Y toggles yields, R toggles resources, 0 to 9 pick a lens)"
         >
+          <svg class="turn-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 7 12 2l10 5-10 5z" fill="currentColor" fill-opacity=".14"/>
+            <path d="m2 12 10 5 10-5M2 17l10 5 10-5"/>
+          </svg>
           <span class="turn-tool-label">Lens</span>
           <span class="turn-tool-line">
             <span id="lens-current" class="turn-tool-value">off</span>
@@ -1963,7 +1929,9 @@
           title="Chronicle: what has happened"
           aria-label="Chronicle"
         >
-          <span class="turn-tool-glyph" aria-hidden="true">❧</span>
+          <svg class="turn-tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3V2M5.5 10a6.5 6.5 0 0 1 13 0c0 3.6 1.1 5.4 2.5 7.5H3c1.4-2.1 2.5-3.9 2.5-7.5zM9.5 20a2.8 2.8 0 0 0 5 0"/>
+          </svg>
           <span id="log-badge" class="icon-btn-badge" hidden></span>
         </button>
 

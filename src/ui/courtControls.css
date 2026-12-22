@@ -248,6 +248,8 @@
    Match setup navigation to the controls the player will use on the map. */
 #landing.painted .cp-bar.cp-wood,
 #landing.painted #setup .cp-options,
+#landing.painted #leaders .cp-traits,
+#landing.painted :is(#setup, #leaders) dialog.cp-box,
 #landing.painted #leaders .lw-tools button {
   --gold: var(--iv-mark);
   --cream: var(--iv-muted);
@@ -322,3 +324,92 @@
 #landing.painted .cp-action:enabled:hover,
 #landing.painted #title .ml-ctas a.ml-start:hover { background: #912c1a; }
 #landing.painted :is(.cp-bar, .cp-options) :focus-visible { outline-color: var(--iv-blue); }
+
+#landing.painted :is(#setup, #leaders) .cp-frame {
+  padding: 0;
+  box-shadow: none;
+}
+#landing.painted .cp-bar.cp-wood {
+  border: 0;
+  border-radius: 0;
+}
+#landing.painted #leaders .cp-traits {
+  --lc-fg: var(--iv-ink);
+  --lc-fg2: var(--iv-muted);
+  --lc-fg3: var(--iv-muted);
+  --lc-rule: var(--iv-line);
+  --lc-accent: var(--iv-blue);
+  --lc-link: var(--iv-blue);
+  --lc-link-line: var(--iv-edge);
+  --lc-open: var(--y-food);
+}
+#landing.painted .cp-traits section { border-color: var(--iv-line); }
+#landing.painted .cp-traits .lc-eyebrow { color: var(--iv-blue); }
+#landing.painted .cp-traits .lc-block-name { color: var(--iv-ink); }
+#landing.painted :is(#setup, #leaders) dialog.cp-box {
+  --gold: var(--iv-blue);
+  --cream: var(--iv-ink);
+  color-scheme: light;
+  padding: clamp(16px, 2vw, 28px);
+  border-radius: 5px;
+}
+#landing.painted .cp-box h2 { color: var(--iv-ink); }
+#landing.painted .cp-box :focus-visible { outline-color: var(--iv-blue); }
+#landing.painted #leaders .lw-list [data-face] {
+  background: #fffdf8;
+  border: 1px solid var(--iv-line);
+  border-radius: 3px;
+  color: var(--iv-ink);
+  gap: 0.7em;
+}
+#landing.painted #leaders .lw-list small { color: var(--iv-muted); }
+#landing.painted #leaders .lw-list [data-face]:is(:hover, :focus-visible) {
+  border-color: var(--iv-blue);
+  background: var(--iv-bluewash);
+}
+#landing.painted #leaders .lw-list [data-face][aria-pressed='true'] {
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+  color: white;
+}
+#landing.painted #leaders .lw-list [aria-pressed='true'] small { color: #fff4d7; }
+
+/* A returning player gets a full-width primary action above the two entry points. */
+#landing.painted #title .ml-ctas:has(#continue-game:not([hidden])) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 7.6em));
+  gap: 0.65em;
+}
+#landing.painted #title #continue-game:not([hidden]) {
+  grid-column: 1 / -1;
+  height: auto;
+  min-height: 2.7em;
+  padding: 0.5em;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2em;
+  background: var(--iv-red);
+  border: 1px solid var(--iv-red);
+  color: white;
+  border-radius: 3px;
+  font: 600 1em/1.1 var(--face-ui);
+  box-shadow: none;
+  transform: none;
+}
+#landing.painted #title #continue-game .title-button-sub {
+  color: #fff3db;
+  font-size: 0.75em;
+  line-height: 1.15;
+}
+#landing.painted #title #continue-game:not([hidden]):hover { background: #912c1a; }
+#landing.painted #title #continue-game:not([hidden]) ~ a {
+  width: 100%;
+  color: var(--iv-blue);
+  border-color: var(--iv-edge);
+  background: var(--iv-base);
+}
+#landing.painted #title #continue-game:not([hidden]) ~ a:hover {
+  color: white;
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+}

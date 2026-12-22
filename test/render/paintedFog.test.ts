@@ -153,6 +153,22 @@ describe('the paper: the sun’s shadow, not the sun’s colour', () => {
     expect(PAINTED_FOG_GLSL.chartDiscard).toContain('paintedSoakNoise');
   });
 
+  it('paints clouds only on the chart using page coordinates without sampling hidden tiles', () => {
+    const { board } = fixture();
+    const chart = board.createChartTable().material as MeshStandardMaterial;
+    const shader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: '#include <begin_vertex>',
+      fragmentShader: 'void main() {\n#include <opaque_fragment>\n}',
+    };
+    (chart.onBeforeCompile as (s: typeof shader, r: unknown) => void)(shader, null);
+    expect(shader.uniforms.paintedFogCloud).toEqual({ value: viewJson.painted.fog.chartCloud });
+    expect(shader.fragmentShader).toContain('diffuseColor.rgb = paintedClouds(diffuseColor.rgb)');
+    expect(PAINTED_FOG_GLSL.chartFragmentHead).toContain('vPaintedLightUv');
+    expect(PAINTED_FOG_GLSL.chartFragmentHead).not.toMatch(/texture|sampler/);
+    expect(PAINTED_FOG_GLSL.registerPaint).not.toContain('paintedClouds');
+  });
+
   it('builds six front-facing triangles a cell and washes only a whole disc of sea', () => {
     const region = PAINTED_CHART.sea.region;
     const width = 2 * region + 3, height = 2 * region + 3;
@@ -228,7 +244,7 @@ describe('one treatment, and the knobs that are left', () => {
   it('keeps no treatment row in the sheet, and every row it does keep is read', () => {
     const fog = viewJson.painted.fog as Record<string, unknown>;
     expect(Object.keys(fog).sort()).toEqual([
-      'chartLift', 'chartRule', 'chartSea', 'chartSeaMix', 'chartSeaRegion', 'chartSoak',
+      'chartCloud', 'chartLift', 'chartRule', 'chartSea', 'chartSeaMix', 'chartSeaRegion', 'chartSoak',
       'ink', 'paper', 'revealMs', 'ruleWidth', 'shadowedCool', 'shadowedShade', 'shadowedSun', 'sunFalloff',
     ]);
     expect(fog.treatment).toBeUndefined();

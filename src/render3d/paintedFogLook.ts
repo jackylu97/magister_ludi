@@ -216,6 +216,7 @@ export function paintedFogUniforms(light: PaintedLightField): PaintedFogUniforms
     paintedFogPaper: { value: chartColor(PAINTED_FOG.paper, 'paper') },
     paintedFogInk: { value: chartColor(PAINTED_FOG.ink, 'ink') },
     paintedFogEdge: { value: PAINTED_FOG.sunFalloff },
+    paintedFogCloud: { value: PAINTED_FOG.chartCloud },
     paintedFogChartRule: { value: PAINTED_FOG.chartRule },
     paintedFogRuleWidth: { value: PAINTED_FOG.ruleWidth },
     paintedFogShadowedSun: { value: PAINTED_FOG.shadowedSun },
@@ -476,8 +477,43 @@ vPaintedChartUv = (vec2(paintedChartCell.x * 2.0 + mod(paintedChartCell.y, 2.0),
   chartFragmentHead: `
 varying vec2 vPaintedChartUv;
 uniform float paintedFogSoak;
+uniform float paintedFogCloud;
 float paintedSoakNoise(vec2 p) {
   return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
+}
+
+// Smooth, horizontally periodic noise. Hash all four corners together.
+float paintedCloudNoise(vec2 p, float period) {
+  vec2 cell = floor(p), f = fract(p);
+  vec2 x = mod(cell.x + vec2(0., 1.), period);
+  vec2 y = cell.y + vec2(0., 1.);
+  vec4 n = fract(x.xyxy * .1031 + y.xxyy * .11369);
+  n *= n + 19.19;
+  n = fract(n * (n + n));
+  f = f * f * (3. - 2. * f);
+  return mix(mix(n.x, n.y, f.x), mix(n.z, n.w, f.x), f.y);
+}
+
+// These folds follow the page across the wrap seam. Nothing under the
+// paper (terrain, coasts, resources) contributes to the pattern.
+vec3 paintedClouds(vec3 paper) {
+  float period = max(1., floor(paintedLightSize.x * .1 + .5));
+  vec2 p = vPaintedLightUv * vec2(period, paintedLightSize.y * .29);
+  // Fade individual strokes as the camera pulls back past a pixel per stroke.
+  float tooth = 1. - smoothstep(.38, 1., fwidth(p.y) * 32.);
+  float curl = paintedCloudNoise(p + 13., period) - .5;
+  p += vec2(.50, .84) * curl;
+  float broad = paintedCloudNoise(p + vec2(4., 37.), period);
+  float billow = paintedCloudNoise(p * 2. + 8., period * 2.);
+  float tuft = paintedCloudNoise(p * 5., period * 5.);
+  float brush = (paintedCloudNoise(p * vec2(8., 32.), period * 8.) - .5) * tooth;
+  float bank = broad * .56 + billow * .30 + tuft * .14 + brush * .065;
+  // Build up thin pools of blue ink, leaving a light lip along the crest.
+  float ink = .56 * smoothstep(.31, .76, bank)
+    + .30 * smoothstep(.50, .54, bank) + .14 * smoothstep(.64, .66, bank);
+  float lip = 1. - smoothstep(.0, .055, abs(bank - .48));
+  float light = .33 * (1. - smoothstep(.21, .54, bank)) + .19 * lip + .13 * brush;
+  return mix(paper, paintedFogInk, paintedFogCloud * ink) * (1. + paintedFogCloud * light);
 }
 `,
   chartDiscard: `
@@ -505,6 +541,7 @@ if (paintedCharted > 0.0 && paintedSoakNoise(floor(vPaintedWorld.xz * paintedFog
   chartPaint: `
 vec3 paintedPaperLight = outgoingLight / max(diffuseColor.rgb, vec3(1e-4));
 float paintedPaperShade = dot(paintedPaperLight, vec3(.2126, .7152, .0722));
+diffuseColor.rgb = paintedClouds(diffuseColor.rgb);
 outgoingLight = diffuseColor.rgb * paintedPaperShade;
 outgoingLight = mix(outgoingLight, paintedFogInk,
   paintedHexRule(vPaintedWorld.xz, paintedFogRuleWidth) * paintedFogChartRule);

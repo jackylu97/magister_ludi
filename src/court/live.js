@@ -127,12 +127,14 @@ export async function mountCourt(options) {
       landing,
       () => {
         const page = build(root, context);
+        // Keep the same resume control, listener and save metadata as the fallback title.
+        if (key === 'title') root.querySelector('.ml-ctas').prepend($('#continue-game'));
         return {
           ...page,
           show() {
             root.hidden = false;
             page.show?.();
-            root.querySelector('.ml-start,[data-back]')?.focus({ preventScroll: true });
+            root.querySelector('#continue-game:not([hidden]),.ml-start,[data-back]')?.focus({ preventScroll: true });
           },
           hide() {
             page.hide?.();

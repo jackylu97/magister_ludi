@@ -21,7 +21,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SCHEMA_VERSION } from '../../src/sim/state';
 import { SAVE_FORMAT_VERSION, memorySaveStorage, metaKey, storageKey } from '../../src/ui/saves';
-import { recentWorlds } from '../../src/ui/savesPanel';
+import { titleWorlds } from '../../src/ui/savesPanel';
 import {
   TITLE_PAINTINGS,
   TITLE_PAINTING_PATH,
@@ -179,8 +179,8 @@ describe('the buttons, and where each leads', () => {
     expect(MAIN).toContain("else if (action === 'new') landing.go('world');");
   });
 
-  it('sends Continue to the newest save, by press and by Enter', () => {
-    expect(MAIN).toContain('loadSlotId(newestSlot(saveStorage)?.id ?? null);');
+  it('sends Continue to the rolling autosave, by press and by Enter', () => {
+    expect(MAIN).toContain('if (!continueButton.hidden) loadSlotId(AUTOSAVE_SLOT);');
     expect(MAIN).toContain("if (action === 'continue') continueButton.click();");
   });
 
@@ -228,7 +228,7 @@ describe('the recent worlds', () => {
     shelve(storage, 'named:two', { name: 'Two', turn: 30, savedAt: 1000, leader: 'joan' });
     shelve(storage, 'named:three', { name: 'Three', turn: 12, savedAt: 3000 });
     shelve(storage, 'quicksave', { name: 'Quicksave', turn: 200, savedAt: 2000, leader: 'pachacuti' });
-    const worlds = recentWorlds(storage);
+    const { worlds } = titleWorlds(storage);
     expect(worlds.map((world) => [world.figure, world.slot.turn])).toEqual([
       ['Pachacuti', 101],
       ['Qin Shi Huang', 72],
@@ -238,8 +238,19 @@ describe('the recent worlds', () => {
     ]);
   });
 
+  it('offers Continue only for the autosave even with four newer manual saves', () => {
+    const storage = memorySaveStorage();
+    for (let i = 1; i <= 4; i++) shelve(storage, 'named:' + i, { name: 'Save ' + i, turn: i, savedAt: 1000 + i });
+    expect(titleWorlds(storage).autosave).toBeUndefined();
+    shelve(storage, 'autosave', { name: 'Autosave', turn: 18, savedAt: 900, leader: 'joan' });
+    const { worlds, autosave } = titleWorlds(storage);
+    expect(worlds.map((world) => world.slot.turn)).toEqual([4, 3, 2, 1]);
+    expect(autosave?.figure).toBe('Joan of Arc');
+    expect(autosave?.slot.turn).toBe(18);
+  });
+
   it('is empty with no saves, and the panel says so', () => {
-    expect(recentWorlds(memorySaveStorage())).toEqual([]);
+    expect(titleWorlds(memorySaveStorage())).toEqual({ worlds: [], autosave: undefined });
     expect(TITLE).toMatch(/id="landing-shelf-empty"[^>]*hidden>\s*No worlds yet\. A game autosaves at the end of every turn\./);
     expect(MAIN).toContain('shelfEmptyEl.hidden = worlds.length > 0;');
   });

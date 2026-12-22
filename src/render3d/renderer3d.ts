@@ -794,7 +794,6 @@ export class Renderer3D implements MapView {
     // else is a uniform, written now and on every change.
     setRiverStyle(riverStyleOf());
     setCoastStyle(coastStyleOf());
-    this.setWaterWash(new URLSearchParams(location.search).get('water') ?? 'lapis');
     syncVisualUniforms();
     this.unwatchVisualTest = onVisualTestChange((next, previous) => this.applyVisualTest(next, previous));
     this.loop = this.loop.bind(this);
@@ -1186,12 +1185,6 @@ export class Renderer3D implements MapView {
   }
 
   setDaylight(key: string): void { this.daylight = key; this.paintedLook?.setDaylight(key); this.redraw(); }
-
-  /** Change the sea and lakes without rebuilding the board or changing the river layer. */
-  setWaterWash(style: string | null): void {
-    VTEST_UNIFORMS.vtestSeaWash.value = style === 'glass' ? 1 : style === 'lapis' ? 2 : 0;
-    this.redraw();
-  }
 
   // --- the visual test version (batch V1) ------------------------------------
 

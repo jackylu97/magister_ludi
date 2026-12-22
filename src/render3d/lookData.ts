@@ -2035,6 +2035,8 @@ interface PaintedFogSpec {
   shadowedSun: number;
   shadowedCool: number;
   shadowedShade: number;
+  /** Strength of the ink and light in the paper's cloud banks. */
+  chartCloud: number;
   chartRule: number;
   ruleWidth: number;
   chartLift: number;

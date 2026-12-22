@@ -23,6 +23,10 @@ export const honey = '#f8c972',
   ivory = '#ffe7a2';
 export const flat = Math.PI / 2;
 
+// Match the ivory controls on both suspended labels. Only the leader's
+// medal is struck in gold.
+const enamel = '#fffaf0', ink = '#231f26', lapis = '#244990', brass = '#aa7236';
+
 function roundel(parent, r, y, z, map) {
   const m = picture(parent, 0, y, z, 2 * r, 2 * r, map);
   m.material.alphaTest = 0.01;
@@ -67,52 +71,50 @@ export function rankSeal(parent, y, z, r, rank) {
   ring(g, 0, 0, 0.117, 1, 0.054, honey);
   ring(g, 0, 0, 0.144, 0.89, 0.015, copper);
   const medallion = canvas(256, 256, (p) => {
-    const fill = p.createLinearGradient(0, 0, 0, 256);
-    fill.addColorStop(0, rank ? '#402330' : '#fff0a7');
-    fill.addColorStop(1, rank ? '#120f20' : '#d77a2b');
-    p.fillStyle = fill;
+    p.fillStyle = enamel;
+    if (!rank) {
+      const fill = p.createLinearGradient(0, 0, 0, 256);
+      fill.addColorStop(0, '#fff0a7');
+      fill.addColorStop(1, '#d77a2b');
+      p.fillStyle = fill;
+    }
     p.beginPath();
     p.arc(128, 128, 126, 0, tau);
     p.fill();
-    p.fillStyle = rank ? '#ffdc8b' : '#472338';
+    p.fillStyle = rank ? ink : '#472338';
     p.font = 'bold 117px ' + faces.name;
     p.textAlign = 'center';
     p.fillText(eraNumeralWord(rank + 1), 128, 168);
-    p.beginPath();
-    p.moveTo(128, 18);
-    p.lineTo(136, 31);
-    p.lineTo(128, 44);
-    p.lineTo(120, 31);
-    p.fill();
   });
   roundel(g, 0.94, 0, 0.132, medallion);
   return g;
 }
 
-export function scorePlate(g, seat, y, z, width, h, marble = false) {
+export function scorePlate(g, seat, y, z, width, h) {
   const plaque = anchor(g, 0, y, z);
-  box(plaque, 0, 0, 0, width, h, 0.129, marble ? ebony : '#532834', 0.036, 'WOOD');
+  box(plaque, 0, 0, 0, width, h, 0.129, ebony, 0.036, 'WOOD');
   box(plaque, 0, 0, 0.059, width - 0.042, h - 0.048, 0.06, seat.rank ? gold : honey, 0.024, 'METAL');
   function paint(p, w, height, total) {
-    p.fillStyle = marble ? '#1c3143' : '#3a202a';
+    p.fillStyle = enamel;
     p.fillRect(0, 0, w, height);
-    brush(p, 0.72);
-    p.strokeStyle = '#af764fb0';
+    brush(p, 0.15);
+    p.strokeStyle = '#c4ae8c';
     p.lineWidth = 3;
     p.strokeRect(11, 11, w - 22, height - 22);
     p.textAlign = 'center';
-    p.fillStyle = '#ffefd4';
+    p.fillStyle = ink;
     p.font = '600 ' + height * 0.225 + 'px ' + faces.name;
     p.fillText(seat.name, w / 2, height * 0.36, w * 0.885);
-    p.fillStyle = '#ffd780';
+    p.fillStyle = lapis;
     p.font = '600 ' + height * 0.409 + 'px ' + faces.num;
     p.fillText(String(total), w / 2, height * 0.846, w * 0.626);
     for (const sign of [-1, 1]) {
       p.save();
       p.translate(w / 2 + sign * w * 0.354, height * 0.699);
+      p.fillStyle = brass;
+      p.fillRect(0, -1.5, sign * w * 0.068, 3);
       p.rotate(Math.PI / 4);
-      p.fillStyle = '#bd8253';
-      p.fillRect(-10, -10, 20, 20);
+      p.fillRect(-7, -7, 14, 14);
       p.restore();
     }
   }

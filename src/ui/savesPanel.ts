@@ -29,6 +29,7 @@ import type { Game } from '../sim/game';
 import { loadSaveAsync } from './gameLoader';
 import { isLeaderId, leaderDef } from '../sim/leaderData';
 import {
+  AUTOSAVE_SLOT,
   SAVE_KEY_PREFIX,
   type SavePayload,
   type SaveSlot,
@@ -179,10 +180,18 @@ interface RecentWorld {
   figure: string;
 }
 
-export function recentWorlds(storage: SaveStorage, limit = 4): RecentWorld[] {
-  return listSaves(storage)
-    .slice(0, limit)
-    .map((slot) => ({ slot, figure: figureOf(slot) }));
+/** Continue always follows the compatible rolling save, even off the shelf. */
+export function titleWorlds(storage: SaveStorage, limit = 4) {
+  const slots = listSaves(storage);
+  const auto = slots.find((slot) => slot.id === AUTOSAVE_SLOT);
+  return {
+    worlds: slots.slice(0, limit).map(worldLabel),
+    autosave: auto && worldLabel(auto),
+  };
+}
+
+function worldLabel(slot: SaveSlot): RecentWorld {
+  return { slot, figure: figureOf(slot) };
 }
 
 /**

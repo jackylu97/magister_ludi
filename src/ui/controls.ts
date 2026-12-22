@@ -1332,7 +1332,7 @@ export function pillageSentence(report: PillageReport): string {
 }
 
 /**
- * "Barbarians pillaged the Farm at (12, 9) near Uruk" — the *victim*'s toast,
+ * "Barbarians pillaged the Farm near Uruk" — the *victim*'s toast,
  * for a raid that took this seat's own ground (`reportPillages`, the
  * `endTurn` resolution the wild raids inside of).
  *
@@ -1340,8 +1340,7 @@ export function pillageSentence(report: PillageReport): string {
  * barbarian seat is literally named "Barbarians" (`seatBarbarians`), so this
  * reads the same field `reportRaids` reads for an attacker and gets both
  * readings for free. The place is named the way a camp's grain cache is
- * (`nearestOwnedCity` — the victim's nearest city to the hex), falling back to
- * the bare hex for a victim with no city near enough to ask.
+ * (`nearestOwnedCity` — the victim's nearest city to the hex), when there is one.
  */
 export function pillageVictimSentence(state: GameState, report: PillageReport): string {
   const raider = seatName(state, report.ownerId);
@@ -1350,7 +1349,7 @@ export function pillageVictimSentence(state: GameState, report: PillageReport): 
       ? null
       : nearestOwnedCity(state, report.fromOwnerId, { col: report.col, row: report.row });
   const near = city ? ` near ${cityDisplayName(state, city)}` : '';
-  return `${raider} pillaged the ${pillagedThing(report)} at (${report.col}, ${report.row})${near}`;
+  return `${raider} pillaged the ${pillagedThing(report)}${near}`;
 }
 
 /**

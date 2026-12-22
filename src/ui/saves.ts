@@ -586,7 +586,7 @@ export function listSaves(storage: SaveStorage): SaveSlot[] {
   return slots;
 }
 
-/** What "Continue" resumes: the most recent save of any kind, or `null`. */
+/** The most recent save of any kind, or `null`. */
 export function newestSlot(storage: SaveStorage): SaveSlot | null {
   return listSaves(storage)[0] ?? null;
 }

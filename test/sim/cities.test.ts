@@ -465,7 +465,7 @@ describe('foundingErrorAt', () => {
     // Inside their ring: theirs, not yours.
     expect(foundingErrorAt(state, 0, at(state.map, 8, 5))).toMatch(/belongs to player 1/);
     // Their own owner may stand on it, but the spacing rule still refuses.
-    expect(foundingErrorAt(state, 1, at(state.map, 8, 5))).toMatch(/tile\(s\) from the nearest/);
+    expect(foundingErrorAt(state, 1, at(state.map, 8, 5))).toMatch(/The nearest city is/);
   });
 
   /**
@@ -500,8 +500,8 @@ describe('foundingErrorAt', () => {
     // the opening claim only reaches one hex, so these are free ground the rule
     // is reserving all the same.
     for (const distance of [2, 3]) {
-      expect(`${distance}: ${foundingErrorAt(state, 0, ring(distance))}`).toMatch(
-        new RegExp(`^${distance}: .*is ${distance} tile\\(s\\) from the nearest city; 4 required$`),
+      expect(foundingErrorAt(state, 0, ring(distance))).toBe(
+        `The nearest city is ${distance} tiles away. Cities must be at least 4 tiles apart.`,
       );
     }
     // Four is the first legal hex, and it is legal to everybody — the rule reads

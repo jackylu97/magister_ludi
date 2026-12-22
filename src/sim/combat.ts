@@ -1720,14 +1720,14 @@ function planCombat(
   // `getTileAt` wraps the column, so an un-wrapped target from the UI resolves
   // to the tile the player actually clicked.
   const tile = getTileAt(state.map, cell.col, cell.row);
-  if (!tile) return { ok: false, error: `Target (${cell.col}, ${cell.row}) is off the map` };
+  if (!tile) return { ok: false, error: 'That tile is off the map' };
   if (tile.col === from.col && tile.row === from.row) {
     return { ok: false, error: `Unit ${attacker.id} cannot attack its own tile` };
   }
 
   const target = attackTargetAt(state, tile.col, tile.row, attacker.ownerId);
   if (!target) {
-    return { ok: false, error: `Nothing to attack on (${tile.col}, ${tile.row})` };
+    return { ok: false, error: 'Nothing to attack on this tile' };
   }
   /**
    * **The waterline**, asked of the piece rather than of the hex (module
@@ -1797,7 +1797,7 @@ function planCombat(
       };
     }
     if (!hasLineOfSight(state.map, from, tile)) {
-      return { ok: false, error: `${def.name} has no line of sight to (${tile.col}, ${tile.row})` };
+      return { ok: false, error: `${def.name} has no line of sight to that tile` };
     }
   }
 
@@ -1821,7 +1821,7 @@ function planCombat(
   if (!isVisibleTo(state, attacker.ownerId, tile.col, tile.row)) {
     return {
       ok: false,
-      error: `${def.name} cannot see (${tile.col}, ${tile.row})`,
+      error: `${def.name} cannot see that tile`,
     };
   }
 

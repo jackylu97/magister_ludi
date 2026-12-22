@@ -262,12 +262,12 @@ describe('the sheet on the page', () => {
     expect(main).toContain("row.classList.add('is-refused');");
     expect(main).toContain("when.textContent = 'would not open';");
     expect(main).toContain('row.title = refusal;');
-    // And Continue, which is the shelf's first row wearing a different hat.
-    expect(main).toContain('const newestRefused = newest !== undefined && refusedSlots.has(newest.slot.id);');
+    // Continue also warns when the rolling save refused to open.
+    expect(main).toContain('const autosaveRefused = autosave !== undefined && refusedSlots.has(autosave.slot.id);');
     expect(main).toContain(
-      'continueLabelEl.textContent = `${newest.figure} · would not open`;',
+      'continueLabelEl.textContent = `${autosave.figure} · would not open`;',
     );
-    expect(main).toContain("continueButton.classList.toggle('is-refused', newestRefused);");
+    expect(main).toContain("continueButton.classList.toggle('is-refused', autosaveRefused);");
   });
 
   it('stays up until a frame has been drawn, and comes down on every way out', () => {

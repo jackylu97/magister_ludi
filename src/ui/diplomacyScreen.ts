@@ -1388,8 +1388,9 @@ export const COURT_WORDS = {
   counterNoPeace: 'I am not ready to offer terms.',
   deniedLine: 'You denied this offer. Nothing changes hands.',
   yourOfferStands: 'Your offer stands until they answer it.',
-  nobody: 'There is nobody to bargain with yet.',
-  unmet: 'You have met nobody yet. An empire appears here once you find its land, a town or its people.',
+  nobody: 'No other empires remain',
+  unmet: 'No contacts yet',
+  meetHint: 'Find another empire’s borders, a town or a unit to open talks with its leader.',
 } as const;
 
 /** What `tableView` needs to know about the table. */
@@ -3213,8 +3214,12 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     if (chosen === null) {
       room.dataset.mode = 'empty';
       const empty = element('section', 'dp-empty');
-      empty.append(element('p', '', strip.length === 0 && diplomacyRows(state, seat).length === 0 ? COURT_WORDS.nobody : COURT_WORDS.unmet));
-      room.append(empty, drawRail(state, strip, null));
+      const note = element('div', 'dp-note');
+      const alone = diplomacyRows(state, seat).length === 0;
+      note.append(element('h3', '', alone ? COURT_WORDS.nobody : COURT_WORDS.unmet));
+      if (!alone) note.append(element('p', '', COURT_WORDS.meetHint));
+      empty.append(note);
+      room.append(empty);
       body.append(room);
       if (dealsOpen) body.append(drawDeals(state, seat));
       restore(scrolls, focusKey);

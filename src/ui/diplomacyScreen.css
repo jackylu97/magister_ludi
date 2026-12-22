@@ -221,7 +221,7 @@
 }
 
 .dp-room[data-mode='empty'] {
-  grid-template-columns: minmax(0, 1fr) var(--dp-rail);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .dp-empty {

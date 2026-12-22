@@ -118,6 +118,9 @@ export function scores(root, ctx) {
   function open(compare, id) {
     end.hidden = true;
     stage.hidden = false;
+    // The original sheet's close button is hidden. Move keyboard focus off
+    // the empire drawer so its shortcut label cannot cover the first banner.
+    stage.querySelector('[data-exit]').focus({ preventScroll: true });
     breakdown = compare;
     document.body.dataset.room = 'standings';
     stage.querySelector('#st-turn').textContent = 'Turn ' + game().state().turn;

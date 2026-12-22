@@ -127,9 +127,9 @@ describe('a pin takes a hex from another town of the empire', () => {
     const hex = at(state, 11, 4);
     expect(owner(state, hex)).toBe(far.id);
     expect(takeableTiles(state, home).some((entry) => entry.from.id === far.id)).toBe(false);
-    refused(state, home, [hex], `${home.name} cannot work (11, 4)`);
+    refused(state, home, [hex], `${home.name} cannot work this tile`);
     // And the far town cannot reach back either.
-    refused(state, far, [at(state, 5, 4)], `${far.name} cannot work (5, 4)`);
+    refused(state, far, [at(state, 5, 4)], `${far.name} cannot work this tile`);
   });
 
   it('refuses another empire’s hex and a town’s own centre', () => {
@@ -141,8 +141,8 @@ describe('a pin takes a hex from another town of the empire', () => {
     // they are, not about how far.
     expect(withinWorkRadius(state, home, 4, 7)).toBe(true);
     expect(withinWorkRadius(state, home, next.col, next.row)).toBe(true);
-    refused(state, home, [theirs], `${home.name} cannot work (4, 7)`);
-    refused(state, home, [at(state, next.col, next.row)], `${home.name} cannot work (7, 4)`);
+    refused(state, home, [theirs], `${home.name} cannot work this tile`);
+    refused(state, home, [at(state, next.col, next.row)], `${home.name} cannot work this tile`);
   });
 
   it('drops the losing town’s pin there and places its citizens again in the same command', () => {

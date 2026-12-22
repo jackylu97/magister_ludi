@@ -83,8 +83,9 @@ registered in both directions by `test/render/paintedKnobs.test.ts`.
 | `shadowedSun` | 0.35 | how much of the sun remembered ground keeps |
 | `shadowedCool` | 0.22 | how far its pigment shifts toward the ink |
 | `shadowedShade` | 0.88 | and how far it is knocked back |
-| `chartRule` | 0.22 | the ruled hex's weight on the paper |
-| `ruleWidth` | 0.055 | and its width |
+| `chartCloud` | 0.31 | strength of the painted cloud banks |
+| `chartRule` | 0.095 | the ruled hex's weight on the paper |
+| `ruleWidth` | 0.032 | and its width |
 | `chartLift` | 0.055 | the paper's height, a hair above the water plane |
 | `chartSea` | `teal` | the margin's wash |
 | `chartSeaMix` | 0.35 | how much of it the page takes |

@@ -288,7 +288,7 @@ describe('moveUnit', () => {
     const scout = createUnit(state, 0, 'scout', 1, 3);
     expect(applyCommand(state, move(scout.id, 2, 3))).toEqual({
       ok: false,
-      error: `Unit ${scout.id} cannot stop on (2, 3)`,
+      error: 'This unit cannot stop on that tile',
     });
     expect(scout.col).toBe(1);
   });
@@ -588,7 +588,7 @@ describe('moveUnit under simultaneous turns', () => {
     // keeps its position and its movement. Log order is the whole tie-break.
     const before = clone(state);
     const result = applyCommand(state, move(second.id, 3, 4, 1));
-    expect(result).toEqual({ ok: false, error: `Unit ${second.id} cannot stop on (3, 4)` });
+    expect(result).toEqual({ ok: false, error: 'This unit cannot stop on that tile' });
     expect(state).toEqual(before);
     expect(second.col).toBe(4);
     expect(second.movesLeft).toBe(unitDef('warrior').movement);

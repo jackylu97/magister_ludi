@@ -205,24 +205,21 @@ describe('the title screen', () => {
     ).toBe(false);
   });
 
-  it('names the newest world on Continue and lists the shelf newest first', () => {
-    // Both readings come out of one walk of the shelf, so the button and the
-    // rows cannot disagree about which world is newest.
-    expect(MAIN).toContain('const worlds = recentWorlds(saveStorage)');
-    expect(MAIN).toContain('const newest = worlds[0]');
-    expect(MAIN).toContain('continueButton.hidden = newest === undefined');
+  it('names the autosave on Continue and lists the shelf newest first', () => {
+    expect(MAIN).toContain('const { worlds, autosave } = titleWorlds(saveStorage)');
+    expect(MAIN).toContain('continueButton.hidden = autosave === undefined');
     // Frame a8: the leader and the turn, with the turn in the counted face.
-    expect(MAIN).toContain('continueLabelEl.append(`${newest.figure} · turn `, turn);');
+    expect(MAIN).toContain('continueLabelEl.append(`${autosave.figure} · turn `, turn);');
     expect(MAIN).toContain("turn.className = 'title-figure';");
-    expect(MAIN).toContain('`${newest.figure} · would not open`');
+    expect(MAIN).toContain('`${autosave.figure} · would not open`');
     // A row is a button and it loads that world, through the same funnel
     // Continue uses.
     expect(MAIN).toContain("row.className = 'landing-shelf-row'");
     expect(MAIN).toContain('loadSlotId(world.slot.id)');
-    expect(MAIN).toContain('loadSlotId(newestSlot(saveStorage)?.id ?? null)');
+    expect(MAIN).toContain('if (!continueButton.hidden) loadSlotId(AUTOSAVE_SLOT)');
     // `listSaves` is already sorted newest first (`saves.ts`), and the shelf
     // takes it in that order rather than sorting a second time.
-    expect(uiSource('savesPanel.ts')).toContain('return listSaves(storage)');
+    expect(uiSource('savesPanel.ts')).toContain('const slots = listSaves(storage)');
   });
 
   it('says how long ago in words, and hands back to the date past a fortnight', () => {

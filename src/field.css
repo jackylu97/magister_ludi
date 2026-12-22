@@ -60,7 +60,18 @@
   letter-spacing: -0.025em;
 }
 :root #info #info-yields {
+  min-width: 0;
   font: 600 14px/1.3 var(--face-num);
+}
+:is(#info-yields, .unit-card) .yield-line-source {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(#info-yields, .unit-card) .yield-line-more {
+  color: var(--iv-muted);
+  font: 500 12px/1.4 var(--face-ui);
 }
 
 /* The unit's badge carries the seat colour. The heading may grow for a
@@ -330,12 +341,6 @@
 }
 :root .city-title {
   gap: 12px;
-}
-@media (min-width: 1111px) {
-  .city-band .city-short-of:empty {
-    height: 18px;
-    background: url('./ui/ivory-sprig.svg') center / contain no-repeat;
-  }
 }
 :root .city-title h2 {
   font: 400 27px/1.07 var(--face-display);

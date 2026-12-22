@@ -153,7 +153,7 @@ describe('a mission an empire’s borders have grown over', () => {
   it('is refused to the ground’s owner as its own ground, whose worker removes it instead', () => {
     const { state } = grown();
     war(state, 0, 2);
-    expect(pillageError(state, raider(state, 2).id)).toBe(`(${HEX}, ${ROW}) is your own ground`);
+    expect(pillageError(state, raider(state, 2).id)).toBe('You cannot pillage your own tile');
     const worker = createUnit(state, 2, 'worker', HEX, ROW);
     expect(removeImprovementError(state, worker.id)).toBeNull();
     removeImprovementAt(state, worker, getTileAt(state.map, HEX, ROW)!);

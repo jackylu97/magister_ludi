@@ -130,7 +130,7 @@ describe('the painted performance knobs', () => {
         paper: 'cream', ink: 'inkBlue',
         sunFalloff: 0.5, revealMs: 300,
         shadowedSun: 0.35, shadowedCool: 0.22, shadowedShade: 0.88,
-        chartRule: 0.22, ruleWidth: 0.055,
+        chartCloud: 0.31, chartRule: 0.095, ruleWidth: 0.032,
         chartLift: 0.055, chartSea: 'teal', chartSeaMix: 0.35, chartSeaRegion: 2, chartSoak: 7,
       },
     });

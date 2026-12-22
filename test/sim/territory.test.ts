@@ -824,7 +824,7 @@ describe('buying ground', () => {
 
     it('the tile is off the map', () => {
       const { state, city } = ready();
-      expect(refuse(state, city.id, { col: 3, row: -4 })).toContain('No tile');
+      expect(refuse(state, city.id, { col: 3, row: -4 })).toBe('That tile is off the map');
     });
 
     /**

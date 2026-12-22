@@ -183,9 +183,6 @@
   text-align: center;
   white-space: pre-wrap;
 }
-#st-hint strong {
-  color: #fff1d1;
-}
 #standings[data-study='scores'] #st-pan {
   pointer-events: none;
 }

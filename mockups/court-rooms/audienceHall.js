@@ -385,7 +385,7 @@ export function audienceHall(view, wood, draw) {
   harbour(bay);
   const lights = portico(anchor(opening));
   const portrait = courtEffigy(scene, draw);
-  let guest, rotation = 0;
+  let guest, empty = false, rotation = 0;
   const stillLife = anchor(scene);
   const books = anchor(stillLife);
   books.rotation.x = 0.17;
@@ -416,6 +416,7 @@ export function audienceHall(view, wood, draw) {
   return {
     sync(body, leaders=courtLeaders) {
       desk.sync(body);
+      empty = !!body.querySelector('.dp-empty');
       guest = leaders[body.querySelector('.is-them .dp-portrait')?.dataset.seat];
       const count = (half) => body.querySelectorAll('.dp-paper [data-half="' + half + '"] .dp-chip').length;
       const give = count('give'),
@@ -447,12 +448,13 @@ export function audienceHall(view, wood, draw) {
       const compact = innerWidth <= 900;
       const wide = dressed && !compact;
       const dx = wide ? look.x : 0;
-      const featured = chamber === 'portrait', large = chamber === 'balance';
+      // With no visiting leader, compose the scales directly over the letter.
+      const featured = !empty && chamber === 'portrait', large = !empty && chamber === 'balance';
       const sculpted = featured || large || chamber === 'banner';
       const archX = featured ? -0.19 : large ? -0.087 : 0;
       opening.position.x = archX * span;
       bay.position.set(-dx * 0.18, wide ? -look.y * 0.08 : 0, 0);
-      opening.scale.x = span / (featured ? 16.8 : large ? 14.8 : 20);
+      opening.scale.x = span / (empty ? 14 : featured ? 16.8 : large ? 14.8 : 20);
       alcove.visible = chamber === 'desk' || chamber === 'banner';
       alcove.scale.setScalar(Math.min(1, span / 20.5));
       alcove.position.set((compact ? -0.345 : -0.37) * span + 0.055 * dx, 1.1, 0.38);

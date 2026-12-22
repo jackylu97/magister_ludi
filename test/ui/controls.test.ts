@@ -306,7 +306,7 @@ describe('pillageVictimSentence', () => {
     const barbarianId = state.players.length - 1;
     const report = baseReport({ ownerId: barbarianId, fromOwnerId: 0 });
     expect(pillageVictimSentence(state, report)).toBe(
-      `Barbarians pillaged the Farm at (6, 5) near ${cityDisplayName(state, city)}`,
+      `Barbarians pillaged the Farm near ${cityDisplayName(state, city)}`,
     );
   });
 
@@ -315,15 +315,15 @@ describe('pillageVictimSentence', () => {
     const city = foundCityAt(state, 0, at(state, 5, 5));
     const report = baseReport({ ownerId: 1, fromOwnerId: 0 });
     expect(pillageVictimSentence(state, report)).toBe(
-      `Beru pillaged the Farm at (6, 5) near ${cityDisplayName(state, city)}`,
+      `Beru pillaged the Farm near ${cityDisplayName(state, city)}`,
     );
   });
 
-  it('falls back to the bare hex when the victim holds no city at all', () => {
+  it('omits the location when the victim holds no city at all', () => {
     const state = raidState();
     const barbarianId = state.players.length - 1;
     const report = baseReport({ ownerId: barbarianId, fromOwnerId: 0 });
-    expect(pillageVictimSentence(state, report)).toBe('Barbarians pillaged the Farm at (6, 5)');
+    expect(pillageVictimSentence(state, report)).toBe('Barbarians pillaged the Farm');
   });
 
   it('includes the road when one was torn out alongside the improvement', () => {
@@ -332,7 +332,7 @@ describe('pillageVictimSentence', () => {
     const barbarianId = state.players.length - 1;
     const report = baseReport({ ownerId: barbarianId, fromOwnerId: 0, road: true });
     expect(pillageVictimSentence(state, report)).toBe(
-      `Barbarians pillaged the Farm and road at (6, 5) near ${cityDisplayName(state, city)}`,
+      `Barbarians pillaged the Farm and road near ${cityDisplayName(state, city)}`,
     );
   });
 });

@@ -2241,11 +2241,11 @@ export function foundingErrorAt(
   // Water and mountains are impassable, so a unit cannot be standing on one —
   // but a hand-edited save can, and a city on the ocean floor is worse than a
   // rejected command.
-  if (!isPassable(tile)) return `(${tile.col}, ${tile.row}) cannot hold a city`;
+  if (!isPassable(tile)) return 'This tile cannot hold a city';
 
   const tileOwner = tileOwnerPlayerId(state, tile.col, tile.row);
   if (tileOwner !== null && tileOwner !== ownerId) {
-    return `(${tile.col}, ${tile.row}) belongs to player ${tileOwner}`;
+    return `This tile belongs to player ${tileOwner}`;
   }
 
   // The spacing rule, and it is deliberately stated as a *distance* rather than
@@ -2258,10 +2258,7 @@ export function foundingErrorAt(
   const spacing = CITIES.minCitySpacing;
   const nearest = distanceToNearestCity(state, tileHex(tile));
   if (nearest < spacing) {
-    return (
-      `(${tile.col}, ${tile.row}) is ${nearest} tile(s) from the nearest city; ` +
-      `${spacing} required`
-    );
+    return `The nearest city is ${nearest} ${nearest === 1 ? 'tile' : 'tiles'} away. Cities must be at least ${spacing} tiles apart.`;
   }
   return null;
 }
@@ -8080,7 +8077,7 @@ export function tilePurchaseGate(
 
   const { map } = state;
   const tile = getTileAt(map, cell.col, cell.row);
-  if (!tile) return { refusal: `No tile at (${String(cell.col)}, ${String(cell.row)})`, shortfall: null };
+  if (!tile) return { refusal: 'That tile is off the map', shortfall: null };
 
   const index = tileIndex(map, tile.col, tile.row);
   const owner = state.tileOwner[index];

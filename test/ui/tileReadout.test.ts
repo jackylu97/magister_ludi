@@ -16,6 +16,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { installFakeDom } from './keywordCardsHelpers';
 
 import {
   refreshCityDerived,
@@ -52,6 +53,7 @@ import {
   foundingCostText,
   tileYieldContributions,
   tileYieldLines,
+  tileYieldPreview,
 } from '../../src/ui/tileReadout';
 import { explainFoundingCost } from '../../src/sim/meters';
 import { newGame } from '../sim/newGameHelpers';
@@ -377,8 +379,36 @@ describe('itemisedYieldLines', () => {
   });
 });
 
-/** The rows that simply are not drawn when they have nothing to say. */
-describe('an empty row', () => {
+describe('tileYieldPreview', () => {
+  it('caps long itemisations and keeps the missing sources in the spoken description', () => {
+    const { restore } = installFakeDom();
+    try {
+      const rows = Array.from({ length: 7 }, (_, i) => {
+        const line = document.createElement('li');
+        line.setAttribute('aria-label', `Source ${i + 1}`);
+        return line;
+      });
+      const exact = tileYieldPreview(rows.slice(0, 5));
+      expect(exact.querySelectorAll('li')[4]).toBe(rows[4]);
+      const clipped = tileYieldPreview(rows).querySelectorAll('li');
+      expect(clipped.length).toBe(5);
+      expect(clipped[3]).toBe(rows[3]);
+      expect(clipped[4]?.textContent).toBe('… 3 more sources');
+      expect(clipped[4]?.getAttribute('aria-label')).toBe('Source 5. Source 6. Source 7');
+    } finally {
+      restore();
+    }
+  });
+});
+
+describe('improvement row', () => {
+  it('shows roads even when paid for by seat zero or sharing an improved tile', () => {
+    expect(describeImprovement(tile({ road: 0 }), false)).toBe('Road');
+    expect(describeImprovement(tile({ road: 1, improvement: 'farm' }), false)).toBe('Road · Farm');
+    const damaged = tile({ road: 0, damagedImprovement: { id: 'farm', improvedOn: 3 } });
+    expect(describeImprovement(damaged, false)).toBe('Road · Farm (pillaged). Send a worker to repair it.');
+  });
+
   it('is null, not an em dash', () => {
     expect(describeImprovement(tile())).toBeNull();
     expect(describeImprovement(tile({ improvement: 'farm' }))).toContain('Farm');

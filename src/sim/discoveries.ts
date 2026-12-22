@@ -178,7 +178,7 @@ export function drawDiscoveryOffer(
  *     be paid for it is a boon deleted.
  */
 export function discoveryClaimError(state: GameState, unit: Unit, tile: Tile): string | null {
-  if (tile.discovery === undefined) return `There is nothing to find on (${tile.col}, ${tile.row})`;
+  if (tile.discovery === undefined) return 'Nothing to find on this tile';
   const player = playerById(state, unit.ownerId);
   if (!player) return `No player with id ${String(unit.ownerId)}`;
   if (player.barbarian) return 'The wild has no use for what it never lost';

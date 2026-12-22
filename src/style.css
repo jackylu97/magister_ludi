@@ -2105,10 +2105,9 @@ button.log-entry:active {
   transform: translate(1px, 1px);
 }
 
-/* The controls sheet is prose, and it is wider than the setup card because a
-   binding that wraps mid-phrase is a binding you read twice. */
+/* Leave room for the two columns of shortcuts. */
 #help-overlay {
-  width: 288px;
+  width: min(348px, 95vw);
 }
 
 /* Three short rows and a line of prose need less. */
@@ -2989,12 +2988,7 @@ kbd {
   outline-offset: -2px;
 }
 
-/* The pennant. It starts 1 px under the bar's foot, so the bar and its hard
-   shadow lie over its top (the bar is z-index 20, the card 12): it hangs from
-   the bar. The solid ink shadow is the one every pressable thing in this
-   interface stands on; a `drop-shadow` because the pennant is cut to its
-   shape. `--banner-mark` starts as a transparent picture, so the mask hides the
-   charge until the first render writes it. */
+/* The seat hangs from the bar with one field and a contrasting charge. */
 .empire-banner {
   --banner-mark: linear-gradient(transparent, transparent);
   position: absolute;
@@ -3002,63 +2996,33 @@ kbd {
   left: 2px;
   width: var(--empire-banner-w);
   height: calc(var(--banner-gap) + var(--banner-frame) + var(--banner-foot));
-  filter: drop-shadow(2px 2px 0 var(--ink));
-  transition: transform 60ms ease-out, filter 60ms ease-out;
-}
-
-/* The thin ink edge: the whole pennant's shape, with the field laid 1 px
-   inside it. The swallowtail's notch is as deep as the foot. */
-.empire-banner::before {
-  position: absolute;
-  inset: 0;
-  background: rgba(29, 26, 32, 0.5);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--banner-foot)), 0 100%);
-  content: '';
 }
 
 .empire-banner-field {
   position: absolute;
-  inset: 0 1px 1px;
+  inset: 0 3px 3px;
   background: var(--seat-ink, var(--grape));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--banner-foot) + 1px), 0 100%);
+  border-radius: 0 0 50% 50% / 0 0 28% 28%;
+  border-bottom: 3px solid var(--seat-second);
 }
 
-/* The canton: parchment, framed in the seat's second colour. */
 .empire-banner-canton {
   position: absolute;
-  top: var(--banner-gap);
+  top: calc(var(--banner-gap) - 2px);
   left: calc((100% - var(--banner-frame)) / 2);
   display: grid;
   place-items: center;
   box-sizing: border-box;
   width: var(--banner-frame);
   height: var(--banner-frame);
-  border: 1.5px solid var(--seat-second, var(--ink));
-  background: var(--parchment);
 }
 
 .empire-banner-charge {
   width: calc(var(--banner-frame) * 0.72);
   height: calc(var(--banner-frame) * 0.72);
-  background-color: var(--ink);
+  background-color: var(--banner-ink, var(--seat-second));
   -webkit-mask: var(--banner-mark) center / contain no-repeat;
   mask: var(--banner-mark) center / contain no-repeat;
-}
-
-/* Hovered, it moves 1 px down and right and its shadow shortens, as the
-   pressable things do, and its edge darkens. Pressed, it lies flat. */
-.empire-panel:hover .empire-banner {
-  transform: translate(1px, 1px);
-  filter: drop-shadow(1px 1px 0 var(--ink));
-}
-
-.empire-panel:hover .empire-banner::before {
-  background: rgba(29, 26, 32, 0.8);
-}
-
-.empire-panel:active .empire-banner {
-  transform: translate(2px, 2px);
-  filter: none;
 }
 
 /* The red dot: a decision is waiting (a card, a charter, a belief, or a
@@ -4347,12 +4311,6 @@ body:has(.empire-corner.is-open) #hud-commissions {
 .turn-tool[aria-expanded='true'] {
   transform: translateY(1px);
   box-shadow: none;
-}
-
-/* The chronicle's ❧. */
-.turn-tool-glyph {
-  font-size: var(--scale-1);
-  line-height: 1;
 }
 
 /* The Lens's two lines: a mono eyebrow that never changes, then what the
@@ -19613,7 +19571,7 @@ body.compendium-page {
 .advice-panel .advice-warning { color: var(--rubric); }
 .advice-panel .advice-warning { font-weight: 600; }
 
-/* The legend of the settler lens and of the explorer lens (`mountLensLegend` in
+/* The settler lens legend (`mountLensLegend` in
    `src/ui/advicePanel.ts`): a small card above the lens button and End Turn,
    shown while that lens is up. */
 .lens-legend {
@@ -19648,11 +19606,6 @@ body.compendium-page {
 }
 /* The red is light on the board, so its swatch is light too. */
 .lens-legend-swatch.is-refused { --mix: 46%; }
-.lens-legend-swatch.is-ruin,
-.lens-legend-swatch.is-camp { --mix: 88%; }
-.lens-legend.is-empty .lens-legend-row { display: none; }
-.lens-legend-none[hidden] { display: none; }
-.lens-legend-none { color: var(--ink-soft, var(--ink)); white-space: nowrap; }
 /* The city screen has the bottom of the screen to itself. */
 body:has(.city-mode:not([hidden])) .lens-legend,
 body:has(.city-mode:not([hidden])) .advice-dock { display: none; }

@@ -714,7 +714,7 @@ describe('the tended works', () => {
     raiseImprovement(tile, 'forestGarden', state.turn);
     const raider = createUnit(state, 1, 'warrior', tile.col, tile.row);
     bumpRevision(state);
-    expect(pillageError(state, raider.id)).toBe(`There is nothing to pillage on (${tile.col}, ${tile.row})`);
+    expect(pillageError(state, raider.id)).toBe('Nothing to pillage on this tile');
     tile.road = 0;
     expect(pillageError(state, raider.id)).toBeNull();
     const report = pillageAt(state, raider, tile);

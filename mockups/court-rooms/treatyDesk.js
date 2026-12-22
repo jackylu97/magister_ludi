@@ -225,8 +225,10 @@ export function treatyDesk(scene, wood) {
   return {
     sync(body) {
       room = body.querySelector('.dp-room');
-      table = room?.querySelector('.dp-table');
-      paper = table?.querySelector('.dp-paper');
+      // Before first contact the note rests on the same desk as a treaty.
+      // The timber still needs to meet the sill even with no goods to show.
+      table = room?.querySelector('.dp-table, .dp-empty');
+      paper = table?.querySelector('.dp-paper, .dp-note');
       shelves = room?.querySelectorAll('.dp-shelf');
       labels = room?.querySelectorAll('.dp-who');
       shelves?.forEach((shelf, i) => cases[i].align(shelf));
@@ -244,7 +246,7 @@ export function treatyDesk(scene, wood) {
       root.scale.setScalar(px / unit);
       timber.position.y = (horizon - floor) / (2 * px);
       timber.scale.set(width / px, (floor - horizon + 2) / px, 1);
-      runner.material.color.set(cloth[table.dataset.ground]);
+      runner.material.color.set(cloth[table.dataset.ground] ?? cloth.proposal);
       runner.position.y = (horizon - (mat.top + mat.bottom) * 0.5) / px;
       runner.scale.set(mat.width / px, mat.height / px, 1);
       treatyRoll.position.y = (horizon - (sheet.top + sheet.bottom) * 0.5) / px;

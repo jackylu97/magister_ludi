@@ -81,6 +81,7 @@ import { milestoneOffer } from '../sim/wagerMilestones';
 import { diplomacyMarkDataUri, standingsMarkDataUri, tradeMarkDataUri } from '../art/dockMarks';
 import { heraldryFor, heraldryMarkDataUri } from '../art/heraldryMarks';
 import { inPlayMarkDataUri } from '../art/inPlayMarks';
+import { leaderBannerInk } from '../art/leaderBanners';
 import { seatInks } from '../art/seatInks';
 import { yieldMarkDataUri } from '../art/yieldMarks';
 import { turnsToFill } from '../sim/cities';
@@ -1019,17 +1020,14 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
 
   function paintBanner(glance: EmpireGlance): void {
     const player = playerById(getGame().state, glance.playerId);
-    // The seat's pennant (batch SS2c): its own colour fills the field, and its
-    // charge sits in ink on the parchment canton (the heraldry rule: a charge
-    // never sits straight on seat ink). The canton is framed in the seat's
-    // second colour, which with the pennant's thin ink edge keeps a light seat
-    // such as Hypatia's papyrus visible on the parchment card.
+    // Use the gallery's heraldry contrast adjustment on the solid field.
     const uri = heraldryMarkDataUri(heraldryFor(glance.playerId, player?.charge, player?.leader));
     banner.style.setProperty('--banner-mark', `url("${uri}")`);
     const inks = seatInks(player);
     if (inks.primary.length > 0) banner.style.setProperty('--seat-ink', inks.primary);
     else banner.style.removeProperty('--seat-ink');
     banner.style.setProperty('--seat-second', inks.secondary);
+    banner.style.setProperty('--banner-ink', leaderBannerInk(player?.leader, inks.primary, inks.secondary));
   }
 
   function paintTop(glance: EmpireGlance): void {
@@ -1043,7 +1041,7 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
     researchRate.textContent = researchRateWords(research);
     researchNext.textContent = researchNextWords(research);
     draftFill.style.width = `${(draft.fraction * 100).toFixed(1)}%`;
-    draftTurns.textContent = turnsLabel(draft.turns);
+    draftTurns.textContent = draft.turns === null ? 'Draft —' : draft.turns === 0 ? 'Draft now' : 'Draft in ' + turnsLabel(draft.turns);
     panel.setAttribute('aria-label', panelLabel(glance));
 
     // The draft line's detail, shown while the card is open.

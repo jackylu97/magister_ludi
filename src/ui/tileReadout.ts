@@ -336,6 +336,28 @@ export function tileYieldLineNodes(
   });
 }
 
+/**
+ * Limit the board and worker hover cards to five lines. Both headline totals
+ * still include every source, as does the spoken text. The map inspector
+ * continues to use the full list.
+ */
+export function tileYieldPreview(rows: readonly HTMLElement[]): HTMLUListElement {
+  const list = document.createElement('ul');
+  list.className = 'yield-lines';
+  const limit = 5;
+  if (rows.length <= limit) {
+    list.append(...rows);
+  } else {
+    const rest = rows.slice(limit - 1);
+    const more = document.createElement('li');
+    more.className = 'yield-line-more';
+    more.textContent = `… ${rest.length} more sources`;
+    more.setAttribute('aria-label', rest.map((row) => row.getAttribute('aria-label')).join('. '));
+    list.append(...rows.slice(0, limit - 1), more);
+  }
+  return list;
+}
+
 // --- what stands on the hex -------------------------------------------------
 
 /**
@@ -445,14 +467,14 @@ export function describeOccupant(
  * recognise.
  */
 export function describeImprovement(tile: Tile, withIcon = true): string | null {
-  if (tile.damagedImprovement) {
-    const def = improvementDef(tile.damagedImprovement.id);
-    return `${withIcon ? def.emoji + ' ' : ''}${def.name} (pillaged). Send a worker to repair it.`;
-  }
-  const id = tile.improvement;
-  if (id === undefined) return null;
+  // Roads share ground with improvements. Their owner can be seat zero.
+  const road = tile.road !== undefined;
+  const id = tile.damagedImprovement?.id ?? tile.improvement;
+  if (id === undefined) return road ? 'Road' : null;
   const def = improvementDef(id);
-  return `${withIcon ? def.emoji + ' ' : ''}${def.name}`;
+  const work = `${withIcon ? def.emoji + ' ' : ''}${def.name}`;
+  const condition = tile.damagedImprovement ? ' (pillaged). Send a worker to repair it.' : '';
+  return `${road ? 'Road · ' : ''}${work}${condition}`;
 }
 
 /**

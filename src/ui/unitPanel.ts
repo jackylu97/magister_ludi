@@ -47,6 +47,7 @@ import { isApostle, isInquisitor, isProphet } from '../sim/religion';
 import { stripRefs } from '../sim/statecraft';
 import type { GreatPersonView, ProphetRow, ProphetVerb } from './controls';
 import { getTileAt } from '../sim/map';
+import { isExploredBy } from '../sim/visibility';
 import type { Game } from '../sim/game';
 import { explainAuthority, meterStanding } from '../sim/meters';
 import { inZoneOfControl, pathTurns } from '../sim/pathfind';
@@ -61,7 +62,7 @@ import { type UnitHealLine, explainUnitHeal, foldUnitHeal, unitHealRefusal } fro
 import { unitUpkeep, unitUpkeepOf } from '../sim/upkeep';
 import type { ImprovementOption } from './controls';
 import { cityDisplayName } from './cityDisplay';
-import { describeTile, knowsCity, tileYieldLineNodes, tileYieldNodes } from './tileReadout';
+import { describeTile, knowsCity, tileYieldLineNodes, tileYieldNodes, tileYieldPreview } from './tileReadout';
 import { YIELD_GLYPH, shownDeltaKeys, signedFigure, yieldDeltaFigures } from './figures';
 import { createInfoCard } from './infoCard';
 import { setDescriptorText } from './keywords';
@@ -465,30 +466,6 @@ export function rankNote(unit: Unit): string | null {
 }
 
 /**
- * What the far end of a standing order is *called* — "Uruk", "Forest (14, 9)",
- * "(14, 9)".
- *
- * A route is a list of coordinates, and a sheet that printed the last pair of
- * them would be asking the player to hold a map in their head. So the hex is
- * named the way every other surface in this interface names one: a town if this
- * seat knows there is a town there, otherwise the ground, with the coordinates
- * kept beside it because two forests look identical in a sentence.
- *
- * Two rules are borrowed rather than restated, which is the whole reason this is
- * a function and not three lines inside `render`:
- *
- *   · **`knowsCity`** (`tileReadout.ts`) decides whether the town may be named
- *     at all: a town on ground this seat has explored. "Marching to Uruk" about a
- *     town on unexplored ground would tell the player about the map, and the
- *     banners' rule is the one already written down for this question.
- *   · **`describeTile`** names the ground, so a hex reads the same here as it
- *     does in the context card under the pointer.
- *
- * Pure, and exported for the test that pins those two borrowings: the failure
- * this guards against is a sentence that is merely wrong, which no thrown error
- * would ever catch.
- */
-/**
  * What this piece costs the treasury every turn, as the sheet says it.
  *
  * **Three sentences, and they are three different facts** (Entry XLI), which is
@@ -603,16 +580,15 @@ export function improvementChangeWords(delta: TileYield): string {
   return figures === '' ? 'No change to this hex’s yield' : `${figures} on this hex`;
 }
 
+/** Name a known town or the ground the player recognises at the end of a march. */
 export function marchDestination(
   state: GameState,
   playerId: number,
   cell: { col: number; row: number },
 ): string {
-  const where = `(${cell.col}, ${cell.row})`;
   const tile = getTileAt(state.map, cell.col, cell.row);
-  // An order aimed off the map is not a thing the reducer will take, so this is
-  // a hand-edited save or a stale path; the coordinates are still the truth.
-  if (!tile) return where;
+  if (!tile) return 'Off the map';
+  if (!isExploredBy(state, playerId, tile.col, tile.row)) return 'Unexplored';
 
   const city = cityAt(state, tile.col, tile.row);
   if (city && knowsCity(state, playerId, tile)) {
@@ -623,8 +599,7 @@ export function marchDestination(
   // The feature is what the eye sees first — a march into a forest is a march
   // into a forest whatever the soil under it is — and the hills are the one
   // fact about bare ground worth a word, being what the route will cost.
-  const ground = feature ?? (hills ? `${terrain} hills` : terrain);
-  return `${ground} ${where}`;
+  return feature ?? (hills ? `${terrain} hills` : terrain);
 }
 
 export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
@@ -1396,11 +1371,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       total.append(...figures);
       card.append(total);
       const rows = tileYieldLineNodes(state, unit.ownerId, tile, option.lines);
-      if (rows.length > 0) {
-        const lines = element('ul', 'yield-lines');
-        lines.append(...rows);
-        card.append(lines);
-      }
+      if (rows.length > 0) card.append(tileYieldPreview(rows));
     }
     card.append(element('p', 'unit-card-clause', workChargeWords(option.charges)));
     if (option.blocked !== null) card.append(element('p', 'unit-card-blocked wanting', option.blocked));

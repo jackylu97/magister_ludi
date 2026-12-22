@@ -209,6 +209,7 @@ import {
 } from './charterTech';
 import { priceLineFigure, techCostFor, techPriceList } from './techPrice';
 import { wantsMotion } from './motion';
+import { addFieldIcon } from './fieldIcons';
 import { AGE_NAMES, HAMMER, YIELD_GLYPH, turnsLabel } from './figures';
 import { setYieldText } from './yieldMark';
 import { createInfoCard } from './infoCard';
@@ -261,6 +262,17 @@ function smallestTextPx(root: HTMLElement): number {
  * are `AGE_NAMES` in `figures.ts`, which the age plate reads too.
  */
 const AGE_NUMERALS: Record<TechAge, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
+
+const GIFT_ICON = {
+  unit: 'Fortify',
+  building: 'Buildings',
+  project: 'Project',
+  improvement: 'Improvement',
+  ability: 'Faith',
+  renewal: 'Renewal',
+  buildingTileYield: 'Renewal',
+  techEffect: 'Faith',
+} satisfies Record<Exclude<TechGift['kind'], 'reveal'>, string>;
 
 /** How a gift's mark is drawn: which class the small box beside it wears. */
 const GIFT_MARK: Record<TechGift['kind'], string> = {
@@ -1172,7 +1184,7 @@ export function createTechTree(options: TechTreeOptions): TechTree {
    * player, `turnsToTech` for the schedule — so this card cannot promise a
    * number some other surface disagrees with.
    */
-  function techCard(id: TechId): Node {
+  function techCard(id: TechId, anchor: HTMLElement): Node {
     const { state, playerId, player, rate, lead } = passNow();
     const def = techDef(id);
     const researched = player?.techsResearched.includes(id) ?? false;
@@ -1186,7 +1198,15 @@ export function createTechTree(options: TechTreeOptions): TechTree {
 
     const head = element('div', 'info-card-head');
     const name = element('span', 'info-card-name');
-    name.append(element('span', 'info-card-glyph', def.glyph));
+    // The chart supplies the engraving. The floating card lives outside its tree.
+    box.className = 'tech-reading';
+    const stamp = anchor.style.getPropertyValue('--stamp');
+    if (stamp) {
+      const mark = element('span', 'tech-reading-stamp');
+      mark.style.setProperty('--stamp', stamp);
+      mark.setAttribute('aria-hidden', 'true');
+      head.append(mark);
+    }
     name.append(document.createTextNode(def.name));
     head.append(name);
     head.append(
@@ -1347,7 +1367,7 @@ export function createTechTree(options: TechTreeOptions): TechTree {
         for (const clause of techEffectClauses(gift)) {
           const ruleRow = element('li');
           const ruleMark = element('span', `info-card-mark ${GIFT_MARK[gift.kind]}`);
-          setYieldText(ruleMark, gift.glyph);
+          addFieldIcon(ruleMark, GIFT_ICON.techEffect);
           ruleRow.append(ruleMark);
           // **A descriptor, not a text node** (batch L1): a rule's clause carries
           // the vocabulary's own keyword marks — a building it names, and, where
@@ -1362,14 +1382,10 @@ export function createTechTree(options: TechTreeOptions): TechTree {
         continue;
       }
       const row = element('li');
-      // A reveal names a *resource*, and this interface draws its resources
-      // (`src/ui/resourceMark.ts`). Every other gift keeps the glyph its own
-      // table declares — `techGifts` still hands over the row's `emoji`, which
-      // is the fallback the mark falls back *to*, so a resource nobody has
-      // drawn still arrives with something in the box.
+      // Keep the resource drawing for a reveal, and use the field icons for unlocks.
       const mark = element('span', `info-card-mark ${GIFT_MARK[gift.kind]}`);
       if (gift.kind === 'reveal') mark.append(resourceMarkNode(gift.id));
-      else setYieldText(mark, gift.glyph);
+      else addFieldIcon(mark, GIFT_ICON[gift.kind]);
       row.append(mark);
       // **The one card whose keywords are live** (user ruling, 2026-08-28): the
       // card is sticky, so a pointer can reach the name and the Compendium can
@@ -1425,7 +1441,9 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     const list = element('ul', 'info-card-gifts');
     for (const trait of traits) {
       const row = element('li', 'is-trait');
-      row.append(element('span', 'info-card-mark is-trait', unitDef(trait.line).glyph));
+      const mark = element('span', 'info-card-mark is-trait');
+      addFieldIcon(mark, 'Fortify');
+      row.append(mark);
       row.append(element('span', 'info-card-gift-name', trait.name));
       const note = traitFaceNote(trait);
       if (note) row.append(element('span', 'info-card-gift-note', note));
@@ -1714,7 +1732,7 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     // gives is the whole point of a locked node: a chart you cannot read is not
     // a chart, and `pointer-events: auto` on `.tech-node:disabled` is what lets
     // this fire. It never traps the pointer — see `infoCard.ts`.
-    info.bind(card, () => techCard(id));
+    info.bind(card, () => techCard(id, card));
 
     // The focus mode, on the same four moments the hover card would use if it
     // took the keyboard: a chart you can only read with a mouse is a chart half
@@ -1961,7 +1979,7 @@ export function createTechTree(options: TechTreeOptions): TechTree {
           card.focus({ preventScroll: true });
           if (document.activeElement === card) return;
         }
-        info.showAt(card.getBoundingClientRect(), () => techCard(id));
+        info.showAt(card.getBoundingClientRect(), () => techCard(id, card));
       }),
     );
   }

@@ -526,7 +526,7 @@ describe('buildImprovement', () => {
     const wanderer = createUnit(state, 0, 'worker', 11, 9);
     expect(applyCommand(state, build(0, wanderer.id, 'farm'))).toEqual({
       ok: false,
-      error: '(11, 9) is not in your territory',
+      error: 'This tile is not in your territory',
     });
 
     // A rival's ground is refused with a different sentence, because it is a
@@ -534,7 +534,7 @@ describe('buildImprovement', () => {
     foundCityAt(state, 1, at(state, 2, 2));
     const trespasser = createUnit(state, 0, 'worker', 2, 1);
     const result = applyCommand(state, build(0, trespasser.id, 'farm'));
-    expect(result).toEqual({ ok: false, error: '(2, 1) belongs to player 1' });
+    expect(result).toEqual({ ok: false, error: 'This tile belongs to player 1' });
   });
 
   it('refuses the city tile itself', () => {
@@ -543,7 +543,7 @@ describe('buildImprovement', () => {
     const worker = createUnit(state, 0, 'worker', 5, 5);
     expect(applyCommand(state, build(0, worker.id, 'farm'))).toEqual({
       ok: false,
-      error: `${city.name} stands on (5, 5)`,
+      error: `${city.name} stands on this tile`,
     });
   });
 
@@ -552,7 +552,7 @@ describe('buildImprovement', () => {
     at(state, 5, 4).improvement = 'farm';
     expect(applyCommand(state, build(0, worker.id, 'farm'))).toEqual({
       ok: false,
-      error: '(5, 4) already has a farm',
+      error: 'This tile already has a farm',
     });
     // Replacing a farm with something else is legal — it is one build's work
     // either way, and there is no "clear" verb to make it two.
@@ -1120,7 +1120,7 @@ describe('buildImprovement', () => {
       // What a lens or an AI would ask, and it agrees with the command exactly.
       expect(improvementErrorAt(state, 0, tile, 'farm')).toBeNull();
       expect(improvementErrorAt(state, 0, tile, 'mine')).toBe('A mine needs hills');
-      expect(improvementErrorAt(state, 1, tile, 'farm')).toBe('(5, 4) belongs to player 0');
+      expect(improvementErrorAt(state, 1, tile, 'farm')).toBe('This tile belongs to player 0');
     });
   });
 
@@ -1192,7 +1192,7 @@ describe('buildImprovement', () => {
       const tile = at(state, city.col, city.row);
       for (const id of IMPROVEMENT_IDS) {
         expect(`${id}: ${improvementGroundError(state, 0, tile, id)}`).toBe(
-          `${id}: ${city.name} stands on (${tile.col}, ${tile.row})`,
+          `${id}: ${city.name} stands on this tile`,
         );
       }
     });
@@ -1216,7 +1216,7 @@ describe('buildImprovement', () => {
       const far = at(state, 0, 0);
       state.players[0]!.techsResearched = [];
       bumpRevision(state);
-      expect(improvementGroundError(state, 0, far, 'farm')).toBe('(0, 0) is not in your territory');
+      expect(improvementGroundError(state, 0, far, 'farm')).toBe('This tile is not in your territory');
     });
   });
 
@@ -1603,7 +1603,7 @@ describe('chopFeature', () => {
     it('refuses bare ground in its own words, and clears the jungle', () => {
       const { state, worker, tile } = woodedWorker();
       tile.feature = 'none';
-      refuses(state, chop(0, worker.id), 'There is nothing to clear on (5, 4)');
+      refuses(state, chop(0, worker.id), 'Nothing to chop on this tile');
       // The jungle became choppable at Bronzeworking on 2026-08-27; `bareState`
       // holds the whole tree, so nothing is refusing this one.
       tile.feature = 'jungle';
@@ -1634,13 +1634,13 @@ describe('chopFeature', () => {
       at(state, 0, 0).feature = 'forest';
       worker.col = 0;
       worker.row = 0;
-      refuses(state, chop(0, worker.id), '(0, 0) is not in your territory');
+      refuses(state, chop(0, worker.id), 'This tile is not in your territory');
 
       foundCityAt(state, 1, at(state, 9, 5));
       at(state, 9, 4).feature = 'forest';
       worker.col = 9;
       worker.row = 4;
-      refuses(state, chop(0, worker.id), '(9, 4) belongs to player 1');
+      refuses(state, chop(0, worker.id), 'This tile belongs to player 1');
     });
 
     it('refuses the tile a town stands on', () => {
@@ -1651,7 +1651,7 @@ describe('chopFeature', () => {
       at(state, 5, 5).feature = 'forest';
       worker.col = 5;
       worker.row = 5;
-      refuses(state, chop(0, worker.id), `${city.name} stands on (5, 5)`);
+      refuses(state, chop(0, worker.id), `${city.name} stands on this tile`);
     });
 
     it('names the technology, and asks it LAST so the ground speaks first', () => {
@@ -1665,7 +1665,7 @@ describe('chopFeature', () => {
       bumpRevision(state);
 
       tile.feature = 'none';
-      expect(chopError(state, worker.id)).toBe('There is nothing to clear on (5, 4)');
+      expect(chopError(state, worker.id)).toBe('Nothing to chop on this tile');
       tile.feature = 'forest';
       refuses(state, chop(0, worker.id), 'Clearing forest needs Mining');
 
@@ -2019,7 +2019,7 @@ describe('pillage', () => {
     foundCityAt(state, 0, at(state, 5, 5));
     at(state, 5, 4).improvement = 'farm';
     const raider = createUnit(state, 0, 'warrior', 5, 4);
-    expect(pillageError(state, raider.id)).toBe('(5, 4) is your own ground');
+    expect(pillageError(state, raider.id)).toBe('You cannot pillage your own tile');
     expect(applyCommand(state, { type: 'pillage', playerId: 0, unitId: raider.id }).ok).toBe(
       false,
     );
@@ -2036,7 +2036,7 @@ describe('pillage', () => {
 
     raider.movesLeft = 2;
     delete at(state, 2, 1).improvement;
-    expect(pillageError(state, raider.id)).toBe('There is nothing to pillage on (2, 1)');
+    expect(pillageError(state, raider.id)).toBe('Nothing to pillage on this tile');
   });
 
   it('is turn-gated and leaves the state byte-identical when it refuses', () => {
@@ -2147,14 +2147,14 @@ describe('removeImprovement', () => {
     foundCityAt(state, 1, at(state, 2, 2));
     at(state, 2, 1).improvement = 'farm';
     const thief = createUnit(state, 0, 'worker', 2, 1);
-    expect(removeImprovementError(state, thief.id)).toBe('(2, 1) belongs to player 1');
+    expect(removeImprovementError(state, thief.id)).toBe('This tile belongs to player 1');
     expect(applyCommand(state, remove(thief.id)).ok).toBe(false);
     expect(at(state, 2, 1).improvement).toBe('farm');
 
     const wild = state.players.find((player) => player.barbarian === true);
     expect(wild).toBeDefined();
     const stolen = createUnit(state, wild!.id, 'worker', 2, 1);
-    expect(removeImprovementError(state, stolen.id)).toBe('(2, 1) belongs to player 1');
+    expect(removeImprovementError(state, stolen.id)).toBe('This tile belongs to player 1');
   });
 
   it('refuses unclaimed ground, a bare hex, a spent worker and a soldier', () => {
@@ -2163,7 +2163,7 @@ describe('removeImprovement', () => {
     const wilds = at(state, 11, 9);
     wilds.improvement = 'farm';
     const stray = createUnit(state, 0, 'worker', 11, 9);
-    expect(removeImprovementError(state, stray.id)).toBe('(11, 9) is not in your territory');
+    expect(removeImprovementError(state, stray.id)).toBe('This tile is not in your territory');
 
     const warrior = createUnit(state, 0, 'warrior', 5, 4);
     expect(removeImprovementError(state, warrior.id)).toBe(
@@ -2175,11 +2175,11 @@ describe('removeImprovement', () => {
 
     worker.movesLeft = 2;
     delete tile.improvement;
-    expect(removeImprovementError(state, worker.id)).toBe('There is nothing to remove on (5, 4)');
+    expect(removeImprovementError(state, worker.id)).toBe('Nothing to remove on this tile');
     // And a town hex falls out of that same clause rather than needing one of
     // its own: a city tile carries a town instead of an improvement.
     const inTown = createUnit(state, 0, 'worker', 5, 5);
-    expect(removeImprovementError(state, inTown.id)).toBe('There is nothing to remove on (5, 5)');
+    expect(removeImprovementError(state, inTown.id)).toBe('Nothing to remove on this tile');
   });
 
   it('is turn-gated and leaves the state byte-identical when it refuses', () => {

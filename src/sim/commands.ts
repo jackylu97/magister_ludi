@@ -2356,9 +2356,9 @@ function applyMoveUnit(state: GameState, command: MoveUnitCommand): CommandResul
   // `getTileAt` wraps the column, so an un-wrapped target from the UI resolves
   // to the tile the player actually clicked.
   const tile = getTileAt(state.map, target.col, target.row);
-  if (!tile) return fail(`Target (${target.col}, ${target.row}) is off the map`);
+  if (!tile) return fail('That tile is off the map');
   if (tile.col === unit.col && tile.row === unit.row) {
-    return fail(`Unit ${unit.id} is already on (${tile.col}, ${tile.row})`);
+    return fail('This unit is already on that tile');
   }
   if (!canStopOn(state, unit, tile)) {
     /**
@@ -2440,7 +2440,7 @@ function applyMoveUnit(state: GameState, command: MoveUnitCommand): CommandResul
       const them = seatPeople(state, holder);
       return fail(`You are not at war with the ${them} — their land is closed to your armies`);
     }
-    return fail(`Unit ${unit.id} cannot stop on (${tile.col}, ${tile.row})`);
+    return fail('This unit cannot stop on that tile');
   }
 
   // The route is found over the *true* map, not over what this seat has charted.
@@ -2449,7 +2449,7 @@ function applyMoveUnit(state: GameState, command: MoveUnitCommand): CommandResul
   // player may order a march into Terra Incognita and find out what is there by
   // walking into it.
   const path = findPath(state, unit, tile);
-  if (!path) return fail(`No path from (${unit.col}, ${unit.row}) to (${tile.col}, ${tile.row})`);
+  if (!path) return fail('No path to that tile');
 
   const from = { col: unit.col, row: unit.row };
   const walk = advanceAlongPath(state, unit, path, undefined, true);
@@ -2528,13 +2528,13 @@ function applySpawnUnit(state: GameState, command: SpawnUnitCommand): CommandRes
   }
 
   const tile = getTileAt(state.map, at.col, at.row);
-  if (!tile) return fail(`Position (${at.col}, ${at.row}) is off the map`);
-  if (!isPassable(tile)) return fail(`(${tile.col}, ${tile.row}) is impassable`);
+  if (!tile) return fail('That tile is off the map');
+  if (!isPassable(tile)) return fail('This tile is impassable');
 
   const { category } = unitDef(command.unitType);
   if (!hasStackingRoom(state, tile.col, tile.row, category)) {
     return fail(
-      `(${tile.col}, ${tile.row}) already holds ` +
+      'This tile already holds ' +
         `${RULES.stacking.perCategoryPerTile} ${category} unit(s)`,
     );
   }
@@ -2781,17 +2781,17 @@ function validateLockedCells(
     // `getTileAt` wraps the column, so a cell that came from the UI un-wrapped
     // is canonicalised here rather than failing a lookup later.
     const tile = getTileAt(state.map, cell.col, cell.row);
-    if (!tile) return `Locked tile ${i} (${cell.col}, ${cell.row}) is off the map`;
+    if (!tile) return 'That tile is off the map';
     const index = tileIndex(state.map, tile.col, tile.row);
     if (!legal.has(index) && !takeable.has(index)) {
       // The one refusal a player can act on gets its own words: the hex holds
       // a work this town may hold once, and it holds one already (reading 1).
       const blocked = takeBlockedBy(state, city, tile);
       if (blocked !== null) return `${city.name} already has ${aRow(improvementDef(blocked))}`;
-      return `${city.name} cannot work (${tile.col}, ${tile.row})`;
+      return `${city.name} cannot work this tile`;
     }
     if (seen.has(index)) {
-      return `(${tile.col}, ${tile.row}) is pinned twice`;
+      return 'This tile is pinned twice';
     }
     seen.add(index);
     cells.push({ col: tile.col, row: tile.row });

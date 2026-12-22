@@ -733,7 +733,7 @@ describe('the markup', () => {
     expect(draft).toContain('>C</kbd>');
     // Underlined names with an arrow (the user's pick), not raised keys.
     expect((top.match(/class="empire-line-arrow"/g) ?? []).length).toBe(2);
-    expect(top).toContain('>Next draft</span');
+    expect(top).toContain('>Statecraft</span');
   });
 
   it('grows in place: the marks under the top part, the open part last', () => {
@@ -842,21 +842,14 @@ describe('the stylesheet', () => {
   });
 
   it('draws the board’s parts: the pennant, the underlined lines, the bars and the four marks', () => {
-    // The pennant hangs from the bar, 1 px under it, and stands on the solid
-    // ink shadow of a pressable thing; hovered it moves 1 px, pressed it lies flat.
+    // The pennant hangs from the bar with the same charge as the standings.
     const banner = rule('.empire-banner');
     expect(banner).toContain('width: var(--empire-banner-w);');
     expect(banner).toContain('top: calc(-1 * var(--banner-gap) - 1px);');
-    expect(banner).toContain('filter: drop-shadow(2px 2px 0 var(--ink));');
-    expect(rule('.empire-panel:hover .empire-banner')).toContain('transform: translate(1px, 1px);');
-    expect(rule('.empire-panel:active .empire-banner')).toContain('filter: none;');
-    // The swallowtail, the field in the seat's colour, the canton framed in the
-    // second colour, the charge in ink.
-    expect(rule('.empire-banner::before')).toContain('50% calc(100% - var(--banner-foot))');
+    expect(banner).not.toContain('drop-shadow');
     expect(rule('.empire-banner-field')).toContain('background: var(--seat-ink, var(--grape));');
-    expect(rule('.empire-banner-canton')).toContain('border: 1.5px solid var(--seat-second, var(--ink));');
-    expect(rule('.empire-banner-canton')).toContain('background: var(--parchment);');
-    expect(rule('.empire-banner-charge')).toContain('background-color: var(--ink);');
+    expect(rule('.empire-banner-field')).toContain('border-bottom: 3px solid var(--seat-second);');
+    expect(rule('.empire-banner-charge')).toContain('background-color: var(--banner-ink, var(--seat-second));');
     expect(rule('.empire-banner.is-owed::after')).toContain('background: var(--vermilion);');
     // The Q key and the arrow on the pennant's centre line.
     expect(rule('.empire-panel-key')).toContain('left: calc(var(--empire-axis) - 10px);');
@@ -1110,7 +1103,7 @@ describe('the Q, L and S keys', () => {
     const html = uiSource('index.html');
     const help = html.slice(html.indexOf('id="help-overlay"'), html.indexOf('id="help-compendium"'));
     expect(help).toContain('<kbd>Q</kbd>');
-    expect(help).toContain('<kbd>L</kbd> your leader');
-    expect(help).toContain('<kbd>S</kbd> the Standings');
+    expect(help).toContain('Leader <kbd>L</kbd>');
+    expect(help).toContain('Standings <kbd>S</kbd>');
   });
 });

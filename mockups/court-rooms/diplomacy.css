@@ -158,13 +158,46 @@
   left: 0;
   right: auto;
 }
+/* An unsigned letter occupies the treaty's place. The runner starts at
+   the exact horizon measured by audienceHall, even on a narrow screen. */
+#diplomacy #diplomacy-overlay .dp-sheet:has(.dp-empty) {
+  --crown: var(--room-head, 60px);
+  --view: min(54vw, 58vh, max(100px, 100dvh - var(--crown) - 212px));
+  height: 100%;
+  min-height: 0;
+  & .dp-head { height: var(--crown); margin-bottom: 0; }
+  & .dp-room {
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: 100%;
+    grid-template-rows: var(--view) 1fr;
+    padding: 0;
+  }
+}
 #diplomacy .dp-empty {
-  grid-column: 1/-1;
-  align-self: end;
-  margin: 5vh auto;
-  background: var(--panel);
-  padding: 2em;
-  box-shadow: var(--bead);
+  grid-row: 2;
+  width: min(96vw, 660px);
+  margin-inline: auto;
+  padding: 0 clamp(22px, 4vw, 48px);
+  color: #381d24;
+}
+#diplomacy .dp-note {
+  width: 100%;
+  padding: clamp(17px, 3.4vh, 40px) clamp(23px, 4.2vw, 58px);
+  outline: 1px solid #99501e66;
+  outline-offset: -8px;
+  text-wrap: balance;
+}
+#diplomacy .dp-note h3 {
+  margin: 0;
+  font: 400 clamp(24px, 2.6vw, 36px)/1.12 var(--face-display);
+}
+#diplomacy .dp-note p {
+  margin: 0.75em 0 0;
+  font: 500 clamp(14px, 1.26vw, 18px)/1.45 var(--face-ui);
+}
+#diplomacy[data-chamber='original'] .dp-note {
+  background: var(--dp-paper);
 }
 
 /* Two painted arches and their paired goods cabinets. */

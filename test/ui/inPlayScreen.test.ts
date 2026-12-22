@@ -83,7 +83,7 @@ describe('the doors', () => {
     expect(MAIN).toContain("case 'i': inPlay?.open();");
     expect(MAIN).toContain('inPlay: () => inPlay?.open(),');
     // The help card names the key.
-    expect(HTML).toContain('<kbd>I</kbd> In play');
+    expect(HTML).toContain('In play <kbd>I</kbd>');
   });
 
   it('has a link in the Council screen’s head with the count, and the Council claims I to come here', () => {

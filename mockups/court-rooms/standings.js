@@ -2,7 +2,6 @@ import { frescoPaint } from '../hermes-table/fresco';
 import { T } from '../court-of-seven/studio';
 import { courtLeaders, recordedTurns, restoreRoom } from './checkpoint';
 import { victoryPage } from '../../src/ui/victoryScreen';
-import { bindObjectHover } from '../../src/ui/objectHover';
 import { leaderDef } from '../../src/sim/leaderData';
 import { leaderPortraitUrl, leaderPortraitFace } from '../../src/ui/leaderPortraits';
 import { heraldryFor, heraldryMarkDataUri } from '../../src/art/heraldryMarks';
@@ -74,7 +73,6 @@ export function standings({ $, play, draw, live }) {
     width,
     active,
     chosen = null,
-    over = null,
     lastSeat = 0;
   let elapsed = 0,
     eyes = 0,
@@ -106,7 +104,7 @@ export function standings({ $, play, draw, live }) {
     for (const b of choices) b.setAttribute('aria-pressed', String(b.dataset.study === view));
     pan.inert = view === 'scores';
     turn.hidden = view === 'gallery';
-    hover(null);
+    hint.hidden = active !== 'hall' || !page;
     draw();
   }
   function returnToHall() {
@@ -119,32 +117,6 @@ export function standings({ $, play, draw, live }) {
           (width * (page.columns.findIndex((s) => s.playerId === lastSeat) + 0.5)) / page.columns.length - innerWidth / 2;
     }
     play();
-  }
-  function comparisonLine(seat) {
-    const best = seat.parts.reduce((a, b) => (a.value >= b.value ? a : b));
-    const rival = seat.you ? page.columns.find((c) => !c.you) : page.columns.find((c) => c.you);
-    const strongest = best.name + '  +' + best.value;
-    if (!rival) return strongest;
-    const gap = seat.total - rival.total;
-    const lead =
-      gap === 0
-        ? 'Level with ' + (seat.you ? rival.name : 'you')
-        : Math.abs(gap) + (gap > 0 ? ' ahead of ' : ' behind ') + (seat.you ? rival.name : 'you');
-    return lead + '   ·   ' + strongest;
-  }
-  function hover(id) {
-    over = id;
-    if (reduced.matches) draw();
-    hint.hidden = active !== 'hall' || !page || (!!live && id !== null);
-    if (hint.hidden) return;
-    if (id === null) {
-      hint.textContent = 'Choose a standard to compare scores';
-      return;
-    }
-    const seat = page.columns.find((c) => c.playerId === id);
-    const label = document.createElement('strong');
-    label.textContent = seat.name;
-    hint.replaceChildren(label, '   ·   ' + comparisonLine(seat));
   }
   function readTurn(n) {
     page = data.at(n);
@@ -164,18 +136,6 @@ export function standings({ $, play, draw, live }) {
         ', ' +
         seat.total +
         ' points. Compare scores';
-      b.onpointerenter = (e) => {
-        if (e.pointerType !== 'touch' && chosen === null) hover(id);
-      };
-      b.onpointerleave = b.onblur = () => {
-        if (over === id) hover(null);
-      };
-      b.onfocus = () => {
-        if (b.matches(':focus-visible')) hover(id);
-      };
-      if (live) {
-        bindObjectHover(b, 'Standings', seat.name, (body) => body.append(comparisonLine(seat)));
-      }
       b.onclick = () => {
         focus(id);
         board.focusRow();
@@ -184,7 +144,8 @@ export function standings({ $, play, draw, live }) {
       return b;
     });
     strip.replaceChildren(...controls);
-    hover(null);
+    hint.hidden = active !== 'hall';
+    hint.textContent = 'Choose a standard to compare scores';
     if (chosen !== null) board.read(page, chosen);
     draw();
   }
@@ -225,7 +186,7 @@ export function standings({ $, play, draw, live }) {
       }
     };
   root.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') aim = (2 * e.clientX) / innerWidth - 1;
+    if (active === 'gallery' && e.pointerType === 'mouse') aim = (2 * e.clientX) / innerWidth - 1;
   });
   root.addEventListener('click', (e) => {
     if (chosen !== null && e.target === root) returnToHall();
@@ -312,14 +273,14 @@ export function standings({ $, play, draw, live }) {
       camera.fov = (2 * Math.atan(span / (room.distance * 2)) * 180) / Math.PI;
       camera.setViewOffset(w, innerHeight, scroll * (1 - open), 0, innerWidth, innerHeight);
       camera.position.set(
-        0.68 * eyes * (1 - 0.89 * open),
+        old ? 0.68 * eyes : 0,
         room.eye + opening * 0.61,
         room.distance + opening * 1.55,
       );
       camera.lookAt(0, room.center + 0.14 * opening, 0);
       if (!old) {
         const hero = ((board.center - innerWidth * 0.5) / innerHeight) * span;
-        room.move({ time, dt, still: reduced.matches, over, chosen, open, hero });
+        room.move({ time, dt, still: reduced.matches, chosen, open, hero });
         board.move(room.scene, open, dt, reduced.matches);
         room.render(camera);
       } else renderer.render(room.scene, camera);

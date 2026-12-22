@@ -151,6 +151,9 @@
   vertical-align: -.1em;
 }
 
+/* The keyboard can return to a board shortcut while switching between rooms. */
+body[data-room] .info-card.is-shortcut { display: none; }
+
 .info-card.is-shortcut .info-card-detail {
   padding-top: 6px;
   margin-top: 6px;
@@ -169,4 +172,47 @@
   max-width: 55%;
   white-space: normal;
   text-align: right;
+}
+
+/* Use the same inked stamp on the chart and on its floating reading. */
+.info-card .tech-reading .info-card-head {
+  position: relative;
+  padding-bottom: 9px;
+  margin-bottom: 9px;
+}
+.tech-reading .info-card-head:has(.tech-reading-stamp) { padding-left: 46px; }
+.tech-reading-stamp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 35px;
+  height: 35px;
+  mask: var(--stamp) center / contain no-repeat;
+  background: var(--iv-blue);
+}
+.info-card .tech-reading .info-card-name {
+  font: 500 21px/1.08 var(--face-display);
+  color: var(--iv-ink);
+}
+.info-card .tech-reading .info-card-kind { color: var(--iv-blue); }
+.info-card .tech-reading .info-card-mark {
+  border: 0;
+  color: var(--iv-blue);
+  background: transparent;
+}
+.tech-reading .info-card-mark[data-engraving]::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  mask: var(--engraving) center / contain no-repeat;
+  background: currentColor;
+}
+.info-card .tech-reading .info-card-gifts li { gap: 8px; }
+.info-card .tech-reading .info-card-gifts li:has(.is-ability + .info-card-gift-note) {
+  align-items: flex-start;
+}
+.info-card .tech-reading .is-ability + .info-card-gift-note {
+  max-width: none;
+  margin-left: 0;
+  text-align: left;
 }

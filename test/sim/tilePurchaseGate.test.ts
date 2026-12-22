@@ -132,7 +132,7 @@ describe('the tile gate answers the refusal and the shortfall from one pass', ()
     expect(tilePurchaseError(state, 0, city.id, { col: city.col + 1, row: city.row })).toBe(
       `${city.name} already owns this tile`,
     );
-    expect(tilePurchaseError(state, 0, city.id, { col: -5, row: -5 })).toBe('No tile at (-5, -5)');
+    expect(tilePurchaseError(state, 0, city.id, { col: -5, row: -5 })).toBe('That tile is off the map');
     // A hex the freeze is the only thing refusing says so, with no shortfall.
     const offers = purchasableTiles(state, city);
     expect(offers.length).toBeGreaterThan(0);

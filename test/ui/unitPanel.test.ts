@@ -85,23 +85,28 @@ function at(map: GameMap, col: number, row: number): Tile {
 }
 
 describe('marchDestination', () => {
-  it('names the ground and keeps the hex beside it', () => {
-    // The coordinates stay because two meadows are identical in a sentence, and
-    // the piece is somewhere specific.
+  function exploredGround(): GameState {
     const state = flatState();
-    expect(marchDestination(state, 0, { col: 4, row: 5 })).toBe('Grassland (4, 5)');
+    createUnit(state, 0, 'scout', 5, 5);
+    recomputeVisibility(state, 0);
+    return state;
+  }
+
+  it('names known ground without map coordinates', () => {
+    const state = exploredGround();
+    expect(marchDestination(state, 0, { col: 4, row: 5 })).toBe('Grassland');
   });
 
   it('leads with the feature, which is what the eye sees first', () => {
-    const state = flatState();
+    const state = exploredGround();
     at(state.map, 4, 5).feature = 'forest';
-    expect(marchDestination(state, 0, { col: 4, row: 5 })).toBe('Forest (4, 5)');
+    expect(marchDestination(state, 0, { col: 4, row: 5 })).toBe('Forest');
   });
 
   it('says hills on bare ground, because that is what the route will cost', () => {
-    const state = flatState();
+    const state = exploredGround();
     at(state.map, 6, 6).hills = true;
-    expect(marchDestination(state, 0, { col: 6, row: 6 })).toBe('Grassland hills (6, 6)');
+    expect(marchDestination(state, 0, { col: 6, row: 6 })).toBe('Grassland hills');
   });
 
   it('names a town this seat can see', () => {
@@ -121,14 +126,12 @@ describe('marchDestination', () => {
     const state = flatState();
     foundCityAt(state, 1, at(state.map, 12, 3));
     recomputeVisibility(state, 0);
-    expect(marchDestination(state, 0, { col: 12, row: 3 })).toBe('Grassland (12, 3)');
+    expect(marchDestination(state, 0, { col: 12, row: 3 })).toBe('Unexplored');
   });
 
-  it('answers an order aimed off the map with the coordinates alone', () => {
-    // Only reachable from a hand-edited save or a stale path — the reducer takes
-    // no such order — and the coordinates are still the truth.
+  it('describes a stale path off the map', () => {
     const state = flatState();
-    expect(marchDestination(state, 0, { col: 3, row: 99 })).toBe('(3, 99)');
+    expect(marchDestination(state, 0, { col: 3, row: 99 })).toBe('Off the map');
   });
 });
 

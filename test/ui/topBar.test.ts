@@ -645,10 +645,11 @@ describe('the game menu', () => {
   it('keeps the player settings under the Display heading', () => {
     const heading = panel.indexOf("heading.textContent = 'Display';");
     expect(heading).toBeGreaterThan(-1);
+    expect(panel).not.toContain('waterLabel');
+    expect(panel).not.toContain('setWaterWash');
     for (const setting of [
       "label.textContent = 'Shadows';",
       "lightLabel.textContent = 'Time of day ';",
-      "waterLabel.textContent = 'Water ';",
       "resolutionLabel.textContent = 'Reduce board resolution';",
       "restLabel.textContent = 'Stop the motion when idle';",
     ]) {
@@ -669,22 +670,21 @@ describe('the game menu', () => {
   });
 });
 
-describe('the ? card says where the moved things are', () => {
+describe('the Controls card', () => {
   const html = source('index.html');
   const help = html.slice(html.indexOf('id="help-overlay"'), html.indexOf('id="help-compendium"'));
 
-  it('names the keys, the corner panel’s marks, and the two buttons beside End Turn', () => {
+  it('pairs the essential actions with their shortcuts', () => {
     // Q and L since batch UX3: the corner panel and the leader sheet. S since
     // batch SS2b: the standings sheet.
     for (const key of ['C', 'H', 'W', 'E', 'S', 'A', 'V', 'Q', 'L']) {
       expect(help, key).toContain(`<kbd>${key}</kbd>`);
     }
-    expect(help).toContain('marks open <b>Diplomacy</b>');
-    expect(help).not.toContain('tabs at the');
-    expect(help).toContain('beside End Turn');
-    expect(help).toContain('opens the Abacus');
-    // Nothing still points at a bar button that is gone.
-    expect(help).not.toContain('in the bar keeps the');
+    expect(help).toContain('Diplomacy <kbd>W</kbd>');
+    expect(help).toContain('Next action or end turn <kbd>Enter</kbd>');
+    expect(help).toContain('End turn anyway <b><kbd>Shift</kbd> + <kbd>Enter</kbd>');
+    expect(help).toContain('Abacus <b><kbd>A</kbd> or <kbd>V</kbd>');
+    expect(help).toContain('Clear lens <kbd>0</kbd>');
   });
 });
 

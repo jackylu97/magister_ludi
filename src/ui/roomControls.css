@@ -193,7 +193,7 @@
 #diplomacy .dp-court[aria-selected='true'] .dp-banner { filter: none; }
 #diplomacy .dp-rail .dp-court-st.is-offer { color: var(--dp-offer); }
 #diplomacy .dp-rail .dp-court-st.is-war { color: var(--iv-red); }
-#diplomacy #diplomacy-overlay :is(.dp-empty, .dp-deals, .dp-who) {
+#diplomacy #diplomacy-overlay :is(.dp-deals, .dp-who) {
   --fg2: var(--iv-muted);
   --parchment: var(--iv-ink);
   --y-gold-lit: var(--y-gold);
@@ -201,6 +201,13 @@
   color: var(--iv-ink);
   border-radius: 3px;
   box-shadow: var(--iv-shadow);
+}
+#diplomacy .dp-note h3::before {
+  content: '';
+  display: block;
+  height: 18px;
+  margin-bottom: 6px;
+  background: url('./ivory-sprig.svg') center / auto 100% no-repeat;
 }
 #diplomacy .dp-who .dp-who-st { color: var(--iv-blue); }
 #diplomacy .dp-who .dp-who-st.is-war { color: var(--iv-red); }

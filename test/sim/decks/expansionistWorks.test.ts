@@ -263,7 +263,7 @@ describe('the Expansionist batch E4: Outposts', () => {
     // Too far out: refused with the reach.
     worker.col = 8;
     bumpRevision(state);
-    expect(improvementError(state, worker.id, 'outpost')).toBe('(8, 5) is more than 3 hexes beyond your borders');
+    expect(improvementError(state, worker.id, 'outpost')).toBe('This tile is more than 3 hexes beyond your borders');
   });
 
   it('gives a town founded on it the land it claimed, and the town stands in its place', () => {

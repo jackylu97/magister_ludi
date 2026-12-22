@@ -89,18 +89,19 @@ import {
   tileYieldContributions,
   tileYieldLineNodes,
   tileYieldNodes,
+  tileYieldPreview,
 } from './ui/tileReadout';
-import { type Advice, adviceForWork, mountAdvicePanel, mountLensLegend, seatKnowsFinds } from './ui/advicePanel';
+import { type Advice, adviceForWork, mountAdvicePanel, mountLensLegend } from './ui/advicePanel';
 import { explainDiscoveryOffer } from './sim/discoveries';
 import { unitsOnTile } from './sim/units';
 import {
   type LoadResult,
+  AUTOSAVE_SLOT,
   QUICKSAVE_SLOT,
   createAutosaver,
   exportFilename,
   makeSavePayload,
   namedSlotId,
-  newestSlot,
   otherBuildSaves,
   otherBuildSavesNotice,
   readSlot,
@@ -118,7 +119,7 @@ import {
   createSavesPanel,
   downloadJson,
   openSaveStorage,
-  recentWorlds,
+  titleWorlds,
   relativeWhen,
 } from './ui/savesPanel';
 /* The landing's three steps (batch L7, docs/flags.md (yyyy)). The step logic
@@ -1581,18 +1582,8 @@ let suspendGame: (() => void) | null = null;
  * **The title screen's two readings of the shelf**: what Continue says, and what
  * the recent-worlds card lists (batch L7, `docs/flags.md` (yyyy)).
  *
- * Continue is the newest save of any kind — the rolling autosave and a named
- * slot compete on one clock, because "where I was" is a question about time and
- * not about which button wrote it — and it names that world by its leader and
- * its turn, as frame a8 of the Quiet Table boards does. Nothing to resume hides
- * the button rather than disabling it: a first visit should see a menu with
- * nothing dead on it.
- *
- * The panel of recent worlds beside it is the same list, a row a world, newest
- * first, and a row loads. Each row is the leader and the turn; the save's name
- * and how long ago it was saved are on the row's tooltip. Both come out of
- * `recentWorlds` (`savesPanel.ts`), which is the one reading of the shelf
- * either surface makes.
+ * Continue resumes the rolling autosave. The shelf still shows the four
+ * most recent worlds of any kind, even when the autosave is older.
  *
  * A row that has already refused says so (`docs/flags.md` (yyyyy)): the load
  * list marks a broken file by leaving the row standing with the refusal printed
@@ -1602,25 +1593,21 @@ let suspendGame: (() => void) | null = null;
  * mind about a rule may open it again tomorrow.
  */
 function refreshResumeRow(): void {
-  const worlds = recentWorlds(saveStorage);
-  const newest = worlds[0];
-  continueButton.hidden = newest === undefined;
-  // Continue is the shelf's first row wearing a different hat, so it says the
-  // same thing about a save that has already refused: a player who presses it
-  // twice should be told the second time before the press, not after it.
-  const newestRefused = newest !== undefined && refusedSlots.has(newest.slot.id);
+  const { worlds, autosave } = titleWorlds(saveStorage);
+  continueButton.hidden = autosave === undefined;
+  const autosaveRefused = autosave !== undefined && refusedSlots.has(autosave.slot.id);
   continueLabelEl.replaceChildren();
-  if (newest !== undefined && newestRefused) {
-    continueLabelEl.textContent = `${newest.figure} · would not open`;
-  } else if (newest !== undefined) {
+  if (autosave !== undefined && autosaveRefused) {
+    continueLabelEl.textContent = `${autosave.figure} · would not open`;
+  } else if (autosave !== undefined) {
     // The turn is a number, so it is set in the counted face.
     const turn = document.createElement('span');
     turn.className = 'title-figure';
-    turn.textContent = String(newest.slot.turn);
-    continueLabelEl.append(`${newest.figure} · turn `, turn);
+    turn.textContent = String(autosave.slot.turn);
+    continueLabelEl.append(`${autosave.figure} · turn `, turn);
   }
-  continueButton.classList.toggle('is-refused', newestRefused);
-  continueButton.title = newest === undefined ? '' : `Resume “${newest.slot.name}”`;
+  continueButton.classList.toggle('is-refused', autosaveRefused);
+  continueButton.title = autosave === undefined ? '' : `Resume “${autosave.slot.name}”`;
 
   shelfEl.replaceChildren();
   for (const world of worlds) {
@@ -1913,10 +1900,10 @@ landingForm.addEventListener('submit', (event) => {
   void beginGame();
 });
 
-/** Continue: the newest save of any kind, loaded straight (`loadSlotId`). */
+/** Continue: resume the last automatic save (`loadSlotId`). */
 continueButton.addEventListener('click', () => {
   landingErrorEl.hidden = true;
-  loadSlotId(newestSlot(saveStorage)?.id ?? null);
+  if (!continueButton.hidden) loadSlotId(AUTOSAVE_SLOT);
 });
 
 landingLoadButton.addEventListener('click', () => openSaves());
@@ -2200,12 +2187,7 @@ function showTileYields(state: GameState, playerId: number, tile: Tile): void {
   const contributions = tileYieldContributions(state, playerId, tile);
   const shown: Node[] = tileYieldNodes(state, playerId, tile, contributions);
   const rows = tileYieldLineNodes(state, playerId, tile, contributions);
-  if (rows.length > 0) {
-    const lines = document.createElement('ul');
-    lines.className = 'yield-lines';
-    lines.append(...rows);
-    shown.push(lines);
-  }
+  if (rows.length > 0) shown.push(tileYieldPreview(rows));
   setInfoRow(infoYields, shown);
 }
 
@@ -2694,19 +2676,6 @@ function build3DPanel(renderer: Renderer3D): () => void {
       const url = new URL(location.href); url.searchParams.set('light', select.value); history.replaceState(null, '', url);
     };
     lightLabel.append(select); menuExtrasEl.append(lightLabel);
-    const waterLabel = document.createElement('label');
-    waterLabel.textContent = 'Water ';
-    const water = document.createElement('select');
-    water.setAttribute('aria-label', 'Water');
-    for (const [id, name] of [['lapis', 'Lapis'], ['glass', 'Sea glass'], ['current', 'Original']]) {
-      water.add(new Option(name, id));
-    }
-    water.value = new URLSearchParams(location.search).get('water') ?? 'lapis';
-    water.onchange = () => {
-      renderer.setWaterWash(water.value);
-      const url = new URL(location.href); url.searchParams.set('water', water.value); history.replaceState(null, '', url);
-    };
-    waterLabel.append(water); menuExtrasEl.append(waterLabel);
     const resolutionRow = document.createElement('div');
     resolutionRow.className = 'row check';
     const reduced = document.createElement('input');
@@ -3082,19 +3051,11 @@ async function boot(initial: Game | null): Promise<void> {
   // hex the board recommends, for a settler's site or a worker's job.
   const advicePanel = mountAdvicePanel(contextEl.parentElement ?? document.body);
   gameDisposers.push(() => advicePanel.dispose());
-  // The legend of the settler lens or the explorer lens, above the lens button while that lens is up.
+  // Only the settler lens needs a colour key.
   const lensLegend = mountLensLegend(contextEl.parentElement ?? document.body);
   gameDisposers.push(() => lensLegend.dispose());
-  // "Does the seat know a ruin or a camp" is a sweep of the map, so it is asked once for each state and seat.
-  let findsMemo: { revision: number; seat: number; any: boolean } | null = null;
   function showLensLegend(): void {
-    const lens = controls.boardLens();
-    if (lens !== 'explorer') { lensLegend.show(lens === 'settler' ? 'settler' : null); return; }
-    const seat = controls.localPlayerId();
-    if (findsMemo === null || findsMemo.revision !== game.state.revision || findsMemo.seat !== seat) {
-      findsMemo = { revision: game.state.revision, seat, any: seatKnowsFinds(game.state, seat) };
-    }
-    lensLegend.show('explorer', !findsMemo.any);
+    lensLegend.show(controls.boardLens());
   }
 
   function adviceUnder(hover: HoverInfo | null): Advice | null {
@@ -5142,9 +5103,10 @@ async function boot(initial: Game | null): Promise<void> {
     // The Lens button beside End Turn says both, because both are on the
     // board: the lens by name, and the glyphs as a flag beside it. "off" is only
     // honest when neither is up.
-    const chosen = lensButtons.find((option) => option.mode === current);
+    const visible = controls.boardLens();
+    const chosen = lensButtons.find((option) => option.mode === visible);
     lensCurrentEl.textContent =
-      current === 'none' ? (yields ? '—' : 'off') : (chosen?.label ?? 'off');
+      visible === 'none' ? (yields ? '—' : 'off') : (chosen?.label ?? 'off');
     lensYieldsFlagEl.hidden = !yields;
     showLensLegend();
   }
