@@ -32,7 +32,7 @@ body.diplomacy-prototype #sheet { margin:0; padding:0; max-width:none; }
 .dp-court small { display:block; color:#7d7d6c; font-size:10px; margin:4px 0 9px; }
 .dp-court-arrow { color:#8d907d; font-size:22px; }
 .dp-crest { width:39px; height:49px; flex-shrink:0; background:var(--court); color:var(--metal); border:1px solid #585b4930; border-radius:17px 17px 20px 20px; display:grid; place-items:center; box-shadow:inset 0 0 0 3px var(--court),inset 0 0 0 4px var(--metal); }
-.dp-crest>span { font-size:25px; font-family:Georgia,serif; line-height:1; }
+.dp-crest>span { font-size:25px; font-family:var(--face-name); line-height:1; }
 .dp-crest-large { width:65px; height:79px; border-radius:25px 25px 30px 30px; box-shadow:inset 0 0 0 4px var(--court),inset 0 0 0 5px var(--metal); }
 .dp-crest-large>span { font-size:42px; }
 .dp-relation { font-size:10px; color:#54725b; font-weight:600; letter-spacing:.02em; }
@@ -44,7 +44,7 @@ body.diplomacy-prototype #sheet { margin:0; padding:0; max-width:none; }
 .dp-roster-note p { margin:0; }
 .dp-your-stock { margin:0 12px; padding-top:20px; border-top:1px solid #c9c5b1; }
 .dp-your-stock>p:nth-child(2) { font-size:12px; color:#737663; }
-.dp-your-stock strong { font-family:var(--face-mono); font-size:19px; color:#3f483d; font-weight:500; }
+.dp-your-stock strong { font-family:var(--face-num); font-size:19px; color:#3f483d; font-weight:500; }
 .dp-your-stock small { font-size:10px; color:#7c7e6d; line-height:1.7; }
 .dp-courtroom { min-width:0; padding:28px 36px 32px; }
 .dp-audience-head { display:flex; gap:18px; align-items:center; }
@@ -71,23 +71,23 @@ body.diplomacy-prototype #sheet { margin:0; padding:0; max-width:none; }
 .dp-inventories header { padding:14px 0 11px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .dp-inventories h4 { font:400 22px/1.15 var(--face-display); margin:4px 0 0; }
 .dp-inventories header>p { color:#80816e; font-size:10px; margin:0; text-align:right; white-space:nowrap; }
-.dp-inventories header strong { font-family:var(--face-mono); color:#4f584a; font-weight:500; }
+.dp-inventories header strong { font-family:var(--face-num); color:#4f584a; font-weight:500; }
 .dp-inventories header>p>span { margin:0 3px; }
 .dp-resource-list { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
 .dp-resource { min-width:0; display:flex; align-items:center; gap:8px; padding:11px 9px; text-align:left; border:1px solid #d4cfbd; border-radius:4px; background:#f7f4e9; color:#474d3f; }
 .dp-resource:hover { border-color:#8e9a7a; background:#eeefde; }
 .dp-resource[aria-pressed=true] { background:#e4e9d6; border-color:#6f805b; }
-.dp-resource-icon { font-family:Georgia,serif; font-size:23px; color:#9b8650; width:24px; text-align:center; }
+.dp-resource-icon { font-family:var(--face-name); font-size:23px; color:#9b8650; width:24px; text-align:center; }
 .dp-resource>span:nth-child(2) { flex:1; }
 .dp-resource b { display:block; font-size:11px; font-weight:600; }
 .dp-resource small { display:block; font-size:9px; color:#8b8c78; margin-top:3px; }
 .dp-resource .dp-copy { text-align:center; }
-.dp-copy b { font-family:var(--face-mono); font-size:15px; font-weight:500; }
+.dp-copy b { font-family:var(--face-num); font-size:15px; font-weight:500; }
 .dp-copy small { font-size:8px; }
 .dp-check { font-size:14px; color:#849174; width:12px; }
 .dp-gold { display:flex; align-items:center; gap:10px; padding:13px 0 0; font-size:11px; color:#505747; }
 .dp-gold small { display:block; color:#8b8c78; font-size:9px; }
-.dp-gold input { width:74px; background:#fcf9ef; border:1px solid #c6c2ad; border-radius:4px; padding:7px 8px; color:#4c5544; text-align:right; font-family:var(--face-mono); font-size:12px; }
+.dp-gold input { width:74px; background:#fcf9ef; border:1px solid #c6c2ad; border-radius:4px; padding:7px 8px; color:#4c5544; text-align:right; font-family:var(--face-num); font-size:12px; }
 .dp-bank { margin-left:auto; font-size:9px; color:#90907b; }
 .dp-offer { margin-top:24px; background:#eaeadd; border:1px solid #c5c9b3; border-radius:5px; padding:15px 19px; }
 .dp-offer-title { display:flex; justify-content:space-between; }

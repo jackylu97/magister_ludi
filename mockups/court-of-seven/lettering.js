@@ -22,8 +22,8 @@ export async function prepareLettering() {
     }
     const captions = [faces.display, faces.name, faces.ui, faces.num];
     await Promise.allSettled([
-      ...captions.map((font) => document.fonts.load('16px ' + font)),
-      document.fonts.load('600 16px ' + faces.name),
+      ...captions.map((font) => document.fonts.load('16px ' + font, 'A0')),
+      document.fonts.load('600 16px ' + faces.name, 'A0'),
       document.fonts.load('600 16px ' + faces.num),
     ]);
   };

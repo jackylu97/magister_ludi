@@ -9,10 +9,10 @@
 .wonder-plate-eyebrow {
   margin: 0 0 2vh;
   color: var(--plate-gilt-lit);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-name);
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   animation: age-plate-fade 300ms ease-out 200ms both;
 }
 
@@ -75,7 +75,7 @@
   gap: 6px;
   margin-top: 0.6vh;
   color: var(--plate-paper);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   opacity: 0.8;
 }
@@ -93,7 +93,7 @@
   justify-content: center;
   gap: 0 14px;
   margin-top: 1.4vh;
-  font-family: var(--face-card-text);
+  font-family: var(--face-ui);
   font-size: var(--scale-3);
   font-variant-numeric: lining-nums;
   font-weight: 700;
@@ -169,7 +169,7 @@
 
 .wonder-plate-triumph-word {
   color: var(--plate-paper);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   opacity: 0.8;
 }

@@ -117,7 +117,7 @@
   transform: translateY(-50%);
 }
 .archive-title {
-  font: clamp(19px, 1.66vw, 33px)/1.12 var(--face-card-title);
+  font: clamp(19px, 1.66vw, 33px)/1.12 var(--face-name);
   gap: 0.44em;
 }
 .archive-count {
@@ -166,9 +166,7 @@
   opacity: 0.54;
 }
 .archive-empty {
-  font:
-    italic 1em Georgia,
-    serif;
+  font: italic 1em var(--face-display);
   opacity: 0.8;
 }
 [data-theme='cabinet'] .archive-seal {
@@ -208,7 +206,7 @@
   gap: clamp(5px, 1.35vh, 19px);
   justify-items: center;
   color: #ffeac7;
-  font: clamp(13px, 1.04vw, 19px)/1.15 var(--face-card-title);
+  font: clamp(13px, 1.04vw, 19px)/1.15 var(--face-ui);
 }
 [data-theme='tapestry'] .archive-word {
   display: -webkit-box;

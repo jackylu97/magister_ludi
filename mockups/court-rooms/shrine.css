@@ -71,7 +71,7 @@
   transform: scaleX(-1);
 }
 #faith .bo-cap .rt-say {
-  font: 400 clamp(15px, 2vh, 21px)/1.18 var(--face-card-text);
+  font: 400 clamp(15px, 2vh, 21px)/1.18 var(--face-ui);
   color: #ffeed3;
   text-shadow: 0 1px 2px #180a1b;
   text-wrap: balance;
@@ -82,7 +82,7 @@
 }
 #faith .bo-cap .rt-say-lead {
   color: #ffcf7e;
-  font: 500 1.1em/1.1 var(--face-card-title);
+  font: 500 1.1em/1.1 var(--face-name);
   letter-spacing: 0.025em;
   margin-right: 0.38em;
 }

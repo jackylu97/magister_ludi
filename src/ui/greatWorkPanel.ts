@@ -15,6 +15,33 @@ import { element } from './dom';
 import { figure } from './figures';
 import { setDescriptorText } from './keywords';
 
+/** Both views quote the price on input. Use the field's own limits for pointer steps too. */
+export function greatWorkStepper(input: HTMLInputElement, id: string, title: string): HTMLElement {
+  const row = element('span', 'work-points');
+  const label = element('label', undefined, title);
+  label.htmlFor = input.id = id;
+  const less = element('button', 'work-step', '−');
+  const more = element('button', 'work-step', '+');
+  less.type = more.type = 'button';
+  less.setAttribute('aria-label', 'Buy one fewer point');
+  more.setAttribute('aria-label', 'Buy one more point');
+  const sync = () => {
+    less.disabled = input.valueAsNumber <= Number(input.min);
+    more.disabled = input.valueAsNumber >= Number(input.max);
+  };
+  input.addEventListener('input', sync);
+  sync();
+  for (const button of [less, more]) {
+    button.addEventListener('click', () => {
+      if (button === more) input.stepUp();
+      else input.stepDown();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  row.append(label, less, input, more);
+  return row;
+}
+
 /** Keep the rest of the queue when a city starts, changes or stops its contribution. */
 export function greatWorkQueueCommand(playerId: number, city: City, workYield: WorkYield | null): Command {
   const queue = city.queue.filter(item => item.kind !== 'project' || item.id !== 'greatWork');
@@ -102,14 +129,12 @@ export function renderGreatWorkPanel(state: GameState, playerId: number, send: (
     const capital = capitalCityOf(state, playerId);
     if (capital) {
       const purchase = element('div', 'great-work-purchase');
-      const label = element('label', undefined, 'Points to buy ');
       const input = element('input');
       input.type = 'number';
       input.min = '1';
       input.max = String(Math.floor(progress.totalPoints - progress.points));
       input.step = '1';
       input.value = String(Math.min(Number(input.max), Math.ceil(progress.stagePoints - progress.points % progress.stagePoints)));
-      label.append(input);
       const choices = element('div', 'great-work-actions');
       const quote = () => {
         choices.replaceChildren();
@@ -124,7 +149,7 @@ export function renderGreatWorkPanel(state: GameState, playerId: number, send: (
       };
       input.addEventListener('input', quote);
       quote();
-      purchase.append(label, choices);
+      purchase.append(greatWorkStepper(input, 'great-work-points', 'Points to buy'), choices);
       root.append(purchase);
     }
   } else {

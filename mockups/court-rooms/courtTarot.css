@@ -256,7 +256,7 @@
   & .council-label {
     font-size: clamp(10px, calc(var(--council-gov-w) / 15.5), 12px);
     gap: 4px;
-    letter-spacing: 0;
+    letter-spacing: var(--label-spacing);
   }
   & .council-label > span + span::before {
     margin-right: 4px;
@@ -424,7 +424,7 @@
   padding: 0 6px;
   width: 100%;
   box-sizing: border-box;
-  font: 14px/1.17 var(--face-card-text);
+  font: 14px/1.17 var(--face-ui);
   text-align: center;
   color: #2a1a25;
   background: var(--vellum);

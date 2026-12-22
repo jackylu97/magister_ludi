@@ -130,7 +130,7 @@
     color: #f8ce93;
   }
   & .mt-notes dd {
-    font-family: var(--face-num);
+    font-family: var(--face-ui);
     text-align: right;
     margin: 0;
   }
@@ -155,7 +155,7 @@
     display: none;
   }
   & .mt-thresholds, & .mt-marks {
-    font: 600 13px/1.5 var(--face-num);
+    font: 600 13px/1.5 var(--face-ui);
     color: #ffd08a;
   }
   & .mt-notes q {

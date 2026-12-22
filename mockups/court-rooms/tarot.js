@@ -1,5 +1,5 @@
 import { anchor, box, gilt, night } from '../court-of-seven/studio';
-import { panel, text, rhombus, brass, paper, ink, serif, mono } from './print';
+import { panel, text, rhombus, brass, paper, ink, serif, labelFace } from './print';
 import { greatPersonPaintingUrl } from '../../src/ui/greatPersonPaintings';
 
 const suits = {
@@ -74,13 +74,13 @@ function face(p, w, h, card, image) {
   p.fillStyle = paper;
   p.fillRect(35, 698, 530, 97);
   text(p, card.name, 300, 750, 59, ink, serif, 'center', 503);
-  text(p, card.eyebrow.toUpperCase(), 300, 835, 31, paper, mono, 'center', 402);
+  text(p, card.eyebrow.toUpperCase(), 300, 835, 31, paper, labelFace, 'center', 402);
   for (const x of [62, 538]) seal(p, x, 832, 21, brass);
   if (card.revoked) {
     p.filter = 'none';
     p.fillStyle = '#9c3624';
     p.fillRect(0, 388, 600, 86);
-    text(p, 'REVOKED', 300, 431, 48, paper, mono);
+    text(p, 'REVOKED', 300, 431, 48, paper, labelFace);
   }
 }
 function surface(print, paint, draw) {

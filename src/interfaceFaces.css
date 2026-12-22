@@ -1,0 +1,40 @@
+@import './displayFace.css';
+
+/* Mixed lines and editable seeds need both faces in a single text node.
+   Limit these copies of the game's Google Fonts files to decimal digits.
+   All three weights reuse the same URLs as the Latin files in index.html. */
+@font-face {
+  font-family: 'Plex Digits';
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2) format('woff2'),
+    local('Menlo'), local('Consolas'), local('DejaVu Sans Mono');
+  unicode-range: U+0030-0039;
+}
+
+@font-face {
+  font-family: 'Plex Digits';
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgsAXHNk.woff2) format('woff2'),
+    local('Menlo'), local('Consolas'), local('DejaVu Sans Mono');
+  unicode-range: U+0030-0039;
+}
+
+@font-face {
+  font-family: 'Plex Digits';
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgsAXHNk.woff2) format('woff2'),
+    local('Menlo Bold'), local('Consolas Bold'), local('DejaVu Sans Mono Bold');
+  unicode-range: U+0030-0039;
+}
+
+:root {
+  --face-display: 'Plex Digits', 'Newsreader Centred', 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --face-name: 'Plex Digits', Fraunces, Georgia, 'Iowan Old Style', serif;
+  --face-ui: 'Plex Digits', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --face-num: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --label-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}

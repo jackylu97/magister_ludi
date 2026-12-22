@@ -120,7 +120,7 @@
   text-align: center;
   color: #e8c182;
   flex-shrink: 0;
-  font: normal clamp(13px, 1.85cqw, 24px) var(--face-display);
+  font: normal clamp(13px, 1.85cqw, 24px) var(--face-num);
 }
 .tally-portrait {
   box-sizing: border-box;
@@ -139,7 +139,7 @@
   display: block;
   color: #f6c485;
   margin-top: 0.37cqh;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   font: 600 clamp(10px, 1.11cqw, 15px)/1 var(--face-ui);
 }
@@ -208,7 +208,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.41cqw;
-  font: 500 clamp(11px, 1.55cqw, 23px) var(--face-num);
+  font: 500 clamp(11px, 1.55cqw, 23px) var(--face-ui);
 }
 .tally-voices i {
   color: #ffdd95;

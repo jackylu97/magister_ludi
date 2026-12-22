@@ -13,8 +13,7 @@
  * edge at all.
  */
 
-/* The display face's own declaration, with its baseline moved down (batch SS1b). */
-@import '../displayFace.css';
+@import '../interfaceFaces.css';
 
 :root {
   --ink: #1d1a20;
@@ -22,11 +21,6 @@
   --vellum: #dbcfb0;
   --vellum-deep: #c2b18c;
   --parchment: #f7f2e1;
-
-  --face-display: 'Newsreader Centred', 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --face-name: Fraunces, Georgia, 'Iowan Old Style', serif;
-  --face-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --face-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -105,7 +99,7 @@ body {
 #labels .tally {
   transform: translate(0, -50%);
   padding-left: 12px;
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
@@ -188,7 +182,7 @@ body {
 
 #status {
   margin: 2px 0 0;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;

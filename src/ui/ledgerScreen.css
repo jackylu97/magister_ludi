@@ -114,11 +114,11 @@
   margin: 0;
   overflow: hidden;
   color: var(--ldg-fg2);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: var(--inscription-tracking);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -191,11 +191,11 @@
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ldg-fg2);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-name);
-  font-variant-caps: small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 500;
-  letter-spacing: 0.03em;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;

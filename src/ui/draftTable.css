@@ -16,7 +16,6 @@ dialog.dh-table::backdrop {
 }
 .dh-table,
 .offer-overlay.dh-offer {
-  --type: var(--face-card-title, var(--face-display));
   --gold: #f4c673;
   --cream: #fff0cc;
   --grain: url('/terrain-study/gouache-grain.png');
@@ -103,9 +102,9 @@ dialog.dh-table::backdrop {
   & .offer-eyebrow {
     order: -1;
     color: var(--gold);
-    font: 600 clamp(15px, 2.2dvh, 23px)/1.1 var(--type);
-    text-transform: none;
-    letter-spacing: 0.065em;
+    font: 600 clamp(15px, 2.2dvh, 23px)/1.1 var(--face-ui);
+    text-transform: uppercase;
+    letter-spacing: var(--label-spacing);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -333,7 +332,7 @@ dialog.dh-table::backdrop {
   & .dh-class {
     margin-top: -3.4cqw;
     z-index: 1;
-    font: 600 clamp(13px, 5.1cqw, 19px)/1.1 var(--type);
+    font: 600 clamp(13px, 5.1cqw, 19px)/1.1 var(--face-card-title);
     padding: 0.25em 1em 0.23em;
     letter-spacing: 0.025em;
     color: #ffe6ac;
@@ -366,7 +365,7 @@ dialog.dh-table::backdrop {
     clip-path: polygon(0 44%, 47% 44%, 50% 0, 53% 44%, 100% 44%, 100% 56%, 53% 56%, 50% 100%, 47% 56%, 0 56%);
   }
   & .dh-keyword {
-    font: 600 0.9em/1.2 var(--type);
+    font: 600 0.9em/1.2 var(--face-card-title);
     color: var(--paint);
   }
   &[data-kind='discovery'] .dh-effect {
@@ -389,7 +388,7 @@ dialog.dh-table::backdrop {
     margin-top: 2.2cqw;
     padding-top: 2.1cqw;
     border-top: 1px solid #9e602665;
-    font: 600 clamp(13px, 5cqw, 20px)/1.16 var(--type);
+    font: 600 clamp(13px, 5cqw, 20px)/1.16 var(--face-card-title);
     color: var(--paint);
     text-wrap: balance;
   }
@@ -656,7 +655,7 @@ dialog.dh-table::backdrop {
     gap: 5px;
   }
   & .gov-chairs { gap: 7px; }
-  & .gov-label { font: 600 15px/1 var(--type); letter-spacing: .03em; color: #73412c; }
+  & .gov-label { font: 600 15px/1 var(--face-ui); letter-spacing: .03em; color: #73412c; }
   & .gov-chair-row { gap: 5px 9px; }
   & .gov-chair-group { gap: 3px; }
   & .gov-chair {

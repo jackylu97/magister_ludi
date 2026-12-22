@@ -1,4 +1,5 @@
 import { brush } from '../hermes-table/paint';
+import { faces } from '../court-of-seven/lettering';
 
 const inks = {
   ocean: '#284887',
@@ -132,7 +133,7 @@ export function drawWorld(canvas, { map, starts }) {
     p.shadowColor = 'transparent';
     p.fillStyle = '#fff1cc';
     p.textAlign = 'center';
-    p.font = 'bold 30px Georgia';
+    p.font = '600 30px ' + faces.num;
     p.fillText(i + 1, 0, 10);
     p.restore();
   });

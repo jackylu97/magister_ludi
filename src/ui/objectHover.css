@@ -86,10 +86,10 @@
 }
 .object-hover-kind,
 .object-hover .court-paid-label {
-  font: 600 12px/1.1 var(--face-name);
-  font-variant: small-caps;
+  font: 600 12px/1.1 var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   color: var(--iv-blue);
-  letter-spacing: .06em;
 }
 .object-hover-kind::first-letter {
   text-transform: uppercase;
@@ -144,7 +144,7 @@
 }
 .object-hover .court-paid {
   margin-top: 8px;
-  font: 600 13px/1.15 var(--face-num);
+  font: 600 13px/1.15 var(--face-ui);
 }
 .object-hover .rt-n + .yield-mark {
   margin-inline: .12em;

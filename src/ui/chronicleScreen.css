@@ -236,7 +236,7 @@
 
 .chronicle-axis {
   fill: var(--ink-soft);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
 }
 
 .chronicle-rule {
@@ -314,10 +314,10 @@
   display: block;
   margin-bottom: 4px;
   color: var(--chron-fg-2);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: calc(var(--size-note) * var(--chron-k));
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 

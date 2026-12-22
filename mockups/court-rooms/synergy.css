@@ -127,7 +127,7 @@
   border-radius: inherit;
 }
 .syn-name {
-  font: clamp(16px, min(1.65cqw, 3.1cqh), 38px)/1.08 var(--face-card-title);
+  font: clamp(16px, min(1.65cqw, 3.1cqh), 38px)/1.08 var(--face-name);
   text-wrap: balance;
   display: block;
 }
@@ -182,8 +182,8 @@
 }
 .syn-hero .syn-scaler {
   font: 700 0.72em var(--face-ui);
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
-  letter-spacing: 0.14em;
   color: #92472a;
 }
 .syn-copy p:first-letter {
@@ -429,7 +429,7 @@
   align-items: center;
   gap: 0.5em;
   z-index: 4;
-  font: clamp(15px, min(1.51cqw, 2.7cqh), 30px)/1 var(--face-card-title);
+  font: clamp(15px, min(1.51cqw, 2.7cqh), 30px)/1 var(--face-ui);
   white-space: nowrap;
 }
 .syn-n {

@@ -13,6 +13,7 @@ export { createChart } from './rooms';
 import './live.css';
 import '../ui/courtControls.css';
 import '../ui/roomControls.css';
+import '../ui/ivoryControls.css';
 
 export async function mountCourt(options) {
   const $ = (selector) => document.querySelector(selector);

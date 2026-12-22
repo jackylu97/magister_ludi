@@ -136,10 +136,10 @@
 .wv-line {
   margin: 0;
   color: var(--fg2);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -247,11 +247,11 @@
   align-items: center;
   gap: calc(6 * var(--u));
   margin-top: calc(4 * var(--u));
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.14em;
   line-height: 1;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 
@@ -551,7 +551,7 @@
 .wp-name {
   margin: 0;
   color: var(--wp-white);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-name);
   font-size: var(--size-heading);
   font-weight: 400;
   line-height: 1.05;
@@ -648,7 +648,7 @@
 
 .wp-card-parts dd {
   margin: 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -686,7 +686,7 @@
   top: calc((var(--bt) - 16) * var(--u));
   left: 0;
   color: var(--fg2);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
 }
@@ -709,7 +709,7 @@
   top: calc((var(--bt) + var(--bh) / 2) * var(--u));
   left: calc(var(--p) * 1%);
   color: var(--wp-white);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-body);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -1160,7 +1160,7 @@
 
 .ab-past b {
   color: var(--wp-white);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-name);
   font-size: var(--size-body);
   font-weight: 400;
 }
@@ -1218,7 +1218,7 @@ button.ab-work-band[aria-expanded='true'] {
 }
 
 .ab-work-band b {
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-name);
   font-size: var(--size-body);
   font-weight: 400;
 }

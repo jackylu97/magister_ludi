@@ -11,7 +11,7 @@ import {
   reliquaryStamped,
   reliquaryStep,
 } from '../../src/ui/reliquaryScreen';
-import { text, brass, mono } from './print';
+import { text, brass, labelFace } from './print';
 import { cabinet, lectern, leafHeight, leafWidth } from './cabinet';
 import { tarot } from './tarot';
 import { study } from './study';
@@ -117,7 +117,7 @@ export function reliquary({ root, button, $, draw, play, read, presentDraft }) {
         ' / ' +
         cards.length
       : 'THE RELIQUARY';
-    nameplate((p, w, h) => text(p, label, w / 2, h / 2, 38, brass, mono, 'center', w - 24));
+    nameplate((p, w, h) => text(p, label, w / 2, h / 2, 38, brass, labelFace, 'center', w - 24));
     draw();
   }
   function step(dir) {

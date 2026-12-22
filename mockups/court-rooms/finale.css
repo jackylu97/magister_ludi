@@ -85,7 +85,7 @@
     0 4px 24px #18071eb0;
 }
 .cp-result h3 {
-  font: 600 2em var(--type);
+  font: 600 2em var(--face-display);
   color: #ffcf78;
 }
 .cp-result p {
@@ -93,7 +93,7 @@
   font-size: 1.18em;
 }
 .cp-rankings h3 {
-  font: 600 1.2em var(--type);
+  font: 600 1.2em var(--face-display);
   color: var(--gold);
   display: flex;
   align-items: center;
@@ -144,7 +144,7 @@
   border: 2px solid #edb464;
 }
 .cp-rankings span {
-  font: 500 clamp(13px, 1.34vw, 23px)/1.12 var(--face-display);
+  font: 500 clamp(13px, 1.34vw, 23px)/1.12 var(--face-name);
 }
 .cp-rankings b {
   font: 600 1.45em/1 var(--face-num);
@@ -201,7 +201,7 @@
   border-bottom: 1px solid #ac6b46a6;
 }
 .cp-axis h3 {
-  font: 600 1.8em var(--type);
+  font: 600 1.8em var(--face-display);
 }
 .cp-axis button {
   padding: 6px 10px;
@@ -241,7 +241,7 @@
   flex-wrap: wrap;
   justify-content: center;
   margin-top: 10px;
-  font: 600 1.1em var(--type);
+  font: 600 1.1em var(--face-ui);
 }
 .cp-key {
   display: flex;
@@ -251,7 +251,7 @@
 .cp-key label {
   text-align: center;
   color: var(--gold);
-  font: 600 1.55em var(--type);
+  font: 600 1.55em var(--face-ui);
 }
 .cp-key output {
   font-family: var(--face-num);
@@ -290,7 +290,7 @@
   border: 3px solid var(--seat);
 }
 .cp-key span {
-  font: 600 1.15em/1.12 var(--face-display);
+  font: 600 1.15em/1.12 var(--face-name);
 }
 .cp-key span:before {
   display: block;
@@ -313,7 +313,7 @@
   background-image: var(--grain), linear-gradient(130deg, #ffc463, #ffdf91);
 }
 .cp-hint {
-  font: italic 1.2em var(--face-display);
+  font: italic 1.2em var(--face-ui);
 }
 @media (max-width: 960px) {
   .cp-measures {

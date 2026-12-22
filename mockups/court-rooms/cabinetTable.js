@@ -5,7 +5,6 @@ import {
   ball,
   box,
   lathe,
-  pin,
   canvas,
   glow,
   picture,
@@ -17,6 +16,7 @@ import {
 import { interior, cast, shadowPrint } from './interior';
 import { opaque } from '../hermes-table/paint';
 import { bookcase } from './study';
+import { miniatures } from './folio';
 import { pattern, writingKit } from './desk';
 import { candle } from './cabinet';
 import { paperRatio, stockHeight } from './cabinetCards';
@@ -122,31 +122,9 @@ function treasures(g) {
     const shade = glow(g, s * 7, 0.019, 2.14, 2.6, 2.1, '#0a0824', 0.94, false);
     shade.rotation.x = -Math.PI / 2;
   }
-  const globe = anchor(g);
-  globe.scale.setScalar(0.86);
-  lathe(
-    globe,
-    0,
-    0,
-    0,
-    [
-      [0, 0],
-      [0.52, 0],
-      [0.49, 0.1],
-      [0.21, 0.23],
-      [0.082, 0.37],
-      [0.05, 0.66],
-      [0, 0.66],
-    ],
-    gilt,
-  );
-  const frame = anchor(globe, 0, 1.38, 0);
-  frame.rotation.z = -0.42;
-  pin(frame, 0, 0, 0, 0.034, 1.93, gilt);
-  ring(frame, 0, 0, 0, 0.82, 0.067, brass);
-  ring(frame, 0, 0, 0, 0.777, 0.047, gilt).rotation.x = 1.46;
-  ring(frame, 0, 0, 0, 0.734, 0.037, gilt).rotation.y = 1.15;
-  ball(frame, 0, 0, 0, 0.311, 0.311, 0.311, '#2643a0');
+  const hourglass = anchor(g);
+  hourglass.scale.setScalar(2.2);
+  miniatures.glass(anchor(hourglass, 0, 0.431, 0));
   const goblet = anchor(g);
   goblet.scale.setScalar(0.86);
   lathe(
@@ -187,7 +165,7 @@ function treasures(g) {
     );
   }
   for (const [side, item] of [
-    [-1, globe],
+    [-1, hourglass],
     [1, goblet],
   ]) {
     const map = shadowPrint(item, Math.PI / 2);

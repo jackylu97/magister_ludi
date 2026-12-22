@@ -75,7 +75,7 @@ body:is([data-room='title'], [data-room='setup'], [data-room='leaders']) #finish
   display: flex;
   justify-content: center;
   gap: 1em;
-  font: 600 clamp(17px, 1.84vw, 3.3vh)/1 var(--type);
+  font: 600 clamp(17px, 1.84vw, 3.3vh)/1 var(--face-ui);
 }
 #title .ml-ctas a {
   display: grid;

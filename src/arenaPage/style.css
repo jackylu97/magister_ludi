@@ -15,8 +15,7 @@
  * cannot be read down.
  */
 
-/* The display face's own declaration, with its baseline moved down (batch SS1b). */
-@import '../displayFace.css';
+@import '../interfaceFaces.css';
 
 :root {
   --ink: #1d1a20;
@@ -31,11 +30,6 @@
   --teal: #1f8a85;
 
   --sidebar: 400px;
-
-  --face-display: 'Newsreader Centred', 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --face-name: Fraunces, Georgia, 'Iowan Old Style', serif;
-  --face-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --face-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -121,7 +115,7 @@ section > .note,
 }
 
 code {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 10.5px;
   padding: 0 2px;
   background: rgba(29, 26, 32, 0.06);
@@ -173,7 +167,7 @@ code {
 input[type='number'],
 select {
   font: inherit;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   min-width: 0;
@@ -238,7 +232,7 @@ button:disabled {
 
 #run-status,
 #panel-status {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-faint);
@@ -250,7 +244,7 @@ button:disabled {
 
 .progress-line {
   margin: 0 0 2px;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -283,7 +277,7 @@ button:disabled {
 .dirty-list {
   margin: 0;
   padding-left: 16px;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   line-height: 1.6;
@@ -319,7 +313,7 @@ button:disabled {
 }
 
 .run-wall {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   font-weight: 400;
   color: var(--ink-faint);
@@ -327,7 +321,7 @@ button:disabled {
 
 .run-sheet {
   margin: 0 0 7px;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 10.5px;
   line-height: 1.5;
   color: var(--ink-faint);
@@ -369,10 +363,14 @@ td + td {
 .num,
 th.num,
 .seed {
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
+}
+
+th.num {
+  font-family: var(--face-ui);
 }
 
 .seed {
@@ -485,7 +483,7 @@ tr.is-out td {
 }
 
 .knob-count {
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-size: 9.5px;
   letter-spacing: 0;
   color: var(--ink-faint);
@@ -503,7 +501,7 @@ tr.is-out td {
 }
 
 .knob-name {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   color: var(--ink);
   cursor: help;
@@ -535,7 +533,7 @@ tr.is-out td {
 
 /* A list of ids, or a shape this panel cannot type into: shown, never edited. */
 .knob-fixed {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 9.5px;
   line-height: 1.4;
   text-align: right;

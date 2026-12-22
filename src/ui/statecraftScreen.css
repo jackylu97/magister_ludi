@@ -114,8 +114,7 @@
 }
 
 /* The totals line (frame N4): one fine line of eight figures at the head's
-   right, the six yields, a hairline, then happiness and authority. The card
-   typeface, the yields' lit inks, a small mark each. No boxes and no bars. */
+   right, the six yields, a hairline, then happiness and authority. */
 .council-totals {
   display: flex;
   align-items: center;
@@ -136,7 +135,7 @@
   align-items: center;
   gap: 5px;
   color: var(--fg);
-  font-family: var(--face-card-text);
+  font-family: var(--face-num);
   font-size: var(--size-heading);
   font-variant-numeric: lining-nums;
   font-weight: 700;
@@ -194,7 +193,7 @@
   border-radius: 3px;
   background: rgba(127, 208, 108, 0.2);
   color: #9be08a;
-  font-family: var(--face-card-text);
+  font-family: var(--face-num);
   font-size: var(--size-body);
   font-style: normal;
   font-variant-numeric: lining-nums;
@@ -274,11 +273,11 @@
   height: 18px;
   overflow: hidden;
   color: var(--council-gilt);
-  font-family: var(--face-num);
-  font-size: var(--size-note);
-  letter-spacing: 0.05em;
-  line-height: 18px;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
+  font-size: var(--size-note);
+  line-height: 18px;
   white-space: nowrap;
 }
 
@@ -424,7 +423,7 @@
 .orders-nodoctrine {
   margin: 10px 0 0;
   color: var(--fg2);
-  font-family: var(--face-card-text);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   line-height: 1.3;
 }
@@ -564,11 +563,11 @@
   transform: translateX(-50%);
   background: #231f28;
   color: var(--council-gilt);
-  font-family: var(--face-num);
-  font-size: var(--size-note);
-  letter-spacing: 0.04em;
-  line-height: 18px;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
+  font-size: var(--size-note);
+  line-height: 18px;
   white-space: nowrap;
 }
 
@@ -679,13 +678,15 @@
 
 .council-empty-type {
   color: rgba(232, 195, 94, 0.55);
-  font-family: var(--face-card-title);
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-heading);
 }
 
 .council-empty-words {
   color: rgba(239, 230, 205, 0.6);
-  font-family: var(--face-card-text);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   font-style: italic;
   line-height: 1.3;
@@ -774,11 +775,11 @@
   gap: 8px;
   min-width: 0;
   color: var(--council-gilt);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -959,7 +960,7 @@
   gap: 3px;
   width: 104px;
   color: #cfc6ad;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   line-height: 1.35;
   text-align: center;
@@ -984,7 +985,9 @@
 
 .council-pile-name {
   color: var(--council-gilt);
-  font-family: var(--face-card-title);
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-body);
 }
 
@@ -1060,7 +1063,7 @@
 .orders-hand-empty {
   margin: 12px 0 0;
   color: var(--fg2);
-  font-family: var(--face-card-text);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
 }
 
@@ -1069,8 +1072,7 @@
 /* Three tabs in the band (ruled 2026-11-25, option A of the quest-list
    mock-up): Orders, Commissions and Charters, each with its count in tabular
    mono. On the dark cloth a tab is a quiet outline, and the chosen one is
-   the binder's gilt chip. The band's label is set in mono capitals, so the
-   tabs set their own face. */
+   the binder's gilt chip. The tabs keep their original case. */
 .council-tabs {
   display: flex;
   flex: none;
@@ -1165,7 +1167,7 @@
 .council-shelf-empty {
   margin: 12px 0 0;
   color: var(--fg2);
-  font-family: var(--face-card-text);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
 }
 
@@ -1236,10 +1238,10 @@
 
 .council-slip-new {
   color: var(--rubric);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
 .council-slip-row {
@@ -1329,10 +1331,10 @@
 .council-slip-met {
   flex: none;
   color: var(--deep-gilt);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 600;
-  letter-spacing: 0.04em;
 }
 
 /* A charter whose thing is researched, in every town, or open: verdigris. */
@@ -1445,7 +1447,7 @@
 .orders-veil-title {
   margin: 0;
   color: var(--y-gold-lit);
-  font-family: var(--face-card-title);
+  font-family: var(--face-display);
   font-size: var(--scale-3);
   font-weight: 400;
 }
@@ -1515,7 +1517,7 @@
 
 .orders-chip em {
   color: rgba(247, 242, 225, 0.6);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-style: normal;
   font-variant-numeric: tabular-nums;
@@ -1622,7 +1624,7 @@
   border-radius: 2px;
   background: var(--parchment);
   color: var(--ink);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
   line-height: 16px;
@@ -1631,7 +1633,7 @@
 
 .orders-binder-none {
   color: var(--fg2);
-  font-family: var(--face-card-text);
+  font-family: var(--face-ui);
   font-size: var(--size-body);
 }
 
@@ -1814,7 +1816,7 @@
   font-family: var(--face-ui);
   font-size: var(--size-ui-small, 12px);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   white-space: nowrap;
 }

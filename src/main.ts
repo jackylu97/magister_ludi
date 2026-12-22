@@ -43,6 +43,7 @@ import './ui/draftTable.css';
 import './field.css';
 import './ui/boardControls.css';
 import './ui/objectHover.css';
+import './ui/ivoryControls.css';
 import { getMapSize } from './sim/mapgen';
 import { NEW_WORLD } from './sim/mapgenData';
 import { type Game, dispatch } from './sim/game';

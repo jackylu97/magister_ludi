@@ -76,7 +76,7 @@ describe('the spectate page is a root page', () => {
     // is tabular mono. A column of scores that jitters as digits change width
     // cannot be read down, and reading it down is the whole point.
     expect(style).toContain('tabular-nums');
-    expect(style).toContain('--face-mono');
+    expect(style).toContain('--face-num');
   });
 });
 

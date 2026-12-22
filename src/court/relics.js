@@ -8,7 +8,7 @@ import {
   reliquaryStamped,
   reliquaryStep,
 } from '../ui/reliquaryScreen';
-import { text, brass, mono } from '../../mockups/court-rooms/print';
+import { text, brass, labelFace } from '../../mockups/court-rooms/print';
 import { cabinet, lectern, leafHeight, leafWidth } from '../../mockups/court-rooms/cabinet';
 import { tarot } from '../../mockups/court-rooms/tarot';
 import { study } from '../../mockups/court-rooms/study';
@@ -105,7 +105,7 @@ function collection({ root, button, $, draw, play, read, game }) {
     const label = item
       ? (family ? family.toUpperCase() + 'S' : 'LEGACIES') + '  ·  ' + (index + 1) + ' / ' + cards.length
       : 'THE RELIQUARY';
-    nameplate((p, w, h) => text(p, label, w / 2, h / 2, 38, brass, mono, 'center', w - 24));
+    nameplate((p, w, h) => text(p, label, w / 2, h / 2, 38, brass, labelFace, 'center', w - 24));
     draw();
   }
   function step(dir) {

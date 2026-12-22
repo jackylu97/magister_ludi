@@ -264,8 +264,8 @@ describe('the card faces', () => {
   });
 
   it('sets the two tokens, each with a real fallback stack', () => {
-    expect(fonts).toMatch(/--face-card-text: 'EB Garamond', [^;]*, serif;/);
-    expect(fonts).toMatch(/--face-card-title: 'IM Fell English SC', 'IM Fell English', [^;]*, serif;/);
+    expect(fonts).toMatch(/--face-card-text: 'Plex Digits', 'EB Garamond', [^;]*, serif;/);
+    expect(fonts).toMatch(/--face-card-title: 'Plex Digits', 'IM Fell English SC', 'IM Fell English', [^;]*, serif;/);
   });
 
   it('loads them only with the card: the face imports its sheet, and the sheet the fonts', () => {

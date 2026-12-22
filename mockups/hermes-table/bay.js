@@ -279,14 +279,10 @@ function beacon(g) {
   pin(drum, 0, 2.778, 0, 0.444, 0.37, stone, 'MATTE', 12, 0.385);
   pin(drum, 0, 2.993, 0, 0.476, 0.084, ochre, 'MATTE', 12);
   pin(drum, 0, 3.095, 0, 0.328, 0.156, gold, 'METAL', 12, 0.178);
-  // An armillary light, a nod to the fourth-age painting.
-  const orb = anchor(drum, 0, 3.616, 0);
-  ring(orb, 0, 0, 0, 0.506, 0.055, gold, 'METAL', 32);
-  ring(orb, 0, 0, 0, 0.463, 0.044, '#fac252', 'METAL', 32).rotation.set(0.21, 1.14, -0.18);
-  ring(orb, 0, 0, 0, 0.558, 0.048, '#ffce76', 'METAL', 32).rotation.set(1.27, 0.12, 0.46, 'ZXY');
-  ball(orb, 0, 0, 0, 0.211, 0.211, 0.211, '#fff8ba', 'FLAT');
-  glow(orb, 0, 0, 0.54, 2.4, 2.4, '#ffb22f', 0.99);
-  star(orb, 0, 0.011, 0.567, 0.214, '#fffad1', 4, 0.35, 'FLAT');
+  const light = anchor(drum, 0, 3.378, 0);
+  ball(light, 0, 0, 0, 0.211, 0.211, 0.211, '#fff8ba', 'FLAT');
+  glow(light, 0, 0, 0.54, 2.4, 2.4, '#ffb22f', 0.99);
+  star(light, 0, 0.011, 0.567, 0.214, '#fffad1', 4, 0.35, 'FLAT');
   for (const i of [-1, 1]) {
     box(drum, 0.813 * i, 0.653, -0.34, 0.51, 1.306, 0.84, ochre);
     box(drum, 0.813 * i, 1.31, -0.34, 0.593, 0.07, 0.91, stone);

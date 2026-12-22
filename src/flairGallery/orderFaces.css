@@ -34,7 +34,7 @@
   max-width: var(--order-face-width, 210px);
   margin-top: 16px;
   color: rgba(247, 242, 225, 0.78);
-  font-family: var(--face-ui, 'Instrument Sans', system-ui, sans-serif);
+  font-family: var(--face-ui);
   font-size: 12.5px;
   line-height: 1.4;
 }
@@ -58,7 +58,7 @@
   max-width: 100%;
   margin: 12px 0 0;
   overflow-x: auto;
-  font-family: var(--face-num, 'IBM Plex Mono', ui-monospace, monospace);
+  font-family: var(--face-ui);
   font-size: 12px;
   line-height: 1.5;
   white-space: pre-wrap;

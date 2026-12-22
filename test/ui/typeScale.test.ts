@@ -115,15 +115,6 @@ const UNDER_THE_FLOOR: Record<string, string> = {
   '.rel-wheel-of': 'SVG text in the pantheon wheel’s 100-unit box, drawn at the wheel’s scale',
 };
 
-/**
- * The retired orders screen's labels (`.sc-*` in `style.css`). The new orders
- * screen (batch SS10 part 2) does not use them; they are drawn now only by the
- * flair gallery's chair row (`chairs.ts`) and by the Faith sheet's Bonuses
- * cards (`.sc-card-type`). They are at the floor, and keep the mono capitals
- * until those two surfaces are redrawn.
- */
-const OLD_SCREEN_LABEL = (selector: string): boolean => selector.startsWith('.sc-');
-
 describe('the type scale (ruled 2026-11-25 and 2026-11-26)', () => {
   const small = scaleSizes(STYLE, 'small');
   const large = scaleSizes(STYLE, 'large');
@@ -253,13 +244,12 @@ describe('the type scale (ruled 2026-11-25 and 2026-11-26)', () => {
     }
   });
 
-  it('sets no label in mono capitals: a label is in small capitals of the names face', () => {
+  it('keeps capital labels out of the number face', () => {
     // The Type and Main boards: a tracked mono label is one of the looks the
     // redesign leaves behind. Mono stays for figures.
     const caps: string[] = [];
     for (const [path, css] of Object.entries(SHEETS)) {
       for (const { selector, body } of rules(css)) {
-        if (OLD_SCREEN_LABEL(selector) || path.endsWith('statecraftScreen.css')) continue;
         if (/text-transform:\s*uppercase/.test(body) && /var\(--face-num\)/.test(body)) {
           caps.push(`${path.replace('../../', '')}: ${selector}`);
         }

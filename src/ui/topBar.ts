@@ -740,20 +740,28 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
   /** The line last written, so a render that changes nothing rebuilds nothing. */
   let writtenTurnLine = '';
 
+  /** Only the Roman numeral uses the number face. */
+  function ageLabel(className: string, label: string): HTMLElement {
+    const split = label.lastIndexOf(' ') + 1;
+    const node = element('span', className, label.slice(0, split));
+    node.append(element('span', 'era-number', label.slice(split)));
+    return node;
+  }
+
   function writeTurnLine(line: TurnLine): void {
     if (line.spoken === writtenTurnLine) return;
     writtenTurnLine = line.spoken;
     const parts: Node[] = [element('span', 'status-turn', line.turn)];
-    const part = (className: string, text: string): void => {
+    const part = (node: HTMLElement): void => {
       const dot = element('span', 'status-sep', '·');
       dot.setAttribute('aria-hidden', 'true');
-      parts.push(dot, element('span', className, text));
+      parts.push(dot, node);
     };
     if (line.waiting !== null) {
-      part('status-waiting', line.waiting);
+      part(element('span', 'status-waiting', line.waiting));
     } else {
-      part('status-age', line.age);
-      if (line.left !== null) part('status-left', line.left);
+      part(ageLabel('status-age', line.age));
+      if (line.left !== null) part(element('span', 'status-left', line.left));
     }
     turnItem.replaceChildren(...parts);
     turnItem.setAttribute('aria-label', line.spoken);
@@ -779,7 +787,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
 
     const head = element('div', 'info-card-head');
     head.append(element('span', 'info-card-name', 'The Age of the World'));
-    head.append(element('span', 'info-card-kind', `Æra ${eraNumeral(age)}`));
+    head.append(ageLabel('info-card-kind', `Æra ${eraNumeral(age)}`));
     box.append(head);
 
     if (countdown) {
@@ -822,7 +830,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
       row.classList.toggle('is-earned', seat.id === localPlayerId());
       row.append(element('span', 'meter-line-source', seatName(state, seat.id)));
       row.append(
-        element('span', 'meter-line-value', `Æra ${eraNumeral(highestAge(seat.techsResearched))}`),
+        ageLabel('meter-line-value', `Æra ${eraNumeral(highestAge(seat.techsResearched))}`),
       );
       seats.append(row);
     }

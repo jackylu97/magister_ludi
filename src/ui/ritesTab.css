@@ -237,7 +237,7 @@
 
 .rt-bank-rate {
   color: var(--fg2);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   font-weight: 500;
 }
@@ -251,10 +251,8 @@
   padding-left: calc(12 * var(--u));
   border-left: 1px solid var(--rt-gilt-line);
   color: var(--fg2);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-body);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
 }
 
 /* --- the panel --------------------------------------------------------------- */
@@ -552,7 +550,7 @@
   border-radius: 99px;
   background: var(--rt-night);
   color: var(--y-gold-lit);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -634,7 +632,7 @@
   display: inline-flex;
   align-items: baseline;
   color: var(--y-faith-lit);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-body);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -767,10 +765,8 @@
 
 .rt-al-small {
   color: rgba(247, 242, 225, 0.78);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-body);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
   line-height: 1;
 }
 
@@ -822,7 +818,7 @@
   z-index: 1;
   padding: 0 6px;
   color: var(--parchment);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--rt-size-say);
   line-height: 1.05;
   text-align: center;
@@ -832,7 +828,7 @@
   display: block;
   margin-top: 3px;
   color: var(--y-gold-lit);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   line-height: 1.15;
 }
@@ -863,7 +859,7 @@
   min-width: 0;
   margin: 0;
   color: rgba(247, 242, 225, 0.86);
-  font-family: var(--face-card-text, var(--face-ui));
+  font-family: var(--face-ui);
   font-size: var(--rt-size-say);
   line-height: 1.15;
   text-align: center;
@@ -871,7 +867,7 @@
 
 .rt-say-lead {
   color: var(--parchment);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-name);
   font-weight: 400;
   letter-spacing: 0.02em;
 }
@@ -914,11 +910,9 @@
   border-radius: 4px;
   background: rgba(22, 19, 24, 0.72);
   color: var(--y-gold-lit);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-name);
-  font-variant-caps: all-small-caps;
   font-weight: 600;
-  letter-spacing: 0.06em;
   line-height: 1.15;
   white-space: nowrap;
   transition:
@@ -1078,7 +1072,7 @@
   place-items: center;
   min-height: 2.15em;
   margin-top: calc(5 * var(--u));
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-name);
   font-size: var(--size-body);
   font-weight: 400;
   line-height: 1.05;
@@ -1099,7 +1093,7 @@
 .rt-tablet-kept {
   overflow: hidden;
   color: var(--ink-soft);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   text-overflow: ellipsis;
   white-space: nowrap;

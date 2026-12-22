@@ -1,7 +1,6 @@
 .court-page {
   --gold: #f4c673;
   --cream: #fff0cc;
-  --type: var(--face-card-title, var(--face-display));
   --shine: inset 0 0 0 1px #d48746, inset 0 0 0 4px #56252c, inset 0 0 0 5px #d89650a6;
   --relief: 1px 3px 0 #1e0d1c, 3px 8px 18px #0d071c75;
   color: var(--cream);
@@ -73,7 +72,7 @@
   border-color: #f5ba64;
 }
 .court-page .cp-action {
-  font: 600 1.25em/1.1 var(--type);
+  font: 600 1.25em/1.1 var(--face-ui);
 }
 .court-page :is(.cp-button, .cp-action):hover:not(:disabled) {
   filter: brightness(1.18);
@@ -151,8 +150,13 @@
 }
 .cp-kicker {
   color: var(--gold);
-  font: 600 1.1em/1.2 var(--type);
-  letter-spacing: 0.04em;
+  font: 600 1.1em/1.2 var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+}
+:is(#setup, #leaders) .cp-bar > .cp-kicker {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
 }
 .cp-foot {
   display: flex;

@@ -101,7 +101,7 @@ body[data-room='payouts'] :is(#chamber, #finish) {
     0 4px 8px #130e26ac;
   color: #fff0cc;
   padding: 0.4em 0.82em 0.4em 0.51em;
-  font: 600 clamp(13px, 1.3vw, 20px) var(--type);
+  font: 600 clamp(13px, 1.3vw, 20px) var(--face-name);
 }
 #payouts .pay-town::after {
   content: '';
@@ -302,12 +302,12 @@ body[data-room='payouts'] :is(#chamber, #finish) {
 }
 .pay-overline {
   font: 700 0.78em/1.4 var(--face-ui);
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
-  letter-spacing: 0.18em;
   color: var(--gold);
 }
 .pay-by {
-  font: 550 1.07em/1.25 var(--type);
+  font: 550 1.07em/1.25 var(--face-ui);
   border-top: 1px solid #dcab5c88;
   padding-top: 0.35em;
 }
@@ -324,7 +324,7 @@ body[data-room='payouts'] :is(#chamber, #finish) {
 .pay-tick {
   padding: 11px 16px;
   gap: 7px;
-  font: 600 1.13em/1.3 var(--type);
+  font: 600 1.13em/1.3 var(--face-ui);
   white-space: nowrap;
 }
 .pay-tick b {
@@ -368,7 +368,7 @@ body[data-room='payouts'] :is(#chamber, #finish) {
   flex: 1;
   text-align: center;
   color: #ffdeaf;
-  font: 500 1.1em/1.26 var(--face-display);
+  font: 500 1.1em/1.26 var(--face-ui);
 }
 .pay-info input {
   width: 100%;

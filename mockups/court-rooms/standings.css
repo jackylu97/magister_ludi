@@ -83,7 +83,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  font: 500 clamp(13px, 1.07vw, 16px) var(--face-num);
+  font: 500 clamp(13px, 1.07vw, 16px) var(--face-ui);
   color: #ebca95;
 }
 #standings a {
@@ -166,7 +166,7 @@
   border-radius: 5px;
   border: 1px solid #bc83446b;
   background: #190f1d;
-  font: 500 clamp(12px, 1.03vw, 16px) var(--face-num);
+  font: 500 clamp(12px, 1.03vw, 16px) var(--face-ui);
 }
 #st-hint {
   position: absolute;

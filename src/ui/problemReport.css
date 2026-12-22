@@ -43,7 +43,7 @@
 
 .report-summary {
   min-height: 0;
-  font: 400 var(--size-label) / 1.45 var(--face-num);
+  font: 400 var(--size-label) / 1.45 var(--face-ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -60,7 +60,7 @@
 /* The build, the save version and the turn: figures, so the mono face. */
 .report-facts {
   margin: 0;
-  font: 400 var(--size-note) var(--face-num);
+  font: 400 var(--size-note) var(--face-ui);
   font-variant-numeric: tabular-nums;
   color: var(--ink-faint);
 }
@@ -82,7 +82,7 @@
 
 /* The file's size, once it is known. Empty until then, so it takes no room. */
 .report-size {
-  font: 500 var(--size-label) var(--face-num);
+  font: 500 var(--size-label) var(--face-ui);
   font-variant-numeric: tabular-nums;
 }
 

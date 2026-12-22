@@ -134,9 +134,9 @@
 
 .lc-deck-suit {
   margin-top: 3px;
-  font-family: var(--face-display);
+  font-family: var(--face-ui);
   font-size: var(--scale-minus-2);
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--lc-fg2);
 }
@@ -156,10 +156,10 @@
 /* --- an ability and a unique --- */
 .lc-eyebrow {
   margin: 0 0 4px;
-  font-family: var(--face-display);
+  font-family: var(--face-ui);
   font-weight: 500;
   font-size: var(--scale-minus-2);
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--lc-fg2);
 }

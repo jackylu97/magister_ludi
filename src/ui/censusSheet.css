@@ -273,10 +273,10 @@
 .census-book {
   margin: 0;
   color: var(--y-gold-lit);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 
@@ -502,7 +502,7 @@
 }
 
 .census-triumph-pays {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-body);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

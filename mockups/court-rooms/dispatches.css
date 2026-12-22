@@ -108,7 +108,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
 #leader .lc-eyebrow {
   font: 700 clamp(10px, 0.9vw, 14px)/1.25 var(--face-ui);
   color: #963718;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 #war .declaration-date {
@@ -138,7 +138,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
 #declaration-effects {
   margin: auto;
   max-width: 28em;
-  font: 400 clamp(16px, min(1.55vw, 2.45vh), 21px)/1.3 var(--face-display);
+  font: 400 clamp(16px, min(1.55vw, 2.45vh), 21px)/1.3 var(--face-ui);
   text-wrap: balance;
 }
 .declaration-actions {
@@ -226,7 +226,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
   text-shadow: 0 2px 4px #1c0c22;
 }
 #leader .leader-identity h2 {
-  font: 400 clamp(23px, min(2.65vw, 4.1vh), 44px)/0.99 var(--face-display);
+  font: 400 clamp(23px, min(2.65vw, 4.1vh), 44px)/0.99 var(--face-name);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -234,7 +234,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
   margin-top: 0.54em;
   color: #ffcf78;
   font: 600 clamp(11px, 1vw, 16px)/1 var(--face-ui);
-  letter-spacing: 0.18em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 #leader .leader-canton {
@@ -258,7 +258,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
   color: var(--lc-fg);
   text-align: left;
   padding: 1.25em 1.55em;
-  font: 400 clamp(14px, min(1.22vw, 2.15vh), 19px)/1.22 var(--face-display);
+  font: 400 clamp(14px, min(1.22vw, 2.15vh), 19px)/1.22 var(--face-ui);
   min-height: 86%;
 }
 .leader-wings.abilities {
@@ -292,7 +292,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
 }
 #leader .lc-block-name {
   margin: 0.19em 0 0.25em;
-  font: 600 1.45em/1 var(--type);
+  font: 600 1.45em/1 var(--face-name);
   color: #421820;
   text-wrap: balance;
 }
@@ -376,7 +376,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
   width: 2em;
 }
 #leader .lc-deck-name {
-  font: 600 1.35em/1.1 var(--type);
+  font: 600 1.35em/1.1 var(--face-name);
   color: #ffdf9c;
 }
 #leader .lc-deck-suit {
@@ -387,7 +387,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
   display: block;
   margin: 0.86em auto auto;
   width: fit-content;
-  font: italic 400 1.24em/1.3 var(--face-display);
+  font: italic 400 1.24em/1.3 var(--face-ui);
   color: #ffedcc;
   text-shadow:
     0 2px 4px #100926,
@@ -397,7 +397,7 @@ body:is([data-room='war'], [data-room='leader']) #finish {
 }
 #leader .leader-settle b {
   margin-left: 0.35em;
-  font: 600 1.05em var(--type);
+  font: 600 1.05em var(--face-ui);
   color: #ffd679;
 }
 @media (max-height: 630px) and (min-width: 901px) {

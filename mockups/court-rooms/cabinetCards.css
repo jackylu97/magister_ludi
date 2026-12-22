@@ -132,8 +132,8 @@
   align-items: center;
   gap: 0.52em;
   font: 650 clamp(12px, min(1.02cqw, 1.85cqh), 21px) var(--face-ui);
-  letter-spacing: 0.13em;
   color: #91e9d3;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 .cab-synergies:before {

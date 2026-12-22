@@ -17,7 +17,7 @@ import { buildError } from '../sim/tech';
 import { techDef } from '../sim/techData';
 import { technologyOfferError } from '../sim/researchOffers';
 import { leaderDef } from '../sim/leaderData';
-import { greatWorkQueueCommand } from '../ui/greatWorkPanel';
+import { greatWorkQueueCommand, greatWorkStepper } from '../ui/greatWorkPanel';
 import { leaderPortraitUrl, leaderPortraitFace } from '../ui/leaderPortraits';
 import { element as el } from '../ui/dom';
 import { yieldMarkNode } from '../ui/yieldMark';
@@ -294,8 +294,6 @@ export function greatWork(root, { game, draw, close }) {
       Math.ceil(progress.stagePoints - (progress.points % progress.stagePoints)),
     );
     input.step = '1';
-    const label = el('label', '', 'Buy points');
-    label.append(input);
     const pay = el('div', 'aw-pay');
     function quote() {
       pay.replaceChildren();
@@ -327,7 +325,7 @@ export function greatWork(root, { game, draw, close }) {
     }
     input.oninput = quote;
     quote();
-    buy.append(label, pay);
+    buy.append(greatWorkStepper(input, 'aw-points', 'Buy points'), pay);
     detail.append(buy);
   }
   function boons() {

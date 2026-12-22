@@ -147,7 +147,7 @@
 .scaler-tick-name {
   font-family: var(--face-ui);
   font-size: var(--scale--1, 12px);
-  letter-spacing: 0.09em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   opacity: 0.78;
 }
@@ -156,7 +156,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.12em;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--scale-3, 20px);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -284,7 +284,7 @@
   font-family: var(--face-ui);
   font-size: var(--scale--1, 12px);
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 
@@ -348,7 +348,7 @@
 .payout-result-detail {
   margin-top: 3px;
   color: var(--y-gold-lit, #e9c877);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--scale--1, 12px);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;

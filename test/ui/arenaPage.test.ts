@@ -100,7 +100,7 @@ describe('the arena page is a root page', () => {
   it('owns its own stylesheet, and every figure on it is tabular mono', () => {
     expect(main).toContain("import './style.css'");
     expect(style).toContain('tabular-nums');
-    expect(style).toContain('--face-mono');
+    expect(style).toContain('--face-num');
   });
 
   it('opens on the ruling’s own defaults: seventy-five turns, five games', () => {

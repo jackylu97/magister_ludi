@@ -356,11 +356,16 @@ describe("the sheet's controls", () => {
       const transform = declaration(selector, 'text-transform') ?? 'none';
       expect(`${selector}: ${transform}`).toBe(`${selector}: none`);
     }
-    // The tabs' controls (the tablets, the towns, the altar, "Light the best",
-    // the portraits, the chips, the next belief) have their own stylesheets,
-    // which shout nowhere.
+    // Only headings and short labels can change case. Check each selector
+    // so a new control cannot pick up capitals by accident.
+    const labels = ['.sp-head', '.sp-three-cell span', '.sp-th', '.bo-stat-label', '.bo-hd', '.bo-ghost-title'];
     for (const sheet of ['ritesTab.css', 'spreadTab.css', 'bonusesTab.css']) {
-      expect(source(sheet).replace(/\/\*[\s\S]*?\*\//g, ''), sheet).not.toMatch(/text-transform/);
+      const css = source(sheet).replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const rule of css.matchAll(/([^{}]+)\{([^{}]*text-transform[^{}]*)\}/g)) {
+        expect(labels, sheet).toContain(rule[1]!.trim());
+        expect(rule[2]).toContain('var(--face-ui)');
+        expect(rule[2]).toContain('letter-spacing: var(--label-spacing)');
+      }
     }
   });
 

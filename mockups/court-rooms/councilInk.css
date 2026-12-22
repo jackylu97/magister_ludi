@@ -1,5 +1,4 @@
-/* Leave the names in small caps. Give numbers an even baseline and the
-   spacing of the interface rather than the lettering on the tarot prints. */
+/* Align the figures in the totals and on the cards below. */
 #orders
   :is(
     .council-total-fig,
@@ -114,7 +113,7 @@
   border-bottom: 1px solid #9c724b;
   margin: 16px 0 5px;
   padding-bottom: 5px;
-  font: 21px var(--face-card-title);
+  font: 21px var(--face-name);
 }
 .strength-source {
   padding: 5px 0;

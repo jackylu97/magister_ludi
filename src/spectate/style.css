@@ -14,8 +14,7 @@
  * between a candidate and its arithmetic.
  */
 
-/* The display face's own declaration, with its baseline moved down (batch SS1b). */
-@import '../displayFace.css';
+@import '../interfaceFaces.css';
 
 :root {
   --ink: #1d1a20;
@@ -29,11 +28,6 @@
   --refused: #a4522e;
 
   --sidebar: 470px;
-
-  --face-display: 'Newsreader Centred', 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --face-name: Fraunces, Georgia, 'Iowan Old Style', serif;
-  --face-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --face-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -142,7 +136,7 @@ body {
 
 input,
 select {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   padding: 5px 7px;
@@ -182,7 +176,7 @@ button:disabled {
 
 #clock {
   margin-left: auto;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--ink-soft);
@@ -195,7 +189,7 @@ button:disabled {
   align-items: baseline;
   gap: 7px;
   padding: 2px 0;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
 }
@@ -240,7 +234,7 @@ button:disabled {
 
 #feed-count {
   margin-left: auto;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   color: var(--ink-faint);
 }
@@ -275,7 +269,7 @@ button:disabled {
 }
 
 .entry .turn {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-faint);
@@ -306,7 +300,7 @@ button:disabled {
 
 .entry .score {
   margin-left: auto;
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--chosen);
@@ -351,9 +345,13 @@ table.candidates th {
 table.candidates th.num,
 table.candidates td.num {
   text-align: right;
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
   width: 68px;
+}
+
+th.num {
+  font-family: var(--face-ui);
 }
 
 table.candidates td {
@@ -398,7 +396,7 @@ table.candidates tr.struck td {
 }
 
 .terms li .t-value {
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
   flex: 0 0 auto;
 }

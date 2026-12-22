@@ -24,9 +24,8 @@
  * descender still fits inside the content area. Only the line box moves: the
  * letters, their size and their width do not change.
  *
- * `--face-display` names 'Newsreader Centred' first and Google's own
- * 'Newsreader' second. If these files ever stop loading, the text falls back
- * to Google's Newsreader, which is the look of batch SS1 and nothing worse.
+ * For letters, `--face-display` prefers 'Newsreader Centred'. Google's
+ * Newsreader is the fallback. Only decimal digits use IBM Plex Mono.
  * Safari does not read `ascent-override` today, so there the text keeps
  * batch SS1's position.
  *

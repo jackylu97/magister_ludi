@@ -10,8 +10,7 @@
  * cascade.
  */
 
-/* The display face's own declaration, with its baseline moved down (batch SS1b). */
-@import '../displayFace.css';
+@import '../interfaceFaces.css';
 
 :root {
   --ink: #2f2b32;
@@ -21,10 +20,6 @@
   --paper: #f1e7cd;
   --crimson: #b35843;
   --teal: #477f7e;
-
-  --face-display: 'Newsreader Centred', 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --face-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --face-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 * {
@@ -80,7 +75,7 @@ body {
 }
 
 #masthead code {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 12px;
 }
 
@@ -112,7 +107,7 @@ body {
 #labels .meta {
   display: block;
   margin-top: 1px;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 10px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
@@ -199,7 +194,7 @@ body {
 
 #status {
   margin: 2px 0 0;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;

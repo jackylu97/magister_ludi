@@ -2,7 +2,7 @@ import { ALL_TECH_IDS, techDef } from '../../src/sim/techData';
 import { setKeywordOpener } from '../../src/ui/keywords';
 import { stamp } from './engravings';
 import { createTechTree } from '../../src/ui/techTree';
-import { anchor, ball, pin, rod, ring, star, tau } from '../court-of-seven/studio';
+import { anchor, ball, pin, rod } from '../court-of-seven/studio';
 import { opaque } from '../hermes-table/paint';
 import { starChart } from './firmament';
 import { recordedTurns, restoreRoom } from './checkpoint';
@@ -12,28 +12,6 @@ import './observatory.css';
 const gold = '#ffbd50',
   copper = '#bd5625',
   blue = '#183178';
-
-export function armillary(g) {
-  pin(g, 0, 0.08, 0, 0.65, 0.16, copper, 'METAL', 32, 0.56);
-  pin(g, 0, 0.2, 0, 0.56, 0.12, gold, 'METAL', 32, 0.23);
-  pin(g, 0, 0.45, 0, 0.12, 0.5, gold);
-  ball(g, 0, 0.44, 0, 0.22, 0.14, 0.22, copper);
-  const globe = anchor(g, 0, 1.55, 0);
-  ring(globe, 0, 0, 0, 0.97, 0.065, gold);
-  globe.rotation.z = -0.38;
-  pin(globe, 0, 0, 0, 0.032, 2.32, gold);
-  ball(globe, 0, 1.12, 0, 0.092, 0.092, 0.092, gold);
-  ball(globe, 0, 0, 0, 0.49, 0.49, 0.49, blue, 'GEM', 32);
-  star(globe, 0, 0, 0.497, 0.28, '#ffcd68', 8, 0.35);
-  for (const tilt of [0.15, 1.56, 2.2]) {
-    const band = ring(globe, 0, 0, 0, 0.86, 0.047, gold);
-    band.rotation.set(tilt, tilt === 0.15 ? 1.1 : 0.16, 0);
-  }
-  for (let i = 0; i < 36; i++) {
-    const a = (i * tau) / 36;
-    ball(globe, 0.97 * Math.sin(a), 0.97 * Math.cos(a), 0.064, 0.023, 0.023, 0.02, copper);
-  }
-}
 
 function telescope(g) {
   for (const [x, z] of [
@@ -67,7 +45,6 @@ function telescope(g) {
 export function observatory(rail, chart) {
   const desk = writingDesk();
   const sky = opaque(desk.scene, 0, 0, -800, 32, 16, starChart());
-  const sphere = desk.prop(armillary, 0.23);
   const lens = desk.prop(telescope, 0.25);
   return (renderer) => {
     const { top, height } = rail.getBoundingClientRect();
@@ -76,7 +53,6 @@ export function observatory(rail, chart) {
     const field = chart.getBoundingClientRect();
     sky.position.set(innerWidth / 2 + unit * 5, -field.top - field.height / 2, -800);
     const scale = innerWidth > 850 ? Math.min(height * 0.46, innerWidth * 0.046) : 0;
-    sphere(innerWidth * 0.065, innerHeight - height * 0.2, scale, 0.15);
     lens(innerWidth * 0.93, innerHeight - height * 0.19, scale, -0.4);
     desk.render(renderer, top);
   };

@@ -23,7 +23,7 @@ import { ledger as binding, pattern } from './desk';
 import { interior } from './interior';
 import { balance } from './audienceHall';
 import { candle } from './cabinet';
-import { armillary } from './observatory';
+import { flask } from './archiveScenes';
 
 const brass = '#cd792f',
   gold = '#ffbf55',
@@ -196,7 +196,11 @@ const exhibits = {
   food: harvest,
   production: mill,
   culture: lyre,
-  science: armillary,
+  science(g) {
+    const bottle = anchor(g);
+    bottle.scale.setScalar(3);
+    flask(anchor(bottle, 0, 0.41, 0));
+  },
   faith: altar,
 };
 

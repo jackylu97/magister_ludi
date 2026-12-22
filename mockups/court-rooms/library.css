@@ -71,7 +71,7 @@
   height: min(76vh, 65vw, 1130px);
   position: relative;
   color: var(--text);
-  font: 400 clamp(17px, min(1.5vw, 2.6vh), 27px)/1.38 var(--face-display);
+  font: 400 clamp(17px, min(1.5vw, 2.6vh), 27px)/1.38 var(--face-ui);
 }
 .lib-leaf {
   padding: min(4.2%, 5vh) 4.8% min(3.9%, 4.8vh);
@@ -90,7 +90,7 @@
   column-gap: 10%;
 }
 .lib-head {
-  font: 600 clamp(14px, 1.4vw, 23px)/1.1 var(--type);
+  font: 600 clamp(14px, 1.4vw, 23px)/1.1 var(--face-ui);
   letter-spacing: 0.12em;
   color: var(--rubric);
 }
@@ -141,7 +141,7 @@
     inset 0 0 0 4px #ffc15c94,
     1px 3px #451222,
     2px 9px 12px #10081477;
-  font: 600 clamp(17px, 1.5vw, 22px)/1.25 var(--type);
+  font: 600 clamp(17px, 1.5vw, 22px)/1.25 var(--face-ui);
 }
 #compendium .lib-pull:hover {
   filter: brightness(1.2);
@@ -160,7 +160,7 @@
   max-height: none;
   padding: clamp(20px, 3.5vh, 34px) clamp(21px, 2.2vw, 38px);
   color: var(--text);
-  font: 400 clamp(17px, 1.36vw, 21px)/1.3 var(--face-display);
+  font: 400 clamp(17px, 1.36vw, 21px)/1.3 var(--face-ui);
   border-radius: 5px;
   border: 4px solid #7a2722;
   outline: 1px solid #f1b15d;
@@ -206,7 +206,7 @@
   box-shadow: 1px 2px #391523;
 }
 #compendium :is(.lib-back, .lib-up) {
-  font: 600 0.88em var(--type);
+  font: 600 0.88em var(--face-ui);
   color: var(--rubric);
 }
 #compendium .lib-up {
@@ -305,7 +305,7 @@
   padding-bottom: 0.2em;
   color: var(--rubric);
   border-bottom: 1px solid var(--rule);
-  font: 600 1.1em/1.1 var(--type);
+  font: 600 1.1em/1.1 var(--face-ui);
 }
 #compendium .lib-group:first-child {
   margin-top: 0;
@@ -323,7 +323,7 @@
 .lib-count,
 .lib-folio {
   color: var(--sepia);
-  font: 600 0.95em/1.22 var(--type);
+  font: 600 0.95em/1.22 var(--face-ui);
 }
 .lib-count {
   display: flex;
@@ -487,7 +487,7 @@
   padding-top: 0.06em;
 }
 .lib-eyebrow {
-  font: italic 400 1.08em/1.25 var(--face-display);
+  font: italic 400 1.08em/1.25 var(--face-ui);
   color: var(--sepia);
   text-wrap: balance;
   padding-top: 0.32em;
@@ -643,7 +643,7 @@
   align-items: baseline;
 }
 .lib-facts dt {
-  font: 600 0.91em/1.2 var(--type);
+  font: 600 0.91em/1.2 var(--face-ui);
   color: var(--sepia);
 }
 .lib-facts dd {
@@ -671,7 +671,7 @@
 .lib-clauses .lib-subtitle {
   list-style: none;
   padding-left: 0;
-  font: 600 1em var(--type);
+  font: 600 1em var(--face-ui);
   margin: 0.88em 0 0.28em;
   color: var(--rubric);
 }
@@ -718,7 +718,7 @@
   margin-bottom: 0.5em;
 }
 #compendium .pamphlet-nav {
-  font: 600 0.95em var(--type);
+  font: 600 0.95em var(--face-ui);
   color: var(--rubric);
   border-color: var(--rule);
 }

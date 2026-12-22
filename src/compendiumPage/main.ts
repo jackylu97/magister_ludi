@@ -30,6 +30,7 @@
  */
 
 import '../style.css';
+import '../ui/ivoryControls.css';
 import { DEFAULT_ENTRY, renderCompendium, sectionOfId } from '../ui/compendium';
 
 const body = document.getElementById('compendium-body');

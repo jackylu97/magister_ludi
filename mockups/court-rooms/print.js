@@ -4,7 +4,7 @@ export const ink = '#342133',
   paper = '#fff0ce',
   brass = '#f4bd64';
 export const serif = faces.name,
-  mono = faces.num;
+  labelFace = faces.ui;
 export function text(p, words, x, y, size, color = ink, font = serif, align = 'center', width = 2000) {
   p.font = size + 'px ' + font;
   p.fillStyle = color;

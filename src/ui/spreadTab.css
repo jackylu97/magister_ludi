@@ -428,7 +428,9 @@
   gap: calc(8 * var(--u));
   margin: 0 0 calc(8 * var(--u));
   color: var(--y-gold-lit);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-name);
   font-weight: 400;
   line-height: 1;
@@ -438,7 +440,7 @@
 .sp-head-note {
   overflow: hidden;
   color: rgba(239, 230, 205, 0.7);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
@@ -564,7 +566,7 @@
 .sp-card-title {
   margin: 0;
   color: var(--parchment);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-name);
   font-size: var(--size-heading);
   font-weight: 400;
   line-height: 1.05;
@@ -573,7 +575,7 @@
 .sp-sub {
   margin: calc(2 * var(--u)) 0 0;
   color: var(--fg2);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
 }
 
@@ -637,7 +639,7 @@
   gap: calc(10 * var(--u));
   padding: calc(1.5 * var(--u)) 0 calc(1.5 * var(--u)) calc(16 * var(--u));
   color: var(--fg2);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
 }
 
@@ -681,10 +683,10 @@
 
 .sp-three-cell span {
   color: var(--fg2);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
 }
 
 .sp-needs {
@@ -771,11 +773,11 @@
 .sp-th {
   padding-top: 0;
   color: var(--fg2);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 600;
-  letter-spacing: 0.06em;
 }
 
 .sp-td {

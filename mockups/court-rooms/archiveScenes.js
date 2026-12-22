@@ -40,7 +40,7 @@ export function base(g, w, h, map) {
     box(g, w / 2, h / 2 + s * (h / 2 - 0.095), -0.08, w - 0.24, 0.026, 0.05, brass, 0.01, metal);
   }
 }
-function seal(g) {
+export function seal(g) {
   const a = anchor(g);
   a.rotation.z = 0.16;
   for (let i = 0; i < 2; i++) {
@@ -53,7 +53,7 @@ function seal(g) {
   ring(a, 0, -0.068, 0.185, 0.129, 0.019, red);
   star(a, 0, -0.068, 0.22, 0.092, gold);
 }
-function flask(g) {
+export function flask(g) {
   // Opaque strokes of lapis and pale enamel stand in for the liquid and glass.
   lathe(
     g,

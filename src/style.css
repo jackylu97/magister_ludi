@@ -9,8 +9,8 @@
  *
  * The voices, one rule each:
  *   · Newsreader announces: the title, the sheet titles, the turn card.
- *   · Fraunces names: cities, terrain, panel titles, and the small-caps labels.
- *   · Instrument Sans works: every sentence and button.
+ *   · Fraunces names cities, leaders, units and technologies.
+ *   · Instrument Sans sets labels, sentences and buttons.
  *   · IBM Plex Mono counts: every number, always tabular.
  *
  * Where this departs from the specimen it is for HUD density: the specimen sets
@@ -20,8 +20,7 @@
  * splash — a control panel that sits crooked reads as broken, not as played.
  */
 
-/* The display face's own declaration, with its baseline moved down (batch SS1b). */
-@import './displayFace.css';
+@import './interfaceFaces.css';
 
 :root {
   color-scheme: light;
@@ -242,12 +241,6 @@
   --advice-learning: var(--y-sci);
   --advice-learning-lit: var(--y-sci-lit);
 
-  /* --- faces ------------------------------------------------------------ */
-  --face-display: 'Newsreader Centred', 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --face-name: Fraunces, Georgia, 'Iowan Old Style', serif;
-  --face-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --face-num: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
   /* --- the type scale (ruled 2026-11-25 and 2026-11-26, `docs/flags.md`) ----
      Two sets of sizes. The window's width alone decides which one is in
      force, at the same width as `LARGE_WINDOW_MIN_WIDTH` in `councilLayout.ts`.
@@ -423,20 +416,14 @@ body {
   outline-offset: 2px;
 }
 
-/* A small label: the name of a section, or a fact. It used to be a tracked
-   mono capital line set over a heading (the critique's "eyebrow"). Since batch
-   SS1 it is the Type board's label: the names face's small caps, in faded ink.
-   It never stands over a heading. A fact about a heading goes under it, and a
-   line that only repeated the heading, or was flavour in the place of a label,
-   is gone. The class keeps its old name, because three hundred rules and
-   tests know it. A label is never red. */
+/* Labels share the same tracking even when a panel changes their size. */
 .eyebrow {
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   font-weight: 400;
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.04em;
   line-height: 1.3;
   color: var(--ink-faint);
 }
@@ -826,7 +813,7 @@ body {
   background: var(--ink);
   color: var(--parchment);
   border-top: var(--border) solid var(--ink);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   letter-spacing: 0.04em;
   white-space: pre-wrap;
@@ -967,10 +954,10 @@ body {
 }
 
 .tier-rule-new {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
-  letter-spacing: 0.04em;
   color: var(--vermilion);
 }
 
@@ -1078,11 +1065,11 @@ body {
   border-radius: 999px;
   background: var(--vermilion);
   color: var(--parchment);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.1em;
 }
 
 /* A renderer that could not start says so here, where the player is looking. */
@@ -1093,7 +1080,7 @@ body {
   border-radius: var(--radius-sm);
   background: var(--vermilion);
   color: var(--parchment);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   line-height: 1.45;
   white-space: pre-wrap;
@@ -1590,7 +1577,7 @@ body {
 
 .meter-line-value {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -1778,11 +1765,11 @@ body {
 
 .toast-turn {
   flex: none;
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.04em;
   color: var(--ink-faint);
 }
 
@@ -1959,7 +1946,7 @@ button.toast:active {
 .log-entry-turn {
   flex: none;
   min-width: 18px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -2170,7 +2157,7 @@ button.log-entry:active {
 /* The tick occupies its row whether or not it is shown, so choosing a lens
    never shuffles the list under the pointer. */
 .lens-option-tick {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
   color: var(--vermilion);
@@ -2349,11 +2336,11 @@ button.log-entry:active {
 
 .hud-card label {
   width: 34px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -2369,7 +2356,7 @@ button.log-entry:active {
   border-radius: var(--radius-sm);
   background: #fffdf4;
   color: var(--ink);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
 }
@@ -2468,7 +2455,6 @@ button.log-entry:active {
   background: rgba(247, 242, 225, 0.1);
 }
 
-/* "Turn 14" counts, so it is mono. */
 .status-turn {
   font-family: var(--face-ui);
   font-size: var(--size-label);
@@ -2481,20 +2467,19 @@ button.log-entry:active {
   color: var(--on-ink-soft);
 }
 
-/* The world's age is a name, so it is in the naming face. */
 .status-age {
-  font-family: var(--face-name);
-  font-variation-settings: 'opsz' 90;
+  font-family: var(--face-ui);
   font-weight: 600;
-  font-size: var(--size-body);
-  letter-spacing: -0.01em;
+  font-size: var(--size-label);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   line-height: 1.1;
 }
 
 /* The turns left before the age closes, in the quiet good ink: it is the last
    window in which a wager staked on this age can still be met. */
 .status-left {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -2613,7 +2598,7 @@ button.seat:active {
 /* The 3D renderer's own stats line: numbers, therefore mono. */
 #stats {
   margin: 4px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -2671,17 +2656,17 @@ button.seat:active {
 }
 
 .info-list dt {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
 .info-list dd {
   margin: 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
 }
@@ -3213,7 +3198,7 @@ kbd {
 
 .empire-line-turns {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: var(--size-label);
   line-height: 16px;
@@ -3315,7 +3300,7 @@ kbd {
 
 #research-figures,
 #culture-figures {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: var(--size-label);
 }
@@ -3386,7 +3371,7 @@ kbd {
   border: 0;
   background: none;
   color: var(--ink);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -4013,7 +3998,7 @@ body:has(.empire-corner.is-open) #hud-commissions {
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   color: var(--ink-soft);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   text-align: left;
   cursor: pointer;
@@ -4089,7 +4074,7 @@ body:has(.empire-corner.is-open) #hud-commissions {
 
 .goal-note {
   margin: 2px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   line-height: 1.3;
   color: var(--ink-soft);
@@ -4316,11 +4301,11 @@ body:has(.empire-corner.is-open) #hud-commissions {
 /* The Lens's two lines: a mono eyebrow that never changes, then what the
    board is showing. */
 .turn-tool-label {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
 
@@ -4342,11 +4327,11 @@ body:has(.empire-corner.is-open) #hud-commissions {
   padding: 1px 3px;
   border: 1.5px solid currentColor;
   border-radius: 4px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--y-food);
 }
 
@@ -4487,7 +4472,7 @@ body:has(.city-mode:not([hidden])) .hud-turn-tools {
   border-radius: 999px;
   background: var(--vermilion);
   color: #fff;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -5268,7 +5253,7 @@ body.has-diplomatic-offers .end-turn-list {
 .city-banner-production {
   padding-left: 8px;
   border-left: 2px solid rgba(247, 242, 225, 0.3);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: #d9c99a;
@@ -5478,11 +5463,11 @@ body.has-diplomatic-offers .end-turn-list {
 .city-mode h3,
 #unit-panel h3 {
   margin: 14px 0 6px;
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   font-weight: 400;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   line-height: 1.2;
   color: var(--ink-faint);
 }
@@ -5649,11 +5634,11 @@ body.has-diplomatic-offers .end-turn-list {
 }
 
 .city-head-fact-word {
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   color: var(--ink-soft);
 }
 
@@ -6180,7 +6165,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
   justify-content: center;
   gap: 3px;
   width: var(--city-chip-w);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -6245,11 +6230,11 @@ body:has(.city-mode:not([hidden])) #hud-context {
 .city-faith-list-head,
 .city-faith-rites-head {
   margin: 6px 0 2px;
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   color: var(--ink-soft);
 }
 
@@ -6310,7 +6295,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
 
 /* A family of specialists: its figures in the mono. */
 .city-item-chip.is-specialist {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
 }
@@ -6360,7 +6345,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
 
 .city-route-pays {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -6475,16 +6460,16 @@ body:has(.city-mode:not([hidden])) #hud-context {
 }
 
 .city-meter-name {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
 .city-meter-rate {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -6507,7 +6492,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -6677,7 +6662,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
 
 .city-prod-turns {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -6743,11 +6728,11 @@ body:has(.city-mode:not([hidden])) #hud-context {
    first, because the tabs already left the air. */
 .city-shelf-head {
   margin: 8px 0 1px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -6940,12 +6925,12 @@ body:has(.city-mode:not([hidden])) #hud-context {
 .city-size {
   display: inline-block;
   margin-top: 2px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -7039,7 +7024,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
 
 .city-modifier-effect {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
@@ -7075,11 +7060,11 @@ body:has(.city-mode:not([hidden])) #hud-context {
 }
 
 .city-yield-label {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -7162,7 +7147,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
   border-radius: var(--radius-sm);
   background: var(--parchment);
   color: var(--y-gold);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -7408,7 +7393,7 @@ body:has(.city-mode:not([hidden])) #hud-context {
    beside it: the cost is what the row *is*, and this is a note about how far
    along the town is. */
 .city-queue-banked {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-faint, var(--ink-soft));
@@ -7584,10 +7569,10 @@ p.city-trade-link {
   align-items: baseline;
   gap: 2px 8px;
   margin: 2px 0 1px;
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.04em;
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 500;
   font-size: var(--size-label);
   color: var(--ink-soft);
@@ -7690,7 +7675,7 @@ p.city-trade-link {
    same element on both ends, so the two always look alike. */
 .refusal-mark {
   margin: 0 1px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-style: normal;
   font-weight: 600;
@@ -7734,7 +7719,7 @@ p.city-trade-link {
   align-items: baseline;
   gap: 6px;
   margin: 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -8012,7 +7997,7 @@ p.city-trade-link {
 }
 
 .city-not-yet-count {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -8125,7 +8110,7 @@ p.city-trade-link {
   margin: 6px 0 0;
   padding-top: 5px;
   border-top: 1px solid var(--rule);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -8144,17 +8129,17 @@ p.city-trade-link {
   justify-content: space-between;
   gap: 8px;
   margin: 7px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
 }
 
 .info-card-adds-label {
   font-weight: 600;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
 }
 
 /* A city-screen note in the hover card (batch UX7), where a native tooltip
@@ -8213,7 +8198,7 @@ p.city-trade-link {
 
 .city-rite-kept-left {
   display: block;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -8317,7 +8302,7 @@ p.city-trade-link {
 }
 .city-levy-cost {
   margin: 5px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -8355,11 +8340,11 @@ p.city-trade-link {
 .unit-owner {
   display: inline-block;
   margin-top: 2px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--unit-color, var(--ink-soft));
 }
 
@@ -8415,17 +8400,17 @@ p.city-trade-link {
 }
 
 .unit-stat-label {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
 .unit-note {
   margin: 9px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -8446,11 +8431,11 @@ p.city-trade-link {
 
 .unit-ledger-heading {
   margin: 6px 0 2px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-faint);
 }
 
@@ -8496,11 +8481,11 @@ p.city-trade-link {
 
 .unit-trait-source {
   display: block;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.06em;
   color: var(--deck-charter);
 }
 
@@ -8512,7 +8497,7 @@ p.city-trade-link {
   margin: 9px 0 0;
   padding-left: 7px;
   border-left: 2px solid var(--lapis);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -8540,7 +8525,7 @@ p.city-trade-link {
    of the two is ever on a given verb. */
 .unit-action-note {
   flex: 0 0 auto;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -8710,7 +8695,7 @@ p.city-trade-link {
   flex: none;
   align-self: center;
   margin: 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   letter-spacing: 0.04em;
   color: rgba(247, 242, 225, 0.45);
@@ -8765,7 +8750,7 @@ p.city-trade-link {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--parchment);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -8835,11 +8820,11 @@ p.city-trade-link {
 
 .tech-plan-label {
   flex: none;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.08em;
   color: var(--gilt);
 }
 
@@ -8913,7 +8898,7 @@ p.city-trade-link {
 }
 
 .tech-plan-turns {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: rgba(247, 242, 225, 0.55);
@@ -9097,11 +9082,11 @@ p.city-trade-link {
   align-items: center;
   gap: 6px;
   margin: 0 0 3px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 600;
-  letter-spacing: 0.08em;
   line-height: 1.2;
   color: var(--advice-ink);
 }
@@ -9329,7 +9314,7 @@ p.city-trade-link {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-family: var(--face-display);
+  font-family: var(--face-num);
   font-size: 210px;
   line-height: 1;
   letter-spacing: 0.05em;
@@ -9439,16 +9424,21 @@ p.city-trade-link {
 
 /* ÆRA I — the age numerals, gilt, letterspaced like an inscription. */
 .tech-era {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-ui);
   font-weight: 500;
-  letter-spacing: 0.1em;
   color: var(--gilt);
 }
 
+.era-number {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
 .tech-era-name {
-  font-family: var(--face-display);
+  font-family: var(--face-name);
   font-style: italic;
   font-size: var(--size-ui);
   color: rgba(247, 242, 225, 0.6);
@@ -9563,7 +9553,7 @@ p.city-trade-link {
   display: flex;
   gap: 8px;
   margin-top: 2px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   letter-spacing: 0.04em;
 }
@@ -9623,7 +9613,7 @@ p.city-trade-link {
   height: 15px;
   border: 1px solid rgba(247, 242, 225, 0.4);
   border-radius: 3px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
 }
@@ -9656,7 +9646,7 @@ p.city-trade-link {
 }
 
 .tech-unlock-note {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   color: rgba(247, 242, 225, 0.5);
 }
@@ -9867,12 +9857,12 @@ p.city-trade-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-ui);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.08em;
   color: var(--deck-charter-lit);
 }
 
@@ -9900,12 +9890,12 @@ p.city-trade-link {
   border-radius: 999px;
   background: #241e1a;
   color: var(--deck-charter-lit);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.06em;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
   cursor: pointer;
   animation: tech-tab-in 200ms ease-out both;
@@ -10002,11 +9992,11 @@ p.city-trade-link {
 }
 
 .tech-lead small {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.06em;
 }
 
 .tech-lead b {
@@ -10039,12 +10029,12 @@ p.city-trade-link {
   align-items: center;
   gap: 5px;
   margin-top: 3px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
   line-height: 1.3;
-  letter-spacing: 0.06em;
   color: var(--deck-charter-lit);
 }
 
@@ -10113,11 +10103,11 @@ p.city-trade-link {
 .turn-splash-eyebrow {
   display: block;
   margin-top: 5px;
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   line-height: 1;
-  letter-spacing: 0.06em;
   color: var(--deck-charter-lit);
 }
 
@@ -10269,21 +10259,21 @@ p.city-trade-link {
    thing: a label for everything under it. */
 .combat-comparison {
   margin: 0 0 6px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
 .combat-head {
   margin: 0 0 6px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -10312,11 +10302,11 @@ p.city-trade-link {
 
 /* "You" and "Them" (Quiet Table, build stage 3), with the unit's name under. */
 .combat-strength-label {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -10408,7 +10398,7 @@ p.city-trade-link {
 /* The figure and its band. Tabular, like every number in this interface. */
 .combat-damage {
   white-space: nowrap;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -10464,7 +10454,7 @@ p.city-trade-link {
 
 .combat-after {
   white-space: nowrap;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -10473,7 +10463,7 @@ p.city-trade-link {
 /* The itemisation under the trade: terrain, fortification, the river. */
 .combat-note {
   margin: 6px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   letter-spacing: 0.04em;
   color: var(--ink-soft);
@@ -10700,11 +10690,11 @@ p.city-trade-link {
 .info-card-kind {
   flex: none;
   order: -1;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.04em;
   color: var(--iv-blue);
 }
 
@@ -10715,7 +10705,7 @@ p.city-trade-link {
   align-items: baseline;
   gap: 8px;
   margin-top: 3px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -10770,11 +10760,11 @@ p.city-trade-link {
 }
 
 .info-card-stat-label {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -10823,7 +10813,7 @@ p.city-trade-link {
 /* Done, in hand, or the reducer's own sentence about why not. */
 .info-card-state {
   margin: 6px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -10867,7 +10857,7 @@ p.city-trade-link {
    any of six would be the card colouring gold green. */
 .unit-card-payoff {
   margin: 3px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -10893,7 +10883,7 @@ p.city-trade-link {
    same sentence as a refusal in the city queue and was a second vermilion. */
 .unit-card-blocked {
   margin: 5px 0 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   letter-spacing: 0.04em;
 }
@@ -10903,11 +10893,11 @@ p.city-trade-link {
    room for. */
 .info-card-heading {
   margin: 8px 0 3px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-faint);
 }
 
@@ -10935,7 +10925,7 @@ p.city-trade-link {
   height: 15px;
   border: 1px solid var(--ink-line);
   border-radius: 3px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
 }
@@ -10981,7 +10971,7 @@ p.city-trade-link {
 
 .info-card-gift-note {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -11093,7 +11083,7 @@ p.city-trade-link {
 
 /* The queue row's schedule, beside its price: both figures, both mono. */
 .city-queue-turns {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-faint);
@@ -11655,7 +11645,7 @@ p.city-trade-link {
   border-radius: 50%;
   background: var(--ink);
   color: var(--parchment);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
 }
@@ -11670,7 +11660,7 @@ p.city-trade-link {
 /* The payoff is the number the empire receives, so it is set the way every
    other number in this interface is: mono and tabular. */
 .offer-payoff {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-name);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -11883,7 +11873,7 @@ p.city-trade-link {
 }
 
 .offer-chair-words {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
@@ -12255,12 +12245,12 @@ p.city-trade-link {
   gap: 6px;
   margin-top: auto;
   padding-top: 0.5em;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: max(10px, 0.76em);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.14em;
   color: var(--card-ink, var(--ink));
 }
 
@@ -12464,12 +12454,12 @@ p.city-trade-link {
 
 .suit-row-meta {
   flex: none;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -12699,11 +12689,11 @@ p.city-trade-link {
   border-radius: 3px;
   background: var(--ink);
   color: var(--parchment);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 500;
-  letter-spacing: 0.04em;
 }
 
 .save-badge[hidden] {
@@ -12712,13 +12702,13 @@ p.city-trade-link {
 
 .save-when {
   margin-left: auto;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   color: var(--ink-soft);
 }
 
 .save-meta {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   letter-spacing: 0.02em;
   color: var(--ink-soft);
@@ -13253,7 +13243,7 @@ p.city-trade-link {
   align-items: center;
   gap: 4px 8px;
   margin: 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -13399,7 +13389,7 @@ p.city-trade-link {
    tilt — a seal is pressed on to finish something, and this finished nothing. */
 .sc-slot-struck {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   line-height: 1;
   color: var(--vermilion);
@@ -13407,10 +13397,10 @@ p.city-trade-link {
 }
 
 .sc-slot-type {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ink-faint);
 }
@@ -13572,11 +13562,11 @@ p.city-trade-link {
 }
 
 .sc-chair-empty .sc-slot-empty {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-style: normal;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -13911,10 +13901,10 @@ p.city-trade-link {
 }
 
 .sc-card-type {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.13em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: currentColor;
 }
@@ -14098,11 +14088,11 @@ p.city-trade-link {
   padding: 1px 7px;
   border: var(--border-thin) solid var(--ink-line);
   border-radius: 999px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink-soft);
 }
@@ -14371,7 +14361,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 }
 
 .faith-rite-chip-kept {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -14418,7 +14408,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 
 .faith-rite-say-leave {
   margin-left: auto;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   color: var(--ink-soft);
 }
@@ -14443,11 +14433,11 @@ button.faith-rite-chip:hover:not(.is-on) {
   padding: 5px 10px;
   border-bottom: 1px solid rgba(29, 26, 32, 0.15);
   background: var(--parchment);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -14567,7 +14557,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   border-radius: 3px;
   background: var(--teal);
   color: #fff;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
 }
@@ -14588,7 +14578,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 }
 
 .faith-town-left {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -14604,7 +14594,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -14741,7 +14731,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 }
 
 .faith-line-bank {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-body);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -14794,10 +14784,10 @@ button.faith-rite-chip:hover:not(.is-on) {
 
 .faith-head-facts {
   margin: 0;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
-  letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
 
@@ -14826,11 +14816,11 @@ button.faith-rite-chip:hover:not(.is-on) {
 }
 
 .faith-town-th {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.05em;
   color: var(--ink-soft);
 }
 
@@ -15030,7 +15020,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 }
 
 .faith-card-size {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
@@ -15129,14 +15119,6 @@ button.faith-rite-chip:hover:not(.is-on) {
 .inscription {
   font-variant-caps: small-caps;
   letter-spacing: var(--inscription-tracking);
-}
-
-/* The era band and the poster's stamp share the inscription's tracking. The
-   eyebrow and the popover title left this list in batch SS1: both are now set
-   in the names face (see `.eyebrow` and `.popover-title`). */
-.tech-era,
-.marquee-stamp {
-  letter-spacing: calc(var(--inscription-tracking) * 1.7);
 }
 
 /* --- the corner star ------------------------------------------------------
@@ -15737,7 +15719,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 .rel-wheel-of {
   font-family: var(--face-ui);
   font-size: 3.1px;
-  letter-spacing: calc(var(--inscription-tracking) * 1.7);
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   text-anchor: middle;
   dominant-baseline: central;
@@ -15767,11 +15749,11 @@ button.faith-rite-chip:hover:not(.is-on) {
 
 .city-buildable-eyebrow {
   margin-left: 6px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.06em;
   color: var(--deep-gilt);
 }
 
@@ -15890,11 +15872,11 @@ button.faith-rite-chip:hover:not(.is-on) {
   border-radius: 999px;
   background: none;
   color: var(--badge-ink, var(--ink-soft));
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: calc(0.78rem * var(--offer-scale, 1));
   font-weight: 600;
-  letter-spacing: 0.05em;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -15968,7 +15950,7 @@ button.faith-rite-chip:hover:not(.is-on) {
    than it, because they are two voices — what the person said, and what they
    did. Mono, like every other note this interface sets small. */
 .offer-footnote {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: calc(0.62rem * var(--offer-scale, 1));
   line-height: 1.3;
   letter-spacing: 0.02em;
@@ -16027,10 +16009,10 @@ button.faith-rite-chip:hover:not(.is-on) {
 .triumph-eyebrow {
   margin: 2px 0 0;
   color: var(--ink-faint);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
 }
 
 /* The laurel, at the size a crest wants rather than the size a chip does. The
@@ -16120,7 +16102,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   color: var(--ink-soft);
   font-family: var(--face-ui);
   font-size: var(--size-note);
-  letter-spacing: 0.1em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 
@@ -16166,7 +16148,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 .triumph-queue {
   margin: 0;
   color: var(--ink-faint);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
 }
@@ -16572,7 +16554,7 @@ button.faith-rite-chip:hover:not(.is-on) {
 }
 
 .cmp-row-value {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -16628,7 +16610,7 @@ button.faith-rite-chip:hover:not(.is-on) {
   padding: 4px 8px;
   border-left: 3px solid var(--vermilion);
   background: color-mix(in srgb, var(--vermilion) 7%, transparent);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   line-height: 1.45;
   color: var(--ink-soft);
@@ -16676,12 +16658,12 @@ button.faith-rite-chip:hover:not(.is-on) {
 .cmp-flavor-label,
 .flavor-label {
   margin-right: 6px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-style: normal;
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--ink-faint);
 }
 
@@ -17142,7 +17124,7 @@ body.compendium-page {
 .bead-award-tally {
   margin-top: 6px;
   color: var(--ink-soft);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-ui);
   font-variant-numeric: tabular-nums;
 }
@@ -17232,7 +17214,7 @@ body.compendium-page {
   font-family: var(--face-ui);
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 
@@ -17376,11 +17358,11 @@ body.compendium-page {
 /* Mono, small, tracked — the counter, and every number in this interface. */
 .tutorial-eyebrow {
   margin: 2px 0 6px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-variant-numeric: lining-nums tabular-nums;
   font-size: var(--size-ui);
-  letter-spacing: 0.04em;
   color: var(--ink-faint);
 }
 
@@ -17541,11 +17523,11 @@ body.compendium-page {
   display: none;
   margin: 0;
   padding: 12px 8px;
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.04em;
   text-align: center;
   color: var(--ink-faint);
 }
@@ -17923,7 +17905,7 @@ body.compendium-page {
 
 .offer-slip-age {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 0.56em;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -18015,11 +17997,11 @@ body.compendium-page {
 }
 
 .card-stamp[data-face='opened'] .card-stamp-occasion {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: 0.74em;
   font-style: normal;
-  letter-spacing: 0.08em;
   color: var(--deck-charter-lit);
 }
 
@@ -18123,10 +18105,10 @@ body.compendium-page {
 }
 
 .rel-subtitle {
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-body);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   color: var(--ink-soft);
 }
 
@@ -18280,7 +18262,7 @@ body.compendium-page {
 }
 
 .rel-family-count {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: var(--size-ui);
 }
@@ -18337,11 +18319,11 @@ body.compendium-page {
   left: -4px;
   padding: 2px 0;
   background: var(--vermilion);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-note);
   font-weight: 600;
-  letter-spacing: 0.06em;
   text-align: center;
   color: var(--parchment);
 }
@@ -18462,7 +18444,7 @@ body.compendium-page {
 
 .rel-tier-mark,
 .gp-ceremony-mark {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   line-height: 1;
   color: currentcolor;
@@ -18471,7 +18453,7 @@ body.compendium-page {
 /* The deed, small and quiet under the number: what the charge was spent on. */
 .rel-deed,
 .gp-ceremony-deed {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-note);
   line-height: 1.4;
   letter-spacing: 0.02em;
@@ -18839,11 +18821,11 @@ body.compendium-page {
   padding: 3px 0;
   background: var(--vermilion);
   box-shadow: 2px 2px 0 rgba(29, 26, 32, 0.4);
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: var(--size-label);
   font-weight: 600;
-  letter-spacing: 0.08em;
   text-align: center;
   color: var(--parchment);
   transform: rotate(-7deg);
@@ -19104,7 +19086,7 @@ body.compendium-page {
   margin: 0;
   font-family: var(--face-ui);
   font-size: var(--size-note);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -19440,7 +19422,7 @@ body.compendium-page {
 
 .loading-stage-detail {
   flex: 0 0 auto;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -19499,7 +19481,7 @@ body.compendium-page {
    refusal can be one long unbroken name. */
 .loading-refusal-detail {
   margin: 0;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   line-height: 1.5;

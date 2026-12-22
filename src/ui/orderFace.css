@@ -245,6 +245,12 @@
   white-space: nowrap;
 }
 
+/* An Order has a Roman tier here. The other cards have a word. */
+.order-face:not([data-frame='doctrine']) .of-plate {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
 .order-face[data-frame='rare'] .of-plate {
   background: var(--of-ink-text);
   color: #f3d98a;
@@ -958,7 +964,7 @@
 
 .order-face-chair .of-chair-word {
   color: var(--ink-soft, #56505a);
-  font-family: var(--face-ui, 'Instrument Sans', system-ui, sans-serif);
+  font-family: var(--face-ui);
   font-size: 1.2em;
 }
 
@@ -980,7 +986,7 @@
   border-radius: 0.2em;
   background: var(--y-gold-lit, #ecc154);
   color: var(--of-ink-text);
-  font-family: var(--face-ui, 'Instrument Sans', system-ui, sans-serif);
+  font-family: var(--face-ui);
   font-size: max(var(--size-floor, 11.24px), 1.1em);
   font-style: normal;
   font-weight: 600;
@@ -1017,7 +1023,7 @@
   border-radius: 2px;
   background: var(--of-ctab-ground);
   color: var(--ink, #1d1a20);
-  font-family: var(--face-num, 'IBM Plex Mono', monospace);
+  font-family: var(--face-num);
   font-size: var(--size-floor, 11.24px);
   font-style: normal;
   font-variant-numeric: tabular-nums;
@@ -1039,6 +1045,10 @@
 .of-ctab[data-ink='civic'] {
   --of-ctab-ink: var(--type-civic, #4f78be);
   --of-ctab-ground: var(--type-civic-ground, #dfe6f3);
+}
+
+.of-ctab :is(.of-ctab-words, .of-ctab-note, .of-ctab-lock) {
+  font-family: var(--face-ui);
 }
 
 .of-ctab .of-ctab-mark {

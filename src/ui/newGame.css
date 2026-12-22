@@ -100,9 +100,9 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  font-family: var(--face-display);
+  font-family: var(--face-ui);
   font-size: var(--scale-minus-1);
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ng-fg3);
 }
@@ -222,7 +222,9 @@
 }
 
 .ng-opt-label {
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 600;
   font-size: var(--scale-2);
   color: var(--ng-fg);
@@ -413,7 +415,7 @@
   padding: 5px 16px;
   border: 2px solid var(--rubric-lit);
   border-radius: 4px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-weight: 600;
   font-size: var(--scale-2);
   font-variant-numeric: tabular-nums;
@@ -437,7 +439,7 @@
   border-radius: 4px;
   background: #221f27;
   color: #f7f2e1;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--scale-1);
 }
 
@@ -544,7 +546,7 @@
 
 .tier-of {
   flex: none;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: var(--scale-minus-1);
   white-space: nowrap;
@@ -558,9 +560,9 @@
 
 .tier-adds-label {
   margin: 0;
-  font-family: var(--face-display);
+  font-family: var(--face-ui);
   font-size: var(--scale-minus-1);
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ng-gilt-lit);
 }
@@ -696,9 +698,9 @@
   border: 0;
   background: none;
   color: var(--ng-fg2);
-  font-family: var(--face-display);
+  font-family: var(--face-ui);
   font-size: var(--scale-minus-1);
-  letter-spacing: 0.1em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -811,7 +813,7 @@
   place-items: center;
   border: 1.5px dashed var(--ng-gilt-line);
   border-radius: 3px;
-  font-family: var(--face-display);
+  font-family: var(--face-ui);
   font-size: var(--scale-0);
   color: var(--ng-gilt-lit);
 }
@@ -873,14 +875,15 @@
 }
 
 .ng-facts > .ng-big-name {
+  font-family: var(--face-name);
   font-size: var(--scale-8);
 }
 
 .ng-people {
   margin: -4px 0 0;
-  font-family: var(--face-display);
+  font-family: var(--face-ui);
   font-size: var(--scale-minus-1);
-  letter-spacing: 0.2em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ng-gilt-lit);
 }

@@ -180,8 +180,9 @@
   color: inherit;
 }
 #orders .ip-left .council-label {
-  font: clamp(14px, 1.12vw, 21px)/1.1 var(--face-card-title);
-  text-transform: none;
+  font: clamp(14px, 1.12vw, 21px)/1.1 var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   height: auto;
   text-shadow: none;
   gap: 4px;

@@ -89,7 +89,7 @@
 /* The page's sizes follow the window's height, from the board's sizes on a
    short window up to about twice them on a tall one. */
 .age-plate-numeral {
-  font-family: var(--face-display);
+  font-family: var(--face-num);
   font-weight: 400;
   font-size: clamp(var(--size-plate), 24vh, 240px);
   line-height: 0.86;
@@ -154,10 +154,10 @@
 }
 
 .age-plate-label {
-  font-family: var(--face-name);
-  font-variant-caps: all-small-caps;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-size: clamp(var(--size-label), 1.8vh, 17px);
-  letter-spacing: 0.02em;
   color: rgba(247, 242, 225, 0.8);
   white-space: nowrap;
 }
@@ -426,7 +426,7 @@
   font-family: var(--face-ui);
   font-size: var(--age-label, 12px);
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 

@@ -166,7 +166,7 @@
 
 .title-tagline {
   margin: clamp(8px, calc(var(--title-painting-h) * 0.029), 16px) 0 0;
-  font-family: var(--face-card-title);
+  font-family: var(--face-ui);
   font-size: clamp(14px, calc(var(--title-painting-h) * 0.0364), 20px);
   letter-spacing: 0.08em;
   line-height: 1.2;
@@ -338,7 +338,7 @@
 
 .landing-shelf-when {
   flex: 0 0 auto;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -355,9 +355,9 @@
 
 .landing-shelf-row.is-refused .landing-shelf-when {
   color: var(--rubric);
-  font-family: var(--face-name);
-  font-variant-caps: small-caps;
-  letter-spacing: 0.04em;
+  font-family: var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
 }
 
 .title-worlds-empty {

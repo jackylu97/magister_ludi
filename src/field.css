@@ -41,9 +41,9 @@
 :root #unit-panel h3,
 :root .city-card h3,
 :root .city-shelf-head {
-  font: 600 14px/1.15 var(--face-name);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.045em;
+  font: 600 14px/1.15 var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   color: var(--iv-muted);
 }
 :root #info dd {
@@ -61,7 +61,7 @@
 }
 :root #info #info-yields {
   min-width: 0;
-  font: 600 14px/1.3 var(--face-num);
+  font: 600 14px/1.3 var(--face-ui);
 }
 :is(#info-yields, .unit-card) .yield-line-source {
   min-width: 0;
@@ -128,9 +128,9 @@
   letter-spacing: -0.025em;
 }
 #unit-panel .unit-owner {
-  font: 600 13px/1.1 var(--face-name);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.055em;
+  font: 600 13px/1.1 var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   color: var(--iv-muted);
 }
 #unit-panel .unit-trait {
@@ -356,8 +356,9 @@
   padding-left: 17px;
 }
 :root .city-head-fact-word {
-  font: 600 14px/1 var(--face-name);
-  font-variant-caps: all-small-caps;
+  font: 600 14px/1 var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
 }
 :root .city-head-fact-figure {
   font-size: 16px;
@@ -710,7 +711,7 @@ body:has(.city-mode:not([hidden])) #info #info-terrain {
   font: 600 13px/1.4 var(--face-ui);
 }
 :root .city-queue-list :is(.city-queue-cost, .city-queue-turns, .city-queue-banked) {
-  font: 500 11px/1 var(--face-num);
+  font: 500 11px/1 var(--face-ui);
   color: var(--iv-muted);
 }
 :root .city-queue-list .city-queue-turns {
@@ -858,7 +859,7 @@ body:has(.city-mode:not([hidden])) #info #info-terrain {
   justify-content: center;
   align-items: center;
   gap: 2px 4px;
-  font: 600 var(--readout-size)/1.05 var(--face-num);
+  font: 600 var(--readout-size)/1.05 var(--face-ui);
   font-variant-numeric: tabular-nums;
   color: var(--iv-ink);
   background: var(--iv-base);

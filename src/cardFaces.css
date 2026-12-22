@@ -37,8 +37,8 @@
  */
 
 :root {
-  --face-card-text: 'EB Garamond', Garamond, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --face-card-title: 'IM Fell English SC', 'IM Fell English', Garamond, 'Iowan Old Style', Georgia, serif;
+  --face-card-text: 'Plex Digits', 'EB Garamond', Garamond, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --face-card-title: 'Plex Digits', 'IM Fell English SC', 'IM Fell English', Garamond, 'Iowan Old Style', Georgia, serif;
 }
 
 @font-face {

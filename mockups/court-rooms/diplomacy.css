@@ -143,7 +143,7 @@
   align-self: center;
 }
 #diplomacy .dp-court-name {
-  font: 600 clamp(13px, 1.22vw, 21px)/1.1 var(--face-card-title);
+  font: 600 clamp(13px, 1.22vw, 21px)/1.1 var(--face-name);
   font-variant-caps: normal;
   color: var(--fg);
   letter-spacing: 0;
@@ -273,12 +273,12 @@
   grid-row: 1;
   grid-column: 1/-1;
   padding-inline-end: 3.3em;
-  font: 500 clamp(18px, 1.8vw, 35px)/1.08 var(--face-card-title);
+  font: 500 clamp(18px, 1.8vw, 35px)/1.08 var(--face-name);
   white-space: normal;
 }
 #diplomacy .dp-who-of {
   grid-row: 2;
-  font: 400 clamp(13px, 1.12vw, 20px)/1.2 var(--face-display);
+  font: 400 clamp(13px, 1.12vw, 20px)/1.2 var(--face-name);
   letter-spacing: 0;
 }
 #diplomacy .dp-who-st {
@@ -452,7 +452,7 @@
   border: 0;
   height: clamp(36px, 5vh, 65px);
   color: #ffe1a0;
-  font: 500 clamp(16px, 1.5vw, 25px)/1.05 var(--face-card-title);
+  font: 500 clamp(16px, 1.5vw, 25px)/1.05 var(--face-ui);
   letter-spacing: 0.075em;
 }
 #diplomacy .dp-ribbon::before,
@@ -565,7 +565,7 @@
   align-items: center;
 }
 #diplomacy .dp-paper-empty {
-  font: italic clamp(16px, 1.44vw, 25px)/1.3 var(--face-display);
+  font: italic clamp(16px, 1.44vw, 25px)/1.3 var(--face-ui);
   text-wrap: balance;
 }
 #diplomacy .dp-acts {
@@ -582,7 +582,7 @@
 #diplomacy .dp-act {
   min-width: 0;
   padding: 0.54em 1.18em;
-  font: 600 clamp(16px, 1.43vw, 25px)/1 var(--face-card-title);
+  font: 600 clamp(16px, 1.43vw, 25px)/1 var(--face-ui);
   letter-spacing: 0;
   border: 1px solid var(--brass);
   box-shadow:
@@ -643,7 +643,7 @@
 
 #dp-confirm :is(.confirm-body, .confirm-points) {
   color: #ffebcb;
-  font: 400 17px/1.35 var(--face-display);
+  font: 400 17px/1.35 var(--face-ui);
 }
 #dp-confirm .confirm-foot {
   gap: 12px;
@@ -864,7 +864,7 @@
     content: 'You give';
     text-align: center;
     color: var(--parchment);
-    font: 600 16px/1 var(--face-card-title);
+    font: 600 16px/1 var(--face-ui);
   }
   #diplomacy .is-them .dp-shelf::before {
     content: 'They give';

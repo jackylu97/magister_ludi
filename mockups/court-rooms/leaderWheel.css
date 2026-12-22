@@ -148,6 +148,7 @@
     var(--walnut) center/cover;
 }
 .lw-frame h2 {
+  font-family: var(--face-name);
   font-size: 4.25cqw;
   line-height: 1;
   text-wrap: balance;
@@ -157,12 +158,14 @@
 }
 .lw-frame p {
   color: var(--gold);
-  font: 600 2.4cqw/1.1 var(--type);
+  font: 600 2.4cqw/1.1 var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   margin-top: 0.55cqw;
 }
 .lw-frame figcaption button {
   color: var(--gold);
-  font: 500 5.4cqw/1 var(--face-display);
+  font: 500 5.4cqw/1 var(--face-ui);
   height: 100%;
 }
 .lw-frame button:hover {
@@ -179,7 +182,7 @@
   align-items: center;
   color: #fff0c7;
   text-shadow: 0 1px 3px #0a0d2f;
-  font: 600 clamp(15px, 2.75cqw, 32px)/1.1 var(--type);
+  font: 600 clamp(15px, 2.75cqw, 32px)/1.1 var(--face-ui);
 }
 #leaders .lw-style:is(:focus-visible, :hover) {
   color: #ffe285;
@@ -214,7 +217,7 @@
   border: 1px solid #cd985c;
   border-radius: 3px;
   color: var(--cream);
-  font: 600 clamp(15px, 2.36cqw, 22px)/1 var(--type);
+  font: 600 clamp(15px, 2.36cqw, 22px)/1 var(--face-ui);
   box-shadow: 0 2px 4px #0a092489;
 }
 .lw-picker [data-all] svg {
@@ -258,7 +261,7 @@
   gap: 0.78em;
   align-items: center;
   padding: 0.72em 0.95em;
-  font: 500 6.8cqw/1.1 var(--face-display);
+  font: 500 6.8cqw/1.1 var(--face-ui);
   color: #ffe7af;
   text-align: left;
   background:
@@ -316,7 +319,7 @@
 #leaders .has-leader .lw-tools button {
   padding: clamp(0.45em, 2vh - 8px, 0.65em) 0.3em;
   gap: 0.32em;
-  font: 600 clamp(13px, 4.15cqw, 20px)/1.1 var(--type);
+  font: 600 clamp(13px, 4.15cqw, 20px)/1.1 var(--face-ui);
   justify-content: center;
 }
 .has-leader .lw-tools small,
@@ -369,7 +372,7 @@
   transform: translate(-50%, -50%) rotate(45deg);
 }
 .cp-traits .lc-block-name {
-  font: 600 1.48em/1.07 var(--type);
+  font: 600 1.48em/1.07 var(--face-name);
   margin: 0.2em 0;
   color: var(--gold);
 }
@@ -401,7 +404,7 @@
   background: #130d2680;
   border: 1px solid #ac6a4570;
   color: var(--cream);
-  font: 500 1.25em/1.2 var(--face-display);
+  font: 500 1.25em/1.2 var(--face-name);
 }
 .lw-list [data-face]:is(:hover, [aria-pressed='true']) {
   border-color: var(--gold);
@@ -410,7 +413,9 @@
 .lw-list small {
   display: block;
   color: var(--gold);
-  font: 600 0.74em/1.2 var(--type);
+  font: 600 0.74em/1.2 var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   margin-top: 0.2em;
 }
 @media (prefers-reduced-motion: no-preference) {

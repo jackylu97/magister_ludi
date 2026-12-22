@@ -14,8 +14,7 @@
  * width cannot be read down.
  */
 
-/* The display face's own declaration, with its baseline moved down (batch SS1b). */
-@import '../displayFace.css';
+@import '../interfaceFaces.css';
 
 :root {
   --ink: #1d1a20;
@@ -30,11 +29,6 @@
   --teal: #1f8a85;
 
   --sidebar: 396px;
-
-  --face-display: 'Newsreader Centred', 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --face-name: Fraunces, Georgia, 'Iowan Old Style', serif;
-  --face-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --face-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -134,7 +128,7 @@ body {
 }
 
 #hint strong {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-weight: 600;
   color: var(--ink);
 }
@@ -191,7 +185,7 @@ body {
 #controls input[type='number'],
 #controls select {
   font: inherit;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   flex: 1;
@@ -272,7 +266,7 @@ body {
 
 #timing {
   margin: 2px 0 0;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -352,11 +346,15 @@ td.wrap {
 /* Every number in the product is mono and tabular. This page is mostly numbers. */
 .num,
 th.num {
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
   padding-left: 8px;
+}
+
+th.num {
+  font-family: var(--face-ui);
 }
 
 /* A count of zero is information — a luxury nobody was dealt — but it is quiet. */
@@ -373,7 +371,7 @@ tr.total td {
 
 tr.total .kind {
   font-family: var(--face-ui);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   font-size: 10px;
 }
@@ -410,7 +408,7 @@ tr.total .kind {
 }
 
 .hand .copies {
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -448,7 +446,7 @@ tr.total .kind {
 }
 
 .coords {
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-size: 10px;
   color: var(--ink-faint);
 }
@@ -496,7 +494,7 @@ tr.total .kind {
 }
 
 .tile-head #tile-where {
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 400;
@@ -534,7 +532,7 @@ tr.total .kind {
    from `src/style.css` rather than shared, for the reason this stylesheet exists
    at all — the language travels, the cascade does not. */
 .tile-yield {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
@@ -679,7 +677,7 @@ tr.total .kind {
  * wrong.
  */
 #tuning code {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 10.5px;
   padding: 0 2px;
   background: rgba(29, 26, 32, 0.06);
@@ -705,7 +703,7 @@ tr.total .kind {
 }
 
 .tune-under {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 9.5px;
   letter-spacing: 0;
   text-transform: none;
@@ -724,7 +722,7 @@ tr.total .kind {
 }
 
 .tune-name {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   color: var(--ink);
   cursor: help;
@@ -735,7 +733,7 @@ tr.total .kind {
 
 .tune input[type='number'] {
   font: inherit;
-  font-family: var(--face-mono);
+  font-family: var(--face-num);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   width: 100%;
@@ -756,7 +754,7 @@ tr.total .kind {
 /* The JSON's value, in the margin, quiet — it is a reference and not a figure
    to be read down a column against other rows. */
 .tune-default {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -817,7 +815,7 @@ tr.total .kind {
   flex: 1;
   min-width: 0;
   text-align: right;
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 10px;
   color: var(--ink-faint);
 }

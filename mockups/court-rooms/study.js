@@ -1,33 +1,27 @@
 import {
   anchor,
   bake,
-  ball,
   box,
   canvas,
   glow,
-  gold,
-  gilt,
-  lathe,
   picture,
   plate,
   pin,
   rand,
-  ring,
-  star,
-  tau,
   wood,
 } from '../court-of-seven/studio';
 import { writingTable } from '../hermes-table/loggia';
+import { seal } from './archiveScenes';
 import { candle } from './cabinet';
 
 const dyes = ['#294198', '#c7321c', '#db7b3e', '#732532', '#676596', '#22457a', '#698044'];
 const leather = () => dyes[Math.floor(rand() * dyes.length)];
 
-export function shelf(g, y, stack) {
+export function shelf(g, y, stack, start = -1.79) {
   box(g, 0, y, 0.23, 3.98, 0.14, 0.98, wood, 0.025, 'WOOD');
   box(g, 0, y - 0.04, 0.735, 3.83, 0.018, 0.023, '#a46232');
   const end = stack ? 0.64 : 1.79;
-  let x = -1.79;
+  let x = start;
   while (x < end - 0.14) {
     const w = Math.min(end - x, 0.135 + rand() * 0.215);
     const h = 0.74 + rand() * 0.46;
@@ -51,36 +45,6 @@ export function shelf(g, y, stack) {
   }
 }
 
-function armillary(g, x, y) {
-  const base = anchor(g, x, y, 0.45);
-  lathe(
-    base,
-    0,
-    0,
-    0,
-    [
-      [0, 0],
-      [0.48, 0],
-      [0.47, 0.09],
-      [0.22, 0.18],
-      [0.1, 0.31],
-      [0.08, 0.61],
-      [0, 0.61],
-    ],
-    gold,
-  );
-  const sphere = anchor(base, 0, 1.42, 0);
-  sphere.rotation.z = -0.34;
-  pin(sphere, 0, 0, 0, 0.032, 2.06);
-  ring(sphere, 0, 0, 0, 0.91, 0.038, gold);
-  ring(sphere, 0, 0, 0, 0.79, 0.022, gilt).rotation.y = 1.02;
-  ring(sphere, 0, 0, 0, 0.78, 0.036, gold).rotation.x = 1.14;
-  ring(sphere, 0, 0, 0, 0.75, 0.019, gilt).rotation.x = 1.67;
-  ball(sphere, 0, 0, 0, 0.39, 0.39, 0.39, '#185675', 'GEM');
-  ball(sphere, 0, 1.02, 0, 0.068, 0.068, 0.068, gold);
-  star(sphere, 0, 0, 0.399, 0.15, gilt);
-}
-
 export function bookcase(root) {
   const wall = anchor(root, 0, 0, -4.67);
   box(wall, 0, 4.5, -0.34, 56, 13, 0.55, '#241729', 0, 'WOOD');
@@ -89,9 +53,14 @@ export function bookcase(root) {
     if (i === 0) continue;
     for (let j = 0; j < 7; j++) {
       if (i === -1 && j === 3) continue;
-      shelf(bay, 1.43 * j, rand() > 0.68);
+      if (i === -1 && j === 2) {
+        // Leave the tall bay clear for the sealed parchment.
+        shelf(bay, 1.43 * j, false, 1);
+        const scroll = anchor(bay, -0.4, 4.144, 0.18);
+        scroll.scale.setScalar(2.6);
+        seal(scroll);
+      } else shelf(bay, 1.43 * j, rand() > 0.68);
     }
-    if (i === -1) armillary(bay, -0.66, 2.93);
     for (const side of [-1, 1]) {
       const x = side * 1.913;
       box(bay, x, 4.5, 0.37, 0.196, 9.6, 0.93, '#512336', 0.033, 'WOOD');

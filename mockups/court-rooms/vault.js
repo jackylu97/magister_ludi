@@ -14,6 +14,7 @@ import {
   tau,
 } from '../court-of-seven/studio';
 import { cumulus } from '../hermes-table/bay';
+import { miniatures } from './folio';
 import { honey, gold, copper } from './regalia';
 
 const plaster = '#ffdda5',
@@ -117,12 +118,9 @@ export function arcadeCourt(scene, paint, bases) {
   }
   box(space, 0, 1.937, -22.41, 5.8, 1.14, 3.45, plaster);
   pin(space, 0, 2.86, -22.31, 1.012, 0.93, gold);
-  const globe = anchor(space, 0, 4.46, -22.31);
-  for (let i = 0; i < 4; i++) {
-    const arm = ring(globe, 0, 0, 0, 1.43 + i * 0.035, 0.068, gold);
-    arm.rotation.set(0.548 * i, 0.397 * i, 0.345);
-  }
-  ball(globe, 0, 0, 0, 0.58, 0.58, 0.58, honey, 'METAL');
+  const crown = anchor(space, 0, 4.445, -22.31);
+  crown.scale.setScalar(3.5);
+  miniatures.crown(crown);
   bake(space);
   paint.coat(space, 'PAVING', { bases: { value: bases } });
   return (t) => {

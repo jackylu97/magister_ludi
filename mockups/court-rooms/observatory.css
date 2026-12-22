@@ -174,7 +174,9 @@
   gap: 12px;
 }
 #research .tech-era {
-  font: 500 12px/20px var(--face-num);
+  font: 500 12px/20px var(--face-ui);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   color: var(--brass);
 }
 #research .tech-era-name {
@@ -344,6 +346,7 @@
   letter-spacing: 0;
 }
 #research .tech-node-turns {
+  font-family: var(--face-ui);
   grid-area: 2/2;
   border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   padding-left: 10px;
@@ -484,7 +487,7 @@
   flex: none;
   min-width: 168px;
   max-width: 31%;
-  font: 500 13px/1.25 var(--face-num);
+  font: 500 13px/1.25 var(--face-ui);
   color: var(--muted);
   padding: 3px 18px 3px 0;
   border-right: 1px solid var(--edge);
@@ -548,7 +551,7 @@
 }
 #research .tech-plan-label {
   font: 600 11px var(--face-ui);
-  letter-spacing: 0.09em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--muted);
 }

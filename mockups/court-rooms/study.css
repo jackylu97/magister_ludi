@@ -91,8 +91,8 @@ body:not([data-room='reliquary']) #collection {
 #inscription .rubric,
 #reading .rubric {
   font: 600 clamp(11px, 3.55cqw, 17px)/1.25 var(--face-ui);
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
-  letter-spacing: 0.13em;
   color: var(--rubric);
   margin: 0;
 }

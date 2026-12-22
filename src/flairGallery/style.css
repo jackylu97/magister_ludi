@@ -205,7 +205,7 @@ body {
    in the project that is not. */
 .sheet-figure {
   min-width: 4.5em;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-soft);
@@ -276,7 +276,7 @@ body {
 }
 
 .mark-id {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 10px;
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
@@ -324,7 +324,7 @@ body {
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--parchment);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 9px;
   letter-spacing: 0.06em;
   color: var(--ink);
@@ -358,10 +358,10 @@ body {
 
 .stall-title {
   margin: 0 0 6px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.15em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ink-faint);
 }
@@ -469,7 +469,7 @@ body {
 
 .city-captions li,
 .parts-captions li {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 10px;
   line-height: 1.3;
   color: var(--ink-soft);
@@ -489,7 +489,7 @@ body {
    face the rest of the page sets code in rather than taking the naming serif a
    caption would otherwise get. */
 .parts-captions strong {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 10px;
   letter-spacing: 0.02em;
 }
@@ -654,7 +654,7 @@ body {
 .palette-hex {
   display: block;
   padding: 0 7px 4px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--ink-soft);
@@ -672,9 +672,9 @@ body {
 .ramp .label {
   display: block;
   margin-bottom: 2px;
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 0.66rem;
-  letter-spacing: 0.13em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -706,7 +706,7 @@ body {
 }
 
 .r-num {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-variant-numeric: tabular-nums;
   font-size: 1.05rem;
 }
@@ -762,10 +762,10 @@ body {
 }
 
 .price-caption {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: rgba(29, 26, 32, 0.6);
 }
@@ -850,10 +850,10 @@ body {
 }
 
 .banner-caption {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: rgba(29, 26, 32, 0.6);
 }
@@ -942,7 +942,7 @@ body {
 }
 
 .seat-inks-words {
-  font-family: var(--face-mono);
+  font-family: var(--face-ui);
   font-size: 11px;
   color: var(--ink-soft, #56505a);
 }
@@ -982,9 +982,9 @@ body {
 }
 
 .face-key-sub {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 9.5px;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -1103,7 +1103,7 @@ body {
 
 .ip-gallery-figure figcaption {
   color: rgba(247, 242, 225, 0.6);
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 12px;
 }
 
@@ -1141,7 +1141,7 @@ body {
 }
 
 .age-gallery-painting figcaption {
-  font-family: var(--face-num);
+  font-family: var(--face-ui);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }

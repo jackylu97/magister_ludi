@@ -108,7 +108,7 @@
   gap: 4px;
   margin: 0;
   color: var(--fg2);
-  font: 500 var(--size-ui) var(--face-num);
+  font: 500 var(--size-ui) var(--face-ui);
   white-space: nowrap;
 }
 
@@ -610,7 +610,7 @@
   border-radius: 1em;
   background: #fbf5e3;
   color: var(--ink);
-  font: 500 var(--size-note) / 1.5 var(--face-num);
+  font: 500 var(--size-note) / 1.5 var(--face-ui);
 }
 
 .cc-note[hidden] {
@@ -686,7 +686,7 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font: 600 var(--size-body) / 1 var(--face-num);
+  font: 600 var(--size-body) / 1 var(--face-ui);
   cursor: pointer;
 }
 
@@ -723,11 +723,11 @@
   border-radius: 1em;
   background: #fbf5e3;
   color: var(--ink);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-weight: 600;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -819,7 +819,7 @@
   border-radius: 4px 4px 0 0;
   background: none;
   color: var(--fg2);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-name);
   letter-spacing: 0.04em;
   line-height: 1.1;
@@ -851,10 +851,10 @@
 
 .cv-from-k {
   color: var(--cv-gilt);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
 }
 
 .cv-from-town {
@@ -866,7 +866,7 @@
   border-radius: 3px;
   background: rgba(232, 195, 94, 0.16);
   color: var(--parchment);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-name);
   font-size: var(--size-name);
   letter-spacing: 0.03em;
   line-height: 1.2;
@@ -879,13 +879,13 @@
   border: 0;
   background: none;
   color: var(--y-gold-lit);
-  font: 600 var(--size-ui) / 1 var(--face-num);
+  font: 600 var(--size-ui) / 1 var(--face-ui);
   cursor: pointer;
 }
 
 .cv-from-any {
   color: var(--fg2);
-  font-family: var(--face-card-text, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-name);
   font-style: italic;
   line-height: 1.2;
@@ -1007,7 +1007,7 @@
   grid-area: pair;
   min-width: 0;
   overflow: hidden;
-  font-family: var(--face-card-text, var(--face-name));
+  font-family: var(--face-name);
   font-size: var(--size-name);
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -1051,11 +1051,11 @@
 
 .cv-gets-k {
   color: var(--ink-soft);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-style: normal;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
 }
 
 .cv-figs {
@@ -1070,7 +1070,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ink-soft);
-  font: 400 var(--size-note) / 1.3 var(--face-num);
+  font: 400 var(--size-note) / 1.3 var(--face-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1083,11 +1083,11 @@
   border: 1px solid var(--ink);
   border-radius: 2px;
   color: var(--ink);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 600;
-  letter-spacing: 0.08em;
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -1102,7 +1102,7 @@
   margin: 0;
   padding: 12px;
   color: var(--ink-soft);
-  font-family: var(--face-card-text, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-name);
   line-height: 1.3;
 }
@@ -1187,7 +1187,7 @@
 .cv-hint,
 .cv-said {
   margin: 0;
-  font-family: var(--face-card-text, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-name);
   line-height: 1.3;
 }
@@ -1204,7 +1204,7 @@
   grid-area: pair;
   min-width: 0;
   overflow: hidden;
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-name);
   font-size: var(--size-name);
   letter-spacing: 0.03em;
   line-height: 1.1;
@@ -1231,7 +1231,7 @@
   grid-area: road;
   margin: 0;
   color: var(--ink-soft);
-  font-family: var(--face-card-text, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-body);
   line-height: 1.35;
 }
@@ -1245,7 +1245,7 @@
 
 .cv-d-turns {
   color: var(--ink);
-  font: 500 var(--size-label) var(--face-num);
+  font: 500 var(--size-label) var(--face-ui);
   white-space: nowrap;
 }
 
@@ -1263,11 +1263,11 @@
   border: 1px solid var(--ink);
   background: #fbf5e3;
   color: var(--ink);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 600;
-  letter-spacing: 0.08em;
   line-height: 1.3;
   cursor: pointer;
 }
@@ -1318,14 +1318,14 @@
 }
 
 .cv-send-verb {
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-heading);
   letter-spacing: 0.04em;
   line-height: 1;
 }
 
 .cv-send-small {
-  font: 500 var(--size-note) / 1.1 var(--face-num);
+  font: 500 var(--size-note) / 1.1 var(--face-ui);
 }
 
 /* --- the running routes -------------------------------------------------------------- */
@@ -1382,7 +1382,7 @@
   border-radius: 50%;
   background: none;
   color: var(--rubric);
-  font: 600 var(--size-ui) / 1 var(--face-num);
+  font: 600 var(--size-ui) / 1 var(--face-ui);
   cursor: pointer;
 }
 
@@ -1412,7 +1412,7 @@
 .cv-roads-title {
   margin: 0;
   color: var(--ink);
-  font-family: var(--face-card-title, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-name);
   font-weight: 400;
   letter-spacing: 0.04em;
@@ -1433,16 +1433,16 @@
 
 .cv-rd-k {
   color: var(--ink-soft);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
   font-style: normal;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   line-height: 1;
 }
 
 .cv-rd-v {
-  font: 600 var(--size-body) / 1.2 var(--face-num);
+  font: 600 var(--size-body) / 1.2 var(--face-ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1456,7 +1456,7 @@
 
 .cv-rd-v.is-names {
   overflow: hidden;
-  font-family: var(--face-card-text, var(--face-name));
+  font-family: var(--face-name);
   font-weight: 500;
   text-overflow: ellipsis;
 }
@@ -1516,7 +1516,7 @@
   border-radius: 1em;
   background: #fbf5e3;
   color: #1d1a20;
-  font: 600 var(--size-note) / 1.3 var(--face-num);
+  font: 600 var(--size-note) / 1.3 var(--face-ui);
 }
 
 .cc-post.is-growing .cc-lozenge {
@@ -1549,7 +1549,7 @@
   gap: 8px;
   padding-top: 2px;
   color: var(--ink-soft);
-  font-family: var(--face-card-text, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-body);
   line-height: 1.25;
   white-space: normal;
@@ -1576,18 +1576,18 @@
   padding: 6px 10px;
   border-bottom: 1px solid rgba(29, 26, 32, 0.4);
   color: var(--ink-soft);
-  font-family: var(--face-name);
+  font-family: var(--face-ui);
   font-size: var(--size-label);
-  font-variant-caps: all-small-caps;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
   font-weight: 600;
-  letter-spacing: 0.08em;
   text-align: left;
 }
 
 .cv-posts td {
   padding: 6px 10px;
   border-bottom: 1px solid rgba(29, 26, 32, 0.16);
-  font-family: var(--face-card-text, var(--face-name));
+  font-family: var(--face-ui);
   font-size: var(--size-name);
   line-height: 1.2;
   vertical-align: top;

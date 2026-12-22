@@ -2043,7 +2043,9 @@ export function createTechTree(options: TechTreeOptions): TechTree {
       const label = element('div', 'tech-age-label');
       // The number and the name must stick together when the chart scrolls.
       const caption = element('span', 'tech-age-caption');
-      caption.append(element('span', 'tech-era', `ÆRA ${AGE_NUMERALS[band.age]}`));
+      const era = element('span', 'tech-era', 'ÆRA ');
+      era.append(element('span', 'era-number', AGE_NUMERALS[band.age]));
+      caption.append(era);
       caption.append(element('span', 'tech-era-name', AGE_NAMES[band.age]));
       label.append(caption);
       built.append(label);
