@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DISCOVERY_IDS, discoveryDef } from '../../src/sim/discoveryData';
 import { LIVE_GREAT_PERSON_IDS } from '../../src/sim/greatPeopleData';
 import { ALL_BELIEF_IDS } from '../../src/sim/religionData';
@@ -14,6 +14,7 @@ import {
   discoveryPrint,
   doctrinePrint,
   draftFace,
+  governmentHand,
   governmentPrint,
   orderPrint,
   recruitmentPrint,
@@ -25,15 +26,34 @@ describe('illustrated draft cards', () => {
   beforeEach(() => {
     restore = installFakeDocument();
   });
-  afterEach(() => restore());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    restore();
+  });
+
+  it('stacks painted government banners and shows one mark per actual slot, including bonus chairs', () => {
+    // Our lightweight DOM does not implement the text walker used to tint figures.
+    vi.stubGlobal('NodeFilter', { SHOW_TEXT: 4 });
+    Object.assign(document, { createTreeWalker: () => ({ nextNode: () => null }) });
+    expect(governmentHand.stacked).toBe(true);
+    for (const tier of GOVERNMENT_TIERS) {
+      for (const id of governmentsAtTier(tier)) {
+        const slots = [...slotLayout(id), 'wildcard' as const];
+        const option = governmentPrint(id, slots);
+        const { face } = option.dress();
+        expect(face.dataset.form).toBe('row');
+        expect(face.querySelector('.gov-name')?.textContent).toBe(option.title);
+        expect(face.querySelector('.gov-chair-words')?.textContent).toBe(option.payoff);
+        const marks = Array.from(face.querySelectorAll<HTMLElement>('.gov-chair'), (mark) => mark.dataset.ink);
+        expect(marks.sort()).toEqual([...slots].sort());
+      }
+    }
+  });
 
   it('draws each candidate with a title, rules and a portrait or engraving', () => {
     const cards = [
       ...ORDER_IDS.map(orderPrint),
       ...DOCTRINE_IDS.map(doctrinePrint),
-      ...GOVERNMENT_TIERS.flatMap((tier) =>
-        governmentsAtTier(tier).map((id) => governmentPrint(id, slotLayout(id))),
-      ),
       ...ALL_BELIEF_IDS.map((id) => beliefPrint(id)),
       ...LIVE_GREAT_PERSON_IDS.map(recruitmentPrint),
     ];

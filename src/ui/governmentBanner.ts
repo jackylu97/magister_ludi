@@ -79,7 +79,7 @@ export const GOVERNMENT_BANNER_WORDS = {
   /** Before the tier's number: "tier 18". */
   tier: 'tier',
   /** Over the chairs. */
-  chairs: 'Its chairs',
+  chairs: 'Card slots',
   /** The rules of a government with none (the Chiefdom). */
   noLaw: 'It has no rule of its own.',
   /** The word a reader hears after the name. */

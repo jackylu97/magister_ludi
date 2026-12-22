@@ -123,7 +123,7 @@ describe('every statecraft offer carries a stamp', () => {
   it('reads the figure from explainCardImpact and nowhere else', () => {
     const helper = MAIN.slice(
       MAIN.indexOf('function cardStamp(seat: number'),
-      MAIN.indexOf('function slotWords('),
+      MAIN.indexOf('The rolling autosave, written after every turn resolution.'),
     );
     expect(helper).toContain('stampReading(explainCardImpact(game.state, seat, subject, sheet))');
     // Nothing to say is nothing shown: the flourish stands rather than a nought.
@@ -339,9 +339,9 @@ describe('every draft deals a tarot face', () => {
     // engraved face (`orderOfferFace`), a drawn face, which is dealt.
     expect(offerSource('showStatecraftOffer')).toContain('dress: () => draftFace(orderPrint(id), index),');
     expect(OFFER_CARD).toContain('option.suit !== undefined');
-    // All three statecraft choices, and discoveries, use the same illustrated face.
+    // Government uses wide banners. Doctrines and discoveries keep their illustrated cards.
     expect(offerSource('showStatecraftOffer')).toContain(
-      'dress: () => draftFace(governmentPrint(id, chairLayoutUnder(game.state, seat, id)), index),',
+      '...governmentPrint(id, chairLayoutUnder(game.state, seat, id)),',
     );
     expect(offerSource('showStatecraftOffer')).toContain('dress: () => draftFace(doctrinePrint(id), index),');
     expect(offerSource('showDiscoveryOffer')).toContain('dress: () => draftFace(discoveryPrint(payoff), index),');

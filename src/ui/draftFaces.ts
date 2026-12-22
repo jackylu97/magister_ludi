@@ -20,7 +20,7 @@ import type { DressedFace } from './offerCard';
 import { YIELD_GLYPH } from './figures';
 import { greatPersonCard } from './greatPersonFace';
 import { greatPersonPaintingUrl } from './greatPersonPaintings';
-import { governmentPaintingUrl } from './governmentPaintings';
+import { fitGovernmentHand, governmentOfferFace, GOVERNMENT_HAND_SHAPE } from './offerFaces';
 import { beliefPictureUrl } from './beliefPictures';
 import { deckWord, RARITY_WORD, TYPE_WORD, BAND_NUMERAL } from './deckBadges';
 
@@ -93,13 +93,20 @@ export function discoveryPrint(gift: ReturnType<typeof explainDiscoveryOffer>[nu
   };
 }
 
-export function governmentPrint(id: GovernmentId, chairs: readonly ChairType[]): DraftPrint {
+export const governmentHand = {
+  stacked: true,
+  shape: GOVERNMENT_HAND_SHAPE,
+  fitHand: fitGovernmentHand,
+};
+
+/** The picture and the accessible summary use the same seat-specific layout. */
+export function governmentPrint(id: GovernmentId, chairs: readonly ChairType[]) {
+  const def = governmentDef(id);
   return {
-    title: governmentDef(id).name,
-    image: governmentPaintingUrl(id),
-    label: chairs.length + ' chairs',
-    lines: describeCard(id),
-    footer: chairMixWords(chairMixOfLayout(chairs)),
+    title: def.name,
+    payoff: chairMixWords(chairMixOfLayout(chairs)),
+    flavor: def.flavor,
+    dress: () => governmentOfferFace(id, chairs),
   };
 }
 

@@ -43,7 +43,7 @@ function dealAt(root, { leave, finish, fail }) {
       {
         ...hand,
         back: () => offerBackNode(mark),
-        options: options.map((option, i) => ({
+        options: options.map((option, i) => option.dress ? option : ({
           ...option,
           payoff: option.label,
           dress: () => draftFace(option, i),

@@ -30,6 +30,7 @@ import { scalerFace } from '../../src/ui/scalerValue';
 import {
   orderPrint,
   doctrinePrint,
+  governmentHand,
   governmentPrint,
   beliefPrint,
   discoveryPrint,
@@ -54,6 +55,7 @@ export const samples = {
 };
 
 const government = {
+  ...governmentHand,
   title: 'Swear a government',
   eyebrow: 'Government',
   takeVerb: 'Swear',

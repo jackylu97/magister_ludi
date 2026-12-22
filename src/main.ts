@@ -247,7 +247,6 @@ import {
 } from './sim/statecraft';
 import { adoptionWords, councilChange } from './ui/chairs';
 import {
-  type GovernmentId,
   doctrineDef,
   governmentDef,
   orderDef,
@@ -255,7 +254,7 @@ import {
 import { doctrineFaceOf, orderPayoff } from './ui/deckBadges';
 import { offerBackNode } from './ui/cardDeal';
 import {
-  draftFace, orderPrint, governmentPrint, doctrinePrint, recruitmentPrint, discoveryPrint, beliefPrint,
+  draftFace, orderPrint, governmentHand, governmentPrint, doctrinePrint, recruitmentPrint, discoveryPrint, beliefPrint,
 } from './ui/draftFaces';
 import { discoveryKindDef } from './sim/discoveryData';
 import { scalerFace } from './ui/scalerValue';
@@ -3936,11 +3935,9 @@ async function boot(initial: Game | null): Promise<void> {
           // The government's banners lie on the crown's back, and the choice is sworn.
           back: () => offerBackNode('crown'),
           takeVerb: 'Swear',
-          options: offer.options.map((id, index) => ({
-            title: governmentDef(id).name,
-            payoff: slotWords(seat, id),
-            flavor: governmentDef(id).flavor,
-            dress: () => draftFace(governmentPrint(id, chairLayoutUnder(game.state, seat, id)), index),
+          ...governmentHand,
+          options: offer.options.map((id) => ({
+            ...governmentPrint(id, chairLayoutUnder(game.state, seat, id)),
             // The charter's stamp carries the **re-seating**: adoption lays
             // the new chairs out and re-seats the cards that fit them (batch
             // C2, `reseatCouncil`), so the figure is the new law with the
@@ -4371,16 +4368,6 @@ async function boot(initial: Game | null): Promise<void> {
   function cardStamp(seat: number, subject: CardImpactSubject, sheet?: CardImpactSheet): Partial<OfferOption> {
     const reading = stampReading(explainCardImpact(game.state, seat, subject, sheet));
     return stampIsEmpty(reading) ? {} : { stamp: reading };
-  }
-
-  /**
-   * The chairs this seat would have under a government, counted: "5 chairs". The
-   * card's middle says which types. Both count the Wildcard chairs the seat's own
-   * law adds or closes, because that is what adopting lays out (batch DT20).
-   */
-  function slotWords(seat: number, id: GovernmentId): string {
-    const chairs = chairLayoutUnder(game.state, seat, id).length;
-    return `${chairs} chair${chairs === 1 ? '' : 's'}`;
   }
 
   /**

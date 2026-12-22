@@ -259,8 +259,8 @@ describe('the government card and the adoption, read off the source', () => {
     // Since the government banners (Quiet Table, frame 7) the offer draws each
     // government on its banner, handed the council the adoption would build.
     const offer = braceBody(MAIN, 'if (sc.pendingGovernment !== undefined) {');
-    expect(offer).toContain('dress: () => draftFace(governmentPrint(id, chairLayoutUnder(game.state, seat, id)), index),');
-    expect(braceBody(MAIN, 'function slotWords(')).toContain('chairLayoutUnder(game.state, seat, id).length');
+    expect(offer).toContain('...governmentPrint(id, chairLayoutUnder(game.state, seat, id)),');
+    expect(offer).toContain('...governmentHand,');
     // The banner draws one chair a chair, grouped by type, and the mix in words.
     const banner = uiSource('governmentBanner.ts');
     expect(banner).toContain('for (const entry of chairMixOfLayout(model.chairs)) {');
