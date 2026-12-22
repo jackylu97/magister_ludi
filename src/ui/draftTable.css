@@ -617,7 +617,7 @@ dialog.dh-table::backdrop {
   & .gov-banner[data-form='row'] {
     position: relative;
     width: 100%;
-    font-size: clamp(9px, 1.07cqw, 11px);
+    font-size: var(--size-floor, 11.24px);
     grid-template-columns: 32% minmax(0, 1fr) 30%;
     padding: .75em 1.35em .75em .75em;
     min-height: var(--gov-row-h, 11em);
@@ -691,6 +691,7 @@ dialog.dh-table::backdrop {
     & .gov-side { border: 0; padding: 0; }
     & .gov-chairs { flex-flow: row wrap; align-items: center; }
     & .gov-label { display: none; }
-    & .gov-chair { font-size: 8px; }
+    & .gov-chair { width: 15px; height: 20px; }
+    & .gov-chair-mark { inset: 3px 1px; }
   }
 }
