@@ -1,5 +1,9 @@
 # Rooms of the court
 
+Compare [Research](./astra.html#research) or [Council](./astra.html#orders) on the local Vite server.
+Current and Trial use the same new game in memory. In Research, Strip and Floating let you
+compare the header separately. These switches only affect this page.
+
 These studies on the local Vite server share the Wager table’s pigments and dry wooden click. They run separately from the playtest and never read or write player saves.
 
 ## Reskin checklist
