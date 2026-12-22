@@ -1,0 +1,324 @@
+/* Keep the bars at the sizes measured by councilTable and sanctuary. Only
+   the controls use light paper. The objects below them keep their own inks. */
+#orders :is(#statecraft-overlay, #inplay-overlay) :is(.statecraft-head, .council-band),
+#faith #religion-overlay :is(.statecraft-head, .faith-head, .rt-cap) {
+  --fg: var(--iv-ink);
+  --fg2: var(--iv-muted);
+  --y-food-lit: var(--y-food);
+  --y-prod-lit: var(--y-prod);
+  --y-gold-lit: var(--y-gold);
+  --y-sci-lit: var(--y-sci);
+  --y-cul-lit: var(--y-cul);
+  --y-faith-lit: var(--y-faith);
+  --rubric-lit: var(--iv-red);
+  --vermilion-lit: var(--iv-red);
+  --rt-gilt-line: var(--iv-line);
+  color: var(--iv-ink);
+  text-shadow: none;
+}
+
+#orders :is(#statecraft-overlay, #inplay-overlay) :is(.statecraft-head, .council-band) {
+  margin-inline: calc(-1 * var(--council-side, 24px));
+  padding-inline: var(--council-side, 24px);
+  background: var(--iv-base);
+  border-bottom: 1px solid var(--iv-edge);
+  box-shadow: 0 2px 6px #11061738;
+}
+#orders :is(#statecraft-overlay, #inplay-overlay) .statecraft-head {
+  gap: clamp(10px, 1.3vw, 22px);
+}
+#orders .statecraft-head-titles { order: -2; }
+#orders .statecraft-head-titles,
+#faith #religion-overlay .statecraft-head-titles {
+  gap: 10px;
+}
+#orders .statecraft-head-titles::before,
+#faith .statecraft-head-titles::before {
+  content: '';
+  flex: none;
+  width: clamp(32px, 3.5vw, 42px);
+  aspect-ratio: 1;
+  background: url('./ivory-council.svg') center / contain no-repeat;
+}
+#orders #inplay-overlay .statecraft-head-titles::before {
+  background-image: url('./ivory-cabinet.svg');
+}
+#faith .statecraft-head-titles::before {
+  background-image: url('./ivory-faith.svg');
+}
+#orders :is(#statecraft-overlay, #inplay-overlay) .statecraft-title,
+#faith #religion-overlay[data-faith-tab] .statecraft-title {
+  color: var(--iv-ink);
+  font: 500 clamp(26px, 2.95vw, 35px)/1 var(--face-display);
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+#orders :is(#statecraft-overlay, #inplay-overlay) .statecraft-title::first-letter,
+#faith #religion-overlay[data-faith-tab] .statecraft-title::first-letter {
+  color: inherit;
+}
+
+/* As the figures grow, give space back to them before wrapping the totals. */
+#orders .statecraft-head::before,
+#orders .orders-hand-label::after,
+#faith .faith-head::after {
+  content: '';
+  flex: 1 1 0;
+  min-width: 0;
+  height: 20px;
+  background:
+    url('./ivory-sprig.svg') center / min(82px, 100%) auto no-repeat,
+    linear-gradient(var(--iv-line), var(--iv-line)) left / calc(50% - 50px) 1px no-repeat,
+    linear-gradient(var(--iv-line), var(--iv-line)) right / calc(50% - 50px) 1px no-repeat;
+}
+#orders :is(.council-inplay-link, .ip-link) {
+  order: -1;
+}
+#orders :is(#statecraft-overlay, #inplay-overlay) :is(.council-inplay-link, .ip-link),
+#orders .syn-table[data-cards] :is(.syn-nav button, .syn-return) {
+  padding: 0 11px;
+  min-height: 32px;
+  border-radius: 3px;
+  border: 1px solid #9baac5;
+  background: var(--iv-base);
+  color: var(--iv-blue);
+  font: 600 var(--size-ui)/1.1 var(--face-ui);
+  box-shadow: none;
+}
+#orders :is(#statecraft-overlay, #inplay-overlay) :is(.council-inplay-link, .ip-link):is(:hover, :focus-visible),
+#orders .syn-table[data-cards] :is(.syn-nav button, .syn-return):is(:hover, :focus-visible) {
+  color: white;
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+}
+#orders :is(.statecraft-head, .council-band) .orders-key {
+  color: inherit;
+  border: 1px solid currentColor;
+  opacity: .75;
+  background: none;
+}
+#orders .statecraft-head .court-strength { color: var(--iv-red); }
+#orders .statecraft-head .council-totals-rule { background: var(--iv-line); }
+#orders .statecraft-head .council-chip { color: var(--y-food); }
+#orders .statecraft-head .council-chip.is-down { color: var(--iv-red); }
+#orders .statecraft-head .ip-total:is(:hover, .is-on) { border-bottom-color: var(--iv-blue); }
+#orders .statecraft-head .council-total-fig { gap: 4px; }
+#orders :is(#statecraft-overlay, #inplay-overlay) .statecraft-head .tech-close,
+#faith #religion-overlay[data-faith-tab] .statecraft-close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--iv-ink);
+  font: 500 22px/1 var(--face-ui);
+  box-shadow: none;
+  border-radius: 3px;
+}
+#orders :is(#statecraft-overlay, #inplay-overlay) .statecraft-head .tech-close:hover,
+#faith #religion-overlay[data-faith-tab] .statecraft-close:hover {
+  background: var(--iv-bluewash);
+  color: var(--iv-blue);
+}
+
+/* The raised card shows its own text. Keep chair information visible when
+   choosing a destination or when another card refers to that position. */
+#orders .orders-sheet:not([data-holding]) .council-leg:not(:has(.council-tie, .council-leg-note)) {
+  display: none;
+}
+/* A passive order can have several paragraphs in place of a payout. Leave
+   room for its illustration and show the entire rule on the raised copy. */
+#orders[data-cards='ink'] .orders-sheet:not([data-holding]) .orders-seat:not(:has(.power-only))
+  > .order-face[data-plate='none']:not([data-compact='brief']) .of-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-height: 4.1em;
+  overflow: hidden;
+}
+#orders #statecraft-overlay .orders-sheet .council-band {
+  /* The top cards of the draft pile are painted on the table canvas. */
+  margin-left: calc(126px - var(--council-side, 24px));
+  border-radius: 3px 0 0 3px;
+  border-top: 1px solid var(--iv-edge);
+}
+#orders .orders-hand-label { color: var(--iv-muted); }
+#orders .orders-hand-label,
+#orders .council-band .council-tabs { height: 100%; }
+#orders #statecraft-overlay .council-band .council-tab,
+#faith #religion-overlay[data-faith-tab] .faith-tab {
+  height: 100%;
+  align-items: center;
+  padding: 0 clamp(8px, 1vw, 16px);
+  background: transparent;
+  color: var(--iv-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font: 600 var(--size-ui)/1.15 var(--face-ui);
+}
+#orders #statecraft-overlay .council-band .council-tab:hover,
+#faith #religion-overlay[data-faith-tab] .faith-tab:hover {
+  background: var(--iv-bluewash);
+}
+#orders #statecraft-overlay .council-band .council-tab[aria-pressed='true'],
+#faith #religion-overlay[data-faith-tab] .faith-tab.is-on {
+  box-shadow: inset 0 -3px var(--iv-blue);
+  color: var(--iv-blue);
+}
+#orders #statecraft-overlay .council-band .orders-head-tools .btn,
+#faith #religion-overlay .rt-cap .rt-step {
+  min-height: 32px;
+  border-radius: 3px;
+  border: 1px solid var(--iv-edge);
+  background: var(--iv-base);
+  color: var(--iv-ink);
+  box-shadow: none;
+  font: 600 var(--size-ui)/1.2 var(--face-ui);
+  transform: none;
+}
+#orders #statecraft-overlay .council-band .orders-head-tools .orders-confirm,
+#faith #religion-overlay .rt-cap .rt-light {
+  font: 600 var(--size-ui)/1.3 var(--face-ui);
+  background: var(--iv-red);
+  color: white;
+  border: 1px solid var(--iv-red);
+  border-radius: 3px;
+  box-shadow: none;
+}
+#orders #statecraft-overlay .council-band .btn:hover:enabled,
+#faith #religion-overlay .rt-cap button:hover:enabled { filter: brightness(.9); }
+#orders #statecraft-overlay .council-band .orders-head-tools .btn:disabled,
+#faith #religion-overlay .rt-cap button:disabled { opacity: .52; }
+#orders .council-band .orders-changes { color: var(--iv-muted); }
+#orders :is(#statecraft-overlay, #inplay-overlay) :is(.statecraft-head, .council-band) :focus-visible,
+#faith #religion-overlay :is(.statecraft-head, .faith-head, .rt-cap) :focus-visible {
+  outline: 2px solid var(--iv-blue);
+  outline-offset: -2px;
+}
+
+/* The Faith header uses display:contents. Its three controls occupy one
+   grid row, so put the paper behind the whole row, including its gaps. */
+#faith #religion-overlay[data-faith-tab] .statecraft-sheet::before {
+  display: block;
+  inset: 0 0 auto;
+  height: calc(60 * var(--u));
+  background: var(--iv-base);
+  border-bottom: 1px solid var(--iv-edge);
+  box-shadow: 0 2px 6px #11061738;
+}
+#faith #religion-overlay :is(.statecraft-head-titles, .faith-head, .statecraft-close) {
+  position: relative;
+}
+#faith #religion-overlay .faith-head-facts,
+#faith #religion-overlay .rt-bank,
+#faith #religion-overlay .san-town-cost,
+#faith #religion-overlay .san-town-cost::before { color: var(--iv-muted); }
+#faith #religion-overlay .faith-rename:is(:hover, :focus) { border-bottom-color: var(--iv-blue); }
+#faith #religion-overlay .faith-head { height: 100%; }
+#faith #religion-overlay .faith-rename { max-width: min(16em, 21vw); }
+@media (max-width: 1199px) {
+  #faith #religion-overlay .faith-head-facts { display: none; }
+}
+#faith #religion-overlay .faith-tabs {
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#faith #religion-overlay .rt-bank { order: 1; }
+#faith #religion-overlay .rt-bank :is(.san-price, .rt-bank-faith) { color: var(--y-faith); }
+#faith #religion-overlay .rt-cap {
+  background: var(--iv-base);
+  border-block: 1px solid var(--iv-edge);
+}
+#faith #religion-overlay .rt-cap .rt-say {
+  color: var(--iv-ink);
+  font: 500 clamp(14px, 1.7vh, 18px)/1.25 var(--face-ui);
+  text-shadow: none;
+}
+#faith #religion-overlay .rt-cap .rt-say-lead { color: var(--iv-blue); }
+#faith #religion-overlay .rt-cap .rt-say.wanting { color: var(--iv-red); }
+#faith #religion-overlay .bo-cap::before,
+#faith #religion-overlay .bo-cap::after { background: var(--iv-mark); }
+
+/* Preserve the island, the model globe and the painted leader selection.
+   Match setup navigation to the controls the player will use on the map. */
+#landing.painted .cp-bar.cp-wood,
+#landing.painted #setup .cp-options,
+#landing.painted #leaders .lw-tools button {
+  --gold: var(--iv-mark);
+  --cream: var(--iv-muted);
+  color: var(--iv-ink);
+  background: var(--iv-base);
+  border: 1px solid var(--iv-edge);
+  border-radius: 2px;
+  box-shadow: var(--iv-shadow);
+}
+#landing.painted .cp-bar .cp-kicker { color: var(--iv-muted); }
+#landing.painted :is(.cp-bar, .cp-options) input {
+  color-scheme: light;
+  accent-color: var(--iv-blue);
+}
+#landing.painted #setup .cp-options section + section { border-color: var(--iv-line); }
+#landing.painted #setup :is(.cp-options h3, .tier-current) { color: var(--iv-ink); }
+#landing.painted #setup .cp-options h3 button {
+  color: var(--iv-blue);
+  text-decoration-color: currentColor;
+}
+#landing.painted #setup .tier-mark::after { background: var(--iv-base); border-color: var(--iv-mark); }
+#landing.painted #setup .tier-mark:is(.is-below, :hover)::after { background: var(--iv-mark); }
+#landing.painted #setup .tier-mark.is-chosen::after {
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+  box-shadow: inset 0 0 0 2px var(--iv-base);
+}
+#landing.painted #setup .cp-seed input {
+  background: white;
+  border-color: var(--iv-edge);
+  color: var(--iv-ink);
+}
+#landing.painted #setup [role='alert'] { color: var(--iv-red); }
+#landing.painted #setup .tier-adds-text,
+#landing.painted #leaders .lw-tools small { color: var(--iv-muted); }
+#landing.painted #leaders .lw-tools svg { color: var(--iv-blue); filter: none; }
+#landing.painted #leaders .lw-tools button:is(:hover, :focus-visible) {
+  background: var(--iv-bluewash);
+  color: var(--iv-blue);
+  border-color: var(--iv-blue);
+}
+#landing.painted .cp-tiers .tier-arrow,
+#landing.painted :is(.cp-button, .cp-action),
+#landing.painted #title .ml-ctas a {
+  border-radius: 3px;
+  color: var(--iv-blue);
+  background: var(--iv-base);
+  border: 1px solid #9baac5;
+  box-shadow: none;
+  font-family: var(--face-ui);
+  text-shadow: none;
+  transform: none;
+  filter: none;
+}
+#landing.painted .cp-action { font-size: 1.08em; }
+#landing.painted #title .ml-ctas { font-size: clamp(16px, 1.5vw, 22px); }
+#landing.painted .cp-button[aria-pressed='true'],
+#landing.painted .cp-tiers .tier-arrow:enabled:hover,
+#landing.painted .cp-button:enabled:hover,
+#landing.painted a.cp-button:hover,
+#landing.painted #title .ml-ctas a.ml-load:hover {
+  color: white;
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+}
+#landing.painted .cp-action,
+#landing.painted #title .ml-ctas a.ml-start {
+  color: white;
+  border-color: var(--iv-red);
+  background: var(--iv-red);
+}
+#landing.painted .cp-action:enabled:hover,
+#landing.painted #title .ml-ctas a.ml-start:hover { background: #912c1a; }
+#landing.painted :is(.cp-bar, .cp-options) :focus-visible { outline-color: var(--iv-blue); }

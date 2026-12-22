@@ -226,6 +226,15 @@ art pass should leave hooks for the annal to *announce* them in register.
 
 ## III. Apparatus — the interface as instruments
 
+**Current controls.** Keep the painted scenes, the models and the original
+typefaces. Use warm white for controls, dark text, blue for navigation and
+red for commitments. Keep the colours of the yields. A small emblem or
+sprig can mark a heading. Leave room for the figures first.
+
+Show descriptions beside the control or object on hover and keyboard focus.
+Keep prices, decisions and instructions where the player acts. Council
+cards rise to show their rules. They need no separate label or caption.
+
 **A1. Finish the approved flourish set.** Corner stars on panels, card-back weave on
 face-down cards, gold double-frames on the announcement surfaces (turn card, age plate,
 victory), the "hic svnt dracones" marginalia on the chart with a sea-serpent drawn as path

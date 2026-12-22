@@ -356,6 +356,8 @@ interface UnitAction {
    * string cannot carry one. Everything else is still a plain label.
    */
   label: string | DocumentFragment;
+  /** Retain the same drawing when the caption changes with the order. */
+  engraving?: string;
   /** The keyboard shortcut that does the same job, worn on the button. */
   key?: string;
   /**
@@ -866,6 +868,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     if (trades(unitDef(unit.type)) && onOpenTrade) {
       actions.push({
         label: 'Open the trade sheet',
+        engraving: 'Trade routes',
         // The capacity beside the verb, not only in the hover: a player deciding
         // whether the sheet is worth opening is deciding on this figure.
         note: routeSlotsLine(),
@@ -912,6 +915,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       const price = authorityDelta(unit);
       actions.push({
         label: 'Found City',
+        engraving: 'Buildings',
         key: 'B',
         blocked: blocker === undefined ? 'No unit selected' : blocker,
         hint: price ? `Found a city here · ${price}` : 'Found a city here',
@@ -945,6 +949,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
             : undefined;
       actions.push({
         label: dug ? `${signedFigure(fortifyBonus(unit))} fortified` : 'Fortify',
+        engraving: 'Fortify',
         key: 'F',
         blocked,
         hint: awake
@@ -971,6 +976,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
             : '';
         actions.push({
           label: waiting ? 'Fortified until healed' : 'Fortify until healed',
+          engraving: 'Fortify',
           key: 'U',
           blocked: untilBlocker === undefined ? 'No unit selected' : untilBlocker,
           hint: `Dig in here and stop asking for orders until the unit is at full health.${nothing}`,
@@ -989,7 +995,8 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     if (isCivilian(unitDef(unit.type))) {
       const blocker = sleepBlocker();
       actions.push({
-        label: unit.sleeping === true ? 'Sleeping 💤' : 'Sleep',
+        label: unit.sleeping === true ? 'Sleeping' : 'Sleep',
+        engraving: 'Sleep',
         key: 'Z',
         blocked: blocker === undefined ? 'No unit selected' : blocker,
         hint: 'Sleep here — stops blocking End Turn until enemies come near',
@@ -1006,6 +1013,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       const ranging = unit.autoExplore === true;
       actions.push({
         label: ranging ? 'Stop exploring' : 'Auto-explore',
+        engraving: 'Auto-explore',
         blocked: blocker === undefined ? 'No unit selected' : blocker,
         hint: ranging
           ? 'Call the piece back — it stands where it is, awaiting orders'
@@ -1024,6 +1032,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       const skipped = isUnitSkipped();
       actions.push({
         label: skipped ? 'Waiting This Turn' : 'Skip Turn',
+        engraving: 'Skip Turn',
         key: 'Space',
         blocked: blocker === undefined ? 'No unit selected' : blocker,
         hint: 'Do nothing this turn — stops asking to be ordered',
@@ -1115,6 +1124,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       const chopBlocked = chopBlocker();
       actions.push({
         label: chop ? chopLabel(chop.production) : 'Chop',
+        engraving: 'Chop',
         blocked: chopBlocked === undefined ? 'No unit selected' : chopBlocked,
         // The completion rides on the end of the hint when there is one, because
         // "this chop finishes the granary" is a different decision from "this
@@ -1142,6 +1152,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
         const removeBlocked = removeImprovementBlocker();
         actions.push({
           label: `Remove ${removing}`,
+          engraving: 'Remove',
           blocked: removeBlocked === undefined ? 'No unit selected' : removeBlocked,
           hint: `Spend the turn: take the ${removing.toLowerCase()} off this tile, leaving bare ground`,
           run: onRemoveImprovement,
@@ -1166,6 +1177,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       for (const row of prophetRows()) {
         actions.push({
           label: row.name,
+          engraving: 'Faith',
           blocked: row.blocked,
           hint: row.says,
           // Proclaim and Purge raise a card, and it is the rite card's argument
@@ -1213,6 +1225,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       });
       actions.push({
         label: stripRefs(person.work.verb),
+        engraving: 'Buildings',
         blocked: person.work.blocked,
         hint: `Spend ${person.name} here, forever — ${person.work.preview}`,
         title: verbTitle(person, person.work, 'forever'),
@@ -1500,9 +1513,11 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       button.type = 'button';
       button.disabled = action.blocked !== null;
       const label = element('span', action.figure ? 'unit-action-label has-figure' : 'unit-action-label');
-      if (typeof action.label === 'string') label.textContent = action.label;
-      else label.append(action.label);
-      if (typeof action.label === 'string') addFieldIcon(label, action.label);
+      const caption = element('span');
+      caption.append(action.label);
+      label.append(caption);
+      const engraving = action.engraving ?? action.label;
+      if (typeof engraving === 'string') addFieldIcon(label, engraving);
       // The short second line under the label: the Fortify button's "+X HP".
       if (action.figure) {
         label.append(
@@ -1512,22 +1527,15 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       button.append(label);
       if (action.note) button.append(element('span', 'unit-action-note', action.note));
       if (action.key) button.append(element('kbd', 'unit-action-key', action.key));
-      // The hover, in one of two instruments and never both (ruling,
-      // 2026-08-28: "a refusal should appear only on hover, and in a custom
-      // hover card" — not the native `title`, which arrives a second late and
-      // cannot rule a clause list, and not the paragraph this sheet used to
-      // print under a greyed row). A blocked row always raises a card — its
-      // own, if it has one, `refusalCard` otherwise — and carries no `title`
-      // to double it. A live row raises its card if it has one, and otherwise
-      // wears its `title` or its hint. Since batch W1 a live row with a card
-      // carries no `title` either: the improvement rows and a prophet's
-      // Proclaim and Purge each showed a native tooltip on top of the card.
+      // Keep disabled reasons and live instructions in the same floating label.
       if (action.blocked !== null) {
         info.bind(button, action.card ?? (() => refusalCard(action.blocked!)));
       } else if (action.card) {
         info.bind(button, action.card);
       } else {
-        button.title = action.title ?? action.hint;
+        const hint = action.title ?? action.hint;
+        button.setAttribute('aria-description', hint);
+        info.bind(button, () => element('div', 'unit-action-hint', hint));
       }
       if (action.preview && options.onPreview) {
         const read = action.preview;
@@ -1625,6 +1633,8 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     const close = element('button', 'city-close', '×');
     close.type = 'button';
     close.title = 'Deselect (Esc)';
+    close.setAttribute('aria-label', 'Deselect unit');
+    close.setAttribute('aria-keyshortcuts', 'Escape');
     close.addEventListener('click', onClose);
     header.append(close);
     container.append(header);

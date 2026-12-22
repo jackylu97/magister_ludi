@@ -113,6 +113,7 @@ import { routeSlots, usedRouteSlots } from '../sim/trade';
 import { UNIT_TYPE_IDS, type UnitTypeId, caravanTypeId, unitDef } from '../sim/unitData';
 
 import { element, requireElement } from './dom';
+import { createInfoCard } from './infoCard';
 import { figure, signedFigure, turnsLabel } from './figures';
 import { openKeyword, setDescriptorText } from './keywords';
 import { researchProgress } from './researchProgress';
@@ -844,6 +845,7 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
 
   const listening = new AbortController();
   const { signal } = listening;
+  const labels = createInfoCard({ signal, className: 'info-card is-shortcut', placement: 'below' });
 
   // The commission chips under the card are as wide as it (`#hud-commissions`
   // in `style.css`). The card grows when a figure in its row of marks is long
@@ -972,9 +974,17 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
   leaderRow.addEventListener('click', () => options.openLeader(), { signal });
   wagerRow.addEventListener('click', () => options.openWager(), { signal });
   for (const name of QUICK_BUTTONS) {
+    labels.bind(quick[name], () => {
+      const label = element('div');
+      label.append(element('span', 'info-card-name', quickTitle(name)));
+      const note = quick[name].dataset.detail;
+      if (note) label.append(element('div', 'info-card-detail', note));
+      return label;
+    });
     quick[name].addEventListener(
       'click',
       () => {
+        labels.hide();
         const gate = name === 'faith' || name === 'routes' ? gates[name] : null;
         if (gate !== null) options.onGreyed?.(stripRefs(gate.line));
         else options.openQuick[name]();
@@ -1067,7 +1077,7 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
       return false;
     }
     button.setAttribute('aria-disabled', 'true');
-    button.title = quickTitle(door, stripRefs(gate.words));
+    button.dataset.detail = stripRefs(gate.words);
     button.setAttribute('aria-label', greyedLabel(gate));
     setDescriptorText(note, gate.note, { linked: false });
     return true;
@@ -1083,7 +1093,7 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
     inPlayFigure.textContent = inPlay === null ? '' : String(inPlay.count);
     quick.inPlay.classList.toggle('is-owed', inPlay?.fresh === true);
     const inPlayWords = inPlay === null ? '' : inPlayDoorWords(inPlay);
-    quick.inPlay.title = quickTitle('inPlay', inPlayWords);
+    quick.inPlay.dataset.detail = inPlayWords;
     quick.inPlay.setAttribute('aria-label', quickLabel('inPlay', inPlayWords));
   }
 
@@ -1097,7 +1107,7 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
       routesNote.textContent = '';
       routesFigure.textContent = routes.text;
       routesFigure.classList.toggle('is-free', routes.free);
-      quick.routes.title = quickTitle('routes', routes.words);
+      quick.routes.dataset.detail = routes.words;
       quick.routes.setAttribute('aria-label', quickLabel('routes', routes.words));
     }
 
@@ -1113,15 +1123,13 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
       faithLine.hidden = faith.fraction === null;
       faithLine.style.width = `${((faith.fraction ?? 0) * 100).toFixed(1)}%`;
       quick.faith.classList.toggle('is-owed', faith.dot);
-      quick.faith.title = quickTitle('faith', faith.words);
+      quick.faith.dataset.detail = faith.words;
       quick.faith.setAttribute('aria-label', quickLabel('faith', faith.words));
     }
 
     paintInPlay();
 
-    quick.diplomacy.title = quickTitle('diplomacy');
     quick.diplomacy.setAttribute('aria-label', quickLabel('diplomacy'));
-    quick.standings.title = quickTitle('standings');
     quick.standings.setAttribute('aria-label', quickLabel('standings'));
   }
 

@@ -1,0 +1,311 @@
+/* The map's persistent controls. Keep the clearance used by both side panels
+   tied to the actual button height, including the border. */
+:root {
+  --end-turn-h: 44px;
+  --field-tint: #f8f2e6;
+}
+
+:where(#topbar, #empire-corner, #hud-commissions, #hud-end-turn, #hud-context,
+       #hud-meters, #hud-popovers, #toasts, .advice-panel, .lens-legend, #unit-panel, #city-panel) {
+  --ink: var(--iv-ink);
+  --ink-soft: var(--iv-muted);
+  --ink-faint: var(--iv-muted);
+  --ink-line: var(--iv-edge);
+  --edge: var(--iv-edge);
+  --rule: var(--iv-line);
+  --parchment: var(--iv-base);
+  --table: var(--field-tint);
+  --paper-shadow: var(--iv-shadow);
+  --vermilion: var(--iv-red);
+  --lapis: var(--iv-blue);
+  --border-thin: 1px;
+  --radius-sm: 3px;
+}
+
+/* The two resource groups keep their live fitStrip sizing. Their light
+   counterparts are already used by the town and the terrain readout. */
+#topbar {
+  --y-food-lit: var(--y-food);
+  --y-prod-lit: var(--y-prod);
+  --y-sci-lit: var(--y-sci);
+  --y-cul-lit: var(--y-cul);
+  --y-gold-lit: var(--y-gold);
+  --y-faith-lit: var(--y-faith);
+  --vermilion-lit: var(--iv-red);
+  --on-ink-soft: var(--iv-muted);
+  --on-ink-line: var(--iv-line);
+  background: var(--iv-base);
+  color: var(--iv-ink);
+  border-bottom: 1px solid var(--iv-edge);
+  box-shadow: 0 2px 6px #24172b2e;
+}
+
+#topbar :focus-visible {
+  outline: 2px solid var(--iv-blue);
+  outline-offset: 1px;
+}
+
+#topbar :is(.civ-yield, .civ-meter, .topbar-bank) {
+  align-items: center;
+  letter-spacing: -0.03em;
+}
+
+#topbar .civ-meters {
+  border: 0;
+  border-left: 1px solid var(--iv-line);
+  border-radius: 0;
+  padding-left: 8px;
+}
+
+#topbar .civ-meter {
+  color: var(--iv-ink);
+}
+
+#topbar .topbar-bank.is-beads,
+#topbar .topbar-bank.is-beads .topbar-figure-mark {
+  color: var(--iv-blue);
+}
+
+#topbar .topbar-bank.is-renown.is-good .topbar-figure-value {
+  text-shadow: none;
+  color: var(--iv-red);
+}
+
+#topbar :is(.topbar-bank, .civ-meter, .civ-yield-clickable, .status-line):is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--iv-bluewash);
+}
+
+#topbar .civ-meter[aria-expanded='true'] {
+  border-color: var(--iv-blue);
+}
+
+#topbar .icon-btn {
+  color: var(--iv-blue);
+  border-color: var(--iv-line);
+}
+
+#topbar .icon-btn:is(:hover, [aria-expanded='true']) {
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+  color: var(--iv-base);
+}
+
+#topbar button.seat:not(.is-done) {
+  background: color-mix(in srgb, var(--seat-color) 43%, var(--iv-ink));
+}
+
+@supports (color: contrast-color(white)) {
+  #topbar button.seat:not(.is-done) {
+    background: var(--seat-color);
+    color: contrast-color(var(--seat-color));
+  }
+}
+
+#topbar button.seat.is-local {
+  box-shadow: 0 0 0 1px var(--iv-blue);
+}
+
+/* In hot-seat games keep all the yields visible. Only shorten a seat
+   label when the resources already need the tightest spacing. */
+#topbar:has(.civ-yields.is-tighter) button.seat:not(.is-local) {
+  font-size: 0;
+  padding: 4px 7px;
+}
+#topbar:has(.civ-yields.is-tighter) button.seat:not(.is-local) .seat-charge {
+  font-size: 13px;
+  margin: 0;
+  vertical-align: middle;
+}
+#topbar button.seat.is-done { border-color: var(--iv-edge); }
+
+/* Empire drawer. The pennant and its charge still identify the current seat. */
+#empire-corner {
+  border-color: var(--iv-edge);
+}
+
+#empire-corner .empire-banner {
+  filter: drop-shadow(0 1px 1px #24172b33);
+}
+
+#empire-corner .empire-banner::before {
+  background: transparent;
+}
+
+#empire-corner .empire-banner-canton {
+  border-width: 1px;
+}
+
+#empire-corner .empire-line-name {
+  font: 600 13px/1.2 var(--face-name);
+  letter-spacing: -0.015em;
+}
+
+#empire-corner .empire-line-title,
+#empire-corner .empire-line-arrow {
+  text-decoration: none;
+}
+
+#empire-corner .empire-line-arrow,
+#empire-corner .is-diplomacy .quick-mark {
+  color: var(--iv-blue);
+}
+
+#empire-corner .empire-bar:not(.is-prompting) {
+  background: var(--iv-line);
+}
+
+#empire-corner .empire-bar {
+  border-radius: 1px;
+}
+
+#empire-corner .empire-bar.is-prompting::after {
+  box-shadow: 0 0 0 1px var(--iv-mark);
+}
+
+#empire-corner .empire-quick {
+  border-top-color: var(--iv-line);
+}
+
+#empire-corner .is-routes .quick-mark { color: var(--teal); }
+#empire-corner .is-faith .quick-mark { color: var(--y-faith); }
+#empire-corner .is-inplay .quick-mark { color: var(--iv-red); }
+#empire-corner .is-standings .quick-mark { color: var(--y-gold); }
+#empire-corner .is-greyed .quick-mark { color: var(--iv-muted); }
+
+#empire-corner :is(.empire-panel, .empire-line, .drawer-row, .quick-button:not(.is-greyed)):hover {
+  background: var(--iv-bluewash);
+}
+
+#hud-commissions :is(.commission-chip, .commission-more) {
+  background: var(--iv-base);
+  border: 1px solid var(--iv-edge);
+  box-shadow: var(--iv-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#hud-commissions .commission-ring::after {
+  background: var(--iv-base);
+}
+
+#hud-commissions :is(.commission-chip, .commission-more):is(:hover, :focus-visible) {
+  background: var(--iv-bluewash);
+}
+
+/* Menus and readouts pinned to the board. */
+:is(#hud-meters, #hud-popovers, #hud-turn-tools) .popover-close {
+  border-color: var(--iv-line);
+  color: var(--iv-blue);
+}
+
+:is(#hud-meters, #hud-popovers, #hud-turn-tools) .popover-close:hover {
+  background: var(--iv-red);
+  border-color: var(--iv-red);
+  color: var(--iv-base);
+}
+
+#lens-popover :is(.lens-option, .lens-toggle) {
+  border-color: var(--iv-line);
+}
+
+#lens-popover :is(.lens-option, .lens-toggle):hover,
+#lens-popover .lens-option.is-on {
+  background: var(--iv-bluewash);
+  color: var(--iv-blue);
+}
+
+#lens-popover .lens-option.is-on::before {
+  content: none;
+}
+
+#lens-popover input[type='checkbox']:checked {
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+}
+
+.advice-dock .advice-panel {
+  border-color: var(--iv-edge);
+  box-shadow: var(--iv-shadow);
+}
+
+.lens-legend .lens-legend-swatch {
+  background: color-mix(in srgb, var(--tint) var(--mix, 62%), #7c9a56);
+}
+
+#turn-splash .turn-splash {
+  border: 1px solid var(--iv-edge);
+  box-shadow: var(--iv-shadow);
+  color: var(--iv-ink);
+  background: var(--iv-base);
+}
+
+/* End Turn stays in the same place for every blocker and the waiting state.
+   The count belongs in the line with the command and keyboard shortcut. */
+#hud-end-turn .turn-tool {
+  height: var(--end-turn-h);
+  color: var(--iv-blue);
+}
+
+#hud-end-turn .turn-tool:is(:hover, [aria-expanded='true']) {
+  background: var(--iv-bluewash);
+  transform: none;
+}
+
+#end-turn {
+  height: var(--end-turn-h);
+  padding: 0 12px;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--iv-red);
+  color: var(--iv-base);
+  font: 700 15px/1.2 var(--face-ui);
+  letter-spacing: normal;
+  box-shadow: var(--iv-shadow);
+  transform: none;
+}
+
+#end-turn.btn-quiet {
+  background: var(--iv-blue);
+}
+
+#end-turn:enabled:hover {
+  background: #922a1b;
+}
+
+#end-turn.btn-quiet:enabled:hover {
+  background: var(--deep-lapis);
+}
+
+#end-turn.is-working:disabled {
+  color: var(--iv-muted);
+  background: var(--iv-base);
+  border-color: var(--iv-edge);
+  box-shadow: var(--iv-shadow);
+}
+
+#end-turn .end-turn-more {
+  position: static;
+  padding: 1px 10px 1px 0;
+  border: 0;
+  border-right: 1px solid #fffaf062;
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+  color: inherit;
+}
+
+#end-turn .btn-key {
+  background: none;
+  color: inherit;
+  font: 500 14px/1.15 var(--face-num);
+  padding: 1px 4px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+#end-turn-list .end-turn-list-row:hover {
+  background: var(--iv-bluewash);
+  color: var(--iv-blue);
+}

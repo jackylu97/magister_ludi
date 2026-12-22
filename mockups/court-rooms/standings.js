@@ -2,6 +2,7 @@ import { frescoPaint } from '../hermes-table/fresco';
 import { T } from '../court-of-seven/studio';
 import { courtLeaders, recordedTurns, restoreRoom } from './checkpoint';
 import { victoryPage } from '../../src/ui/victoryScreen';
+import { bindObjectHover } from '../../src/ui/objectHover';
 import { leaderDef } from '../../src/sim/leaderData';
 import { leaderPortraitUrl, leaderPortraitFace } from '../../src/ui/leaderPortraits';
 import { heraldryFor, heraldryMarkDataUri } from '../../src/art/heraldryMarks';
@@ -119,26 +120,31 @@ export function standings({ $, play, draw, live }) {
     }
     play();
   }
+  function comparisonLine(seat) {
+    const best = seat.parts.reduce((a, b) => (a.value >= b.value ? a : b));
+    const rival = seat.you ? page.columns.find((c) => !c.you) : page.columns.find((c) => c.you);
+    const strongest = best.name + '  +' + best.value;
+    if (!rival) return strongest;
+    const gap = seat.total - rival.total;
+    const lead =
+      gap === 0
+        ? 'Level with ' + (seat.you ? rival.name : 'you')
+        : Math.abs(gap) + (gap > 0 ? ' ahead of ' : ' behind ') + (seat.you ? rival.name : 'you');
+    return lead + '   ·   ' + strongest;
+  }
   function hover(id) {
     over = id;
     if (reduced.matches) draw();
-    hint.hidden = active !== 'hall' || !page;
+    hint.hidden = active !== 'hall' || !page || (!!live && id !== null);
     if (hint.hidden) return;
     if (id === null) {
       hint.textContent = 'Choose a standard to compare scores';
       return;
     }
     const seat = page.columns.find((c) => c.playerId === id);
-    const best = seat.parts.reduce((a, b) => (a.value >= b.value ? a : b));
-    const rival = seat.you ? page.columns.find((c) => !c.you) : page.columns.find((c) => c.you);
-    const gap = seat.total - rival.total;
-    const lead =
-      gap === 0
-        ? 'Level with ' + (seat.you ? rival.name : 'you')
-        : Math.abs(gap) + (gap > 0 ? ' ahead of ' : ' behind ') + (seat.you ? rival.name : 'you');
     const label = document.createElement('strong');
     label.textContent = seat.name;
-    hint.replaceChildren(label, '   ·   ' + lead + '   ·   ' + best.name + '  +' + best.value);
+    hint.replaceChildren(label, '   ·   ' + comparisonLine(seat));
   }
   function readTurn(n) {
     page = data.at(n);
@@ -167,6 +173,9 @@ export function standings({ $, play, draw, live }) {
       b.onfocus = () => {
         if (b.matches(':focus-visible')) hover(id);
       };
+      if (live) {
+        bindObjectHover(b, 'Standings', seat.name, (body) => body.append(comparisonLine(seat)));
+      }
       b.onclick = () => {
         focus(id);
         board.focusRow();

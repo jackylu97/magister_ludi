@@ -577,7 +577,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
     // pool and puts the per-turn rate every other yield shows on its own in
     // parens beside it, so the title says that rather than "per turn" alone.
     // See `BANKED` for why these two and not the rest.
-    item.title = BANKED[key] ? `${BANKED[key]!.title}, per turn in parens` : `${label} per turn`;
+    item.ariaDescription = BANKED[key] ? `${BANKED[key]!.title}, per turn in parens` : `${label} per turn`;
     item.setAttribute('aria-label', label);
     // Focusable, because the card is the only place the per-city split exists
     // and a keyboard should be able to reach it (see `infoCard.ts`, which binds
@@ -594,7 +594,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
       // figure *is* is still the first thing a hover has to answer, and a
       // banked voice's "on hand, per turn in parens" is the half a player
       // cannot reconstruct.
-      item.title = `${item.title} — open the Ledger`;
+      item.ariaDescription = `${item.ariaDescription} — open the Ledger`;
       item.setAttribute('aria-label', `${label} — open the Ledger`);
       item.addEventListener('click', () => onOpenLedger(key));
       item.addEventListener('keydown', (event) => {
@@ -708,7 +708,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
   }
   const beadsValue = element('span', 'topbar-figure-value', '—');
   beadsItem.append(beadsValue);
-  beadsItem.title = 'Beads earned, against the number that opens the Magnum Opus. Click for the Abacus (V)';
+  beadsItem.ariaDescription = 'Beads earned, against the number that opens the Magnum Opus. Click for the Abacus (V)';
   beadsItem.setAttribute('aria-keyshortcuts', 'V');
   if (onOpenBeads) beadsItem.addEventListener('click', () => onOpenBeads());
   info.bind(beadsItem, () => beadsCard());
@@ -733,7 +733,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
    */
   const turnItem = element('span', 'status-line');
   turnItem.tabIndex = 0;
-  turnItem.title = 'The turn, the age the world is in, and the turns left before the age closes';
+  turnItem.ariaDescription = 'The turn, the age the world is in, and the turns left before the age closes';
   turnLine.replaceChildren(turnItem);
   info.bind(turnItem, () => ageCard());
 
@@ -1058,9 +1058,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
     icon.setAttribute('aria-hidden', 'true');
     icon.append(meterMarkNode(meter));
     button.append(icon, element('span', 'civ-meter-value', '—'));
-    // The glyph survives here, in the one spot on this chip that has to be a
-    // string a native tooltip can hold — see `METER_GLYPH`.
-    button.title = `${METER_GLYPH[meter]} ${label} — click for the full breakdown`;
+    button.ariaDescription = `${METER_GLYPH[meter]} ${label} — click for the full breakdown`;
     meters.append(button);
     return button;
   }
@@ -1441,7 +1439,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
       // routes figure is the corner panel's Routes mark's now.
       const figures = bankFigures(state, playerId);
       if (renownValue.textContent !== figures.renown) renownValue.textContent = figures.renown;
-      renownItem.title = figures.renownTitle;
+      renownItem.ariaDescription = figures.renownTitle;
       renownItem.setAttribute('aria-label', figures.renownSpoken);
       // A name waiting to be called is the one thing about renown that has to
       // show without a gesture.

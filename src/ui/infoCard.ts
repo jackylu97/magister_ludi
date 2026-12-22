@@ -276,11 +276,7 @@ export interface InfoCard {
 
 interface InfoCardOptions {
   signal?: AbortSignal;
-  /**
-   * The class the card wears. `info-card` is the ground; a caller adds its own
-   * modifier (`is-night` over the star chart) so the two surfaces can differ in
-   * palette without differing in construction.
-   */
+  /** Shared card style with an optional modifier for its anchor. */
   className: string;
   /** How far the card sits from its anchor, and from the viewport's edges. */
   gap?: number;
@@ -389,6 +385,17 @@ export function createInfoCard(options: InfoCardOptions): InfoCard {
     const top = `${Math.round(at.top)}px`;
     if (card.style.left !== left) card.style.left = left;
     if (card.style.top !== top) card.style.top = top;
+
+    // Point at the anchor even when the label has to shift along a screen edge.
+    const below = placement === 'below';
+    const side = below ? 'top' : at.left >= anchor.right ? 'left' : 'right';
+    const centre = below
+      ? (anchor.left + anchor.right) / 2 - at.left
+      : (anchor.top + anchor.bottom) / 2 - at.top;
+    const tail = Math.max(14, Math.min(centre, (below ? size.width : size.height) - 14));
+    if (card.dataset.side !== side) card.dataset.side = side;
+    const offset = `${Math.round(tail)}px`;
+    if (card.style.getPropertyValue('--hover-tail') !== offset) card.style.setProperty('--hover-tail', offset);
   }
 
   function show(anchor: HTMLElement, build: () => Node): void {
@@ -518,14 +525,14 @@ export function createInfoCard(options: InfoCardOptions): InfoCard {
         return;
       }
       show(anchor, build);
-    });
+    }, { signal: options.signal });
     anchor.addEventListener('pointerleave', () => {
       if (sticky) {
         if (pending?.anchor === anchor) send('leaveAnchor');
         return;
       }
       if (anchoredTo === anchor) hide();
-    });
+    }, { signal: options.signal });
     // The keyboard's half of the same gesture. It costs two lines and it is the
     // only way a player tabbing through the build list ever sees these at all.
     anchor.addEventListener('focus', () => {
@@ -535,14 +542,14 @@ export function createInfoCard(options: InfoCardOptions): InfoCard {
         return;
       }
       show(anchor, build);
-    });
+    }, { signal: options.signal });
     anchor.addEventListener('blur', () => {
       if (sticky) {
         if (pending?.anchor === anchor) send('leaveAnchor');
         return;
       }
       if (anchoredTo === anchor) hide();
-    });
+    }, { signal: options.signal });
   }
 
   options.signal?.addEventListener('abort', () => { dismiss(); card.remove(); }, { once: true });

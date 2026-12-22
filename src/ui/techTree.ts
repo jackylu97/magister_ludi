@@ -1135,13 +1135,8 @@ export function createTechTree(options: TechTreeOptions): TechTree {
     return list;
   }
 
-  /**
-   * The note that comes up beside a node. `is-night` is the whole difference
-   * from the city screen's card: this screen is the one deliberately dark
-   * surface in a light interface, and a parchment card glaring over the sky
-   * would undo the reason it is dark.
-   */
-  const info = createInfoCard({ signal: options.signal, className: 'info-card is-night', sticky: true });
+  // Keep this label open while the player moves to a link inside it.
+  const info = createInfoCard({ signal: options.signal, className: 'info-card', sticky: true });
 
   /**
    * What a node's own rules do, in the words the row itself was written in.

@@ -1,7 +1,7 @@
 const engravings: Record<string, string> = {
   Sleep: 'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11z',
   'Cancel Orders': 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M9 9l6 6m0-6-6 6',
-  'Remove Farm': 'M4 15l10-11 7 6-10 11H9z M10 9l6 6M11 21h10',
+  Remove: 'M4 15l10-11 7 6-10 11H9z M10 9l6 6M11 21h10',
   Chop: 'M4 21L17 3M13 8l5-5 4 6-6 6z',
   Fortify: 'M4 5l8-3 8 3v6q-1 7-8 11-7-4-8-11z M12 4v15',
   'Auto-explore': 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M16 7l-2 7-7 3 3-7z',

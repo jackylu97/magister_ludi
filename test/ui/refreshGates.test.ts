@@ -116,7 +116,13 @@ function fakeDocument() {
   const card = {
     className: '',
     hidden: true,
-    style: { left: '', top: '', visibility: '' } as Record<string, string>,
+    dataset: { side: '' },
+    style: {
+      left: '', top: '', visibility: '',
+      properties: new Map<string, string>(),
+      setProperty(key: string, value: string) { this.properties.set(key, value); },
+      getPropertyValue(key: string) { return this.properties.get(key) ?? ''; },
+    },
     childNodes: [] as unknown[],
     get firstChild() { return this.childNodes[0] ?? null; },
     setAttribute() {},
@@ -131,6 +137,18 @@ function fakeDocument() {
 
 describe('the faith card on a moving board', () => {
   const at = (x: number, y: number) => ({ left: x, top: y, right: x, bottom: y });
+
+  it('points back at the anchor after switching sides and shifting up near the bottom edge', () => {
+    const { card } = fakeDocument();
+    const info = createInfoCard({ className: 'info-card', gap: 10 });
+    const node = {} as Node;
+    info.showAt(at(100, 100), () => node);
+    expect(card.dataset.side).toBe('left');
+    expect(card.style.getPropertyValue('--hover-tail')).toBe('14px');
+    info.showAt(at(1150, 750), () => node);
+    expect(card.dataset.side).toBe('right');
+    expect(card.style.getPropertyValue('--hover-tail')).toBe('60px');
+  });
 
   it('is measured when its content is new, and only moved when the same content is shown again', () => {
     const dom = fakeDocument();

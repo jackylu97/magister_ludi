@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 20">
+  <g id="twig" color="#aa7236" transform="translate(0 2) scale(.69)">
+  <path d="M44 16Q24 19 3 4" stroke="currentColor" stroke-width="1" fill="none"/>
+  <path d="M12 10Q0 9 0 1Q10 2 12 10M18 12Q9 17 5 11Q10 9 18 12M19 12Q12 6 16 0Q22 5 19 12M29 16Q20 23 13 16Q19 13 29 16M29 15Q20 11 24 4Q31 7 29 15M39 17Q36 12 30 11Q31 16 39 17" fill="currentColor"/>
+  <circle cx="35" cy="8" r="2.4" fill="#b33721"/>
+  </g>
+  <use href="#twig" transform="translate(82) scale(-1 1)"/>
+  <g fill="#b33721" transform="translate(35 4) scale(.5)"><path d="m12 0 2 8.3 6-4.3-4.3 6 8.3 2-8.3 2 4.3 6-6-4.3-2 8.3-2-8.3-6 4.3 4.3-6-8.3-2 8.3-2L4 4l6 4.3Z"/></g>
+</svg>

@@ -68,6 +68,7 @@ import { type GameState, hasEndedTurn, playerById } from '../sim/state';
 import type { UnitTypeId } from '../sim/unitData';
 import { unitDef } from '../sim/unitData';
 import { element } from './dom';
+import { bindObjectHover } from './objectHover';
 import { tileOwnerCityId } from '../sim/cities';
 import { cityDisplayName } from './cityDisplay';
 import { netFigure, signedFigure } from './figures';
@@ -481,10 +482,14 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
     draw();
   }
 
+  // The standalone sheet keeps its caption. The court projects each label beside its object.
+  const hover = () => overlay.closest('[data-live]') ? bindObjectHover : undefined;
+
   /** The tab, drawn from its model, with the sheet's verbs. */
   function drawRites(model: RitesTabModel): RitesTabDrawing {
     ritesDrawing?.dispose();
     const drawing = drawRitesTab(model, {
+      hover: hover(),
       hold,
       letGo: () => {
         ritesView = letGoRite(viewFor(options.getPlayerId()));
@@ -758,7 +763,7 @@ export function createReligionScreen(options: ReligionScreenOptions): ReligionSc
 
   /** The Bonuses tab: its model and its drawing. */
   function drawBonuses(state: GameState, seat: number): HTMLElement {
-    return drawBonusesTab(bonusesTabModel(state, seat), { next: nextBelief }, bonusesDone);
+    return drawBonusesTab(bonusesTabModel(state, seat), { next: nextBelief, hover: hover() }, bonusesDone);
   }
 
   // --- the frame: the name, the tabs, the bank, and one paint ------------------------

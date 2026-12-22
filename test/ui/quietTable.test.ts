@@ -67,12 +67,14 @@ describe('the kit (frame a10)', () => {
     expect(close).toContain('color: var(--ink);');
   });
 
-  it('maps the three button styles onto the classes there are', () => {
-    expect(rule(CSS, '.btn')).toContain('border: 1px solid var(--ink);');
-    expect(rule(CSS, '.btn')).not.toMatch(/(?:^|[;{])\s*box-shadow\s*:/);
-    expect(rule(CSS, '.btn-primary')).toContain('box-shadow: 3px 3px 0 var(--ink);');
-    expect(rule(CSS, '.btn-primary')).toContain('border: 2px solid var(--ink);');
-    expect(rule(CSS, '.btn-quiet')).toContain('border-color: var(--edge);');
+  it('gives buttons a flat edge and distinguishes primary and secondary actions', () => {
+    expect(rule(CSS, '.btn')).toContain('border: 1px solid var(--iv-edge);');
+    expect(rule(CSS, '.btn')).toContain('background: var(--iv-base);');
+    for (const selector of ['.btn', '.btn-primary', '.btn-second']) {
+      expect(rule(CSS, selector)).not.toMatch(/(?:^|[;{])\s*box-shadow\s*:/);
+    }
+    expect(rule(CSS, '.btn-primary')).toContain('background: var(--iv-red);');
+    expect(rule(CSS, '.btn-second')).toContain('color: var(--iv-blue);');
   });
 
   it('leads news about a held thing with a plain seal, small enough to keep the toast’s size', () => {

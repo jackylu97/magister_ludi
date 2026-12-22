@@ -11,6 +11,8 @@ import { setup, leaders, newWorld } from '../../mockups/court-rooms/opening';
 import { installRooms } from './rooms';
 export { createChart } from './rooms';
 import './live.css';
+import '../ui/courtControls.css';
+import '../ui/roomControls.css';
 
 export async function mountCourt(options) {
   const $ = (selector) => document.querySelector(selector);

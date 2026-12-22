@@ -1286,13 +1286,9 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
         button.dataset.preview = 'chair';
         button.dataset.card = id;
         previewStates.set(id, faceState);
-        button.setAttribute('aria-label', `${orderDef(id).name}, chair ${index + 1}, ${reading.line.text}`);
-        button.title =
-          sealedTurns > 0
-            ? ORDERS_WORDS.sealed(sealedTurns)
-            : filled.staged
-              ? `${orderDef(id).name}, ${ORDERS_WORDS.staged}`
-              : orderDef(id).name;
+        // The face itself lifts to show the details. A browser tooltip would cover it.
+        const status = sealedTurns > 0 ? ORDERS_WORDS.sealed(sealedTurns) : filled.staged ? ORDERS_WORDS.staged : '';
+        button.setAttribute('aria-label', [orderDef(id).name, `chair ${index + 1}`, reading.line.text, status].filter(Boolean).join(', '));
         cell.dataset.state = filled.staged ? 'staged' : 'seated';
         cell.dataset.live = reading.kind;
         if (justConfirmed.includes(id)) {
@@ -1485,7 +1481,6 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       button.append(face);
       button.dataset.preview = 'hand';
       button.setAttribute('aria-label', `${orderDef(id).name}, in your hand`);
-      button.title = orderDef(id).name;
       if (held === id) button.classList.add(ghostArmed ? 'is-carried' : 'is-held');
       if (markCard === id) button.classList.add('is-marked');
       button.addEventListener('click', (event) => {

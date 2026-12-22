@@ -437,13 +437,10 @@ describe('a greyed row’s refusal', () => {
       'info.bind(button, action.card ?? (() => refusalCard(action.blocked!)));',
     );
     expect(body).not.toContain('unit-action-blocked');
-    // The one `title` assignment left lives in the *live* branch only, and
-    // since batch W1 only for a live row with no card: one hover, never two.
-    expect(body).toContain('button.title = action.title ?? action.hint;');
+    expect(body).not.toContain('button.title =');
+    expect(body).toContain('const hint = action.title ?? action.hint;');
     expect(body).toContain('} else if (action.card) {');
-    expect(body.indexOf('} else if (action.card) {')).toBeLessThan(
-      body.indexOf('button.title = action.title ?? action.hint;'),
-    );
+    expect(body).toContain("info.bind(button, () => element('div', 'unit-action-hint', hint));");
   });
 
   it('is gated on the same field that disables the button', () => {

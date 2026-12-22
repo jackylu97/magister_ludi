@@ -3,6 +3,7 @@
 import { anchor, bake } from '../court-of-seven/studio';
 import { interior } from './interior';
 import { element } from '../../src/ui/dom';
+import { bindObjectHover } from '../../src/ui/objectHover';
 import { trayClose } from './folio';
 import { cabinet, loom, heavens } from './archiveScenes';
 import { synergyStudy } from './synergy';
@@ -128,6 +129,19 @@ function controls(cloth, data, theme, hit, draw, explore) {
     }
     if (!count) summary.append(element('span', 'archive-empty', 'None yet'));
     b.append(summary);
+    if (theme === 'cabinet' && count && cloth.closest('[data-live]')) {
+      const contents = [...names];
+      if (key === 'laws') {
+        for (const ability of cloth.querySelectorAll('.ip-ability-name')) contents.push(ability.textContent);
+      }
+      if (count > contents.length) contents.push('+' + (count - contents.length) + ' more');
+      const strength = summary.querySelector('.court-power');
+      strength?.removeAttribute('title');
+      bindObjectHover(b, 'In play', label[i], (body) => {
+        body.append(contents.join(' · '));
+        if (strength) body.append(element('div', 'object-hover-note', strength.getAttribute('aria-label')));
+      });
+    }
     if (theme !== 'tapestry') b.onclick = () => explore(key);
     else if (toggle) b.onclick = () => toggle.click();
     else laws(cloth, b);

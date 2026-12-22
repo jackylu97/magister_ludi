@@ -100,6 +100,7 @@ import { isHolyCityOf } from '../sim/statecraft';
 import { orderFaceMarkUri } from '../art/orderFaceMarks';
 import { cityDisplayName } from './cityDisplay';
 import { element } from './dom';
+import type { bindObjectHover } from './objectHover';
 import { YIELD_NAME, netFigure, signedFigure } from './figures';
 import { setDescriptorText } from './keywords';
 import { type PriceLook, priceLook } from './priceCell';
@@ -1109,6 +1110,7 @@ export function linePlan(count: number, width: number, height: number, unit: num
 
 /** What the drawing calls. The sheet owns every one of them; the drawing decides nothing. */
 export interface RitesTabHandlers {
+  hover?: typeof bindObjectHover;
   /** A press on a tablet: hold that rite, or let it go if it is held. */
   hold(rite: RiteId): void;
   /** A press on the empty field while a rite is held: let it go. */
@@ -1169,7 +1171,7 @@ function faithElement(amount: number, className = 'rt-fig'): HTMLElement {
 }
 
 /** Writes a sentence: the lead in the card face, the figures in mono and the clauses through the describer. */
-export function writeSay(into: HTMLElement, say: SayLine): void {
+export function writeSay(into: HTMLElement, say: SayLine, linked = true): void {
   into.replaceChildren();
   into.classList.toggle('wanting', say.wanting);
   if (say.lead !== null) into.append(element('b', 'rt-say-lead', say.lead));
@@ -1182,7 +1184,8 @@ export function writeSay(into: HTMLElement, say: SayLine): void {
       into.append(num);
     } else {
       const span = element('span', 'rt-say-clauses');
-      setDescriptorText(span, part.text);
+      if (linked) setDescriptorText(span, part.text);
+      else setDescriptorText(span, part.text, { linked: false });
       into.append(span);
     }
   }
@@ -1504,6 +1507,16 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
   tab.style.setProperty('--plate-sun', `url("${orderFaceMarkUri('sun')}")`);
   tab.style.setProperty('--plate-moon', `url("${orderFaceMarkUri('moon')}")`);
 
+  // Only passive descriptions float. A held rite, transaction, refusal or
+  // destination preview keeps its place beside the action and its price.
+  const sayings = new Map<string, SayLine>();
+  function describe(node: HTMLElement, kind: string, name: string, line: SayLine): void {
+    if (!handlers.hover) sayings.set(node.dataset.say!, line);
+    else if (line !== model.say && !(model.news?.fresh && node.dataset.say === newsKey(model.news))) {
+      handlers.hover(node, kind, name, (body) => writeSay(body, { ...line, lead: null }, false));
+    }
+  }
+
   // The field: the towns and the altar.
   const field = element('div', 'rt-field');
   const orbit = element('span', 'rt-orbit');
@@ -1515,7 +1528,12 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
   const towns = element('div', 'rt-towns');
   towns.setAttribute('role', 'group');
   towns.setAttribute('aria-label', 'Your towns');
-  const tokens = model.towns.map((town) => drawTown(town, model, handlers));
+  const tokens = model.towns.map((town) => {
+    const node = drawTown(town, model, handlers);
+    if (model.held) sayings.set(node.dataset.say!, town.say);
+    else describe(node, town.holy ? 'Holy city' : 'Town', town.name, town.say);
+    return node;
+  });
   towns.append(...tokens);
   field.append(towns);
   tab.append(field);
@@ -1538,15 +1556,14 @@ export function drawRitesTab(model: RitesTabModel, handlers: RitesTabHandlers): 
   band.setAttribute('aria-hidden', 'true');
   band.append(element('span', 'plate-ribbon-edge is-top'), element('span', 'plate-ribbon-edge is-foot'));
   rail.append(band);
-  for (const tablet of model.rail) rail.append(drawTablet(tablet, model.cost, handlers));
+  for (const tablet of model.rail) {
+    const node = drawTablet(tablet, model.cost, handlers);
+    describe(node, 'Rite', tablet.name, tablet.say);
+    rail.append(node);
+  }
   tab.append(rail);
 
-  // The one sentence: what the pointer or the keyboard is on, else the rest.
-  // The plate follows the same object, so the price in view is the price of
-  // what is in hand.
-  const sayings = new Map<string, SayLine>();
-  for (const tablet of model.rail) sayings.set(`rite:${tablet.rite}`, tablet.say);
-  for (const town of model.towns) sayings.set(`town:${town.cityId}`, town.say);
+  // The plate still follows the object, even if its description floats.
   sayings.set('altar', model.altar.say);
   if (model.best !== null) sayings.set('best', model.best.say);
   let showing: string | null = null;

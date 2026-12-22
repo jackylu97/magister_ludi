@@ -1,6 +1,7 @@
 import { tallyOf, statecraftOf } from '../../src/sim/statecraft/draft';
 import { isOrderId, orderType, orderDef, isDoctrineId, doctrineDef } from '../../src/sim/statecraftData';
 import { element } from '../../src/ui/dom';
+import { bindObjectHover } from '../../src/ui/objectHover';
 import { inPlayLayout, beginInPlayReading } from '../../src/ui/inPlayPieces';
 import { pieceTextNode } from '../../src/ui/inPlayForms';
 import { plateFigureNode } from '../../src/ui/orderFace';
@@ -182,7 +183,7 @@ function pageRule(button, getText) {
     text.scrollTop += event.key === 'PageDown' ? text.clientHeight : -text.clientHeight;
   });
 }
-function tile(entry, reading, related, open, sculpt, cards) {
+function tile(entry, reading, related, open, sculpt, cards, hover) {
   const b = button(related ? 'syn-link' : 'syn-choice', '', () => open(entry, b));
   b.dataset.card = entry.card;
   b.dataset.entry = entry.key;
@@ -196,9 +197,10 @@ function tile(entry, reading, related, open, sculpt, cards) {
   }
   const figures = payoff(reading, entry) ?? span('syn-figures', reading.done ? '—' : '…');
   if (related) figures.classList.add('syn-yields');
-  if (entry.form === 'charter') figures.title = 'Reference yields';
+  if (entry.form === 'charter' && !hover) figures.title = 'Reference yields';
   b.append(figures);
-  if (!related) {
+  if (hover) hover(b, entry);
+  else if (!related) {
     const note = element('div', 'cab-note');
     const text = effect(entry);
     note.append(text);
@@ -223,7 +225,7 @@ function tile(entry, reading, related, open, sculpt, cards) {
 
 // Keep the recorded order, including the tab sequence. Each shelf fits at
 // most eight prints. More shelves extend below the lip of the open drawer.
-function shelves(entries, reading, open, sculpt, cards) {
+function shelves(entries, reading, open, sculpt, cards, hover) {
   const roll = element('div', 'cab-shelves');
   roll.tabIndex = 0;
   if (sculpt) roll.addEventListener('scroll', sculpt, { passive: true });
@@ -243,7 +245,7 @@ function shelves(entries, reading, open, sculpt, cards) {
         width: cell.w * 100 + '%',
         height: cell.h * 100 + '%',
       });
-      const b = tile(e, reading, false, open, sculpt, cards);
+      const b = tile(e, reading, false, open, sculpt, cards, hover);
       b.dataset.lining = i;
       b.style.setProperty('--i', start === 0 ? i : 0);
       casework.append(b);
@@ -484,13 +486,24 @@ export function synergyStudy(body, scene, draw, getState, captions) {
     }
   }
 
-  // Arrange the selected object on the centre stand and up to three
-  // companion pieces on each side. The lower rail is reserved for reading.
+  function inspectObject(button, entry) {
+    const strength = button.querySelector('.court-power');
+    strength?.removeAttribute('title');
+    bindObjectHover(button, describe(entry), entry.name, (body) => {
+      body.append(effect(entry));
+      if (entry.form === 'charter') body.append(element('div', 'object-hover-note', 'Reference yields'));
+      if (strength) body.append(element('div', 'object-hover-note', strength.getAttribute('aria-label')));
+      const paid = paymentFor(state, seat(), entry);
+      if (paid) body.append(paid);
+    });
+  }
+
+  // Arrange the selected object on the centre stand and up to three companions on each side.
   function showObjects(selected, companions, cards) {
     layer.dataset.companions = companions.length;
     layer.departure = origin;
     const inscription = element('aside', 'cab-reading');
-    const paid = cards && paymentFor(state, seat(), selected);
+    const paid = !live && cards && paymentFor(state, seat(), selected);
     inscription.setAttribute('aria-live', 'polite');
     const left = Math.ceil(companions.length / 2);
     function stand(entry, index) {
@@ -521,6 +534,8 @@ export function synergyStudy(body, scene, draw, getState, captions) {
       }
       const amounts = payoff(library.reading, entry);
       b.append(amounts ?? span('syn-figures', library.reading.done ? '—' : '…'));
+      layer.append(b);
+      if (live) return inspectObject(b, entry);
       const inspect = () => {
         if (inscription.dataset.entry === entry.key) return;
         inscription.dataset.entry = entry.key;
@@ -550,11 +565,10 @@ export function synergyStudy(body, scene, draw, getState, captions) {
         },
         { passive: true },
       );
-      layer.append(b);
     }
     stand(selected, -1);
     companions.forEach(stand);
-    layer.append(inscription);
+    if (!live) layer.append(inscription);
     if (selected.form === 'order' && selected.card === 'theEncyclopedia') addTally(selected);
   }
   function build(atlas, selected) {
@@ -614,7 +628,7 @@ export function synergyStudy(body, scene, draw, getState, captions) {
     if (selected && models) showObjects(selected, slice, cards);
     else if (selected) reveal(atlas, selected, links);
     else if (cabinetRoll && entries.length) {
-      roll = shelves(entries, library.reading, focus, models ? draw : null, cards);
+      roll = shelves(entries, library.reading, focus, models ? draw : null, cards, live && inspectObject);
       roll.ariaLabel = captions[stack];
       layer.append(roll);
       if (entries.length > 8) layer.append(span('syn-tag', '↕  ' + entries.length + ' items'));

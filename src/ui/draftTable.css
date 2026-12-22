@@ -412,13 +412,10 @@ dialog.dh-table::backdrop {
     margin: 0;
     padding: 11px 20px;
     border: 0;
-    color: var(--cream);
-    text-shadow: 1px 2px 2px #220918;
-    background:
-      var(--grain) center / 460px,
-      linear-gradient(114deg, #502934, #2a1529);
-    background-blend-mode: soft-light, normal;
-    border-top: 1px solid #d8a356;
+    color: var(--iv-ink);
+    text-shadow: none;
+    background: var(--iv-base);
+    border-top: 1px solid var(--iv-edge);
     border-radius: 0 0 5px 5px;
   }
   & .offer-foot-left:empty {
@@ -443,9 +440,9 @@ dialog.dh-table::backdrop {
     border-radius: 4px;
     font: 600 clamp(14px, 1.8dvh, 17px)/1.25 var(--face-ui);
     letter-spacing: normal;
-    border: 1px solid #d5b27899;
-    background: #251525;
-    color: var(--cream);
+    border: 1px solid var(--iv-edge);
+    background: var(--iv-base);
+    color: var(--iv-ink);
     box-shadow: none;
     text-shadow: none;
     transform: none;
@@ -458,36 +455,37 @@ dialog.dh-table::backdrop {
   & .offer-foot .offer-take {
     max-width: 80vw;
     white-space: normal;
-    background: #efc480;
-    border-color: #efc480;
-    color: #29141d;
+    background: var(--iv-red);
+    border-color: var(--iv-red);
+    color: white;
     font-weight: 700;
   }
   & .offer-foot .offer-answer:enabled:hover,
   & .offer-head .offer-look:hover {
-    background: #432535;
-    border-color: var(--gold);
+    background: var(--iv-bluewash);
+    border-color: var(--iv-blue);
+    color: var(--iv-blue);
   }
   & .offer-foot .offer-take:enabled:hover {
-    background: #ffda96;
-    border-color: #ffda96;
+    background: #912c1a;
+    border-color: #912c1a;
+    color: white;
   }
   & .offer-foot .btn:disabled {
     opacity: 0.5;
   }
   & .offer-foot .btn:focus-visible,
   & .offer-head .offer-look:focus-visible {
-    outline: 2px solid var(--cream);
-    outline-offset: 3px;
+    outline: 2px solid var(--iv-blue);
+    outline-offset: 2px;
   }
   & .offer-purse {
     font: 500 14px/1.15 var(--face-ui);
-    color: var(--cream);
+    color: var(--iv-muted);
     max-width: 25ch;
   }
-
   & .offer-purse.wanting {
-    color: #ffb498;
+    color: var(--iv-red);
   }
   & .offer-slip {
     background: #f6e3b5;

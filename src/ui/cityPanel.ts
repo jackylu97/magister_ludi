@@ -2976,6 +2976,8 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       const rail = (anchor.closest('.city-rail') ?? anchor).getBoundingClientRect();
       const spot = rowCardSpot(row, rail, frame, size, ROW_CARD_GAP);
       card.style.top = `${spot.top}px`;
+      const centre = (row.top + row.bottom) / 2 - frame.top - spot.top;
+      card.style.setProperty('--hover-tail', `${Math.max(14, Math.min(centre, size.height - 14))}px`);
       card.style.bottom = 'auto';
       card.style.right = `${spot.right}px`;
       card.style.visibility = '';

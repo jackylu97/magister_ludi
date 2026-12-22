@@ -1,0 +1,172 @@
+/* The point is outside the box so it stays clear of scrollable text. */
+.object-hover,
+.info-card,
+.city-row-card,
+.city-chip-card {
+  box-sizing: border-box;
+  background: var(--iv-base);
+  border: 1px solid var(--iv-edge);
+  border-radius: 4px;
+  padding: 11px 15px 12px;
+  box-shadow: var(--iv-shadow);
+  color: var(--iv-ink);
+}
+.info-card, .city-row-card { font-size: max(13px, var(--size-note)); }
+
+.object-hover::before,
+.city-row-card.is-linked::before,
+.info-card::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: var(--hover-tail, 50%);
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--iv-edge);
+  border-left: 1px solid var(--iv-edge);
+  background: var(--iv-base);
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+:is(.object-hover, .info-card)[data-above]::before {
+  top: auto;
+  bottom: -7px;
+  transform: translateX(-50%) rotate(225deg);
+}
+.info-card[data-side='left']::before {
+  top: var(--hover-tail, 50%);
+  left: -7px;
+  transform: translateY(-50%) rotate(-45deg);
+}
+.info-card[data-side='right']::before,
+.city-row-card.is-linked::before {
+  top: var(--hover-tail, 50%);
+  left: auto;
+  right: -7px;
+  transform: translateY(-50%) rotate(135deg);
+}
+
+/* Keep the point outside the rail's card and scroll only the description. */
+.city-row-card.is-linked:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+.city-row-card.is-linked > div {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.city-row-card .city-row-card-link {
+  color: var(--iv-blue);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.city-row-card .city-row-card-link:hover { text-decoration: underline; }
+
+.object-hover {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  width: min(clamp(300px, 33vw, 420px), 100vw - 20px);
+  max-height: calc(100vh - 20px);
+  display: flex;
+  flex-direction: column;
+  font: 500 14px/1.34 var(--face-ui);
+  text-align: left;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  --y-food-lit: var(--y-food);
+  --y-prod-lit: var(--y-prod);
+  --y-gold-lit: var(--y-gold);
+  --y-sci-lit: var(--y-sci);
+  --y-cul-lit: var(--y-cul);
+  --y-faith-lit: var(--y-faith);
+}
+.object-hover-kind,
+.object-hover .court-paid-label {
+  font: 600 12px/1.1 var(--face-name);
+  font-variant: small-caps;
+  color: var(--iv-blue);
+  letter-spacing: .06em;
+}
+.object-hover-kind::first-letter {
+  text-transform: uppercase;
+}
+.object-hover-name {
+  font: 550 18px/1.14 var(--face-name);
+  letter-spacing: -.035em;
+  margin-top: 2px;
+}
+.object-hover-body {
+  border-top: 1px solid var(--iv-line);
+  margin-top: 7px;
+  padding-top: 7px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--iv-edge) transparent;
+}
+.object-hover-body:empty,
+.object-hover .syn-scaler {
+  display: none;
+}
+.object-hover-body::first-letter {
+  text-transform: uppercase;
+}
+.object-hover-note {
+  margin-top: 6px;
+  color: var(--iv-muted);
+}
+.object-hover .syn-copy {
+  padding: 0;
+  overflow: visible;
+}
+.object-hover .syn-copy p {
+  margin: 0;
+}
+.object-hover .syn-copy p + p {
+  margin-top: .26em;
+}
+.object-hover .syn-city,
+.object-hover .court-paid-label {
+  color: var(--iv-muted);
+}
+.object-hover .kw {
+  color: var(--iv-blue);
+  font-weight: 700;
+}
+.object-hover :is(.court-paid, .court-paid-figures) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+.object-hover .court-paid {
+  margin-top: 8px;
+  font: 600 13px/1.15 var(--face-num);
+}
+.object-hover .rt-n + .yield-mark {
+  margin-inline: .12em;
+  vertical-align: -.1em;
+}
+
+.info-card.is-shortcut .info-card-detail {
+  padding-top: 6px;
+  margin-top: 6px;
+  border-top: 1px solid var(--iv-line);
+}
+.info-card.is-sticky {
+  width: min(355px, 92vw);
+  max-width: min(355px, 92vw);
+}
+.info-card.is-sticky :is(.info-card-gift-name, .info-card-notes) {
+  font: 500 13px/1.4 var(--face-ui);
+  white-space: normal;
+  overflow: visible;
+}
+.info-card.is-sticky .info-card-gift-note {
+  max-width: 55%;
+  white-space: normal;
+  text-align: right;
+}

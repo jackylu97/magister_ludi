@@ -87,6 +87,7 @@ import { yieldShows } from '../sim/yieldFormat';
 import { beliefWindowNode } from './beliefPictures';
 import { cityDisplayName } from './cityDisplay';
 import { element, withArticle } from './dom';
+import type { bindObjectHover } from './objectHover';
 import { beliefCardType, listWords, poolTech, poolTechName } from './faithReading';
 import { placeWord, religionStandings, standingPlace } from './faithWorld';
 import { figure, netFigure, signedFigure } from './figures';
@@ -550,6 +551,7 @@ export function bonusesTabModel(state: GameState, seat: number): BonusesModel {
 /** What the drawing calls out to. The sheet owns the act; the drawing decides nothing. */
 export interface BonusesHandlers {
   next: (act: NonNullable<NextBelief['act']>) => void;
+  hover?: typeof bindObjectHover;
 }
 
 /** A yield bag as In play's bag of voices, for the foot plate. */
@@ -681,8 +683,9 @@ function drawPaid(paid: BonusesModel['figures']['paid']): HTMLElement {
 }
 
 /** "Where it stands": the place, the bars of the world's religions, and what it counts. */
-function drawRank(rank: RankFigure): HTMLElement {
+function drawRank(rank: RankFigure, hover?: typeof bindObjectHover): HTMLElement {
   const box = element('div', 'bo-stat is-rank');
+  const standings: string[] = [];
   box.tabIndex = 0;
   box.dataset.key = 'rank';
   box.dataset.say = 'rank';
@@ -694,13 +697,19 @@ function drawRank(rank: RankFigure): HTMLElement {
       const one = element('i', bar.ours ? 'bo-bar is-ours' : 'bo-bar');
       one.style.setProperty('--c', bar.ink);
       one.style.setProperty('--h', String(Math.round(bar.height * 1000) / 1000));
-      one.title = `${bar.name ?? 'A religion you have not met'}: ${townsWord(bar.towns)}`;
+      const name = bar.name ?? 'A religion you have not met';
+      if (hover) standings.push(`${name} (${townsWord(bar.towns)})`);
+      else one.title = `${name}: ${townsWord(bar.towns)}`;
       bars.append(one);
     }
     value.append(bars);
   }
   box.append(value, element('span', 'bo-stat-label', rank.label), element('small', 'bo-stat-note', rank.note));
   box.setAttribute('aria-label', `${rank.value} ${rank.label}, ${rank.note}`);
+  hover?.(box, 'Faith', 'Where it stands', (body) => {
+    body.append(document.createTextNode(rank.say));
+    if (standings.length) body.append(element('div', 'object-hover-note', standings.join(' · ')));
+  });
   return box;
 }
 
@@ -712,15 +721,13 @@ function rowHead(title: string, note: string): HTMLElement {
 }
 
 /**
- * Writes a tablet's sentence into the foot line: the name as the lead, its
- * clauses through the descriptor writer, and what it paid. The line changes as
- * soon as the pointer leaves the tablet, so a keyword there could never be
- * pressed; the clauses are written as plain words.
+ * The floating label supplies its own heading. Both presentations use the same
+ * clauses and payments, with no live links inside the transient description.
  */
-function writeTablet(into: HTMLElement, card: BonusCard): void {
+function writeTablet(into: HTMLElement, card: BonusCard, includeName = true): void {
   into.replaceChildren();
   into.classList.remove('wanting');
-  into.append(element('b', 'rt-say-lead', `${card.name}. `));
+  if (includeName) into.append(element('b', 'rt-say-lead', `${card.name}. `));
   card.clauses.forEach((clause, at) => {
     if (at > 0) into.append(document.createTextNode(' · '));
     const item = element('span', 'bo-say-clause');
@@ -757,8 +764,8 @@ function arrowStep(key: string): number {
 }
 
 /**
- * The Bonuses tab, drawn from its model. Built once a paint; a hover or a
- * focus only rewrites the line of words under the tablets.
+ * The Bonuses tab, drawn once per paint. A hover or focus describes the
+ * tablet beside it in the court, or on the foot line in the standalone sheet.
  */
 export function drawBonusesTab(model: BonusesModel, handlers: BonusesHandlers, done: string | null): HTMLElement {
   const tab = element('section', 'bo-tab');
@@ -770,7 +777,7 @@ export function drawBonusesTab(model: BonusesModel, handlers: BonusesHandlers, d
     drawStat(model.figures.towns),
     drawStat(model.figures.followers),
     drawPaid(model.figures.paid),
-    drawRank(model.figures.rank),
+    drawRank(model.figures.rank, handlers.hover),
   );
   main.append(stats);
 
@@ -815,6 +822,11 @@ export function drawBonusesTab(model: BonusesModel, handlers: BonusesHandlers, d
   const rest = (): void => writePlain(say, null, model.rest);
   rest();
   for (const { node, card } of tablets) {
+    if (handlers.hover) {
+      const kind = beliefCardType(card.kind === 'god' ? undefined : card.kind);
+      handlers.hover(node, kind, card.name, (body) => writeTablet(body, card, false));
+      continue;
+    }
     const speak = (): void => writeTablet(say, card);
     node.addEventListener('pointerenter', speak);
     node.addEventListener('focus', speak);
@@ -822,7 +834,7 @@ export function drawBonusesTab(model: BonusesModel, handlers: BonusesHandlers, d
     node.addEventListener('blur', rest);
   }
   const rank = stats.querySelector<HTMLElement>('.is-rank');
-  if (rank !== null) {
+  if (rank && !handlers.hover) {
     const speak = (): void => writePlain(say, 'Where it stands', model.figures.rank.say);
     rank.addEventListener('pointerenter', speak);
     rank.addEventListener('focus', speak);

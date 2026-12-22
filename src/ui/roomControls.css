@@ -1,0 +1,423 @@
+/* Live rooms put the controls in front of a projected scene. Keep the
+   measured frames, moving pieces and their transparent targets intact. */
+.court-layer {
+  --room-head: clamp(54px, 7vh, 68px);
+  --room-link: color-mix(in srgb, var(--iv-blue) 42%, var(--iv-base));
+}
+
+.court-layer :is(#research .scholar-bar, #standings .st-switch, #work .aw-bar, .caravan-title,
+                 #diplomacy #diplomacy-overlay .dp-head) {
+  color-scheme: light;
+  background: var(--iv-base);
+  color: var(--iv-ink);
+  text-shadow: none;
+  border: 0;
+  border-bottom: 1px solid var(--iv-edge);
+  border-radius: 0;
+  box-shadow: var(--iv-shadow);
+}
+
+.court-layer :is(#research .scholar-bar, #standings .st-switch, #work .aw-bar, .caravan-title) {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 24px);
+  min-height: var(--room-head);
+  margin: 0;
+  padding: 6px clamp(12px, 1.75vw, 30px);
+  &.caravan-title {
+    inset: 0 0 auto;
+    padding-right: calc(clamp(16px, 3vw, 46px) + 46px);
+  }
+}
+
+/* Let long titles and controls take precedence over the ornament. */
+@media (min-width: 741px) {
+  .court-layer :is(#research .scholar-bar, #standings .st-switch, #work .aw-bar, .caravan-title)::before {
+    content: '';
+    order: 1;
+    flex: 1;
+    height: 20px;
+    background:
+      url('./ivory-sprig.svg') center / min(82px, 100%) auto no-repeat,
+      linear-gradient(var(--iv-line), var(--iv-line)) left center / calc(50% - 47px) 1px no-repeat,
+      linear-gradient(var(--iv-line), var(--iv-line)) right center / calc(50% - 47px) 1px no-repeat;
+  }
+  .court-layer :is(#research .scholar-tools:last-child, #standings .st-side, #work .aw-purse) { order: 2; }
+}
+
+.court-layer :is(#research .scholar-bar, #standings .st-switch, #work .aw-bar, .caravan-title) h2 {
+  color: var(--iv-ink);
+  font: 500 clamp(23px, 2.95vw, 35px)/1 var(--face-display);
+  letter-spacing: -0.045em;
+}
+.court-layer :is(#research .scholar-bar, #standings .st-switch, #work .aw-bar, .caravan-title) h2::first-letter,
+#diplomacy #diplomacy-overlay .dp-head .statecraft-title::first-letter { color: var(--iv-red); }
+
+.court-layer :is(
+  #research .sky-book, #research .tech-shelf-tab, #standings .st-side button,
+  #standings #st-compare .tally-tools button, #work .cp-button:not(.aw-tabs *),
+  #diplomacy .dp-door, #abacus .mt-link, #wager .mt-link
+) {
+  background: var(--iv-base);
+  color: var(--iv-blue);
+  border: 1px solid var(--room-link);
+  border-radius: 3px;
+  box-shadow: none;
+  &:is(:hover:enabled, a:hover, [aria-expanded='true'], [aria-pressed='true']) {
+    background: var(--iv-blue);
+    color: var(--iv-base);
+    border-color: var(--iv-blue);
+    filter: none;
+    transform: none;
+  }
+}
+
+.court-layer :is(
+  #research .scholar-close, #diplomacy .dp-head .statecraft-close, #standings .st-side [data-exit],
+  #ledger .accounts-close, #compendium .lib-close, #compendium .lib-dismiss,
+  #abacus .wv-close, #wager .wv-close, #trade #trade-overlay > #trade-close
+) {
+  display: grid;
+  place-items: center;
+  background: var(--iv-base);
+  color: var(--iv-ink);
+  border: 0;
+  border-radius: 3px;
+  padding: 0;
+  font: 500 22px/1 var(--face-ui);
+  box-shadow: none;
+  width: 32px;
+  height: 32px;
+  &:hover {
+    color: var(--iv-blue);
+    background: var(--iv-bluewash);
+    filter: none;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--iv-blue);
+    outline-offset: -2px;
+  }
+}
+
+/* The narrow filters in the route book also use this selection rule. */
+.court-layer :is(
+  #ledger .ldg-tab, #trade #trade-overlay .cv-tab, #trade .cv-kind,
+  #work .aw-tabs button, #diplomacy .dp-court
+) {
+  color: var(--iv-ink);
+  border-color: transparent;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  &:hover { background: var(--iv-bluewash); }
+  &:is([aria-selected='true'], [aria-pressed='true']) {
+    color: var(--iv-blue);
+    box-shadow: inset 0 -3px currentColor;
+  }
+}
+
+/* Research keeps its engraved chart. The console rests between the brass instruments. */
+#research .sky-console {
+  --white: var(--iv-ink);
+  --muted: var(--iv-muted);
+  --edge: var(--iv-line);
+  --brass: var(--iv-blue);
+  color: var(--iv-ink);
+  background: var(--iv-base);
+  border-color: var(--iv-edge);
+  box-shadow: var(--iv-shadow);
+  border-radius: 3px;
+}
+#research .sky-console .sky-dial { --brass: #ffcf83; }
+#research .sky-console .tech-plan-chip:first-child .tech-plan-place {
+  color: var(--iv-base);
+  background: var(--iv-blue);
+}
+#research .sky-console .sky-status { color: var(--iv-blue); }
+#research .sky-console .sky-hint.is-refusing,
+#research .sky-console .tech-plan-drop:hover { color: var(--iv-red); }
+#research .sky-hint kbd {
+  color: var(--iv-ink);
+  background: transparent;
+  border: 1px solid var(--iv-edge);
+  box-shadow: none;
+}
+#research .sky-console .advice-chip {
+  color: var(--iv-ink);
+  border-color: var(--iv-line);
+  background: transparent;
+  border-radius: 3px;
+}
+#research .sky-console .advice-chip:hover { background: var(--iv-bluewash); }
+#research .advice-chip .advice-shape { color: var(--advice-ink); }
+#research .tech-shelf-tab-count { color: inherit; }
+#research .tech-shelf-tab .charter-seal { --seal-hole: var(--iv-base); }
+#research .tech-shelf-tab:hover .charter-seal { --seal-hole: var(--iv-blue); }
+
+/* Turn and navigation controls sit above the banners and score table. */
+.court-layer #standings .st-switch { inset: 0 0 auto; }
+#standings .st-switch #st-turn {
+  border: 0;
+  background: transparent;
+  color: var(--iv-muted);
+  cursor: default;
+  white-space: nowrap;
+}
+#standings .st-side button { font: 600 13px/1.25 var(--face-ui); }
+#standings #st-hint {
+  padding: 7px 14px;
+  color: var(--iv-ink);
+  background: var(--iv-base);
+  border: 1px solid var(--iv-edge);
+  border-radius: 3px;
+  box-shadow: var(--iv-shadow);
+}
+@media (max-height: 510px) {
+  .court-layer #standings .st-switch {
+    min-height: 42px;
+    padding-block: 3px;
+  }
+}
+
+/* The court selector occupies the middle of the header, or its own row in portrait. */
+#diplomacy #diplomacy-overlay .dp-sheet::after { content: none; }
+#diplomacy #diplomacy-overlay .dp-head .statecraft-title { color: var(--iv-ink); }
+#diplomacy .dp-rail .dp-court-name { color: inherit; }
+#diplomacy .dp-rail .dp-court-st { color: var(--iv-muted); }
+@media (max-width: 900px) {
+  #diplomacy #diplomacy-overlay .dp-rail {
+    background: var(--iv-base);
+    border-bottom: 1px solid var(--iv-edge);
+  }
+}
+#diplomacy .dp-court[aria-selected='true'] .dp-banner { filter: none; }
+#diplomacy .dp-rail .dp-court-st.is-offer { color: var(--dp-offer); }
+#diplomacy .dp-rail .dp-court-st.is-war { color: var(--iv-red); }
+#diplomacy #diplomacy-overlay :is(.dp-empty, .dp-deals, .dp-who) {
+  --fg2: var(--iv-muted);
+  --parchment: var(--iv-ink);
+  --y-gold-lit: var(--y-gold);
+  background: var(--iv-base);
+  color: var(--iv-ink);
+  border-radius: 3px;
+  box-shadow: var(--iv-shadow);
+}
+#diplomacy .dp-who .dp-who-st { color: var(--iv-blue); }
+#diplomacy .dp-who .dp-who-st.is-war { color: var(--iv-red); }
+#diplomacy .dp-deals .dp-deed {
+  background: transparent;
+  border-color: var(--iv-line);
+  box-shadow: none;
+}
+#diplomacy .dp-deals .dp-deed.is-new {
+  background: var(--iv-bluewash);
+  border-color: var(--room-link);
+}
+#diplomacy #diplomacy-overlay :is(.dp-act, .dp-war-btn) {
+  border: 1px solid var(--iv-edge);
+  box-shadow: none;
+  border-radius: 3px;
+  background: var(--iv-base);
+  color: var(--iv-blue);
+  outline-offset: 2px;
+  transform: none;
+}
+#diplomacy #diplomacy-overlay .dp-act:not(:focus-visible) { outline: none; }
+#diplomacy #diplomacy-overlay .dp-act:focus-visible { outline: 2px solid var(--iv-edge); }
+#diplomacy #diplomacy-overlay .dp-act:is(.is-send, .is-yes) {
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+  color: var(--iv-base);
+}
+#diplomacy #diplomacy-overlay .dp-war-btn { color: var(--iv-red); }
+#diplomacy #diplomacy-overlay :is(.dp-act, .dp-war-btn):hover:enabled {
+  background: var(--iv-red);
+  border-color: var(--iv-red);
+  color: var(--iv-base);
+}
+#diplomacy #diplomacy-overlay .dp-act:is(.is-send, .is-yes):hover:enabled {
+  background: #183771;
+  border-color: var(--iv-base);
+}
+
+/* The trade title and close button live outside the scrolling route book. */
+.atlas #trade #trade-overlay > #trade-close { top: calc((var(--room-head) - 32px) / 2); }
+.atlas #trade #trade-overlay .statecraft-head {
+  color: var(--parchment);
+  background: transparent;
+  box-shadow: none;
+  min-height: 0;
+}
+.atlas #trade #trade-overlay .cv-book {
+  --cv-card: var(--iv-base);
+  --cv-paper: var(--iv-base);
+  --ink-line: var(--iv-edge);
+  --ink: var(--iv-ink);
+}
+.atlas #trade #trade-overlay :is(.cv-tabs, .cv-kinds, .cv-list, .cv-detail:not(.is-empty)) {
+  background: var(--iv-base);
+  border-color: var(--iv-line);
+  box-shadow: none;
+  border-radius: 3px;
+}
+.atlas #trade .cv-book :is(.cv-tab, .cv-kind) .cv-num { color: inherit; }
+.atlas #trade #trade-overlay :is(.cv-cand[aria-selected='true'], .cv-posts tr.active, .cv-run.is-lit) {
+  background: var(--iv-bluewash);
+}
+.atlas #trade #trade-overlay .cv-cand[aria-selected='true'] .cv-no {
+  color: var(--iv-base);
+  background: var(--iv-blue);
+}
+.atlas #trade #trade-overlay .cv-seg button { box-shadow: none; }
+.atlas #trade .cv-send:enabled {
+  background: var(--iv-red);
+  border-color: var(--iv-red);
+  box-shadow: none;
+}
+.atlas #trade .cv-send:hover:enabled { background: #912817; }
+
+/* Wager and Abacus share one rotating model. Only the fixed controls and
+   the notes change colour, leaving the inspection targets on its face clear. */
+.court-layer :is(#abacus #abacus-overlay, #wager #wager-overlay) {
+  & :is(.wv-line, .mt-details summary, .mt-step, .mt-notes, .wo-empty, .mt-error) {
+    color: var(--iv-ink);
+    background: var(--iv-base);
+    border: 1px solid var(--iv-edge);
+    box-shadow: var(--iv-shadow);
+    border-radius: 3px;
+  }
+  & .mt-details summary::after { border-color: currentColor; }
+  & .mt-notes h3:not(:first-child) { border-color: var(--iv-line); }
+  & :is(.mt-details summary, .mt-step, .mt-notes h3) {
+    color: var(--iv-blue);
+    border-color: var(--iv-line);
+  }
+  & :is(.mt-details summary, .mt-step):hover {
+    background: var(--iv-bluewash);
+    filter: none;
+  }
+  & .mt-notes { scrollbar-color: var(--iv-edge) transparent; }
+  & :is(.mt-notes dl, .mt-notes q, .mt-thresholds) { color: var(--iv-muted); }
+  & .mt-error { color: var(--iv-red); }
+  & .mt-action {
+    color: var(--iv-base);
+    background: var(--iv-red);
+    border: 1px solid var(--iv-base);
+    border-radius: 3px;
+    box-shadow: var(--iv-shadow);
+  }
+  & .mt-action:disabled {
+    background: var(--iv-base);
+    color: var(--iv-muted);
+    border-color: var(--iv-edge);
+  }
+  & :is(.mt-link, .wv-close, .mt-details summary, .mt-action):hover:not(:focus-visible) { outline: none; }
+}
+
+/* Keep the drawn leaves and their binding visible around the Index. */
+.court-layer #compendium .lib-pull {
+  background: var(--iv-red);
+  border: 1px solid var(--iv-base);
+  color: var(--iv-base);
+  box-shadow: var(--iv-shadow);
+}
+#compendium #lib-index[open] {
+  --text: var(--iv-ink);
+  --sepia: var(--iv-muted);
+  --rubric: var(--iv-red);
+  --navy: var(--iv-blue);
+  --rule: var(--iv-line);
+  color-scheme: light;
+  border: 1px solid var(--iv-edge);
+  outline: none;
+  background: var(--iv-base);
+  box-shadow: 0 6px 24px #11061748;
+}
+#compendium #lib-index :is(.lib-search, .lib-jump) {
+  background: #fffdf8;
+  border-color: var(--iv-edge);
+  box-shadow: none;
+}
+#compendium #lib-index :is(.lib-row[aria-current], .lib-row:hover) { background: var(--iv-bluewash); }
+
+/* Ledger and Great Work use the same measured wooden surround. The ink
+   colours below are the game's paper variants of the six yield colours. */
+#ledger #ledger-overlay .ledger-body {
+  --ldg-fg: var(--iv-ink);
+  --ldg-fg2: var(--iv-muted);
+  --ldg-hair: var(--iv-line);
+  --ldg-gilt: var(--iv-edge);
+  --ldg-gilt-faint: var(--iv-line);
+  --y-food-lit: var(--y-food);
+  --y-prod-lit: var(--y-prod);
+  --y-gold-lit: var(--y-gold);
+  --y-sci-lit: var(--y-sci);
+  --y-cul-lit: var(--y-cul);
+  --y-faith-lit: var(--y-faith);
+}
+.court-layer :is(#ledger #ledger-overlay .ledger-body, #work .aw-register, #work .aw-paper),
+#work .aw-frame::before {
+  background: var(--iv-base);
+  color: var(--iv-ink);
+  box-shadow: none;
+  border: 1px solid var(--iv-edge);
+  border-radius: 3px;
+}
+#ledger #ledger-overlay .ldg-panel,
+#work .aw-detail { scrollbar-color: var(--iv-edge) transparent; }
+#ledger #ledger-overlay .ldg-tab.is-open .yield-mark { color: var(--ldg-ink); }
+#ledger #ledger-overlay .ldg-row:not(.is-empty, .is-total, .is-net):hover { background: var(--iv-bluewash); }
+#ledger .ldg-table .ldg-figure.is-cost { color: var(--iv-red); }
+#ledger .ldg-table .is-empty .ldg-name { color: var(--iv-muted); }
+#ledger .ldg-table .is-total > * { color: var(--iv-blue); }
+
+#work :is(.aw-frame, .aw-register) {
+  color-scheme: light;
+  --gold: var(--iv-blue);
+  color: var(--iv-ink);
+}
+#work :is(.aw-note, .aw-status, .aw-totals, .aw-stages span:last-child, .aw-gift small, .aw-rival small) {
+  color: var(--iv-muted);
+}
+#work :is(.aw-totals b, .aw-stages .current b, .aw-stages .current span, .aw-plate h3) { color: var(--iv-blue); }
+#work .aw-stages .earned b::before { color: var(--iv-red); }
+#work .aw-amount[data-voice='gold'] { color: var(--y-gold); }
+#work .aw-amount[data-voice='faith'] { color: var(--y-faith); }
+#work .aw-pay .cp-button:hover:enabled .aw-amount { color: inherit; }
+#work .aw-track {
+  background: var(--iv-line);
+  box-shadow: none;
+}
+#work .aw-track i { background: var(--iv-mark); }
+#work .aw-tabs {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--iv-line);
+  border-radius: 0;
+  padding: 0;
+}
+#work .aw-frame :is(.aw-gift, .aw-rival, .aw-buy input) {
+  color: var(--iv-ink);
+  background: transparent;
+  border-color: var(--iv-line);
+}
+#work .aw-gift img, #work .aw-rival img {
+  border: 1px solid var(--iv-edge);
+  box-shadow: none;
+}
+#work .aw-frame .aw-use { border-color: var(--iv-line); }
+#work .aw-frame .aw-use[aria-pressed='true'] {
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+  box-shadow: none;
+}
+#work .aw-frame :is(.aw-gift, .aw-use:not([aria-pressed='true'])):hover:enabled { background: var(--iv-bluewash); }
+
+/* Use a dark outline on paper and keep the chart's gold focus on the sky. */
+.court-layer :is(#ledger .ledger-body, #research .sky-console, #research .scholar-bar,
+                 #work .aw-frame, #work .aw-bar, #standings .st-switch, #compendium .lib-index,
+                 #diplomacy #diplomacy-overlay .dp-head, #diplomacy .dp-rail, #trade .cv-book,
+                 #abacus .mt-notes, #wager .mt-notes) :focus-visible {
+  outline: 2px solid var(--iv-blue);
+  outline-offset: -2px;
+}
