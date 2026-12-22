@@ -20,12 +20,18 @@
  * one vocabulary.
  */
 
+import type { TileYield } from '../sim/terrainData';
 import type { Hex } from '../sim/hex';
 import type { Command } from '../sim/commands';
 import type { Tile } from '../sim/map';
 import type { GameState } from '../sim/state';
 import type { UnitTypeId } from '../sim/unitData';
 import type { GreatPersonId } from '../sim/greatPeopleData';
+
+export interface CitizenReading extends CellRef {
+  kind: 'worked' | 'pinned' | 'free';
+  values: TileYield;
+}
 
 /** An offset cell. Structurally what the simulation calls a path waypoint. */
 export interface CellRef {
@@ -130,7 +136,7 @@ export interface LensView {
    * Set while a city screen is open. The board sets the ground the city does
    * not work back a little, gives each worked hex a warm rim, and replaces
    * the general yield overlay with the yields of that city's hexes. With
-   * `manage` true (the Manage citizens mode) it sets that ground back fully
+   * `manage` true (outside tile buying) it sets that ground back fully
    * and draws the outlines.
    */
   citizens?: {
@@ -242,6 +248,9 @@ export interface HoverInfo {
 export type BoardCover = 'opaque' | 'dimmed';
 
 export interface MapView {
+  /** Visible tile values for the open city. Replaced when the lens updates. */
+  readonly citizenReadings?: readonly CitizenReading[];
+
   dispose?(): void;
   /** Screen position (viewport CSS pixels) → hovered tile, or null off the map. */
   pick(screenX: number, screenY: number): HoverInfo | null;

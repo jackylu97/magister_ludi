@@ -444,15 +444,15 @@ export function describeOccupant(
  * ground, and unlike a strategic resource there is nothing about it to
  * recognise.
  */
-export function describeImprovement(tile: Tile): string | null {
+export function describeImprovement(tile: Tile, withIcon = true): string | null {
   if (tile.damagedImprovement) {
     const def = improvementDef(tile.damagedImprovement.id);
-    return `${def.emoji} ${def.name} (pillaged). Send a worker to repair it.`;
+    return `${withIcon ? def.emoji + ' ' : ''}${def.name} (pillaged). Send a worker to repair it.`;
   }
   const id = tile.improvement;
   if (id === undefined) return null;
   const def = improvementDef(id);
-  return `${def.emoji} ${def.name}`;
+  return `${withIcon ? def.emoji + ' ' : ''}${def.name}`;
 }
 
 /**

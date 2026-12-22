@@ -46,6 +46,8 @@ function trade(root, { draw, game, $ }) {
   const title = overlay.querySelector('.statecraft-head-titles');
   title.className = 'caravan-title';
   root.before(title);
+  // The close control belongs to the whole desk, outside the ledger.
+  overlay.prepend($('#trade-close'));
   overlay.style.setProperty('--by-land', 'url("' + unitBadgeUri('trader') + '")');
   overlay.style.setProperty('--by-sea', 'url("' + unitBadgeUri(navalBadgeId(4, 'chevrons')) + '")');
   let ledger;

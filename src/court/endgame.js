@@ -94,15 +94,12 @@ export function scores(root, ctx) {
   stage.innerHTML = `<div id="st-pan" role="region" aria-label="Pan across the standings"><div></div></div>
         <header class="st-switch">
           <h2>Standings</h2>
-          <div class="st-options" role="group" aria-label="Standings view">
-            <button data-study="hall" type="button">Standards</button>
-            <button data-study="scores" type="button">Score breakdown</button>
-          </div>
           <div class="st-side">
+            <button data-study="hall" type="button">← Banners</button>
             <span id="st-turn"></span>
             <button type="button" data-open-abacus>Abacus</button>
             <button type="button" data-exit aria-label="Close standings">×</button>
-</div>
+          </div>
         </header>
         <p id="st-loading" role="status">Hanging the portraits…</p>
         <div id="st-hint"></div>

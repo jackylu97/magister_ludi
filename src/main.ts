@@ -40,6 +40,7 @@
 
 import './style.css';
 import './ui/draftTable.css';
+import './field.css';
 import { getMapSize } from './sim/mapgen';
 import { NEW_WORLD } from './sim/mapgenData';
 import { type Game, dispatch } from './sim/game';
@@ -154,6 +155,7 @@ import {
   createBeadModal,
 } from './ui/beadModal';
 import type { TechAge } from './sim/techData';
+import { makeCitizenLabels } from './ui/citizenYields';
 import { type CityBanners, createCityBanners } from './ui/cityBanners';
 import { type CityPanel, createCityPanel } from './ui/cityPanel';
 import {
@@ -3171,7 +3173,7 @@ async function boot(initial: Game | null): Promise<void> {
       );
       showTileYields(game.state, seat, hover.tile);
       showTileResource(game.state, seat, hover.tile);
-      setInfoRow(infoImprovement, describeImprovement(hover.tile));
+      setInfoRow(infoImprovement, describeImprovement(hover.tile, false));
       // And, with a city screen open, the take a click would make: "Take from
       // Sinope" over a hex another of this seat's towns owns inside the open
       // town's reach (`docs/flags.md` (aaaaaaa)). `controls` decides, through
@@ -6104,6 +6106,8 @@ async function boot(initial: Game | null): Promise<void> {
     },
   });
   gameDisposers.push(() => priceTags.dispose());
+  const citizenLabels = makeCitizenLabels(bannersEl, renderer);
+  gameDisposers.push(() => citizenLabels.dispose());
 
   /**
    * The faith lens's standing captions: which towns follow you, how many
@@ -6217,6 +6221,7 @@ async function boot(initial: Game | null): Promise<void> {
     banners.reposition();
     damageNumbers.reposition();
     priceTags.reposition();
+    citizenLabels.reposition();
     faithMarks.reposition();
     previewLabels.reposition();
     // The faith card rides the same beat, for the same reason: its anchor is a
@@ -6280,7 +6285,6 @@ async function boot(initial: Game | null): Promise<void> {
     // The panel dispatches for itself too — the star chart's argument exactly.
     onCommitted: (command, result) => controls.reportCommand(command, result),
     isCitizenMode: () => controls.isCitizenMode(),
-    setCitizenMode: (on) => controls.setCitizenMode(on),
     isBuyMode: () => controls.isBuyMode(),
     setBuyMode: (on) => controls.setBuyMode(on),
     onOpenTrade: () => trade?.open(),

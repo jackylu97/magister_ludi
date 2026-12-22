@@ -731,15 +731,12 @@ describe('the city mode', () => {
     expect(text).toContain("export const FAITH_SHELF = { label: 'Faith', word: 'faith' } as const;");
   });
 
-  it('prints its one board instruction only when somebody is asking', () => {
-    // An instruction that is always on screen is one nobody reads. Three
-    // readers are left: a player being taught, a player who buys tiles, and a
-    // player who manages citizens.
+  it('keeps assignment instructions in the dock and prices in the buying caption', () => {
+    const dock = fn('cityPanel.ts', 'renderBuyDock');
+    expect(dock).toContain('Click a tile to pin or release a citizen.');
+    expect(dock).not.toContain('Manage citizens');
     const printer = fn('cityPanel.ts', 'renderBoardCaption');
     expect(printer).toContain('isBuyMode()');
-    // The citizen mode has no caption (the user, 2026-11-21: "way too much text").
-    expect(printer).toContain('if (isCitizenMode() || !isTutorialActive()) return null;');
-    expect(printer).toContain('Manage citizens shows which hexes this city works.');
     expect(printer).not.toContain('Esc stops');
   });
 });
@@ -906,24 +903,14 @@ describe('the build list', () => {
  * caught by somebody reading it — which is exactly what happened.
  */
 describe('what the panel says at the foot of a list', () => {
-  it('describes the lit hex that the board draws while the player manages citizens', () => {
-    // `citizenMarks.ts` lights a worked hex and draws no outline and no dot
-    // (the styling pass of 2026-11-20).
-    const text = source('cityPanel.ts');
-    expect(text).not.toContain('Dots on the map');
-    expect(text).not.toContain('An outlined hex');
-    expect(text).not.toContain('A lit hex is a tile');
-    // What the marks mean is two keys in the dock, each one word.
-    const keys = fn('cityPanel.ts', 'renderCitizenKeys');
-    expect(keys).toContain("[['Worked', false], ['Pinned', true]]");
-    // Each key is the board's own mark: the outline around the city's work and the coins, and the same with the pin head.
-    expect(keys).toContain('citizen-key-outline');
-    expect(keys).toContain('citizen-key-disc');
-    expect(keys).not.toContain('citizen-key-scrim');
-    expect(keys).toContain('citizen-key-pin');
-    expect(keys).not.toContain('citizen-key-plaque');
-    // No native tooltip on the keys.
-    expect(keys).not.toContain('.title');
+  it('counts automatic and pinned tiles next to the population, outside the dock', () => {
+    const keys = fn('cityPanel.ts', 'assignmentSummary');
+    expect(keys).toContain('pinnedCitizens(city)');
+    expect(keys).toContain('city.workedTiles.length - pinned');
+    expect(keys).toContain('assignment-auto');
+    expect(keys).toContain('assignment-pinned');
+    expect(fn('cityPanel.ts', 'renderFocusPane')).toContain('assignmentSummary(city)');
+    expect(fn('cityPanel.ts', 'renderBuyDock')).not.toContain('assignmentSummary');
   });
 
   it('says what a gold price is, and leaves the treasury to the price columns’ heads', () => {
@@ -1214,7 +1201,7 @@ describe('the citizen focus line', () => {
     // stay true is the reading order: the count, then the sentence explaining
     // where those citizens went.
     const text = source('cityPanel.ts');
-    const growth = text.indexOf('clocks.append(renderGrowth(city, quote));');
+    const growth = text.indexOf('register.append(renderGrowth(city, quote), renderBorders(city, quote));');
     const focus = text.indexOf('const focus = renderCitizenFocus(city);');
     expect(growth).toBeGreaterThanOrEqual(0);
     expect(focus).toBeGreaterThan(growth);
@@ -1222,7 +1209,7 @@ describe('the citizen focus line', () => {
     // printer. Since the simpler city screen it is "Citizens 12" over the focus
     // chips, with where they are ("8 on land · 2 specialists · 1 idle") on its
     // hover; the levy is a fold row of its own.
-    expect(fn('cityPanel.ts', 'renderFocusPane')).toContain('box.append(renderCitizens(city));');
+    expect(fn('cityPanel.ts', 'renderFocusPane')).toContain('box.append(renderCitizens(city), assignmentSummary(city));');
     const rail = fn('cityPanel.ts', 'renderTownRail');
     expect(rail.indexOf('const focus = renderCitizenFocus(city);')).toBeGreaterThan(
       rail.indexOf('clocks.append(renderFocusPane(city, locked));'),
@@ -1406,8 +1393,9 @@ describe('the framed city clears both rails', () => {
       >
     )['../../src/render3d/camera3d.ts'];
     const cells = camera.slice(camera.indexOf('frameCells(bounds: Bounds'));
+    expect(cells).toContain('insetPx = CAMERA.cityFrameInsetPx');
     expect(cells.slice(0, cells.indexOf('const toFrustum'))).toContain(
-      'this.neededFrustumFor(bounds, CAMERA.cityFrameInsetPx)',
+      'this.neededFrustumFor(bounds, insetPx)',
     );
     const board = camera.slice(camera.indexOf('frameBoard(bounds: Bounds'));
     expect(board.slice(0, board.indexOf('\n  }\n'))).toContain('this.neededFrustumFor(bounds);');

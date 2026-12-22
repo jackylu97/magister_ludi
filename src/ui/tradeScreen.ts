@@ -1068,6 +1068,24 @@ export interface BookChoice {
   lit: number | null;
 }
 
+function selectedMode(choice: BookChoice, row: RouteReadingRow): RouteMode | null {
+  const { chosen } = choice;
+  return chosen?.from === row.from.id && chosen.to === row.to.id ? chosen.mode : null;
+}
+
+/** A second press releases the route, keeping any origin filter in place.
+ * Direction keys and the Land/Sea controls always select explicitly. */
+export function chooseRoute(
+  choice: BookChoice,
+  row: RouteReadingRow,
+  mode: RouteMode,
+  toggle: boolean,
+): BookChoice {
+  const release = toggle && selectedMode(choice, row) !== null;
+  const chosen = release ? null : { from: row.from.id, to: row.to.id, mode };
+  return { origin: choice.origin, chosen, lit: null };
+}
+
 /** A row of the reading by its two town ids. */
 export function rowBetween(ctx: TradeContext, from: number, to: number): RouteReadingRow | undefined {
   return ctx.rows.find((row) => row.from.id === from && row.to.id === to);
@@ -1437,7 +1455,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
   body.classList.add('trade-body');
   const head = overlay.querySelector('.statecraft-head');
   const facts = element('p', 'cv-facts');
-  if (head) head.insertBefore(facts, closeButton);
+  if (head) head.insertBefore(facts, closeButton.parentElement === head ? closeButton : null);
   closeButton.title = 'Close (Esc)';
 
   // Per opening: the book's choices. Reset by `onShow`.
@@ -1461,6 +1479,8 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
   let picked = false;
   /** The chart's last framing (`chartFocus`): the chart moves only when this changes. */
   let framedKey: string | null = null;
+  // Preserve a player's pan and zoom across a run of route previews.
+  let returnView: { key: string; restore: () => void } | null = null;
   /**
    * What the book was last built from (`bookKey`). While it stands, a new
    * choice of route only updates affected lines and the detail card
@@ -1553,13 +1573,12 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       return;
     }
     const listed = current?.list.find((entry) => entry.row.to.id === id && entry.row.from.id === choice.origin);
-    choose(row, listed?.mode ?? bestMode(row) ?? 'land');
+    choose(row, listed?.mode ?? bestMode(row) ?? 'land', true);
   }
 
-  function choose(row: RouteReadingRow, mode: RouteMode): void {
+  function choose(row: RouteReadingRow, mode: RouteMode, toggle = false): void {
     picked = false;
-    choice.chosen = { from: row.from.id, to: row.to.id, mode };
-    choice.lit = null;
+    choice = chooseRoute(choice, row, mode, toggle);
     said = null;
     tab = 'send';
     draw();
@@ -1759,21 +1778,16 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     return chip;
   }
 
-  function selectedMode(row: RouteReadingRow): RouteMode | null {
-    const chosen = choice.chosen;
-    return chosen?.from === row.from.id && chosen.to === row.to.id ? chosen.mode : null;
-  }
-
   /** Keep the ranking stable while previewing a different way to the same town. */
   function updateCandidate(ctx: TradeContext, line: HTMLElement, entry: RouteCandidate, index: number): void {
     const { row } = entry;
-    const selected = selectedMode(row);
+    const selected = selectedMode(choice, row);
     const active = String(selected !== null);
     if (line.getAttribute('aria-selected') !== active) line.setAttribute('aria-selected', active);
     const mode = options.compactRouteDetail ? selected ?? entry.mode : entry.mode;
     if (line.dataset.mode === mode) return;
     line.dataset.mode = mode;
-    line.onclick = () => choose(row, mode);
+    line.onclick = () => choose(row, mode, true);
 
     const pair = element('span', 'cv-pair');
     if (choice.origin === null) pair.append(document.createTextNode(`${row.from.name} `));
@@ -2193,6 +2207,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     if (chart !== null) {
       if (key !== worldKey) {
         worldKey = key;
+        returnView = null;
         chart.setHome(homeCells(state, chartTowns(state, seat)));
         chart.setWorld({ state, seat, routes: guardedRoutes(ctx) });
       }
@@ -2202,7 +2217,14 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       // anything on the page has changed.
       const focus = chartFocus(ctx, choice, chart.towns, picked || choice.chosen === null);
       if (focus.key !== framedKey) {
-        chart.frame(focus.cells, framedKey !== null);
+        const previewing = choice.lit !== null || (!picked && choice.chosen !== null);
+        if (previewing && framedKey !== null && (framedKey === 'home' || framedKey.startsWith('origin:'))) {
+          const restore = chart.savePan?.();
+          returnView = restore ? { key: framedKey, restore } : null;
+        }
+        if (!previewing && returnView?.key === focus.key) returnView.restore();
+        else chart.frame(focus.cells, framedKey !== null);
+        if (!previewing) returnView = null;
         framedKey = focus.key;
       }
       chart.setScene(chartScene(ctx, choice, chart.towns, list, tab));
@@ -2319,6 +2341,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       worldKey = null;
       shownList = null;
       framedKey = null;
+      returnView = null;
       bookBuilt = null;
       picked = false;
       fresh = true;

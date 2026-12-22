@@ -907,6 +907,8 @@ export interface CaravanChart {
    * player's own zoom and pan stand until the next call.
    */
   frame(cells: readonly { col: number; row: number }[], animate: boolean): void;
+  /** Restore a manually positioned chart after a temporary route preview. */
+  savePan?(): (() => void) | null;
   /** Zooms in (factor above one) or out about the chart's centre. */
   zoomBy(factor: number): void;
   /** + and = zoom in, - zooms out, 0 fits; the arrows pan while the chart has focus. True when taken. */
@@ -1892,6 +1894,19 @@ export function createCaravanChart(options: ChartOptions): CaravanChart {
       home = cells;
     },
     frame,
+    savePan() {
+      if (!moved) return null;
+      const saved = { ...view };
+      const { width, height } = size;
+      const previous = framed;
+      return () => {
+        measure();
+        framed = previous;
+        moved = true;
+        // Keep the same point centred even if the sheet changed size.
+        glideTo({ k: saved.k, tx: saved.tx + (size.width - width) / 2, ty: saved.ty + (size.height - height) / 2 }, true);
+      };
+    },
     zoomBy,
     handleKey,
     get view(): ChartView {

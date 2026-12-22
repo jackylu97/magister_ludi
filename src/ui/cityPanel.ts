@@ -43,6 +43,7 @@
  * The readout stays live either way: looking is not commanding.
  */
 
+import { addFieldIcon } from './fieldIcons';
 import { bindActionPreview } from './actionPreview';
 import {
   borderGrowth,
@@ -1333,12 +1334,10 @@ const closedDisclosures = new Set<string>();
 
 interface CityPanelOptions {
   /**
-   * The Manage citizens mode, which `controls.ts` owns as it owns Buy tiles.
-   * Optional for `setBuyMode`'s reason: a panel built without a board has no
-   * button for it.
+   * Assignment is the default for an open city. It pauses while buying land.
+   * Panels without a board omit the assignment hint.
    */
   isCitizenMode?: () => boolean;
-  setCitizenMode?: (on: boolean) => void;
   signal?: AbortSignal;
   /** The element the panel lives in. Emptied and rebuilt on every render. */
   container: HTMLElement;
@@ -3948,97 +3947,33 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     return box;
   }
 
-  /**
-   * **Buy tiles, its own control at the bottom centre** (the user, 2026-11-20:
-   * "let's have buy tiles appear at the bottom-center as its own
-   * button/interface"). The button arms and disarms the board's Buy Tiles mode
-   * (`setBuyMode`, the mode `controls.ts` owns; Escape stops it there too).
-   * While the mode is on, the dock also says what the treasury holds and how
-   * the board's prices read, and why a plate is a dash (`renderBoardCaption`),
-   * so the prices and the words about them are in one place.
-   *
-   * It is greyed with the simulation's own answer (`tileBuyingError`, batch
-   * UX7b): a puppet's purse, or the writ's freeze unless a card lifts it for
-   * tiles. So Purchased Prosperity, which lifts the freeze for tiles, can be
-   * used from here. Why it is greyed is said on a line beside it, never only in
-   * a note.
-   */
-  /**
-   * The two keys of the Manage citizens mode: what a worked hex and a pinned
-   * hex look like on the board (the user, 2026-11-21: "I think just the
-   * 'worked' and 'pinned' icons need to exist to show the player what those
-   * mean"; and 2026-11-22: "the indicators on the bottom bar is out of date").
-   * Each is the board's own mark, small, on a patch of ground: the light
-   * outline around the city's work, and a hex's yield coins. The pinned key
-   * adds the pin head in the seat's colour, above the coins. A
-   * pinned hex has no outline of its own, so the two keys have the same
-   * outline. They stand in the dock's row, at its left end, while the mode is
-   * on.
-   */
-  function renderCitizenKeys(city: City): HTMLElement {
-    const keys = element('span', 'city-citizen-keys');
-    keys.setAttribute('role', 'group');
-    keys.setAttribute('aria-label', 'Citizen marks on the board');
-    keys.style.setProperty('--citizen-seat', getGame().state.players[city.ownerId]!.color);
-    for (const [label, pinned] of [['Worked', false], ['Pinned', true]] as const) {
-      const key = element('span', 'city-citizen-key');
-      const mark = element('span', 'citizen-key-mark');
-      mark.setAttribute('aria-hidden', 'true');
-      // A hex of ground, the outline a little inside its edge, two coins, and the pin head above them.
-      mark.innerHTML = '<svg viewBox="0 0 26 28" width="22" height="24">' +
-        '<path class="citizen-key-ground" d="M13 1.5 24 7.8v12.4L13 26.5 2 20.2V7.8Z"/>' +
-        '<path class="citizen-key-outline" d="M13 4.4 21.5 9.3v9.4L13 23.6 4.5 18.7V9.3Z"/>' +
-        '<circle class="citizen-key-disc is-food" cx="13" cy="13.2" r="2.5"/><circle class="citizen-key-disc is-work" cx="13" cy="18.6" r="2.5"/>' +
-        (pinned ? '<circle class="citizen-key-pin" cx="13" cy="7.4" r="3"/><circle class="citizen-key-shine" cx="12" cy="6.4" r="0.9"/>' : '') +
-        '</svg>';
-      // The word is hidden on a narrow screen, so the key carries it as well.
-      key.setAttribute('aria-label', label);
-      noteOn(key, label, false);
-      key.append(mark, element('span', 'citizen-key-word', label));
-      keys.append(key);
-    }
-    return keys;
+  /** Report assignments beside the population. Specialists are counted separately. */
+  function assignmentSummary(city: City): HTMLElement {
+    const note = element('div', 'assignment-summary');
+    const pinned = pinnedCitizens(city);
+    const auto = city.workedTiles.length - pinned;
+    note.append(element('span', 'assignment-auto', `${figure(auto)} automatic`),
+      element('span', 'assignment-pinned', `${figure(pinned)} pinned`));
+    noteOn(note, 'Automatic assignments follow the city focus. Pinned citizens stay where you put them.');
+    return note;
   }
 
   function renderBuyDock(city: City): HTMLElement {
     const { state } = getGame();
-    // **One dock** (the user, 2026-11-21: "could we integrate the buttons on
-    // the bottom better? I also like having a 'leave city screen' button on
-    // the bottom, like before."). It is one bar of the screen's own paper,
-    // with three controls of one height in a fixed order: the two modes, then
-    // Leave city behind a thin rule.
-    //
-    // It says little (the user, the same day: "could we massively simplify
-    // the hints, there's way too much text"). Manage citizens shows two keys
-    // at the left end of the row and has no drawer. Buy tiles has a drawer
-    // with the treasury and, if there is one, why a purchase is refused. How
-    // to use a mode is its button's note.
     const dock = element('div', 'city-buy-dock');
     const active = isBuyMode();
-    const managing = options.setCitizenMode !== undefined && isCitizenMode();
+    const managing = isCitizenMode();
     dock.classList.toggle('is-on', active || managing);
     const drawer = element('div', 'city-dock-drawer');
     const caption = renderBoardCaption(city);
     if (caption) drawer.append(caption);
     const row = element('div', 'city-buy-dock-row');
-    // A mode button is a toggle: its name stays, and the pressed state says it is on.
-    if (options.setCitizenMode) {
-      if (managing) row.append(renderCitizenKeys(city));
-      const manage = element('button', 'city-buy-tiles city-manage-citizens');
-      manage.type = 'button';
-      manage.append(element('span', 'city-dock-glyph is-hex'), document.createTextNode('Manage citizens'));
-      manage.setAttribute('aria-pressed', managing ? 'true' : 'false');
-      manage.classList.toggle('is-active', managing);
-      noteOn(manage, managing
-        ? 'Click a hex to pin a citizen there, or a pinned hex to free it (Esc stops)'
-        : 'Show which hexes this city works, and pin citizens to hexes');
-      manage.addEventListener('click', () => {
-        options.setCitizenMode?.(!isCitizenMode());
-        onChanged();
-      });
-      row.append(manage);
+    if (managing) {
+      if (!hasEndedTurn(state, localPlayerId())) {
+        row.append(element('span', 'assignment-guide', 'Click a tile to pin or release a citizen.'));
+      }
     }
-    const buy = element('button', 'city-buy-tiles', `${YIELD_GLYPH.gold} Buy tiles`);
+    const buy = element('button', 'city-buy-tiles', active ? 'Done buying' : `${YIELD_GLYPH.gold} Buy tiles`);
     buy.type = 'button';
     buy.classList.toggle('is-active', active);
     buy.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -4061,9 +3996,10 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     // (`renderLeave`) stays as every sheet has one. Both call the one close.
     const leave = element('button', 'city-buy-tiles city-dock-leave');
     leave.type = 'button';
-    leave.append(document.createTextNode('Leave city '), element('kbd', 'btn-key', 'Esc'));
-    leave.setAttribute('aria-keyshortcuts', 'Escape');
-    noteOn(leave, 'Back to the world (Esc)');
+    leave.append(document.createTextNode('Leave city'));
+    if (!active) leave.append(element('kbd', 'btn-key', 'Esc'));
+    if (!active) leave.setAttribute('aria-keyshortcuts', 'Escape');
+    noteOn(leave, active ? 'Back to the world' : 'Back to the world (Esc)');
     leave.addEventListener('click', onClose);
     row.append(element('span', 'city-dock-rule'), leave);
     // The drawer opens with a short height change, and only when what it holds
@@ -4108,7 +4044,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     anchors.set('focus', box);
     // The pane's head is the town's citizens (the fourth-pass frame: "Citizens
     // 12" over the four focus chips), because the focus says where they work.
-    box.append(renderCitizens(city));
+    box.append(renderCitizens(city), assignmentSummary(city));
 
     const choices = element('div', 'city-focus-choices');
     for (const focus of CITIZEN_FOCUSES) {
@@ -4168,10 +4104,14 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
    * no citizen standing on it, and a panel that counted it would be counting a
    * citizen that does not exist.
    */
-  function renderCitizens(city: City): HTMLElement {
-    const pinned = city.lockedTiles.filter((cell) =>
+  function pinnedCitizens(city: City): number {
+    return city.lockedTiles.filter((cell) =>
       city.workedTiles.some((tile) => tile.col === cell.col && tile.row === cell.row),
     ).length;
+  }
+
+  function renderCitizens(city: City): HTMLElement {
+    const pinned = pinnedCitizens(city);
     const parts = citizenParts(city);
     const line = element('div', 'city-meter-head city-citizens');
     line.append(element('span', 'city-meter-name', 'Citizens'));
@@ -4622,6 +4562,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     // nothing after the thing it is building, and prints no list at all.
     if (city.queue.length <= 1) return null;
     const box = element('div', 'city-queue');
+    box.append(element('h3', 'queue-heading', 'Up next'));
     const floor = cityQueueFloor(city);
     const floored = floor > 0 && city.queue.length <= floor;
 
@@ -5991,10 +5932,9 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     if (unrest) rail.append(unrest);
 
     const clocks = element('div', 'city-card city-town');
-    clocks.append(renderGrowth(city, quote));
-    // Under growth, because the two are the town's two clocks and the slower
-    // one reads as the ground under the faster.
-    clocks.append(renderBorders(city, quote));
+    const register = element('div', 'city-register');
+    register.append(renderGrowth(city, quote), renderBorders(city, quote));
+    clocks.append(register);
     // And under both of them the one control that moves them: where this town's
     // people are pointed, and whether it may grow at all.
     clocks.append(renderFocusPane(city, locked));
@@ -6083,7 +6023,9 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       head.type = 'button';
       const bodyId = `city-fold-${row.id}`;
       head.setAttribute('aria-controls', bodyId);
-      head.append(element('span', 'city-fold-name', row.label));
+      const name = element('span', 'city-fold-name', row.label);
+      addFieldIcon(name, row.label);
+      head.append(name);
       const summary = element('span', 'city-fold-summary');
       foldSummaryNodes(row.summary, summary);
       if (row.ink !== null) {
@@ -6207,10 +6149,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       }
       return caption;
     }
-    // The Manage citizens mode has no caption: its two keys are in the dock's
-    // row, and what a click does is the button's note.
-    if (isCitizenMode() || !isTutorialActive()) return null;
-    return element('p', 'city-board-caption', 'Manage citizens shows which hexes this city works.');
+    return null;
   }
 
   /**

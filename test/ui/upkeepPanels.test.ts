@@ -99,11 +99,12 @@ describe('the unit sheet’s upkeep line', () => {
     expect(upkeepNote(settler)).toBe('No upkeep');
   });
 
-  it('is on every sheet, through the notes rather than beside them', () => {
+  it('pairs upkeep with orders and gives the figure a spoken label', () => {
     const panel = source('unitPanel.ts');
-    expect(panel).toContain('notes.push(upkeepNote(unit));');
-    // And the note paragraph draws its glyphs, because this line put one there.
-    expect(panel).toContain("setYieldText(note, notes.join(' · '));");
+    expect(panel).toContain('container.append(stats, service);');
+    expect(panel).toContain("row('Upkeep',");
+    expect(panel).toContain("cost.setAttribute('aria-label', upkeepNote(unit));");
+    expect(panel).toContain('setYieldText(figure, value);');
   });
 });
 

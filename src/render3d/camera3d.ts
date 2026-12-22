@@ -367,7 +367,7 @@ export class DioramaCamera {
    * sampled by the same `stepPan` an ordinary pan uses (see `PanTween`'s
    * optional frustum fields); false jumps straight there.
    */
-  frameCells(bounds: Bounds, animate: boolean, now: number): void {
+  frameCells(bounds: Bounds, animate: boolean, now: number, insetPx = CAMERA.cityFrameInsetPx): void {
     this.pitchHeld = true;
     const fromX = this.target.x;
     const fromZ = this.target.z;
@@ -379,7 +379,7 @@ export class DioramaCamera {
     this.apply();
     // Fitted to the ground the rails leave clear, not the whole canvas (the
     // user, 2026-09-07: "some of the tiles sit behind the menu panels").
-    const needed = this.neededFrustumFor(bounds, CAMERA.cityFrameInsetPx);
+    const needed = this.neededFrustumFor(bounds, insetPx);
     const toFrustum = Math.min(this.maxFrustum, Math.max(this.minFrustum, needed));
 
     const worldPerPixel = (toFrustum * 2) / this.viewportHeight;

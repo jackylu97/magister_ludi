@@ -2005,12 +2005,10 @@ export interface GameControlsOptions {
 
 export interface GameControls {
   /**
-   * Whether the city screen's Manage citizens mode is on: the board shows the
+   * Whether the city is open outside tile buying. The board shows the
    * citizens' marks, and a click on a hex of the open city pins or unpins.
    */
   isCitizenMode(): boolean;
-  /** Starts or stops that mode. It does nothing without an open city of the local seat. */
-  setCitizenMode(on: boolean): void;
   /** Drops the selection and its overlays. Called on turn change and new games. */
   clearSelection(): void;
 
@@ -2762,11 +2760,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * panel adds its own glyphs without disturbing it.
    */
   let yieldsOn = LENS_DEFAULTS.yields;
-  /**
-   * The city screen's Manage citizens mode (`setCitizenMode`). Like `buyMode`,
-   * it belongs to the open city, so it is off each time a city opens.
-   */
-  let citizenMode = false;
   /** The city `refreshSpotlight` last saw under the pointer or open, so the lens is refreshed only when it changes. */
   let spotlitId: number | null = null;
   /**
@@ -4322,8 +4315,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     const next = on && openCity() !== null && canOrder();
     if (next === buyMode) return;
     buyMode = next;
-    // The two city modes exclude each other: a click on a hex means one thing.
-    if (buyMode) citizenMode = false;
     clearUnitHover();
     viewport.classList.toggle('is-buy-mode', buyMode);
     publishNotice();
@@ -4332,34 +4323,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     onUpdate(selectedUnit(), renderer.getHover());
   }
 
-  /**
-   * Starts or stops the city screen's Manage citizens mode.
-   *
-   * The user, 2026-11-20: "the citizen management button feels like it doesn't
-   * really do anything, but it might be nice for hiding the complexity of
-   * citizen selection." So the button is a mode, as Buy tiles is.
-   *
-   * - Off (the default each time a city opens): the board shows no citizen
-   *   marks, and a click on a hex does not pin or unpin a citizen.
-   * - On: the board shades the ground, lights the worked hexes and shows the
-   *   yields (`effectiveLens`), and a click on a hex pins or unpins
-   *   (`toggleCitizen`).
-   *
-   * It needs an open city of the local seat. It does not need an open turn: a
-   * player who has ended the turn can still look, and `toggleCitizen` refuses
-   * the click with its own sentence. It stops Buy tiles, because the two modes
-   * give a click on a hex different meanings.
-   */
-  function setCitizenMode(on: boolean): void {
-    const next = on && openCity() !== null;
-    if (next === citizenMode) return;
-    if (next) setBuyMode(false);
-    citizenMode = next;
-    clearUnitHover();
-    publishNotice();
-    refreshOverlays();
-    renderer.invalidate();
-    onUpdate(selectedUnit(), renderer.getHover());
+  function isCitizenMode(): boolean {
+    return !buyMode && openCity() !== null;
   }
 
   /**
@@ -4837,7 +4802,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // nothing yet.
     selectedId = null;
     openCityId = null;
-    citizenMode = false;
     hoveredCityId = null;
     pointer = null;
     clearUnitHover();
@@ -5071,18 +5035,14 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       resourceCells: null,
       // An open city always shows the yields of its hexes (the user,
       // 2026-11-21: "yields should appear by default on the city screen").
-      // The outlines and the full set-back ground are the Manage citizens
-      // mode's. With the mode off the board sets the other ground back a
-      // little and lights the worked hexes.
+      // Tile buying softens the shading and suspends the assignment outlines.
       yields: lensShowsYields(mode, yieldsOn, looked !== null),
       yieldCells: null,
       // The hexes worker advice names wear corner ticks while the worker is selected.
       advice: workerAdviceList().map((job) => ({ col: job.col, row: job.row })),
-      // A worked hex's yields on a plaque are the one mark of a city's hexes
-      // (idea e, the user's choice of 2026-11-21). The pointer on a city on the
-      // main map shows the same plaques, with no shade.
+      // The open city uses upright labels. City hover keeps the board glyphs.
       citizens: city
-        ? { cityId: city.id, manage: citizenMode, lensOn: yieldsOn }
+        ? { cityId: city.id, manage: !buyMode, lensOn: yieldsOn }
         : looked
           ? { cityId: looked.id, manage: false, hover: lensShowsYields(mode, yieldsOn, false) ? 'over' : 'only' }
           : undefined,
@@ -5225,7 +5185,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     if (id !== null && openCityId !== null) {
       openCityId = null;
       setBuyMode(false);
-      citizenMode = false;
       renderer.invalidate();
     }
     // Move mode is a property of *this* selection: dropping the unit, or
@@ -5287,8 +5246,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // leaving — closed, or swapped for another town. Carrying it across would
     // arm a purchase against a city the player is no longer looking at.
     setBuyMode(false);
-    // Manage citizens belongs to the open city too. Each city opens with it off.
-    citizenMode = false;
     publishNotice();
     refreshOverlays();
     renderer.invalidate();
@@ -5483,7 +5440,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     const city = openCity();
     const hover = renderer.getHover();
     // A click takes a hex only while the player manages citizens, so the hint shows only then.
-    if (!city || !hover || !citizenMode || !canOrder()) return null;
+    if (!city || !hover || buyMode || !canOrder()) return null;
     const { state } = getGame();
     const take = takeableTiles(state, city).find(
       (entry) => entry.tile.col === hover.tile.col && entry.tile.row === hover.tile.row,
@@ -7203,7 +7160,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
         if (buyMode && purchaseTile(col, row)) return;
         // Row 3b. A click pins or unpins a citizen only while the player
         // manages citizens. With that mode off the click falls through.
-        if (citizenMode && toggleCitizen(hover)) return;
+        if (!buyMode && toggleCitizen(hover)) return;
         // Inside the radius but not a tile this city may work or take — its own
         // centre, or ground a rival owns. The panel stays open and the click falls
         // through to the ordinary contract, which on the city tile itself means
@@ -8371,7 +8328,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       effectiveLens().mode,
       moveMode ? 'm' : '',
       buyMode ? 'b' : '',
-      citizenMode ? 'c' : '',
+      isCitizenMode() ? 'c' : '',
       openCityId ?? '-',
     ].join('|');
   }
@@ -8579,8 +8536,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       // panel. Backing out of both at once would lose the city a player only
       // meant to stop shopping in.
       else if (buyMode) setBuyMode(false);
-      // Manage citizens is the same kind of layer, and the two never stand together.
-      else if (citizenMode) setCitizenMode(false);
       else if (openCity()) setOpenCity(null);
       else clearSelection();
       return;
@@ -8800,8 +8755,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     setLens,
     yieldsShown: () => yieldsOn,
     setYields,
-    isCitizenMode: () => citizenMode && openCity() !== null,
-    setCitizenMode,
+    isCitizenMode,
     resourcesShown: () => resourcesOn,
     setResources,
     setHoveredCity,
@@ -8892,7 +8846,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     refresh: (seatId = 0) => {
       selectedId = null;
       openCityId = null;
-      citizenMode = false;
       // City ids do not survive a new game; the lens the player chose does.
       hoveredCityId = null;
       pointer = null;

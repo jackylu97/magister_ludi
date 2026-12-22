@@ -140,7 +140,10 @@ describe('the Orders line', () => {
     // second one here again.
     const text = source('unitPanel.ts');
     expect(text).toContain('pathTurns(getGame().state, unit, unit.path ?? [])');
-    expect(text).toContain('Orders: marching to ${target}');
+    expect(text).toContain("isNaval(def) ? 'Sailing' : 'Marching'");
+    expect(text).toContain("row('Orders', action, 'orders')");
+    expect(text).toContain("row('Destination', target, 'destination')");
+    expect(text).toContain("element('span', 'unit-eta', ` (${eta})`)");
     // One caller of the evaluator, one place the number is composed.
     expect(text.match(/pathTurns\(/g)?.length).toBe(1);
   });

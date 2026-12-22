@@ -105,7 +105,7 @@ import { readSites } from '../sim/readings';
 import { visibleResourceAt } from '../sim/tech';
 import { isWaterTerrain } from '../sim/terrainData';
 import { hasFreshWater, isCoastal } from '../sim/water';
-import type { CellRef, LensView } from '../ui/mapView';
+import type { CellRef, CitizenReading, LensView } from '../ui/mapView';
 
 import { type TickStyle, addCornerTicks, addPips, addRuinLight, pipsFor } from './adviceMarks';
 import { BARE_DIGIT_CELLS, NUMBER_CHIP_CELLS, type TileIcons, WIDE_CHIP_CELLS, YIELD_KEYS, numberChipSpan } from './badges3d';
@@ -228,6 +228,8 @@ export class LensLayer {
    */
   citizenGround: Uint8Array | null = null;
   citizenManage = false;
+  /** The same fog-filtered tiles and yields as the board, presented at screen scale while assigning workers. */
+  citizenReadings: CitizenReading[] = [];
   /**
    * While the settler lens is up: one number for each cell, for the same
    * set-back path. A hex of land that takes no city is set back, and every
@@ -269,6 +271,7 @@ export class LensLayer {
     groundShaded = false,
   ): void {
     this.lastGlyphs = undefined;
+    this.citizenReadings = [];
     disposeInstancedGroup(this.group);
     this.drawCallCount = 0;
     // A city screen is the local seat's own city. The pointer may rest on anybody's.
@@ -365,7 +368,7 @@ export class LensLayer {
         lens.playerId,
         tokens,
         citizens && city ? {
-          kinds: citizens.kinds, seat: playerColor(state, city.ownerId), faintFree: hover === undefined,
+          onCityScreen: hover === undefined, kinds: citizens.kinds, seat: playerColor(state, city.ownerId), faintFree: hover === undefined,
           over: hover === 'over', strong: hover === 'over' || lens.citizens!.lensOn === true,
         } : undefined,
       );
@@ -423,6 +426,7 @@ export class LensLayer {
      * a plaque and a pin head, and the seat's colour for the pin.
      */
     marks?: {
+      onCityScreen: boolean;
       kinds: ReturnType<typeof citizenCells>['kinds']; seat: number; faintFree: boolean;
       /**
        * True when the pointer rests on a city and the player has the yields
@@ -460,6 +464,10 @@ export class LensLayer {
     for (const [index, tile] of tiles.entries()) {
       const value = values[index]!;
       const kind = kinds?.get(tileIndex(state.map, tile.col, tile.row));
+      if (marks?.onCityScreen && (kind === 'worked' || kind === 'pinned' || kind === 'free')) {
+        this.citizenReadings.push({ col: tile.col, row: tile.row, kind, values: value });
+        continue;
+      }
       const material = kind === 'free' && marks!.faintFree ? (marks!.strong ? this.quietGlyphs! : this.faintGlyphs!) : icons.material;
       const rows = YIELD_KEYS.filter((key) => value[key] > 0);
       if (rows.length === 0) continue;
@@ -478,9 +486,7 @@ export class LensLayer {
       glyph.set(LENS.glyphSize * scale, 1, LENS.glyphSize * scale);
       const desired = style && !marks!.over ? plaqueAnchor(style, laid.depth) : 0;
       const anchor = Math.min(desired, laid.maxAnchor ?? Infinity);
-      // The backing shows in one case: the pointer on a city while the yields are on for the whole board. In an
-      // open city, and under the pointer with the yields off, the outline says which hexes the city works, and a
-      // pinned hex has only its pin head.
+      // During hover a full yield lens needs a backing to differentiate the town's worked tiles.
       if (style && (kind === 'worked' || kind === 'pinned') && (marks!.over || kind === 'pinned')) {
         this.addPlaque(collector, centre.x, y, centre.z + anchor, laid, style, kind === 'pinned' ? marks!.seat : null, marks!.over);
       }

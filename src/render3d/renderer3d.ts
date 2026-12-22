@@ -3370,6 +3370,8 @@ export class Renderer3D implements MapView {
     return this.projectWrappedPoint({x: centre.x, y: tileTopY(tile) + rise, z: centre.z});
   }
 
+  get citizenReadings() { return this.lens.citizenReadings; }
+
   get cityBannerView(): DioramaCamera { return this.view; }
 
   get cityBannerProjectionRevision(): number {
@@ -3673,7 +3675,12 @@ export class Renderer3D implements MapView {
       maxZ = Math.max(maxZ, point.z);
     }
 
-    this.view.frameCells({ minX, maxX, minZ, maxZ }, animate, performance.now());
+    // Fit the city between the responsive panels, preserving their centre bias.
+    const style = getComputedStyle(this.canvas);
+    const left = parseFloat(style.getPropertyValue('--town-width'));
+    const right = parseFloat(style.getPropertyValue('--work-width'));
+    const inset = left && right ? left + right + 44 : undefined;
+    this.view.frameCells({ minX, maxX, minZ, maxZ }, animate, performance.now(), inset);
     this.redraw();
   }
 

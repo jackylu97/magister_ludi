@@ -1040,7 +1040,9 @@ describe('the hints for what the November 2026 builds added', () => {
 
   it('names each control by the label the screen prints', () => {
     const screens = ['index.html', 'unitPanel.ts', 'cityPanel.ts'].map(hintSource).join('\n');
-    for (const label of ['Manage citizens', 'Buy tiles', 'Leave city', 'Fortify until healed', 'Report a problem']) {
+    expect(words).toContain('Click a tile to pin a citizen');
+    expect(words).not.toContain('Manage citizens');
+    for (const label of ['Buy tiles', 'Leave city', 'Fortify until healed', 'Report a problem']) {
       expect(words, label).toContain(label);
       expect(screens, label).toContain(label);
     }

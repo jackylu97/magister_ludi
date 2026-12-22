@@ -35,6 +35,8 @@
  * the state is the truth and a selection is at most a few dozen elements.
  */
 
+import { unitBadgeUri, badgeClassFor } from '../art/unitBadges';
+import { addFieldIcon } from './fieldIcons';
 import { fortifyBonus, isCivilian, isCombatant, isFortified, isRanged } from '../sim/combat';
 import { type ActionPreviewCell, bindActionPreview, pinnedPreviewKey, releasePreviewPin } from './actionPreview';
 import { type FindSitesRow, findSitesRow, improvementSites } from './improvementSites';
@@ -51,7 +53,7 @@ import { inZoneOfControl, pathTurns } from '../sim/pathfind';
 import { cityAt, tileOwnerPlayerId } from '../sim/cities';
 import type { GameState, Unit } from '../sim/state';
 import type { TileYield } from '../sim/terrainData';
-import { isExplorer, trades, unitDef, unitHp, unitMaxHp } from '../sim/unitData';
+import { isExplorer, isNaval, trades, unitDef, unitHp, unitMaxHp } from '../sim/unitData';
 // The empire's live share of a piece's maximum health — iron's ten points (R2).
 import { unitHealthBonus } from '../sim/resourceEffects';
 // What a unit heals at the end of this turn: the list the turn phase adds.
@@ -1500,6 +1502,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       const label = element('span', action.figure ? 'unit-action-label has-figure' : 'unit-action-label');
       if (typeof action.label === 'string') label.textContent = action.label;
       else label.append(action.label);
+      if (typeof action.label === 'string') addFieldIcon(label, action.label);
       // The short second line under the label: the Fortify button's "+X HP".
       if (action.figure) {
         label.append(
@@ -1594,6 +1597,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     // never earns a rank.
     const rank = rankOf(unit);
     const header = element('div', 'unit-header');
+    header.style.setProperty('--badge', `url("${unitBadgeUri(badgeClassFor(unit.type))}")`);
     const title = element('div', 'unit-title');
     // **A line trait after the type's name** (Scientific batch S10): "Catapult ·
     // Onager". The type keeps its name, because the trait changes no row; the
@@ -1685,7 +1689,8 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
         'strength in every fight. Fights with barbarians only take a unit as far as Veteran.';
       stats.append(box);
     }
-    container.append(stats);
+    const service = element('dl', 'unit-service');
+    container.append(stats, service);
     if (traits !== null) container.append(traitLedgerNode(traits));
 
     // The epigram: one line, the roster's own, in the display italic the offer
@@ -1700,64 +1705,6 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       line.append(element('span', 'flavor-label', 'Flavour'));
       line.append(document.createTextNode(person.epigram));
       container.append(line);
-    }
-
-    // The standing states a player has to know before ordering anything.
-    // Fortification first: it is the one they chose.
-    const notes: string[] = [];
-    // What the piece costs to keep, on every sheet including the ones that cost
-    // nothing (`upkeepNote`'s three sentences). It leads the notes because it is
-    // the only one that is true every turn whatever the player does — the rest
-    // of this list is states the piece is passing through.
-    notes.push(upkeepNote(unit));
-    if (isFortified(unit)) {
-      // What the dug-in unit does about orders, said beside the trench
-      // (`Unit.dugIn`): waiting to heal, or awake and asking with the bonus kept.
-      const order =
-        unit.dugIn === 'untilHealed'
-          ? ' until healed'
-          : unit.dugIn === 'awake'
-            ? ' · awaiting orders'
-            : '';
-      notes.push(`${signedFigure(fortifyBonus(unit))} fortified${order}`);
-    }
-    // The rank's strength, the trench's sentence one fact over: what the piece
-    // brings to every fight on top of its own strength (batch WC3).
-    const ranked = rankNote(unit);
-    if (ranked !== null) notes.push(ranked);
-    // Beside fortification and for its reason: a standing state the player chose
-    // and would otherwise have to infer from the button's label. The mark is the
-    // same one the button wears, so the sheet says one thing twice rather than
-    // two things once.
-    if (unit.sleeping === true) notes.push('Sleeping 💤');
-    // The routed caravan's precedent one verb over: a standing state the
-    // player chose, said in the same breath the toggle's Stop row implies it.
-    if (unit.autoExplore === true) notes.push('Exploring.');
-    // A board fact the player cannot see by looking, and the one rule that
-    // turns a neighbouring enemy into a *cost*: stepping to another hex that
-    // same piece also touches costs one extra movement point (Entry XXV, the toll of
-    // 2026-08-28). Said here
-    // rather than left to be discovered by losing a march to it — walking away
-    // is still free, and that is the half the sentence is warning about.
-    if (inZoneOfControl(getGame().state, unit)) {
-      notes.push("In an enemy's zone of control — steps alongside it cost one more");
-    }
-    // A view-only note for a view-only state: the sim has no idea this unit
-    // was skipped (see `controls.ts`), so this is the one place it is said.
-    if (isUnitSkipped()) notes.push('Waiting this turn');
-    if (unit.hasAttacked) notes.push('Has attacked');
-    // What this settler's city would cost the empire's writ, quoted before the
-    // spade goes in. Nothing at all for anything that cannot found, or standing
-    // anywhere the reducer would refuse.
-    const price = authorityDelta(unit);
-    if (price) notes.push(price);
-    if (notes.length > 0) {
-      // Through `setYieldText` rather than as plain text: the upkeep note leads
-      // this list and carries a 💰, and a coin printed as an emoji beside a row
-      // of drawn marks is the retiral `yieldMark.ts` exists to finish.
-      const note = element('p', 'unit-note');
-      setYieldText(note, notes.join(' · '));
-      container.append(note);
     }
 
     // **What this piece has been told to do**, which is the question a player
@@ -1798,17 +1745,55 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
     }
 
     const orders = unit.path;
-    if (!route && orders && orders.length > 0) {
-      const target = marchDestination(getGame().state, unit.ownerId, orders[orders.length - 1]!);
-      container.append(
-        element(
-          'p',
-          'unit-orders',
-          `Orders: marching to ${target} · ~${turnsRemaining(unit)} turns`,
-        ),
-      );
+    function row(name: string, value: string, kind: string): HTMLElement {
+      const figure = element('dd', 'unit-service-' + kind);
+      setYieldText(figure, value);
+      service.append(element('dt', '', name), figure);
+      return figure;
     }
 
+    if (!route && !unit.autoExplore && orders && orders.length > 0) {
+      const target = marchDestination(getGame().state, unit.ownerId, orders[orders.length - 1]!);
+      const turns = turnsRemaining(unit);
+      const action = isNaval(def) ? 'Sailing' : 'Marching';
+      const line = row('Orders', action, 'orders');
+      const eta = `${turns} ${turns === 1 ? 'turn' : 'turns'}`;
+      line.append(element('span', 'unit-eta', ` (${eta})`));
+      line.title = `Estimated time to ${target}`;
+      const destination = row('Destination', target, 'destination');
+      destination.title = target;
+    } else {
+      const order = route ? 'Trading'
+        : unit.autoExplore ? 'Exploring'
+        : unit.sleeping ? 'Sleeping'
+        : isUnitSkipped() ? 'Waiting this turn'
+        : unit.dugIn === 'untilHealed' ? 'Fortified until healed'
+        : isFortified(unit) && unit.dugIn !== 'awake' ? 'Fortified'
+        : unit.movesLeft <= 0 ? 'Out of moves'
+        : 'Standing by';
+      row('Orders', order, 'orders');
+    }
+    if (isFortified(unit)) row('Defence', `${signedFigure(fortifyBonus(unit))} fortified`, 'defence');
+    const ranked = rankNote(unit);
+    if (ranked) row('Strength', ranked, 'rank');
+    const gold = unitUpkeepOf(unit);
+    const cost = row('Upkeep', gold > 0 ? `${gold}${YIELD_GLYPH.gold}`
+      : unit.freeUpkeep && unitUpkeep(unit.type) > 0 ? 'Free (granted)' : 'None', 'upkeep');
+    cost.setAttribute('aria-label', upkeepNote(unit));
+    if (gold > 0) cost.append(element('span', 'unit-period', ' per turn'));
+
+    const inDanger = inZoneOfControl(getGame().state, unit);
+    const price = authorityDelta(unit);
+    const extra = [
+      inDanger ? 'Moving alongside an enemy costs 1 extra movement point.' : '',
+      unit.hasAttacked ? 'Already attacked this turn.' : '',
+      price,
+    ].filter(Boolean);
+    if (extra.length) {
+      const facts = element('p', 'unit-note unit-extra');
+      setYieldText(facts, extra.join(' · '));
+      container.append(facts);
+    }
     container.append(renderActions(unit));
   }
 

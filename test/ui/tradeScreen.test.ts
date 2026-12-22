@@ -54,6 +54,7 @@ import {
   bookLines,
   buyCommandFor,
   chartFocus,
+  chooseRoute,
   chartScene,
   homeCells,
   freshHexes,
@@ -523,6 +524,22 @@ describe('where the chart looks (the user: "Maybe the zoom can focus on a route 
     const picked = chartFocus(ctx, { origin: null, chosen: { from: mine[0]!.id, to: theirs[0]!.id, mode: 'land' }, lit: null }, towns, true);
     expect(picked.key).toBe('home');
     expect(picked.cells).toEqual(homeCells(state, towns));
+  });
+
+  it('reselecting a candidate returns the chart to the prior origin or the whole map', () => {
+    const { state, mine, theirs } = wideWorld();
+    const ctx = tradeContext(state, 0);
+    const towns = chartTowns(state, 0);
+    const row = rowFor(ctx, mine[0]!, theirs[0]!);
+    for (const origin of [null, mine[0]!.id]) {
+      const start = { origin, chosen: null, lit: null };
+      const preview = chooseRoute(start, row, 'land', true);
+      expect(chartFocus(ctx, preview, towns, false).key).toMatch(/^route:/);
+      expect(chooseRoute(preview, row, 'land', false)).toEqual(preview);
+      const released = chooseRoute(preview, row, 'land', true);
+      expect(released).toEqual(start);
+      expect(chartFocus(ctx, released, towns, false)).toEqual(chartFocus(ctx, start, towns, false));
+    }
   });
 
   it('takes the seat’s own towns and the known towns near them as home', () => {

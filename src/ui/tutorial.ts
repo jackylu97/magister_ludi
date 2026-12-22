@@ -434,9 +434,9 @@ export const TIPS: readonly TutorialTip[] = [
     triggers: ['command:setCityProduction'],
     pages: [
       {
-        title: 'The bar at the foot of the city',
+        title: 'Assigning citizens',
         body:
-          'The city chooses which hexes its citizens work. To choose for it, press Manage citizens and click a hex to pin a citizen there. Buy tiles adds land for gold, and Leave city returns you to the map.',
+          'Click a tile to pin a citizen there. Click again to let the city choose where they work. Buy tiles expands your borders for gold. Leave city returns you to the map.',
       },
     ],
   },
