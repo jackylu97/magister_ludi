@@ -311,7 +311,7 @@ describe('great people', () => {
     // Paid into the pool through the one seam the moment pays through. The
     // next draft is put out of reach so the pool is not spent on one.
     const player = playerById(state, 0)!;
-    player.statecraft.drafts = 29;
+    player.statecraft.tier = 4;
     const before = player.culturePool;
     payOccasionRiders(state, player, 'greatPersonGained', undefined, { family: 'scholar' });
     expect(player.culturePool - before).toBeCloseTo(8 * rate, 9);
@@ -334,7 +334,7 @@ describe('great people', () => {
     // On the board, through the one completion routine. The next draft is put
     // out of reach so the pool is not spent on one.
     const player = playerById(state, 0)!;
-    player.statecraft.drafts = 29;
+    player.statecraft.tier = 4;
     const before = player.culturePool;
     realiseItem(state, city, { kind: 'building', id: 'library' });
     expect(player.culturePool - before).toBe(buildingProductionCost('library', state, 0));

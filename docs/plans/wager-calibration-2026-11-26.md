@@ -89,9 +89,9 @@ marks disabled. The later playtest request enables provisional median marks.
 - Run measurement and fitting with `scripts/wagerCalibration.ts` as described
   in the wager specification. Run `scripts/greatWorkOpeningAudit.ts` with the
   output directory and the desired opening-report path.
-- Run `scripts/greatWorkDraftStudy.ts` with a recorded checkpoint, a draft
-  threshold and an output path for the comparison. Its two result files are
-  included in the committed measurement report.
+- The comparison of draft thresholds used a script that was removed on 2026-12-23,
+  when a Reform replaced the draft counts. Its two result files are included in
+  the committed measurement report.
 
 The calibration tool now counts actual wager beads separately from other bead
 sources. It also reports qualified wager rewards when another source has already

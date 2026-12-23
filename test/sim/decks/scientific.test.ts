@@ -768,7 +768,7 @@ function techOfAge(age: TechAge): TechId {
 /** Opens every band for this seat: the ladder's last rung and the last age. */
 function openEveryBand(state: GameState, playerId: number): void {
   const player = playerById(state, playerId)!;
-  player.statecraft.drafts = 29;
+  player.statecraft.tier = 4;
   for (const age of [2, 3, 4] as TechAge[]) player.techsResearched.push(techOfAge(age));
 }
 
@@ -809,7 +809,7 @@ describe('a Scientific seat’s draw', () => {
     openEveryBand(g.state, 0);
     const refused = new Set([...DEFERRED, ...RETIRED]);
     for (let n = 1; n <= 40; n++) {
-      sc.drafts = 29;
+      sc.tier = 4;
       delete sc.pendingOrder;
       for (const id of drawOrderOffer(g.state, hypatia).options) {
         expect(refused.has(id), `hand ${n} dealt the deferred or retired "${id}"`).toBe(false);

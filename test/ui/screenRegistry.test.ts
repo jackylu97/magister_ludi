@@ -458,6 +458,8 @@ describe('main.ts keeps no hand-written close lists', () => {
         'religion',
         'reliquary',
         'statecraft',
+        // The Council's Reform button closes the sheet, as its government button does.
+        'statecraft',
         'tutorial',
         'tutorial',
       ].sort(),

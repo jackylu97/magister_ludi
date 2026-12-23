@@ -422,6 +422,7 @@ function choosesFromAnOffer(command: Command): boolean {
     case 'chooseDiscovery':
     case 'chooseOrder':
     case 'skipOrderOffer':
+    case 'reform':
     case 'rerollOffer':
     case 'adoptGovernment':
     case 'chooseDoctrine':

@@ -1460,6 +1460,7 @@ describe('the bot module', () => {
       // reason, but folded over whichever persona the seat already plays rather
       // than chosen — a warmonger's puppet is still a warmonger's town.
       'puppetProfile',
+      'reform',
       'religion',
       'research',
       'score',

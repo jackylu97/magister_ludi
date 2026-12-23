@@ -7,7 +7,7 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
   - `modify`: in the data, but needs work. The word after the colon says why: `revised` (your revision), `replaced` (a new card takes over the row), `reworked` (ruling 6 of 2026-10-15, or a rework in the themes pass of 2026-10-21), `wording` (the text changes, the effect does not), `deferred` (not dealt, because it needs a new shape), or `as built` (the game does something slightly different from the text). The ability shown is the target.
   - `add`: not in the data yet. `add: reworked` is one of your ideas reworked for ruling 6; `add: rule-breaker` is one of the rule-breaking cards added for ruling 4.
   - **(was …)** names the data row a renamed card takes over, or your earlier name for a reworked idea.
-- **Doctrines:** tiers I to IV each list Dominion's Doctrines for one government tier. A Doctrine is held for the whole game and takes no chair. Adopting a government offers Doctrines of that government's tier, drawn from both of the seat's decks (ruled 2026-10-15, `docs/flags.md` (vvvvvv)). Since 2026-10-16 that offer is all a new government brings: it no longer comes with a hand of rare cards. Tier I's Doctrines come with the tier-4 governments, Tier II's with tier 10, Tier III's with tier 18 and Tier IV's with tier 26 (29 until 2026-10-17). The tier-38 governments were meant for a fifth age and are left unimplemented (ruled 2026-10-16, and the pairing confirmed the same day). Fourteen are live and dealt (4, 4, 3 and 3 across Tiers I to IV). You removed The Servian Reforms on 2026-10-21, and Weight of Numbers and Total Mobilisation on 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). Their data rows are retired. Their tables have three columns, and the sync test skips rows with fewer than four cells, so it reads only the card tables.
+- **Doctrines:** tiers I to IV each list Dominion's Doctrines for one government tier. A Doctrine is held for the whole game and takes no chair. Adopting a government offers Doctrines of that government's tier, drawn from both of the seat's decks (ruled 2026-10-15, `docs/flags.md` (vvvvvv)). Since 2026-10-16 that offer is all a new government brings: it no longer comes with a hand of rare cards. Tier I's Doctrines come with the tier-1 governments, Tier II's with tier 2, Tier III's with tier 3 and Tier IV's with tier 4. The tier-38 governments were meant for a fifth age and are left unimplemented (ruled 2026-10-16, and the pairing confirmed the same day). Fourteen are live and dealt (4, 4, 3 and 3 across Tiers I to IV). You removed The Servian Reforms on 2026-10-21, and Weight of Numbers and Total Mobilisation on 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). Their data rows are retired. Their tables have three columns, and the sync test skips rows with fewer than four cells, so it reads only the card tables.
 - **Type:** the last column of each card table says which chair the card fits: **Military**, **Economic**, **Civic** or **Wildcard**. A card fits a chair of its own type or a Wildcard chair, and a Wildcard card fits only a Wildcard chair. The sorting rules and every government's chairs are in `docs/plans/doctrines-governments-chairs.md`, section 4. The sync test checks this column against each card's `type` in the data, the shared table's cards included.
 - **Why each card is here:** `docs/plans/dominion-themes.md`: the themes pass of 2026-10-21, with the four themes (the garrison state, the marches, the provinces and the captains), the engine of soldiers and commissions, and your rulings in section 11. Each card's theme and role are in `docs/plans/dominion-list-proposed.md`, and the build plan is `docs/plans/dominion-themes-triage.md`. The earlier pass, with the four builds and the rulings of 2026-10-15, is `docs/plans/dominion-builds.md`.
 - **The long form** (the old notes, the "built as" details, the synergy section): `docs/decks/reference/dominion-2026-10-15.md`. Ideas not on the sheet: `docs/plans/dominion-ideas.md`.
@@ -53,7 +53,7 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 
 ## Tier I
 
-**Doctrines,** offered with the tier-4 governments:
+**Doctrines,** offered with the tier-1 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -91,7 +91,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 
 ## Tier II
 
-**Doctrines,** offered with the tier-10 governments:
+**Doctrines,** offered with the tier-2 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -133,7 +133,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 
 ## Tier III
 
-**Doctrines,** offered with the tier-18 governments:
+**Doctrines,** offered with the tier-3 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -167,7 +167,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 
 ## Tier IV
 
-**Doctrines,** offered with the tier-26 governments:
+**Doctrines,** offered with the tier-4 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -385,7 +385,7 @@ New names are placeholders; rename freely.
   - Every card is sorted into Military, Economic, Civic or Wildcard (the Type column).
   - Double Time repeats only what Orders do: their effects at the end of a turn or every few turns, with the yields those effects pay (*"the smaller reading, it should only affect orders"*). The empire's own yields are not doubled.
   - A Wildcard card fits only a Wildcard chair.
-  - The tier-38 governments were meant for a fifth age and are left unimplemented (*"just leave the last tier as unimplemented"*). Since 2026-10-17 Tier IV's cards open at draft 26, with the tier-26 governments (`docs/flags.md` (ccccccc) and (ddddddd)).
+  - The tier-38 governments were meant for a fifth age and are left unimplemented (*"just leave the last tier as unimplemented"*). Tier IV's cards open with the Reform that offers the tier-4 governments (`docs/plans/draft-reform-2026-12-23.md`).
   - Interior Lines takes Machinery's road rule at Machinery's size: a step along a road costs 40% less movement. Machinery's discount is 40%, not 50%. The two add, so with both a road step costs a fifteenth of a move instead of a fifth.
   - The merged levy keeps The Call to the Spear's floor of five citizens.
   - Divine Mandate counts Civic Orders, and the Chiefdom keeps its old chairs (`docs/plans/doctrines-governments-chairs.md`). Batch DS9 (2026-11-11) later made all three of the Chiefdom's chairs Wildcard chairs.

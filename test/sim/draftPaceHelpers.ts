@@ -1,0 +1,42 @@
+/**
+ * The hands and Reforms a seat's culture buys over the bots' horizon, written out
+ * by hand from the rule in `docs/plans/draft-reform-2026-12-23.md` section 5, so
+ * that a test can hold `draftsAhead` (`src/ai/value.ts`) to it.
+ */
+import { AI } from '../../src/ai/aiConfig';
+import { foldEmpireRates } from '../../src/sim/yields/empire';
+import type { GameState, Player } from '../../src/sim/state';
+import { draftCostFor } from '../../src/sim/statecraft';
+
+export interface PaceAhead {
+  /** Hands the seat takes a card from. */
+  drafts: number;
+  /** The tiers it Reforms into. */
+  tiers: number[];
+  /** Hands and Reforms together: each one is a draft paid for. */
+  buys: number;
+}
+
+export function paceAheadOf(state: GameState, player: Player): PaceAhead {
+  const horizon = AI.priorities.horizonTurns;
+  const income = Math.max(0, foldEmpireRates(state, player.id).culturePerTurn ?? 0);
+  let budget = Math.max(0, player.culturePool) + income * horizon;
+  let tier: number = player.statecraft.tier;
+  let picks = player.statecraft.tierPicks;
+  const pace: PaceAhead = { drafts: 0, tiers: [], buys: 0 };
+  while (pace.buys < horizon) {
+    const price = draftCostFor(state, player, tier, picks);
+    if (price > budget) break;
+    budget -= price;
+    pace.buys += 1;
+    if (picks >= AI.reform.cardsPerTier && tier < 4) {
+      tier += 1;
+      picks = 0;
+      pace.tiers.push(tier);
+    } else {
+      picks += 1;
+      pace.drafts += 1;
+    }
+  }
+  return pace;
+}

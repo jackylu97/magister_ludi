@@ -1466,9 +1466,12 @@ describe('determinism', () => {
   // The seed-2026 game draws the same kind under both lists.
   // Version 282 adds the `duePayments` phase and the recorded route leg. The
   // earlier hashes were '7a43cad2:191033' and '51c6b85f:190555'.
+  // Version 288 adds the seat's tier and its count of hands bought in it. Nothing
+  // else differs: with those 23 bytes a seat removed, both games print the
+  // earlier pair, 'ec7dd120:191033' and '86e94d89:190555'.
   const RANGED_BOARDS: Record<number, string> = {
-    11: 'ec7dd120:191033',
-    2026: '86e94d89:190555',
+    11: '66aca612:191102',
+    2026: 'b121ef19:190624',
   };
 
   for (const seed of [11, 2026]) {

@@ -2574,7 +2574,7 @@ describe('the faith book', () => {
     // itself (the deck files hold one live Doctrine so far, batch C3); a
     // retired row is still a `DoctrineId` the pick takes.
     player.statecraft.pendingDoctrine = {
-      options: DOCTRINE_IDS.filter((id) => doctrineDef(id).tier === 4).slice(0, 3),
+      options: DOCTRINE_IDS.filter((id) => doctrineDef(id).tier === 1).slice(0, 3),
     };
     expect(player.statecraft.pendingDoctrine.options.length).toBeGreaterThan(0);
     expect(rerollKindFor(player)).toBe('doctrine');

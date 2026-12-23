@@ -799,7 +799,10 @@ import {
 // replays to different yields. Nothing is migrated.
 // Version 287. A government milestone replaces the regular Order hand.
 // Earlier logs picked an extra card and used different random draws.
-export const SCHEMA_VERSION = 287;
+// Version 288. A Reform opens the next tier, and the draft count no longer does
+// (`docs/plans/draft-reform-2026-12-23.md`). Draft prices changed, so an earlier
+// log deals different hands.
+export const SCHEMA_VERSION = 288;
 
 /**
  * One effect that expires on a city or a unit

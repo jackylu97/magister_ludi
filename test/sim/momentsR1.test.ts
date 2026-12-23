@@ -267,7 +267,7 @@ describe('the faith-spent moment', () => {
     expect(player.faithSpent).toBe(20 + spent);
     // The culture is a fourth of what left the bank, less any draft it paid for.
     const drafted = player.statecraft.drafts;
-    expect(player.culturePool + (drafted > 0 ? draftCostFor(state, player, 0) : 0)).toBe(spent / 4);
+    expect(player.culturePool + (drafted > 0 ? draftCostFor(state, player, 0, 0) : 0)).toBe(spent / 4);
   });
 
   it('is announced in one place, the one subtraction from the faith bank', () => {

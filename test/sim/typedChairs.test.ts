@@ -433,8 +433,8 @@ describe('re-seating on adoption', () => {
     });
     expect(sealRemaining(g.state, sc.slots[0]!)).toBeGreaterThan(0);
 
-    sc.pendingGovernment = { tier: 4, options: governmentsAtTier(4) };
-    const choice = governmentsAtTier(4).indexOf('warChief');
+    sc.pendingGovernment = { tier: 1, options: governmentsAtTier(1) };
+    const choice = governmentsAtTier(1).indexOf('warChief');
     expect(dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: choice } as Command).ok).toBe(true);
     // War Chief: Military, Military, Economic, Civic, Wildcard.
     expect(slotTypesOf(sc)).toEqual(['military', 'military', 'economic', 'civic', 'wildcard']);
@@ -457,7 +457,7 @@ describe('re-seating on adoption', () => {
       expect(dispatch(g, { type: 'slotOrder', playerId: 0, cardId, slotIndex } as Command).ok).toBe(true);
     });
 
-    sc.pendingGovernment = { tier: 4, options: ['councilOfElders'] };
+    sc.pendingGovernment = { tier: 1, options: ['councilOfElders'] };
     expect(dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 } as Command).ok).toBe(true);
     // Only the military card in chair 2 moves: chair 2 is an Economic chair
     // now, and the Wildcard chair is free.
@@ -488,7 +488,7 @@ describe('re-seating on adoption', () => {
     // third civic cards, and a civic card fits both, so both stay. The first
     // civic card's chair is an Economic chair now, and no chair is left for it
     // or for the two Wildcard cards, whose chairs are gone.
-    sc.pendingGovernment = { tier: 10, options: ['tyranny'] };
+    sc.pendingGovernment = { tier: 2, options: ['tyranny'] };
     const adoption = adoptGovernmentAt(g.state, player, 0)!;
     expect(adoption).not.toBeNull();
     expect(slotTypesOf(sc)).toEqual(['military', 'military', 'military', 'economic', 'civic', 'wildcard']);

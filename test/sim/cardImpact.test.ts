@@ -633,7 +633,7 @@ describe('a card already in force', () => {
     bumpRevision(state);
     const stamp = foldCardImpact(explainCardImpact(state, 0, { kind: 'government', id: 'aristocracy' }));
     const before = ledger(state, 0);
-    sc.pendingGovernment = { tier: 10, options: ['aristocracy'] };
+    sc.pendingGovernment = { tier: 2, options: ['aristocracy'] };
     expect(applyCommand(state, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 }).ok).toBe(true);
     // The Aristocracy (M, E, C, C, C, W): every card kept its chair.
     expect(sc.slots.map((slot) => slot?.card ?? null)).toEqual(held);

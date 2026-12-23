@@ -172,6 +172,7 @@ describe('the opening walkthrough (§5.3)', () => {
     expect(firstCard?.completes).toEqual([
       { by: 'command', command: 'slotOrder' },
       { by: 'command', command: 'skipOrderOffer' },
+      { by: 'command', command: 'reform' },
     ]);
     expect(firstCard?.covers).toEqual(['firstHand', 'seatCard']);
   });

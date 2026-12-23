@@ -181,8 +181,6 @@
 }
 
 .gov-tier b {
-  font-family: var(--face-num);
-  font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 

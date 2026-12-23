@@ -43,7 +43,8 @@ import {
 import {
   type OrderId,
   DECK_FILE_ORDERS,
-  TIER_LADDER,
+  BANDS,
+  LAST_BAND,
   orderDef,
   orderIsDealt,
 } from '../../../src/sim/statecraftData';
@@ -87,9 +88,9 @@ describe('the Expansionist batch E1: the levy gate', () => {
     });
   }
 
-  /** Opens every band for this seat: the ladder's last rung and the last age. */
+  /** Opens every band for this seat: the last tier and the last age. */
   function openEveryBand(player: Player): void {
-    player.statecraft.drafts = TIER_LADDER[TIER_LADDER.length - 1]!.drafts;
+    player.statecraft.tier = LAST_BAND;
     for (const tech of TECH_IDS) {
       if (techDef(tech).age === 4 && !player.techsResearched.includes(tech)) {
         player.techsResearched.push(tech as TechId);
@@ -110,7 +111,7 @@ describe('the Expansionist batch E1: the levy gate', () => {
     // so three gated cards are left to deal.
     expect(gated).toEqual(expect.arrayContaining(['theTerracesOfMoray', 'seasonalLevies', 'theMita']));
     const everyBand = (): OrderId[] =>
-      TIER_LADDER.flatMap((rung) => eligibleFor(g.state, seat, rung.drafts));
+      BANDS.flatMap((band) => eligibleFor(g.state, seat, band));
     expect(holdsLevyGrant(g.state, 0)).toBe(false);
     const shut = everyBand();
     for (const id of gated) expect(shut, id).not.toContain(id);

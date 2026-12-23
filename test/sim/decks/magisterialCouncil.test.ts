@@ -373,7 +373,7 @@ describe('Commission: The Golden Bull (readings 18 and 19)', () => {
 
   it('waits in its chair while a Doctrine offer is waiting, and pays once it is answered', () => {
     const { state, player } = inOrder();
-    const [waiting] = poolDoctrines(4).filter((id) => doctrineDef(id).decks.includes('dominion'));
+    const [waiting] = poolDoctrines(1).filter((id) => doctrineDef(id).decks.includes('dominion'));
     player.statecraft.pendingDoctrine = { options: [waiting!] };
     bumpRevision(state);
     expect(commissionRewardWaits(state, player, orderDef(BULL).commission!)).toBe(true);

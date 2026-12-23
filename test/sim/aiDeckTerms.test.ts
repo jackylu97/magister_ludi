@@ -20,10 +20,11 @@
  *     card's own price for each held card of its deck, capped, and nothing for
  *     a card worth nothing.
  */
+import { paceAheadOf } from './draftPaceHelpers';
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../src/ai/bot';
-import { withAiTuning } from '../../src/ai/aiConfig';
+import { AI, withAiTuning } from '../../src/ai/aiConfig';
 import { explainCard, explainDraftCard, slottingDecision } from '../../src/ai/council';
 import { type ValueTerm, foldTerms } from '../../src/ai/decision';
 import { explainForecastCount, explainDoctrineProgress } from '../../src/ai/value';
@@ -31,7 +32,7 @@ import aiJson from '../../data/ai.json';
 import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
 import { type GameMap, type Tile, createMap, getTileAt } from '../../src/sim/map';
 import { type GameState, type Player, bumpRevision, playerById } from '../../src/sim/state';
-import { doctrineBagFor, draftCostFor } from '../../src/sim/statecraft/draft';
+import { doctrineBagFor } from '../../src/sim/statecraft/draft';
 import { neverSeatedError } from '../../src/sim/statecraft';
 import {
   type CardPaysEffect,
@@ -45,7 +46,6 @@ import {
   orderDef,
   orderType,
 } from '../../src/sim/statecraftData';
-import { foldEmpireRates } from '../../src/sim/yields/empire';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
 
@@ -175,32 +175,19 @@ describe('a pick', () => {
 });
 
 describe('the progress toward a Doctrine still to come', () => {
-  /** A Magisterial seat one draft below the tier-10 adoption, with culture to buy hands. */
+  /** A Magisterial seat with its Tier I cards bought and culture to Reform into Tier II. */
   function nearTheAdoption(decks: DeckId[]): { state: GameState; player: Player } {
     const bench0 = bench(decks);
-    bench0.player.statecraft.drafts = 9;
+    bench0.player.statecraft.tierPicks = AI.reform.cardsPerTier;
+    bench0.player.statecraft.tier = 1;
     bench0.player.culturePool = 5000;
     bumpRevision(bench0.state);
     return bench0;
   }
 
-  /** The hands the seat's culture buys over the horizon, walked as the bot walks them. */
-  function draftsAheadOf(state: GameState, player: Player): number {
-    const income = Math.max(0, foldEmpireRates(state, player.id).culturePerTurn ?? 0);
-    let budget = Math.max(0, player.culturePool) + income * HORIZON;
-    let drafts = 0;
-    while (drafts < HORIZON) {
-      const price = draftCostFor(state, player, player.statecraft.drafts + drafts);
-      if (price > budget) break;
-      budget -= Math.max(0, price);
-      drafts += 1;
-    }
-    return drafts;
-  }
-
   it('prices what a Civic Order adds to The Magnaura’s count, at the chance and the wait of the adoption', () => {
     const { state, player } = nearTheAdoption(['magisterial', 'dominion']);
-    const bag = doctrineBagFor(state, player, 10);
+    const bag = doctrineBagFor(state, player, 2);
     expect(bag).toContain(MAGNAURA);
     const civic = LIVE.find(
       (id) =>
@@ -212,7 +199,9 @@ describe('the progress toward a Doctrine still to come', () => {
     expect(progress).not.toBeNull();
     const [line] = doctrineDef(MAGNAURA).effects as CardPaysEffect[];
     const onePays = explainForecastCount([line!], 1, 'one', ctx).total;
-    const pace = draftsAheadOf(state, player) / HORIZON;
+    // The Reform is the next draft the seat pays for, and every one after it counts
+    // into the pace.
+    const pace = paceAheadOf(state, player).buys / HORIZON;
     const delay = 1 / pace;
     const discount = Math.max(0, (HORIZON - delay) / HORIZON);
     const magnaura = progress.terms.find((term) => term.label.startsWith(doctrineDef(MAGNAURA).name))!;

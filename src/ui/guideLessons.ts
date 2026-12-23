@@ -195,6 +195,7 @@ export const GUIDE_LESSONS = [
     completes: [
       { by: 'command', command: 'slotOrder' },
       { by: 'command', command: 'skipOrderOffer' },
+      { by: 'command', command: 'reform' },
     ],
     opportunistic: true,
     covers: ['firstHand', 'seatCard'],
@@ -227,6 +228,7 @@ export const GUIDE_LESSONS = [
     completes: [
       { by: 'command', command: 'chooseOrder' },
       { by: 'command', command: 'skipOrderOffer' },
+      { by: 'command', command: 'reform' },
     ],
     workingTitle: 'First hand',
   },

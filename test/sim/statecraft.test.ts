@@ -127,6 +127,7 @@ import {
   windfallPayout,
 } from "../../src/sim/statecraft";
 import {
+  type Band,
   type CardEffect,
   type CardEffectKind,
   type CardWindfallRiderEffect,
@@ -156,7 +157,6 @@ import {
   DECK_IDS,
   LAST_BAND,
   TIER_LADDER,
-  bandTierAt,
   chairsAtTier,
   orderFitsSlot,
   ordersForDecks,
@@ -293,51 +293,22 @@ describe("the card table", () => {
     expect(
       GOVERNMENT_IDS.filter((id) => governmentDef(id).tier === 0),
     ).toHaveLength(1);
-    // Entry XV: a fixed triple at each rung. Read off the rows, so a fourth
-    // government at a tier is a data decision and this notices.
-    //
-    // The rungs were 3/7/15 until the pacing retune of 2026-08-27 (user: "I got
-    // to tier 7 on turn 29, not even age 2 yet"). The *ratified* ladder is
-    // 4/10/18/29/38 and is written down whole in `STATECRAFT.tierLadder`; this
-    // list is the live half — the rungs a triple actually exists for — so it is
-    // its first three, and Gov IV's rows will extend it by themselves.
-    // Gov IV and Gov V were written on 2026-08-28, so the live ladder was the
-    // whole ratified one until batch C2 retired the tier-38 three (the user,
-    // 2026-10-16: *"just leave the last tier as unimplemented"*). Their rows
-    // stay for the Compendium, and nobody is offered them. The tier-29 three
-    // moved to 26 on 2026-10-17 (docs/flags.md (ddddddd)).
-    expect(GOVERNMENT_TIERS).toEqual([4, 10, 18, 26]);
+    // A fixed triple at each tier, read off the rows, so a fourth government at a
+    // tier is a data decision and this notices. A government's tier is the number
+    // of the Order tier it opens with (the user, 2026-12-23). It was a draft count
+    // (4, 10, 18 or 26) until then. The retired tier-38 three stay for the
+    // Compendium, and nobody is offered them.
+    expect(GOVERNMENT_TIERS).toEqual([1, 2, 3, 4]);
+    expect(governmentsAtTier(5)).toEqual([]);
     expect(governmentsAtTier(38)).toEqual([]);
-    // `tierLadder` is the ladder of bands and chairs: one rung per band, at
-    // the government tiers since the user's ruling of 2026-10-17 (the next
-    // test pins the two together).
-    expect(TIER_LADDER.map((rung) => rung.drafts)).toEqual([0, 4, 10, 18, 26, 34]);
     for (const tier of GOVERNMENT_TIERS) {
       expect(governmentsAtTier(tier), `tier ${tier}`).toHaveLength(3);
     }
   });
 
-  it("opens each Order tier at the draft count where its government is offered", () => {
-    // The user's ruling of 2026-10-17 (`docs/flags.md` (ccccccc)): "the
-    // government change at draft 10 should upgrade the pool from tier 1 to
-    // tier 2". From schema 119 to 148 the ladder held only the rungs where the
-    // chair count rises, so the tier-10 governments had no rung and every Order
-    // tier from Tier II up opened one government tier late. The rungs above the
-    // Chiefdom are the government tiers, one per band, and this test holds the
-    // two lists together.
+  it("has one tier for each band, and a government at every tier but the first and the last", () => {
     expect(TIER_LADDER).toHaveLength(BANDS.length);
-    expect(TIER_LADDER[0]!.drafts).toBe(0);
-    expect(TIER_LADDER.slice(1, 5).map((rung) => rung.drafts)).toEqual([...GOVERNMENT_TIERS]);
-    GOVERNMENT_TIERS.forEach((tier, index) => {
-      // The draft that reaches a government tier opens the next band, and the
-      // draft before it does not.
-      expect(bandTierAt(tier), `tier ${tier}`).toBe(index + 1);
-      expect(bandTierAt(tier - 1), `tier ${tier}`).toBe(index);
-    });
-    // The retired tier-38 governments are not a rung, so draft 38 opens
-    // nothing new: Tier IV, the last band, has been open since tier 29.
-    expect(bandTierAt(38)).toBe(LAST_BAND);
-    expect(bandTierAt(GOVERNMENT_TIERS[GOVERNMENT_TIERS.length - 1]!)).toBe(4);
+    expect(GOVERNMENT_TIERS).toEqual(BANDS.filter((band) => band > 0 && band < LAST_BAND));
     // Every live government's chairs are its tier's rung. Since batch G1 the
     // tier-10 rung has six chairs, one more than the rung below it. The retired
     // Theocracy keeps the five chairs it was written with.
@@ -684,17 +655,24 @@ describe("the card table", () => {
 
 // --- the ladder -------------------------------------------------------------
 
+/** Buys seat 0 one hand and Reforms, so that the Tier I governments wait. */
+function toFirstReform(g: ReturnType<typeof game>) {
+  const player = g.state.players[0]!;
+  player.culturePool = draftCost(0, 0);
+  settleCultureWindfall(g.state, player);
+  expect(dispatch(g, { type: "reform", playerId: 0 } as Command).ok).toBe(true);
+  return player;
+}
+
 describe("the meter", () => {
   it("spends the culture pool and keeps the overflow", () => {
     const g = game();
     const player = g.state.players[0]!;
-    const cost = draftCost(0);
+    const cost = draftCost(0, 0);
     player.culturePool = cost + 9;
     expect(planDraft(g.state, player)).toEqual({
       cost,
-      tier: 1,
       overflow: 9,
-      offersGovernment: false,
     });
     settleCultureWindfall(g.state, player);
     expect(player.statecraft.drafts).toBe(1);
@@ -706,54 +684,39 @@ describe("the meter", () => {
     const g = game();
     const player = g.state.players[0]!;
     // Enough for three drafts at once.
-    player.culturePool = draftCost(0) + draftCost(1) + draftCost(2);
+    player.culturePool = draftCost(0, 0) + draftCost(0, 1) + draftCost(0, 2);
     settleCultureWindfall(g.state, player);
     expect(player.statecraft.drafts).toBe(1);
     // The culture is still there — nothing is destroyed, the ladder simply
     // waits for the decision it is owed.
-    expect(player.culturePool).toBeGreaterThanOrEqual(draftCost(1));
+    expect(player.culturePool).toBeGreaterThanOrEqual(draftCost(0, 1));
   });
 
-  it("banks a government offer at the ladder’s rungs without blocking the turn", () => {
+  it("banks a government offer on a Reform without blocking the turn", () => {
     const g = game();
-    const player = g.state.players[0]!;
-    // Climbed to the *first rung*, whatever it is, rather than to a number
-    // written here: the ladder is a pacing dial (4/10/18 since 2026-08-27) and a
-    // test that restated it would fail the retune instead of checking it.
-    const rung = GOVERNMENT_TIERS[0]!;
-    for (let tier = 1; tier <= rung; tier++) {
-      player.culturePool = draftCost(player.statecraft.drafts);
-      settleCultureWindfall(g.state, player);
-      if (tier === rung) continue;
-      dispatch(g, {
-        type: "chooseOrder",
-        playerId: 0,
-        optionIndex: 0,
-      } as Command);
-    }
-    expect(player.statecraft.drafts).toBe(rung);
-    expect(player.statecraft.pendingGovernment).toEqual({
-      tier: rung,
-      options: governmentsAtTier(rung),
-    });
+    const player = toFirstReform(g);
+    expect(player.statecraft.tier).toBe(1);
+    expect(player.statecraft.pendingGovernment).toEqual({ tier: 1, options: governmentsAtTier(1) });
     // Bankable by design (Entry XV): it does not block End Turn.
     expect(statecraftBlocker(player)).toBeNull();
   });
 
-  it.each(GOVERNMENT_TIERS)("replaces the Order at tier %i with one Doctrine draft on adoption", (tier) => {
+  it.each(GOVERNMENT_TIERS)("answers the hand before tier %i with a government, and opens one Doctrine draft on adoption", (tier) => {
     const g = game();
     const player = g.state.players[0]!;
     const sc = player.statecraft;
-    sc.drafts = tier - 1;
+    sc.tier = (tier - 1) as Band;
     sc.orderSkips = 2;
-    player.culturePool = draftCost(tier - 1) + draftCost(tier);
+    player.culturePool = draftCost(tier - 1, 0) + draftCost(tier, 0);
+    settleCultureWindfall(g.state, player);
+    expect(sc.pendingOrder).toBeDefined();
     const seed = g.state.rng.state;
-    const done = settleCultureWindfall(g.state, player);
-    expect(done?.offer).toBeNull();
-    expect(done?.government?.tier).toBe(tier);
+    expect(dispatch(g, { type: "reform", playerId: 0 }).ok).toBe(true);
+    expect(sc.pendingGovernment?.tier).toBe(tier);
+    // The Reform rolls nothing and costs nothing past the hand it gave up.
     expect(g.state.rng.state).toBe(seed);
-    expect(sc.drafts).toBe(tier);
-    expect(player.culturePool).toBe(draftCost(tier));
+    expect(sc.tier).toBe(tier);
+    expect(player.culturePool).toBe(draftCost(tier, 0));
     expect(sc.pendingOrder).toBeUndefined();
     expect(sc.pendingDoctrine).toBeUndefined();
     expect(dispatch(g, { type: "adoptGovernment", playerId: 0, choiceIndex: 0 }).ok).toBe(true);
@@ -764,15 +727,16 @@ describe("the meter", () => {
     expect(statecraftBlocker(player)).toBeNull();
     runStatecraft(g.state);
     expect(sc.pendingOrder).toBeDefined();
-    expect(sc.drafts).toBe(tier + 1);
+    for (const id of sc.pendingOrder!.options) {
+      const { band, lastBand } = orderDef(id);
+      expect(band <= tier && tier <= (lastBand ?? band), id).toBe(true);
+    }
+    expect(player.culturePool).toBe(0);
   });
 
   it("keeps the same Doctrine hand through a save and never adds an Order", () => {
     const g = game();
-    const player = g.state.players[0]!;
-    player.statecraft.drafts = GOVERNMENT_TIERS[0]! - 1;
-    player.culturePool = draftCost(player.statecraft.drafts);
-    settleCultureWindfall(g.state, player);
+    toFirstReform(g);
     g.state = restoreState(snapshotState(g.state));
     expect(dispatch(g, { type: "adoptGovernment", playerId: 0, choiceIndex: 1 }).ok).toBe(true);
     const hand = g.state.players[0]!.statecraft.pendingDoctrine!;
@@ -785,24 +749,10 @@ describe("the meter", () => {
     expect(sc.pendingDoctrine).toBeUndefined();
   });
 
-  it("uses only the earned ladder draft when it reaches a government", () => {
-    const g = game();
-    const player = g.state.players[0]!;
-    const tier = GOVERNMENT_TIERS[0]!;
-    player.statecraft.drafts = tier - 1;
-    player.statecraft.waitingLadderDrafts = 1;
-    player.culturePool = draftCost(tier);
-    runStatecraft(g.state);
-    expect(player.statecraft.pendingGovernment?.tier).toBe(tier);
-    expect(player.statecraft.waitingLadderDrafts).toBeUndefined();
-    expect(player.statecraft.pendingOrder).toBeUndefined();
-    expect(player.culturePool).toBe(draftCost(tier));
-  });
-
   it("blocks the turn on an unanswered Order or Doctrine draft", () => {
     const g = game();
     const player = g.state.players[0]!;
-    player.culturePool = draftCost(0);
+    player.culturePool = draftCost(0, 0);
     settleCultureWindfall(g.state, player);
     expect(statecraftBlocker(player)).toBe("an Order draft is waiting");
     dispatch(g, {
@@ -934,7 +884,7 @@ describe("the command matrix", () => {
   it("refuses an option that was not dealt, and a non-integer index", () => {
     const g = game();
     const player = g.state.players[0]!;
-    player.culturePool = draftCost(0);
+    player.culturePool = draftCost(0, 0);
     settleCultureWindfall(g.state, player);
     refuses(
       g,
@@ -1183,27 +1133,9 @@ describe("seals", () => {
 // --- adoption ---------------------------------------------------------------
 
 describe("adoption", () => {
-  /** Climbs to the ladder's **first rung**, whatever the pacing dial says it is. */
-  const FIRST_RUNG = GOVERNMENT_TIERS[0]!;
-
-  function toFirstRung(g: ReturnType<typeof game>) {
-    const player = g.state.players[0]!;
-    for (let tier = 1; tier <= FIRST_RUNG; tier++) {
-      player.culturePool = draftCost(player.statecraft.drafts);
-      settleCultureWindfall(g.state, player);
-      if (tier === FIRST_RUNG) continue;
-      dispatch(g, {
-        type: "chooseOrder",
-        playerId: 0,
-        optionIndex: 0,
-      } as Command);
-    }
-    return player;
-  }
-
   it("lays out the new chairs, re-seats the card with its seal lifted, and opens the tier's Doctrine offer", () => {
     const g = game();
-    const player = toFirstRung(g);
+    const player = toFirstReform(g);
     const sc = player.statecraft;
     // Slot something and seal it hard.
     grant(sc, "dominionBloodedSpears");
@@ -1253,7 +1185,7 @@ describe("adoption", () => {
 
   it("widens the council on adoption and turns no shelf over", () => {
     const g = game();
-    const player = toFirstRung(g);
+    const player = toFirstReform(g);
     const before = deckPoolOf(g.state, player);
     dispatch(g, {
       type: "adoptGovernment",
@@ -1264,27 +1196,22 @@ describe("adoption", () => {
     // adoption, but a seat's decks never change. What an adoption buys now is
     // chairs (the tier's rung), and the seat pool is the same shelf before and
     // after. Which band of that shelf is dealt is a separate question, answered
-    // by the draft count alone (`currentBandOf`; the research age stopped
-    // counting on 2026-10-17, docs/flags.md (eeeeeee)).
+    // by the seat's tier (`dealtBandOf`).
     expect(new Set(deckPoolOf(g.state, player))).toEqual(new Set(before));
-    expect(player.statecraft.slots).toHaveLength(chairsAtTier(FIRST_RUNG));
+    expect(player.statecraft.slots).toHaveLength(chairsAtTier(1));
   });
 
   it("banks the offer until it is claimed", () => {
     const g = game();
-    const player = toFirstRung(g);
-    // Climb three more tiers without adopting.
+    const player = toFirstReform(g);
+    // Buy three more hands without adopting.
     for (let i = 0; i < 3; i++) {
-      player.culturePool = draftCost(player.statecraft.drafts);
+      player.culturePool = draftCost(player.statecraft.tier, player.statecraft.tierPicks);
       settleCultureWindfall(g.state, player);
-      dispatch(g, {
-        type: "chooseOrder",
-        playerId: 0,
-        optionIndex: 0,
-      } as Command);
+      dispatch(g, { type: "chooseOrder", playerId: 0, optionIndex: 0 } as Command);
     }
-    expect(player.statecraft.drafts).toBe(FIRST_RUNG + 3);
-    expect(player.statecraft.pendingGovernment!.tier).toBe(FIRST_RUNG);
+    expect(player.statecraft.tierPicks).toBe(3);
+    expect(player.statecraft.pendingGovernment!.tier).toBe(1);
     expect(
       dispatch(g, {
         type: "adoptGovernment",
@@ -2217,7 +2144,7 @@ describe("rule 5 holds with cards active", () => {
     const player = playerById(g.state, 0)!;
     player.statecraft.government = "warChief";
     bumpRevision(g.state);
-    player.statecraft.drafts = 20; // No draft threshold in the way of the arithmetic.
+    player.statecraft.tier = 3; // No draft threshold in the way of the arithmetic.
     player.statecraft.orders.push("dominionBloodedSpears");
     player.statecraft.slots = [{ card: "dominionBloodedSpears", sealedUntil: 0 }];
     bumpRevision(g.state);
@@ -2276,7 +2203,7 @@ describe("the behavioural hooks, in the verbs they change", () => {
       // The tier is pushed high so the ten culture the rider pays does **not**
       // cross a draft threshold: this test is about what the chop *grants*, and
       // the settlement that a grant can trigger has its own test above.
-      g.state.players[0]!.statecraft.drafts = 20;
+      g.state.players[0]!.statecraft.tier = 3;
       if (doctrine) g.state.players[0]!.statecraft.doctrines.push(doctrine);
       bumpRevision(g.state);
       const worker = createUnit(g.state, 0, "worker", city.col, city.row);
@@ -4297,40 +4224,11 @@ describe("the engine shapes", () => {
  */
 describe("the cadence and the chairs, as ruled on the third pass", () => {
   it("eases the draft ladder to 12 + 5n + n^2.2", () => {
-    // 2.25 → 2.8 (`docs/history/fewer-things.md` §1's lever table, RULED third pass):
-    // "20 drafts by t92 → 14; opening drafts land on the same turns (4, 7, 11);
-    // late gaps open to 8–10". Then **a fifth slower** (the user, 2026-09-15,
-    // `docs/flags.md` (qqqqq): "they get expensive too quickly") — the base
-    // stays, the linear term 6 → 5 and the exponent 2.8 → 2.65. Then **flatter
-    // again, measured** (batch B1, `docs/flags.md` (aaaaaa): "our long spans of
-    // time between drafts") — the exponent 2.65 → 2.2, the pair that gave one
-    // and a half times the drafts by turn 160 in a six-seat bot game with the
-    // opening cadence kept (the table is `docs/orders-and-doctrines.md`, "The
-    // draft pass"). The seal is RULED untouched — a card slotted in and out is
-    // skill expression (2026-09-05, re-ruled here).
-    expect(STATECRAFT.meter).toEqual({
-      costBase: 12,
-      costLinear: 5,
-      costExponent: 2.2,
-      sealTurns: 5,
-    });
-    // The shape of the ruling, stated as arithmetic rather than as a story.
-    // **The opening is as good as untouched**: the first rung is the base on
-    // every curve, the second is the same eighteen, and the third is two
-    // culture under the 2.65 ladder's — under a turn's income, which is why the
-    // first three drafts landed on the same turns in the measurement.
-    const OLD = (n: number): number => Math.floor(12 + 6 * n + n ** 2.25);
-    const FIFTH_SLOWER = (n: number): number => Math.floor(12 + 5 * n + n ** 2.65);
-    expect([0, 1, 2].map(draftCost)).toEqual([12, 18, 26]);
-    expect([0, 1, 2].map(FIFTH_SLOWER)).toEqual([12, 18, 28]);
-    expect([0, 1, 2].map(OLD)).toEqual([12, 19, 28]);
-    // **The late rungs are where the ease lands.** The fewer-things ladder
-    // asked 879 for the twentieth draft, the third pass 3932, a fifth slower
-    // 2554; B1 asks 757 — under the fewer-things ladder again, which is what
-    // one and a half times the drafts costs.
-    expect(draftCost(19)).toBe(757);
-    expect(FIFTH_SLOWER(19)).toBe(2554);
-    expect(OLD(19)).toBe(879);
+    // The draft price was one curve over the whole game until 2026-12-23
+    // (`12 + 5n + n^2.2` last). Now it rises a little inside a tier and four times
+    // at a Reform (`docs/plans/draft-reform-2026-12-23.md`). The seal is RULED
+    // untouched: a card slotted in and out is skill expression (2026-09-05).
+    expect(STATECRAFT.meter).toEqual({ start: 15, step: 4, growthPercent: 10, sealTurns: 5 });
   });
 
   it("lays every live government's chairs out of its ruled mix, and each mix fills its rung (C2)", () => {
@@ -4350,7 +4248,7 @@ describe("the cadence and the chairs, as ruled on the third pass", () => {
     expect(mix("warChief")).toEqual([2, 1, 1, 1]);
     expect(mix("councilOfElders")).toEqual([1, 2, 1, 1]);
     expect(mix("priestKing")).toEqual([1, 1, 2, 1]);
-    // Batch G1 (the user's ruling of 2026-11-10): tier 10 has six chairs, and
+    // Batch G1 (the user's ruling of 2026-11-10): tier 2 has six chairs, and
     // the Aristocracy replaces the retired Theocracy, whose row keeps its mix.
     expect(mix("tyranny")).toEqual([3, 1, 1, 1]);
     expect(mix("republic")).toEqual([1, 3, 1, 1]);
@@ -4362,15 +4260,15 @@ describe("the cadence and the chairs, as ruled on the third pass", () => {
     expect(mix("theEstates")).toEqual([2, 4, 2, 3]);
     expect(mix("theCuria")).toEqual([2, 2, 4, 3]);
 
-    // **Each mix adds up to its rung's chairs**: 3, 5, 6, 8 and 11 at tiers 0,
-    // 4, 10, 18 and 26. The row's `chairs` and the ladder must agree with the
+    // **Each mix adds up to its rung's chairs**: 3, 5, 6, 8 and 11 at tiers 0
+    // to 4. The row's `chairs` and the ladder must agree with the
     // mix, or a council would lay out more chairs than it has types for.
     const RUNG_CHAIRS = new Map<number, number>([
       [0, 3],
-      [4, 5],
-      [10, 6],
-      [18, 8],
-      [26, 11],
+      [1, 5],
+      [2, 6],
+      [3, 8],
+      [4, 11],
     ]);
     const live = GOVERNMENT_IDS.filter((id) => governmentDef(id).retired !== true);
     expect(live).toHaveLength(13);

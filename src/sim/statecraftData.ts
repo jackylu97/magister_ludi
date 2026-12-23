@@ -252,8 +252,8 @@ export function isDeckId(value: unknown): value is DeckId {
 
 /**
  * **The five content bands**: the deck sheets' Tier 0 to Tier IV. A seat is
- * dealt from the band whose rung of `tierLadder` its draft count has reached
- * (`currentBandOf`, `statecraft/draft.ts`). The research age plays no part
+ * dealt from the band of its tier, which a Reform raises
+ * (`dealtBandOf`, `statecraft/draft.ts`). The research age plays no part
  * since the user's ruling of 2026-10-17 (`docs/flags.md` (eeeeeee)). Only that
  * one band is dealt (the user's ruling of 2026-10-13): earlier bands stop
  * being drawn from once a later one opens.
@@ -265,7 +265,7 @@ export type Band = 0 | 1 | 2 | 3 | 4 | 5;
 /** The five bands in order. `tierLadder` has one rung per member. */
 export const BANDS: readonly Band[] = [0, 1, 2, 3, 4, 5];
 
-/** The highest band. `bandTierAt` never answers more than this. */
+/** The highest band. No seat's tier goes above it. */
 export const LAST_BAND: Band = BANDS[BANDS.length - 1]!;
 
 /**
@@ -11356,9 +11356,8 @@ interface OrderDef extends CardDefBase {
   /**
    * **When this card is dealt** — the content band (`Band`; the deck sheets'
    * Tier 0 to Tier IV). A card is dealt only while its band is the seat's
-   * current band: the highest band whose rung of the draft ladder the seat's
-   * draft count has reached (`currentBandOf`, `statecraft/draft.ts`).
-   * Once a later band opens, this card is no longer dealt to that seat (the
+   * current band, which is the seat's tier (`dealtBandOf`, `statecraft/draft.ts`).
+   * Once the seat Reforms to a later tier, this card is no longer dealt to that seat (the
    * user's ruling of 2026-10-13, `docs/decks/deck-design.md`), but a seat that
    * already holds it keeps it. Required on every row, retired ones included.
    */
@@ -11486,12 +11485,12 @@ interface OrderDef extends CardDefBase {
 
 /** The escalating meter, and the seal. Every number the ladder is made of. */
 interface StatecraftMeterConfig {
-  /** The first draft's cost. */
-  costBase: number;
-  /** Linear term on the draft count. */
-  costLinear: number;
-  /** Exponent on the draft count — the escalation Entry XV asks for. */
-  costExponent: number;
+  /** What the first draft of the game costs, in culture. */
+  start: number;
+  /** Each Reform multiplies the starting price of a draft by this. */
+  step: number;
+  /** Each draft bought in a tier adds this percentage of that tier's starting price. */
+  growthPercent: number;
   /**
    * How long slotting an Order seals it. `metaRule` may rewrite this.
    *
@@ -11508,11 +11507,10 @@ interface StatecraftMeterConfig {
 }
 
 /**
- * One rung of the draft ladder: the regular draft count it opens at, and the
- * chairs a government of that rung supplies. See `StatecraftConfig.tierLadder`.
+ * One tier: the chairs a government of that tier supplies. A seat moves up by a
+ * Reform (`reformAt`, `statecraft/draft.ts`). See `StatecraftConfig.tierLadder`.
  */
 interface TierRung {
-  drafts: number;
   chairs: number;
 }
 
@@ -11575,44 +11573,14 @@ interface StatecraftConfig {
   // sat here were dead the day that landed, and a dead number in a data file is
   // a dial a designer will one day turn expecting something to happen.
   /**
-   * **The five rungs of the draft ladder**, one per band: the Chiefdom and the
-   * four government tiers, at regular draft counts 0 · 4 · 10 · 18 · 26, with
-   * 3 · 5 · 5 · 8 · 11 chairs (the chairs are the user's ruling in
-   * `docs/decks/deck-design.md` "More chairs"). The ladder is **read by the
-   * simulation in one place**: a **band** opens at its rung's draft count
-   * (`bandTierAt`, read by `currentBandOf`). A government's chairs are the
-   * figure on its own row (`slotCount`); `chairsAtTier` reads the ladder only
-   * so that a test can hold every row's figure to its tier's rung.
+   * **The six tiers**, one per band: the Chiefdom, the four government tiers and
+   * Tier V, with 3, 5, 6, 8, 11 and 11 chairs. A government's chairs are the
+   * figure on its own row (`slotCount`). `chairsAtTier` reads this list so that a
+   * test can hold every row's figure to its tier.
    *
-   * **The rungs are the government tiers** (the user's ruling of 2026-10-17,
-   * `docs/flags.md` (ccccccc): *"the government change at draft 10 should
-   * upgrade the pool from tier 1 to tier 2"*). So an Order tier opens with the
-   * government that is offered at the same draft count, and with that tier's
-   * Doctrines. From the decks commit of 2026-09-17 (schema 119) until that
-   * ruling the ladder held only the rungs where the chair count rises, 0 · 4 ·
-   * 18 · 29 · 38: the tier-10 governments add no chairs, so they had no rung,
-   * and every band from Tier II up opened one government tier late. The
-   * tier-10 rung now carries the five chairs of the rung below it, and the
-   * rung at 38 is gone: its governments are retired (batch C2), and Tier IV
-   * opened at 29 with the tier-29 governments. `test/sim/statecraft.test.ts`
-   * pins the rungs above the Chiefdom to `GOVERNMENT_TIERS`, so the two cannot
-   * drift apart again.
-   *
-   * **Tier IV at 26** (the user's ruling of 2026-10-17, `docs/flags.md`
-   * (ddddddd): *"lets move tier IV to tier 26"*). The last rung and the last
-   * live governments (The Estates, The Sultanate, The Curia) moved from 29 to
-   * 26 together, and the Tier IV Doctrines follow them, so that Tier IV comes
-   * closer to research age 4 (`docs/plans/draft-pacing-2026-10-17.md`).
-   *
-   * **Six chairs at tier 10** (batch G1, the user's ruling of 2026-11-10,
-   * `docs/flags.md` (hhhhhhh)). The tier-10 rung had kept the five chairs of the
-   * rung below it. It has one more now, so the counts by rung are 3, 5, 6, 8 and
-   * 11.
-   *
-   * It banked a reward hand at every rung but the first until batch C3 removed
-   * the reward hands (the user, 2026-10-16: a new government brings only its
-   * Doctrine offer). The ladder is the design doc's table, and a sync test
-   * holds the two together.
+   * A seat moves from one tier to the next by a Reform, never by its draft count
+   * (the user, 2026-12-23, `docs/plans/draft-reform-2026-12-23.md`). Until then a
+   * tier opened at 4, 10, 18, 26 and 34 drafts.
    */
   tierLadder: TierRung[];
   governments: Record<GovernmentId, GovernmentDef>;
@@ -11656,20 +11624,15 @@ function foldOrders(): Record<string, unknown> {
 }
 
 /**
- * **The government tier that offers a Doctrine tier** (batch C3; the user's
- * pairing of 2026-10-16): the first live government tier offers the Tier I
- * Doctrines, the second Tier II, and so on — 4, 10, 18 and 26 today. Read off
- * the government rows in `statecraft.json` (retired rows and the tier-0
- * chiefdom excluded), because it is needed while the table is still being
- * folded, before `GOVERNMENT_TIERS` exists. 0 for a band no live government
- * tier pairs with, which no adoption offers.
+ * **The government tier that offers a Doctrine tier** (the user's pairing of
+ * 2026-10-16): the Tier I governments offer the Tier I Doctrines, and so on.
+ * 0 for a band no live government tier pairs with, which no adoption offers.
+ * Read off the government rows in `statecraft.json`, because it is needed while
+ * the table is still being folded, before `GOVERNMENT_TIERS` exists.
  */
 export function governmentTierForDoctrineBand(band: number): number {
   const rows = Object.values(statecraftJson.governments) as { tier: number; retired?: boolean }[];
-  const tiers = [...new Set(rows.filter((row) => row.retired !== true && row.tier > 0).map((row) => row.tier))].sort(
-    (a, b) => a - b,
-  );
-  return Number.isInteger(band) && band >= 1 ? (tiers[band - 1] ?? 0) : 0;
+  return band >= 1 && rows.some((row) => row.retired !== true && row.tier === band) ? band : 0;
 }
 
 /** Combine Doctrine rows, reject duplicate IDs and derive the adoption tier from each band. */
@@ -11834,15 +11797,9 @@ export function poolDoctrines(tier: number): DoctrineId[] {
 }
 
 /**
- * The culture tiers at which a government is offered, ascending — 4, 10, 18
- * and 29 today, read off the rows rather than restated. **Retired rows
- * excluded** (batch C2): the tier-38 governments are offered to nobody, so 38
- * is not on this list.
- *
- * Since the user's ruling of 2026-10-17 these are also the rungs of
- * `tierLadder` above the Chiefdom, so an Order tier opens with the government
- * offered at the same draft count. The two are written in two places, the
- * rows and the ladder, and `test/sim/statecraft.test.ts` holds them equal.
+ * The tiers that have a government to offer, ascending: 1 to 4, read off the
+ * rows. The number is the seat's tier (`PlayerStatecraft.tier`), so an Order
+ * tier opens with the government of the same number. Retired rows are left out.
  */
 export const GOVERNMENT_TIERS: readonly number[] = [
   ...new Set(
@@ -11972,36 +11929,14 @@ export function orderType(order: OrderId): CardTypeReading {
 
 // --- the decks ---------------------------------------------------------------
 
-/** The ladder's rungs in draft-count order. See `StatecraftConfig.tierLadder`. */
-export const TIER_LADDER: readonly TierRung[] = [...STATECRAFT.tierLadder]
-  .map((rung) => ({ drafts: Math.max(0, Math.floor(rung.drafts)), chairs: Math.max(0, Math.floor(rung.chairs)) }))
-  .sort((a, b) => a.drafts - b.drafts);
+/** The tiers in order. See `StatecraftConfig.tierLadder`. */
+export const TIER_LADDER: readonly TierRung[] = STATECRAFT.tierLadder.map((rung) => ({
+  chairs: Math.max(0, Math.floor(rung.chairs)),
+}));
 
-/**
- * **The band tier a draft count has reached** — the index of the highest rung
- * whose draft count is at or below `drafts`, which is what the design doc
- * calls the seat's government tier in the five-stage sense.
- *
- * Read off the **draft count** and never off the adopted government, and that
- * is a decision worth stating: adoption is bankable (Entry XV), so a seat may
- * sit at twenty drafts under the chiefdom with a triple it has not claimed, and
- * a shelf held shut by an unclaimed charter would be a shelf the draft at
- * eighteen could not deal from. The design doc says the thresholds *"are
- * culture-draft counts, not turns, ages or technology requirements"*, and
- * *"reaching Government I through culture alone"* is the case its age check
- * exists to answer — so culture alone is what reaches it.
- */
-export function bandTierAt(drafts: number): Band {
-  let tier = 0;
-  for (let index = 0; index < TIER_LADDER.length; index++) {
-    if (TIER_LADDER[index]!.drafts <= drafts) tier = index;
-  }
-  return Math.min(LAST_BAND, tier) as Band;
-}
-
-/** The chairs the ladder supplies at a government's tier: the rung at or below it. */
+/** The chairs a government of this tier supplies. */
 export function chairsAtTier(tier: number): number {
-  return TIER_LADDER[bandTierAt(tier)]?.chairs ?? 0;
+  return TIER_LADDER[tier]?.chairs ?? 0;
 }
 
 /** Is this row a charter — drafted for its grant, never seated? */

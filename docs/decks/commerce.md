@@ -47,7 +47,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 
 ## Tier I
 
-**Doctrines,** offered with the tier-4 governments:
+**Doctrines,** offered with the tier-1 governments:
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 
 ## Tier II
 
-**Doctrines,** offered with the tier-10 governments:
+**Doctrines,** offered with the tier-2 governments:
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 
 ## Tier III
 
-**Doctrines,** offered with the tier-18 governments:
+**Doctrines,** offered with the tier-3 governments:
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 
 ## Tier IV
 
-**Doctrines,** offered with the tier-26 governments:
+**Doctrines,** offered with the tier-4 governments:
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |

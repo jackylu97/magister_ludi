@@ -117,8 +117,7 @@ import {
   DECK_WORDS,
   ORDER_IDS,
   STATECRAFT,
-  TIER_LADDER,
-  bandTierAt,
+  LAST_BAND,
   isCardType,
   orderDef,
   orderKeyword,
@@ -1069,10 +1068,7 @@ describe('a seeded draft for a Commerce figure', () => {
 
     const dealt = new Set<OrderId>();
     for (let n = 1; n <= 30; n++) {
-      // The last rung of the ladder opens band 4, where The Strongroom, the
-      // deck's first live Tier IV row, sits. Read from the ladder so that
-      // moving the rung (45 to 38 on 2026-10-15) does not need an edit here.
-      musa.statecraft.drafts = n === 1 ? 0 : TIER_LADDER[TIER_LADDER.length - 1]!.drafts;
+      musa.statecraft.tier = n === 1 ? 0 : LAST_BAND;
       delete musa.statecraft.pendingOrder;
       const offer = drawOrderOffer(g.state, musa);
       for (const id of offer.options ?? []) {
@@ -1105,9 +1101,8 @@ describe('a seeded draft for a Commerce figure', () => {
     // rung deals its own band and nothing else, and together they reach every
     // live row of the deck.
     const eligible = new Set<OrderId>();
-    for (const rung of TIER_LADDER) {
-      const band = bandTierAt(rung.drafts);
-      for (const id of eligibleFor(g.state, musa, rung.drafts)) {
+    for (const band of BANDS) {
+      for (const id of eligibleFor(g.state, musa, band)) {
         const row = orderDef(id);
         expect(row.band, id).toBeLessThanOrEqual(band);
         expect(row.lastBand ?? row.band, id).toBeGreaterThanOrEqual(band);

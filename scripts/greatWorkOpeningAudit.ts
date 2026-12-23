@@ -15,25 +15,25 @@ const records = readdirSync(directory).filter(name => /^checkpoint-measure-.*\.j
 const report = records.map(name => {
   const saved: { config: GameConfig; log: Command[] } = JSON.parse(gunzipSync(readFileSync(join(directory, name))).toString());
   const game = createGame(saved.config);
-  let firstDraft34: { commandCount: number; turn: number } | null = null;
+  let firstTierV: { commandCount: number; turn: number } | null = null;
   for (const [index, command] of saved.log.entries()) {
     const previousAge = currentWorldAge(game.state);
     const chosenOrder = command.type === 'chooseOrder'
       ? game.state.players[command.playerId]?.statecraft.pendingOrder?.options[command.optionIndex] : undefined;
     const result = dispatch(game, command);
     if (!result.ok) throw new Error(`${name}: command ${index} was refused: ${result.error}`);
-    if (!firstDraft34 && realPlayers(game.state).some(player => player.statecraft.drafts >= 34)) {
-      firstDraft34 = { commandCount: index + 1, turn: game.state.turn };
+    if (!firstTierV && realPlayers(game.state).some(player => player.statecraft.tier >= 5)) {
+      firstTierV = { commandCount: index + 1, turn: game.state.turn };
     }
     if (greatWorkOpen(game.state)) return { recording: name, turn: game.state.turn, previousAge,
-      commandCount: index + 1, command, chosenOrder, firstDraft34,
+      commandCount: index + 1, command, chosenOrder, firstTierV,
       seats: realPlayers(game.state).map(player => ({ playerId: player.id, name: player.name,
         drafts: player.statecraft.drafts, alchemy: player.techsResearched.includes('alchemy'),
         tierVOrders: player.statecraft.orders.filter(id => orderDef(id).band === 5),
       })),
     };
   }
-  return { recording: name, turn: game.state.turn, previousAge: currentWorldAge(game.state), firstDraft34, didNotOpen: true };
+  return { recording: name, turn: game.state.turn, previousAge: currentWorldAge(game.state), firstTierV, didNotOpen: true };
 });
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
 for (const row of report) console.log(JSON.stringify(row));

@@ -166,7 +166,7 @@ describe('a counted goal', () => {
     clearCamp(g.state);
     expect(commissionProgress(g.state, 0, FRONTIER)[0]).toMatchObject({ have: 1, need: 2, met: false });
     expect(openCommissions(sc)).toEqual([FRONTIER]);
-    sc.pendingGovernment = { tier: 4, options: [...governmentsAtTier(4)] };
+    sc.pendingGovernment = { tier: 1, options: [...governmentsAtTier(1)] };
     expect(adoptGovernmentAt(g.state, player, 0)).not.toBeNull();
     expect(sc.slots.some(slot => slot?.card === FRONTIER)).toBe(false);
     clearCamp(g.state);

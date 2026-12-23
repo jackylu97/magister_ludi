@@ -50,7 +50,7 @@ import { type Game } from '../../../src/sim/game';
 import { type GameState, type Player, bumpRevision, playerById } from '../../../src/sim/state';
 import {
   type HandPosition,
-  currentBandOf,
+  dealtBandOf,
   deckPoolOf,
   describeCard,
   drawOrderOffer,
@@ -387,6 +387,8 @@ function dealt(state: GameState, player: Player, hands: number): OrderId[] {
   const seen: OrderId[] = [];
   for (let n = 1; n <= hands; n++) {
     player.statecraft.drafts = n;
+    // A tier every six hands, so that a long walk reaches every tier.
+    player.statecraft.tier = Math.min(4, Math.floor((n - 1) / 6)) as Band;
     delete player.statecraft.pendingOrder;
     const offer = drawOrderOffer(state, player);
     expect(offer.positions, `hand ${n}`).toBeDefined();
@@ -404,20 +406,19 @@ describe('the Dominion deck — the draw', () => {
     const dominion = new Set<OrderId>(ROWS);
     let fromDeck = 0;
     // `dealt`'s walk, one hand at a time, so that each card is held to the band
-    // its own hand was dealt from. The band is the draft count's alone; the
-    // seat stays in the first research age, which no longer matters
-    // (docs/flags.md (eeeeeee)).
+    // its own hand was dealt from. The seat climbs a tier every six hands.
     for (let n = 1; n <= 24; n++) {
       ada.statecraft.drafts = n;
+      ada.statecraft.tier = Math.floor((n - 1) / 6) as Band;
       delete ada.statecraft.pendingOrder;
-      const band = currentBandOf(ada);
+      const band = dealtBandOf(g.state, ada);
       for (const id of drawOrderOffer(g.state, ada).options) {
         expect(pool.has(id), `${id} was dealt off this seat's shelf`).toBe(true);
         expect(orderIsDealt(id), `${id} is dealt and not dealt`).toBe(true);
         if (!dominion.has(id)) continue;
         fromDeck += 1;
         // Never a deferred row, and never a row of a band other than the one
-        // the draft count has reached.
+        // the seat’s tier names.
         expect(isLive(id), `${id} is deferred and was dealt`).toBe(true);
         const def = orderDef(id);
         expect(def.band <= band && band <= (def.lastBand ?? def.band), `${id} is not of band ${band}`).toBe(true);
@@ -431,7 +432,7 @@ describe('the Dominion deck — the draw', () => {
     const ada = playerById(g.state, 0)!;
     // Open every rung and every age: the whole deck is on the shelf except the
     // rows that wait on a shape.
-    ada.statecraft.drafts = 29;
+    ada.statecraft.tier = 4;
     for (const tech of ['bronzeWorking', 'ironWorking', 'alchemy']) {
       if (!ada.techsResearched.includes(tech as never)) ada.techsResearched.push(tech as never);
     }
@@ -461,20 +462,15 @@ describe('the Dominion deck — the draw', () => {
       expect(def.lastBand, `${def.name}: the sheet's last tier`).toBe(line?.band);
     }
     // The retired row keeps its last band for saves, and the deal reads the
-    // retirement first: Double Time is dealt in no band. The draft count alone
-    // picks the band (docs/flags.md (eeeeeee)), so the seat needs no
-    // technology for this.
+    // retirement first: Double Time is dealt in no band. The seat's tier alone
+    // picks the band.
     const doubleTime = 'doubleTime' as OrderId;
     const g = seated(11);
     const ada = playerById(g.state, 0)!;
-    const bands = new Set<number>();
-    for (let drafts = 0; drafts <= 40; drafts++) {
-      const band = currentBandOf(ada, drafts);
-      bands.add(band);
-      const dealtHere = eligibleFor(g.state, ada, drafts).includes(doubleTime);
+    for (const band of BANDS) {
+      const dealtHere = eligibleFor(g.state, ada, band).includes(doubleTime);
       expect(dealtHere, `band ${band}`).toBe(false);
     }
-    expect([...bands].sort()).toEqual([0, 1, 2, 3, 4, 5]);
     // The deal still reads a last band. A live Tier II row borrows Double
     // Time's last band for this check alone, as `aiAppraisal.test.ts` borrows
     // a row's effects, and gets its own row back after. It is then dealt in
@@ -483,9 +479,8 @@ describe('the Dominion deck — the draw', () => {
     expect([borrowed.band, borrowed.lastBand]).toEqual([2, undefined]);
     borrowed.lastBand = 3;
     try {
-      for (let drafts = 0; drafts <= 40; drafts++) {
-        const band = currentBandOf(ada, drafts);
-        const dealtHere = eligibleFor(g.state, ada, drafts).includes('warFeedsItself' as OrderId);
+      for (const band of BANDS) {
+        const dealtHere = eligibleFor(g.state, ada, band).includes('warFeedsItself' as OrderId);
         expect(dealtHere, `band ${band}`).toBe(band === 2 || band === 3);
       }
     } finally {
@@ -552,6 +547,6 @@ describe('the Dominion deck — its Doctrines', () => {
   it('holds The Steppe Confederacy, the first Doctrine built (batch C3)', () => {
     expect(DECK_FILE_DOCTRINES.dominion).toContain('theSteppeConfederacy');
     expect(doctrineDef('theSteppeConfederacy').band).toBe(1);
-    expect(doctrineDef('theSteppeConfederacy').tier).toBe(4);
+    expect(doctrineDef('theSteppeConfederacy').tier).toBe(1);
   });
 });

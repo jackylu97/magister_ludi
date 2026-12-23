@@ -137,7 +137,7 @@ describe('fifth-age Orders', () => {
   it('deals nine approved Orders without adding chairs and opens the age from a cultural draft', () => {
     expect(ORDER_IDS.filter(id => orderDef(id).band === 5)).toHaveLength(9);
     const game = fixture(false);
-    game.player.statecraft.drafts = 34;
+    game.player.statecraft.tier = 5;
     expect(eligibleFor(game.state, game.player).length).toBeGreaterThan(0);
     expect(eligibleFor(game.state, game.player).every(id => orderDef(id).band === 5)).toBe(true);
     const { state, player } = take('theRoyalArt', false);

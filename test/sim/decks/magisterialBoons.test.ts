@@ -50,7 +50,7 @@ import {
   type OrderId,
   DECK_IDS,
   ORDER_IDS,
-  TIER_LADDER,
+  type Band,
   orderDef,
   orderIsDealt,
   ordersForDecks,
@@ -113,7 +113,7 @@ function pick(state: GameState): void {
 }
 
 /**
- * A board for seat 0 holding these decks, at the first draft of this band:
+ * A board for seat 0 holding these decks, in this band:
  * a capital with an empty queue, no research under way (so science a card
  * pays stays in the pool) and no culture banked.
  */
@@ -122,7 +122,7 @@ function board(decks: readonly DeckId[], band: number): { state: GameState; play
   const capital = town(state, 3, 5);
   const player = playerById(state, 0)!;
   player.decks = [...decks];
-  player.statecraft.drafts = TIER_LADDER[band]!.drafts;
+  player.statecraft.tier = band as Band;
   player.researching = null;
   player.researchQueue = [];
   player.culturePool = 0;
@@ -491,7 +491,7 @@ describe('The Grand Retrospective (reading 38)', () => {
     const state = bareState(20, 10);
     const player = playerById(state, 0)!;
     player.decks = ['magisterial', 'commerce'];
-    player.statecraft.drafts = TIER_LADDER[4]!.drafts;
+    player.statecraft.tier = 4;
     player.researching = null;
     player.researchQueue = [];
     player.culturePool = 0;

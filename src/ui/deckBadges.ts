@@ -210,6 +210,19 @@ export const BAND_NUMERAL: Readonly<Record<Band, string>> = {
   5: 'V',
 };
 
+/** A government's tier as the cards print theirs. A retired row keeps its old number. */
+export function governmentTierNumeral(tier: number): string {
+  return (BAND_NUMERAL as Readonly<Record<number, string>>)[tier] ?? String(tier);
+}
+
+/** What a Reform to this tier does, for its button's hover text. */
+export function reformNote(tier: Band, hasGovernment: boolean): string {
+  const name = `Tier ${BAND_NUMERAL[tier]}`;
+  return hasGovernment
+    ? `Take no card from this hand. Choose a ${name} government with its chairs, then a Doctrine. From then on you draft ${name} Orders, at a higher price. Your present tier closes for good.`
+    : `Take no card from this hand. From then on you draft ${name} Orders. Your present tier closes for good.`;
+}
+
 /** The words at a face's foot: its deck, both of its decks, or "Generic" for a card of none. */
 function orderDeckWords(def: { decks: readonly DeckId[] }): string {
   return def.decks.length === 0 ? GENERIC_WORD : def.decks.map(deckWord).join(' · ');

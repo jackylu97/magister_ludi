@@ -347,7 +347,7 @@ describe('the card-drafted moment', () => {
     const ctx = valueContext(state, player);
     const culture = foldEmpireRates(state, 0).culturePerTurn ?? 0;
     expect(culture).toBeGreaterThan(0);
-    const rate = culture / draftCost(player.statecraft.drafts + 1);
+    const rate = culture / draftCost(player.statecraft.tier, player.statecraft.tierPicks + 1);
     const rider: CardEffect = {
       kind: 'windfallRider',
       occasion: 'cardDrafted',

@@ -43,7 +43,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 ## Tier I
 
-**Doctrines,** offered with the tier-4 governments:
+**Doctrines,** offered with the tier-1 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -77,7 +77,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 ## Tier II
 
-**Doctrines,** offered with the tier-10 governments:
+**Doctrines,** offered with the tier-2 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -117,7 +117,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 ## Tier III
 
-**Doctrines,** offered with the tier-18 governments:
+**Doctrines,** offered with the tier-3 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -156,7 +156,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 ## Tier IV
 
-**Doctrines,** offered with the tier-26 governments:
+**Doctrines,** offered with the tier-4 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|

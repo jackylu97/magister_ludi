@@ -46,7 +46,6 @@ import {
   type ChairType,
   type GovernmentId,
   type OrderId,
-  bandTierAt,
   chairsAtTier,
   governmentDef,
   governmentsAtTier,
@@ -106,18 +105,16 @@ function board(): { state: GameState; city: City } {
 
 describe('the governments offered', () => {
   it('offers three governments at each playable tier', () => {
-    expect(governmentsAtTier(4)).toEqual(['councilOfElders', 'warChief', 'priestKing']);
-    expect(governmentsAtTier(10)).toEqual(['republic', 'tyranny', 'aristocracy']);
-    expect(governmentsAtTier(18)).toEqual(['merchantLeague', 'imperium', 'divineMandate']);
-    expect(governmentsAtTier(26)).toEqual(['theEstates', 'theSultanate', 'theCuria']);
+    expect(governmentsAtTier(1)).toEqual(['councilOfElders', 'warChief', 'priestKing']);
+    expect(governmentsAtTier(2)).toEqual(['republic', 'tyranny', 'aristocracy']);
+    expect(governmentsAtTier(3)).toEqual(['merchantLeague', 'imperium', 'divineMandate']);
+    expect(governmentsAtTier(4)).toEqual(['theEstates', 'theSultanate', 'theCuria']);
 
   });
 
-  it('gives each tier-10 government six chairs, and opens Tier II at the tenth draft', () => {
-    expect(chairsAtTier(10)).toBe(6);
-    for (const id of governmentsAtTier(10)) expect(slotCount(id), id).toBe(6);
-    expect(bandTierAt(9)).toBe(1);
-    expect(bandTierAt(10)).toBe(2);
+  it('gives each Tier II government six chairs', () => {
+    expect(chairsAtTier(2)).toBe(6);
+    for (const id of governmentsAtTier(2)) expect(slotCount(id), id).toBe(6);
   });
 
   it('re-seats a council of five into the six chairs of tier 10, keeping every chair it can', () => {
@@ -142,7 +139,7 @@ describe('the governments offered', () => {
       [priest, 'civic'],
       [wild, 'wildcard'],
     ]);
-    sc.pendingGovernment = { tier: 10, options: ['republic'] };
+    sc.pendingGovernment = { tier: 2, options: ['republic'] };
     expect(applyCommand(state, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 }).ok).toBe(true);
     // The first three chairs keep their cards. The fourth is an Economic chair
     // now, so the civic card moves to the Civic chair, and the Wildcard card

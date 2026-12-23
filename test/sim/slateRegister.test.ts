@@ -271,6 +271,7 @@ const ANNOUNCING = new Set([
   'religion.ts#settleReroll',
   'empire.ts#collectYields',
   'draft.ts#settleDraft',
+  'draft.ts#reformAt',
   // Magisterial batch MG12: a council re-seated where it stands once the card
   // that let every card fit every chair has left.
   'council.ts#settleCouncilFit',

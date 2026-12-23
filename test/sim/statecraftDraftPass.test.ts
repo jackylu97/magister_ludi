@@ -15,8 +15,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Command } from '../../src/sim/commands';
 import { dispatch } from '../../src/sim/game';
-import { adoptGovernmentAt, draftCost } from '../../src/sim/statecraft';
-import { GOVERNMENT_TIERS, governmentsAtTier } from '../../src/sim/statecraftData';
+import { adoptGovernmentAt } from '../../src/sim/statecraft';
 import { createGame } from './newGameHelpers';
 
 function game(seed = 7) {
@@ -32,17 +31,12 @@ function game(seed = 7) {
 }
 
 describe('the reroll starts again under a new government', () => {
-  /** Climbs the seat to the first charter and banks the offer, by drafts alone. */
+  /** Puts the seat in Tier I with the choice of its governments waiting. */
   function climbToCharter(g: ReturnType<typeof game>): void {
     const player = g.state.players[0]!;
-    const rung = GOVERNMENT_TIERS[0]!;
-    for (let tier = 1; tier <= rung; tier++) {
-      player.statecraft.drafts = tier - 1;
-      player.statecraft.pendingOrder = { options: ['theFieldMass'] };
-      dispatch(g, { type: 'chooseOrder', playerId: 0, optionIndex: 0 } as Command);
-    }
-    player.statecraft.drafts = rung;
-    player.statecraft.pendingGovernment = { tier: rung, options: governmentsAtTier(rung) };
+    player.statecraft.pendingOrder = { options: ['theFieldMass'] };
+    expect(dispatch(g, { type: 'reform', playerId: 0 } as Command).ok).toBe(true);
+    expect(player.statecraft.pendingGovernment?.tier).toBe(1);
   }
 
   it('zeroes rerollsTaken on adoption, and nowhere else', () => {
@@ -74,23 +68,5 @@ describe('the reroll starts again under a new government', () => {
     const result = dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 } as Command);
     expect(result.ok).toBe(true);
     expect(sc.rerollsTaken).toBe(0);
-  });
-});
-
-describe('the meter, flatter', () => {
-  it('keeps the opening cadence and eases every rung from the third', () => {
-    // The first three rungs are what the first three drafts cost, and B1 asked
-    // that they land on the turns they always did: the base and the second rung
-    // are untouched, and the third is two culture under the 2.65 ladder's —
-    // under a turn's income. The measurement (`docs/orders-and-doctrines.md`,
-    // "The draft pass") saw the first three drafts land on turns 8 / 15 / 25
-    // against 8 / 15 / 26.
-    const BEFORE = (n: number): number => Math.floor(12 + 5 * n + n ** 2.65);
-    expect(draftCost(0)).toBe(BEFORE(0));
-    expect(draftCost(1)).toBe(BEFORE(1));
-    expect(BEFORE(2) - draftCost(2)).toBe(2);
-    // And every rung from the third is cheaper than it was — the whole of the
-    // ruling, read as arithmetic.
-    for (let n = 2; n <= 30; n++) expect(draftCost(n), `rung ${n}`).toBeLessThan(BEFORE(n));
   });
 });

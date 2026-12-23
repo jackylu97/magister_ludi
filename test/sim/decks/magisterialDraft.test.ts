@@ -148,12 +148,12 @@ describe("the hand's price (reading 11)", () => {
     const { state } = board();
     const player = playerById(state, 0)!;
     const cost = nextDraftCost(state, player);
-    expect(cost).toBe(draftCost(player.statecraft.drafts));
+    expect(cost).toBe(draftCost(player.statecraft.tier, player.statecraft.tierPicks));
     player.culturePool = cost + 4;
     const done = settleDraft(state, player);
     expect(done).not.toBeNull();
     expect(player.statecraft.pendingOrder?.price).toBe(cost);
-    expect(done!.offer?.price).toBe(cost);
+    expect(done!.offer.price).toBe(cost);
     expect(player.culturePool).toBe(4);
   });
 
@@ -281,7 +281,7 @@ describe('the price of a hand, read in one place', () => {
     const value = code(SOURCES['../../../src/ai/value.ts']!);
     expect(value.split(/(?<![\w.])draftCost\(/)).toHaveLength(2);
     const fallback = /function afterNextDraftCost\([\s\S]*?\n\}/.exec(value)?.[0] ?? '';
-    expect(fallback).toContain('draftCost(1)');
+    expect(fallback).toContain('draftCost(0, 1)');
     // The seat's own price, with the state, everywhere it is printed or planned.
     for (const [file, call] of [
       ['ui/topBar.ts', 'nextDraftCost(state, player)'],
@@ -290,8 +290,8 @@ describe('the price of a hand, read in one place', () => {
       ['ui/statecraftScreen.ts', 'draftGlance(state, player)'],
       ['ai/wants.ts', 'nextDraftCost(state, player)'],
       // The pass candidate (`skipCandidate`) moved to `council.ts` in batch S5.
-      ['ai/council.ts', 'draftCostFor(state, player, sc.drafts + 1)'],
-      ['ai/value.ts', 'draftCostFor(ctx.state, player, player.statecraft.drafts + 1)'],
+      ['ai/council.ts', 'draftCostFor(state, player)'],
+      ['ai/value.ts', 'draftCostFor(ctx.state, player, player.statecraft.tier, player.statecraft.tierPicks + 1)'],
     ] as const) {
       expect(code(SOURCES[`../../../src/${file}`]!), file).toContain(call);
     }

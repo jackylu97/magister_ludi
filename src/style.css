@@ -11349,6 +11349,18 @@ p.city-trade-link {
   letter-spacing: 0.02em;
 }
 
+/* What a Reform does to the price of a draft: words, with the figures in mono. */
+.offer-answer-price {
+  font-family: var(--face-ui);
+  font-size: var(--size-note);
+  font-weight: 500;
+}
+
+.offer-answer-num {
+  font-family: var(--face-num);
+  font-variant-numeric: tabular-nums;
+}
+
 .offer-answer-figure::before {
   margin-right: 6px;
   content: '·';

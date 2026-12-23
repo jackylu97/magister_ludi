@@ -215,6 +215,8 @@ import {
   openWaitingOrderOffer,
   orderChoiceError,
   orderSkipError,
+  reformAt,
+  reformError,
   orderOpensChairs,
   recordScalingOccasion,
   refitSlots,
@@ -991,6 +993,15 @@ interface DismissCensusCommand extends PlayerCommand {
  */
 interface SkipOrderOfferCommand extends PlayerCommand {
   type: 'skipOrderOffer';
+}
+
+/**
+ * **Reforms** (the user, 2026-12-23, `docs/plans/draft-reform-2026-12-23.md`):
+ * gives up the Order hand, offers the next tier's governments, and moves the
+ * seat's drafts to that tier and its price. `reformError` holds the rule.
+ */
+interface ReformCommand extends PlayerCommand {
+  type: 'reform';
 }
 
 /**
@@ -1791,6 +1802,7 @@ export type Command =
   | ChooseWagerCommand
   | DismissCensusCommand
   | SkipOrderOfferCommand
+  | ReformCommand
   | RerollOfferCommand
   | SlotOrderCommand
   | UnslotOrderCommand
@@ -3594,6 +3606,25 @@ function applySkipOrderOffer(state: GameState, command: SkipOrderOfferCommand): 
 }
 
 /**
+ * Reforms. See `ReformCommand`. The seat's two questions are asked here and the
+ * rule is `reformError`'s, so a refused Reform leaves the state byte-identical.
+ */
+function applyReform(state: GameState, command: ReformCommand): CommandResult {
+  const actor = resolveActor(state, command.playerId);
+  if (typeof actor === 'string') return fail(actor);
+  if (hasEndedTurn(state, actor.id)) {
+    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot Reform`);
+  }
+
+  const problem = reformError(state, actor.id);
+  if (problem) return fail(problem);
+
+  reformAt(state, actor);
+  openWaitingOrderOffer(state, actor);
+  return ok();
+}
+
+/**
  * Deals the hand again for faith. See `RerollOfferCommand`.
  *
  * `applySkipOrderOffer`'s twin down to the shape: the seat's two questions here,
@@ -4917,6 +4948,7 @@ function orderedUnitId(command: Command): number | undefined {
     // the board to wake, and reading is not an order.
     case 'dismissCensus':
     case 'skipOrderOffer':
+    case 'reform':
     case 'rerollOffer':
     case 'slotOrder':
     case 'unslotOrder':
@@ -5041,6 +5073,7 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   beginProjection: 'economy',
   dismissCensus: 'receipt',
   skipOrderOffer: 'economy',
+  reform: 'economy',
   rerollOffer: 'economy',
   slotOrder: 'economy',
   unslotOrder: 'economy',
@@ -5298,6 +5331,8 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyDismissCensus(state, command);
     case 'skipOrderOffer':
       return applySkipOrderOffer(state, command);
+    case 'reform':
+      return applyReform(state, command);
     case 'rerollOffer':
       return applyRerollOffer(state, command);
     case 'slotOrder':

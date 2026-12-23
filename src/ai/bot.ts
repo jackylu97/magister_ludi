@@ -161,6 +161,7 @@ import {
   doctrineDecision,
   explainDraftCard,
   orderDecision,
+  reformDecision,
   rerollDecision,
   reslotDecision,
   slottingDecision,
@@ -2131,6 +2132,8 @@ function askPhase(
       }
       const sc = player.statecraft;
       if (sc.pendingGovernment !== undefined) return ask('adoption', () => adoptionDecision(state, player, sitting));
+      const reform = ask('reform', () => reformDecision(state, player));
+      if (reform !== null) return reform;
       const levied = ask('levy', () => levyDecision(state, player, sitting));
       if (levied !== null) return levied;
       const slotted = ask('slotting', () => slottingDecision(state, player, () => seatContext(state, player, sitting)));
@@ -2471,6 +2474,8 @@ function housekeeping(
   const workFunding = greatWorkFunding(state, player, aiFor(player));
   if (workFunding !== null) return workFunding;
   if (player.statecraft.pendingGovernment !== undefined) return adoptionDecision(state, player, sitting);
+  const reform = reformDecision(state, player);
+  if (reform !== null) return reform;
   // **A worker asleep while ground waits** (batch BP8, P6). See `wakeIdleWorker`.
   // Asked before the town on a conversion re-decides its build below (bot batch
   // BP13c), for the reason the empty queue's clause in `decideNext` gives.

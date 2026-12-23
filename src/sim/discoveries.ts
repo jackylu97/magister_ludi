@@ -76,7 +76,6 @@ import type { CityYieldKey } from './resourceData';
 import { nextFloat } from './rng';
 import { cardOfferRule, payWindfallGrants, windfallPayout } from './statecraft/evaluator';
 import { draftCost, draftSettledBy, offerSize, settleCultureWindfall } from './statecraft/draft';
-import { TIER_LADDER, bandTierAt } from './statecraftData';
 import { riteCost } from './religionData';
 import { RULES } from './rulesData';
 import { firstTechCostOfAge, highestAge } from './techData';
@@ -379,7 +378,7 @@ function discoveryPrice(state: GameState, player: Player, basis: DiscoveryPrice[
     case 'firstTech':
       return firstTechCostOfAge(age);
     case 'firstDraft':
-      return draftCost(TIER_LADDER[bandTierAt(player.statecraft.drafts)]?.drafts ?? 0);
+      return draftCost(player.statecraft.tier, 0);
   }
 }
 
@@ -576,7 +575,7 @@ function payDiscovery(
     return {
       cityName: null,
       unitName: null,
-      completed: drafted ? `tier ${drafted.tier}` : null,
+      completed: drafted ? 'an Order draft' : null,
       warning: null,
     };
   }

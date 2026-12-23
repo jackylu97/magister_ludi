@@ -1318,7 +1318,7 @@ describe('a completion grant', () => {
     // a draft, and never a second over one owed) is exercised on a tier the
     // bench stocks for the test's lifetime (`stockDoctrines` lends the rows
     // every deck, since a seat is offered only its own decks' Doctrines).
-    const restore = stockDoctrines(DOCTRINE_IDS.filter((id) => doctrineDef(id).tier === 4));
+    const restore = stockDoctrines(DOCTRINE_IDS.filter((id) => doctrineDef(id).tier === 1));
     try {
       openTheDraft();
     } finally {

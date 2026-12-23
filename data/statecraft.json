@@ -1,8 +1,8 @@
 {
   "meter": {
-    "costBase": 12,
-    "costLinear": 5,
-    "costExponent": 2.2,
+    "start": 15,
+    "step": 4,
+    "growthPercent": 10,
     "sealTurns": 5
   },
   "rarityOdds": {
@@ -35,7 +35,7 @@
     },
     "councilOfElders": {
       "name": "Council of Elders",
-      "tier": 4,
+      "tier": 1,
       "chairs": 5,
       "flavor": "Slow counsel, and no one hanged for it.",
       "chairMix": {
@@ -60,7 +60,7 @@
     },
     "warChief": {
       "name": "War Chief",
-      "tier": 4,
+      "tier": 1,
       "chairs": 5,
       "flavor": "The spear chooses; the rest agree.",
       "chairMix": {
@@ -99,7 +99,7 @@
     },
     "priestKing": {
       "name": "Priest-King",
-      "tier": 4,
+      "tier": 1,
       "chairs": 5,
       "flavor": "The gods speak. He translates.",
       "chairMix": {
@@ -120,7 +120,7 @@
     },
     "republic": {
       "name": "Republic",
-      "tier": 10,
+      "tier": 2,
       "chairs": 6,
       "flavor": "A crowd that learned to sign its name.",
       "chairMix": {
@@ -149,7 +149,7 @@
     },
     "tyranny": {
       "name": "Tyranny",
-      "tier": 10,
+      "tier": 2,
       "chairs": 6,
       "flavor": "One will, and the roads run straight.",
       "chairMix": {
@@ -173,7 +173,7 @@
     },
     "aristocracy": {
       "name": "Aristocracy",
-      "tier": 10,
+      "tier": 2,
       "chairs": 6,
       "flavor": "The best families govern, and they agree among themselves which families are best.",
       "chairMix": {
@@ -198,7 +198,7 @@
     },
     "merchantLeague": {
       "name": "Merchant League",
-      "tier": 18,
+      "tier": 3,
       "chairs": 8,
       "flavor": "Every treaty has a ledger underneath.",
       "chairMix": {
@@ -222,7 +222,7 @@
     },
     "imperium": {
       "name": "Imperium",
-      "tier": 18,
+      "tier": 3,
       "chairs": 8,
       "flavor": "The map is a claim; the legion is the proof.",
       "chairMix": {
@@ -258,7 +258,7 @@
     },
     "divineMandate": {
       "name": "Divine Mandate",
-      "tier": 18,
+      "tier": 3,
       "chairs": 8,
       "flavor": "Heaven approves. It was asked.",
       "chairMix": {
@@ -289,7 +289,7 @@
     },
     "theEstates": {
       "name": "The Estates",
-      "tier": 26,
+      "tier": 4,
       "chairs": 11,
       "flavor": "Three orders, one hall, and the hall keeps the minutes.",
       "chairMix": {
@@ -309,7 +309,7 @@
     },
     "theSultanate": {
       "name": "The Sultanate",
-      "tier": 26,
+      "tier": 4,
       "chairs": 11,
       "flavor": "The road is short for those the Sultan sends.",
       "chairMix": {
@@ -329,7 +329,7 @@
     },
     "theCuria": {
       "name": "The Curia",
-      "tier": 26,
+      "tier": 4,
       "chairs": 11,
       "flavor": "What is written in the register is what heaven remembers.",
       "chairMix": {
@@ -350,27 +350,21 @@
   },
   "tierLadder": [
     {
-      "drafts": 0,
       "chairs": 3
     },
     {
-      "drafts": 4,
       "chairs": 5
     },
     {
-      "drafts": 10,
       "chairs": 6
     },
     {
-      "drafts": 18,
       "chairs": 8
     },
     {
-      "drafts": 26,
       "chairs": 11
     },
     {
-      "drafts": 34,
       "chairs": 11
     }
   ]

@@ -825,8 +825,8 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
 `council.ts`, the chairs and the slots).
 
 - Culture fills **one** pool (`Player.culturePool` IS the draft basket); border
-  culture (`City.culture`) is a separate channel. The draft meter is
-  `12 + 5n + n^2.2` (B1, measured — `docs/orders-and-doctrines.md` "The draft pass").
+  culture (`City.culture`) is a separate channel. A draft costs
+  `15 × 4^tier`, plus 10% of that for each hand already bought in the tier (`draftCost`).
   A new draft starts its paid reroll count at zero.
   Offers are drawn once and spent by a command; a pick names
   an index. Adopting a government re-seats the council: a card keeps its chair if that chair still fits it, the rest move to free chairs that fit, and a card that fits nowhere returns to the collection with its progress. Seals are absolute turns.
@@ -875,23 +875,26 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     so the card goes in first and comes out last (`councilDiff`,
     `statecraftStaging.ts`), and that ordering and the flair gallery are the
     only readers of the plain rule outside the fit's own modules.
-- **No levels**: an Order is what its row prints, held once. A draft is take one
-  or **pass** — a skip spends the hand and raises `orderSkips`, and each banked
+- **No levels**: an Order is what its row prints, held once. A draft is take one,
+  **pass** or **Reform**. A skip spends the hand and raises `orderSkips`, and each banked
   skip adds pity to the uncommon and rare weights of the next draw. Rarity
   (● common ◆ uncommon ○ rare) is weighed 4/2/1 inside each sub-bag of the
   guaranteed military/economic/wildcard spread.
-- Pools: Chiefdom → Government I/II/III (tier 18 is the last new pool).
-  Since 2026-10-17 the ladder's rungs are the government tiers, 4 · 10 · 18 ·
-  26 (`docs/flags.md` (ccccccc) and (ddddddd)): an Order tier opens at the
-  same draft count as its government, and the old rung at 38 is gone. The
-  draft count alone opens a tier; the research age plays no part since
-  2026-10-17 (`docs/flags.md` (eeeeeee), `currentBandOf`). Chairs by tier are the
-  doc's Governments table, sync-tested: 3, 5, 6, 8 and 11 since batch G1.
+- **Tiers and Reform** (2026-12-23, `docs/plans/draft-reform-2026-12-23.md`):
+  `PlayerStatecraft.tier` runs from 0 to 5, and a seat is dealt Orders of that tier only. The
+  `reform` command answers an Order hand: the seat takes no card, moves up one tier, and is
+  offered that tier's governments. It starts the price again at the new tier's first step,
+  four times the last. `tierPicks` counts the hands bought in the tier, and free hands are
+  left out. Tier V has no government and keeps the Tier IV price. If the tier has no cards
+  left, the seat Reforms from the Council's draft pile for the price of a draft.
+  `reformError` holds every refusal. The bots Reform after `reform.cardsPerTier` hands
+  (`data/ai.json`). Chairs by tier are the doc's Governments table, sync-tested: 3, 5, 6, 8
+  and 11.
 - **The twelve governments** (batch G1, 2026-11-10, `docs/flags.md` (hhhhhhh)):
-  three at each of tiers 4, 10, 18 and 26, each with a one- or two-clause
+  three at each of tiers 1, 2, 3 and 4, each with a one- or two-clause
   signature (the master list's Governments table). The Aristocracy is the
-  current third government at tier 10. Two shapes support these rules:
-  - **`cardTypeAmplifier`** (the tier-26 governments): every number a seated
+  current third government at tier 2. Two shapes support these rules:
+  - **`cardTypeAmplifier`** (the tier-4 governments): every number a seated
     card of the named type gives is 30% larger, rounded to the nearest whole
     number and at least one larger where the number is one or more
     (`cardTypeRaise`). `cardTypeRaises` says which seated cards it raises, by
@@ -1057,8 +1060,8 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   with `decks` and `band` (the sheet tier). Each deck's sheet lists its rows, and
   `expectSheetDoctrinesMatchData` (`test/sim/decks/sortedSheets.ts`) fails on a live
   row that is off the sheet or a sheet row with no live row.
-  - **The offer:** adopting a government opens a Doctrine offer of its tier. Tier 4
-    offers the Tier I Doctrines, 10 Tier II, 18 Tier III and 26 Tier IV
+  - **The offer:** adopting a government opens a Doctrine offer of its tier. Tier 1
+    offers the Tier I Doctrines, 2 Tier II, 3 Tier III and 4 Tier IV
     (`governmentTierForDoctrineBand`). The offer is one Doctrine from each of the
     seat's two decks, then a third from either (`drawDoctrineOffer`; interim until
     the user rules the mix), never one already held. An empty bag opens nothing. An

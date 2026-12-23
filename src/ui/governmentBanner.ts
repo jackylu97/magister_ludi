@@ -46,6 +46,7 @@
  * window's own width, so the offer's window and the Council's are one drawing.
  */
 
+import { governmentTierNumeral } from './deckBadges';
 import './governmentBanner.css';
 
 import { type CardClause, describeCard, stripRefs } from '../sim/statecraft';
@@ -76,7 +77,7 @@ export function governmentPicture(id: GovernmentId): GovernmentPicture {
 
 /** The banner's own words. Plain, and no number in any of them. */
 export const GOVERNMENT_BANNER_WORDS = {
-  /** Before the tier's number: "tier 18". */
+  /** Before the tier's numeral: "tier II". */
   tier: 'tier',
   /** Over the chairs. */
   chairs: 'Card slots',
@@ -124,7 +125,7 @@ export function governmentBannerModel(id: GovernmentId, layout?: readonly ChairT
     clauses: describeCard(id),
     chairs,
     chairWords: chairMixWords(chairMixOfLayout(chairs)),
-    caption: `${def.name} · ${GOVERNMENT_BANNER_WORDS.government} · ${GOVERNMENT_BANNER_WORDS.tier} ${def.tier}`,
+    caption: `${def.name} · ${GOVERNMENT_BANNER_WORDS.government} · ${GOVERNMENT_BANNER_WORDS.tier} ${governmentTierNumeral(def.tier)}`,
   };
 }
 
@@ -150,10 +151,10 @@ export interface GovernmentBannerOptions {
   picture?: GovernmentPicture;
 }
 
-/** "tier 18", with the number in mono. */
+/** "tier II", as the card faces print a tier. */
 function tierNode(tier: number): HTMLElement {
   const node = element('span', 'gov-tier');
-  node.append(document.createTextNode(`${GOVERNMENT_BANNER_WORDS.tier} `), element('b', undefined, String(tier)));
+  node.append(document.createTextNode(`${GOVERNMENT_BANNER_WORDS.tier} `), element('b', undefined, governmentTierNumeral(tier)));
   return node;
 }
 

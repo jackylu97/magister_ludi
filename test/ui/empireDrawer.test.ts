@@ -50,7 +50,7 @@ import {
   playerById,
 } from '../../src/sim/state';
 import { draftCost, nextDraftCost, ref, stripRefs } from '../../src/sim/statecraft';
-import { GOVERNMENT_TIERS, type OrderId } from '../../src/sim/statecraftData';
+import { type OrderId } from '../../src/sim/statecraftData';
 import { availableTechs, playerScience } from '../../src/sim/tech';
 import { TECH_IDS, type TechId, techDef } from '../../src/sim/techData';
 
@@ -73,7 +73,7 @@ import {
   empireGlance,
   faithDoorGate,
   faithFigure,
-  governmentWords,
+  reformPriceWords,
   greyedLabel,
   leaderWords,
   panelLabel,
@@ -313,18 +313,19 @@ describe('the draft meter', () => {
     const state = bench();
     const player = seatOf(state);
     town(state, 4, 4);
-    player.statecraft.drafts = 5;
+    player.statecraft.tier = 1;
+    player.statecraft.tierPicks = 1;
     player.culturePool = 30.6;
     bumpRevision(state);
     const glance = draftGlance(state, player);
-    const cost = draftCost(5);
+    const cost = draftCost(1, 1);
     expect(glance.cost).toBe(cost);
     expect(glance.banked).toBe(30);
     expect(glance.fraction).toBeCloseTo(30.6 / cost);
     expect(glance.turns).toBe(turnsToFill(cost - 30.6, readEmpire(state, 0).totals.culture));
     // The turns are on the line, beside the draft's bar; the detail names the tier.
     expect(draftFigures(glance)).toBe(`30/${cost}`);
-    expect(draftTierWords(glance)).toBe('Tier 5');
+    expect(draftTierWords(glance)).toBe('Tier I');
   });
 
   it('quotes the price the seat pays, discounts included (Magisterial batch MG5, Rule input 1)', () => {
@@ -333,38 +334,38 @@ describe('the draft meter', () => {
     const state = bench();
     const player = seatOf(state);
     town(state, 4, 4);
-    player.statecraft.drafts = 5;
+    player.statecraft.tier = 1;
+    player.statecraft.tierPicks = 1;
     player.culturePool = 30;
     const door = 'commerceOpenMarket' as OrderId;
     player.statecraft.orders.push(door);
     player.statecraft.slots.push({ card: door, sealedUntil: state.turn });
     bumpRevision(state);
     const glance = draftGlance(state, player);
-    const cost = Math.floor((draftCost(5) * 85) / 100);
-    expect(cost).toBeLessThan(draftCost(5));
+    const cost = Math.floor((draftCost(1, 1) * 85) / 100);
+    expect(cost).toBeLessThan(draftCost(1, 1));
     expect(glance.cost).toBe(cost);
     expect(glance.cost).toBe(nextDraftCost(state, player));
     expect(glance.fraction).toBeCloseTo(30 / cost);
     expect(draftFigures(glance)).toBe(`30/${cost}`);
   });
 
-  it('names the tier and the next tier a government is offered at', () => {
+  it('names the tier and the price a Reform would move the next draft to', () => {
     const state = solo();
     const player = seatOf(state);
-    player.statecraft.drafts = 5;
+    player.statecraft.tier = 1;
     const glance = draftGlance(state, player);
-    const next = GOVERNMENT_TIERS.find((tier) => tier > 5)!;
-    expect(glance.tier).toBe(5);
-    expect(glance.nextGovernment).toBe(next);
-    expect(tierWords(glance)).toBe(`Tier 5 · next government at ${next}`);
-    // The open line prints the next government on a line of its own.
-    expect(governmentWords(glance)).toBe(`next government at ${next}`);
-    // Past the last government there is nothing more to name.
-    player.statecraft.drafts = GOVERNMENT_TIERS[GOVERNMENT_TIERS.length - 1]! + 1;
+    expect(glance.tier).toBe(1);
+    expect(glance.afterReform).toBe(draftCost(2, 0));
+    expect(tierWords(glance)).toBe('Tier I · 240 after a Reform');
+    // The open line prints the price on a line of its own.
+    expect(reformPriceWords(glance)).toBe('240 after a Reform');
+    // Leaving Tier IV changes no price, so there is nothing more to name.
+    player.statecraft.tier = 4;
     const late = draftGlance(state, player);
-    expect(late.nextGovernment).toBeNull();
-    expect(tierWords(late)).toBe(`Tier ${late.tier}`);
-    expect(governmentWords(late)).toBe('');
+    expect(late.afterReform).toBeNull();
+    expect(tierWords(late)).toBe('Tier IV');
+    expect(reformPriceWords(late)).toBe('');
   });
 
   it('titles the line with the board’s tooltip: Statecraft, the next draft and the key', () => {

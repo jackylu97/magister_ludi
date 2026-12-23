@@ -47,7 +47,9 @@ describe('determinism', () => {
       for (let turn = 0; turn < 60; turn++) {
         // Answer everything Statecraft is owed, then slot, unslot and re-slot.
         if (player.statecraft.pendingOrder) {
-          send({ type: 'chooseOrder', playerId: 0, optionIndex: 0 } as Command);
+          // Three hands a tier, then a Reform, which opens the next government.
+          if (player.statecraft.tierPicks > 2) send({ type: 'reform', playerId: 0 });
+          else send({ type: 'chooseOrder', playerId: 0, optionIndex: 0 } as Command);
         }
         if (player.statecraft.pendingGovernment) {
           send({ type: 'adoptGovernment', playerId: 0, choiceIndex: 1 } as Command);

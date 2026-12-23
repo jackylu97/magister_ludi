@@ -87,7 +87,7 @@ import {
   BANDS,
   DECK_FILE_ORDERS,
   DECK_WORDS,
-  TIER_LADDER,
+  LAST_BAND,
   ORDER_IDS,
   isCardType,
   orderDef,
@@ -595,10 +595,9 @@ function seated(seed = 11): Game {
   });
 }
 
-/** Opens every band for this seat: the ladder's last rung and the last age. */
+/** Opens every band for this seat: the last tier and the last age. */
 function openEveryBand(player: Player): void {
-  // The last rung of the ladder, which opens band 4 (Tier IV).
-  player.statecraft.drafts = TIER_LADDER[TIER_LADDER.length - 1]!.drafts;
+  player.statecraft.tier = LAST_BAND;
   for (const tech of TECH_IDS) {
     if (techDef(tech).age === 4 && !player.techsResearched.includes(tech)) {
       player.techsResearched.push(tech as TechId);

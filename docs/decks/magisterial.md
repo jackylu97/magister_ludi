@@ -72,7 +72,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 
 ## Tier I
 
-**Doctrines,** offered with the tier-4 governments:
+**Doctrines,** offered with the tier-1 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -104,7 +104,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Friends of Khufu** | uncommon | implemented | A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns. | Economic |
 ## Tier II
 
-**Doctrines,** offered with the tier-10 governments:
+**Doctrines,** offered with the tier-2 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -143,7 +143,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Vizierate** | uncommon | implemented | Unlocks The Vizier's Hall. It gives +1 engineer renown a turn and +30% production while its town queues two or more items. | Economic |
 ## Tier III
 
-**Doctrines,** offered with the tier-18 governments:
+**Doctrines,** offered with the tier-3 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -173,7 +173,7 @@ Tiers III and IV have no Military cards. Earlier tiers and the partner deck supp
 
 ## Tier IV
 
-**Doctrines,** offered with the tier-26 governments:
+**Doctrines,** offered with the tier-4 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|

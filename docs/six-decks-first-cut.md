@@ -62,11 +62,13 @@ The fifteen paired leaders each draw from a different pair of decks. Ibn Battuta
 | Band | Government tier | Proposed unlock | Baseline chairs | Purpose |
 |---|---|---|---|---|
 | Early (Tier 0) | Chiefdom / tier 0 | Start | 3 | Establish a direction; accessible foundations, including early rares where available. |
-| Middle (Tier I) | Government I | Regular draft count 4 | 5 | Add infrastructure, cross-type connections and tactical alternatives. |
-| Late (Tier II) | Government II | Regular draft count 10 | 6 | Add conversion engines, developed-city rewards and specialization. |
-| Advanced (Tier III) | Government III | Regular draft count 18 | 8 | Complete larger combinations; new uses for established assets. |
-| Final (Tier IV) | Government IV | Regular draft count 26 | 11 | Endgame cards: finishers, late engines and the decks' signatures at full size. |
-| Great Work (Tier V) | No new government | Regular draft count 34 | 11 | Commissions and immediate rewards for the endgame. |
+| Middle (Tier I) | Government I | Reform | 5 | Add infrastructure, cross-type connections and tactical alternatives. |
+| Late (Tier II) | Government II | Reform | 6 | Add conversion engines, developed-city rewards and specialization. |
+| Advanced (Tier III) | Government III | Reform | 8 | Complete larger combinations; new uses for established assets. |
+| Final (Tier IV) | Government IV | Reform | 11 | Endgame cards: finishers, late engines and the decks' signatures at full size. |
+| Great Work (Tier V) | No new government | Reform | 11 | Commissions and immediate rewards for the endgame. |
+
+2026-12-23: a seat opens a band by a Reform, no longer by its draft count (`docs/plans/draft-reform-2026-12-23.md`). The notes below give the draft counts used before that.
 
 **Band 4 and the chairs (deck implementation, foundation batch, 2026-10-12).** The deck sheets' Tier IV is band 4. Its rung sits at draft count 38, where the last governments are offered. There is no fifth research age, so band 4 asks for age 4, the same as band 3, and only the ladder rung separates them. The chairs are the user's ruling in `docs/decks/deck-design.md` "More chairs" (3 / 5 / 8 / 11, replacing 3 / 4 / 6 / 9); the fifth rung keeps eleven.
 

@@ -23,6 +23,7 @@ useFixtures();
  * the discipline of `aiDevotion.test.ts` and `aiCommerce.test.ts`.
  */
 
+import { paceAheadOf } from './draftPaceHelpers';
 import { describe, expect, it } from 'vitest';
 import { typedChiefdomInThisBlock } from './chiefdomHelpers';
 
@@ -87,6 +88,7 @@ import {
   rarityFirstOdds,
 } from '../../src/sim/statecraft/draft';
 import {
+  type Band,
   type CardEffect,
   type CardPaysEffect,
   DECK_IDS,
@@ -234,20 +236,6 @@ function effectsOf(id: OrderId): CardEffect[] {
   return orderDef(id).effects;
 }
 
-/** The hands a seat's culture buys over the horizon, walked as `draftsAhead` walks them. */
-function draftsAheadOf(state: GameState, player: Player): number {
-  const income = Math.max(0, foldEmpireRates(state, player.id).culturePerTurn ?? 0);
-  let budget = Math.max(0, player.culturePool) + income * HORIZON;
-  let drafts = 0;
-  while (drafts < HORIZON) {
-    const price = draftCostFor(state, player, player.statecraft.drafts + drafts);
-    if (price > budget) break;
-    budget -= Math.max(0, price);
-    drafts += 1;
-  }
-  return drafts;
-}
-
 /** Great people a turn, as `personRate` reads it. */
 function personRateOf(state: GameState, player: Player): number {
   return Math.max(0, renownPerTurn(state, player.id)) / Math.max(1, renownThreshold(state, player));
@@ -351,7 +339,7 @@ describe('the counts of the collection', () => {
     };
     const counted = explainCounted(probe, ctx);
     expect(counted.terms[0]!.value).toBe(player.statecraft.orders.length);
-    const ahead = draftsAheadOf(state, player);
+    const ahead = paceAheadOf(state, player).drafts;
     expect(ahead).toBeGreaterThan(0);
     expect(counted.terms[1]!.value).toBe(ahead);
   });
@@ -365,7 +353,7 @@ describe('the counts of the collection', () => {
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const [bonus] = effectsOf(UNIVERSAL_LIBRARY) as Extract<CardEffect, { kind: 'productionBonus' }>[];
-    const helpings = Math.min(bonus!.max!, player.statecraft.orders.length + draftsAheadOf(state, player));
+    const helpings = Math.min(bonus!.max!, player.statecraft.orders.length + paceAheadOf(state, player).drafts);
     const expected =
       voiceWeight(ctx, 'production') *
       (bonus!.percent / 100) *
@@ -383,7 +371,7 @@ describe('the counts of the collection', () => {
     const held = countOf(state, 0, '' as never, science!);
     expect(counted.terms[0]!.value).toBe(held);
     const open = player.decks.length + 1;
-    expect(counted.terms[1]!.value).toBe(Math.min(draftsAheadOf(state, player), Math.max(0, open - held)));
+    expect(counted.terms[1]!.value).toBe(Math.min(paceAheadOf(state, player).drafts, Math.max(0, open - held)));
   });
 
   it('counts the Doctrines to come at the adoptions ahead whose tier still has one to offer', () => {
@@ -391,15 +379,14 @@ describe('the counts of the collection', () => {
     player.decks = ['magisterial', 'dominion'] as never;
     const tier = GOVERNMENT_TIERS.find((rung) => doctrineBagFor(state, player, rung).length > 0);
     expect(tier).toBeDefined();
-    player.statecraft.drafts = tier! - 1;
+    player.statecraft.tier = (tier! - 1) as Band;
     player.culturePool = 5000;
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const [science] = effectsOf(PANDECTS) as CardPaysEffect[];
     const counted = explainCounted(science!, ctx);
-    const reach = player.statecraft.drafts + draftsAheadOf(state, player);
-    const offered = GOVERNMENT_TIERS.filter(
-      (rung) => rung > player.statecraft.drafts && rung <= reach && doctrineBagFor(state, player, rung).length > 0,
+    const offered = paceAheadOf(state, player).tiers.filter(
+      (rung) => doctrineBagFor(state, player, rung).length > 0,
     ).length;
     expect(offered).toBeGreaterThan(0);
     expect(counted.terms[1]!.value).toBe(offered);
@@ -469,7 +456,7 @@ describe('the moments', () => {
 
   it('prices no adoption for a seat past the last government tier', () => {
     const { state, player } = board([6]);
-    player.statecraft.drafts = GOVERNMENT_TIERS[GOVERNMENT_TIERS.length - 1]! + 1;
+    player.statecraft.tier = 4;
     bumpRevision(state);
     expect(scoreEffects(effectsOf(SED_FESTIVAL), valueContext(state, player))).toBe(0);
   });
@@ -514,7 +501,7 @@ describe('the moments', () => {
     const culture = Math.max(0, foldEmpireRates(state, 0).culturePerTurn ?? 0);
     expect(culture).toBeGreaterThan(0);
     const price = nextDraftCost(state, player);
-    const after = draftCostFor(state, player, player.statecraft.drafts + 1);
+    const after = draftCostFor(state, player, player.statecraft.tier, player.statecraft.tierPicks + 1);
     // Each firing in full, times the pace of drafting (bot batch BP4).
     const science = valueOfYields({ science: Math.floor(0.5 * price) }, ctx);
     expect(scoreEffects(effectsOf(UNWRITTEN_CHAPTER), ctx)).toBeCloseTo((culture / after / 2) * science, 10);
@@ -526,7 +513,7 @@ describe('the moments', () => {
     const { state, player } = board([6]);
     const ctx = valueContext(state, player);
     const culture = Math.max(0, foldEmpireRates(state, 0).culturePerTurn ?? 0);
-    const after = draftCostFor(state, player, player.statecraft.drafts + 1);
+    const after = draftCostFor(state, player, player.statecraft.tier, player.statecraft.tierPicks + 1);
     // The hand's culture in full, times the pace of passing (bot batch BP4).
     const hand = valueOfYields({ culture: nextDraftCost(state, player) }, ctx);
     expect(scoreEffects(effectsOf(SECOND_SITTING), ctx)).toBeCloseTo((culture / after / 2) * hand, 10);
@@ -548,7 +535,7 @@ describe('the hand', () => {
     const base = Math.max(HAND_POSITIONS, offerSize(state, 0, 'order'));
     const wider = Math.min(RULES.offers.max, base + 2);
     // The hands in force on average over the horizon (`handsInForce`, batch DT19b).
-    const expected = (draftsAheadOf(state, player) / 2) * hand * widerShare(base, wider);
+    const expected = (paceAheadOf(state, player).drafts / 2) * hand * widerShare(base, wider);
     expect(expected).toBeGreaterThan(0);
     expect(scoreEffects([rider!], ctx)).toBeCloseTo(expected, 10);
   });
@@ -568,7 +555,7 @@ describe('the hand', () => {
       const ctx = valueContext(state, player);
       const hand = explainLump({ culture: nextDraftCost(state, player) }, ctx).total;
       // The hands in force on average over the horizon (`handsInForce`, batch DT19b).
-      const pace = draftsAheadOf(state, player) / 2;
+      const pace = paceAheadOf(state, player).drafts / 2;
       const base = Math.max(HAND_POSITIONS, offerSize(state, 0, 'order'));
       return {
         worth: scoreEffects(effectsOf(HALL_OF_WONDERS), ctx),
@@ -787,6 +774,7 @@ describe('the grants', () => {
     // A seat of two decks, so four decks are foreign to it.
     player.decks = ['magisterial', 'dominion'] as never;
     player.statecraft.drafts = 12;
+    player.statecraft.tier = 2;
     bumpRevision(state);
     const ctx = valueContext(state, player);
     let expected = 0;
@@ -886,7 +874,7 @@ describe('the commissions', () => {
     const ctx = valueContext(state, player);
     const appraisal = explainCommission(ROLL_OF_THE_SENATE, ctx)!;
     const remaining = 8 - player.statecraft.orders.length;
-    const rate = draftsAheadOf(state, player) / HORIZON;
+    const rate = paceAheadOf(state, player).drafts / HORIZON;
     const turns = Math.min(HORIZON, Math.max(1, Math.ceil(remaining / rate)));
     expect(appraisal.terms[1]!.value).toBeCloseTo(delayDiscount(turns, ctx), 10);
     expect(appraisal.terms[1]!.label).toContain('more Orders');
@@ -927,7 +915,7 @@ describe('the commissions', () => {
     player.statecraft.orders.push(POLEMARCH);
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const rate = draftsAheadOf(state, player) / HORIZON;
+    const rate = paceAheadOf(state, player).drafts / HORIZON;
     const turns = Math.min(HORIZON, Math.max(1, Math.ceil((20 - player.statecraft.orders.length) / rate)));
     const waiting = explainCommission(GOLDEN_BULL, ctx)!.terms[1]!;
     expect(waiting.label).toContain('more Orders');
@@ -949,7 +937,7 @@ describe('the commissions', () => {
     const ctx = valueContext(state, player);
     // The Golden Bull is a Wildcard card, so it fills no typed chair, and the
     // Economic chair still waits for a new card at the drafting pace.
-    const rate = draftsAheadOf(state, player) / HORIZON;
+    const rate = paceAheadOf(state, player).drafts / HORIZON;
     const turns = Math.min(HORIZON, Math.max(1, Math.ceil((20 - player.statecraft.orders.length) / rate)));
     const waiting = explainCommission(GOLDEN_BULL, ctx)!.terms[1]!;
     expect(waiting.label).toContain('more Orders');
@@ -1146,7 +1134,7 @@ describe('the culture purse under Magnificence', () => {
     // The wonder's own technology, so the purchase gate asks only the bank.
     player.techsResearched.push('divination' as never);
     player.gold = 0;
-    player.statecraft.drafts = 20;
+    player.statecraft.tier = 3;
     player.culturePool = nextDraftCost(state, player) - 1;
     if (held) hold(state, 0, MAGNIFICENCE);
     bumpRevision(state);
@@ -1240,6 +1228,7 @@ describe('the two Doctrines that change what an Order hand deals', () => {
     const { state, player } = board([8, 6, 6]);
     player.decks = ['magisterial', 'dominion'] as never;
     player.statecraft.drafts = 12;
+    player.statecraft.tier = 2;
     player.culturePool = 400;
     bumpRevision(state);
     return { state, player };
@@ -1257,7 +1246,7 @@ describe('the two Doctrines that change what an Order hand deals', () => {
 
   /** The hands whose cards are in force on average over the horizon (`handsInForce`). */
   function handsInForce(state: GameState, player: Player): number {
-    return draftsAheadOf(state, player) / 2;
+    return paceAheadOf(state, player).drafts / 2;
   }
 
   it('prices The Hospitium at the hands it buys times what the foreign third card adds', () => {
@@ -1282,9 +1271,9 @@ describe('the two Doctrines that change what an Order hand deals', () => {
     // A hand this late costs more than the horizon's culture, so the seat buys none.
     const idle = seatBuyingHands();
     idle.player.culturePool = 0;
-    idle.player.statecraft.drafts = 300;
+    idle.player.statecraft.tier = 5;
     bumpRevision(idle.state);
-    expect(draftsAheadOf(idle.state, idle.player)).toBe(0);
+    expect(paceAheadOf(idle.state, idle.player).drafts).toBe(0);
     expect(scoreEffects(row, valueContext(idle.state, idle.player))).toBe(0);
   });
 
@@ -1365,19 +1354,20 @@ describe('the two Doctrines that change what an Order hand deals', () => {
     // hold these two Doctrines, whose prices walk the hand The Golden Bull is in.
     const { state, player } = seatBuyingHands();
     player.statecraft.drafts = 12;
+    player.statecraft.tier = 2;
     const bull = orderDef(GOLDEN_BULL);
-    const tierFour = GOVERNMENT_IDS.find((id) => governmentDef(id).tier === 4) as GovernmentId;
+    const tierFour = GOVERNMENT_IDS.find((id) => governmentDef(id).tier === 1) as GovernmentId;
     player.statecraft.government = tierFour;
     bumpRevision(state);
     const near = valueContext(state, player);
-    expect(doctrineBagFor(state, player, 4)).toContain(HOSPITIUM);
+    expect(doctrineBagFor(state, player, 1)).toContain(HOSPITIUM);
     expect(expectedHandBags(state, player, true).flat()).toContain(GOLDEN_BULL);
     expect(Number.isFinite(scoreEffects(doctrineDef(HOSPITIUM).effects, near))).toBe(true);
     expect(Number.isFinite(explainCardEffects(GOLDEN_BULL, bull.effects, valueContext(state, player)).total)).toBe(true);
 
-    player.statecraft.government = GOVERNMENT_IDS.find((id) => governmentDef(id).tier === 10) as GovernmentId;
+    player.statecraft.government = GOVERNMENT_IDS.find((id) => governmentDef(id).tier === 2) as GovernmentId;
     bumpRevision(state);
-    expect(doctrineBagFor(state, player, 10)).toContain(JINSHI);
+    expect(doctrineBagFor(state, player, 2)).toContain(JINSHI);
     expect(Number.isFinite(scoreEffects(doctrineDef(JINSHI).effects, valueContext(state, player)))).toBe(true);
   });
 

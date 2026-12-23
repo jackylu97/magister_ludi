@@ -139,7 +139,7 @@ describe('Dominion D1 — earning a rank is a moment', () => {
     const player = playerById(state, 0)!;
     // Far up the ladder, so the culture paid stays in the pool rather than
     // buying a draft at once.
-    player.statecraft.drafts = 25;
+    player.statecraft.tier = 3;
     const warrior = createUnit(state, 0, 'warrior', 6, 4);
     const science = player.sciencePool;
     const culture = player.culturePool;

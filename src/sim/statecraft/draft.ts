@@ -2,9 +2,9 @@
  * **The draft** — the ladder, the pools, the offers, the rerolls and the
  * governments. The chairs and the slots are in `council.ts`.
  *
- * Culture fills an escalating meter. Each fill advances the draft count.
- * A government milestone replaces the regular Order hand with a charter.
- * Adopting swaps the chairs, re-seats the cards that fit the new ones,
+ * Culture fills a meter, and each fill deals an Order hand. The seat takes a
+ * card, passes, or Reforms: a Reform gives up the hand, offers the next tier's
+ * governments and makes later drafts dearer. Adopting swaps the chairs, re-seats the cards that fit the new ones,
  * lifts every seal and opens a Doctrine offer of
  * the government's tier from the seat's decks. All of it is `state.rng` at the
  * moment an offer opens, an ordinary command to spend it, and both halves in
@@ -56,7 +56,7 @@ import {
   smallSetOrdersForDecks,
   STARTING_GOVERNMENT,
   STATECRAFT,
-  bandTierAt,
+  LAST_BAND,
   doctrineDef,
   governmentDef,
   governmentsAtTier,
@@ -95,49 +95,52 @@ import { bumpEconomy } from '../slate';
 
 const METER = STATECRAFT.meter;
 
+/** The last tier that has governments. Tier V has none and keeps this tier's price. */
+const LAST_GOVERNMENT_TIER = GOVERNMENT_TIERS[GOVERNMENT_TIERS.length - 1] ?? 0;
+
 // --- the ladder's arithmetic ------------------------------------------------
 
 /**
- * What the `n`-th draft costs, in culture. `n` is the number already taken, so
- * the opening draft is `draftCost(0)`.
+ * What a draft costs, in culture: `picks` is the number of hands already bought
+ * in this tier, so the first hand of a tier is `draftCost(tier, 0)`.
  *
- * Escalates by **draft count only, never by city count** — Entry I's third
- * commitment, restated by Entry XV: authority is the only lawful width tax, and
- * a civic cost that grew with the empire would be a second one wearing a hat.
- * The shape is `base + linear·n + n^exp`, which is `growthThreshold`'s shape one
- * scale out, floored for the same reason: a pool of whole numbers wants a whole
- * threshold, or a fraction banked forever eventually decides a draft turn nobody
- * can account for.
+ * Two curves (the user, 2026-12-23, `docs/plans/draft-reform-2026-12-23.md`):
+ * the price rises slowly inside a tier, and each Reform multiplies it. So a seat
+ * that Reforms too early cannot afford the next hand, and nothing else needs to
+ * stop it.
+ *
+ * Tier V keeps the Tier IV price, because the last Reform is the culture route
+ * into the last age and brings no chairs.
+ *
+ * It never reads the number of towns: authority is the only cost that grows
+ * with the size of an empire.
  */
-export function draftCost(drafts: number): number {
-  const n = Math.max(0, Math.floor(drafts));
-  return Math.floor(METER.costBase + METER.costLinear * n + n ** METER.costExponent);
+export function draftCost(tier: number, picks: number): number {
+  const priced = Math.min(Math.max(0, Math.floor(tier)), LAST_GOVERNMENT_TIER);
+  const bought = Math.max(0, Math.floor(picks));
+  return Math.round((METER.start * METER.step ** priced * (100 + METER.growthPercent * bought)) / 100);
 }
 
 /**
- * **What a draft costs this empire, in culture** (Magisterial batch MG5, The
- * Open Door; the triage's reading 12). `drafts` is the number already taken,
- * as for `draftCost`, and defaults to the seat's own count, so the default is
- * the price of the next hand.
+ * **What a draft costs this empire, in culture**, with its cards' discounts:
+ * every `draftCost` rule its cards carry (The Open Door). The percentages add
+ * together first, and the price is taken once and rounded down. A price never
+ * goes below nothing.
  *
- * The ladder's figure (`draftCost`) with the empire's discounts on it: every
- * `draftCost` rule its cards carry. The percentages add together first, and
- * the price is taken once and rounded down, so two discounts of 15% take 30%
- * off. A price never goes below nothing.
+ * `tier` and `picks` default to the seat's own, so the default is the price of
+ * the next hand. A caller that plans ahead passes other values.
  *
  * This is the one reader of the rule. Every place that charges, prints or
- * plans the price of a hand asks it here: `planDraft` (and through it
- * `settleDraft`, `draftExhausted` and `draftSettledBy`), the top bar, the
- * empire drawer, the statecraft screen and the bots. Only the price changes:
- * the draft count, the tiers at which governments are offered and the pity
- * a pass buys do not move.
+ * plans the price of a hand asks it here: `planDraft`, a Reform with no hand on
+ * the table, the top bar, the empire drawer, the Council screen and the bots.
  */
 export function draftCostFor(
   state: GameState,
   player: Player,
-  drafts: number = player.statecraft.drafts,
+  tier: number = player.statecraft.tier,
+  picks: number = player.statecraft.tierPicks,
 ): number {
-  const base = draftCost(drafts);
+  const base = draftCost(tier, picks);
   let percent = 0;
   for (const line of cardRulePercent(state, player.id, 'draftCost')) percent += line.percent;
   if (percent === 0) return base;
@@ -511,8 +514,20 @@ export interface GovernmentOffer {
  * pool, exactly as it did before this system existed.
  */
 export interface PlayerStatecraft {
-  /** Drafts taken. **This is the tier.** */
+  /**
+   * Hands dealt this game, free hands left out. It chooses what the third
+   * position of a hand is dealt from (`thirdPositionOf`) and nothing else. It
+   * opens no tier.
+   */
   drafts: number;
+  /**
+   * **The seat's tier**, 0 to 5: the one tier its hands are dealt from, and the
+   * step its price stands on. Raised by a Reform (`reformAt`) and by nothing
+   * else.
+   */
+  tier: Band;
+  /** Hands bought with culture in this tier. Each one raises the price. A Reform sets it to 0. */
+  tierPicks: number;
   government: GovernmentId;
   /** Every Order held, in the order they were drafted. Each is held once. */
   orders: OrderId[];
@@ -570,8 +585,6 @@ export interface PlayerStatecraft {
   freeRerolls?: number;
   /** Free Order drafts waiting for the player to finish a hand or unlock more cards. */
   waitingOrderOffers?: number;
-  /** Age rewards follow the regular draft ladder when the current hand closes. */
-  waitingLadderDrafts?: number;
   /**
    * **What each growing card has watched happen** — the counters the scaling
    * family reads (`docs/history/doctrine-ideas.md`, ruled 2026-09-04).
@@ -719,6 +732,8 @@ export interface PlayerStatecraft {
 export function newPlayerStatecraft(): PlayerStatecraft {
   return {
     drafts: 0,
+    tier: 0,
+    tierPicks: 0,
     government: STARTING_GOVERNMENT,
     orders: [],
     slots: slotLayout(STARTING_GOVERNMENT).map(() => null),
@@ -939,8 +954,8 @@ export function commissionFulfilledTurn(sc: PlayerStatecraft, id: OrderId): numb
  * **The draw's source, replacing `poolOfGovernment`** (kept in
  * `statecraftData.ts` for the retired shelves, read by nothing live). A
  * government's pool used to be replaced whole on adoption. A seat's decks never
- * change, so an adoption now buys chairs, and the draft count chooses which
- * band of these decks is dealt (`currentBandOf`). This
+ * change, so an adoption now buys chairs, and the seat's tier chooses which
+ * band of these decks is dealt (`dealtBandOf`). This
  * list is every band at once and does **not** take out held cards: it is the
  * shape of the seat's shelf, which the bot's margin and the Compendium ask
  * about. The bag a hand is actually dealt from is `eligibleFor`.
@@ -965,7 +980,7 @@ export function isRainbowSeat(player: Player): boolean {
  * **The seat's research age**: the highest age among its technologies,
  * floored at one (`highestAge` answers one for an empty list). Since the
  * user's ruling of 2026-10-17 the age plays no part in which band is dealt
- * (`currentBandOf`). One deal rule still reads it: a row's own `fromAge`
+ * (`dealtBandOf`). One deal rule still reads it: a row's own `fromAge`
  * (`eligibleFor`), which only retired rows carry today.
  */
 export function researchAgeOf(player: Player): TechAge {
@@ -973,36 +988,22 @@ export function researchAgeOf(player: Player): TechAge {
 }
 
 /**
- * **The band this seat's hands are dealt from**: the band whose rung of the
- * draft ladder its draft count has reached (`bandTierAt`). The draft count is
- * the only input. The research age plays no part (the user's ruling of
- * 2026-10-17, `docs/flags.md` (eeeeeee): *"lets remove the research age
- * altogether"*). This replaces the rule of 2026-09-16, under which a band also
- * needed the research age one above it, so that Tier I waited for age 2.
+ * **The band this seat's hands are dealt from**: the seat's own tier, or Tier V
+ * for everybody once the last age is open.
  *
- * Only this band is dealt (the user's ruling of 2026-10-13,
- * `docs/decks/deck-design.md`, "Only the current band is dealt"). When a new
- * band opens, the earlier bands leave the draw for good. Band 0 is the band at
- * zero drafts, so there is always an answer. The answer is never widened when
- * the band has nothing left to deal: an empty current band is a real state,
- * and `draftExhausted` reads it.
+ * Only this band is dealt (the user's ruling of 2026-10-13). When a seat
+ * Reforms, the earlier band leaves the draw for good. The answer is never
+ * widened when the band has nothing left to deal: `draftExhausted` reads that.
  *
- * `drafts` defaults to the seat's own count. A caller asking about the *next*
- * draft passes that draft's number, because the count is raised before the
- * next hand is dealt (`settleDraft`) and the draft that reaches a new rung is
- * already dealt from the new band.
+ * `tier` defaults to the seat's own. A caller asking about a later tier passes it.
  */
-export function dealtBandOf(state: GameState, player: Player, drafts: number = player.statecraft.drafts): Band {
-  return greatWorkOpen(state) ? 5 : currentBandOf(player, drafts);
-}
-
-export function currentBandOf(player: Player, drafts: number = player.statecraft.drafts): Band {
-  return bandTierAt(drafts);
+export function dealtBandOf(state: GameState, player: Player, tier: number = player.statecraft.tier): Band {
+  return greatWorkOpen(state) ? LAST_BAND : (Math.min(LAST_BAND, tier) as Band);
 }
 
 /**
  * **The bag a hand is dealt from**: the seat pool narrowed to the seat's
- * current band (`currentBandOf`), minus everything already held (the
+ * current band (`dealtBandOf`), minus everything already held (the
  * minus-held half is Entry XV's), in file order. Cards of earlier bands are
  * not dealt once a later band has opened (the user's ruling of 2026-10-13),
  * unless the row names a later last band (`OrderDef.lastBand`, Double Time),
@@ -1011,9 +1012,8 @@ export function currentBandOf(player: Player, drafts: number = player.statecraft
  * (the ruling of 2026-09-06, for the bead Orders of the last age). Only
  * retired rows carry it today, so it holds no live card back.
  *
- * `drafts` defaults to the seat's own count. The exhaustion check and the
- * bot's reading of the next hand pass the next draft's number, so that they
- * ask about the same band that draft will be dealt from.
+ * `tier` defaults to the seat's own. A caller asking about the tier after a
+ * Reform passes it.
  *
  * Empty is a real answer and the one the exhausted-pool rule reads
  * (`draftExhausted`): a seat that holds everything its current band can deal
@@ -1023,14 +1023,14 @@ export function currentBandOf(player: Player, drafts: number = player.statecraft
 export function eligibleFor(
   state: GameState,
   player: Player,
-  drafts: number = player.statecraft.drafts,
+  tier: number = player.statecraft.tier,
 ): OrderId[] {
-  return deckPoolOf(state, player).filter(dealGateFor(state, player, drafts));
+  return deckPoolOf(state, player).filter(dealGateFor(state, player, tier));
 }
 
 /**
  * **Whether a row may be dealt to this seat now**, every gate but the deck:
- * not held, in the band the draft count has reached, and past the row's own
+ * not held, in the band of the seat's tier, and past the row's own
  * gates. `eligibleFor` asks it of the seat pool, and the foreign-card grant
  * asks it of the decks the seat does not hold (`foreignCardBag`, Magisterial
  * batch MG14), so both deal by one rule.
@@ -1039,10 +1039,10 @@ export function eligibleFor(
  * band, the age, the tended-work and levy unlocks) are read once per bag, not
  * once per row.
  */
-function dealGateFor(state: GameState, player: Player, drafts: number): (id: OrderId) => boolean {
+function dealGateFor(state: GameState, player: Player, tier: number): (id: OrderId) => boolean {
   const sc = player.statecraft;
   const age = researchAgeOf(player);
-  const band = dealtBandOf(state, player, drafts);
+  const band = dealtBandOf(state, player, tier);
   const held = new Set(sc.orders);
   // Asked once: whether the seat holds a tended-work unlock decides every card
   // marked "Needs tended land" (`OrderDef.needsTendedWork`) at once, and
@@ -1083,16 +1083,14 @@ function dealGateFor(state: GameState, player: Player, drafts: number): (id: Ord
  *
  * A seat that holds every deck has an empty bag.
  *
- * `drafts` defaults to the seat's own count. The bots' reading of the next hand
- * passes the next draft's number, as `eligibleFor` takes it, because that draft may
- * reach a new band.
+ * `tier` defaults to the seat's own, as in `eligibleFor`.
  */
 export function foreignCardBag(
   state: GameState,
   player: Player,
-  drafts: number = player.statecraft.drafts,
+  tier: number = player.statecraft.tier,
 ): OrderId[] {
-  const dealt = dealGateFor(state, player, drafts);
+  const dealt = dealGateFor(state, player, tier);
   const live = (state.smallDecks === true ? [...ORDER_IDS, ...SMALL_SET_ORDER_IDS] : ORDER_IDS).filter((id) => orderIsDealt(id));
   return positionBag(live, { kind: 'foreign' }, player.decks).filter(dealt);
 }
@@ -1602,10 +1600,9 @@ export function drawOrderOptions(
  * written down: the estimate reads a rainbow hand as slightly better than any
  * one pair of decks would deal. The count read is the *next* draft's when no
  * hand is on the table (`sc.drafts + 1`), and the standing hand's positions
- * when one is — the same rule the deal keeps. The count chooses the band as
- * well as the positions, since only the current band is dealt.
+ * when one is — the same rule the deal keeps.
  *
- * A `foreign` position's bag is `foreignCardBag` at the same count (batch DT10). When
+ * A `foreign` position's bag is `foreignCardBag` (batch DT10). When
  * `foreignThird` is given, the answer is about the next hand with or without The
  * Hospitium, whatever the seat holds and whatever hand is on the table. That is how
  * the bots price the card.
@@ -1618,11 +1615,8 @@ export function expectedHandBags(
 ): OrderId[][] {
   const sc = player.statecraft;
   const standing = foreignThird === undefined ? sc.pendingOrder?.positions : undefined;
-  // A charter milestone advances the ladder but has no Order hand. Forecast
-  // the next actual hand, including its third position and band.
-  let drafts = standing ? sc.drafts : sc.drafts + 1;
-  if (!standing) while (GOVERNMENT_TIERS.includes(drafts)) drafts++;
-  const eligible = eligibleFor(state, player, drafts);
+  const drafts = standing ? sc.drafts : sc.drafts + 1;
+  const eligible = eligibleFor(state, player);
   if (eligible.length === 0) return [];
   const size = offerSize(state, player.id, 'order');
   const bags: OrderId[][] = [];
@@ -1640,7 +1634,7 @@ export function expectedHandBags(
   for (const position of positions.slice(0, size)) {
     let bag = anyDeck;
     if (position !== 'anyDeck') {
-      const pool = position.kind === 'foreign' ? foreignCardBag(state, player, drafts) : eligible;
+      const pool = position.kind === 'foreign' ? foreignCardBag(state, player) : eligible;
       bag = positionBag(pool, position, player.decks);
     }
     bags.push(bag.length > 0 ? bag : eligible);
@@ -1717,20 +1711,16 @@ export function drawOrderOffer(state: GameState, player: Player, reroll = false)
  * say so. Derived, never stored: the culture stays in the pool and the day a
  * band opens or a card is added the draft simply happens.
  *
- * The bag asked about is the one the waiting draft would be dealt from, at
- * that draft's own count (`plan.tier`). The count is raised before the hand is
- * dealt, so a draft that reaches a new rung of the ladder is dealt from the new
- * band. Asking at the old count would read the old band, and since only the
- * current band is dealt, a seat that had emptied the old band just below a rung
- * would never reach the rung at all.
+ * The seat can still Reform out of an empty tier (`reformError`), for the price
+ * of the draft it cannot be dealt.
  */
 export function draftExhausted(state: GameState, player: Player): boolean {
   if (player.barbarian) return false;
   const sc = player.statecraft;
   if (sc.pendingOrder !== undefined || sc.pendingDoctrine !== undefined) return false;
   const plan = planDraft(state, player);
-  if (plan === null || plan.offersGovernment) return false;
-  return eligibleFor(state, player, plan.tier).length === 0;
+  if (plan === null) return false;
+  return eligibleFor(state, player).length === 0;
 }
 
 /**
@@ -1829,12 +1819,8 @@ export function drawDoctrineOffer(
 export interface DraftPlan {
   /** Culture the pool gives up: the threshold exactly. */
   cost: number;
-  /** What the empire's tier becomes. */
-  tier: number;
   /** Culture left over, which stays in the pool toward the draft after this. */
   overflow: number;
-  /** True when this draft is one the ladder offers a government at. */
-  offersGovernment: boolean;
 }
 
 export function planDraft(
@@ -1843,73 +1829,120 @@ export function planDraft(
   culture = player.culturePool,
 ): DraftPlan | null {
   const cost = nextDraftCost(state, player);
-  if (culture < cost) return null;
-  const tier = player.statecraft.drafts + 1;
-  return {
-    cost,
-    tier,
-    overflow: culture - cost,
-    offersGovernment: GOVERNMENT_TIERS.includes(tier),
-  };
+  return culture < cost ? null : { cost, overflow: culture - cost };
 }
 
 /** What a draft did, for the line the interface announces it in. */
-export type DraftCompletion =
-  | { tier: number; offer: OrderOffer; government: null }
-  | { tier: number; offer: null; government: GovernmentOffer };
+export interface DraftCompletion {
+  offer: OrderOffer;
+}
 
 /**
- * Spends one fill of the meter: the tier climbs, the pool keeps the overflow,
- * and an offer is dealt from `state.rng`.
+ * Spends one fill of the meter: the pool keeps the overflow and a hand is dealt
+ * from `state.rng`.
  *
  * **The one completion routine for the culture bucket** (Entry XVIII.1), used by
- * both the end-of-turn phase and the windfall wrapper below — extracted, never
- * duplicated, so the two paths cannot drift on what a draft costs, what it deals
- * or what it banks.
+ * both the end-of-turn phase and the windfall wrapper below, so the two paths
+ * cannot differ on what a draft costs or deals.
  *
- * A draft is *not* taken while one is already outstanding. That is the same rule
- * `discoveryClaimError` states for ruins and it is here for the same reason: an
- * offer is a decision the player owes the game, and a second one dealt on top of
- * it would silently destroy the first. The culture stays in the pool and the
- * draft happens the moment the outstanding one is answered — which the phase
- * does, on the next resolution, with no state of its own to remember it by.
+ * No draft is dealt while an offer waits: a second one on top of it would
+ * destroy the first. The culture stays in the pool, and the draft happens when
+ * the waiting offer is answered.
  *
- * A government milestone banks a charter instead. Its one card draft is the
- * Doctrine hand drawn on adoption, when the new government is known. Banking
- * remains optional and does not block later turns.
+ * **The hand is bought here**, so the price rises here (`tierPicks`), whether
+ * the seat then takes a card, passes, or Reforms.
  */
-export function settleDraft(state: GameState, player: Player, waiveCost = false): DraftCompletion | null {
+export function settleDraft(state: GameState, player: Player): DraftCompletion | null {
   const sc = player.statecraft;
   if (sc.pendingOrder !== undefined || sc.pendingDoctrine !== undefined) return null;
-  const plan = planDraft(state, player, waiveCost ? nextDraftCost(state, player) : player.culturePool);
+  const plan = planDraft(state, player);
   if (!plan) return null;
-  // **An exhausted pool charges nothing** (the decks rework, D1a; the design
-  // doc's rule 7). Asked before a byte moves: the culture stays banked, the
-  // count stays where it is — a draft that dealt nothing was not a regular
-  // draft, so it advances neither the cadence nor the ladder — and the screen
-  // says why through `draftExhausted`. Nothing is written, so a seat whose
-  // decks have run dry serialises exactly as it did the turn before. The bag is
-  // read at this draft's own count, the one the hand below is dealt at; see
-  // `draftExhausted` for why the old count would be the wrong question.
-  if (!plan.offersGovernment && eligibleFor(state, player, plan.tier).length === 0) return null;
+  // **An exhausted pool charges nothing** (the design doc's rule 7). Asked before
+  // anything changes, so a seat whose tier has run dry serialises exactly as it
+  // did the turn before. The screen says why through `draftExhausted`.
+  if (eligibleFor(state, player).length === 0) return null;
 
-  if (!waiveCost) player.culturePool = plan.overflow;
+  player.culturePool = plan.overflow;
   // The banks are a line of the meters too — see `collectYields` (batch M3).
   bumpEconomy(state);
-  sc.drafts = plan.tier;
-  if (plan.offersGovernment) {
-    const government = { tier: plan.tier, options: governmentsAtTier(plan.tier) };
-    sc.pendingGovernment = government;
-    return { tier: plan.tier, offer: null, government };
-  }
+  sc.drafts += 1;
+  sc.tierPicks += 1;
   const offer = drawOrderOffer(state, player);
   // **The hand keeps its price** (Magisterial batch MG5; the triage's reading
   // 11): the culture just taken from the pool, for the cards that pay from it
   // when the hand is picked from or passed.
-  if (!waiveCost) offer.price = plan.cost;
+  offer.price = plan.cost;
   sc.pendingOrder = offer;
+  return { offer };
+}
 
-  return { tier: plan.tier, offer, government: null };
+// --- the Reform ---------------------------------------------------------------
+
+/** The tier a Reform would open, or `null` when there is none left to open. */
+export function nextTierOf(state: GameState, player: Player): Band | null {
+  const next = player.statecraft.tier + 1;
+  if (next > LAST_BAND) return null;
+  // Tier V is dealt to everybody once the last age is open, and it brings no
+  // government, so a Reform into it would buy nothing.
+  if (next > LAST_GOVERNMENT_TIER && greatWorkOpen(state)) return null;
+  return next as Band;
+}
+
+/**
+ * What a seat's first draft would cost after a Reform, discounts included. The
+ * offer sheet prints it on the Reform button, so the player sees the jump before
+ * the choice.
+ */
+export function draftCostAfterReform(state: GameState, player: Player): number {
+  const next = nextTierOf(state, player);
+  if (next === null || next > LAST_GOVERNMENT_TIER) return nextDraftCost(state, player);
+  return draftCostFor(state, player, next, 0);
+}
+
+/**
+ * Why this player cannot Reform, or `null` when they can.
+ *
+ * A Reform is an answer to an Order hand. The one other case is a tier with no
+ * cards left (`draftExhausted`): no hand can be dealt there, so the seat pays
+ * the price of the draft and Reforms with no hand on the table.
+ */
+export function reformError(state: GameState, playerId: number): string | null {
+  const player = playerById(state, playerId);
+  if (!player) return `No player with id ${String(playerId)}`;
+  if (player.barbarian) return `${player.name} has no government to reform`;
+  if (nextTierOf(state, player) === null) return 'There is no higher tier to open.';
+  // Two banked governments would leave the first one, and its Doctrine, unclaimed.
+  if (player.statecraft.pendingGovernment !== undefined) return 'Choose your waiting government before you Reform again.';
+  if (player.statecraft.pendingOrder === undefined && !draftExhausted(state, player)) {
+    return 'You can Reform when you have an Order hand to answer.';
+  }
+  return null;
+}
+
+/**
+ * **Reforms**: the seat gives up its hand and moves to the next tier
+ * (`docs/plans/draft-reform-2026-12-23.md`). The new tier's governments are
+ * offered, the old tier is not dealt again, and the price starts from the new
+ * tier's first step.
+ *
+ * It is not a pass, so it banks no pity and pays no pass rider.
+ *
+ * Validates nothing: the rule is `reformError`'s.
+ */
+export function reformAt(state: GameState, player: Player): GovernmentOffer | null {
+  const sc = player.statecraft;
+  const next = nextTierOf(state, player);
+  if (next === null) return null;
+  if (sc.pendingOrder !== undefined) delete sc.pendingOrder;
+  else player.culturePool -= nextDraftCost(state, player);
+  sc.tier = next;
+  // Tier V keeps the Tier IV price, count included (`draftCost`).
+  if (next <= LAST_GOVERNMENT_TIER) sc.tierPicks = 0;
+  bumpEconomy(state);
+  const options = governmentsAtTier(next);
+  if (options.length === 0) return null;
+  sc.pendingGovernment = { tier: next, options };
+  return sc.pendingGovernment;
 }
 
 /**
@@ -1923,8 +1956,7 @@ export function settleDraft(state: GameState, player: Player, waiveCost = false)
  * mid-turn register no refresh — the empire owes the player a *decision*, and
  * the End Turn blocker is what collects it.
  *
- * One payment advances one tier. A government can be kept for later, so
- * looping here could also deal the next Order before the player decides.
+ * One payment deals one hand. The player answers it before the next is dealt.
  */
 export function settleCultureWindfall(state: GameState, player: Player): DraftCompletion | null {
   const done = settleDraft(state, player);
@@ -1935,7 +1967,7 @@ export function settleCultureWindfall(state: GameState, player: Player): DraftCo
 /** What a lump of culture would complete, in words, or `null`. The card's preview. */
 export function draftSettledBy(state: GameState, player: Player, grant: number): string | null {
   const plan = planDraft(state, player, player.culturePool + grant);
-  return plan === null ? null : `tier ${plan.tier}`;
+  return plan === null ? null : 'an Order draft';
 }
 
 /**
@@ -1960,10 +1992,9 @@ export function draftSettledBy(state: GameState, player: Player, grant: number):
 export function runStatecraft(state: GameState): void {
   for (const player of state.players) {
     if (player.barbarian) continue;
-    const before = player.statecraft.drafts;
+    // `settleDraft` deals nothing over a free hand that has just opened.
     openWaitingOrderOffer(state, player);
-    // An earned ladder draft can itself have banked a government.
-    if (player.statecraft.drafts === before) settleDraft(state, player);
+    settleDraft(state, player);
     openWaitingDoctrineOffer(state, player);
   }
 }
@@ -2159,7 +2190,7 @@ export function payCardDrafted(state: GameState, player: Player, price?: number)
 /**
  * **Can a free Order draft open for this seat now?** (Dominion batch D5, The
  * New Code.) Not while a draft or a Doctrine offer is waiting, and not when
- * the seat's decks have nothing left to deal at its current draft count (the
+ * the seat's decks have nothing left to deal in its tier (the
  * triage's reading 16). The rider asks this before it rides, so its ten-turn
  * stamp is written only for a draft that opens.
  */
@@ -2168,7 +2199,7 @@ export function freeDraftCanOpen(state: GameState, playerId: number): boolean {
   if (!player || player.barbarian === true) return false;
   const sc = player.statecraft;
   if (sc.pendingOrder !== undefined || sc.pendingDoctrine !== undefined) return false;
-  return eligibleFor(state, player, sc.drafts).length > 0;
+  return eligibleFor(state, player).length > 0;
 }
 
 /**
@@ -2189,17 +2220,13 @@ export function openFreeDraft(state: GameState, player: Player): boolean {
 /** Earned hands wait behind the current decision. */
 export function grantOrderDrafts(state: GameState, player: Player, count: number): void {
   const sc = player.statecraft;
-  sc.waitingLadderDrafts = (sc.waitingLadderDrafts ?? 0) + count;
+  sc.waitingOrderOffers = (sc.waitingOrderOffers ?? 0) + count;
   openWaitingOrderOffer(state, player);
 }
 
 /** Deal one earned draft as soon as a hand can open. A pick or pass can release the next. */
 export function openWaitingOrderOffer(state: GameState, player: Player): void {
   const sc = player.statecraft;
-  if (sc.waitingLadderDrafts && settleDraft(state, player, true)) {
-    if (--sc.waitingLadderDrafts === 0) delete sc.waitingLadderDrafts;
-    return;
-  }
   if (!sc.waitingOrderOffers || !openFreeDraft(state, player)) return;
   if (--sc.waitingOrderOffers === 0) delete sc.waitingOrderOffers;
 }
@@ -2288,8 +2315,7 @@ export function drawDoctrinePositions(state: GameState, player: Player): HandPos
  *
  * The offer is **banked**, so the only questions are whether one is banked at
  * all and whether the index names one of its three. There is no tier check
- * beyond that: an empire that climbed to tier 9 holding an unclaimed tier-7
- * triple may still take it, which is exactly what "bankable" means.
+ * beyond that: a seat may put the choice off for as long as it likes.
  *
  * **A Doctrine offer that is waiting is answered first** (batch C3). An
  * adoption opens a Doctrine offer, and one written over a waiting offer (a

@@ -82,6 +82,8 @@ describe('the window', () => {
       expect(model.tier, id).toBe(governmentDef(id).tier);
       expect(model.caption, id).toContain(model.name);
     }
+    // The tier is a numeral, as on every card face.
+    expect(governmentBannerModel('councilOfElders').caption).toMatch(/tier I$/);
   });
 });
 

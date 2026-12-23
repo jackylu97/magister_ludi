@@ -2701,7 +2701,7 @@ function doctrineEntry(id: DoctrineId): CompendiumEntry {
       ? [
           ...row('Deck', decks),
           ...row('Tier', BAND_NUMERAL[def.band]),
-          ...row('Offered when you adopt', `a tier ${def.tier} government`),
+          ...row('Offered when you adopt', `a Tier ${BAND_NUMERAL[def.band]} government`),
           ...row('Needs', doctrineNeeds(def)),
         ]
       : [...row('Government tier', figure(def.tier)), ...lineRow(def)],

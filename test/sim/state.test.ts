@@ -706,8 +706,8 @@ describe("the research queue field", () => {
   it('uses the current save schema version', () => {
     // 286: town buildings for each age, the Altar and the Festival Court
     // renames, and no building needs another (the rulings of 2026-12-21).
-    // 287: government milestones skip the Order hand.
-    expect(SCHEMA_VERSION).toBe(287);
+    // 288: a Reform opens the next tier, and the draft count no longer does.
+    expect(SCHEMA_VERSION).toBe(288);
   });
 });
 

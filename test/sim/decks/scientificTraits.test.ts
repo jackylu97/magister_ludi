@@ -47,7 +47,6 @@ import { cardUnitStat, combatLineAmount } from '../../../src/sim/statecraft/eval
 import {
   type CardEffect,
   type OrderId,
-  TIER_LADDER,
   orderDef,
   orderIsDealt,
 } from '../../../src/sim/statecraftData';
@@ -461,7 +460,7 @@ describe('the charters', () => {
     });
     // It was in the opening hand until batch DS1 moved it from Tier 0 to
     // Tier I (`docs/plans/deck-simplification-2026-11-10.md`).
-    const tierOne = TIER_LADDER[1]!.drafts;
+    const tierOne = 1;
     expect(orderDef('theBronzeFoundersCharter').band).toBe(1);
     expect(eligibleFor(g.state, playerById(g.state, 0)!)).not.toContain('theBronzeFoundersCharter');
     expect(eligibleFor(g.state, playerById(g.state, 0)!, tierOne)).toContain('theBronzeFoundersCharter');

@@ -245,7 +245,7 @@ describe('an adoption under The Mixed Constitution', () => {
     const adopt = (last: OrderId): { slots: (OrderId | null)[]; returned: OrderId[] } => {
       const g = game();
       const player = council(g.state, 'tyranny', [priests[0]!, priests[1]!, priests[2]!, trader!, priests[3]!, last]);
-      player.statecraft.pendingGovernment = { tier: 10, options: ['aristocracy'] };
+      player.statecraft.pendingGovernment = { tier: 2, options: ['aristocracy'] };
       const adoption = adoptGovernmentAt(g.state, player, 0)!;
       expect(adoption).not.toBeNull();
       return { slots: cards(player.statecraft.slots), returned: adoption.returned };
@@ -273,7 +273,7 @@ describe('an adoption under The Mixed Constitution', () => {
     // Wildcard chair left keeps the economic card already in it.
     const player = council(g.state, 'imperium', [priest!, first!, second!, trader!, factor!, null, null, MIXED]);
     expect(chairFitFor(g.state, 0)(priest!, 'military')).toBe(true);
-    player.statecraft.pendingGovernment = { tier: 4, options: ['warChief'] };
+    player.statecraft.pendingGovernment = { tier: 1, options: ['warChief'] };
     const adoption = adoptGovernmentAt(g.state, player, 0)!;
     expect(slotTypesOf(player.statecraft)).toEqual(['military', 'military', 'economic', 'civic', 'wildcard']);
     // Then the plain rule: the military card and the economic card in chairs

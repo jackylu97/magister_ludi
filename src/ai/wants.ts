@@ -2219,7 +2219,7 @@ export function draftPlan(
   const folded = appraise(terms);
   return [
     {
-      label: `the next draft (tier ${sc.drafts + 1})`,
+      label: `the next draft (hand ${sc.tierPicks + 1} of tier ${sc.tier})`,
       currency: 'culture',
       price: cost,
       worth: folded.total,

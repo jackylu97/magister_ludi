@@ -8,8 +8,8 @@
  *   · **the data model**: a deck's Doctrines live in its deck file, folded into
  *     the one Doctrine table; each row names its decks and its sheet tier (I to
  *     IV, `band` 1 to 4), and the government tier that offers it is derived
- *     from that, one to one (tier 4 offers Tier I, 10 Tier II, 18 Tier III and
- *     26 Tier IV);
+ *     from that, one to one (tier 1 offers Tier I, 2 Tier II, 3 Tier III and
+ *     4 Tier IV);
  *   · **the bag**: a seat is offered only the Doctrines of its own decks, and
  *     never one it already holds, and never one whose gate it fails (batch DT5);
  *   · **the deal**: one from each of the seat's decks, then a third from either
@@ -66,6 +66,7 @@ import {
 import { rerollError, rerollKindFor } from '../../src/sim/religion';
 import { RELIGION } from '../../src/sim/religionData';
 import {
+  type Band,
   type CardEffect,
   type DeckId,
   type DoctrineId,
@@ -155,25 +156,21 @@ function duel(first: string, second: string, seed = 11): Game {
   });
 }
 
-/** Banks this tier's government triple on the seat, as a draft reaching the rung does. */
-function bankGovernment(player: Player, tier: number): void {
-  player.statecraft.drafts = Math.max(player.statecraft.drafts, tier);
+/** Banks this tier's government triple on the seat, as a Reform into the tier does. */
+function bankGovernment(player: Player, tier: Band): void {
+  player.statecraft.tier = tier;
   player.statecraft.pendingGovernment = { tier, options: governmentsAtTier(tier) };
 }
 
-/** The retired tier-4 Doctrine rows, which a test may lend to a deck. */
+/** The retired Tier I Doctrine rows, which a test may lend to a deck. */
 const TIER_FOUR_FIXTURES: readonly DoctrineId[] = DOCTRINE_IDS.filter(
-  (id) => doctrineDef(id).tier === 4,
+  (id) => doctrineDef(id).tier === 1,
 );
 
 // --- the data model ------------------------------------------------------------
 
 describe('the Doctrine data model', () => {
   it('pairs each Doctrine tier with one government tier, in order', () => {
-    // Tier IV's governments moved from 29 to 26 on 2026-10-17 (docs/flags.md
-    // (ddddddd)), and its Doctrines with them.
-    expect([1, 2, 3, 4].map(governmentTierForDoctrineBand)).toEqual([4, 10, 18, 26]);
-    // The pairing is read off the live government tiers, so it is the ladder's.
     expect([1, 2, 3, 4].map(governmentTierForDoctrineBand)).toEqual([...GOVERNMENT_TIERS]);
     // No Tier 0 Doctrines (the user, 2026-10-15), and nothing past Tier IV.
     expect(governmentTierForDoctrineBand(0)).toBe(0);
@@ -226,7 +223,7 @@ describe('the Doctrine data model', () => {
     expect(steppe.name).toBe('The Steppe Confederacy');
     expect(steppe.decks).toEqual(['dominion']);
     expect(steppe.band).toBe(1);
-    expect(steppe.tier).toBe(4);
+    expect(steppe.tier).toBe(1);
     // The old rows stay, retired, for the Compendium and `anyCardDef`.
     const old = DOCTRINE_IDS.filter((id) => !fromDecks.includes(id));
     expect(old).toEqual([]);
@@ -254,12 +251,12 @@ describe('the Doctrine data model', () => {
   });
 
   it('pools a tier’s live Doctrines alone', () => {
-    expect(poolOfDeck(4, 'dominion')).toEqual([...TIER_ONE]);
-    expect(poolOfDeck(10, 'dominion')).toEqual([...TIER_TWO]);
-    expect(poolOfDeck(18, 'dominion')).toEqual([...TIER_THREE]);
-    expect(poolOfDeck(26, 'dominion')).toEqual([...TIER_FOUR]);
+    expect(poolOfDeck(1, 'dominion')).toEqual([...TIER_ONE]);
+    expect(poolOfDeck(2, 'dominion')).toEqual([...TIER_TWO]);
+    expect(poolOfDeck(3, 'dominion')).toEqual([...TIER_THREE]);
+    expect(poolOfDeck(4, 'dominion')).toEqual([...TIER_FOUR]);
     expect(poolDoctrines(0)).toEqual([]);
-    for (const tier of [4, 10, 18, 26]) {
+    for (const tier of [1, 2, 3, 4]) {
       for (const id of poolDoctrines(tier)) {
         expect(doctrineDef(id).tier, id).toBe(tier);
         expect(doctrineDef(id).retired, id).toBeUndefined();
@@ -278,7 +275,7 @@ describe('the Doctrine offer’s bag and deal', () => {
     const pachacuti = playerById(g.state, 1)!;
     expect(taizong.decks).toContain('dominion');
     expect(pachacuti.decks).not.toContain('dominion');
-    for (const tier of [4, 10, 18, 26]) {
+    for (const tier of [1, 2, 3, 4]) {
       expect(doctrineBagFor(g.state, taizong, tier), `Taizong, tier ${tier}`).toEqual(bagByRule(g.state, taizong, tier));
       expect(doctrineBagFor(g.state, pachacuti, tier), `Pachacuti, tier ${tier}`).toEqual(bagByRule(g.state, pachacuti, tier));
       // Dominion's rows reach the seat holding that deck, and only that seat.
@@ -286,17 +283,17 @@ describe('the Doctrine offer’s bag and deal', () => {
       expect(doctrineBagFor(g.state, taizong, tier)).toEqual(expect.arrayContaining(dominion));
       for (const id of dominion) expect(doctrineBagFor(g.state, pachacuti, tier), id).not.toContain(id);
     }
-    const before = doctrineBagFor(g.state, taizong, 4);
+    const before = doctrineBagFor(g.state, taizong, 1);
     taizong.statecraft.doctrines.push(STEPPE);
-    expect(doctrineBagFor(g.state, taizong, 4)).toEqual(before.filter((id) => id !== STEPPE));
+    expect(doctrineBagFor(g.state, taizong, 1)).toEqual(before.filter((id) => id !== STEPPE));
   });
 
   it('deals nothing from an empty bag and spends no randomness', () => {
     const g = duel('qinShiHuang', 'pachacuti');
     const pachacuti = playerById(g.state, 1)!;
-    holdWholeBag(g, pachacuti, 4);
+    holdWholeBag(g, pachacuti, 1);
     const before = snapshotState(g.state);
-    expect(drawDoctrineOffer(g.state, pachacuti, 4)).toEqual({ options: [] });
+    expect(drawDoctrineOffer(g.state, pachacuti, 1)).toEqual({ options: [] });
     expect(snapshotState(g.state)).toBe(before);
   });
 
@@ -330,20 +327,20 @@ describe('the Doctrine offer’s bag and deal', () => {
   });
 
   it('deals one Doctrine from each deck, then a third from either', () => {
-    // Lend three retired tier-4 rows to Dominion and three to Magisterial, so
-    // both of Taizong's decks have Doctrines of their own at tier 4.
+    // Lend three retired Tier I rows to Dominion and three to Magisterial, so
+    // both of Taizong's decks have Doctrines of their own at tier 1.
     const dominionOnly = TIER_FOUR_FIXTURES.slice(0, 3);
     const magisterialOnly = TIER_FOUR_FIXTURES.slice(3, 6);
     expect(magisterialOnly).toHaveLength(3);
     const restoreA = stockDoctrines(dominionOnly, ['dominion']);
     const restoreB = stockDoctrines(magisterialOnly, ['magisterial']);
     try {
-      const ofDominion = new Set<DoctrineId>(poolOfDeck(4, 'dominion'));
-      const ofMagisterial = new Set<DoctrineId>(poolOfDeck(4, 'magisterial'));
+      const ofDominion = new Set<DoctrineId>(poolOfDeck(1, 'dominion'));
+      const ofMagisterial = new Set<DoctrineId>(poolOfDeck(1, 'magisterial'));
       for (let seed = 1; seed <= 12; seed++) {
         const g = duel('qinShiHuang', 'joan', seed);
         const taizong = playerById(g.state, 0)!;
-        const offer = drawDoctrineOffer(g.state, taizong, 4);
+        const offer = drawDoctrineOffer(g.state, taizong, 1);
         expect(offer.options, `seed ${seed}`).toHaveLength(3);
         expect(new Set(offer.options).size, `seed ${seed}`).toBe(3);
         expect(ofDominion.has(offer.options[0]!), `seed ${seed}: ${offer.options[0]}`).toBe(true);
@@ -352,7 +349,7 @@ describe('the Doctrine offer’s bag and deal', () => {
         expect(ofDominion.has(third) || ofMagisterial.has(third), `seed ${seed}: ${third}`).toBe(true);
         // The same state deals the same offer.
         const twin = duel('qinShiHuang', 'joan', seed);
-        expect(drawDoctrineOffer(twin.state, playerById(twin.state, 0)!, 4)).toEqual(offer);
+        expect(drawDoctrineOffer(twin.state, playerById(twin.state, 0)!, 1)).toEqual(offer);
       }
     } finally {
       restoreB();
@@ -366,17 +363,17 @@ describe('the Doctrine offer’s bag and deal', () => {
     const g = duel('qinShiHuang', 'joan');
     const seat = playerById(g.state, 0)!;
     seat.statecraft.doctrines.push(
-      ...doctrineBagFor(g.state, seat, 4).filter((id) => !doctrineDef(id).decks.includes('dominion')),
+      ...doctrineBagFor(g.state, seat, 1).filter((id) => !doctrineDef(id).decks.includes('dominion')),
     );
-    const offer = drawDoctrineOffer(g.state, seat, 4);
+    const offer = drawDoctrineOffer(g.state, seat, 1);
     expect(offer.options).toHaveLength(3);
     for (const id of offer.options) expect(doctrineDef(id).decks, id).toEqual(['dominion']);
     // And a bag smaller than the offer deals the bag.
     const small = duel('qinShiHuang', 'joan');
     const holder = playerById(small.state, 0)!;
-    const bag = doctrineBagFor(small.state, holder, 4);
+    const bag = doctrineBagFor(small.state, holder, 1);
     holder.statecraft.doctrines.push(...bag.slice(0, -1));
-    expect([...drawDoctrineOffer(small.state, holder, 4).options]).toEqual([bag[bag.length - 1]]);
+    expect([...drawDoctrineOffer(small.state, holder, 1).options]).toEqual([bag[bag.length - 1]]);
   });
 });
 
@@ -386,8 +383,8 @@ describe('the adoption opens the offer, and the seat takes one or passes', () =>
   it('opens the offer of the adopted government’s tier, which blocks the turn until answered', () => {
     const g = duel('qinShiHuang', 'pachacuti');
     const taizong = playerById(g.state, 0)!;
-    bankGovernment(taizong, 4);
-    const bag = doctrineBagFor(g.state, taizong, 4);
+    bankGovernment(taizong, 1);
+    const bag = doctrineBagFor(g.state, taizong, 1);
     expect(dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 }).ok).toBe(true);
     // Three of the bag, each once.
     const options = [...(taizong.statecraft.pendingDoctrine?.options ?? [])];
@@ -398,16 +395,16 @@ describe('the adoption opens the offer, and the seat takes one or passes', () =>
     // The other seat's bag is empty, so it is offered nothing and blocked by
     // nothing.
     const pachacuti = playerById(g.state, 1)!;
-    holdWholeBag(g, pachacuti, 4);
-    bankGovernment(pachacuti, 4);
+    holdWholeBag(g, pachacuti, 1);
+    bankGovernment(pachacuti, 1);
     expect(dispatch(g, { type: 'adoptGovernment', playerId: 1, choiceIndex: 0 }).ok).toBe(true);
     expect(pachacuti.statecraft.pendingDoctrine).toBeUndefined();
     expect(statecraftBlocker(pachacuti)).toBeNull();
     // The same at another tier.
     const later = duel('qinShiHuang', 'pachacuti');
     const seat = playerById(later.state, 0)!;
-    holdWholeBag(later, seat, 10);
-    bankGovernment(seat, 10);
+    holdWholeBag(later, seat, 2);
+    bankGovernment(seat, 2);
     expect(adoptGovernmentAt(later.state, seat, 0)?.doctrines).toBeNull();
     expect(seat.statecraft.pendingDoctrine).toBeUndefined();
   });
@@ -415,8 +412,8 @@ describe('the adoption opens the offer, and the seat takes one or passes', () =>
   it('takes a Doctrine for good: held, out of every later offer, and the offer spent', () => {
     const g = duel('qinShiHuang', 'pachacuti');
     const taizong = playerById(g.state, 0)!;
-    bankGovernment(taizong, 4);
-    const bag = doctrineBagFor(g.state, taizong, 4);
+    bankGovernment(taizong, 1);
+    const bag = doctrineBagFor(g.state, taizong, 1);
     dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 });
     const taken = taizong.statecraft.pendingDoctrine!.options[0] as DoctrineId;
     // A wrong index is refused, and nothing moves. The offer holds three since
@@ -429,7 +426,7 @@ describe('the adoption opens the offer, and the seat takes one or passes', () =>
     expect(taizong.statecraft.doctrines).toEqual([taken]);
     expect(taizong.statecraft.pendingDoctrine).toBeUndefined();
     expect(statecraftBlocker(taizong)).toBeNull();
-    expect(doctrineBagFor(g.state, taizong, 4)).toEqual(bag.filter((id) => id !== taken));
+    expect(doctrineBagFor(g.state, taizong, 1)).toEqual(bag.filter((id) => id !== taken));
     // The turn it was taken is stamped, for a rule that says "from now on".
     expect(taizong.statecraft.doctrineTurns).toEqual({ [taken]: g.state.turn });
   });
@@ -447,8 +444,8 @@ describe('the adoption opens the offer, and the seat takes one or passes', () =>
       if (!result.ok) expect(result.error, command.type).toContain('no Doctrine offer');
       expect(snapshotState(g.state), command.type).toBe(before);
     }
-    bankGovernment(taizong, 4);
-    const bag = doctrineBagFor(g.state, taizong, 4);
+    bankGovernment(taizong, 1);
+    const bag = doctrineBagFor(g.state, taizong, 1);
     dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 });
     // The pass costs nothing and banks nothing: no pity, no culture.
     const skips = taizong.statecraft.orderSkips;
@@ -460,7 +457,7 @@ describe('the adoption opens the offer, and the seat takes one or passes', () =>
     expect(taizong.statecraft.orderSkips).toBe(skips);
     expect(taizong.culturePool).toBe(culture);
     // A Doctrine passed on is not held, so it may be offered again later.
-    expect(doctrineBagFor(g.state, taizong, 4)).toEqual(bag);
+    expect(doctrineBagFor(g.state, taizong, 1)).toEqual(bag);
   });
 
   it('refuses the reward commands, which left with the reward hands', () => {
@@ -488,7 +485,7 @@ describe('a Doctrine offer outside an adoption (Magisterial batch MG7)', () => {
     const taizong = playerById(g.state, 0)!;
     taizong.statecraft.government = 'warChief';
     bumpRevision(g.state);
-    const bag = doctrineBagFor(g.state, taizong, 4);
+    const bag = doctrineBagFor(g.state, taizong, 1);
     expect(doctrineOfferCanOpen(g.state, taizong)).toBe(true);
     expect(openDoctrineOffer(g.state, taizong)).toBe(true);
     const options = [...(taizong.statecraft.pendingDoctrine?.options ?? [])];
@@ -506,7 +503,7 @@ describe('a Doctrine offer outside an adoption (Magisterial batch MG7)', () => {
     // Seat 1's bag is empty.
     const pachacuti = playerById(g.state, 1)!;
     pachacuti.statecraft.government = 'warChief';
-    holdWholeBag(g, pachacuti, 4);
+    holdWholeBag(g, pachacuti, 1);
     const before = snapshotState(g.state);
     expect(doctrineOfferCanOpen(g.state, pachacuti)).toBe(false);
     expect(openDoctrineOffer(g.state, pachacuti)).toBe(false);
@@ -530,7 +527,7 @@ describe('an Order hand and a Doctrine offer waiting at once (tidy batch Z1)', (
   function bothWaiting(): { g: Game; seat: Player } {
     const g = duel('qinShiHuang', 'pachacuti');
     const seat = playerById(g.state, 0)!;
-    bankGovernment(seat, 4);
+    bankGovernment(seat, 1);
     seat.culturePool = nextDraftCost(g.state, seat) - 1;
     seat.timed = [
       ...(seat.timed ?? []),
@@ -738,7 +735,7 @@ describe('the bot answers a Doctrine offer', () => {
   it('takes a Doctrine its scoring prices above nothing', () => {
     const g = duel('qinShiHuang', 'joan');
     const taizong = playerById(g.state, 0)!;
-    bankGovernment(taizong, 4);
+    bankGovernment(taizong, 1);
     dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 });
     const decision = nextBotDecision(g.state, 0)!;
     // The bot takes whichever it prices highest. The summary names the one it took.
@@ -751,7 +748,7 @@ describe('the bot answers a Doctrine offer', () => {
   it('passes when every Doctrine on the offer costs more than it pays', () => {
     // Every Tier I Doctrine's effects swapped for a pure cost (two points of
     // authority per town) for this test alone, and put back whatever happens.
-    const defs = poolDoctrines(4).map((id) => doctrineDef(id) as { effects: CardEffect[] });
+    const defs = poolDoctrines(1).map((id) => doctrineDef(id) as { effects: CardEffect[] });
     const saved = defs.map((def) => def.effects);
     for (const def of defs) {
       def.effects = [
@@ -761,7 +758,7 @@ describe('the bot answers a Doctrine offer', () => {
     try {
       const g = duel('qinShiHuang', 'joan');
       const taizong = playerById(g.state, 0)!;
-      bankGovernment(taizong, 4);
+      bankGovernment(taizong, 1);
       dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 });
       const decision = nextBotDecision(g.state, 0)!;
       expect(decision.command).toEqual({ type: 'skipDoctrineOffer', playerId: 0 });

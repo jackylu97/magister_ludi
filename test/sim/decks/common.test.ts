@@ -40,7 +40,6 @@ import {
   BANDS,
   DECK_FILE_ORDERS,
   DECK_IDS,
-  GOVERNMENT_TIERS,
   isDeckId,
   orderDef,
   orderIsDealt,
@@ -317,13 +316,8 @@ describe('the third position, dealt to a two-deck seat', () => {
       const dealt = dealTo(g.state, ada);
       expect(dealt, `draft ${n}`).not.toBeNull();
       expect(ada.statecraft.drafts, `draft ${n}`).toBe(n);
-      if (GOVERNMENT_TIERS.includes(n)) {
-        expect(dealt!.government?.tier).toBe(n);
-        expect(dealt!.offer).toBeNull();
-        continue;
-      }
-      const options = dealt!.offer!.options;
-      const positions = dealt!.offer!.positions;
+      const options = dealt!.offer.options;
+      const positions = dealt!.offer.positions;
       expect(positions?.[2], `draft ${n} — the third position`).toEqual(
         thirdPositionOf(n).turn === 'single'
           ? { kind: 'deck', deck: ada.decks[thirdPositionOf(n).single % ada.decks.length]! }

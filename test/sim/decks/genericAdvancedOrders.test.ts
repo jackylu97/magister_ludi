@@ -47,7 +47,7 @@ describe('The Long Memory', () => {
     const player = state.players[0]!;
     const sc = player.statecraft;
     // Band 4 since the age IV build of 2026-11-27, dealt from draft 26.
-    const canDeal = () => eligibleFor(state, player, 26).includes(MEMORY);
+    const canDeal = () => eligibleFor(state, player, 4).includes(MEMORY);
     const worth = () => explainCardEffects(MEMORY, orderDef(MEMORY).effects, valueContext(state, player)).total;
 
     expect(canDeal()).toBe(false);

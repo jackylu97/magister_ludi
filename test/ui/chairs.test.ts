@@ -107,7 +107,7 @@ describe('a government’s chairs in words', () => {
       expect(layout, doctrine).toHaveLength(chairs);
       expect(chairMixWords(chairMixOfLayout(layout)), doctrine).toBe(words);
       expect(offerChairsOf('warChief', layout).reduce((sum, entry) => sum + entry.count, 0), doctrine).toBe(chairs);
-      sc.pendingGovernment = { tier: 4, options: ['warChief'] };
+      sc.pendingGovernment = { tier: 1, options: ['warChief'] };
       expect(dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 }).ok, doctrine).toBe(true);
       expect(slotTypesOf(playerById(g.state, 0)!.statecraft), doctrine).toEqual(layout);
     }
@@ -181,7 +181,7 @@ describe('what an adoption did', () => {
       expect(dispatch(g, { type: 'slotOrder', playerId: 0, cardId, slotIndex } as Command).ok).toBe(true);
     });
     const before = [...sc.slots];
-    sc.pendingGovernment = { tier: 4, options: ['councilOfElders'] };
+    sc.pendingGovernment = { tier: 1, options: ['councilOfElders'] };
     expect(dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 } as Command).ok).toBe(true);
     const change = councilChange(before, sc.slots);
     expect(change.stayed).toEqual([first, trader, priest]);

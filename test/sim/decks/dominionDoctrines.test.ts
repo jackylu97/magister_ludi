@@ -782,15 +782,15 @@ describe('batch DT1: the offer’s tiers', () => {
 
   it('deals The Consular Roads at Tier II and The Strategoi at Tier III', () => {
     expect(doctrineDef('theConsularRoads').band).toBe(2);
-    expect(dominion(4)).not.toContain('theConsularRoads');
-    expect(dominion(10)).toContain('theConsularRoads');
+    expect(dominion(1)).not.toContain('theConsularRoads');
+    expect(dominion(2)).toContain('theConsularRoads');
     expect(doctrineDef('theStrategoi').band).toBe(3);
-    expect(dominion(10)).not.toContain('theStrategoi');
-    expect(dominion(18)).toContain('theStrategoi');
+    expect(dominion(2)).not.toContain('theStrategoi');
+    expect(dominion(3)).toContain('theStrategoi');
   });
 
   it('holds fourteen live rows across the four tiers', () => {
-    expect([4, 10, 18, 26].map((tier) => dominion(tier).length)).toEqual([4, 4, 3, 3]);
+    expect([1, 2, 3, 4].map((tier) => dominion(tier).length)).toEqual([4, 4, 3, 3]);
   });
 });
 

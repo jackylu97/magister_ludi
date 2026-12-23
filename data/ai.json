@@ -426,6 +426,9 @@
     "prophetTechValue": 600,
     "tideShare": 0.5
   },
+  "reform": {
+    "cardsPerTier": 4
+  },
   "wager": {
     "ageTurns": 32,
     "driftWeight": 1

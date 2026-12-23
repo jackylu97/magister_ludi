@@ -289,7 +289,7 @@ export const TIPS: readonly TutorialTip[] = [
       {
         title: 'A draft is ready',
         body:
-          'Your culture has earned a draft: pick one of these cards. A card is a standing law, but it does nothing until you place it in one of your government\'s chairs, on the Statecraft screen. A placed card is locked in for a few turns.',
+          'Your culture has earned a draft: pick one of these cards. A card is a standing law, but it does nothing until you place it in one of your government\'s chairs, on the Statecraft screen. A placed card is locked in for a few turns. You can also Reform: you take no card and move to the next tier, with a new government and stronger cards, but every later draft costs much more.',
       },
     ],
   },

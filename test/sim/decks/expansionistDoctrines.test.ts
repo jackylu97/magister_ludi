@@ -269,8 +269,8 @@ describe('batch DT2: the rows', () => {
     });
     const ada = seat(g.state);
     expect(ada.decks).toContain('expansionist');
-    expect(doctrineBagFor(g.state, ada, 4)).toEqual(expect.arrayContaining(['boundToTheSoil', 'theCommanderies']));
-    ada.statecraft.pendingGovernment = { tier: 4, options: governmentsAtTier(4) };
+    expect(doctrineBagFor(g.state, ada, 1)).toEqual(expect.arrayContaining(['boundToTheSoil', 'theCommanderies']));
+    ada.statecraft.pendingGovernment = { tier: 1, options: governmentsAtTier(1) };
     adoptGovernmentAt(g.state, ada, 0);
     const offer = ada.statecraft.pendingDoctrine;
     expect(offer).toBeDefined();

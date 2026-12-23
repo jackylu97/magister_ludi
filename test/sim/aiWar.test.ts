@@ -1157,7 +1157,7 @@ describe('slotting is scored rather than first-fit', () => {
       const state = holding();
       const sc = seat(state, 0).statecraft;
       if (doctrine !== null) sc.doctrines.push(doctrine as DoctrineId);
-      sc.pendingGovernment = { tier: 4, options: ['warChief'] };
+      sc.pendingGovernment = { tier: 1, options: ['warChief'] };
       bumpRevision(state);
       const decision = nextBotDecision(state, 0);
       expect(decision?.command.type, String(doctrine)).toBe('adoptGovernment');
@@ -1174,7 +1174,7 @@ describe('slotting is scored rather than first-fit', () => {
     // Two faces with different layouts: War Chief opens two military chairs
     // and the Council of Elders one (batch C2's mixes). The empire holds a
     // military card.
-    sc.pendingGovernment = { tier: 4, options: ['councilOfElders', 'warChief'] };
+    sc.pendingGovernment = { tier: 1, options: ['councilOfElders', 'warChief'] };
     const decision = nextBotDecision(state, 0);
     expect(decision?.command.type).toBe('adoptGovernment');
     expect(decision!.candidates).toHaveLength(2);
@@ -1218,7 +1218,7 @@ describe('slotting is scored rather than first-fit', () => {
     const state = holding();
     const sc = seat(state, 0).statecraft;
     sc.orders = ['theHearthFire'];
-    sc.pendingGovernment = { tier: 4, options: ['warChief'] };
+    sc.pendingGovernment = { tier: 1, options: ['warChief'] };
     const decision = nextBotDecision(state, 0);
     expect(decision?.command.type).toBe('adoptGovernment');
     const offices = decision!.candidates[0]!.terms.find((term) => term.label.includes('slot(s) would pay'))!.parts!;

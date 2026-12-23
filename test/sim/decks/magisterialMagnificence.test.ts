@@ -88,7 +88,7 @@ function builder(
   city.hammerBasket = options.banked ?? 0;
   const player = playerById(state, 0)!;
   player.culturePool = options.culture ?? 0;
-  while (nextDraftCost(state, player) <= player.culturePool) player.statecraft.drafts += 1;
+  while (nextDraftCost(state, player) <= player.culturePool) player.statecraft.tierPicks += 1;
   if (options.held ?? true) seat(state, MAGNIFICENCE);
   bumpRevision(state);
   return { state, city };

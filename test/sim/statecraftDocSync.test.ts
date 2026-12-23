@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { draftCost } from '../../src/sim/statecraft';
 import {
   BANDS,
   type CardEffect,
@@ -252,11 +253,11 @@ describe('the orders and doctrines doc mirrors the data', () => {
    * number, which is its index.
    */
   it('prints the ladder rung for rung', () => {
-    const rows = docRows('## The ladder', '\n## ').filter((cells) => cells[0] !== 'Rung');
+    const rows = docRows('## The ladder', '\n## ').filter((cells) => cells[0] !== 'Tier');
     expect(rows.length).toBe(TIER_LADDER.length);
     rows.forEach((cells, index) => {
       expect(Number(cells[1]), cells[0]).toBe(index);
-      expect(Number(cells[2]), cells[0]).toBe(TIER_LADDER[index]!.drafts);
+      expect(Number(cells[2]), cells[0]).toBe(draftCost(index, 0));
       expect(Number(cells[3]), cells[0]).toBe(TIER_LADDER[index]!.chairs);
     });
   });

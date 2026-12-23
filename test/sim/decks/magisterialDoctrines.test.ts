@@ -112,6 +112,7 @@ import {
   windfallPayout,
 } from '../../../src/sim/statecraft/evaluator';
 import {
+  type Band,
   type CardEffect,
   type DeckId,
   type DoctrineId,
@@ -259,10 +260,10 @@ describe('batch DT4: Magisterial’s rows', () => {
         { name: 'Bors', color: '#00a', isHuman: true, decks: ['dominion', 'expansionist'] },
       ],
     });
-    expect(doctrineBagFor(g.state, seat(g.state), 4)).toEqual(
+    expect(doctrineBagFor(g.state, seat(g.state), 1)).toEqual(
       expect.arrayContaining(['theChoregia', 'thePericleanWorks']),
     );
-    expect(doctrineBagFor(g.state, seat(g.state, 1), 4)).not.toContain('theChoregia');
+    expect(doctrineBagFor(g.state, seat(g.state, 1), 1)).not.toContain('theChoregia');
   });
 
   it('gives the bots a finite price for every row, and the impact stamp reads each one', () => {
@@ -1318,7 +1319,7 @@ describe('The Union of Lublin (batch DT9)', () => {
     sc.slots = new Array(slotCount(sc.government)).fill(null);
     bumpRevision(made.state);
     take(made.state, 'theUnionOfLublin');
-    const others = governmentsAtTier(26).filter((id) => id !== sc.government);
+    const others = governmentsAtTier(4).filter((id) => id !== sc.government);
     return { ...made, others };
   }
 
@@ -1421,13 +1422,14 @@ const REROLL_DOOR = ABILITY_TECH.get(RELIGION.reroll.ability)!;
 /** A two-deck seat: Magisterial, and one other, so four decks are foreign to it. */
 const TWO_DECKS: readonly DeckId[] = ['magisterial', 'dominion'];
 
-/** Seat 0 with one town and these decks, at the given draft count. No hand on the table. */
-function handSeat(decks: readonly DeckId[] = TWO_DECKS, drafts = 5): { state: GameState; player: Player } {
+/** Seat 0 with one town and these decks, in the given tier. No hand on the table. */
+function handSeat(decks: readonly DeckId[] = TWO_DECKS, tier: Band = 1): { state: GameState; player: Player } {
   const state = bareState(20, 10);
   town(state, 3, 5);
   const player = seat(state);
   player.decks = [...decks];
-  player.statecraft.drafts = drafts;
+  player.statecraft.drafts = 5;
+  player.statecraft.tier = tier;
   bumpRevision(state);
   return { state, player };
 }
@@ -1523,9 +1525,7 @@ describe('The Hospitium', () => {
       state.rng = makeRng(seed);
       expect(deal(state, player).options[2]).toBe(keep);
     }
-    // The next draft's reading sees the next band.
-    const band = (drafts: number) => foreignCardBag(state, player, drafts).map((id) => orderDef(id).band);
-    expect(new Set(band(player.statecraft.drafts))).toEqual(new Set([orderDef(keep).band]));
+    expect(new Set(foreignCardBag(state, player).map((id) => orderDef(id).band))).toEqual(new Set([orderDef(keep).band]));
   });
 
   it('falls back to the seat’s own cards when the foreign bag is empty, and keeps the position', () => {
@@ -1624,15 +1624,14 @@ describe('The Hospitium', () => {
 
   it('teaches the bots’ view of the next hand, and of a hand on the table', () => {
     const { state, player } = handSeat();
-    const draft = player.statecraft.drafts + 1;
     const ordinary = expectedHandBags(state, player);
     hold(state, HOSPITIUM);
     const bags = expectedHandBags(state, player);
     expect(bags).toHaveLength(3);
     expect(bags[0]).toEqual(ordinary[0]);
     expect(bags[1]).toEqual(ordinary[1]);
-    expect(bags[2]).toEqual(foreignCardBag(state, player, draft));
-    expect(bags[2]).toEqual(positionBag(foreignCardBag(state, player, draft), { kind: 'foreign' }, player.decks));
+    expect(bags[2]).toEqual(foreignCardBag(state, player));
+    expect(bags[2]).toEqual(positionBag(foreignCardBag(state, player), { kind: 'foreign' }, player.decks));
     // The two answers the price asks for, whatever the seat holds.
     expect(expectedHandBags(state, player, false)).toEqual(ordinary);
     expect(expectedHandBags(state, player, true)).toEqual(bags);
@@ -1642,7 +1641,7 @@ describe('The Hospitium', () => {
     // A foreign bag with nothing left falls back to the union, as the deal does.
     delete player.statecraft.pendingOrder;
     narrowForeignBagTo(state, player);
-    expect(expectedHandBags(state, player)[2]).toEqual(eligibleFor(state, player, draft));
+    expect(expectedHandBags(state, player)[2]).toEqual(eligibleFor(state, player));
   });
 });
 
@@ -1654,7 +1653,7 @@ describe('The Jinshi', () => {
   });
 
   it('reads about 55 / 27 / 18 on a bag that holds all three rungs', () => {
-    const { state, player } = handSeat(['magisterial', 'dominion'], 12);
+    const { state, player } = handSeat(['magisterial', 'dominion'], 2);
     const bag = eligibleFor(state, player);
     for (const rarity of ['common', 'uncommon', 'rare'] as const) {
       expect(bag.some((id) => orderDef(id).rarity === rarity), rarity).toBe(true);
@@ -1679,7 +1678,7 @@ describe('The Jinshi', () => {
   });
 
   it('agrees with the draw: `rarityFirstOdds` is what `drawRarityFirst` samples', () => {
-    const { state, player } = handSeat(['magisterial', 'dominion'], 12);
+    const { state, player } = handSeat(['magisterial', 'dominion'], 2);
     const bag = eligibleFor(state, player);
     for (const [skips, rarePercent] of [[0, 100], [2, 100], [0, 0]] as const) {
       const odds = rarityFirstOdds(bag, skips, rarePercent);
@@ -1701,8 +1700,8 @@ describe('The Jinshi', () => {
   });
 
   it('deals an Order hand at those odds, for its holder only', () => {
-    const { state, player } = handSeat(['magisterial', 'dominion'], 12);
-    const twin = handSeat(['magisterial', 'dominion'], 12);
+    const { state, player } = handSeat(['magisterial', 'dominion'], 2);
+    const twin = handSeat(['magisterial', 'dominion'], 2);
     hold(state, JINSHI);
     const own = positionBag(eligibleFor(state, player), { kind: 'deck', deck: 'magisterial' }, player.decks);
     const held: OrderId[] = [];
@@ -1719,7 +1718,7 @@ describe('The Jinshi', () => {
   });
 
   it('reaches The Hospitium’s third card as well, because that card is part of the hand', () => {
-    const { state, player } = handSeat(['magisterial', 'dominion'], 12);
+    const { state, player } = handSeat(['magisterial', 'dominion'], 2);
     hold(state, HOSPITIUM);
     hold(state, JINSHI);
     const bag = foreignCardBag(state, player);
@@ -1732,8 +1731,8 @@ describe('The Jinshi', () => {
   });
 
   it('does not change The Cabinet of Curiosities’ draw', () => {
-    const { state, player } = handSeat(['magisterial', 'dominion'], 12);
-    const twin = handSeat(['magisterial', 'dominion'], 12);
+    const { state, player } = handSeat(['magisterial', 'dominion'], 2);
+    const twin = handSeat(['magisterial', 'dominion'], 2);
     hold(state, JINSHI);
     for (let seed = 1; seed <= 200; seed++) {
       state.rng = makeRng(seed);
@@ -1750,7 +1749,7 @@ describe('The Jinshi', () => {
     hold(state, JINSHI);
     state.rng = makeRng(5);
     twin.state.rng = makeRng(5);
-    expect(drawDoctrineOffer(state, player, 4)).toEqual(drawDoctrineOffer(twin.state, twin.player, 4));
+    expect(drawDoctrineOffer(state, player, 1)).toEqual(drawDoctrineOffer(twin.state, twin.player, 1));
   });
 });
 
@@ -2204,7 +2203,12 @@ describe('Scutage (batch DT11)', () => {
           for (const id of [0, 1]) {
             const sc = seat(g.state, id).statecraft;
             if (sc.pendingOrder !== undefined) {
-              expect(dispatch(g, { type: 'chooseOrder', playerId: id, optionIndex: 0 }).ok).toBe(true);
+              // One card, then a Reform, then cards again.
+              const answer =
+                sc.tier === 0 && sc.tierPicks > 1
+                  ? ({ type: 'reform', playerId: id } as const)
+                  : ({ type: 'chooseOrder', playerId: id, optionIndex: 0 } as const);
+              expect(dispatch(g, answer).ok).toBe(true);
             }
             read();
             if (sc.pendingGovernment !== undefined) {
@@ -2739,8 +2743,8 @@ describe('The Council of Ten (batch DT9)', () => {
   it('keeps its chairs under a new government', () => {
     const { state, player } = capital();
     take(state, 'theCouncilOfTen');
-    const tierFour = governmentsAtTier(4)[0]!;
-    expect(chairCount(state, 0, tierFour)).toBe(slotCount(tierFour) + 2);
+    const tierOne = governmentsAtTier(1)[0]!;
+    expect(chairCount(state, 0, tierOne)).toBe(slotCount(tierOne) + 2);
     expect(player.statecraft.doctrines).toContain('theCouncilOfTen');
   });
 
@@ -2778,7 +2782,12 @@ describe('The Council of Ten (batch DT9)', () => {
         for (const id of [0, 1]) {
           const sc = seat(g.state, id).statecraft;
           if (sc.pendingOrder !== undefined) {
-            expect(dispatch(g, { type: 'chooseOrder', playerId: id, optionIndex: 0 }).ok).toBe(true);
+            // One card, then a Reform, then cards again.
+            const answer =
+              sc.tier === 0 && sc.tierPicks > 1
+                ? ({ type: 'reform', playerId: id } as const)
+                : ({ type: 'chooseOrder', playerId: id, optionIndex: 0 } as const);
+            expect(dispatch(g, answer).ok).toBe(true);
           }
           if (sc.pendingGovernment !== undefined) {
             expect(dispatch(g, { type: 'adoptGovernment', playerId: id, choiceIndex: 0 }).ok).toBe(true);

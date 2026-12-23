@@ -132,6 +132,8 @@ import { wantsMotion } from './motion';
  */
 const REROLL_MARK = '⟳';
 const PASS_MARK = '⊘';
+/** A step up to the next tier. */
+const REFORM_MARK = '⇧';
 
 /** Keys that are only held with another: they do not end the reveal on their own. */
 const MODIFIER_KEYS: ReadonlySet<string> = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
@@ -367,7 +369,7 @@ export interface OfferShape {
 }
 
 /** What the card is asking about. */
-interface Offer {
+export interface Offer {
   /** The illustrated hand uses the same controls, timing and focus as any other offer. */
   kind?: 'order' | 'government' | 'doctrine' | 'greatPerson' | 'belief' | 'discovery';
   /** The small caps line above the title. "an ancient ruin". */
@@ -429,6 +431,23 @@ interface Offer {
     figure: string;
     /** The line under it, in the foot's quiet voice, and the words on hover. */
     note: string;
+  };
+  /**
+   * **Reform**: give up the hand and open the next tier (the user, 2026-12-23).
+   *
+   * It spends the offer, as a pass does. The face prints what a draft costs now
+   * and what it will cost afterwards, because the jump is the whole risk of the
+   * choice and the player must see it before pressing. `disabled` greys it, and
+   * `note` then says why.
+   */
+  reform?: {
+    /** "Reform to Tier II". */
+    label: string;
+    /** What the next draft costs after the Reform and now, or absent when it stays the same. */
+    price?: { after: string; now: string };
+    /** What the Reform gives and what it ends, on hover. */
+    note: string;
+    disabled?: boolean;
   };
   /**
    * **The third answer**: deal these again, for a price.
@@ -578,6 +597,7 @@ export interface OfferCard {
     onChoose: (index: number) => void,
     onPass?: () => void,
     onReroll?: (currency: RerollCurrency) => void,
+    onReform?: () => void,
   ): void;
   /** True while a card is up. `main.ts` asks, to keep hotkeys off the board. */
   readonly isOpen: boolean;
@@ -1087,6 +1107,8 @@ export function createOfferCard(
   let pass: (() => void) | null = null;
   /** The reroll's, held and dropped with them. */
   let again: ((currency: RerollCurrency) => void) | null = null;
+  /** The Reform's, held and dropped with them. */
+  let reform: (() => void) | null = null;
   /**
    * The offer being held, kept **whole** rather than re-derived on reopen.
    *
@@ -1101,6 +1123,7 @@ export function createOfferCard(
     onChoose: (index: number) => void;
     onPass?: () => void;
     onReroll?: (currency: RerollCurrency) => void;
+    onReform?: () => void;
   } | null = null;
   let phase: OfferPhase = 'none';
 
@@ -1323,6 +1346,7 @@ export function createOfferCard(
     choose = null;
     pass = null;
     again = null;
+    reform = null;
     moveTo('clear');
   }
 
@@ -1342,7 +1366,7 @@ export function createOfferCard(
     if (standing === null) return;
     // Through `show`, so the spread is re-measured against the window as it is
     // *now*: a player who looked at the map may well have resized on the way.
-    show(standing.offer, standing.onChoose, standing.onPass, standing.onReroll);
+    show(standing.offer, standing.onChoose, standing.onPass, standing.onReroll, standing.onReform);
   }
 
   /**
@@ -1376,6 +1400,7 @@ export function createOfferCard(
     choose = null;
     pass = null;
     again = null;
+    reform = null;
     if (stamp === undefined || stampNode === null || stampIsEmpty(stamp)) {
       teardown();
       moveTo('take');
@@ -1412,13 +1437,13 @@ export function createOfferCard(
    * Cleared before the callback for `take`'s reason: a handler that deals the
    * next offer on this tick must not be torn down by the one it replaced.
    */
-  function skip(): void {
-    const callback = pass;
+  function skip(callback: (() => void) | null): void {
     if (callback === null) return;
     standing = null;
     choose = null;
     pass = null;
     again = null;
+    reform = null;
     teardown();
     moveTo('take');
     callback();
@@ -1444,6 +1469,7 @@ export function createOfferCard(
     choose = null;
     pass = null;
     again = null;
+    reform = null;
     teardown();
     moveTo('take');
     callback(currency);
@@ -1515,6 +1541,7 @@ export function createOfferCard(
     onChoose: (index: number) => void,
     onPass?: () => void,
     onReroll?: (currency: RerollCurrency) => void,
+    onReform?: () => void,
   ): void {
     // A sheet still holding a landed stamp is on its way out; the next question
     // replaces it now rather than being drawn under a timer that will then take
@@ -1537,6 +1564,7 @@ export function createOfferCard(
     choose = onChoose;
     pass = onPass ?? null;
     again = onReroll ?? null;
+    reform = onReform ?? null;
     // Held from here until it is taken or a new game clears it — through View
     // map and back, which is the whole point of keeping it. The two optional
     // halves are set only when given, so an offer with neither serialises into
@@ -1544,6 +1572,7 @@ export function createOfferCard(
     standing = { offer, onChoose };
     if (onPass !== undefined) standing.onPass = onPass;
     if (onReroll !== undefined) standing.onReroll = onReroll;
+    if (onReform !== undefined) standing.onReform = onReform;
     chosen = 0;
     container.replaceChildren();
 
@@ -1848,8 +1877,20 @@ export function createOfferCard(
       left.append(answer(offer.goldReroll, 'offer-answer-reroll', REROLL_MARK, true, () => reroll('gold')));
     }
     const right = element('div', 'offer-foot-right');
+    if (offer.reform !== undefined) {
+      const { price } = offer.reform;
+      const button = answer({ ...offer.reform, figure: '' }, 'offer-answer-reform', REFORM_MARK, false, () => skip(reform));
+      if (price !== undefined) {
+        // Words in the interface face and figures in the number face, as
+        // `docs/art-pass.md` asks of every control.
+        const line = element('span', 'offer-answer-price', 'next draft ');
+        line.append(element('span', 'offer-answer-num', price.after), ', now ', element('span', 'offer-answer-num', price.now));
+        button.append(line);
+      }
+      right.append(button);
+    }
     if (offer.pass !== undefined) {
-      right.append(answer(offer.pass, 'offer-answer-pass', PASS_MARK, false, () => skip()));
+      right.append(answer(offer.pass, 'offer-answer-pass', PASS_MARK, false, () => skip(pass)));
     }
     const takeButton = document.createElement('button');
     takeButton.className = 'btn btn-primary offer-take';

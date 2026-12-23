@@ -20,6 +20,7 @@
  */
 
 import { humanOrderRarity } from '../sim/difficulty';
+import { aiConfigFor } from './aiConfig';
 import {
   type Appraisal,
   type BotCandidate,
@@ -81,6 +82,7 @@ import {
   heldReligions,
   isSlotted,
   neverSeatedError,
+  reformError,
   sealRemaining,
   sealTurnsFor,
   slotOrderError,
@@ -595,6 +597,32 @@ export function adoptionTable(
 // --- the offers -------------------------------------------------------------
 
 /**
+ * **Reforms once the seat has bought enough hands in its tier**
+ * (`reform.cardsPerTier`), or when the tier has no cards left. `null` otherwise.
+ *
+ * A count rather than a price, because the replay behind the draft prices found
+ * three, four and five cards a tier within five points of each other
+ * (`docs/plans/draft-reform-2026-12-23.md`). The hand on the table is already
+ * counted when it was bought, so it is left out.
+ */
+export function reformDecision(state: GameState, player: Player): BotDecision | null {
+  if (reformError(state, player.id) !== null) return null;
+  const sc = player.statecraft;
+  const taken = sc.tierPicks - (sc.pendingOrder?.price === undefined ? 0 : 1);
+  if (sc.pendingOrder !== undefined && taken < aiConfigFor(player.persona).reform.cardsPerTier) return null;
+  return {
+    kind: 'draft',
+    command: { type: 'reform', playerId: player.id },
+    subject: seatName(state, player.id),
+    summary:
+      sc.pendingOrder === undefined
+        ? 'Reforms: its tier has no Orders left to deal.'
+        : `Reforms after ${taken} hands in its tier, for more chairs and the next tier of Orders.`,
+    candidates: unweighed(['Reform']),
+  };
+}
+
+/**
  * Which card of an Order draft this bot takes: **the best-scoring one**, in the
  * one currency. Since bot batch BP6 the deck adds only a tie-break and the
  * progress toward the Doctrines still to come (`deckTerms`).
@@ -626,6 +654,8 @@ export function adoptionTable(
  */
 export function orderDecision(state: GameState, player: Player, getContext: () => ValueContext): BotDecision {
   const playerId = player.id;
+  const reform = reformDecision(state, player);
+  if (reform !== null) return reform;
   const offer = player.statecraft.pendingOrder;
   if (offer === undefined) {
     return {
@@ -733,7 +763,7 @@ function skipCandidate(state: GameState, player: Player, ctx: ValueContext): { p
   // The threshold is the seat's own price, discounts included (Magisterial
   // batch MG5, `draftCostFor`).
   const rate = readEmpireRates(state, player.id).culturePerTurn ?? 0;
-  const delay = draftCostFor(state, player, sc.drafts + 1) / Math.max(1, rate);
+  const delay = draftCostFor(state, player) / Math.max(1, rate);
   const riders = passRiderTerms(ctx, sc.pendingOrder?.price);
   const freeHand = riders.freeHand && sc.pendingDoctrine === undefined && bags.length > 0;
   const terms: ValueTerm[] = freeHand

@@ -5656,3 +5656,12 @@ The user wants builds with tension: *"investment in one build will preclude the 
 - Twelve placeholder cards for these ideas are in the Deck Workbench (`scripts/deck-workbench/atlas/proposed.json`). None is built.
 - The card labels are a hand list: `scripts/deck-workbench/atlas/sci_builds.json`.
 - Open: which of the cards that join two builds stay as bridges (The Royal Tutors, The Lecture Halls, The Invitations, the four charters that open a building).
+
+### Fewer drafts, and Reform (2026-12-23)
+
+The user: *"what do you think about having fewer order drafts altogether? And what about some kind of mechanic to 'upgrade' the tier of your drafts?"*, then *"after reform, drafts become much more expensive. players should quickly realize tiering too quickly will simply make drafts unaffordable"*, then *"costs increase slowly over the same tier, and become a large step more expensive after reforming. Could you find some reasonable numbers for this to aim for ~20 drafts in a game?"*, and on the numbers: *"ok lets do it, please scope changes and then implement. Pay attention to the new UX that astra built"*
+
+- A player Reforms to move to the next tier. The draft count no longer opens a tier.
+- The first draft costs 15 culture. Each pick in a tier adds 10% of that tier's starting price. Each Reform makes the starting price four times higher.
+- A Reform costs one pick, and nothing else.
+- The spec, with Claude's readings: `docs/plans/draft-reform-2026-12-23.md`.

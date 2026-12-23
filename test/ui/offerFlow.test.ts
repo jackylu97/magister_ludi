@@ -40,10 +40,23 @@ describe('the statecraft offer chain checks its results', () => {
     expect(lesson).toBeLessThan(offer.indexOf('if (sc.pendingDoctrine !== undefined)'));
   });
 
+  it('puts the Reform beside Pass, with the new price first and the old one after it', () => {
+    // The user, 2026-12-23: a Reform makes drafts much dearer, so the player has
+    // to read the jump before pressing. The button takes the reducer's own refusal.
+    expect(offerSource('showStatecraftOffer')).toContain('...reformControl(seat, player)');
+    const control = offerSource('reformControl');
+    expect(control).toContain('draftCostAfterReform(game.state, player)');
+    expect(control).toContain('reformError(game.state, seat)');
+    const foot = OFFER_CARD.slice(OFFER_CARD.indexOf("element('div', 'offer-foot-right')"));
+    expect(foot.indexOf('offer.reform !== undefined')).toBeLessThan(foot.indexOf('offer.pass !== undefined'));
+    expect(foot.indexOf('price.after')).toBeLessThan(foot.indexOf('price.now'));
+  });
+
   it('captures every statecraft pick result and guides on refusal', () => {
     for (const kind of [
       "'chooseOrder'",
       "'skipOrderOffer'",
+      "'reform'",
       "'adoptGovernment'",
       "'chooseDoctrine'",
       "'chooseDiscovery'",
@@ -225,7 +238,7 @@ describe('the reroll button', () => {
     expect(OFFER_CARD).toContain('button.title = showFigure ? spec.note : `${spec.figure}. ${spec.note}`;');
     // The reroll at the left, the pass and the take button at the right.
     expect(OFFER_CARD).toContain("left.append(answer(offer.reroll, 'offer-answer-reroll', REROLL_MARK, true, () => reroll('faith')));");
-    expect(OFFER_CARD).toContain("right.append(answer(offer.pass, 'offer-answer-pass', PASS_MARK, false, () => skip()));");
+    expect(OFFER_CARD).toContain("right.append(answer(offer.pass, 'offer-answer-pass', PASS_MARK, false, () => skip(pass)));");
     expect(OFFER_CARD).toContain("takeButton.className = 'btn btn-primary offer-take';");
     expect(OFFER_CARD).toContain("takeButton.addEventListener('click', () => take(chosen));");
     const foot = STYLE.slice(STYLE.indexOf('.offer-foot {'));

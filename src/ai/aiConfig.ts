@@ -2295,6 +2295,10 @@ export interface AiConfig {
      */
     tideShare: number;
   };
+  /** When the bot Reforms: once it has bought this many Order hands in its tier. */
+  reform: {
+    cardsPerTier: number;
+  };
   /** The age estimate and observed-growth weight used for milestone choices. */
   wager: {
     ageTurns: number;

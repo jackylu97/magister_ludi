@@ -469,7 +469,7 @@ describe('Devotion batch DV2: the new Devotion cards', () => {
     // On the board, through the one completion routine. The next draft is put
     // out of reach so the pool is not spent on one.
     const player = playerById(state, 0)!;
-    player.statecraft.drafts = 29;
+    player.statecraft.tier = 4;
     const culture = player.culturePool;
     realiseItem(state, city, { kind: 'building', id: 'cathedral' as never });
     expect(player.culturePool - culture).toBe(60);

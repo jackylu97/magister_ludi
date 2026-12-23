@@ -40,17 +40,19 @@ it('opens an earned hand after the pending hand and places only buildable unit c
   const culture = player.culturePool;
   advanceResearch(state);
   expect(player.techsResearched).toContain(next);
-  expect(player.statecraft.waitingLadderDrafts).toBe(1);
+  expect(player.statecraft.waitingOrderOffers).toBe(1);
   const types = state.units.filter(unit => unit.ownerId === 0 && unit.freeUpkeep).map(unit => unitDef(unit.type).modelClass);
   expect(types).toContain('melee');
   expect(types).toContain('ranged');
   expect(types).not.toContain('siege');
   const pick = applyCommand(state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 });
   expect(pick.ok).toBe(true);
-  expect(player.statecraft.waitingLadderDrafts).toBeUndefined();
+  expect(player.statecraft.waitingOrderOffers).toBeUndefined();
   expect(player.statecraft.pendingOrder?.options.length).toBeGreaterThan(0);
   expect(player.statecraft.pendingOrder?.price).toBeUndefined();
-  expect(player.statecraft.drafts).toBe(drafts + 1);
+  // A free hand moves neither the count nor the price (2026-12-23).
+  expect(player.statecraft.drafts).toBe(drafts);
+  expect(player.statecraft.tierPicks).toBe(0);
   expect(player.culturePool).toBe(culture);
 });
 

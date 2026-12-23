@@ -52,7 +52,6 @@ import {
   DECK_FILE_ORDERS,
   DECK_WORDS,
   ORDER_IDS,
-  TIER_LADDER,
   isCardType,
   orderDef,
   orderIsDealt,
@@ -182,7 +181,7 @@ function techOfAge(age: 1 | 2 | 3 | 4): TechId {
 
 /** Opens every band for this seat: the ladder's last rung and the last age. */
 function openEveryBand(state: GameState, player: Player): void {
-  player.statecraft.drafts = 29;
+  player.statecraft.tier = 4;
   for (const age of [1, 2, 3, 4] as const) {
     const id = techOfAge(age);
     if (!player.techsResearched.includes(id)) player.techsResearched.push(id);
@@ -397,7 +396,7 @@ describe('the draft', () => {
     // A seat is dealt only its current band (the ruling of 2026-10-13), so the
     // bag is read at every rung of the ladder and the bands are put together.
     const bag = new Set<string>(
-      TIER_LADDER.flatMap((rung) => eligibleFor(g.state, seat, rung.drafts)),
+      BANDS.flatMap((band) => eligibleFor(g.state, seat, band)),
     );
     for (const id of MAGISTERIAL.filter((row) => !live(row))) expect(bag.has(id), id).toBe(false);
     for (const id of MAGISTERIAL.filter(live)) expect(bag.has(id), id).toBe(true);

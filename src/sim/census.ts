@@ -122,7 +122,7 @@ export type CensusStat =
   | 'gold'
   /** Faith made in one turn. */
   | 'faith'
-  /** Statecraft drafts taken — the empire's tier. */
+  /** Order hands this empire has bought. */
   | 'drafts'
   /** Citizens of this realm who follow the faith its seat of government does. */
   | 'followers'

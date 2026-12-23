@@ -642,8 +642,8 @@ describe('settlement: every boon pays its printed number', () => {
     const player = playerById(state, 0)!;
     const { effect } = discoveryDef('forgottenHymns');
     const grant = effect.kind === 'unit' ? 0 : discoveryAmount(state, 0, effect);
-    // Seven against an opening draft of twelve: the boon cannot fill it alone.
-    expect(grant).toBeLessThan(draftCost(0));
+    // Seven against an opening draft of fifteen: the boon cannot fill it alone.
+    expect(grant).toBeLessThan(draftCost(0, 0));
 
     const banked = player.culturePool;
     offerOf(state, 0, 'forgottenHymns');
@@ -655,14 +655,14 @@ describe('settlement: every boon pays its printed number', () => {
 
     // The same boon into a basket one point short of the rung: it completes,
     // and the overflow is kept exactly as a chop's or a good harvest's would be.
-    player.culturePool = draftCost(0) - 1;
+    player.culturePool = draftCost(0, 0) - 1;
     bumpRevision(state);
     offerOf(state, 0, 'forgottenHymns');
     const second = settleDiscovery(state, player, 0);
     expect(player.statecraft.drafts).toBe(1);
-    expect(player.culturePool).toBe(draftCost(0) - 1 + grant - draftCost(0));
+    expect(player.culturePool).toBe(draftCost(0, 0) - 1 + grant - draftCost(0, 0));
     // And the settlement says so, so the announce line can.
-    expect(second?.completed).toBe('tier 1');
+    expect(second?.completed).toBe('an Order draft');
     expect(player.statecraft.pendingOrder).toBeDefined();
   });
 
@@ -764,8 +764,8 @@ describe('settlement: every boon pays its printed number', () => {
     player.techsResearched = [...saved, 'education'];
     expect(amount('starTablets')).toBe(Math.floor(techDef('education').cost / 4));
     player.techsResearched = saved;
-    player.statecraft.drafts = 5;
-    expect(amount('forgottenHymns')).toBe(Math.floor((draftCost(4) * 3) / 10));
+    player.statecraft.tier = 1;
+    expect(amount('forgottenHymns')).toBe(Math.floor((draftCost(1, 0) * 3) / 10));
   });
 
   it('puts the free worker in the nearest town, and says which', () => {

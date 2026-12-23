@@ -309,6 +309,7 @@ describe('the redeal', () => {
     const sc = playerById(g.state, 0)!.statecraft;
     sc.orderSkips = 3;
     sc.drafts = 6;
+    sc.tier = 1;
     expect(dispatch(g, { type: 'rerollOffer', playerId: 0 } as Command).ok).toBe(true);
     // A pass banks pity; paying for another hand is the opposite bargain.
     expect(sc.orderSkips).toBe(3);
@@ -638,7 +639,7 @@ describe('each draft has its own reroll price', () => {
     learn(g.state, 0, 'divination');
     player.statecraft.government = 'councilOfElders';
     bumpRevision(g.state);
-    player.statecraft.pendingDoctrine = drawDoctrineOffer(g.state, player, 4);
+    player.statecraft.pendingDoctrine = drawDoctrineOffer(g.state, player, 1);
     player.pantheon.pending = drawBeliefOffer(g.state, player);
     player.greatPersonOffer = drawGreatPersonOffer(g.state, player);
 

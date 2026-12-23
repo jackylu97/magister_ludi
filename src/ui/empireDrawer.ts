@@ -106,8 +106,9 @@ import {
   foundedReligion,
   playerById,
 } from '../sim/state';
-import { hasStatecraftOffer, nextDraftCost, ref, stripRefs } from '../sim/statecraft';
-import { GOVERNMENT_TIERS } from '../sim/statecraftData';
+import { draftCostAfterReform, hasStatecraftOffer, nextDraftCost, ref, stripRefs } from '../sim/statecraft';
+import type { Band } from '../sim/statecraftData';
+import { BAND_NUMERAL } from './deckBadges';
 import { availableTechs, researchPlan } from '../sim/tech';
 import { type TechId, UNIT_UNLOCK_TECH, techDef } from '../sim/techData';
 import { routeSlots, usedRouteSlots } from '../sim/trade';
@@ -208,10 +209,10 @@ interface DraftGlance {
   fraction: number;
   /** Turns until the meter fills at the current rate; `null` with no culture. */
   turns: number | null;
-  /** Drafts taken so far, which Statecraft calls the tier. */
-  tier: number;
-  /** The tier at which the next government is offered, or `null` past the last. */
-  nextGovernment: number | null;
+  /** The tier the seat's hands are dealt from. */
+  tier: Band;
+  /** What the next draft would cost after a Reform, or `null` when a Reform would not change it. */
+  afterReform: number | null;
   /** What Statecraft is waiting on: a charter first, else any card. */
   owed: 'card' | 'charter' | null;
 }
@@ -322,16 +323,15 @@ export function researchGlance(state: GameState, player: Player): ResearchGlance
 export function draftGlance(state: GameState, player: Player): DraftGlance {
   const cost = nextDraftCost(state, player);
   const pool = Math.max(0, player.culturePool);
-  const tier = player.statecraft.drafts;
-  const nextGovernment = GOVERNMENT_TIERS.find((at) => at > tier);
+  const after = draftCostAfterReform(state, player);
   const charter = player.statecraft.pendingGovernment !== undefined;
   return {
     banked: Math.floor(pool),
     cost,
     fraction: cost <= 0 ? 1 : Math.min(1, pool / cost),
     turns: turnsToFill(cost - pool, readEmpire(state, player.id).totals.culture),
-    tier,
-    nextGovernment: nextGovernment ?? null,
+    tier: player.statecraft.tier,
+    afterReform: after === cost ? null : after,
     owed: charter ? 'charter' : statecraftOwed(player) ? 'card' : null,
   };
 }
@@ -594,10 +594,10 @@ export function panelLabel(glance: EmpireGlance): string {
   return `${head}. Waiting on you: ${glance.owed.map((cause) => OWED_WORDS[cause]).join(', ')}`;
 }
 
-/** "Tier 14 · next government at 18", or the tier alone past the last government. */
+/** "Tier II · 960 after a Reform", or the tier alone when a Reform changes no price. */
 export function tierWords(draft: DraftGlance): string {
-  const tier = `Tier ${draft.tier}`;
-  return draft.nextGovernment === null ? tier : `${tier} · next government at ${draft.nextGovernment}`;
+  const tier = draftTierWords(draft);
+  return draft.afterReform === null ? tier : `${tier} · ${reformPriceWords(draft)}`;
 }
 
 /** The draft line's red line, or `null` when nothing is owed. */
@@ -609,23 +609,23 @@ export function cultureOwedWords(draft: DraftGlance): string | null {
 
 /**
  * The draft line's figures: "120/450", the culture banked against the next
- * draft's price. The board prints "120/450 · Tier 14" on the first detail
+ * draft's price. The board prints "120/450 · Tier II" on the first detail
  * line, with the figures in mono and the tier in words (`draftTierWords`).
- * The draft's turns are on the line already, beside its bar, and the next
- * government has a line of its own (`governmentWords`).
+ * The draft's turns are on the line already, beside its bar, and the
+ * price after a Reform has a line of its own (`reformPriceWords`).
  */
 export function draftFigures(draft: DraftGlance): string {
   return `${figure(draft.banked)}/${figure(draft.cost)}`;
 }
 
-/** "Tier 14": the drafts taken so far, after the draft line's figures. */
+/** "Tier II": the tier the seat's hands are dealt from, after the draft line's figures. */
 export function draftTierWords(draft: DraftGlance): string {
-  return `Tier ${draft.tier}`;
+  return `Tier ${BAND_NUMERAL[draft.tier]}`;
 }
 
-/** "next government at 18", or nothing past the last government. */
-export function governmentWords(draft: DraftGlance): string {
-  return draft.nextGovernment === null ? '' : `next government at ${draft.nextGovernment}`;
+/** "960 after a Reform": the price a Reform would move the next draft to, or nothing. */
+export function reformPriceWords(draft: DraftGlance): string {
+  return draft.afterReform === null ? '' : `${figure(draft.afterReform)} after a Reform`;
 }
 
 /** The draft line's title, the board's tooltip: "Statecraft: next draft in 7 turns (C)". */
@@ -1048,7 +1048,7 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
     const owedLine = cultureOwedWords(draft);
     cultureFigures.textContent = draftFigures(draft);
     cultureTier.textContent = draftTierWords(draft);
-    cultureGovernment.textContent = governmentWords(draft);
+    cultureGovernment.textContent = reformPriceWords(draft);
     cultureOwed.hidden = owedLine === null;
     cultureOwed.textContent = owedLine ?? '';
     draftLine.classList.toggle('is-owed', owedLine !== null);

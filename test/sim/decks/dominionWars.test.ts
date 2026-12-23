@@ -218,9 +218,9 @@ describe('Dominion D6 — Commission: A Victor’s Peace', () => {
     // Wildcard chair with no new control.
     expect(slotTypesOf(sc)[chairs]).toBe('wildcard');
     // And it survives an adoption.
-    sc.pendingGovernment = { tier: 4, options: [...governmentsAtTier(4)] };
+    sc.pendingGovernment = { tier: 1, options: [...governmentsAtTier(1)] };
     expect(adoptGovernmentAt(state, player, 0)).not.toBeNull();
-    expect(sc.slots).toHaveLength(chairsAtTier(4) + 1);
+    expect(sc.slots).toHaveLength(chairsAtTier(1) + 1);
     expect(slotTypesOf(sc)[sc.slots.length - 1]).toBe('wildcard');
   });
 
@@ -398,7 +398,7 @@ describe('Dominion D6 — Vae Victis and Looted Art', () => {
     player.researching = null;
     delete player.researchQueue;
     const science = player.sciencePool;
-    player.statecraft.drafts = 25;
+    player.statecraft.tier = 3;
     const culture = player.culturePool;
     take(state, town);
     return {

@@ -109,6 +109,7 @@ describe('the page dispatches in exactly one place', () => {
         'rerollOffer',
         // The religion sheet's faith purchase, and the Bonuses tab's "Draw it".
         'purchaseItem',
+        'reform',
         'gainBelief',
         // The Faith sheet's Rites tab: the great rite, said over the whole
         // realm with no prophet (the ruling of 2026-11-26). A rite started in

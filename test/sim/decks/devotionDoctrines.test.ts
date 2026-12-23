@@ -224,10 +224,10 @@ describe('Devotion’s rows', () => {
         { name: 'Bors', color: '#00a', isHuman: true, decks: ['dominion', 'expansionist'] },
       ],
     });
-    expect(doctrineBagFor(g.state, seat(g.state), 4)).toEqual(
+    expect(doctrineBagFor(g.state, seat(g.state), 1)).toEqual(
       expect.arrayContaining(['theRitesOfZhou']),
     );
-    expect(doctrineBagFor(g.state, seat(g.state, 1), 4)).not.toContain('theTheoricFund');
+    expect(doctrineBagFor(g.state, seat(g.state, 1), 1)).not.toContain('theTheoricFund');
   });
 
   it('gives the bots a finite price for every row, and the impact stamp reads each one', () => {
@@ -1138,8 +1138,8 @@ describe('The Capitulary of Herstal (batch DT8)', () => {
         { name: 'Bors', color: '#00a', isHuman: true, decks: ['dominion', 'expansionist'] },
       ],
     });
-    expect(doctrineBagFor(g.state, seat(g.state), 10)).toContain(CARD);
-    expect(doctrineBagFor(g.state, seat(g.state, 1), 10)).not.toContain(CARD);
+    expect(doctrineBagFor(g.state, seat(g.state), 2)).toContain(CARD);
+    expect(doctrineBagFor(g.state, seat(g.state, 1), 2)).not.toContain(CARD);
   });
 
   it('prices the faith a season saves, and nothing for a realm that knows no rite', () => {
@@ -1482,9 +1482,9 @@ describe('The Ribats (batch DT14)', () => {
       },
     ]);
     const { state } = board();
-    expect(doctrineBagFor(state, seatWithDevotion(state), 10).includes(CARD as DoctrineId)).toBe(true);
+    expect(doctrineBagFor(state, seatWithDevotion(state), 2).includes(CARD as DoctrineId)).toBe(true);
     const bare = bareState(40, 12);
-    expect(doctrineBagFor(bare, seatWithDevotion(bare), 10).includes(CARD as DoctrineId)).toBe(false);
+    expect(doctrineBagFor(bare, seatWithDevotion(bare), 2).includes(CARD as DoctrineId)).toBe(false);
   });
 
   it('says what it does', () => {
@@ -1648,9 +1648,9 @@ describe('The Seven Councils (batch DT15)', () => {
       { kind: 'pantheonSlots', amount: 1, pool: 'enhancer' },
     ]);
     const { state } = board();
-    expect(doctrineBagFor(state, seatWithDevotion(state), 10)).toContain(CARD);
+    expect(doctrineBagFor(state, seatWithDevotion(state), 2)).toContain(CARD);
     const bare = bareState(30, 10);
-    expect(doctrineBagFor(bare, seatWithDevotion(bare), 10)).not.toContain(CARD);
+    expect(doctrineBagFor(bare, seatWithDevotion(bare), 2)).not.toContain(CARD);
   });
 
   it('gives a founder a fourth follower belief and then a third enhancer, in that order', () => {

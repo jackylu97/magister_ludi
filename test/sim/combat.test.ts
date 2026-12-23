@@ -347,9 +347,11 @@ describe('melee', () => {
     const lost = createUnit(state, 0, 'spearman', 4, 3);
     const survivor = createUnit(state, 1, 'knight', 5, 3);
     lost.hp = 1;
+    const offerCost = nextDraftCost(state, state.players[0]!);
+    // One point short of a hand, so that the Hall's culture deals it.
+    state.players[0]!.culturePool = offerCost - 1;
     bumpRevision(state);
     const before = state.players.map(player => player.culturePool);
-    const offerCost = nextDraftCost(state, state.players[0]!);
     const attacker = lostAttacker ? lost : survivor;
     const target = lostAttacker ? survivor : lost;
     expect(applyCommand(state, attack(attacker.id, target.col, target.row, attacker.ownerId)).ok).toBe(true);

@@ -41,7 +41,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 ## Tier I
 
-**Doctrines,** offered with the tier-4 governments:
+**Doctrines,** offered with the tier-1 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -75,7 +75,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 ## Tier II
 
-**Doctrines,** offered with the tier-10 governments:
+**Doctrines,** offered with the tier-2 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -113,7 +113,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 ## Tier III
 
-**Doctrines,** offered with the tier-18 governments:
+**Doctrines,** offered with the tier-3 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|
@@ -144,7 +144,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 ## Tier IV
 
-**Doctrines,** offered with the tier-26 governments:
+**Doctrines,** offered with the tier-4 governments:
 
 | Doctrine | Build | Text |
 |---|---|---|

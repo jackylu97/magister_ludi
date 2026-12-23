@@ -113,6 +113,7 @@ import {
   signedMeterFigure,
 } from './figures';
 import { nextDraftCost, statecraftBlocker } from '../sim/statecraft';
+import { BAND_NUMERAL } from './deckBadges';
 import { greatPersonBlocker } from '../sim/greatPeople';
 import { explainNextRung, nextRungWords } from '../sim/religion';
 import { renownPerTurn, renownThreshold } from '../sim/renown';
@@ -200,7 +201,7 @@ const LADDERS: Partial<
     const player = playerById(state, playerId);
     if (!player) return null;
     return {
-      source: `Tier ${player.statecraft.drafts} · next draft`,
+      source: `Tier ${BAND_NUMERAL[player.statecraft.tier]} · next draft`,
       // The seat's own price, discounts included (Magisterial batch MG5).
       value: `${Math.max(0, Math.floor(player.culturePool))}/${nextDraftCost(state, player)}`,
     };

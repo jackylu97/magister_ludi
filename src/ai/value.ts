@@ -425,6 +425,7 @@ import {
   type CardLevyEffect,
   type ChairFit,
   type ChairType,
+  type Band,
   GOVERNMENT_TIERS,
   LEVY_USES,
   doctrineDef,
@@ -3602,14 +3603,14 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
 
 /**
  * **The culture the draft after the next one costs this seat**, discounts
- * included (Magisterial batch MG5, The Open Door): `draftCostFor` at the
- * seat's count plus one. The two draft moments read their pace off it. A seat
+ * included (Magisterial batch MG5, The Open Door): `draftCostFor` in the
+ * seat's tier with one more pick. The two draft moments read their pace off it. A seat
  * the board does not hold reads the ladder's second rung.
  */
 function afterNextDraftCost(ctx: ValueContext): number {
   const player = ctx.state.players[ctx.playerId];
-  if (player === undefined) return draftCost(1);
-  return draftCostFor(ctx.state, player, player.statecraft.drafts + 1);
+  if (player === undefined) return draftCost(0, 1);
+  return draftCostFor(ctx.state, player, player.statecraft.tier, player.statecraft.tierPicks + 1);
 }
 
 /**
@@ -12878,27 +12879,46 @@ function guaranteedTownsWorth(
  * turn, because the phase deals at most one. Nothing while the seat's decks
  * have nothing left to deal (`expectedHandBags`). Remembered for the sitting.
  */
-const DRAFT_PACE_MEMO = new WeakMap<ValueContext, { drafts: number; why: string }>();
-function draftsAhead(ctx: ValueContext): { drafts: number; why: string } {
+interface DraftPace {
+  /** Hands the seat buys and takes a card from. */
+  drafts: number;
+  /** The Reforms among them: the tier each opens, and how many buys away it is. */
+  reforms: { tier: number; at: number }[];
+  why: string;
+}
+const DRAFT_PACE_MEMO = new WeakMap<ValueContext, DraftPace>();
+function draftsAhead(ctx: ValueContext): DraftPace {
   return onContext(DRAFT_PACE_MEMO, ctx, () => {
     const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
     const player = playerById(ctx.state, ctx.playerId);
-    let pace = { drafts: 0, why: 'no seat to draft for' };
+    let pace: DraftPace = { drafts: 0, reforms: [], why: 'no seat to draft for' };
     if (player !== undefined) {
       const income = Math.max(0, ratesOf(ctx).culturePerTurn ?? 0);
       if (expectedHandBags(ctx.state, player).length === 0) {
-        pace = { drafts: 0, why: 'its decks have nothing left to deal' };
+        pace = { drafts: 0, reforms: [], why: 'its decks have nothing left to deal' };
       } else {
         let budget = Math.max(0, player.culturePool) + income * horizon;
         let drafts = 0;
-        while (drafts < horizon) {
-          const price = draftCostFor(ctx.state, player, player.statecraft.drafts + drafts);
+        // Walked as this bot plays it (`reformDecision`): so many cards, then a
+        // Reform, which costs a buy and gives no card.
+        let { tier, tierPicks: picks } = player.statecraft;
+        const reforms: DraftPace['reforms'] = [];
+        for (let buys = 1; buys <= horizon; buys++) {
+          const price = draftCostFor(ctx.state, player, tier, picks);
           if (price > budget) break;
           budget -= Math.max(0, price);
-          drafts += 1;
+          if (picks >= ctx.ai.reform.cardsPerTier && GOVERNMENT_TIERS.includes(tier + 1)) {
+            tier = (tier + 1) as Band;
+            picks = 0;
+            reforms.push({ tier, at: buys });
+          } else {
+            picks += 1;
+            drafts += 1;
+          }
         }
         pace = {
           drafts,
+          reforms,
           why: `${round(income)} culture a turn and ${round(player.culturePool)} banked buy ${drafts} hands in ${horizon} turns`,
         };
       }
@@ -12927,16 +12947,14 @@ function handsInForce(ctx: ValueContext): number {
 /**
  * **The governments this seat adopts over the horizon** (feature G, The Sed
  * Festival; The Pandects' Doctrines): the government tiers (`GOVERNMENT_TIERS`)
- * its drafts reach over the horizon (`draftsAhead`), and a government offer
+ * it Reforms into over the horizon (`draftsAhead`), and a government offer
  * already banked. This bot adopts a government as soon as it is offered (it
  * never banks one), so a tier reached is an adoption.
  */
-function adoptionsAhead(ctx: ValueContext): { tiers: number[]; banked: boolean } {
+function adoptionsAhead(ctx: ValueContext): { tiers: DraftPace['reforms']; banked: boolean } {
   const sc = statecraftOf(ctx.state, ctx.playerId);
   if (sc === undefined) return { tiers: [], banked: false };
-  const reach = sc.drafts + draftsAhead(ctx).drafts;
-  const tiers = GOVERNMENT_TIERS.filter((tier) => tier > sc.drafts && tier <= reach);
-  return { tiers, banked: sc.pendingGovernment !== undefined };
+  return { tiers: draftsAhead(ctx).reforms, banked: sc.pendingGovernment !== undefined };
 }
 
 /** Adoptions a turn, over the horizon. See `adoptionsAhead`. */
@@ -12983,14 +13001,15 @@ export function explainDoctrineProgress(id: OrderId, ctx: ValueContext): Apprais
   const sc = player.statecraft;
   if (sc.orders.includes(id)) return null;
   const tiers = adoptionsAhead(ctx).tiers;
-  const pace = draftsPerTurn(ctx);
+  // Buys a turn, Reforms included, because `at` counts both.
+  const pace = draftsPerTurn(ctx) + tiers.length / Math.max(1, ctx.ai.priorities.horizonTurns);
   if (tiers.length === 0 || pace <= 0) return null;
   const seatable = neverSeatedError(sc, id) === null;
   const terms: ValueTerm[] = [];
-  for (const tier of tiers) {
+  for (const { tier, at } of tiers) {
     const bag = doctrineBagFor(ctx.state, player, tier);
     if (bag.length === 0) continue;
-    const delay = Math.max(0, tier - sc.drafts) / pace;
+    const delay = at / pace;
     const discount = delayDiscount(delay, ctx);
     if (discount <= 0) continue;
     for (const doctrine of bag) {
@@ -13111,7 +13130,7 @@ function magisterialCountAhead(
     case 'doctrinesHeld': {
       if (player === undefined) return { more: 0, why: 'no seat' };
       const ahead = adoptionsAhead(ctx);
-      const offered = ahead.tiers.filter((tier) => doctrineBagFor(ctx.state, player, tier).length > 0).length;
+      const offered = ahead.tiers.filter(({ tier }) => doctrineBagFor(ctx.state, player, tier).length > 0).length;
       return {
         more: offered,
         why: `${ahead.tiers.length} governments adopted, ${offered} of them with a Doctrine of its decks to offer`,

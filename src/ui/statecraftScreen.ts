@@ -121,10 +121,13 @@ import {
   chairsActedOn,
   draftExhausted,
   neverSeatedError,
+  nextTierOf,
+  reformError,
   sealRemaining,
   slotTypesOf,
 } from '../sim/statecraft';
 import {
+  type Band,
   type CardEffect,
   type CardId,
   type ChairType,
@@ -133,6 +136,7 @@ import {
   CHAIR_TYPES,
   cardDef,
   doctrineDef,
+  governmentsAtTier,
   isDoctrineId,
   isGovernmentId,
   isOrderId,
@@ -141,6 +145,7 @@ import {
 } from '../sim/statecraftData';
 import { STAMP_TIMING, stampCountAt } from './cardStamp';
 import { chairWord } from './chairs';
+import { BAND_NUMERAL, reformNote } from './deckBadges';
 import { dressGovernmentBanner, fitGovernmentBanner, governmentBannerNode } from './governmentBanner';
 import {
   type CouncilLayout,
@@ -344,7 +349,10 @@ export const ORDERS_WORDS = {
     'A new government is ready to be chosen. Adopting lays out new chairs, keeps your Orders in the chairs they still fit, and lifts every seal.',
   exhausted: 'decks exhausted',
   exhaustedTitle:
-    'The culture meter is full, but you already hold every card your decks can offer at your band. No draft is charged; the culture stays banked until there is a card to deal.',
+    'The culture meter is full, but you already hold every card your decks can offer in your tier. No draft is charged. The culture stays banked until you Reform or there is a card to deal.',
+  tier: (tier: Band) => `Tier ${BAND_NUMERAL[tier]}`,
+  tierTitle: 'Your hands are dealt from this tier. Reform when you answer an Order hand to open the next one.',
+  reform: (tier: Band) => `Reform to Tier ${BAND_NUMERAL[tier]}`,
   pile: 'Draft pile',
   pileTitle: 'Every Order you hold, in the binder. D opens it too.',
   hand: 'Your hand',
@@ -403,6 +411,8 @@ interface StatecraftScreenOptions {
   send: (commands: readonly SlotCommand[]) => string | null;
   /** Opens the banked government offer's card. */
   adopt?: () => void;
+  /** Reforms with no hand on the table, when the seat's tier has no cards left. */
+  reform?: () => void;
   /** Said in the manicule line: a refusal, in the reducer's own words. */
   onRefuse?: (message: string) => void;
   /** Called when this screen opens, so the others can close. */
@@ -1430,6 +1440,9 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     door.append(element('span', 'council-pile-name', ORDERS_WORDS.pile));
     door.addEventListener('click', () => toggleLayer('binder'));
     pile.append(door);
+    const tierLine = element('span', 'council-pile-line council-pile-tier', ORDERS_WORDS.tier(sc.tier));
+    tierLine.title = ORDERS_WORDS.tierTitle;
+    pile.append(tierLine);
     if (sc.pendingGovernment !== undefined && options.adopt !== undefined) {
       const adopt = element('button', 'orders-adopt', ORDERS_WORDS.chooseGovernment) as HTMLButtonElement;
       adopt.type = 'button';
@@ -1440,6 +1453,14 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       const line = element('span', 'council-pile-line', ORDERS_WORDS.exhausted);
       line.title = ORDERS_WORDS.exhaustedTitle;
       pile.append(line);
+      const next = nextTierOf(state, player);
+      if (options.reform !== undefined && next !== null && reformError(state, seat) === null) {
+        const button = element('button', 'orders-adopt', ORDERS_WORDS.reform(next)) as HTMLButtonElement;
+        button.type = 'button';
+        button.title = reformNote(next, governmentsAtTier(next).length > 0);
+        button.addEventListener('click', () => options.reform?.());
+        pile.append(button);
+      }
     } else {
       const glance = draftGlance(state, player);
       const line = element('span', 'council-pile-line');

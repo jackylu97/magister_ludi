@@ -48,7 +48,8 @@ import {
   adoptGovernmentAt,
   doctrineBagFor,
   chairMisfitRefusal,
-  currentBandOf,
+  dealtBandOf,
+  nextDraftCost,
   deckPoolOf,
   describeCard,
   draftExhausted,
@@ -85,7 +86,6 @@ import {
   ORDER_IDS,
   STATECRAFT,
   TIER_LADDER,
-  bandTierAt,
   chairsAtTier,
   doctrineDef,
   governmentTierForDoctrineBand,
@@ -759,47 +759,22 @@ describe('the schema, as landed', () => {
     }
   });
 
-  it('is a five-rung ladder, and every government carries its rung’s count', () => {
-    // Chairs 3 / 5 / 8 / 11 are the user's ruling (docs/decks/deck-design.md
-    // "More chairs"). Since the user's ruling of 2026-10-17 (docs/flags.md
-    // (ccccccc)) the rungs are the government tiers, so the tier-10 rung keeps
-    // the five chairs of the rung below it. Tier IV and its governments moved
-    // from 29 to 26 the same day (docs/flags.md (ddddddd)). The tier-38
-    // governments were retired in batch C2 and their rows still carry the top
-    // rung's count; which type each chair is, is `statecraft.test.ts`' and
-    // `typedChairs.test.ts`'. Since batch G1 (the user's ruling of 2026-11-10)
-    // the tier-10 rung has six chairs, one more than the rung below it.
-    expect(TIER_LADDER.map((rung) => rung.drafts)).toEqual([0, 4, 10, 18, 26, 34]);
+  it('has six tiers, and every government carries its tier’s chairs', () => {
+    // The chairs are the user's ruling (docs/decks/deck-design.md "More chairs",
+    // and batch G1's six at Tier II). A government tier has the number of the
+    // Order tier it opens with, since 2026-12-23. The tier-38 governments were
+    // retired in batch C2, and their rows still carry the top tier's count. Which
+    // type each chair is, is `statecraft.test.ts`' and `typedChairs.test.ts`'.
     expect(TIER_LADDER.map((rung) => rung.chairs)).toEqual([3, 5, 6, 8, 11, 11]);
     expect(TIER_LADDER).toHaveLength(BANDS.length);
-    // The later rungs banked a reward hand until batch C3 removed the reward
-    // hands. What pairs with a government tier now is a Doctrine tier, one to
-    // one: Tier I with tier 4, II with 10, III with 18 and IV with 26.
-    expect([1, 2, 3, 4].map(governmentTierForDoctrineBand)).toEqual([4, 10, 18, 26]);
+    // Each government tier offers the Doctrine tier of the same number.
+    expect([1, 2, 3, 4].map(governmentTierForDoctrineBand)).toEqual([1, 2, 3, 4]);
     expect(governmentTierForDoctrineBand(5)).toBe(0);
     for (const id of GOVERNMENT_IDS) {
       const def = governmentDef(id);
       expect(slotCount(id), id).toBe(def.chairs);
-      expect(def.chairs, id).toBe(chairsAtTier(def.tier));
+      expect(def.chairs, id).toBe(def.retired === true && def.tier > 5 ? 11 : chairsAtTier(def.tier));
     }
-    // The tier-10 rung has its own row, and the retired tier 38 keeps the top
-    // rung's count.
-    expect(chairsAtTier(10)).toBe(6);
-    expect(chairsAtTier(38)).toBe(11);
-    expect(bandTierAt(0)).toBe(0);
-    expect(bandTierAt(3)).toBe(0);
-    expect(bandTierAt(4)).toBe(1);
-    expect(bandTierAt(9)).toBe(1);
-    expect(bandTierAt(10)).toBe(2);
-    expect(bandTierAt(17)).toBe(2);
-    expect(bandTierAt(18)).toBe(3);
-    expect(bandTierAt(25)).toBe(3);
-    expect(bandTierAt(26)).toBe(4);
-    // The old rungs at 29, 38 and 45 are now simply past the last one.
-    expect(bandTierAt(29)).toBe(4);
-    expect(bandTierAt(38)).toBe(5);
-    expect(bandTierAt(45)).toBe(5);
-    expect(bandTierAt(400)).toBe(5);
   });
 
   it('draws rarity first at 60 / 30 / 10, and a pass moves points out of common', () => {
@@ -917,13 +892,12 @@ describe('the leader pools', () => {
 });
 
 describe('the design doc’s numbers', () => {
-  it('bands: the five rungs, their draft counts and their chairs are the ladder', () => {
+  it('bands: the six tiers and their chairs are the ladder', () => {
     const rows = docTable('### Six content bands, independent of government form');
     expect(rows.length).toBe(TIER_LADDER.length);
     rows.forEach((row, index) => {
       const unlock = row[2]!;
-      const drafts = unlock === 'Start' ? 0 : Number(/Regular draft count (\d+)/.exec(unlock)?.[1]);
-      expect(drafts, unlock).toBe(TIER_LADDER[index]!.drafts);
+      expect(unlock, row[0]).toBe(index === 0 ? 'Start' : 'Reform');
       expect(Number(row[3]), row[0]).toBe(TIER_LADDER[index]!.chairs);
     });
   });
@@ -1082,99 +1056,50 @@ describe('with the shelf stocked', () => {
   // of 2026-09-16), so a seat at four drafts in age one was still dealt Tier 0.
   // The tests below hold the deal to the draft count in every research age.
 
-  it('opens Tier I at draft 4 and deals it at draft 5 while the seat is still in research age 1', () => {
+  it('opens Tier I on a Reform and deals it from the next hand, while the seat is still in research age 1', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     const sc = ada.statecraft;
-    expect(researchAgeOf(ada)).toBe(1);
-    // Three drafts taken: the fourth draft reaches Tier I's rung. It is dealt
-    // through the real draft, and the seat is still in age one.
-    sc.drafts = 3;
     ada.culturePool = 10_000;
-    const dealt = settleDraft(g.state, ada);
-    expect(dealt).not.toBeNull();
-    expect(sc.drafts).toBe(4);
+    for (const id of settleDraft(g.state, ada)!.offer.options) expectInBand(id, 0);
+    expect(applyCommand(g.state, { type: 'reform', playerId: 0 }).ok).toBe(true);
     expect(researchAgeOf(ada)).toBe(1);
-    expect(currentBandOf(ada)).toBe(1);
-    expect(dealt!.offer).toBeNull();
-    expect(sc.pendingGovernment?.tier).toBe(4);
+    expect(dealtBandOf(g.state, ada)).toBe(1);
+    expect(sc.pendingGovernment?.tier).toBe(1);
     const next = dealTo(g.state, ada);
-    expect(next?.offer?.options.length).toBeGreaterThan(0);
-    for (const id of next!.offer!.options) expectInBand(id, 1);
+    expect(next?.offer.options.length).toBeGreaterThan(0);
+    for (const id of next!.offer.options) expectInBand(id, 1);
   });
 
-  // One test per tier: at its rung, in each research age, the bag is that
-  // tier alone and twenty seeded hands deal nothing else. The draft before the
-  // rung is still the tier below.
-  for (const [band, rung] of [
-    [1, 4],
-    [2, 10],
-    [3, 18],
-    [4, 26],
-  ] as const) {
-    it(`deals Tier ${['0', 'I', 'II', 'III', 'IV'][band]} from draft ${rung} in every research age`, () => {
-      expect(TIER_LADDER[band]!.drafts).toBe(rung);
+  // One test per tier: in each research age the bag is that tier alone, and
+  // twenty seeded hands deal nothing else.
+  for (const band of [1, 2, 3, 4] as const) {
+    it(`deals Tier ${['0', 'I', 'II', 'III', 'IV'][band]} to a seat of that tier in every research age`, () => {
       for (const age of [1, 2, 3, 4] as const) {
         const g = seated();
         const ada = playerById(g.state, 0)!;
         if (age > 1) ada.techsResearched.push(techOfAge(age));
         expect(researchAgeOf(ada)).toBe(age);
-        expect(currentBandOf(ada, rung - 1), `age ${age}`).toBe(band - 1);
-        expect(currentBandOf(ada, rung), `age ${age}`).toBe(band);
-        ada.statecraft.drafts = rung;
+        ada.statecraft.tier = band;
+        expect(dealtBandOf(g.state, ada), `age ${age}`).toBe(band);
         const bag = eligibleFor(g.state, ada);
         expect(bag.length, `age ${age}`).toBeGreaterThan(0);
-        for (const id of bag) expect(orderDef(id).band <= band && band <= (orderDef(id).lastBand ?? orderDef(id).band), id).toBe(true);
+        for (const id of bag) expectInBand(id, band);
         for (let n = 0; n < 20; n++) {
           delete ada.statecraft.pendingOrder;
-          for (const id of drawOrderOffer(g.state, ada).options) {
-            const def = orderDef(id);
-            expect(def.band <= band && band <= (def.lastBand ?? def.band), `age ${age}, ${id}`).toBe(true);
-          }
+          for (const id of drawOrderOffer(g.state, ada).options) expectInBand(id, band);
         }
       }
     });
   }
 
-  it('names the current band from the draft count alone, whatever the research age', () => {
-    for (const age of [1, 2, 3, 4] as const) {
-      const g = seated();
-      const ada = playerById(g.state, 0)!;
-      if (age > 1) ada.techsResearched.push(techOfAge(age));
-      for (let drafts = 0; drafts <= 40; drafts++) {
-        expect(currentBandOf(ada, drafts), `age ${age}, drafts ${drafts}`).toBe(bandTierAt(drafts));
-      }
-      // The seat's own count is the default.
-      ada.statecraft.drafts = 18;
-      expect(currentBandOf(ada)).toBe(3);
-    }
-    // A few rows written out, so a reader can see the rule without the loop.
+  it('reads the band off the tier, and never off the number of hands bought', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
-    expect(currentBandOf(ada, 0)).toBe(0);
-    expect(currentBandOf(ada, 3)).toBe(0);
-    expect(currentBandOf(ada, 4)).toBe(1);
-    expect(currentBandOf(ada, 9)).toBe(1);
-    expect(currentBandOf(ada, 10)).toBe(2);
-    expect(currentBandOf(ada, 17)).toBe(2);
-    expect(currentBandOf(ada, 18)).toBe(3);
-    expect(currentBandOf(ada, 25)).toBe(3);
-    expect(currentBandOf(ada, 26)).toBe(4);
-  });
-
-  it('steps the bag one band at a time as the draft count climbs, in research age 1', () => {
-    const g = seated();
-    const ada = playerById(g.state, 0)!;
-    // Only one band is dealt at a time (the user, 2026-10-13): an earlier band
-    // leaves the bag when a later one opens. The seat never leaves age one.
-    for (const [drafts, band] of [[0, 0], [4, 1], [10, 2], [18, 3], [26, 4]] as const) {
+    for (const drafts of [0, 4, 18, 40]) {
       ada.statecraft.drafts = drafts;
-      expect(currentBandOf(ada)).toBe(band);
-      const bag = eligibleFor(g.state, ada);
-      expect(bag.length).toBeGreaterThan(0);
-      for (const id of bag) expectInBand(id, band);
+      expect(dealtBandOf(g.state, ada), `${drafts} drafts`).toBe(0);
     }
-    expect(researchAgeOf(ada)).toBe(1);
   });
 
   it('deals only cards whose window includes band two', () => {
@@ -1182,7 +1107,8 @@ describe('with the shelf stocked', () => {
     for (const seat of [0, 1]) {
       const player = playerById(g.state, seat)!;
       player.statecraft.drafts = 10;
-      expect(currentBandOf(player)).toBe(2);
+      player.statecraft.tier = 2;
+      expect(dealtBandOf(g.state, player)).toBe(2);
       const bag = eligibleFor(g.state, player);
       expect(bag.length).toBeGreaterThan(0);
       for (const id of bag) expectInBand(id, 2);
@@ -1208,7 +1134,8 @@ describe('with the shelf stocked', () => {
     // Band 1 opens. Neither card is dealt again, and both stay held; the seated
     // one stays in its chair.
     sc.drafts = 4;
-    expect(currentBandOf(ada)).toBe(1);
+    sc.tier = 1;
+    expect(dealtBandOf(g.state, ada)).toBe(1);
     expect(eligibleFor(g.state, ada)).not.toContain(keptCard);
     expect(dealTo(g.state, ada)).not.toBeNull();
     expect(applyCommand(g.state, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
@@ -1222,6 +1149,7 @@ describe('with the shelf stocked', () => {
     const ada = playerById(g.state, 0)!;
     const sc = ada.statecraft;
     sc.drafts = 4;
+    sc.tier = 1;
     // Hold every band-1 card. Band 0 still has cards the seat does not hold.
     holdEverythingDealt(g.state, ada);
     const earlier = deckPoolOf(g.state, ada).filter((id) => orderDef(id).band === 0 && !sc.orders.includes(id));
@@ -1236,27 +1164,21 @@ describe('with the shelf stocked', () => {
     expect(eligibleFor(g.state, ada).filter((id) => orderDef(id).rarity === 'rare')).toEqual([]);
   });
 
-  it('opens the charter even if the previous band is spent, then deals the new band', () => {
-    // Band 0 is spent at three drafts. The fourth draft reaches band 1's rung,
-    // so it is dealt from band 1 rather than refused as exhausted.
+  it('lets a seat Reform out of a spent tier for the price of a draft, then deals the new tier', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     const sc = ada.statecraft;
-    sc.drafts = 3;
     holdEverythingDealt(g.state, ada);
     ada.culturePool = 10_000;
-    expect(draftExhausted(g.state, ada)).toBe(false);
-    for (const bag of expectedHandBags(g.state, ada)) {
-      for (const id of bag) expect(orderDef(id).band, id).toBe(1);
-    }
-    const dealt = settleDraft(g.state, ada);
-    expect(dealt).not.toBeNull();
-    expect(sc.drafts).toBe(4);
-    expect(dealt!.offer).toBeNull();
-    expect(sc.pendingGovernment?.tier).toBe(4);
+    expect(draftExhausted(g.state, ada)).toBe(true);
+    const price = nextDraftCost(g.state, ada);
+    expect(applyCommand(g.state, { type: 'reform', playerId: 0 }).ok).toBe(true);
+    expect(ada.culturePool).toBe(10_000 - price);
+    expect(sc.tier).toBe(1);
+    expect(sc.pendingGovernment?.tier).toBe(1);
     const next = dealTo(g.state, ada);
-    expect(next?.offer?.options.length).toBeGreaterThan(0);
-    for (const id of next!.offer!.options) expectInBand(id, 1);
+    expect(next?.offer.options.length).toBeGreaterThan(0);
+    for (const id of next!.offer.options) expectInBand(id, 1);
   });
 
   it('deals two positions from the seat’s decks and the third by the cadence, over twenty seeded hands', () => {
@@ -1434,18 +1356,18 @@ describe('with the shelf stocked', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     const sc = ada.statecraft;
-    sc.doctrines.push(...doctrineBagFor(g.state, ada, 4));
-    expect(doctrineBagFor(g.state, ada, 4)).toEqual([]);
-    sc.pendingGovernment = { tier: 4, options: governmentsAtTier(4) };
+    sc.doctrines.push(...doctrineBagFor(g.state, ada, 1));
+    expect(doctrineBagFor(g.state, ada, 1)).toEqual([]);
+    sc.pendingGovernment = { tier: 1, options: governmentsAtTier(1) };
     expect(adoptGovernmentAt(g.state, ada, 0)?.doctrines).toBeNull();
     expect(sc.pendingDoctrine).toBeUndefined();
     expect(statecraftBlocker(ada)).toBeNull();
 
     const d = dominionSeats();
     const taizong = playerById(d.state, 0)!;
-    taizong.statecraft.pendingGovernment = { tier: 4, options: governmentsAtTier(4) };
+    taizong.statecraft.pendingGovernment = { tier: 1, options: governmentsAtTier(1) };
     // The offer holds three of the seat's bag, each once.
-    const bag = doctrineBagFor(d.state, taizong, 4);
+    const bag = doctrineBagFor(d.state, taizong, 1);
     const adopted = adoptGovernmentAt(d.state, taizong, 0)!;
     const offered = adopted.doctrines?.options ?? [];
     expect(offered).toHaveLength(3);
@@ -1471,7 +1393,7 @@ describe('with the shelf stocked', () => {
       expect(applyCommand(d.state, command).ok, command.type).toBe(false);
       expect(snapshotState(d.state), command.type).toBe(before);
     }
-    sc.pendingGovernment = { tier: 4, options: governmentsAtTier(4) };
+    sc.pendingGovernment = { tier: 1, options: governmentsAtTier(1) };
     adoptGovernmentAt(d.state, seat, 0);
     const skipsBefore = sc.orderSkips;
     expect(applyCommand(d.state, { type: 'skipDoctrineOffer', playerId: 0 }).ok).toBe(true);
@@ -1498,18 +1420,18 @@ describe('with the shelf stocked', () => {
       else expect(error, `chair ${chair}`).toBe(chairMisfitRefusal(id, chair, chairs[chair]!));
     }
     expect(slotOrderError(g.state, 0, id, chairs.indexOf('wildcard'))).toBeNull();
-    sc.pendingGovernment = { tier: 4, options: governmentsAtTier(4) };
+    sc.pendingGovernment = { tier: 1, options: governmentsAtTier(1) };
     adoptGovernmentAt(g.state, ada, 0);
-    expect(sc.slots).toHaveLength(chairsAtTier(4));
+    expect(sc.slots).toHaveLength(chairsAtTier(1));
     expect(sc.slots).toHaveLength(5);
-    expect(slotTypesOf(sc)).toEqual(slotLayout(governmentsAtTier(4)[0]!));
+    expect(slotTypesOf(sc)).toEqual(slotLayout(governmentsAtTier(1)[0]!));
   });
 
   it('replays a sequence of drafts, an adoption, a Doctrine taken and a Doctrine passed, byte for byte', () => {
     // `statecraft.slow.test.ts`'s shape: the same script on two fresh games
     // — culture the duel would never earn written in at the same points, every
     // decision a dispatched command — and the two boards compared byte for
-    // byte. Two Dominion seats draft to the first rung, adopt the first
+    // byte. Two Dominion seats take two cards, Reform, adopt the first
     // government on offer, and answer the Doctrine offer that follows: the
     // first seat takes it and the second passes. (Until batch C3 this script
     // opened, took and passed reward hands.)
@@ -1522,7 +1444,12 @@ describe('with the shelf stocked', () => {
         expect(dispatch(g, { type: 'endTurn', playerId: 1 }).ok).toBe(true);
         for (const seat of seats) {
           if (seat.statecraft.pendingOrder !== undefined) {
-            expect(dispatch(g, { type: 'chooseOrder', playerId: seat.id, optionIndex: 0 }).ok).toBe(true);
+            // Two cards, then a Reform.
+            const answer =
+              turn === 2
+                ? { type: 'reform' as const, playerId: seat.id }
+                : { type: 'chooseOrder' as const, playerId: seat.id, optionIndex: 0 };
+            expect(dispatch(g, answer).ok).toBe(true);
           }
           if (seat.statecraft.pendingGovernment !== undefined) {
             expect(dispatch(g, { type: 'adoptGovernment', playerId: seat.id, choiceIndex: 0 }).ok).toBe(true);

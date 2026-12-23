@@ -21,10 +21,11 @@ import { applyCommand } from '../../src/sim/commands';
 import { type Game } from '../../src/sim/game';
 import { type Player, bumpRevision, playerById } from '../../src/sim/state';
 import { explainTechCost, foldTechCost } from '../../src/sim/tech';
-import { currentBandOf, eligibleFor, newPlayerStatecraft } from '../../src/sim/statecraft/draft';
+import { eligibleFor, newPlayerStatecraft } from '../../src/sim/statecraft/draft';
 import { slotOrderError, slotTypesOf } from '../../src/sim/statecraft';
 import {
   type OrderId,
+  BANDS,
   DECK_IDS,
   STARTING_GOVERNMENT,
   governmentDef,
@@ -91,7 +92,7 @@ describe('the Chiefdom’s three Wildcard chairs (batch DS9)', () => {
       const result = applyCommand(g.state, { type: 'slotOrder', playerId: 0, cardId: id, slotIndex: chair });
       expect(result.ok, result.ok ? '' : result.error).toBe(true);
     }
-    sc.pendingGovernment = { tier: 4, options: ['priestKing'] };
+    sc.pendingGovernment = { tier: 1, options: ['priestKing'] };
     bumpRevision(g.state);
     expect(applyCommand(g.state, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 }).ok).toBe(true);
     expect(slotTypesOf(sc)).toEqual(['military', 'economic', 'civic', 'civic', 'wildcard']);
@@ -132,18 +133,14 @@ describe('The Second Reading in Tier 0 and Tier I (batch DS9)', () => {
   it('is dealt in bands 0 and 1 and in no other band', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
-    const bands = new Set<number>();
-    for (let drafts = 0; drafts <= 30; drafts++) {
-      const band = currentBandOf(ada, drafts);
-      bands.add(band);
-      const dealtHere = eligibleFor(g.state, ada, drafts).includes(SECOND_READING);
-      expect(dealtHere, `band ${band}, ${drafts} drafts`).toBe(band === 0 || band === 1);
+    for (const band of BANDS) {
+      const dealtHere = eligibleFor(g.state, ada, band).includes(SECOND_READING);
+      expect(dealtHere, `band ${band}`).toBe(band === 0 || band === 1);
     }
-    expect([...bands].sort()).toEqual([0, 1, 2, 3, 4]);
     // A held card is never dealt again.
     ada.statecraft.orders.push(SECOND_READING);
     bumpRevision(g.state);
-    expect(eligibleFor(g.state, ada, 4).includes(SECOND_READING)).toBe(false);
+    expect(eligibleFor(g.state, ada, 1).includes(SECOND_READING)).toBe(false);
   });
 
   it('is named on the Magisterial sheet as also dealt in Tier I', () => {

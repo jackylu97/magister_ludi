@@ -209,7 +209,7 @@ import { faithPlates } from './ui/faithPlates';
 import { type CivYieldStrip, createCivYieldStrip, shownAge } from './ui/topBar';
 import { type CardImpactSubject, type CardImpactSheet, cardImpactSheet, explainCardImpact } from './sim/cardImpact';
 import { stampIsEmpty, stampReading } from './ui/cardStamp';
-import { type OfferCard, type OfferOption, createOfferCard } from './ui/offerCard';
+import { type Offer, type OfferCard, type OfferOption, createOfferCard } from './ui/offerCard';
 import { type TriumphModal, createTriumphModal } from './ui/triumphModal';
 import { type Rect as TutorialRect, createTutorial } from './ui/tutorial';
 import { createPamphletOverlay, shouldShowPamphlet } from './ui/pamphlet';
@@ -244,18 +244,24 @@ import {
   cardRareWeight,
   chairLayoutUnder,
   describeCard,
+  draftCostAfterReform,
   explainOfferSize,
+  nextDraftCost,
+  nextTierOf,
   rarityDrawWeight,
+  reformError,
   slotTypesOf,
   stripRefs,
 } from './sim/statecraft';
 import { adoptionWords, councilChange } from './ui/chairs';
 import {
+  type Band,
   doctrineDef,
   governmentDef,
+  governmentsAtTier,
   orderDef,
 } from './sim/statecraftData';
-import { doctrineFaceOf, orderPayoff } from './ui/deckBadges';
+import { BAND_NUMERAL, doctrineFaceOf, orderPayoff, reformNote } from './ui/deckBadges';
 import { offerBackNode } from './ui/cardDeal';
 import {
   draftFace, orderPrint, governmentHand, governmentPrint, doctrinePrint, recruitmentPrint, discoveryPrint, beliefPrint,
@@ -3720,6 +3726,35 @@ async function boot(initial: Game | null): Promise<void> {
   }
 
   /**
+   * The Reform button of an Order hand (`Offer.reform`), or nothing when the
+   * seat has no higher tier to open. Greyed, with the reducer's own reason, while
+   * an earlier government waits to be chosen.
+   */
+  function reformControl(seat: number, player: Player): Pick<Offer, 'reform'> {
+    const next = nextTierOf(game.state, player);
+    if (next === null) return {};
+    const blocked = reformError(game.state, seat);
+    const after = draftCostAfterReform(game.state, player);
+    const now = nextDraftCost(game.state, player);
+    return {
+      reform: {
+        label: `Reform to Tier ${BAND_NUMERAL[next]}`,
+        note: blocked ?? reformNote(next, governmentsAtTier(next).length > 0),
+        ...(after === now ? {} : { price: { after: String(after), now: String(now) } }),
+        ...(blocked === null ? {} : { disabled: true }),
+      },
+    };
+  }
+
+  /** Sends the Reform and shows what it opens: the new tier's governments. */
+  function reformSeat(seat: number): void {
+    const result = send({ type: 'reform', playerId: seat });
+    if (!result.ok) controls.guide(`☞ ${result.error}`);
+    statecraft?.refresh();
+    if (!hasEndedTurn(game.state, seat)) showStatecraftOffer();
+  }
+
+  /**
    * Puts whatever Statecraft owes the local seat on screen — a draft, a
    * Doctrine, or the banked government triple.
    *
@@ -3779,6 +3814,7 @@ async function boot(initial: Game | null): Promise<void> {
             figure: passFigure(game.state, player),
             note: passNote(sc.orderSkips),
           },
+          ...reformControl(seat, player),
           // **The third answer** (2026-09-06): faith buys another hand. Absent
           // for a seat whose calendars have not opened the door — see
           // `rerollControl`.
@@ -3808,6 +3844,7 @@ async function boot(initial: Game | null): Promise<void> {
           if (!hasEndedTurn(game.state, seat)) showStatecraftOffer();
         },
         (currency) => rerollOffer(seat, showStatecraftOffer, currency),
+        () => reformSeat(seat),
       );
       return;
     }
@@ -3886,7 +3923,7 @@ async function boot(initial: Game | null): Promise<void> {
       offerCard.show(
         {
           kind: 'government',
-          eyebrow: `tier ${offer.tier} · a charter is ready`,
+          eyebrow: `Tier ${BAND_NUMERAL[offer.tier as Band]} · a charter is ready`,
           title: 'Swear a government',
           // The consequences, said before the choice rather than discovered
           // after it. This is the one irreversible pick in the game. One short
@@ -5231,6 +5268,10 @@ async function boot(initial: Game | null): Promise<void> {
       // being invisible.
       statecraft?.close();
       showStatecraftOffer();
+    },
+    reform: () => {
+      statecraft?.close();
+      reformSeat(controls.localPlayerId());
     },
     // A refusal is guidance the player provoked, not news: the manicule line,
     // which is what `controls.guide` writes (see its docblock).
