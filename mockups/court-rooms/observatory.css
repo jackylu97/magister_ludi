@@ -522,6 +522,7 @@
 }
 .sky-name {
   grid-column: 2/-1;
+  text-wrap: balance;
   color: var(--white);
   font: 600 15px/1.2 var(--face-name);
 }
@@ -534,20 +535,25 @@
 }
 #research .sky-hint {
   color: var(--muted);
+  text-wrap: pretty;
   font: 500 13px/1.3 var(--face-ui);
 }
 #research .sky-hint.is-refusing {
   color: #ffb093;
 }
+/* Wrap between technologies so a name, its time and its remove button
+   stay together. Longer queues scroll within the two rows. */
 #research .tech-plan {
+  max-height: 56px;
+  align-items: baseline;
+  overflow: auto;
   margin-bottom: 5px;
   scrollbar-color: #a8cbee55 transparent;
-  mask-image: linear-gradient(to right, black calc(100% - 26px), transparent);
-  scroll-padding-right: 26px;
 }
 #research .tech-plan-list {
-  /* Let the final remove button clear the fade at the end of a long queue. */
-  padding-right: 26px;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 7px;
 }
 #research .tech-plan-label {
   font: 600 11px var(--face-ui);
@@ -558,10 +564,14 @@
 #research .tech-plan-chip {
   background: none;
   padding: 2px;
+  min-width: 0;
+  max-width: 100%;
   border: 0;
 }
 #research .tech-plan-name {
-  font: 550 14px/1.3 var(--face-ui);
+  font: 550 var(--size-ui)/1.3 var(--face-ui);
+  white-space: normal;
+  text-wrap: balance;
   color: var(--white);
 }
 #research .tech-plan-chip:first-child .tech-plan-name {

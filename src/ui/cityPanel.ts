@@ -4882,10 +4882,12 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
             ? `${def.name} — ${queuedMark(row.queued)}${adds}`
             : `${def.name} — ${cost} production${adds}`),
       );
-      button.append(name, ...rowBadge(item, button), mark);
       const figures = element('span', 'city-buildable-cost');
       setYieldText(figures, schedule(item, cost, at));
-      button.append(figures);
+      // If both purchase columns are in use, wrap the numbers as one unit.
+      const totals = element('span', 'city-buildable-figures');
+      totals.append(mark, figures);
+      button.append(name, ...rowBadge(item, button), totals);
       bindRowCard(button, () => rowCardContent(city, item, at, row.cells));
       button.addEventListener('click', press(item));
       return button;

@@ -161,7 +161,8 @@ describe('the city panel', () => {
     const list = braceBody(PANEL, 'function renderBuildables(');
     expect(list).toContain("adviceBadge(entry.kind, 'row')");
     expect(list).toContain('button.append(...rowBadge(item, button));');
-    expect(list).toContain('button.append(name, ...rowBadge(item, button), mark);');
+    expect(list).toContain('totals.append(mark, figures);');
+    expect(list).toContain('button.append(name, ...rowBadge(item, button), totals);');
     // No chip at the head of the list, and no reason printed under a row.
     expect(list).not.toMatch(/adv-head|adv-note|advice-note/);
   });

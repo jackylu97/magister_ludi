@@ -756,10 +756,12 @@ describe('the build list', () => {
     expect(declaration('.city-buildable-row > .city-buildable-lead', 'flex')).toBe('1 1 0');
     expect(declaration('.city-buildable-row > .city-buildable-lead', 'min-width')).toBe('0');
     expect(declaration('.city-buildable-row > .price-cell', 'flex')).toBe('0 0 auto');
-    // And since batch UX7 the button is one line too (the user's ruling of
-    // 2026-10-12: "one-line rows, since the multi-line previews were most of
-    // the height"): the name, a building's one yield mark, the figures.
+    // Keep the short row on one line. If a long name needs the width, the
+    // figures move together and both purchase prices keep their columns.
     expect(declaration('.city-buildable', 'display')).toBe('flex');
+    expect(declaration('.city-buildable', 'flex-wrap')).toBe('wrap');
+    expect(declaration('.city-buildable-figures', 'display')).toBe('inline-flex');
+    expect(declaration('.city-buildable-figures', 'flex')).toBe('none');
     expect(declaration('.city-buildable-cost', 'white-space')).toBe('nowrap');
     expect(declaration('.city-buildable-yield', 'white-space')).toBe('nowrap');
     // And a price is the figure alone — no "or" (the same ruling). Composed in
@@ -776,8 +778,11 @@ describe('the build list', () => {
     // means the name is the only thing that flexes, and it flexes *up*.
     expect(declaration('.city-buildable-cost', 'min-width')).toBeDefined();
     expect(declaration('.price-cell', 'min-width')).toBeDefined();
-    // And the name is still the cell that gives: it, and only it, ellipsises.
-    expect(declaration('.city-buildable-name', 'text-overflow')).toBe('ellipsis');
+    // Let a long name wrap before a figure loses its column.
+    for (const name of ['.city-buildable-name', '.city-queue-name', '.city-prod-name']) {
+      expect(declaration(name, 'white-space')).toBe('normal');
+      expect(declaration(name, 'text-wrap')).toBe('balance');
+    }
     expect(declaration('.city-buildable-name', 'flex')).toBe('1 1 auto');
     expect(declaration('.city-buildable-name', 'min-width')).toBe('0');
   });

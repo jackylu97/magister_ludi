@@ -199,7 +199,7 @@ export function work(root, { draw, presentDraft }) {
       const line = el('div', 'aw-totals');
       const total = el('span', '', ' / ' + number(totalPoints) + ' points');
       total.prepend(el('b', '', number(points)));
-      line.append(total, el('span', '', beads + ' / ' + GREAT_WORK.projectionBeads + ' beads'));
+      line.append(total, el('span', '', beads + ' beads · +' + beads * GREAT_WORK.pointsPercentPerBead + '%'));
       const tracks = el('div', 'aw-stages');
       stages.forEach((stage, i) => {
         const segment = el('div', i < count ? 'earned' : i === count ? 'current' : '');
@@ -487,7 +487,7 @@ export function work(root, { draw, presentDraft }) {
         name.append(progressBar(points, totalPoints));
         if (projection) name.append(el('small', '', 'Projection ends on turn ' + projection.endsTurn));
         const tally = el('strong', '', number(points));
-        tally.append(el('small', '', beads + ' / ' + GREAT_WORK.projectionBeads + ' beads'));
+        tally.append(el('small', '', beads + ' beads · +' + beads * GREAT_WORK.pointsPercentPerBead + '%'));
         row.append(img, name, tally);
         list.append(row);
       }

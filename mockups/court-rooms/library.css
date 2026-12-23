@@ -373,6 +373,8 @@
 }
 .lib-folio .lib-number {
   display: flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: 0.4em;
 }
@@ -389,9 +391,9 @@
   color: var(--rubric);
 }
 :is(.lib-prev, .lib-next) span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1.18;
 }
 #compendium .lib-back {
   white-space: nowrap;

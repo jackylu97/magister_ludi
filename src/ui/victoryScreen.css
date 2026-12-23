@@ -867,7 +867,7 @@
   border-left: 1px solid var(--ink-line);
   color: var(--ink-soft);
   font-family: var(--face-ui);
-  font-size: var(--size-body);
+  font-size: var(--size-label);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   line-height: 1.05;

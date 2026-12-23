@@ -150,7 +150,7 @@
 }
 .cp-kicker {
   color: var(--gold);
-  font: 600 1.1em/1.2 var(--face-ui);
+  font: 600 var(--size-label)/1.2 var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }

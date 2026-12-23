@@ -10,7 +10,7 @@
   margin: 0 0 2vh;
   color: var(--plate-gilt-lit);
   font-family: var(--face-ui);
-  font-size: var(--size-name);
+  font-size: var(--size-label);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   animation: age-plate-fade 300ms ease-out 200ms both;

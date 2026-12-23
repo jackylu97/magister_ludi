@@ -100,8 +100,10 @@
 }
 #faith #religion-overlay .faith-head-facts {
   color: #dfc398;
-  letter-spacing: 0.04em;
   order: 1;
+}
+#faith #religion-overlay .faith-head-facts::first-letter {
+  text-transform: uppercase;
 }
 #faith #religion-overlay .statecraft-head-titles {
   gap: 9px;

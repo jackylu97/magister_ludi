@@ -428,11 +428,9 @@
   gap: calc(8 * var(--u));
   margin: 0 0 calc(8 * var(--u));
   color: var(--y-gold-lit);
-  font-family: var(--face-ui);
-  letter-spacing: var(--label-spacing);
-  text-transform: uppercase;
+  font-family: var(--face-name);
   font-size: var(--size-name);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
 }
@@ -441,6 +439,8 @@
   overflow: hidden;
   color: rgba(239, 230, 205, 0.7);
   font-family: var(--face-ui);
+  letter-spacing: normal;
+  text-wrap: pretty;
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;

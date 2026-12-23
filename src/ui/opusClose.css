@@ -145,7 +145,7 @@
   margin: clamp(4px, 0.8vh, 8px) 0 0;
   color: var(--plate-paper);
   font-family: var(--face-ui);
-  font-size: clamp(12px, 1vw, 14px);
+  font-size: var(--size-label);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   font-variant-numeric: lining-nums tabular-nums;
@@ -158,7 +158,7 @@
   margin: clamp(8px, 1.2vh, 14px) 0 0;
   color: var(--plate-gilt-lit);
   font-family: var(--face-ui);
-  font-size: clamp(14px, 1.2vw, 18px);
+  font-size: var(--size-label);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }

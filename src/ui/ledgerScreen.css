@@ -192,7 +192,7 @@
   background: transparent;
   color: var(--ldg-fg2);
   font-family: var(--face-ui);
-  font-size: var(--size-name);
+  font-size: var(--size-label);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   font-weight: 500;

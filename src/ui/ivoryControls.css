@@ -90,6 +90,15 @@ body[data-room] :is(.object-hover, .info-card, .dh-offer, #saves-overlay) {
     }
   }
 
+  /* Funding figures sit on a dark button, even on the paper register.
+     A selected button has a gold ground and uses its own dark ink. */
+  &:where(.aw-use[aria-pressed='false']:enabled) {
+    & [data-voice='production'] { color: var(--y-prod-lit); }
+    & [data-voice='science'] { color: var(--y-sci-lit); }
+    & [data-voice='culture'] { color: var(--y-cul-lit); }
+  }
+  &:where(.aw-use[aria-pressed='true']) .aw-amount { color: inherit; }
+
   /* Primary actions commit a choice. On a saved game, Continue takes
      the place of New Game as the primary action on the title screen. */
   &:where(.btn-primary, #continue-game, .ml-start, .ng-btn.is-primary, .cp-action[data-generate],

@@ -41,7 +41,7 @@
 :root #unit-panel h3,
 :root .city-card h3,
 :root .city-shelf-head {
-  font: 600 14px/1.15 var(--face-ui);
+  font: 600 var(--size-label)/1.2 var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--iv-muted);
@@ -128,7 +128,7 @@
   letter-spacing: -0.025em;
 }
 #unit-panel .unit-owner {
-  font: 600 13px/1.1 var(--face-ui);
+  font: 600 var(--size-note)/1.2 var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--iv-muted);
@@ -356,7 +356,7 @@
   padding-left: 17px;
 }
 :root .city-head-fact-word {
-  font: 600 14px/1 var(--face-ui);
+  font: 600 var(--size-label)/1 var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
@@ -427,7 +427,7 @@
 :root .city-register .city-meter-name,
 :root .city-prod h3 {
   color: var(--iv-blue);
-  font-size: 15px;
+  font-size: var(--size-label);
 }
 :root .city-register .city-meter-rate,
 :root .city-prod-turns {
@@ -517,10 +517,11 @@
 }
 :root .city-work .city-buildables > h3 {
   margin: 0 0 7px;
-  font-size: 16px;
+  font-size: var(--size-label);
 }
 :root .city-mode .city-buildable {
-  padding: 5px 7px;
+  align-items: center;
+  padding: 5px 7px 5px 23px;
   background: transparent;
   border-color: var(--iv-line);
   box-shadow: none;
@@ -1008,10 +1009,6 @@ body:has(.city-mode:not([hidden])) #info #info-terrain {
     padding: 8px 9px;
     margin: 0 -9px 7px;
   }
-  :root .city-register .city-meter-name,
-  :root .city-prod h3 {
-    font-size: 14px;
-  }
   :root .city-mode .city-register .city-meter + .city-meter {
     margin-top: 6px;
   }
@@ -1057,13 +1054,13 @@ body:has(.city-mode:not([hidden])) #info #info-terrain {
   }
   :root .city-work .city-buildables > h3,
   :root .city-work .queue-heading {
-    font-size: 15px;
+    font-size: var(--size-label);
     margin-bottom: 5px;
   }
   :root .city-mode .city-buildable {
     font-size: 12px;
-    gap: 3px;
-    padding: 4px;
+    gap: 2px 3px;
+    padding: 4px 6px;
   }
   :root .city-mode .city-buildable-cost {
     font-size: 10.5px;
@@ -1072,16 +1069,8 @@ body:has(.city-mode:not([hidden])) #info #info-terrain {
   :root .city-mode .city-buildable::before {
     display: none;
   }
-  :root .city-mode :is(.city-buildable-name, .city-queue-name, .city-prod-name) {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
   :root .city-mode .city-buildable-name {
     line-height: 1.25;
-  }
-  :root .city-mode .city-buildable {
-    padding-inline: 6px;
-    align-items: center;
   }
   :root .city-mode .city-buildable-yield {
     font-size: 11px;

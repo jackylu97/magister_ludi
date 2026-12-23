@@ -371,7 +371,7 @@
   position: static;
   background: none;
   padding-bottom: 0.22em;
-  font-size: clamp(13px, 1.24vw, 21px);
+  font-size: var(--size-label);
   margin-bottom: 0.42em;
 }
 #diplomacy .dp-grp-t {
@@ -390,13 +390,6 @@
 #diplomacy .dp-shelf.is-off {
   padding-top: 11px;
   gap: 8px;
-}
-#diplomacy .dp-tok-name {
-  white-space: normal;
-  text-wrap: balance;
-}
-#diplomacy .dp-grp-t .dp-tok.is-other .dp-tok-name {
-  white-space: nowrap;
 }
 #diplomacy .dp-tok-disc {
   width: clamp(30px, min(3.05vw, 4.18vh), 47px);
@@ -452,8 +445,8 @@
   border: 0;
   height: clamp(36px, 5vh, 65px);
   color: #ffe1a0;
-  font: 500 clamp(16px, 1.5vw, 25px)/1.05 var(--face-ui);
-  letter-spacing: 0.075em;
+  font: 500 clamp(16px, 1.5vw, 25px)/1.05 var(--face-name);
+  letter-spacing: normal;
 }
 #diplomacy .dp-ribbon::before,
 #diplomacy .dp-ribbon::after {
@@ -535,7 +528,7 @@
   border-bottom: 1px solid #833a21;
 }
 #diplomacy .dp-paper-head {
-  font-size: clamp(14px, 1.36vw, 22px);
+  font-size: var(--size-body);
 }
 #diplomacy .dp-paper-top {
   gap: 0.2em 0.55em;
@@ -868,9 +861,6 @@
   }
   #diplomacy .is-them .dp-shelf::before {
     content: 'They give';
-  }
-  #diplomacy .dp-grp-h {
-    font-size: 15px;
   }
   #diplomacy [data-mode='letter'] .dp-side-foot {
     grid-column: 1/-1;

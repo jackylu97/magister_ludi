@@ -81,8 +81,8 @@ body[data-room='census'] #chamber {
 }
 #census .census-book {
   color: #ffdc89;
-  font: 650 clamp(11px, 1.1vw, 15px)/1.2 var(--face-ui);
-  letter-spacing: 0.17em;
+  font: 650 var(--size-label)/1.2 var(--face-ui);
+  letter-spacing: var(--label-spacing);
 }
 #census .census-title {
   margin-top: 0.18em;
@@ -113,7 +113,7 @@ body[data-room='census'] #chamber {
 }
 #census .census-row {
   --cameo: clamp(30px, 4.65vh, 51px);
-  grid-template-columns: 1.7em 44% minmax(0, 1fr);
+  grid-template-columns: 3em 44% minmax(0, 1fr);
   gap: 1.8%;
   padding: clamp(5px, 0.77vh, 10px) 2.4% clamp(5px, 0.77vh, 10px) 1.25%;
   border-color: #793e243b;
@@ -124,9 +124,10 @@ body[data-room='census'] #chamber {
 }
 #census .census-rank {
   color: #7e351e;
-  font: 400 clamp(14px, min(1.45vw, 2.16vh), 22px)/1 var(--face-num);
+  font: 500 var(--size-body)/1.2 var(--face-name);
   text-transform: uppercase;
-  text-align: center;
+  text-align: right;
+  white-space: nowrap;
 }
 #census .census-people {
   display: flex;
@@ -140,7 +141,7 @@ body[data-room='census'] #chamber {
   letter-spacing: -0.02em;
 }
 #census .census-you {
-  font: 600 0.73em/1 var(--face-ui);
+  font: 600 var(--size-label)/1 var(--face-ui);
   color: #932915;
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
@@ -206,7 +207,7 @@ body[data-room='census'] #chamber {
 #census .census-by cite {
   display: inline-block;
   margin-left: 0.54em;
-  font: 600 0.75em/1.2 var(--face-ui);
+  font: 600 var(--size-label)/1.2 var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: #84341e;
@@ -250,6 +251,10 @@ body[data-room='census'] #chamber {
   justify-content: space-between;
   gap: 4px;
   background: linear-gradient(#91532969, #91532969) center top/calc(100% - 12%) 1px no-repeat;
+}
+#census .census-foot {
+  line-height: 1.5;
+  text-wrap: balance;
 }
 #census .accounts-books {
   display: flex;
@@ -296,7 +301,7 @@ body[data-room='census'] #chamber {
     --report-width: min(77vw, 640px);
   }
   #census .census-row {
-    grid-template-columns: 1.6em 48% minmax(0, 1fr);
+    grid-template-columns: 2.8em 48% minmax(0, 1fr);
   }
 }
 @media (max-width: 700px) {
@@ -307,7 +312,7 @@ body[data-room='census'] #chamber {
     display: none;
   }
   #census .census-row {
-    grid-template-columns: 1.35em 57% minmax(0, 1fr);
+    grid-template-columns: 2.5em 57% minmax(0, 1fr);
     --cameo: 29px;
   }
   #census .census-rows {
@@ -353,7 +358,7 @@ body[data-room='census'] #chamber {
     margin-top: 4px;
   }
   #census .census-row {
-    grid-template-columns: 1.15em 62% minmax(0, 1fr);
+    grid-template-columns: 2.5em 62% minmax(0, 1fr);
   }
   #census .census-title {
     font-size: 27px;

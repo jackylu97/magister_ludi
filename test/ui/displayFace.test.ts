@@ -121,6 +121,21 @@ describe('the interface faces', () => {
     }
   });
 
+  it('keeps capital captions on the label step even next to large names and totals', () => {
+    for (const [path, selector] of [
+      ['mockups/court-rooms/accounts.css', '#ledger .ledger-subtitle'],
+      ['mockups/court-rooms/opening.css', '.cp-options h3'],
+      ['src/ui/bonusesTab.css', '.bo-stat-label'],
+      ['src/ui/draftTable.css', '& .offer-eyebrow'],
+      ['src/ui/diplomacyScreen.css', '.dp-grp-h'],
+    ] as const) {
+      const css = styles['../../' + path]!;
+      const start = css.indexOf(selector + ' {');
+      expect(start, path).toBeGreaterThanOrEqual(0);
+      expect(css.slice(start, css.indexOf('}', start)), selector).toContain('var(--size-label)');
+    }
+  });
+
   it('sets short labels in the same spaced capitals on setup, leaders, the board and the rooms', () => {
     for (const [path, selector] of [
       ['mockups/court-rooms/opening.css', '.cp-options h3'],

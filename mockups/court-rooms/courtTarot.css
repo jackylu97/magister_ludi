@@ -254,12 +254,22 @@
     --council-gov-w: 140px;
   }
   & .council-label {
-    font-size: clamp(10px, calc(var(--council-gov-w) / 15.5), 12px);
-    gap: 4px;
-    letter-spacing: var(--label-spacing);
+    font: 600 var(--size-label)/1.2 var(--face-ui);
+    height: auto;
+    text-transform: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    letter-spacing: normal;
+  }
+  & .council-label > span + span {
+    font-size: var(--size-note);
+    font-weight: 500;
+    color: var(--iv-muted);
   }
   & .council-label > span + span::before {
-    margin-right: 4px;
+    content: none;
   }
 }
 #orders[data-tarot] .council-label {

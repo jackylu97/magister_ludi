@@ -232,6 +232,10 @@ Over a 3D scene use dark controls with warm lettering and brass highlights.
 Keep red for commitments and retain the colours of the yields. Leave room
 for the figures first. The cards, charts and book pages keep their paper.
 
+Use small, spaced capitals for short labels. Set names, instructions and
+actions in mixed case. Keep a figure beside its unit and let longer names
+and descriptions use a second line before they run into a control.
+
 Float the Research title over the sky and the Council title over the cloth.
 Mark each empty chair with a double outline and a star. Set the hand tabs
 into the wooden rail below the chairs.

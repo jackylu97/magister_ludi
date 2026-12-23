@@ -90,6 +90,7 @@
 }
 .cp-result p {
   margin-top: 6px;
+  text-wrap: balance;
   font-size: 1.18em;
 }
 .cp-rankings h3 {

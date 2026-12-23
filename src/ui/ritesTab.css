@@ -155,7 +155,7 @@
 
 #religion-overlay[data-faith-tab] .faith-head-facts {
   color: var(--fg2);
-  font-size: var(--size-body);
+  font-size: var(--size-ui);
   white-space: nowrap;
 }
 

@@ -34,7 +34,7 @@
   top: 5.5%;
   margin: 0;
   color: #ffdb8f;
-  font-size: clamp(16px, 2.2vh, 24px);
+  font-size: var(--size-name);
 }
 #faith .is-beliefs .bo-hd {
   top: 95.1%;

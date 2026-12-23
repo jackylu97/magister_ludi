@@ -349,7 +349,10 @@
 .atlas #trade .cv-rd-k {
   font-size: 12px;
   line-height: 1.1;
-  letter-spacing: 0.025em;
+  letter-spacing: normal;
+  text-transform: none;
+  text-wrap: balance;
+  font-weight: 600;
   color: #794425;
 }
 .atlas #trade .cv-rd-v {
@@ -599,6 +602,12 @@
 }
 .atlas #trade .cv-rd.is-grow .cv-rd-k {
   white-space: normal;
+}
+.atlas #trade .cv-rd[tabindex] .is-names {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  padding-bottom: 2px;
 }
 @media (max-width: 850px) {
   .atlas #trade .folio {

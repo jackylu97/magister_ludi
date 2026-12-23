@@ -354,7 +354,7 @@
   font-family: var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
-  font-size: var(--size-name);
+  font-size: var(--size-label);
   text-align: left;
   cursor: pointer;
 }
@@ -1411,7 +1411,7 @@
   font-family: var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
-  font-size: var(--size-name);
+  font-size: var(--size-label);
   font-weight: 400;
 }
 

@@ -44,6 +44,7 @@
  * be quietly wrong, so each is a function somebody can call.
  */
 
+import { bindObjectHover } from './objectHover';
 import {
   type RouteMode,
   type RouteYieldLine,
@@ -2144,14 +2145,20 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     const upkeep = cell('Road maintenance', element('b', 'cv-rd-v is-neg', `${signedFigure(roads.upkeep)} gold`));
     if (roads.upkeepSource !== null) upkeep.title = roads.upkeepSource;
     strip.append(upkeep);
-    const names = (list: readonly string[]): HTMLElement => {
-      const text = list.length === 0 ? 'none' : list.join(', ');
-      const node = element('b', 'cv-rd-v is-names', text);
-      node.title = text;
-      return node;
+    const towns = (label: string, list: readonly string[]): HTMLElement => {
+      const names = list.join(', ');
+      const summary = list.length ? figure(list.length) + (list.length === 1 ? ' town' : ' towns') : 'none';
+      const value = element('b', 'cv-rd-v is-names', summary);
+      const group = cell(label, value, ' is-grow');
+      if (list.length && overlay.closest('[data-live]')) {
+        group.tabIndex = 0;
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', label + ', ' + summary);
+        bindObjectHover(group, 'Roads', label, (body) => { body.textContent = names; });
+      } else if (names) value.title = names;
+      return group;
     };
-    strip.append(cell('Being joined by a route', names(roads.joining), ' is-grow'));
-    strip.append(cell('Not joined', names(roads.notJoined), ' is-grow'));
+    strip.append(towns('Being joined by a route', roads.joining), towns('Not joined', roads.notJoined));
   }
 
   // --- the paint -------------------------------------------------------------------

@@ -988,7 +988,7 @@
   font-family: var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
-  font-size: var(--size-body);
+  font-size: var(--size-label);
 }
 
 .council-pile-line {

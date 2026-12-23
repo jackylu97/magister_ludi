@@ -31,7 +31,7 @@
   justify-content: space-between;
   padding: 2.6% 1.2% 0.9%;
   color: #52232a;
-  font: 600 clamp(13px, 1.5vw, 24px) var(--face-ui);
+  font: 600 var(--size-label) var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
@@ -56,7 +56,7 @@
   padding-top: clamp(10px, 2vh, 34px);
 }
 .cp-options h3 {
-  font: 600 1.08em/1.4 var(--face-ui);
+  font: 600 var(--size-label)/1.4 var(--face-ui);
   letter-spacing: var(--label-spacing);
   text-transform: uppercase;
   color: var(--gold);
@@ -69,7 +69,7 @@
 .cp-options h3 button {
   text-transform: none;
   letter-spacing: normal;
-  font: 500 0.7em var(--face-ui);
+  font: 500 var(--size-label) var(--face-ui);
   color: var(--cream);
 }
 .cp-options h3 button {
@@ -401,7 +401,9 @@
   margin: auto;
 }
 .cp-instrument .cp-kicker {
-  font-size: 1.65em;
+  font: 500 clamp(19px, 2.7vh, 26px)/1.2 var(--face-name);
+  text-transform: none;
+  letter-spacing: normal;
   margin: 0.38em 0;
 }
 .cp-instrument p:last-child {

@@ -6658,8 +6658,9 @@ body:has(.city-mode:not([hidden])) #hud-context {
      on both axes cut the tails of g, p, q and y at this line height. */
   overflow-x: clip;
   overflow-y: visible;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   font-family: var(--face-display);
   font-size: var(--scale-1);
   line-height: 1.1;
@@ -7382,8 +7383,9 @@ body:has(.city-mode:not([hidden])) #hud-context {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 
@@ -7759,20 +7761,17 @@ p.city-trade-link {
 /* The stripe down the left edge is what separates the two kinds: a city builds
    many more units than buildings, so the buildings are the quieter colour.
 
-   **One line** (batch UX7; the user's ruling of 2026-10-12 on shortening the
-   build list: "one-line rows, since the multi-line previews were most of the
-   height"). The name takes what is left and ends in an ellipsis before
-   anything else gives; then a building's one yield mark; then the hammers and
-   turns, floored so the figures line up down the list. What a row would add in
-   full is in its hover card over the work rail, never on a second line. */
+   Only the name may wrap. Keep the main yield, production cost and turn
+   count together. The full preview remains in the hover card. */
 .city-buildable {
   display: flex;
   align-items: baseline;
   gap: 6px;
   min-width: 0;
-  /* Four, not six, above and below (batch UX7): a row is one line now, and the
-     price plate beside it sets the row's height anyway. */
-  padding: 4px 8px;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  position: relative;
+  padding: 4px 8px 4px 23px;
   border: 1px solid var(--edge);
   border-radius: var(--paper-radius);
   background: var(--parchment);
@@ -7789,7 +7788,8 @@ p.city-trade-link {
    cobalt for a building. A building's row keeps cobalt, on its mark. The
    picture is `--production-mark` on the root (`installFlourishMarks`). */
 .city-buildable::before {
-  flex: none;
+  position: absolute;
+  left: 6px;
   align-self: center;
   width: 11px;
   height: 11px;
@@ -7836,8 +7836,21 @@ p.city-trade-link {
   min-width: 0;
   overflow: hidden;
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.city-buildable-figures {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.city-buildable-figures,
+.city-buildable > .city-buildable-cost {
+  margin-inline-start: auto;
 }
 
 /* A building's one yield mark: "+2⚙", the largest thing it would add here
@@ -14790,8 +14803,8 @@ button.faith-rite-chip:hover:not(.is-on) {
 .faith-head-facts {
   margin: 0;
   font-family: var(--face-ui);
-  letter-spacing: var(--label-spacing);
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   font-size: var(--size-label);
   color: var(--ink-soft);
 }

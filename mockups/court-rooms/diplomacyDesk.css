@@ -346,15 +346,11 @@
       padding: clamp(10px, 1.4vh, 20px) 0.72vw;
     }
     & .dp-grp:not(.is-gold, .is-other) .dp-grp-t {
-      grid-template-columns: repeat(auto-fit, minmax(clamp(43px, 3.48vw, 72px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(5em, 1fr));
     }
+    /* Keep two even rows when six resource names won't fit side by side. */
     & .dp-shelf .dp-grp-t:has(> .dp-tok.is-luxury:nth-child(6):last-child) {
-      grid-template-columns: repeat(auto-fit, minmax(clamp(37px, 3.08vw, 60px), 1fr));
-    }
-    @media (max-height: 746px) {
-      & .dp-shelf .dp-grp-t:has(> .dp-tok.is-luxury:nth-child(6):last-child) {
-        grid-template-columns: repeat(auto-fit, minmax(37px, 1fr));
-      }
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     & .dp-who {
       width: calc(100% - 1.54vw);
