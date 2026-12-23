@@ -225,7 +225,8 @@
   background: color-mix(in srgb, var(--tint) var(--mix, 62%), #7c9a56);
 }
 
-#turn-splash .turn-splash {
+/* The turn greeting keeps its original cinnabar ground and double gilt frame. */
+#turn-splash .turn-splash:is(.is-seat, .is-tech, .is-victory) {
   border: 1px solid var(--iv-edge);
   box-shadow: var(--iv-shadow);
   color: var(--iv-ink);
