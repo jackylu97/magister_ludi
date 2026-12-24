@@ -1021,16 +1021,16 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "A bed, a map and a door that opens the right way.",
-      "text": "Your proclamations reach 50% farther and are 50% more effective in foreign towns.",
+      "text": "Your missions open in five turns instead of ten, and press 50% harder in foreign towns.",
       "effects": [
         {
           "kind": "pressureRule",
-          "rule": "bombRangePercent",
-          "delta": 50
+          "rule": "missionOpenTurns",
+          "delta": -5
         },
         {
           "kind": "pressureRule",
-          "rule": "foreignBombPercent",
+          "rule": "foreignMissionPercent",
           "delta": 50
         }
       ]
@@ -1803,7 +1803,7 @@
           }
         }
       ],
-      "note": "Each time, it presses as hard as a prophet's proclamation, but cards that change a proclamation do not change it. A town it turns presses the towns around it in turn. Each town counts at most once a turn for each religion, so a chain always ends. If more than one religion pays you, each one presses."
+      "note": "A town it turns presses the towns around it in turn. Each town counts at most once a turn for each religion, so a chain always ends. If more than one religion pays you, each one presses."
     },
     "theMassBaptisms": {
       "name": "Commission: The Mass Baptisms",

@@ -76,6 +76,9 @@
  * the warscore itself.
  */
 
+import { pactBetween } from '../sim/pacts';
+import { pactDecision } from './pacts';
+import { courtOf, independentTown } from '../sim/independents';
 import { type AiConfig, aiConfigFor } from './aiConfig';
 import { campaignRoad, fieldSoldiersOf, garrisonAt, strikeForce } from './campaign';
 import { readDealRefusal, readRefusedDealCooldown } from './dealMemory';
@@ -96,7 +99,7 @@ import { dealIncomeValue, tradeCityValue, tradeResourcePrices } from './tradeVal
 
 import { buildingCityStat, foldBuildingCityStat } from '../sim/buildingEffects';
 import { availableCopies, controlledResources, lendableCopies, lentCopyPercent, resourceCopies } from '../sim/cities';
-import { cityBaseStrength } from '../sim/combat';
+import { cityBaseStrength, foldCityLines, explainCityStrength } from '../sim/combat';
 import { explainTerrainDefense } from '../sim/terrainData';
 import { readEmpireRates } from '../sim/readings';
 import type { Command } from '../sim/commands';
@@ -128,7 +131,7 @@ import { getTileAt, tileHex, wrappedDistance } from '../sim/map';
 import { explainSite } from '../sim/sites';
 import { type ResourceId, resourceDef, resourceIsVisibleTo } from '../sim/resourceData';
 import type { City, GameState, Player, Unit } from '../sim/state';
-import { playerById, realPlayers } from '../sim/state';
+import { playerById, realPlayers, cityById } from '../sim/state';
 import { type UnitTypeId, isCombatant, unitDef } from '../sim/unitData';
 import { hasPeaceOffer, peaceTermsOn, warBetween } from '../sim/wars';
 import { round as round1 } from './decision';
@@ -160,6 +163,8 @@ export function diplomacyDecision(
   if (razed !== null) return razed;
   const war = declareDecision(state, player, ctx);
   if (war !== null) return war;
+  const pact = pactDecision(state, player, rivalsOf(state, player));
+  if (pact !== null) return pact;
   return swapDecision(state, player, ctx);
 }
 
@@ -180,6 +185,25 @@ function rivalsOf(state: GameState, player: Player): Player[] {
     if (other.id === player.id) continue;
     if (other.eliminated) continue;
     list.push(other);
+  }
+  return list;
+}
+
+/**
+ * Whom this seat may weigh a war on: its rivals, then every independent town it
+ * has met and is not the patron of. A town is held to the same bar as a rival,
+ * so its walls and its two units have to be far outmatched.
+ */
+function warTargets(state: GameState, player: Player): Player[] {
+  const list = rivalsOf(state, player);
+  // The army marches on one enemy at a time, and a town left alone for ten turns
+  // makes peace, so a war beside another war would come to nothing.
+  const busy = state.wars.some((war) => war.a === player.id || war.b === player.id);
+  if (busy) return list;
+  for (const town of state.independents ?? []) {
+    if (town.patron === player.id || courtOf(town, player.id) === undefined) continue;
+    const seat = playerById(state, town.seat);
+    if (seat) list.push(seat);
   }
   return list;
 }
@@ -1600,7 +1624,10 @@ function declarationBar(
  * wars buy the declaring seat nothing.
  */
 function targetStrength(state: GameState, enemy: Player, ai: AiConfig): { theirs: number; piled: boolean } {
-  const standing = armyStrength(state, enemy.id);
+  let standing = armyStrength(state, enemy.id);
+  const town = independentTown(state, enemy.id);
+  const city = town && cityById(state, town.cityId);
+  if (city) standing += ai.independents.townStrength * foldCityLines(explainCityStrength(state, city));
   const piled = warsAgainst(state, enemy.id) >= Math.max(1, ai.war.dogpileSeats);
   return { theirs: piled ? Math.max(standing, raisedStrength(enemy)) : standing, piled };
 }
@@ -1630,6 +1657,19 @@ function targetStrength(state: GameState, enemy: Player, ai: AiConfig): { theirs
  * sheet, the balanced seat's bar.
  */
 export function declarationLean(state: GameState, rival: Player, target: Player): number {
+  const pact = pactBetween(state, rival.id, target.id);
+  // A friend cannot declare before the friendship is over.
+  if (pact && pact.notice === undefined) return 0;
+  return warLean(state, rival, target);
+}
+
+/** Has this seat a town of the other's near enough to attack? */
+export function hasWarInReach(state: GameState, player: Player, other: Player, ai: AiConfig): boolean {
+  return nearestTownInReach(state, player, other, ai) !== null;
+}
+
+/** `declarationLean` as if the two were not friends: what a friendship is judged by. */
+export function warLean(state: GameState, rival: Player, target: Player): number {
   const ai = aiConfigFor(rival.persona, rival.id);
   const { threshold, appetite } = declarationBar(state, rival, ai);
   if (!(threshold > 0)) return 1;
@@ -1755,7 +1795,7 @@ export function explainDeclaration(
   const rows: BotCandidate[] = [];
   const clear: { enemy: Player; score: number; target: City; distance: number; row: number }[] = [];
 
-  for (const enemy of rivalsOf(state, player)) {
+  for (const enemy of warTargets(state, player)) {
     const label = `the ${seatPeople(state, enemy.id)}`;
     const refusal = declareWarError(state, player.id, enemy.id);
     if (refusal !== null) {
@@ -1764,7 +1804,9 @@ export function explainDeclaration(
     }
     const { theirs, piled } = targetStrength(state, enemy, ai);
     const ratio = mine / Math.max(1, theirs);
-    const reach = nearestTownInReach(state, player, enemy, ai);
+    const found = nearestTownInReach(state, player, enemy, ai);
+    const far = enemy.independent !== undefined && found !== null && found.distance > ai.independents.townReach;
+    const reach = far ? null : found;
     const lines: ValueTerm[] = [
       {
         label:
@@ -1812,7 +1854,7 @@ export function explainDeclaration(
       {
         label:
           reach === null
-            ? `no town of theirs within ${ai.war.reachRadius} hexes of anything of ours`
+            ? `no town of theirs within ${far ? ai.independents.townReach : ai.war.reachRadius} hexes of anything of ours`
             : `${reach.city.name} stands ${reach.distance} hexes from one of our pieces`,
         value: 0,
       },

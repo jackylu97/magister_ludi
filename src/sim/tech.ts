@@ -1,3 +1,4 @@
+import { allyBy } from './pacts';
 import { markAgeTally, settleCardPayouts } from './cardPayouts';
 import { GREAT_WORK } from './greatWorkData';
 import { greatWorkProjectError } from './greatWork';
@@ -2245,6 +2246,15 @@ export function explainTechCost(state: GameState, player: Player, tech: TechId):
     const label = card.percent === -100 / 3 ? '−33⅓' : sign + String(card.percent);
     lines.push({ source: `${card.source} ${label}%`, amount: total - running });
     running = total;
+  }
+  // **The learning alliance**: more science toward a technology the ally knows.
+  // The pool is one figure for every technology, so the extra science is counted
+  // here, as less science still to pay.
+  const ally = allyBy(state, player.id, 'learning');
+  if (ally !== undefined && playerById(state, ally)?.techsResearched.includes(tech) === true) {
+    const percent = RULES.pacts.learningSciencePercent;
+    const total = Math.max(1, Math.ceil((running * 100) / (100 + percent)));
+    lines.push({ source: `Learning alliance: +${percent}% science`, amount: total - running });
   }
   return lines;
 }

@@ -1155,13 +1155,13 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
           engraving: 'Faith',
           blocked: row.blocked,
           hint: row.says,
-          // Proclaim and Purge raise a card, and it is the rite card's argument
+          // Open a mission and Purge raise a card, and it is the rite card's argument
           // exactly: the other rows are one legible act each ("found your
           // religion here"), and these two reach a whole region out of the whole
           // piece. A sentence that long has to be readable somewhere the row's
           // width does not clip it.
           card:
-            row.verb === 'proclaim' || row.verb === 'purge' || row.verb === 'buildMission'
+            row.verb === 'openMission' || row.verb === 'purge'
               ? () => prophetCard(row)
               : undefined,
           preview: row.previewCells,
@@ -1296,11 +1296,9 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
    * What a prophet's charge would do, on the card that rises beside the row.
    *
    * `riteCard`'s shape one piece over, and the same rule: every word comes from
-   * the simulation. `ProphetRow.says` is `proclaimSays`' sentence — the reducer's
-   * own numbers, and the towns themselves once `proclaimPreview` lands — so this
-   * only prints it; a UI copy of "sixty pressure is about six citizens" would be
-   * the second description of a rule this codebase spends whole modules
-   * avoiding.
+   * the simulation. `ProphetRow.says` is the controls' sentence
+   * over the rules' own numbers (`missionSays`, `purgeSays`), so this only
+   * prints it.
    *
    * The price line is the one thing on the card that is not about the act, and
    * it is here for the rite card's reason: this is the screen where a player
@@ -1428,7 +1426,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
 
   /**
    * The generic hover card for a greyed row with no richer card of its own —
-   * `renderActions`' fallback. A rite's or a proclaim's card already folds its
+   * `renderActions`' fallback. A rite's or a mission's card already folds its
    * `blocked` line in at the end (`riteCard`, `prophetCard`), so this is never
    * layered on top of one of those; it is what every plainer verb — an
    * improvement, the axe, Consecrate, a great person's Act or Work, Pillage,

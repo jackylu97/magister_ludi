@@ -17,11 +17,10 @@
  * - **Lines** of pressure from the town it comes from to the town it presses,
  *   in the pressing religion's colour. A thicker line is more pressure. Rest on
  *   a line to see its parts (`explainPressureBySource`).
- * - **Missions** as small crosses in their religion's colour at their hexes,
- *   each with its own lines to the towns it presses (the ruling of
- *   2026-11-27, part A: "Missions show on the Spread chart"). A mission shows
- *   when its hex is on ground the seat has explored, as a town does. Rest on
- *   one to see whose it is.
+ * - **Missions** as small crosses in their religion's colour, beside the town
+ *   they stand in (`City.missions`). A mission presses only that town, so it
+ *   has no line. Rest on one to see whose it is and when it opens. The side
+ *   lists the seat's own missions with what each pays.
  * - **The land** as the Caravans chart's hand-drawn outline (`chartShape.ts`),
  *   drawn in the night-sky style and clipped to the explored ground.
  *
@@ -51,6 +50,9 @@
 import { badgeClassFor, unitBadgeUri } from '../art/unitBadges';
 import './spreadTab.css';
 
+import { missionPay, missionTurnsLeft } from '../sim/missions';
+import { YIELD_GLYPH } from './figures';
+
 import {
   type PressureSourceLine,
   MISSION_LINE,
@@ -61,9 +63,7 @@ import {
   foundReligionError,
   holySites,
   maxReligions,
-  missionSites,
 } from '../sim/religion';
-import { isExploredBy } from '../sim/visibility';
 import { RULES } from '../sim/rulesData';
 import {
   type PurchasableItem,
@@ -104,7 +104,7 @@ import { cityDisplayName } from './cityDisplay';
 import { element } from './dom';
 import { readableInk, religionInk, religionMet } from './faithWorld';
 import { netFigure, signedPressure } from './figures';
-import { yieldMarkNode } from './yieldMark';
+import { yieldMarkNode, yieldElement } from './yieldMark';
 
 // --- words ---------------------------------------------------------------------
 
@@ -124,7 +124,7 @@ export const SPREAD_WORDS = {
   unseenTown: 'a town not seen',
   mission: 'Mission',
   aMission: 'a mission',
-  unseenMission: 'a mission not seen',
+  missionsTitle: 'Your missions',
   worldTitle: 'The world’s religions',
   noneFounded: 'None is founded yet.',
   keyOwn: 'your town, in your banner’s colour',
@@ -161,8 +161,8 @@ export function unitBadge(type: UnitTypeId): string {
 /** What each unit does, in a short line, keyed by its roster markers. */
 export function unitSays(type: UnitTypeId): string {
   const def = unitDef(type);
-  if (def.prophesies === true) return 'Founds a religion, draws a belief, or proclaims.';
-  if (def.proclaims === true) return 'Proclaims your faith over the towns round it.';
+  if (def.prophesies === true) return 'Founds a religion, draws a belief, or opens a mission.';
+  if (def.proclaims === true) return 'Opens a mission in a town, heals, or leaves a relic.';
   if (def.purges === true) return 'Pushes rival religions back in the towns round it.';
   if (def.category === 'military') return 'A soldier of your faith.';
   return '';
@@ -207,16 +207,22 @@ export interface SpreadTown {
   label: string;
 }
 
-/** One mission on the chart: a small cross at its hex. */
+/** One mission on the chart: a small cross beside its town. */
 export interface SpreadMission {
-  /** `mission:col,row`, the key its lines name. */
+  /** `mission:town:religion`: a town holds at most one of each religion. */
   key: string;
-  col: number;
-  row: number;
-  /** The mission's place in chart units (`chartPoint`). */
+  /** The town it stands in. */
+  town: number;
+  /** Which of the town's missions this is, from nought, so two marks stand side by side. */
+  slot: number;
+  /** Did this seat send it? */
+  ours: boolean;
+  /** What it pays this turn, or when it opens: the side's words for one of ours. */
+  says: string;
+  /** The town's place in chart units (`chartPoint`). */
   x: number;
   y: number;
-  /** The religion it presses (`Tile.missionFaith`). */
+  /** The religion it presses (`Mission.religion`). */
   religion: number;
   ink: string;
   /** The one short line its hover prints: whose religion, and "Mission". */
@@ -224,15 +230,12 @@ export interface SpreadMission {
 }
 
 /**
- * One line of pressure, for one religion, from one town or one mission to
- * the town it presses.
+ * One line of pressure, for one religion, from one town to the town it presses.
  */
 export interface SpreadLine {
   key: string;
-  /** The source town's id, or `null` when the line comes from a mission. */
-  from: number | null;
-  /** The source mission's key (`SpreadMission.key`), or `null` for a town's line. */
-  mission: string | null;
+  /** The source town's id. */
+  from: number;
   to: number;
   religion: number;
   ink: string;
@@ -296,11 +299,6 @@ export interface SpreadWorld {
   key: string;
 }
 
-/** The key a mission's mark and its lines share: its hex. */
-function missionKey(col: number, row: number): string {
-  return `mission:${col},${row}`;
-}
-
 /** "1 citizen", "9 citizens". */
 export function citizensWords(count: number): string {
   return `${count} ${count === 1 ? 'citizen' : 'citizens'}`;
@@ -329,7 +327,6 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
   );
   const mine = foundedReligion(state, seat) ?? null;
   const sites = holySites(state);
-  const missionList = missionSites(state);
   const religionById = new Map<number, Religion>(state.religions.map((one) => [one.id, one]));
   const inks = new Map<number, string>();
   const inkOf = (religion: number): string => {
@@ -422,26 +419,31 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
     townById.set(town.id, town);
   }
 
-  // The missions the seat may know of: those on ground it has explored, as a
-  // town is (the ruling of 2026-11-27, part A). Labelled once every religion's
-  // name is decided, below.
+  // The missions the seat may know of: those in the towns on the chart.
+  // Labelled once every religion's name is decided, below.
   const missions: SpreadMission[] = [];
-  const missionByKey = new Map<string, SpreadMission>();
-  for (const site of missionList) {
-    if (!isExploredBy(state, seat, site.col, site.row)) continue;
-    const at = chartPoint(map.width, seam, site.col, site.row);
-    const mark: SpreadMission = {
-      key: missionKey(site.col, site.row),
-      col: site.col,
-      row: site.row,
-      x: at.x,
-      y: at.y,
-      religion: site.religion,
-      ink: inkOf(site.religion),
-      label: '',
-    };
-    missions.push(mark);
-    missionByKey.set(mark.key, mark);
+  for (const town of towns) {
+    const city = liveById.get(town.id);
+    for (const [slot, mission] of (city?.missions ?? []).entries()) {
+      const left = missionTurnsLeft(state, mission);
+      const pay = missionPay(state, city!, mission);
+      const paid = [
+        ...(pay.faith > 0 ? [`+${pay.faith}${YIELD_GLYPH.faith}`] : []),
+        ...(pay.culture > 0 ? [`+${pay.culture}${YIELD_GLYPH.culture}`] : []),
+      ].join(' ');
+      missions.push({
+        key: `mission:${town.id}:${mission.religion}`,
+        town: town.id,
+        slot,
+        ours: mission.by === seat,
+        says: left > 0 ? `opens in ${left} ${left === 1 ? 'turn' : 'turns'}` : paid === '' ? 'open' : paid,
+        x: town.x,
+        y: town.y,
+        religion: mission.religion,
+        ink: inkOf(mission.religion),
+        label: left > 0 ? `opens in ${left} ${left === 1 ? 'turn' : 'turns'}` : '',
+      });
+    }
   }
 
   // The lines, and each town's pressure as its card prints it.
@@ -451,7 +453,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
   for (const town of towns) {
     const live = liveById.get(town.id);
     if (live === undefined) continue;
-    const parts: PressureSourceLine[] = explainPressureBySource(state, live, sites, missionList);
+    const parts: PressureSourceLine[] = explainPressureBySource(state, live, sites);
     const rows: TownPressure[] = [];
     for (const religion of state.religions) {
       const own = parts.filter((part) => part.religion === religion.id);
@@ -460,11 +462,11 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
       const total = foldPressureBySource(own, religion.id);
       if (own.length > 0) named.add(religion.id);
       // Group the parts by the town they come from, keeping the walk's order.
-      // A mission's part is its own source, at its own hex, even when an
-      // empire's borders have grown over it and the walk names that town.
+      // A mission's part is its own source, though the walk names the town it
+      // stands in.
       const groups = new Map<
         string,
-        { fromCityId: number | null; mission: string | null; parts: { source: string; amount: number }[] }
+        { fromCityId: number | null; mission: boolean; parts: { source: string; amount: number }[] }
       >();
       const extras: { source: string; amount: number }[] = [];
       for (const part of own) {
@@ -472,11 +474,11 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
           extras.push({ source: part.source, amount: part.amount });
           continue;
         }
-        const mission = part.source === MISSION_LINE && part.from !== null ? missionKey(part.from.col, part.from.row) : null;
-        const key = mission ?? String(part.fromCityId);
+        const mission = part.source === MISSION_LINE;
+        const key = mission ? 'mission' : String(part.fromCityId);
         let group = groups.get(key);
         if (group === undefined) {
-          group = { fromCityId: mission === null ? part.fromCityId : null, mission, parts: [] };
+          group = { fromCityId: mission ? null : part.fromCityId, mission, parts: [] };
           groups.set(key, group);
         }
         const same = group.parts.find((one) => one.source === part.source);
@@ -486,21 +488,8 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
       const sources: { from: string; words: string }[] = [];
       for (const group of groups.values()) {
         const total = group.parts.reduce((sum, part) => sum + part.amount, 0);
-        if (group.mission !== null) {
-          const site = missionByKey.get(group.mission);
-          sources.push({ from: site === undefined ? SPREAD_WORDS.unseenMission : SPREAD_WORDS.aMission, words: partWords(group.parts) });
-          // A line only where both its ends are on the chart.
-          if (site === undefined) continue;
-          lines.push({
-            key: `${site.key}>${town.id}:${religion.id}`,
-            from: null,
-            mission: site.key,
-            to: town.id,
-            religion: religion.id,
-            ink: inkOf(religion.id),
-            parts: group.parts,
-            total,
-          });
+        if (group.mission) {
+          sources.push({ from: SPREAD_WORDS.aMission, words: partWords(group.parts) });
           continue;
         }
         const source = group.fromCityId === null ? undefined : townById.get(group.fromCityId);
@@ -510,7 +499,6 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
         lines.push({
           key: `${source.id}>${town.id}:${religion.id}`,
           from: source.id,
-          mission: null,
           to: town.id,
           religion: religion.id,
           ink: inkOf(religion.id),
@@ -542,7 +530,8 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
   }
   for (const mission of missions) {
     const name = named.has(mission.religion) ? religionById.get(mission.religion)?.name : undefined;
-    mission.label = name === undefined ? SPREAD_WORDS.mission : `${name} · ${SPREAD_WORDS.mission}`;
+    const head = name === undefined ? SPREAD_WORDS.mission : `${name} · ${SPREAD_WORDS.mission}`;
+    mission.label = mission.label === '' ? head : `${head}, ${mission.label}`;
   }
 
   // The world's religions the seat has met, its own first.
@@ -584,7 +573,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
     map.width,
     seam,
     towns.map((town) => `${town.id}.${town.x}.${town.y}.${town.ring}.${town.star ?? ''}.${town.population}.${town.starFollowers}.${town.holyOf ?? ''}.${town.name}`).join(','),
-    missions.map((mission) => `${mission.key}.${mission.ink}.${mission.label}`).join(','),
+    missions.map((mission) => `${mission.key}.${mission.ink}.${mission.label}.${mission.says}`).join(','),
     lines.map((line) => `${line.key}.${line.total}`).join(','),
   ].join('|');
 
@@ -929,7 +918,7 @@ export const MISSION_MARK_SIZE = 14;
 
 /**
  * One mission's mark: a small cross in its religion's colour on a dark disc,
- * at its hex. Distinct from a town's ring and star. It takes no press; a
+ * at the upper right of its town. Distinct from a town's ring and star. It takes no press; a
  * hover prints its one line (`SpreadMission.label`).
  */
 export function drawMissionMark(mission: SpreadMission): HTMLElement {
@@ -940,6 +929,7 @@ export function drawMissionMark(mission: SpreadMission): HTMLElement {
   mark.setAttribute('aria-label', mission.label);
   mark.style.setProperty('--x', round(mission.x));
   mark.style.setProperty('--y', round(mission.y));
+  mark.style.setProperty('--slot', String(mission.slot));
   mark.style.setProperty('--d', String(MISSION_MARK_SIZE));
   mark.style.setProperty('--ink', mission.ink);
   const cross = element('i', 'sp-mission-cross');
@@ -1100,21 +1090,20 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
     const paths = landPaths(state, next.seat, next.seam);
     lastBuild = paths.ms;
     const pointOf = new Map<number, ChartPoint>(next.towns.map((town) => [town.id, { x: town.x, y: town.y }]));
-    const missionPointOf = new Map<string, ChartPoint>(next.missions.map((one) => [one.key, { x: one.x, y: one.y }]));
     linesByIndex = [];
     const drawn: string[] = [];
     const hits: string[] = [];
     // Thin lines under thick ones, so a strong line is never hidden.
     const order = [...next.lines].sort((a, b) => a.total - b.total || (a.key < b.key ? -1 : 1));
     for (const line of order) {
-      const a = line.mission !== null ? missionPointOf.get(line.mission) : line.from === null ? undefined : pointOf.get(line.from);
+      const a = pointOf.get(line.from);
       const b = pointOf.get(line.to);
       if (a === undefined || b === undefined) continue;
       const d = linePathData(a, b);
       const index = linesByIndex.length;
       linesByIndex.push(line);
       drawn.push(
-        `<path class="sp-line" data-line="${index}" data-to="${line.to}" data-source="${line.mission ?? line.from}" data-religion="${line.religion}" d="${d}" style="stroke:${line.ink};stroke-width:${round(lineWidth(line.total))}px"/>`,
+        `<path class="sp-line" data-line="${index}" data-to="${line.to}" data-source="${line.from}" data-religion="${line.religion}" d="${d}" style="stroke:${line.ink};stroke-width:${round(lineWidth(line.total))}px"/>`,
       );
       hits.push(`<path class="sp-hit" data-line="${index}" d="${d}"/>`);
     }
@@ -1131,18 +1120,18 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
     markOf.clear();
     missionMarkOf.clear();
     const nodes: HTMLElement[] = [];
-    // The missions first, so a town's mark is drawn over a mission beside it.
-    for (const mission of next.missions) {
-      const mark = drawMissionMark(mission);
-      missionMarkOf.set(mission.key, mark);
-      nodes.push(mark);
-    }
     for (const town of next.towns) {
       const mark = drawTownMark(town, handlers.town);
       // Reuse the chart's own pressure ledger, including local and unseen contributions.
       const incoming = next.pressure.get(town.id) ?? [];
       mark.dataset.pressure = String(incoming.reduce((sum, row) => sum + row.total, 0));
       markOf.set(town.id, mark);
+      nodes.push(mark);
+    }
+    // The missions last, so a cross is drawn over the edge of its town's ring.
+    for (const mission of next.missions) {
+      const mark = drawMissionMark(mission);
+      missionMarkOf.set(mission.key, mark);
       nodes.push(mark);
     }
     marks.replaceChildren(...nodes);
@@ -1170,7 +1159,7 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
     if (religion !== null) {
       for (const line of next.lines) {
         if (line.religion !== religion) continue;
-        if (line.from !== null) touches.add(line.from);
+        touches.add(line.from);
         touches.add(line.to);
       }
     }
@@ -1283,10 +1272,7 @@ export function createSpreadChart(handlers: SpreadChartHandlers): SpreadChart {
     const hit = target?.closest?.('.sp-hit') as SVGPathElement | null;
     if (hit !== null && hit !== undefined) {
       const line = linesByIndex[Number(hit.dataset.line)];
-      const from =
-        line?.mission !== null && line?.mission !== undefined
-          ? SPREAD_WORDS.mission
-          : world?.towns.find((town) => town.id === line?.from)?.name;
+      const from = world?.towns.find((town) => town.id === line?.from)?.name;
       const to = world?.towns.find((town) => town.id === line?.to);
       if (line === undefined || from === undefined || to === undefined) return;
       const all = line.parts.length > 1 ? ` · ${signedPressure(line.total)} in all` : '';
@@ -1759,10 +1745,29 @@ function drawWorldTable(world: SpreadWorld, view: SpreadView, handlers: SpreadSi
   return block;
 }
 
-/** The side of the tab: the rail, the card, and the world's religions. */
+/** The seat's own missions: the town, and what each pays or when it opens. Nothing when it has none. */
+function drawMissions(world: SpreadWorld): HTMLElement[] {
+  const ours = world.missions.filter((mission) => mission.ours);
+  if (ours.length === 0) return [];
+  const block = element('section', 'sp-missions');
+  const head = element('h3', 'sp-head', SPREAD_WORDS.missionsTitle);
+  head.append(element('small', 'sp-head-note', String(ours.length)));
+  block.append(head);
+  const rows = element('ul', 'sp-rows');
+  for (const mission of ours) {
+    const row = element('li', 'sp-row');
+    row.append(element('span', '', world.towns.find((town) => town.id === mission.town)?.name ?? ''));
+    row.append(yieldElement('span', 'sp-row-figure', mission.says));
+    rows.append(row);
+  }
+  block.append(rows);
+  return [block];
+}
+
+/** The side of the tab: the rail, the card, the seat's missions, and the world's religions. */
 export function drawSpreadSide(world: SpreadWorld, scene: SpreadScene, view: SpreadView, handlers: SpreadSideHandlers): HTMLElement {
   const side = element('aside', 'sp-side');
-  side.append(drawRail(scene, handlers), drawCard(world, scene, handlers), drawWorldTable(world, view, handlers));
+  side.append(drawRail(scene, handlers), drawCard(world, scene, handlers), ...drawMissions(world), drawWorldTable(world, view, handlers));
   return side;
 }
 

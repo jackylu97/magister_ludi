@@ -302,7 +302,7 @@ describe('the Doctrine offer’s bag and deal', () => {
     expect(drawDoctrinePositions(g.state, playerById(g.state, 0)!)).toEqual([
       { kind: 'deck', deck: 'dominion' },
       { kind: 'deck', deck: 'magisterial' },
-      { kind: 'cross' },
+      { kind: 'either' },
     ]);
     // A seat under no figure holds every deck and samples two distinct ones.
     const rainbow = createGame({
@@ -318,12 +318,12 @@ describe('the Doctrine offer’s bag and deal', () => {
     const [a, b, c] = positions as [
       { kind: 'deck'; deck: DeckId },
       { kind: 'deck'; deck: DeckId },
-      { kind: 'cross' },
+      { kind: 'either' },
     ];
     expect(a.kind).toBe('deck');
     expect(b.kind).toBe('deck');
     expect(a.deck).not.toBe(b.deck);
-    expect(c).toEqual({ kind: 'cross' });
+    expect(c).toEqual({ kind: 'either' });
   });
 
   it('deals one Doctrine from each deck, then a third from either', () => {
@@ -447,14 +447,12 @@ describe('the adoption opens the offer, and the seat takes one or passes', () =>
     bankGovernment(taizong, 1);
     const bag = doctrineBagFor(g.state, taizong, 1);
     dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 });
-    // The pass costs nothing and banks nothing: no pity, no culture.
-    const skips = taizong.statecraft.orderSkips;
+    // The pass costs nothing and banks nothing.
     const culture = taizong.culturePool;
     expect(dispatch(g, { type: 'skipDoctrineOffer', playerId: 0 }).ok).toBe(true);
     expect(taizong.statecraft.pendingDoctrine).toBeUndefined();
     expect(taizong.statecraft.doctrines).toEqual([]);
     expect(taizong.statecraft.doctrineTurns).toBeUndefined();
-    expect(taizong.statecraft.orderSkips).toBe(skips);
     expect(taizong.culturePool).toBe(culture);
     // A Doctrine passed on is not held, so it may be offered again later.
     expect(doctrineBagFor(g.state, taizong, 1)).toEqual(bag);
@@ -589,14 +587,14 @@ describe('an Order hand and a Doctrine offer waiting at once (tidy batch Z1)', (
     expect(statecraftBlocker(seat)).toBeNull();
   });
 
-  it('passes on either one without touching the other', () => {
+  it('answers either one without touching the other', () => {
     const first = bothWaiting();
     const hand = structuredClone(first.seat.statecraft.pendingOrder);
     expect(dispatch(first.g, { type: 'skipDoctrineOffer', playerId: 0 }).ok).toBe(true);
     expect(first.seat.statecraft.pendingOrder).toEqual(hand);
     const second = bothWaiting();
     const offer = structuredClone(second.seat.statecraft.pendingDoctrine);
-    expect(dispatch(second.g, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
+    expect(dispatch(second.g, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
     expect(second.seat.statecraft.pendingDoctrine).toEqual(offer);
   });
 });

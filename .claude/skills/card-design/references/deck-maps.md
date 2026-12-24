@@ -1,5 +1,7 @@
 # Deck maps
 
+**From October 2026, before the small set.** The materials still hold. The builds and tiers have changed: see `docs/flags.md`, "The small set: builds of the six decks". The design rules are in `docs/card-design.md`.
+
 A deck map lists a deck's **materials**, the three or four **themes** it centres on, and its **throughlines** (the combinations a seat can lean into), and places every card on them. Build or update the map before proposing cards for a deck. See SKILL.md, "Materials, themes and the deck map".
 
 **Since 2026-10-20** a deck is designed from a few themes with four roles each, not from finished builds of one loop each (SKILL.md, "A way to play, built from a few themes"). Dominion's section below predates that: its materials table still holds, and its builds are revised with the new method later.

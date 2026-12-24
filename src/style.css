@@ -5265,6 +5265,11 @@ body.has-diplomatic-offers .end-turn-list {
 }
 
 /* Only your own cities are clickable; everyone else's is a label. */
+.city-banner.is-independent {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
 .city-banner.is-mine {
   pointer-events: auto;
   cursor: pointer;
@@ -16253,6 +16258,198 @@ button.faith-rite-chip:hover:not(.is-on) {
   display: flex;
   gap: 8px;
   margin-top: 16px;
+}
+
+/* The list of towns for a mission (`src/ui/missionChooser.ts`): the confirm
+   card, wider, with one button for each town and a list that scrolls. */
+.mission-card {
+  width: min(460px, 100%);
+}
+
+.mission-list {
+  display: grid;
+  gap: 6px;
+  max-height: min(52vh, 460px);
+  margin-top: 12px;
+  overflow-y: auto;
+}
+
+.mission-row {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--paper-radius);
+  background: none;
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mission-row:hover:not(:disabled),
+.mission-row:focus-visible {
+  border-color: var(--ink);
+}
+
+.mission-row:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mission-row-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.mission-row-name {
+  font-weight: 600;
+}
+
+.mission-row-turns {
+  margin-left: auto;
+}
+
+/* The sheet of an independent town (`src/ui/townSheet.ts`): the confirm card,
+   wider and left aligned, with one part for each thing it says. */
+.town-card {
+  width: min(440px, 100%);
+  max-height: min(84vh, 640px);
+  overflow-y: auto;
+  text-align: left;
+}
+
+/* A seat's crest on its own colour (`courtSeal`), beside a name in a list. */
+.dp-seal {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--court);
+}
+
+.dp-seal-mark {
+  width: 14px;
+  height: 14px;
+  background: var(--metal);
+  -webkit-mask: var(--charge) center / contain no-repeat;
+  mask: var(--charge) center / contain no-repeat;
+}
+
+.town-patron {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+}
+
+.town-war {
+  margin: 8px 0 0;
+  color: var(--war-red);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+}
+
+.town-part {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+
+.town-part-head {
+  margin: 0 0 4px;
+  color: var(--ink-soft);
+  font-family: var(--face-ui);
+  font-size: var(--size-label);
+  font-weight: 400;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+}
+
+.town-part-line {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  line-height: 1.45;
+}
+
+/* The card for a friendship and its alliance (`src/ui/pactCard.ts`). */
+.pact-said {
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  font-style: italic;
+}
+
+.pact-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--edge);
+}
+
+.pact-row:first-of-type {
+  border-top: 0;
+}
+
+.pact-row-words {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+  line-height: 1.4;
+}
+
+.pact-row-today {
+  color: var(--ink-soft);
+  font-family: var(--face-ui);
+  font-size: var(--size-label);
+}
+
+.pact-row-held {
+  flex: none;
+  white-space: nowrap;
+  color: var(--rubric);
+  font-family: var(--face-ui);
+  font-size: var(--size-label);
+}
+
+.pact-row .btn {
+  flex: none;
+}
+
+.town-standings {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.town-standing {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-ui);
+}
+
+.town-standing b {
+  margin-left: auto;
 }
 
 /* What follows, one line each (`ConfirmRequest.points`): left aligned, so a

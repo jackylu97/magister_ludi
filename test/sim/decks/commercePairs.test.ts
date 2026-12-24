@@ -162,13 +162,12 @@ describe('the card-drafted moment', () => {
     expect(player.gold - gold).toBe(30);
   }));
 
-  it('pays nothing for a pass, a Doctrine or a refused pick', withDraftRider(() => {
+  it('pays nothing for a Reform, a Doctrine or a refused pick', withDraftRider(() => {
     const { state, player } = board();
     seat(state, player, ART_DEALERS);
     const gold = player.gold;
-    // A pass is its own moment (`draftPassed`).
     offer(player, 'marketDay' as OrderId);
-    expect(applyCommand(state, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
+    expect(applyCommand(state, { type: 'reform', playerId: 0 }).ok).toBe(true);
     expect(player.gold).toBe(gold);
     // A Doctrine is held, not drafted into the collection.
     player.statecraft.pendingDoctrine = { options: ['theSteppeConfederacy' as DoctrineId] };
@@ -207,7 +206,7 @@ describe('the card-drafted moment', () => {
     expect(payout.grants).toHaveLength(1);
     expect(payout.grants[0]).toMatchObject({ yield: 'gold', amount: 15 });
     // A different moment is not this one.
-    expect(windfallPayout(state, 0, 'draftPassed').grants).toHaveLength(0);
+    expect(windfallPayout(state, 0, 'draftRerolled').grants).toHaveLength(0);
   }));
 
   it('pays nothing on The Art Dealers since batch R1, which took its rider off', () => {
@@ -292,9 +291,9 @@ describe('the seams of the card-drafted moment', () => {
     expect(draft).toContain('export function payCardDrafted(');
   });
 
-  it('is not paid by a pass or a Doctrine', () => {
+  it('is not paid by a Reform or a Doctrine', () => {
     const draft = code(SIM['../../../src/sim/statecraft/draft.ts']!);
-    for (const name of ['settleOrderSkip', 'settleDoctrineChoice', 'settleDoctrineSkip']) {
+    for (const name of ['reformAt', 'settleDoctrineChoice', 'settleDoctrineSkip']) {
       const body = new RegExp(`export function ${name}\\([\\s\\S]*?\\n\\}`).exec(draft)?.[0] ?? '';
       expect(body.length, `${name} found`).toBeGreaterThan(50);
       expect(body, name).not.toContain('payCardDrafted');

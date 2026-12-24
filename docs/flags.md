@@ -5665,3 +5665,64 @@ The user: *"what do you think about having fewer order drafts altogether? And wh
 - The first draft costs 15 culture. Each pick in a tier adds 10% of that tier's starting price. Each Reform makes the starting price four times higher.
 - A Reform costs one pick, and nothing else.
 - The spec, with Claude's readings: `docs/plans/draft-reform-2026-12-23.md`.
+
+### One document for card design (2026-12-23)
+
+The user: *"could you take all the game design research we've done across all the games we've looked at, and draft a document for card design? Lets deprecate existing documents that do this, and let's review together once you're done"*. The document is `docs/card-design.md`.
+
+The user, on the first draft: *"ok the money lenders change doesnt matter, keep as is. Please update the card-design skill. 1 sounds like the right goal, or rather, the player's empire does 1-2 odd things very well, and everything else kind of well. 2 seems okay for now, maybe even more commons and uncommons. late commons can just be a plain number, that's fine. I'm not sure how to address the risk that late hands feel dull. Please publish when you're done with revisions"*
+
+- The Money Lenders keeps its live text (4% interest on your treasury each turn). This replaces the approval of T3 on 2026-12-13.
+- The goal of a game, the jobs of the rarities (for now) and plain late commons are ruled.
+- Open: a rule that the third card of every Tier III and IV hand is uncommon or rare, and the sizes of the late pools (10 / 6 / 2 and 6 / 4 / 2 for one deck).
+
+The user's comments on the page of the document, 2026-12-23, verbatim:
+
+- On the three-card hand: *"let's simplify, all 3 cards share the 60% 30% 10% ratio, from either of the two decks + generic pools."* Reading: one pool for each tier (both decks, their shared cards and the cards of no deck), and no positions. Ruled, not built.
+- On the rule that the third card is uncommon or rare: *"ruled above, i like keeping it to random chance for now."* and *"this feels not too consequential as well, something to look at in playtesting"*. Declined.
+- On plain numbers that count something, on a hand that answers different needs, and on Reform as the way out: *"great"*, three times. Ruled.
+- On Pass: *"question: should we just remove 'pass' altogether now that we have reform?"* Open. Claude recommends yes.
+
+### One pass over all six decks (2026-12-23)
+
+The user: *"I'm at this point, inclined to just let you modify the entire card pool. I'd like you to do a pass on all decks simultaneously. before we do so, lets go over the builds for each deck again. let's talk them out and after approval you can do the all decks pass."*
+
+- The proposed builds are in `docs/plans/builds-2026-12-23.md`. They wait for approval.
+
+The user on the proposed builds, 2026-12-23: *"new towns: lets have it read towns of 9 citizens or fewer. commerce looks good. devotion: i see religion as a way to synergize with other aspects of the game with an alternate currency that is potentially more efficient than gold, and also give access to unique bonuses that other players don't have access to. temple towns as the build that saves faith is interesting, what are some other historical examples for religious civs in history? For dominion: i imagined this to be the most commission heavy deck - units on the board allow this player to exert influence in the world. I think ranks and generals isn't a strong build, as it's contingent on having other players with large armies to defeat, let's replace it with commissions/campaigns and generals, maybe building cards themed around renown from commissions, being active on the map to fulfill criteria and earning permanent bonuses, maybe the individual bonuses aren't as large as other decks, but they don't need to be slotted, and this is how the military deck compensates for having many military slots. Scientific looks good to me and magisterial looks good to me, except maybe lets have festivals fall under great artists. what are some ideas for a fourth build?"*
+
+- Approved: the builds of Commerce and Scientific, and of Expansionist with small towns at 9 citizens or fewer.
+- Ruled: Dominion's build of ranks and generals becomes campaigns (commissions) and generals. Festivals go under great artists.
+- Open: Devotion's build that saves faith, Magisterial's fourth build, and Pass (no answer yet).
+
+The user, on the second round of builds, 2026-12-23: *"ok, i think i've realized what dominion is missing: we need non-player city states like in civ 5. What do you think? Commissions can involve taking them, or even spawning special challenge cities for the player to take. For devotion: i think we need the last build of faith to be something useful for the other builds (faith is somewhat of a utility oriented currency). I think the spreading mechanic probably needs some work, as it feels less fun/interactive than the trading posts for commerce. I think the last build could maybe be around happiness/authourity? i'm not sure about magisterial, what's a way of playing that suits the magisterial ruler? What should the goal of a magisterial player be?"*
+
+- Open: independent towns, a rework of spreading, Devotion's fourth build around happiness and authority, and the goal of Magisterial. Claude's proposals are in `docs/plans/builds-2026-12-23.md`, "Second round".
+- The lawgivers and the temple treasury were proposed and not taken up.
+
+The user, third round, 2026-12-23: *"i like 'the court' but i think we need to hash out the specifics of what that entails for gameplay. Maybe it could read total renown or have interactions with city states and diplomacy? I like the independent towns, and I agree, the influence meter isn't good. I think the best system so far has been civ 6's approach, but that also feels somewhat heavy to implement at this stage, what do you think? i like the idea of city states giving quests for unique rewards, but that might be too heavy. I like the idea of missions working like trading posts, but im worried religious play will devolve into something tedious. Maybe religious combat like in civ 6 is the right approach?"*
+
+- Agreed: independent towns, no influence meter, missions that work like trading posts, and the court as a direction for Magisterial.
+- Open: envoys, how quests work, how religions contest a town, and the details of the court. Claude's proposals are in `docs/plans/builds-2026-12-23.md`, "Third round".
+
+The user, fourth round, 2026-12-23: *"i feel a tension between the mission mechanic and the proclaim mechanic. how should those two interact? I like the independent towns system, I think the towns should not be able to be 'purchased' and you can only get envoys by completing their quests. I don't think great people should give you one. Maybe a trading post is one envoy, if they follow your religion that's an envoy. What do you think? Maybe envoys can also be unlocked through culture/science like in civ? I think envoys feel a bit thin for a full build, maybe this build could synergize with trade/deiplomacy somehow too? i'm not sure"*
+
+- Ruled: independent towns cannot be bought. Envoys come from their quests. Great people give none.
+- Open: envoys from a trading post and from religion, envoys from culture or science, one act for the apostle, and guests as the centre of the court. Claude's proposals are in `docs/plans/builds-2026-12-23.md`, "Fourth round".
+
+The user, fifth round, 2026-12-23: *"Agh i'm not sure about the guest loop. Should we expand the diplomacy options? Civ 6 and 7 have interesting options for declaring friendship and becoming allies, which would really flesh out this build. Missions and proclaim can become one act, it can only be performed on a city for a permanent source of pressure at that city? Pass can be removed"*
+
+- Ruled: Pass is removed. Missions and Proclaim are one act, done on a city, for a permanent source of pressure there. Neither is built.
+- Open: friendship and alliances. Claude's proposal is in `docs/plans/builds-2026-12-23.md`, "Fifth round".
+
+The user, 2026-12-23, on one alliance at a time, on a court that profits from strong allies, and on building the draft change and writing the three specs: *"yup, that meant you can have up to 5 alliances at a time, one of each type. court from strong allies sounds great. lets draft the changes"*
+
+- Ruled: friendship and alliances. An empire may hold up to five alliances, one of each type (trade, learning, culture, faith, defence). This replaces Claude's limit of one.
+- Ruled: Magisterial's fourth build is the court, and it profits from strong allies.
+- Claude's reading: two empires share one alliance at a time, so five alliances need five partners.
+- Approved to build: the draft change (no Pass, one pool). To be specified: missions, independent towns, friendship and alliances.
+
+The user, 2026-12-23, after the three specs were written: *"we don't need to run tests until the very end. Could we begin with the next set of implementations?"*
+
+- Approved to build, in this order: missions (`docs/plans/missions-2026-12-23.md`), independent towns (`docs/plans/independent-towns-2026-12-23.md`), friendship and alliances (`docs/plans/alliances-2026-12-23.md`). Claude's readings in those files stand until the user changes them.
+- The test games, the core tier and the build run once, after the last of the three.

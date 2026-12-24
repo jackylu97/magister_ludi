@@ -209,12 +209,6 @@ export type ImprovementId =
   // `WorkFamily` is for. The strongest source of religious pressure there is,
   // and the one thing a rival can pillage to hurt a religion.
   | 'holySite'
-  // The **mission** (the ruling of 2026-11-27, `docs/flags.md` part A): an
-  // apostle's work, raised on land no empire owns, which presses the
-  // apostle's religion far around it (`docs/religion-v2.md`). Marked
-  // `greatPerson: 'apostle'` for the holy site's reason, so no worker builds
-  // it; it is not a great person's work (`isApostleWork`).
-  | 'mission'
   // The four **tended works** of the Expansionist deck (`docs/decks/
   // expansionist.md`, "Tended land"). Ordinary worker rows marked `tended`:
   // each is opened by its own charter, counts as wild land for the cards,
@@ -265,14 +259,11 @@ export type ImprovementId =
  * Presence of `ImprovementDef.greatPerson` is still the marker for "this is a
  * work"; the value says which piece, and `workForFamily` inverts it.
  */
-export type WorkFamily = Family | 'prophet' | 'apostle';
+export type WorkFamily = Family | 'prophet';
 
-/**
- * Is this a family whose piece plants a work: one of the five, the prophet,
- * or the apostle (the mission, ruled 2026-11-27)?
- */
+/** Is this a family whose piece plants a work: one of the five, or the prophet? */
 function isWorkFamily(value: unknown): value is WorkFamily {
-  return value === 'prophet' || value === 'apostle' || isFamily(value);
+  return value === 'prophet' || isFamily(value);
 }
 
 /**
@@ -813,21 +804,7 @@ export function workForFamily(family: WorkFamily): ImprovementId | null {
 /** Read the work category separately from the unit that can build it. */
 export function isGreatPersonWork(id: ImprovementId): boolean {
   const def = improvementDef(id);
-  // An apostle's mission is planted by a hand of its own, like a work, but it
-  // is not a great person's work: it opens no resource and no card counts it.
-  if (isApostleWork(id)) return def.countsAsGreatWork === true;
   return def.greatPerson !== undefined || def.countsAsGreatWork === true;
-}
-
-/**
- * Is this the row an **apostle** raises, the mission (the ruling of
- * 2026-11-27)? Asked of the marker (`greatPerson: 'apostle'`), never of the
- * id. The row is planted by its own command (`buildMission`), so no worker
- * builds it; it is not a great person's work (`isGreatPersonWork`), and no
- * worker repairs it (`repairGroundError`).
- */
-export function isApostleWork(id: ImprovementId): boolean {
-  return improvementDef(id).greatPerson === 'apostle';
 }
 
 /** Is this row out of the game? See `ImprovementDef.retired`. */

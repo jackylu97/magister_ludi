@@ -8,7 +8,7 @@ import { wagerIncome } from './wagerMilestoneData';
  * it does not draft directly: it buys the *agent* who does the drafting. That
  * one indirection is the whole design. **An agent is one deed** (Entry LVIII,
  * the faith rework of 2026-09-02) — an augur is one rite *or* one god, a prophet
- * is a founding *or* a proclamation *or* a belief — and every one of them costs
+ * is a founding *or* a belief *or* two missions — and every one of them costs
  * more faith than the last, so "what is this prophet for" is a question asked
  * once, answered once, and never taken back.
  *
@@ -146,7 +146,6 @@ import {
   cardRivalPressureBySource,
   heldReligions,
   payWindfallGrants,
-  nearbyHealingTargets,
   religionFounder,
   timedEffectIsLive,
   windfallPayout,
@@ -172,7 +171,8 @@ import { townHoldsBuilding, townShelf } from './statecraft/evaluator';
 import { cardChargePrice } from './statecraft/evaluator';
 // Tidy batch Z1: the row that holds the free redraw's rule, which the price
 // line names (`freeRedrawSource`). Straight from the evaluator, as above.
-import { cardAmplifier, effectsOfKind } from './statecraft/evaluator';
+import { cardAmplifier,
+  cardAmplifierFlat, effectsOfKind } from './statecraft/evaluator';
 import { hasAbility, hasTech, settleResearchWindfall } from './tech';
 import { type TechId, eraNumeral, highestAge, techDef } from './techData';
 import type { BuildingId } from './buildingData';
@@ -199,7 +199,8 @@ import {
 // is: it is called from inside one arm of one verb.
 import { drawGreatPersonOffer, greatPersonBag } from './greatPeople';
 import { type ImprovementId, workForFamily } from './improvementData';
-import { improvementErrorAt, missionGroundError } from './improvements';
+import { missionIsOpen, missionPressure } from './missions';
+import { improvementErrorAt } from './improvements';
 import { nextFloat } from './rng';
 import { RULES } from './rulesData';
 import { awardOccasion } from './triumphs';
@@ -1852,7 +1853,9 @@ export function riteTurnsFor(
   const lines = riteDurationLines(state, playerId, city);
   sources?.push(...lines);
   const percent = lines.reduce((sum, line) => sum + line.percent, 0);
-  return Math.max(1, Math.floor(Math.max(1, base) * (100 + percent) / 100));
+  // A flat step (the patron of Varanasi) is added after the percentage.
+  const flat = cardAmplifierFlat(state, playerId, 'riteDuration');
+  return Math.max(1, Math.floor(Math.max(1, base) * (100 + percent) / 100) + flat);
 }
 
 /**
@@ -2733,6 +2736,13 @@ function prophetProblem(
  * and was told "a Worker is no prophet" would be reading about a piece that is
  * not on the screen.
  */
+export function missionaryProblem(state: GameState, playerId: number, unitId: number): string | null {
+  const unit = unitById(state, unitId);
+  return unit !== undefined && isProphet(unit)
+    ? prophetProblem(state, playerId, unitId, 'openMission')
+    : apostleProblem(state, playerId, unitId, 'openMission');
+}
+
 function apostleProblem(
   state: GameState,
   playerId: number,
@@ -2789,9 +2799,8 @@ function agentProblem(
  * piece with three made the first act nearly free and the last one agonising;
  * two with a ladder is a different shape and it is the one the ruling asks for.
  * The two acts that settle what a faith *is* — founding it on stones, drawing it
- * another belief — take **both** charges, and the act that merely spends its
- * voice, a proclamation, takes **one**. So a prophet either does one lasting
- * thing and is gone, or it speaks twice. (A rite said over the realm took one
+ * another belief — take **both** charges, and opening a mission takes **one**.
+ * So a prophet either does one lasting thing and is gone, or opens two missions. (A rite said over the realm took one
  * charge until 2026-11-26; it is the great rite now and needs no prophet.)
  *
  * Which is which is no longer a fact about *which routine an act calls*: it is a
@@ -2806,8 +2815,7 @@ function agentProblem(
 type ProphetVerbName =
   | 'foundReligion'
   | 'plantHolySite'
-  | 'gainBelief'
-  | 'proclaim';
+  | 'gainBelief';
   // A fifth act, a rite said over every town at once, was the prophet's from
   // the fewer-things pass until the ruling of 2026-11-26. It is the great rite
   // now (`greatRiteGate`), which an empire holding a holy city starts without
@@ -2828,9 +2836,9 @@ export type ChargeVerbName =
   | 'healAdjacent'
   | 'placeRelic'
   | 'purge'
-  // The apostle's fourth act (the ruling of 2026-11-27), and the one of the
+  // The act an apostle and a prophet share (2026-12-23), and the one of the
   // small deeds whose price is a data row: `rules.religion.missionCharges`.
-  | 'buildMission';
+  | 'openMission';
 
 /**
  * What one act costs this empire's piece — **the one read of
@@ -2862,8 +2870,6 @@ export function chargeCostOf(state: GameState, playerId: number, verb: ChargeVer
       return costs.plantHolySite;
     case 'gainBelief':
       return costs.gainBelief;
-    case 'proclaim':
-      return costs.proclaim;
     // The small preachers' three, enumerated rather than defaulted: a new verb
     // has to come here and say what it costs, which is the whole point of one
     // reader.
@@ -2873,7 +2879,7 @@ export function chargeCostOf(state: GameState, playerId: number, verb: ChargeVer
       return 1;
     // A mission's price is in the data (`rules.religion.missionCharges`), and
     // this is the one place it is read.
-    case 'buildMission':
+    case 'openMission':
       return RULES.religion.missionCharges;
   }
 }
@@ -2919,7 +2925,7 @@ export function plantingCost(state: GameState, playerId: number): ProphetVerbNam
  *
  * Returns true when the piece left the board — which is the *exhaustion* rule,
  * not the consumption one: a two-charge prophet that founds is spent because
- * founding costs both, and one that proclaims walks away with a charge in hand.
+ * founding costs both, and one that opens a mission walks away with a charge in hand.
  * The day goes with the act (`movesLeft = 0`): an act is the whole turn.
  *
  * **Every agent shares it**, and now every act does too. There was a second
@@ -2932,7 +2938,7 @@ export function plantingCost(state: GameState, playerId: number): ProphetVerbNam
  * It never validates: a verb whose cost exceeds what the piece carries is
  * refused upstream, in that verb's own `…Error` (`agentProblem`).
  */
-function spendCharge(state: GameState, unit: Unit, verb: ChargeVerbName): boolean {
+export function spendCharge(state: GameState, unit: Unit, verb: ChargeVerbName): boolean {
   // The piece's owner pays the price its own cards set (Devotion batch DV7).
   const left = (unit.chargesLeft ?? 0) - chargeCostOf(state, unit.ownerId, verb);
   if (left <= 0) {
@@ -2961,11 +2967,10 @@ const CHARGE_ACT_WORDS: Record<ChargeVerbName, string> = {
   foundReligion: 'found a faith',
   plantHolySite: 'plant a holy site',
   gainBelief: 'draw another belief',
-  proclaim: 'proclaim',
   healAdjacent: 'lay on hands',
   placeRelic: 'leave a relic',
   purge: 'purge',
-  buildMission: 'raise a mission',
+  openMission: 'open a mission',
 };
 
 /** "one charge", "two charges" — a count small enough to be a word, said as one. */
@@ -3248,69 +3253,6 @@ export function gainBeliefAt(state: GameState, player: Player, unit: Unit): Beli
   return offer;
 }
 
-/**
- * Why this piece cannot proclaim here, or `null` when it can.
- *
- * The faith bomb, and the ruling that shaped it (user, 2026-08-27): it **only
- * converts**. There is no site, no lasting anchor and nothing to defend — which
- * is precisely what makes the choice between this charge and a holy site a real
- * one. A bomb converts; a site keeps.
- *
- * **Two pieces make this noise** since the apostle landed (2026-09-06), and one
- * gate serves both because it is one act: the apostle's is half the weight over
- * a little more than half the ground (`bombFigures` reads the piece), and every
- * refusal above the figures is identical. Asked of the two roster **markers**
- * rather than of two type names, so a third preacher is a data row.
- */
-export function proclaimError(state: GameState, playerId: number, unitId: number): string | null {
-  const unit = unitById(state, unitId);
-  const problem =
-    unit !== undefined && isApostle(unit)
-      ? apostleProblem(state, playerId, unitId, 'proclaim')
-      : prophetProblem(state, playerId, unitId, 'proclaim');
-  if (problem !== null) return problem;
-  if (foundedReligion(state, playerId) === undefined) {
-    return 'You have founded no religion to proclaim';
-  }
-  return null;
-}
-
-/** How far a proclamation reaches and what it presses. See `bombFigures`. */
-interface BombFigures {
-  range: number;
-  lump: number;
-}
-
-/**
- * The reach and the weight of one empire's faith bomb.
- *
- * `rules.religion`'s two numbers, **shifted by the enhancer pool** through the
- * one reader (`cardPressureRule`), asked in one place so the figure the preview
- * promises is the figure the command banks — `explainDiscoveryOption`'s rule,
- * and `stampRite`'s: a promise on a button is made by the function that keeps
- * it.
- */
-function bombFigures(state: GameState, playerId: number, unit?: Unit): BombFigures {
-  const rules = RULES.religion;
-  const rangeScale = 1 + cardPressureRule(state, playerId, 'bombRangePercent') / 100;
-  const full: BombFigures = {
-    range: Math.max(0, Math.floor((rules.bombRange + cardPressureRule(state, playerId, 'bombRange')) * rangeScale)),
-    lump: Math.max(0, rules.bombLump + cardPressureRule(state, playerId, 'bombLump')),
-  };
-  if (unit === undefined || !isApostle(unit)) return full;
-  // **The apostle's share**, taken after the riders rather than before them, so
-  // an empire whose cards have made its prophets louder has made its apostles
-  // louder in the same proportion — which is the ruled sentence ("half a
-  // prophet's strength") read as a rule rather than as a number. The reach is
-  // its own figure (`apostle.proclaimRange`), because the ruled reaches of the
-  // two pieces are not in that proportion.
-  const apostle = RELIGION.apostle;
-  return {
-    range: Math.max(0, Math.floor(apostle.proclaimRange * rangeScale)),
-    lump: Math.max(0, Math.floor((full.lump * Math.max(0, apostle.proclaimPercent)) / 100)),
-  };
-}
-
 export function cityRiteCoversRealm(state: GameState, playerId: number, city: City): boolean {
   return city.id === capitalCityOf(state, playerId)?.id && cardActionRule(state, playerId, 'capitalRiteOverRealm');
 }
@@ -3331,129 +3273,24 @@ function riteBlessingTargets(state: GameState, playerId: number, rite: RiteId, c
     wrappedDistance(state.map, origin, tileHex(getTileAt(state.map, unit.col, unit.row)!)) <= range));
 }
 
-/** The last charge removes the speaker before the proclamation pays its riders. */
-export function proclamationHealingTargets(state: GameState, playerId: number, at: { col: number; row: number }, speaker?: Unit): Unit[] {
-  // Another rider on this occasion can draw a random unit. A hover must leave the next draw untouched.
-  const heals = windfallPayout(state, playerId, 'proclamationMade', 0, 0, {}, { ...state.rng }).nearbyHealing;
-  if (!heals) return [];
-  const spentId = speaker && (speaker.chargesLeft ?? 0) <= chargeCostOf(state, playerId, 'proclaim') ? speaker.id : undefined;
-  return nearbyHealingTargets(state, playerId, at, heals).map(target => target.unit).filter(unit => unit.id !== spentId);
-}
-
-/**
- * Proclaims. Validates nothing — `proclaimError` is the rule.
- *
- * **The bomb is a lump, and it lands now** (user, 2026-08-28): "an immediate
- * burst of pressure applied instantly, following the regular conversion rules,
- * just as a lump sum". So there is nothing left standing on the board when this
- * returns — no pulse, no anchor, no decay to wait out. `pressLump` is the whole
- * of it and the augur's Preaching calls the same function out of a smaller
- * purse, which is what keeps the two acts one rule.
- *
- * That instantaneity is the *point* of the ruling and not an optimisation: a
- * player who spends a prophet's whole charge beside a rival's town sees what it
- * bought before the turn ends.
- */
-export function proclaimAt(state: GameState, player: Player, unit: Unit): ProclamationReport {
-  const religion = foundedReligion(state, player.id)!;
-  const { range, lump } = bombFigures(state, player.id, unit);
-  const report = pressLump(state, religion, { col: unit.col, row: unit.row }, range, lump, undefined, undefined, player.id);
-  spendCharge(state, unit, 'proclaim');
-  // **The Final Proclamation's bead** — announced at the act rather than at the
-  // command, the ten Triumph seams' rule: this is the one place a proclamation
-  // happens, and a prophet is a prophet whoever is driving it.
-  const eye = tileHex(getTileAt(state.map, unit.col, unit.row)!);
-  const townsInReach = state.cities.filter((town) => town.ownerId === player.id &&
-    wrappedDistance(state.map, eye, tileHex(getTileAt(state.map, town.col, town.row)!)) <= range).map((town) => town.id);
-  payOccasionRiders(state, player, 'proclamationMade', unit, { townsInReach });
-  return report;
-}
-
-/** One town a proclamation would reach, and what it would do there. */
-interface ProclaimPreviewCity {
-  cityId: number;
-  population: number;
-  /** Citizens the lump would turn, after this town's temple has had its say. */
-  wouldConvert: number;
-  /** True when those converts would leave this town following the faith. */
-  wouldFollow: boolean;
-}
-
-/** What a proclamation would do, for the prophet's row. See `proclaimPreview`. */
-interface ProclaimPreview {
-  range: number;
-  lump: number;
-  cities: ProclaimPreviewCity[];
-}
-
-/**
- * What this prophet's proclamation would do, town by town — the facts the
- * interface's sentence is made of ("Converts 3 cities within 15 hexes — Uruk,
- * Nippur, Ur").
- *
- * The *sentence* is the interface's and the *facts* are the simulation's, which
- * is `ritePreview`'s bargain read one verb over. Every figure comes from the
- * function that will pay it: the reach and the weight from `bombFigures`, the
- * town's share from `templeShare`, the converts from the same `perConvert`
- * division `pressLump` does — including the pressure the town has **already
- * banked**, because a bomb landing on a town nine faith from its next convert
- * buys one more citizen than the arithmetic on the lump alone would say.
- *
- * `null` when there is no prophet or no faith to proclaim; the panel prints
- * `proclaimError`'s blocker instead.
- *
- * It is a *forecast* and says so: the towns are the ones in range at the moment
- * it is asked, and a prophet that walks a hex before speaking gets a different
- * list.
- */
-export function proclaimPreview(state: GameState, unitId: number): ProclaimPreview | null {
-  const unit = unitById(state, unitId);
-  if (!unit) return null;
-  const religion = foundedReligion(state, unit.ownerId);
-  if (!religion) return null;
-  const { range, lump } = bombFigures(state, unit.ownerId, unit);
-  const perConvert = Math.max(1, Math.floor(RULES.religion.pressurePerConvert));
-  const cities: ProclaimPreviewCity[] = [];
-  for (const { city, pressed } of lumpTargets(state, religion, unit, range, lump, unit.ownerId)) {
-    const banked = (city.pressureBank?.[religion.id] ?? 0) + pressed;
-    // What the converter would actually manage: the division, capped by the
-    // citizens there are left to turn onto this faith. A town wholly converted
-    // already has none, which is what stops the row promising six.
-    const turnable = city.population - followerCount(city, religion.id);
-    const wouldConvert = Math.max(0, Math.min(Math.floor(banked / perConvert), turnable));
-    const majority = Math.floor(city.population / 2) + 1;
-    cities.push({
-      cityId: city.id,
-      population: city.population,
-      wouldConvert,
-      wouldFollow: followerCount(city, religion.id) + wouldConvert >= majority,
-    });
-  }
-  return { range, lump, cities };
-}
-
 // --- the apostle -------------------------------------------------------------
 //
 // **The small preacher** (`docs/history/tech-gifts.md` §7, ruled 2026-09-06). The
 // prophet's price put a travelling agent out of reach for most of a game, so
 // Theology opens a cheaper one: two charges, four movement, and three acts each
-// worth one charge — a proclamation at half a prophet's weight, a laying-on of
+// worth one charge: a mission in a town (`missionErrands.ts`), a laying-on of
 // hands, and the relic it may leave in a town that has topped out a cathedral.
 //
 // It founds nothing, plants no stones and draws no belief. That is the whole of
 // what keeps it from being a cheap prophet: an empire's *identity* still costs
 // the expensive piece, and this one only carries it about.
-//
-// A fourth act joined on 2026-11-27: the mission, raised on land no empire
-// owns (see "the mission" below). Its price is a data row,
-// `rules.religion.missionCharges`.
 
 /**
  * Why this apostle cannot mend the pieces beside it, or `null` when it can.
  *
  * **No clause about what is standing there**, deliberately, and it is
  * `purgeError`'s stated rule one piece over: an apostle spent on an empty ring
- * is a wasted charge exactly as a proclamation that reached nothing is, and a
+ * is a wasted charge and a
  * refusal there would be the interface playing the turn for the player. The
  * preview says what it would touch.
  */
@@ -3526,7 +3363,7 @@ export function healAdjacentAt(state: GameState, player: Player, unit: Unit): He
  * What a laying-on of hands would mend, piece by piece — the facts the
  * interface's sentence is made of.
  *
- * `proclaimPreview`'s bargain one act over: the *sentence* is the interface's
+ * The *sentence* is the interface's
  * and the *facts* are the simulation's, and every figure comes from the function
  * that will pay it. A forecast, and it says so — an apostle that walks a hex
  * before laying on hands gets a different list.
@@ -3654,26 +3491,11 @@ export function placeRelicAt(state: GameState, _player: Player, unit: Unit, host
   };
 }
 
-// --- the mission -------------------------------------------------------------
-//
-// **The apostle's fourth act** (the ruling of 2026-11-27, `docs/flags.md`,
-// "Playtest notes and rulings of 2026-11-27", part A): a mission raised on land
-// no empire owns. It presses the apostle's religion on every town within
-// `rules.religion.missionRange` hexes, at `missionStrengthPercent` of a
-// following town's strength (half), as its own line in `explainPressure`.
-//
-// What ends one: it is an improvement, so a pillage razes it, and no worker can
-// repair it (`repairGroundError`). If an empire's borders grow over it, it
-// stays and keeps pressing its builder's religion; that empire's worker can
-// take it out or build over it, as with any improvement on its land. The row's
-// `note` says the same to the player.
-
-/** The improvement an apostle raises, read off the table's own inverse. */
-const MISSION: ImprovementId = workForFamily('apostle') ?? 'mission';
+// --- shares of a figure ------------------------------------------------------
 
 /**
  * Whole percent of a figure, floored once and never below nought. The
- * capital's and the mission's shares of a town's strength.
+ * capital's share of a town's strength.
  */
 function shareOf(value: number, percent: number): number {
   return Math.max(0, Math.floor((value * Math.max(0, percent)) / 100));
@@ -3709,18 +3531,6 @@ function quarterShareOf(value: number, percent: number): number {
 }
 
 /**
- * What one mission of this religion presses on each town in reach: a
- * following town's strength (as the holder of the holy city's cards shift it)
- * at `missionStrengthPercent`. The tide, the apostle's row and the bots all
- * read this figure.
- */
-export function missionStrength(state: GameState, religion: Religion): number {
-  const founder = religionFounder(state, religion);
-  const town = RULES.religion.cityStrength + cardPressureRule(state, founder, 'cityStrength');
-  return shareOf(town, RULES.religion.missionStrengthPercent);
-}
-
-/**
  * What one following town joined by road presses on another, for the empire
  * whose cards bend this faith (`founder`): a town's strength at
  * `roadStrengthPercent`, both shifted by that empire's cards (The Long Road
@@ -3733,107 +3543,6 @@ export function roadStrength(state: GameState, founder: number): number {
   const town = RULES.religion.cityStrength + cardPressureRule(state, founder, 'cityStrength');
   const percent = RULES.religion.roadStrengthPercent + cardPressureRule(state, founder, 'roadStrengthPercent');
   return quarterShareOf(town, percent);
-}
-
-/**
- * Why this apostle cannot raise a mission where it stands, or `null` when it
- * can. The piece's questions first (`apostleProblem`, with the mission's price
- * in charges), then the religion, then the ground (`missionGroundError`).
- */
-export function buildMissionError(state: GameState, playerId: number, unitId: number): string | null {
-  const problem = apostleProblem(state, playerId, unitId, 'buildMission');
-  if (problem !== null) return problem;
-  if (foundedReligion(state, playerId) === undefined) {
-    return 'You have founded no religion for a mission to press';
-  }
-  const unit = unitById(state, unitId)!;
-  const tile = getTileAt(state.map, unit.col, unit.row);
-  if (!tile) return `Unit ${unit.id} is not on the map`;
-  return missionGroundError(state, tile);
-}
-
-/** What raising a mission did, for the announcement. */
-export interface MissionRaising {
-  religion: Religion;
-  col: number;
-  row: number;
-  /** True when the apostle was spent by this act's last charge. */
-  apostleSpent: boolean;
-}
-
-/**
- * Raises a mission where the apostle stands, and spends the mission's price in
- * charges. Validates nothing: `buildMissionError` is the rule.
- *
- * The stones go up through `raiseImprovement`, the one writer of a hex's work,
- * with the builder's religion handed in, so the hex stores whose faith it
- * presses (`Tile.missionFaith`). The tide finds it the next time it walks the
- * board (`missionSites`), so there is no register to keep in step.
- *
- * The refreshes are `plantHolySiteAt`'s: the mission pays no yields, but a
- * town that owns a hex beside it may hold a line about works beside a hex
- * (`refreshRingDerived`), so the register of mid-turn yield mutations lists
- * this act (`refreshCityDerived`'s docblock, `cities.ts`).
- */
-export function buildMissionAt(state: GameState, player: Player, unit: Unit, tile: Tile): MissionRaising {
-  const religion = foundedReligion(state, player.id)!;
-  const previous = { ...tile };
-  raiseImprovement(tile, MISSION, state.turn, religion.id);
-  bumpEconomy(state);
-  refreshTileDerived(state, tile);
-  refreshRingDerived(state, tile, previous);
-  const apostleSpent = spendCharge(state, unit, 'buildMission');
-  return { religion, col: tile.col, row: tile.row, apostleSpent };
-}
-
-/** One town a mission raised here would press. See `missionPreview`. */
-interface MissionPreviewCity {
-  cityId: number;
-  population: number;
-  /** Citizens of the town who do not yet follow the apostle's religion. */
-  unconverted: number;
-}
-
-/** What a mission raised where an apostle stands would press. See `missionPreview`. */
-export interface MissionPreview {
-  range: number;
-  /** What it would press on each town in reach, a turn. */
-  strength: number;
-  /** Every town in reach, in `state.cities` order. */
-  cities: MissionPreviewCity[];
-}
-
-/**
- * What a mission raised on this hex would press, town by town: the facts the
- * apostle's row and the bots read (`proclaimPreview`'s bargain). `null` when
- * the empire has founded no religion.
- *
- * Every town in reach is listed, whoever owns it and whatever it follows,
- * because the tide presses them all. `unconverted` is what is left for the
- * mission to win there.
- */
-export function missionPreview(
-  state: GameState,
-  playerId: number,
-  at: { col: number; row: number },
-): MissionPreview | null {
-  const religion = foundedReligion(state, playerId);
-  if (!religion) return null;
-  const from = getTileAt(state.map, at.col, at.row);
-  if (!from) return null;
-  const range = RULES.religion.missionRange;
-  const eye = tileHex(from);
-  const cities: MissionPreviewCity[] = [];
-  for (const city of state.cities) {
-    const tile = getTileAt(state.map, city.col, city.row);
-    if (!tile || wrappedDistance(state.map, eye, tileHex(tile)) > range) continue;
-    cities.push({
-      cityId: city.id,
-      population: city.population,
-      unconverted: Math.max(0, city.population - followerCount(city, religion.id)),
-    });
-  }
-  return { range, strength: missionStrength(state, religion), cities };
 }
 
 // --- the inquisitor ---------------------------------------------------------
@@ -3871,7 +3580,7 @@ function servedReligion(state: GameState, playerId: number): ReligionId | null {
  * day left, and is there a faith of mine to purge *for*.
  *
  * There is deliberately **no clause about what is in range**. A purge that
- * reached nothing is a wasted inquisitor, exactly as a proclamation that reached
+ * reached nothing is a wasted inquisitor, 
  * nothing is a wasted prophet, and a refusal there would be the interface
  * playing the turn for the player. The preview says what it would touch.
  */
@@ -3900,7 +3609,7 @@ interface PurgeStrip {
 /**
  * What a purge did, for the announcement — `CommandResult.purged`.
  *
- * `ProclamationReport`'s twin and it is carried out of the reducer for that
+ * `LumpReport`'s twin and it is carried out of the reducer for that
  * type's reason exactly: a strip is a **difference** that stops existing the
  * instant the command returns. By then the banks are empty and the
  * congregations are smaller, and a diff of two states could not tell an
@@ -3915,18 +3624,8 @@ export interface PurgeReport {
   cities: PurgeStrip[];
 }
 
-/**
- * The reach and the weight of a purge. `bombFigures`' twin, out of
- * `rules.religion`'s own pair.
- *
- * **No card rider reads these yet**, and that is a statement rather than an
- * omission: `cardPressureRule` names `bombRange` and `bombLump` because cards in
- * the table bend them, and a `PressureRuleId` nothing supplies would be a dial
- * with nothing on the other end. The day an Order sharpens the Holy Office, the
- * two ids join that union and this function grows the same `rule()` line
- * `bombFigures` has.
- */
-function purgeFigures(): BombFigures {
+/** How far a purge reaches and how much of each rival religion it takes away. No card changes either figure. */
+function purgeFigures(): { range: number; lump: number } {
   const rules = RULES.religion;
   return {
     range: Math.max(0, Math.floor(rules.purgeRange)),
@@ -4000,7 +3699,7 @@ export function purgeAt(state: GameState, player: Player, unit: Unit): PurgeRepo
  * What this inquisitor's purge would do, town by town — the facts the
  * interface's sentence is made of.
  *
- * `proclaimPreview`'s bargain: the *sentence* is the interface's and the *facts*
+ * The *sentence* is the interface's and the *facts*
  * are the simulation's, and every figure comes from the function that will pay
  * it. It is a forecast and says so — an inquisitor that walks a hex before
  * speaking gets a different list.
@@ -4091,38 +3790,6 @@ export function holySites(state: GameState): HolySite[] {
     const religion = foundedReligion(state, owner);
     if (!religion) continue;
     out.push({ col: tile.col, row: tile.row, religion: religion.id });
-  }
-  return out;
-}
-
-/**
- * One mission standing on the board, and the religion it presses (the ruling
- * of 2026-11-27). See `missionSites`.
- */
-export interface MissionSite {
-  col: number;
-  row: number;
-  religion: ReligionId;
-}
-
-/**
- * Every mission on the board, in map order. It is `holySites`' twin, and it is
- * hoisted for one sweep for the same reason.
- *
- * A mission presses the religion stored on its hex (`Tile.missionFaith`), not
- * the religion of whoever owns the hex: it stands on land no empire owns when
- * it is raised, and it keeps its builder's religion when an empire's borders
- * grow over it. A pillage razes the improvement and the religion with it, so
- * a damaged mission is not listed.
- */
-export function missionSites(state: GameState): MissionSite[] {
-  const out: MissionSite[] = [];
-  if (state.religions.length === 0) return out;
-  for (const tile of state.map.tiles) {
-    if (tile.improvement !== MISSION) continue;
-    const faith = tile.missionFaith;
-    if (faith === undefined || state.religions[faith] === undefined) continue;
-    out.push({ col: tile.col, row: tile.row, religion: faith });
   }
   return out;
 }
@@ -4219,7 +3886,7 @@ export interface PressureLine {
  * fold is the figure the bank receives.
  *
  * **The** reading of the tide (hard rule 5 at the scale of a faith), and it is
- * derived from the board with nothing stored but the missions' religions. The
+ * derived from the board with nothing stored but the missions. The
  * sources, in the order the list prints them:
  *
  *   1. "Holy site": each holy site in reach;
@@ -4231,8 +3898,8 @@ export interface PressureLine {
  *      distance (`roadJoinedCities`; restored by the same ruling), at
  *      `roadStrengthPercent` of a town's strength, in quarters of a point;
  *   5. "Trade route": each caravan from a following town;
- *   6. "Mission": each mission of the religion in reach, at
- *      `missionStrengthPercent` of a town's strength (the same ruling).
+ *   6. "Mission": the open mission of the religion in this town, if there is
+ *      one (`missionPressure`).
  *
  * A wonder that presses adds its own line, and the town's own share changes
  * the total last. Recomputed every turn by the `spreadReligion` phase and by
@@ -4253,9 +3920,8 @@ export function explainPressure(
   state: GameState,
   city: City,
   sites: readonly HolySite[] = holySites(state),
-  missions: readonly MissionSite[] = missionSites(state),
 ): PressureLine[] {
-  return pressureWalk(state, city, sites, missions, null);
+  return pressureWalk(state, city, sites, null);
 }
 
 /**
@@ -4299,10 +3965,9 @@ export function explainPressureBySource(
   state: GameState,
   city: City,
   sites: readonly HolySite[] = holySites(state),
-  missions: readonly MissionSite[] = missionSites(state),
 ): PressureSourceLine[] {
   const parts: PressureSourceLine[] = [];
-  pressureWalk(state, city, sites, missions, parts);
+  pressureWalk(state, city, sites, parts);
   return parts;
 }
 
@@ -4328,7 +3993,6 @@ function pressureWalk(
   state: GameState,
   city: City,
   sites: readonly HolySite[],
-  missions: readonly MissionSite[],
   parts: PressureSourceLine[] | null,
 ): PressureLine[] {
   const lines: PressureLine[] = [];
@@ -4457,31 +4121,20 @@ function pressureWalk(
     }
     say('Trade route', fromRoutes);
 
-    // **The missions** (the ruling of 2026-11-27): each mission of this
-    // religion within `missionRange` presses `missionStrengthPercent` of a
-    // town's strength. Its part comes from the mission's own hex, and from the
-    // town that holds the hex when an empire's borders have grown over it.
-    const missionStrength = shareOf(cityStrength, rules.missionStrengthPercent);
+    // **The missions in this town** (2026-12-23): each open mission of this
+    // religion presses the town it stands in, and no other. A town holds at
+    // most one of each religion.
     let fromMissions = 0;
-    for (const mission of missions) {
-      if (mission.religion !== religion.id) continue;
-      const tile = getTileAt(state.map, mission.col, mission.row);
-      if (!tile) continue;
-      if (wrappedDistance(state.map, eye, tileHex(tile)) > rules.missionRange) continue;
-      fromMissions += missionStrength;
-      if (parts !== null) {
-        part(MISSION_LINE, missionStrength, tileOwnerCityId(state, mission.col, mission.row), {
-          col: mission.col,
-          row: mission.row,
-        });
-      }
+    for (const mission of city.missions ?? []) {
+      if (mission.religion !== religion.id || !missionIsOpen(state, mission)) continue;
+      const amount = missionPressure(state, mission.by, city);
+      fromMissions += amount;
+      if (parts !== null) part(MISSION_LINE, amount, city.id, { col: city.col, row: city.row });
     }
     say(MISSION_LINE, fromMissions);
 
-    // There is no proclamation line, and the absence is the 2026-08-28 ruling
-    // rather than an omission: a faith bomb is a **lump** banked at the moment
-    // it is made (`pressLump`), not a source that presses every turn until it
-    // fades. The tide is the standing world; a bomb is an event.
+    // A lump (`pressLump`) has no line here. It is banked at the moment a card
+    // pays it, and it does not press every turn.
 
     // The stones. `cardPressureSources` keeps the town each one presses from,
     // which is what `liveEffects` deliberately forgets.
@@ -4505,8 +4158,8 @@ function pressureWalk(
     //      "Follow-ups to the eight simpler rules").
     //   2. "Altar": an Altar doubles the faith the town already keeps. Other
     //      religions press at full strength (the user's ruling of 2026-11-23).
-    // These are the same steps a proclamation's lump goes through
-    // (`templeShare`), so a slow tide and a bomb are treated the same way.
+    // These are the same steps a lump goes through
+    // (`templeShare`), so the tide and a lump are treated the same way.
     let subtotal = 0;
     for (let i = before; i < lines.length; i++) subtotal += lines[i]!.amount;
     if (subtotal === 0) continue;
@@ -4557,10 +4210,9 @@ export function pressureTotals(
   state: GameState,
   city: City,
   sites?: readonly HolySite[],
-  missions?: readonly MissionSite[],
 ): number[] {
   const totals = new Array<number>(state.religions.length).fill(0);
-  for (const line of explainPressure(state, city, sites, missions)) {
+  for (const line of explainPressure(state, city, sites)) {
     totals[line.religion] = (totals[line.religion] ?? 0) + line.amount;
   }
   for (let i = 0; i < totals.length; i++) totals[i] = Math.max(0, totals[i]!);
@@ -4708,8 +4360,7 @@ interface PendingConversion {
  *
  * Each religion the payee is paid by is pressed, in founding order
  * (`heldReligions`), as the battle and founding pressers do (reading 25). The
- * lump is a grant's figure and not a proclamation, so cards that change a
- * proclamation do not change it. A payout with nothing in it is skipped, and
+ * lump is a grant's figure, so no card changes it. A payout with nothing in it is skipped, and
  * the wild is never paid. Food and hammers settle in the towns they land in,
  * and culture and science at once, as every windfall's do.
  */
@@ -4822,7 +4473,7 @@ function writeBank(city: City, religion: ReligionId, left: number): void {
  *     — and it is why the Holy Office is worth marching *before* a prophet
  *     rather than instead of one.
  *   · **The remainder does not carry.** A purge is an event, exactly as a
- *     proclamation is: nothing is left standing on the board when it returns,
+ *     lump is: nothing is left standing on the board when it returns,
  *     and a negative bank would be a debt every other reader would have to learn
  *     about. The bank is simply emptied.
  *   · **The spared faith is never touched**, which is the caller's loop rather
@@ -4850,7 +4501,7 @@ function purgePressure(
  * What one town's Temple lets through of one figure of one religion's pressure.
  *
  * **The** temple rule. The per-turn tide applies it in `explainPressure` and a
- * proclamation applies it in `pressLump`, so a temple treats both the same way
+ * lump applies it in `pressLump`, so a temple treats both the same way
  * (user, 2026-08-28: "the temple rule applied … so a temple resists the bomb").
  *
  * A Temple doubles the faith its town already keeps (`templeOwnPercent`, whole
@@ -4937,7 +4588,7 @@ function rivalShare(
   return Math.max(0, Math.floor(kept / 100));
 }
 
-/** One town a proclamation reaches, and the figure it will actually bank there. */
+/** One town a lump reaches, and the figure it will actually bank there. */
 interface LumpTarget {
   city: City;
   /** The lump after this town's Temple has had its say. See `templeShare`. */
@@ -4945,15 +4596,13 @@ interface LumpTarget {
 }
 
 /**
- * Every town within `range` of a proclamation, in `state.cities` order, each
+ * Every town within `range` of a lump, in `state.cities` order, each
  * with the figure the temple lets through.
  *
- * **Every** town, not every town of the speaker's — a bomb aimed at a rival's
- * capital is the whole reason the verb exists — and in the order the state
+ * **Every** town, not every town of the speaker's — the cards that pay a lump
+ * mean the towns around it, whoever holds them — and in the order the state
  * carries rather than in distance order, because an outcome may only depend on
  * an order a replay reproduces.
- *
- * Hoisted so `pressLump` and `proclaimPreview` walk the board by the same rule.
  */
 function lumpTargets(
   state: GameState,
@@ -4961,20 +4610,17 @@ function lumpTargets(
   at: { col: number; row: number },
   range: number,
   lump: number,
-  speaker?: number,
 ): LumpTarget[] {
   const out: LumpTarget[] = [];
   const here = getTileAt(state.map, at.col, at.row);
   if (!here) return out;
   const eye = tileHex(here);
-  const foreignPercent = speaker === undefined ? 0 : cardPressureRule(state, speaker, 'foreignBombPercent');
   const founder = religionFounder(state, religion);
   for (const city of state.cities) {
     const tile = getTileAt(state.map, city.col, city.row);
     if (!tile) continue;
     if (wrappedDistance(state.map, eye, tileHex(tile)) > range) continue;
-    const amount = city.ownerId === speaker ? lump : Math.floor(lump * (1 + foreignPercent / 100));
-    out.push({ city, pressed: templeShare(state, city, religion, amount, founder) });
+    out.push({ city, pressed: templeShare(state, city, religion, lump, founder) });
   }
   return out;
 }
@@ -5002,57 +4648,48 @@ function majorityTarget(
   return [{ city, pressed: Math.max(0, perConvert * needed - banked) }];
 }
 
-/** One town a proclamation landed on. See `ProclamationReport`. */
-interface ProclamationConversion {
+/** One town a lump landed on. See `LumpReport`. */
+interface LumpConversion {
   cityId: number;
   /** Citizens that turned this instant. Zero for a town the lump did not turn. */
   converted: number;
-  /** True when the town follows the proclaimed faith now the dust has settled. */
+  /** True when the town follows the pressed religion once the lump is banked. */
   nowFollows: boolean;
 }
 
 /**
- * What a proclamation did, for the announcement — `CommandResult.proclaimed`.
- *
- * `arrivals`' argument in a third currency: it is a **difference** that stops
- * existing the instant the command returns. By then the citizens have turned,
- * the banks hold their remainders and nothing on the board says which towns a
- * prophet had just spoken to — a diff of two states could not tell a bomb's
- * six converts from a turn of ordinary tide.
- *
- * Every town in range is listed, including the ones where nobody turned,
- * because "Nippur resisted" is exactly the news a player who spent a whole
- * prophet's charge needs.
+ * What a lump did: every town in range, including the ones where nobody
+ * turned. Nothing on the board says this once the lump is banked.
  */
-export interface ProclamationReport {
+export interface LumpReport {
   religionId: ReligionId;
-  cities: ProclamationConversion[];
+  cities: LumpConversion[];
 }
 
 /**
  * Presses one lump of faith on every town in range, and turns whoever it pays
- * for — **the faith bomb, and the augur's Preaching out of a smaller purse**.
+ * for. Cards pay lumps at a moment: a kill, a founding, a town that turns.
  *
  * The user's ruling of 2026-08-28, said in the order it happens: the lump is
  * *banked* (so a town already part-way to a convert gets the benefit of what it
  * had), the **temple** takes its share on the way in (`templeShare`), and the
  * phase's **own converter** runs on the spot (`bankPressure`) so a town may flip
- * this instant. Nothing is left standing afterwards — that is the difference
- * between this charge and a holy site, and the difference is the decision.
+ * this instant. Nothing is left standing afterwards: a source that
+ * presses every turn is a mission or a holy site.
  *
  * `refreshCityDerived` for every town that turned a citizen, because a town's
  * banner is a fact about what its citizens are worth: follower beliefs apply
  * city-locally (`liveCityEffects`), so a conversion at noon changes the panel
  * before the turn ends. The register's rule, and this is entry 14 on it. It is
- * asked of **foreign** towns too — a bomb is aimed at somebody else's — which is
+ * asked of **foreign** towns too — most lumps reach somebody else's — which is
  * fine because the helper is idempotent and derived and the phase recomputes it.
  *
  * **A lump is a pressing, and a pressing pays its conversion moments when it
  * ends** (Devotion batch DV6, the triage's reading 4). With no `queue` handed
  * in, this lump is a pressing of its own: it collects the foreign towns it
  * turns and pays their `townConverted` moments after its last town
- * (`drainConversions`), before it returns. A proclamation, a battle rider's
- * lump and a founding's lump all call it that way. A lump that a moment pays
+ * (`drainConversions`), before it returns. A battle rider's lump and
+ * a founding's lump call it that way. A lump that a moment pays
  * (Pentecost) is handed the queue of the chain it belongs to, so the towns it
  * turns join that queue and this call pays nothing itself.
  *
@@ -5072,8 +4709,7 @@ export function pressLump(
   lump: number,
   queue?: PendingConversion[],
   majority?: true,
-  speaker?: number,
-): ProclamationReport {
+): LumpReport {
   const order = state.religions.map((one) => one.id);
   const perConvert = Math.max(1, Math.floor(RULES.religion.pressurePerConvert));
   const turned = queue ?? [];
@@ -5081,7 +4717,7 @@ export function pressLump(
   const targets =
     majority === true
       ? majorityTarget(state, religion, at, perConvert)
-      : lumpTargets(state, religion, at, range, lump, speaker);
+      : lumpTargets(state, religion, at, range, lump);
   for (const { city, pressed } of targets) {
     const before = cityReligion(city);
     const converted = bankPressure(city, religion.id, order, pressed, perConvert);
@@ -5098,7 +4734,7 @@ export function pressLump(
     landed.push({ city, converted });
   }
   if (queue === undefined) drainConversions(state, turned);
-  const cities: ProclamationConversion[] = landed.map(({ city, converted }) => ({
+  const cities: LumpConversion[] = landed.map(({ city, converted }) => ({
     cityId: city.id,
     converted,
     nowFollows: cityReligion(city) === religion.id,
@@ -5119,11 +4755,11 @@ export function pressLump(
  * Two things happen, per town in `state.cities` order and per religion in
  * founding order: **the bank fills** with every religion's pressure folded off
  * the board, and **citizens turn** — both through `bankPressure`, which is the
- * converter a proclamation also runs so the two can never disagree about what
+ * converter a lump also runs so the two can never disagree about what
  * ten banked faith buys. Its docblock carries the carry-and-cap rules.
  *
  * There is no broom any more, and the *absence* is the 2026-08-28 ruling: a
- * proclamation is a lump paid the instant it is made (`pressLump`), so there is
+ * lump is banked the instant it is paid (`pressLump`), so there is
  * nothing standing on the board with an expiry to sweep. The one phase in this
  * module that still sweeps is `pruneTimedEffects`, over rites.
  *
@@ -5139,7 +4775,6 @@ export function spreadReligion(state: GameState): void {
   const order = state.religions.map((religion) => religion.id);
   const perConvert = Math.max(1, Math.floor(RULES.religion.pressurePerConvert));
   const sites = holySites(state);
-  const missions = missionSites(state);
   const turned: PendingConversion[] = [];
   // **Every town is measured against the same board, and then every town is
   // moved.** Two passes rather than one, and it is the pipeline's own rule read
@@ -5148,7 +4783,7 @@ export function spreadReligion(state: GameState): void {
   // founded first"). A single pass would have let a town that converted early in
   // `state.cities` order press on its neighbour *in the same turn* — deterministic,
   // but a tide that runs faster along founding order than against it.
-  const measured = state.cities.map((city) => pressureTotals(state, city, sites, missions));
+  const measured = state.cities.map((city) => pressureTotals(state, city, sites));
   for (const [index, city] of state.cities.entries()) {
     const totals = measured[index]!;
     for (const religion of state.religions) {

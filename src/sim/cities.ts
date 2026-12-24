@@ -257,6 +257,7 @@ import {
   tileOwnerField,
   unitById,
   wonderClaim,
+  isIndependentSeat,
 } from './state';
 // **Re-exported, not re-implemented.** `capitalCityOf` and `tileOwnerField` are
 // pure readings of `state.cities` and `state.tileOwner`, so they moved beside
@@ -3242,10 +3243,10 @@ function chooseCitizens(
  *      holds such a line. Entry 30's reason, for a different row.
  *  36. A worker restores a pillaged work (`repairImprovementAt`). The town can
  *      work the tile again. Water and nearby great works can affect other towns.
- *  37. An apostle raises a mission (`buildMissionAt`, `religion.ts`; the ruling
- *      of 2026-11-27). The mission pays no yields, but the hex now carries an
- *      improvement, which a line about the hexes beside a work can read, so
- *      the hex and the towns beside it are refreshed as for a holy site.
+ *  37. Two empires agree to a friendship or an alliance (`agree`,
+ *      `pactVerbs.ts`). Borders open and an alliance pays, so every town of the
+ *      two is re-seated. (This entry was the apostle's mission on land, which
+ *      2026-12-23 removed. A mission in a town changes no hex.)
  *  38. Production paid again to the connected towns around a town
  *      (`payConnectedNeighbours`, the Expansionist build of 2026-12-18): The
  *      Corvée's half of a levy and The Builder Kings' copy of a great
@@ -4983,6 +4984,7 @@ function religionOrder(state: GameState): number[] {
 
 export function growCities(state: GameState, report?: TurnReport): void {
   for (const city of state.cities) {
+    if (isIndependentSeat(state, city.ownerId)) continue;
     if (settleGrowth(state, city) !== null) continue;
     if (city.foodBasket <= CITIES.starvationShrinksAt) {
       city.foodBasket = 0;
@@ -5712,6 +5714,8 @@ function completeProject(state: GameState, city: City, id: ProjectId, cost: numb
   const expiresTurn = stampProjectEffect(state, city, id);
   const burst = projectBurstFor(id, cost);
   const renown = projectRenownFor(id, cost, RULES.production.projects.renownShare);
+  const builder = playerById(state, city.ownerId);
+  if (builder) builder.projectsCompleted = (builder.projectsCompleted ?? 0) + 1;
   if (burst !== null) bankProjectBurst(state, city, burst, true);
   const player = playerById(state, city.ownerId);
   if (player && renown.amount !== 0) {
@@ -7320,7 +7324,7 @@ export function settleCardTaken(
  * **Pays one empire's riders on an occasion with no figure of its own**, and
  * settles what they paid (Dominion batch D5): food and production in the towns
  * they land in, then culture and science at once, as every windfall's are.
- * The shared tail of the occasions D5 added: a draft passed, a town razed, a
+ * The shared tail of the occasions D5 added: a town razed, a
  * ranged attack and a great person gained. `at` is where the occasion
  * happened; without it, food and production land in the capital. Returns
  * whether anything was paid.
@@ -7585,6 +7589,7 @@ export function productionSettledBy(
 export function advanceProduction(state: GameState, report?: TurnReport): void {
   releaseOpusBanks(state);
   for (const city of state.cities) {
+    if (isIndependentSeat(state, city.ownerId)) continue;
     // Every completion of the chain is reported, in the order it happened.
     for (const done of settleProductionQueue(state, city)) {
       // A wonder is the one completion that is news to seats who had nothing to
@@ -7764,7 +7769,7 @@ export function expandBorders(state: GameState): void {
     frozen.set(player.id, bordersFrozenFor(state, player.id));
   }
   for (const city of state.cities) {
-    if (frozen.get(city.ownerId) === true) continue;
+    if (frozen.get(city.ownerId) === true || isIndependentSeat(state, city.ownerId)) continue;
     // A town in unrest claims nothing, even out of a basket filled before it
     // was taken — the freeze's two guarantees one town over (batch WC1).
     if (city.unrest !== undefined) continue;

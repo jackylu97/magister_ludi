@@ -304,16 +304,14 @@ describe('the redeal', () => {
     );
   });
 
-  it('leaves the pity and the tier exactly where they were', () => {
+  it('leaves the draft count and the tier exactly where they were', () => {
     const g = drafting(7, 500);
     const sc = playerById(g.state, 0)!.statecraft;
-    sc.orderSkips = 3;
     sc.drafts = 6;
     sc.tier = 1;
     expect(dispatch(g, { type: 'rerollOffer', playerId: 0 } as Command).ok).toBe(true);
-    // A pass banks pity; paying for another hand is the opposite bargain.
-    expect(sc.orderSkips).toBe(3);
     expect(sc.drafts).toBe(6);
+    expect(sc.tier).toBe(1);
   });
 
   it("keeps the culture the hand cost, and a free hand's lack of one (Magisterial batch MG5)", () => {

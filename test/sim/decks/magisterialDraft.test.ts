@@ -7,15 +7,14 @@
  *   · a hand bought with culture keeps the culture it cost
  *     (`OrderOffer.price`). A reroll keeps that price, and a free hand has
  *     none (the triage's reading 11);
- *   · the moment a card is drafted and the moment a hand is passed both carry
+ *   · the moment a card is drafted carries
  *     the price as a fact (`handPrice`), read before the hand is removed, and
  *     a grant may pay a share of it (the `handPrice` measure);
  *   · The Accessions Register pays the capital half of it as production for
- *     each card drafted, and The Unwritten Chapter pays half of it as science
- *     for each hand passed. Both round down, and a free hand pays nothing;
+ *     each card drafted, rounded down. A free hand pays nothing;
  *   · The Open Door takes 15% off the price of each hand (reading 12). The
- *     discount is read in one place (`draftCostFor`). The draft count, the
- *     government tiers and the pity a pass buys do not move.
+ *     discount is read in one place (`draftCostFor`). The draft count and
+ *     the government tiers do not move.
  *
  * The reroll's half of reading 11 is pinned in `test/sim/reroll.test.ts`, and
  * the screens' half of reading 12 in `test/ui/empireDrawer.test.ts` and
@@ -81,11 +80,6 @@ function offer(state: GameState, price: number | undefined, ...ids: string[]): v
 /** Seat 0 picks the first card of the hand, through the reducer. */
 function pick(state: GameState): void {
   expect(applyCommand(state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
-}
-
-/** Seat 0 passes on the hand, through the reducer. */
-function pass(state: GameState): void {
-  expect(applyCommand(state, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
 }
 
 /** A board with a capital and a second town for seat 0, and no research under way. */
@@ -202,10 +196,10 @@ describe('The Accessions Register', () => {
     before = capital.hammerBasket;
     pick(state);
     expect(capital.hammerBasket).toBe(before);
-    // A pass pays nothing.
+    // A Reform pays nothing.
     offer(state, 40, 'firstRites');
     before = capital.hammerBasket;
-    pass(state);
+    expect(applyCommand(state, { type: 'reform', playerId: 0 }).ok).toBe(true);
     expect(capital.hammerBasket).toBe(before);
     // The production goes to the capital and nowhere else.
     expect(other.hammerBasket).toBe(atOther);
@@ -238,7 +232,7 @@ function filesWith(needle: string | RegExp): string[] {
 }
 
 describe('the price of a hand, written and read at its seams', () => {
-  it('is written by the meter, kept by a reroll and read before a pick or a pass removes the hand', () => {
+  it('is written by the meter, kept by a reroll and read before a pick removes the hand', () => {
     const draft = code(SOURCES['../../../src/sim/statecraft/draft.ts']!);
     // `settleDraft` writes the price it took; nothing else in the module does.
     const settle = /export function settleDraft\([\s\S]*?\n\}/.exec(draft)?.[0] ?? '';
@@ -248,12 +242,6 @@ describe('the price of a hand, written and read at its seams', () => {
     const free = /export function openFreeDraft\([\s\S]*?\n\}/.exec(draft)?.[0] ?? '';
     expect(free.length).toBeGreaterThan(50);
     expect(free).not.toContain('price');
-    // The pass reads the price before it deletes the hand.
-    const skip = /export function settleOrderSkip\([\s\S]*?\n\}/.exec(draft)?.[0] ?? '';
-    const read = skip.indexOf('const price = sc.pendingOrder.price;');
-    expect(read).toBeGreaterThan(-1);
-    expect(read).toBeLessThan(skip.indexOf('delete sc.pendingOrder;'));
-    expect(skip).toContain('{ handPrice: price }');
     // The reroll carries the price onto the new hand.
     const religion = code(SOURCES['../../../src/sim/religion.ts']!);
     const reroll = /export function settleReroll\([\s\S]*?\n\}/.exec(religion)?.[0] ?? '';
@@ -289,8 +277,6 @@ describe('the price of a hand, read in one place', () => {
       // The orders screen reads the corner panel's glance (batch SS10 part 2).
       ['ui/statecraftScreen.ts', 'draftGlance(state, player)'],
       ['ai/wants.ts', 'nextDraftCost(state, player)'],
-      // The pass candidate (`skipCandidate`) moved to `council.ts` in batch S5.
-      ['ai/council.ts', 'draftCostFor(state, player)'],
       ['ai/value.ts', 'draftCostFor(ctx.state, player, player.statecraft.tier, player.statecraft.tierPicks + 1)'],
     ] as const) {
       expect(code(SOURCES[`../../../src/${file}`]!), file).toContain(call);

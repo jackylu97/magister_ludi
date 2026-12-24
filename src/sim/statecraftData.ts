@@ -37,10 +37,6 @@ import type { WorkBoonId } from './greatWorkData';
  * with the ladder that read them, and so is `maxOrderLevel` from the config
  * block. What was second-drafted is now simply another card, which is the whole
  * of what the ruling bought: a draft is always "widen", never "widen or deepen".
- *
- * What a second draft *is* now is a **skip**: a hand nobody wants is passed, and
- * the pass buys rarer cards next time (`OrderDef.rarity`, `rarityWeights` and
- * `skipPity` below, spent by `skipOrderOffer`).
  */
 
 import statecraftJson from '../../data/statecraft.json';
@@ -70,6 +66,7 @@ import type { ImprovementId } from './improvementData';
 import type { ProjectId } from './projectData';
 // Type-only in both directions, exactly as `beadData.ts` is: a leader's bonus
 // and its deck's cards carry ordinary `CardEffect`s, and both are `CardId`s.
+import type { IndependentId } from './independentData';
 import type { LeaderAbilityId, LeaderId } from './leaderData';
 import type { ModifierStage } from './yields/stages';
 
@@ -193,6 +190,8 @@ export type CardId =
   // `test/sim/leaders.test.ts` pins that.
   | LeaderId
   | LeaderAbilityId
+  // An independent town (`independents.json`): the envoys' pay and the patron's bonus.
+  | IndependentId
   // **Fourteen classes since the city projects** (the user's rulings of
   // 2026-12-20, `docs/plans/city-projects-2026-12-20.md`). A finished project
   // hangs its effect on its town for ten turns, as a rite does, and a timed
@@ -4124,8 +4123,8 @@ export type CardRule =
    * percentage is cheaper. Read in one place, `draftCostFor`
    * (`statecraft/draft.ts`), which every price of a hand asks: the pool's
    * charge, the screens and the bots. The percentages add together before
-   * the price is taken once and rounded down. The draft count, the tiers at
-   * which governments are offered and the pity a pass buys do not change.
+   * the price is taken once and rounded down. The draft count and the
+   * tiers at which governments are offered do not change.
    */
   | 'draftCost';
 
@@ -4638,17 +4637,14 @@ export type ActionRuleId =
    * **The third card of this empire's Order hands comes from a deck it does not
    * hold**: The Hospitium (batch DT10, reading 27).
    *
-   * Read in one place, `drawHandPositions` (`statecraft/draft.ts`), which writes
-   * a `foreign` position in place of the cadence's third, whatever the cadence
-   * says. The position is kept on the offer, so a redraw keeps it. A seat that
-   * holds every deck keeps the ordinary third card, because no deck is foreign
-   * to it.
+   * Read in one place, `thirdCardIsForeign` (`statecraft/draft.ts`), each time a
+   * hand is dealt or rerolled. A seat that holds every deck keeps the ordinary
+   * third card, because no deck is foreign to it.
    */
   | 'thirdCardForeign'
   /**
    * **Rare cards come up more often in this empire's Order hands**: The Jinshi
-   * (batch DT10). The row's `percent` raises the rare rung's points after the
-   * pity has moved them, and before the odds are spread over the rungs a bag
+   * (batch DT10). The row's `percent` raises the rare rung's points before the odds are spread over the rungs a bag
    * holds, so 100 doubles the rung. Read in one place, `cardRareWeight`. The draw
    * of an Order hand takes it (`drawOrderOffer`). The card The Cabinet of
    * Curiosities grants does not, because that draw is not a hand.
@@ -5730,7 +5726,8 @@ export type WindfallOccasion =
   | 'draftRerolled'
   | 'citizenSpent'
   | 'hexClaimed'
-  | 'proclamationMade'
+  /** One of the empire's missions opened in a town (`runMissionOpenings`). */
+  | 'missionOpened'
   | 'ageEntered'
   /** A forest felled (`chopFeature`). */
   | 'chop'
@@ -5814,8 +5811,8 @@ export type WindfallOccasion =
    * **A foreign town turned to this empire's religion** (Devotion batch DV6,
    * feature F; the triage's readings 3 and 4). Paid to the empire the
    * religion pays (`religionFounder`) each time a town that empire does not
-   * hold turns its majority to the religion: by the tide, a proclamation, or
-   * any other lump. A town of the empire's own that turns pays nothing, so a
+   * hold turns its majority to the religion: by the tide or by a
+   * lump. A town of the empire's own that turns pays nothing, so a
    * town turned by a capture's lump or a founding's lump pays nothing either.
    *
    * The moment is queued where the town turns (`noteFirstConversion`,
@@ -5928,14 +5925,6 @@ export type WindfallOccasion =
    */
   | 'pacified'
   /**
-   * This empire **passed a whole Order draft** (Dominion batch D5): The Open
-   * Muster and The Landsturm. Paid by `settleOrderSkip` (`statecraft/draft.ts`)
-   * through `payOccasionRiders`, at the capital. Since Magisterial batch MG5
-   * it carries the culture the hand cost (`handPrice`), which a free hand
-   * does not carry: The Unwritten Chapter pays a share of it.
-   */
-  | 'draftPassed'
-  /**
    * This empire **razed a town taken by force** (Dominion batch D5): The Sack.
    * "Taken by force" is `City.capturedOn`, so a town ceded at a peace does not
    * count (the triage's reading 48). Paid by `razeCityAt` (`diplomacy.ts`)
@@ -6029,8 +6018,7 @@ export type WindfallOccasion =
    *     collection the same way;
    *   · a pick from a free hand (The New Code) counts, because it is the same
    *     pick;
-   *   · passing a hand does not count (that is `draftPassed`), and neither
-   *     does a Doctrine, a belief, a discovery, a great person or a malice the
+   *   · a Reform does not count, and neither does a Doctrine, a belief, a discovery, a great person or a malice the
    *     world seats.
    *
    * The card just drafted is in the collection and not in a chair, so it does
@@ -6227,10 +6215,9 @@ export type OccasionMeasure =
   | 'techCost'
   /**
    * **The culture this empire paid for the Order hand** (Magisterial batch
-   * MG5, The Accessions Register and The Unwritten Chapter; the triage's
-   * reading 11): the hand's price after any discount, stored on the offer
+   * MG5, The Accessions Register; the triage's reading 11): the hand's price after any discount, stored on the offer
    * when it was dealt (`OrderOffer.price`) and kept by a reroll. Filled on
-   * the `cardDrafted` and `draftPassed` occasions
+   * the `cardDrafted` occasion
    * (`WindfallOccasionFacts.handPrice`). A free hand has no price, so a grant
    * scaled by it pays nothing for a free hand.
    */
@@ -6495,7 +6482,7 @@ export interface WindfallGrantSpec {
    * times for a sentence that promises once. Absent is the bill, which is what
    * every row written before this meant.
    */
-  timed?: { turns: number; effects: CardEffect[]; renews?: true; townsInReach?: true };
+  timed?: { turns: number; effects: CardEffect[]; renews?: true };
   /**
    * **A lump of this empire's faith pressed on the towns around the occasion** —
    * The Crusade's, whose soldiers preach with what they have to hand.
@@ -8482,8 +8469,8 @@ export interface CardWindfallRiderEffect {
    * **The rider fires only when the Order hand on the moment cost culture**
    * (Magisterial batch MG10, The Second Sitting; the triage's reading 16).
    * Read off `WindfallOccasionFacts.handPrice`, the culture the seat paid for
-   * the hand (Magisterial batch MG5), which the `cardDrafted` and
-   * `draftPassed` moments carry. A free hand has no price, so it never pays.
+   * the hand (Magisterial batch MG5), which the `cardDrafted`
+   * moment carries. A free hand has no price, so it never pays.
    * A moment that names no hand never pays it either.
    */
   paidHand?: true;
@@ -9894,14 +9881,16 @@ export type PressureRuleId =
   | 'roadStrengthPercent'
   | 'routeStrength'
   | 'templeOwnPercent'
-  | 'bombRange'
-  | 'bombRangePercent'
-  | 'foreignBombPercent'
-  | 'bombLump'
+  /** Turns more, or fewer, before a new mission of this empire opens. */
+  | 'missionOpenTurns'
+  /** Whole percent more pressure from this empire's missions in foreign towns. */
+  | 'foreignMissionPercent'
+  /** Faith more from each mission that pays. */
+  | 'missionFaith'
   | 'routeBothWays'
   /**
    * A percentage on **rival** pressure entering this empire's own towns, read
-   * for the town's owner in `rivalShare` (tide and proclamation alike, with or
+   * for the town's owner in `rivalShare` (tide and lump alike, with or
    * without a Temple). The belief Inquisition says −30 and the Order The Holy
    * Inquisition −80. −100 shuts it out (The Peace of God, retired in batch DS1
    * and kept for saves). Not a key of `rules.religion`: its base is nought.
@@ -9910,8 +9899,7 @@ export type PressureRuleId =
 
 /**
  * The kinds of pressure line a `pressureRule` may name in `sources`: the
- * three that reach far (a road at any distance, a trade route, a mission out
- * to its range). The Consistory names all three. A new member needs an arm in
+ * three that come from far away (a road at any distance, a trade route, a mission). The Consistory names all three. A new member needs an arm in
  * `explainPressure`'s walk (`religion.ts`), which reports each kind's sum.
  */
 export const PRESSURE_SOURCE_KINDS = ['road', 'route', 'mission'] as const;
@@ -9933,7 +9921,7 @@ interface CardPressureRuleEffect {
    * `rivalPressurePercent` (`cardRivalPressureBySource`), so a row can weaken
    * rival pressure along roads, trade routes and missions and leave the rest
    * alone (The Consistory, the age IV build spec of 2026-11-27). Absent means
-   * every line, a proclamation's lump included. A row with `sources` never
+   * every line, a lump included. A row with `sources` never
    * touches a lump, because a lump comes from none of these.
    */
   sources?: readonly PressureSourceKind[];
@@ -10772,7 +10760,7 @@ export interface OnDraftWindfall {
  *
  * Drawn by `drawForeignCard` (`statecraft/draft.ts`) from the live rows of
  * the seat's current band whose decks the seat holds none of, less the cards
- * it holds, rarity first at the ordinary odds with no pity. A card that
+ * it holds, rarity first at the ordinary odds. A card that
  * belongs to no deck is left out. The card then enters the collection as a
  * pick does (`settleCardTaken`, `cities.ts`): a charter applies its grant,
  * its own on-draft grant is paid, and the draft moment fires for it with no
@@ -11382,9 +11370,7 @@ interface OrderDef extends CardDefBase {
    * Three rungs, taken from the worksheet's own marks (● common · ◆ uncommon ·
    * ○ rare in `docs/orders-and-doctrines.md`, and a sync test pins the mark to
    * this field). It weights the bag and nothing else: a rare card is not a
-   * stronger card, it is a card the deck holds back — which is what makes the
-   * skip worth anything, because a pass is paid for in the only currency the
-   * draft has, *what the next hand is likely to be*.
+   * stronger card, it is a card the deck holds back.
    *
    * Since the decks rework the rarity is drawn **first** — a rung at the odds
    * of `StatecraftConfig.rarityOdds`, then a card uniformly within the rung —
@@ -11392,7 +11378,7 @@ interface OrderDef extends CardDefBase {
    * shrinks as the catalogue grows (the design doc's rule 1). Required on
    * every row, retired ones included, so adding a card is a decision about how
    * often it turns up rather than a field somebody forgets and a default
-   * quietly answers for. The pity a skip buys is `skipPity`.
+   * quietly answers for.
    */
   rarity: OrderRarity;
   /**
@@ -11531,21 +11517,6 @@ interface StatecraftConfig {
    * `statecraft/draft.ts`) and drawn in one (`drawRarityFirst`).
    */
   rarityOdds: Record<OrderRarity, number>;
-  /**
-   * **What one skipped draft moves** out of the common rung's points and into
-   * the uncommon and rare rungs' — the pity half of the 2026-09-04 ruling, one
-   * turn of the same dial, restated for the rarity-first draw (D1a).
-   *
-   * Moved rather than added, so the three rungs still sum to what they summed
-   * to and a pass is a *shift* of probability rather than a growth of it: with
-   * the table at 60/30/10 and this at 10/5, one pass deals 45/40/15, two deal
-   * 30/50/20, and the common rung floors at nought rather than going negative.
-   * Per consecutive skip (`PlayerStatecraft.orderSkips`, reset by taking a
-   * card). Common is deliberately not a key: pity is a promise about the *top*
-   * of the deck, and a knob that could raise the commons would be a knob that
-   * can undo the promise.
-   */
-  skipPity: Record<Exclude<OrderRarity, 'common'>, number>;
   /**
    * **What a redraw costs when gold pays for it** — The Brokers' Redraw (batch
    * C3, ruled in `docs/flags.md` item (pppppp)).

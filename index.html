@@ -465,6 +465,37 @@
       hidden
     ></div>
 
+    <!-- The list of towns a preacher can open a mission in
+         (`src/ui/missionChooser.ts`). It wears the confirm card's frame. -->
+    <div
+      id="mission-overlay"
+      class="confirm-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Open a mission"
+      hidden
+    ></div>
+
+    <!-- The sheet of one independent town (`src/ui/townSheet.ts`), on the same frame. -->
+    <div
+      id="town-overlay"
+      class="confirm-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Independent town"
+      hidden
+    ></div>
+
+    <!-- Friendship and alliances with one court (`src/ui/pactCard.ts`), on the same frame. -->
+    <div
+      id="pact-overlay"
+      class="confirm-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Friendship and alliances"
+      hidden
+    ></div>
+
     <!-- ================= the HUD =================================
          One surface per job, each pinned in place so nothing the player reads
          or presses moves under them. The layout is batches UX1 and UX3

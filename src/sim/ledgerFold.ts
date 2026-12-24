@@ -174,7 +174,10 @@ export function classifyEmpireLine(line: EmpireYieldLine): LedgerClass {
     case 'resource':
       return 'tiles';
     case 'route':
+    case 'alliance':
       return 'trade';
+    case 'mission':
+      return 'religion';
     case 'gold':
       return line.card === undefined ? classifyEmpireGold(line.source) : classifyCard(line.card);
     case 'card':

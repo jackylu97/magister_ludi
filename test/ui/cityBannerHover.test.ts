@@ -62,7 +62,7 @@ function fixture() {
   let openCity: typeof city | null = null;
   const banners = createCityBanners({ container: container as unknown as HTMLElement,
     renderer: { projectCell: () => ({ x: 100, y: 100, onScreen }) } as unknown as MapView,
-    getGame: () => game, localPlayerId: () => 0, onOpenCity: vi.fn(),
+    getGame: () => game, localPlayerId: () => 0, onOpenCity: vi.fn(), onOpenTown: vi.fn(),
     openCity: () => openCity,
     onSelectPiece: vi.fn(), onHoverPiece, onHoverCity });
   const banner = container.children[0]!;
@@ -132,7 +132,7 @@ describe('banner placement on a drawn frame', () => {
         get cityBannerProjectionRevision() { return revision; },
         projectCell: (col: number) => { events.push(`read ${col}`); return { x: col * 10 + offset, y: 50, onScreen: col < rightEdge }; },
       } as unknown as MapView,
-      getGame: () => game, localPlayerId: () => 0, onOpenCity: vi.fn(), openCity: () => openCity,
+      getGame: () => game, localPlayerId: () => 0, onOpenCity: vi.fn(), onOpenTown: vi.fn(), openCity: () => openCity,
       onSelectPiece: vi.fn(), onHoverPiece: vi.fn(), onHoverCity: vi.fn() });
     const roots = [...container.children];
     expect(roots).toHaveLength(3);

@@ -7,9 +7,9 @@ disagree, the user's words win.
 ## 1. The rules
 
 - When a seat's culture covers the price, the game deals an Order hand, as before.
-- The seat gives one of three answers to the hand:
+- All cards of a hand come from one pool, at 60 / 30 / 10 by rarity (section 7).
+- The seat gives one of two answers to the hand:
   - **Take** one Order.
-  - **Pass**. Rarer cards become more likely, as before.
   - **Reform**. The seat takes no card and moves to the next tier.
 - A Reform does four things:
   - it opens a choice of the next tier's three governments, with their chairs;
@@ -39,13 +39,13 @@ should land a little lower.
 
 ## 3. Readings Claude took
 
-1. **Reform is an answer to a hand**, beside Pass, so there is no new screen and
+1. **Reform is an answer to a hand**, so there is no new screen and
    the player sees the cards first.
 2. **Any hand can be answered with a Reform**, a free one included.
 3. **A free hand does not raise the price.** Only a hand bought with culture
    counts as a pick. Every free hand now works the same way; the old "ladder
    draft", which also climbed the ladder, is gone.
-4. **Passing counts as a pick**, because the hand was bought.
+4. **Every hand bought counts as a pick**, whatever the answer.
 5. **A government tier is now 1 to 4**, the same number as the Order tier it
    opens. It was the draft count 4, 10, 18 or 26.
 6. **Tier V.** Reforming out of Tier IV opens Tier V Orders. It brings no
@@ -59,8 +59,7 @@ should land a little lower.
 
 ## 4. The interface
 
-- The Order hand's foot has a Reform button beside Pass, in the same control
-  style. Its face shows the price change ("Next draft 60, now 17"). Its hover
+- The Order hand's foot has a Reform button before the take button. Its face shows the price change ("Next draft 60, now 17"). Its hover
   text says what is lost and gained.
 - After a Reform the government choice opens at once.
 - The top bar, the empire panel and the Council show the tier as a Roman
@@ -78,3 +77,28 @@ other. Its forecasts of drafts and governments use the same rule.
 - The 20 card rewrites and 9 cuts proposed on 2026-12-23.
 - Cards that count Orders held. With fewer drafts they pay less. The Theatre of
   the World asks for 20 Orders held, which now only a leader reaches.
+
+## 7. One pool, and no Pass
+
+Ruled and built on 2026-12-23, after the build above. The user: *"let's simplify,
+all 3 cards share the 60% 30% 10% ratio, from either of the two decks + generic
+pools."* and *"Pass can be removed"*.
+
+- The pool of a hand is the tier's cards of both decks, the shared cards that name
+  either deck, and the generic cards. A leader who holds all six decks has all of
+  them in the pool.
+- Each card picks a rarity at 60 / 30 / 10, then a card of that rarity evenly. If the
+  pool has no card of one rarity, the other two take its share. No card comes twice
+  in one hand.
+- Pass is gone, and with it the rarer cards that a pass bought. No live card read a
+  pass.
+- The player can still pay to be dealt a new hand, as before.
+
+Readings Claude took:
+
+1. **The Hospitium** keeps its rule ("The third card in each of your Order hands comes
+   from a deck you do not hold"). A reroll follows the rule of that moment.
+2. **A Doctrine offer keeps its Pass.** A Doctrine lasts all game and has no Reform to
+   answer it with.
+3. **In Tier V there is no Reform**, so the only answers to a hand are to take a card
+   or to reroll it.

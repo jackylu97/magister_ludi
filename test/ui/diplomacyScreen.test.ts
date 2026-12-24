@@ -484,8 +484,8 @@ describe('the sheet\'s frame (the second pass, 2026-11-26)', () => {
 
   it('shuts the Deals in force panel on Escape before it shuts the sheet', () => {
     const screen = uiSource('diplomacyScreen.ts');
-    expect(screen).toContain("if (event.key === 'Escape' && dealsOpen) {");
-    expect(screen).toContain('closeDeals();\n        return true;');
+    expect(screen).toContain("if (event.key === 'Escape' && sidePanel !== null) {");
+    expect(screen).toContain('closePanel();\n        return true;');
   });
 });
 
@@ -585,7 +585,7 @@ describe('the list of courts', () => {
     // A sheet opened again starts with no court chosen.
     expect(braceBody(screen, '    onClose: () => {')).toContain('selectedId = null;');
     // The notice beside End Turn opens the court with the offer on its paper.
-    expect(uiSource('main.ts')).toContain('review: (id, offer) => diplomacy?.open(id, offer),');
+    expect(uiSource('main.ts')).toContain("review: (id, offer) => (offer === 'pact' ? openPactCard(id) : diplomacy?.open(id, offer)),");
   });
 
   it('prints a short name under each banner and the whole name for a screen reader', () => {
@@ -933,7 +933,7 @@ describe('Deals in force', () => {
     const panel = braceBody(screen, '  function drawDeals(');
     expect(panel.match(/button\(/g)).toHaveLength(1);
     expect(panel).toContain("const back = button('dp-act is-send', COURT_WORDS.returnToOffers);");
-    expect(panel).toContain("back.addEventListener('click', closeDeals);");
+    expect(panel).toContain("back.addEventListener('click', closePanel);");
     expect(COURT_WORDS.returnToOffers).toBe('Return to offers');
     expect(panel).not.toMatch(/'Back'/);
     const css = Object.values(

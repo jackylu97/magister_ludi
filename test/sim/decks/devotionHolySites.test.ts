@@ -171,7 +171,7 @@ describe('The Anchorites', () => {
     // The founding and every other act keep the book's price.
     expect(chargeCostOf(state, 0, 'foundReligion')).toBe(book.foundReligion);
     expect(chargeCostOf(state, 0, 'gainBelief')).toBe(book.gainBelief);
-    expect(chargeCostOf(state, 0, 'proclaim')).toBe(book.proclaim);
+    expect(chargeCostOf(state, 0, 'openMission')).toBe(RULES.religion.missionCharges);
     // Another empire pays the book's price.
     expect(chargeCostOf(state, 1, 'plantHolySite')).toBe(book.plantHolySite);
   });

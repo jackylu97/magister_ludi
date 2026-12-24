@@ -33,8 +33,8 @@ import {
   playerById,
   realPlayers,
 } from '../state';
-// Dominion batch D5: the draft passed occasion's payment, and since
-// Magisterial batch MG7 the adoption's. Called inside a function only, so the
+// The payment when a card is drafted, and since Magisterial batch MG7 when a
+// government is adopted. Called inside a function only, so the
 // import cycle through `cities.ts` stays a function-level one
 // (`test/mapgen/moduleCycles.test.ts`).
 import { openWaitingDoctrineOffer, payOccasionRiders } from '../cities';
@@ -152,91 +152,31 @@ export function nextDraftCost(state: GameState, player: Player): number {
   return draftCostFor(state, player);
 }
 
-// --- rarity, and the pity a skip buys -------------------------------------
+// --- rarity ----------------------------------------------------------------
 
-/**
- * **The draw's weights** (the user's ruling of 2026-09-04: *"no more upgrading
- * altogether, all cards are as is. Players are given an option to skip and
- * increase the rarity of their next draft"*).
- *
- * What the ladder left behind. A draft used to ask *widen or deepen*, and the
- * deepening was the whole of what a second copy of a card meant: an authored
- * increment, a ceiling, a `maxLevel`, an expansion point, a level on every
- * holding. All of it is gone — a card is what its row prints, in every empire,
- * forever — and the question the draft asks instead is **take one, or pass**.
- *
- * A pass has to be worth something or it is a button nobody presses, and what
- * it is worth is the *bag*: every Order row carries an `OrderDef.rarity`, the
- * bag is drawn from by weight rather than uniformly (`rarityWeights`: common 4,
- * uncommon 2, rare 1), and each consecutive skip adds `skipPity` to the
- * uncommon and rare weights of the next draw. Take a card and the count goes
- * back to zero.
- *
- * Three properties this shape has and a "reroll" would not:
- *
- *   · **the offer is still drawn once and spent by a command.** A skip *is* the
- *     spend — the hand is gone, not re-dealt — so a replay deals the same cards
- *     to the same seat whatever anybody clicked.
- *   · **the pity is an absolute count**, never a countdown: `orderSkips` is how
- *     many drafts in a row this empire has passed, compared when the next hand
- *     is dealt, ticked by nothing.
- *   · **culture already paid stays paid.** The draft's cost came out when the
- *     meter filled (`settleDraft`); passing does not hand it back, which is
- *     what makes the choice cost something.
- *
- * **Restated for the rarity-first draw** (the decks rework, D1a): the bag is no
- * longer weighted per card. A rung is drawn first at the table's odds
- * (`rarityOdds`, 60 / 30 / 10 renormalised over the rungs the bag holds) and a
- * card uniformly within it, so what a pass buys is a *shift* of those odds —
- * `skipPity` points moved out of common and into uncommon and rare per skip —
- * and never a growth of them.
- */
-
-/** The three rungs, weakest pull first — the order the odds are read in. */
+/** The three rarities, weakest first: the order the odds are read in. */
 export const RARITIES: readonly OrderRarity[] = ['common', 'uncommon', 'rare'];
 
 /**
- * **The odds of each rung under `skips` consecutive passes**, in probability
- * points — the table's own numbers with the pity moved (never added): each
- * skip takes `skipPity.uncommon + skipPity.rare` points off common, floored at
- * nought, and hands them to the two rungs the knob names.
+ * **The odds of each rarity**, in points (`rarityOdds` in
+ * `data/statecraft.json`, or the seat's own `base` from the difficulty).
  *
- * Points rather than a normalised probability, because a bag rarely holds all
- * three rungs: `drawRarityFirst` renormalises over the rungs actually present,
- * which is the design doc's rule word for word (*"renormalize if a rarity is
- * absent"*), and a table that had already been normalised over three would be
- * normalised twice.
+ * These are points and not probabilities, because a bag may hold no card of
+ * one rarity. Each reader spreads the points over the rarities the bag holds.
  *
- * `rarePercent` (batch DT10, The Jinshi; `cardRareWeight`) raises the rare rung
- * after the pity has moved points into it, so the seat's passes and the card both
- * count, and 100 doubles the rung. It adds points rather than moving them, so the
- * three rungs may sum to more than the table's hundred. That is safe, because every
- * reader spreads the rungs over their sum.
+ * `rarePercent` (batch DT10, The Jinshi; `cardRareWeight`) raises the rare
+ * points, and 100 doubles them. The three may then sum to more than the
+ * table's hundred, which is safe because every reader divides by the sum.
+ *
+ * A passed hand once moved points from common to the other two. Passing was
+ * removed on 2026-12-23, when Reform became the second answer to a hand.
  */
-export function rarityOdds(skips: number, rarePercent = 0, base = STATECRAFT.rarityOdds): Record<OrderRarity, number> {
-  const passes = Math.max(0, Math.floor(skips));
-  const up = Math.max(0, STATECRAFT.skipPity.uncommon ?? 0) * passes;
-  const top = Math.max(0, STATECRAFT.skipPity.rare ?? 0) * passes;
-  const common = Math.max(0, (base.common ?? 0) - up - top);
-  // What common could not give, the two rungs do not receive: the shift is
-  // bounded by the floor so that three passes on a thin table cannot mint
-  // probability out of nothing.
-  const given = Math.min(up + top, Math.max(0, base.common ?? 0));
-  const share = up + top <= 0 ? 0 : given / (up + top);
+export function rarityOdds(rarePercent = 0, base = STATECRAFT.rarityOdds): Record<OrderRarity, number> {
   return {
-    common,
-    uncommon: Math.max(0, (base.uncommon ?? 0) + up * share),
-    rare: Math.max(0, (base.rare ?? 0) + top * share) * Math.max(0, 1 + rarePercent / 100),
+    common: Math.max(0, base.common ?? 0),
+    uncommon: Math.max(0, base.uncommon ?? 0),
+    rare: Math.max(0, base.rare ?? 0) * Math.max(0, 1 + rarePercent / 100),
   };
-}
-
-/**
- * The same reading, by rung — what a screen asks when it wants to say whether
- * a pass buys anything (`passFigure`, `main.ts`: the rare rung's points now
- * against its points after one more pass).
- */
-export function rarityDrawWeight(rarity: OrderRarity, skips: number, rarePercent = 0, base = STATECRAFT.rarityOdds): number {
-  return rarityOdds(skips, rarePercent, base)[rarity];
 }
 
 /**
@@ -252,12 +192,11 @@ export function rarityDrawWeight(rarity: OrderRarity, skips: number, rarePercent
  */
 export function rarityFirstOdds(
   bag: readonly OrderId[],
-  skips: number,
   rarePercent = 0,
   base = STATECRAFT.rarityOdds,
 ): { id: OrderId; chance: number }[] {
   if (bag.length === 0) return [];
-  const odds = rarityOdds(skips, rarePercent, base);
+  const odds = rarityOdds(rarePercent, base);
   const counts: Record<OrderRarity, number> = { common: 0, uncommon: 0, rare: 0 };
   for (const id of bag) counts[orderDef(id).rarity] += 1;
   let total = 0;
@@ -323,28 +262,13 @@ export interface SlottedOrder {
  * `DiscoveryOffer`'s rule, and here for its reason: an index can only ever name
  * something the player was actually dealt.
  *
- * There is no fourth face. The upgrade option went with the ladder on
- * 2026-09-04 ("all cards are as is"), and what stands in its place is not an
- * option at all but a second verb: `skipOrderOffer` passes the whole hand and
- * buys a rarer one next time. That is deliberately *not* an index — a pass is
- * not a card, and a client that could name it as one would be a client the
- * reducer has to tell apart from a pick.
+ * The other answer to a hand is a Reform (`reformAt`), which is a command of its
+ * own and not an index. There is no way to pass on a hand: the user removed
+ * Pass on 2026-12-23, because Reform does the same job.
  */
 export interface OrderOffer {
-  /** The new cards, in draw order — position for position with `positions`. */
+  /** The new cards, in draw order. */
   options: OrderId[];
-  /**
-   * **Which category each position of the base hand was dealt from** (the
-   * decks rework, D1a): the seat's first deck, its second, and the third
-   * position's turn of the cadence — or, on a rainbow seat, the two decks the
-   * hand sampled. Written when the hand is dealt and read by two things: the
-   * screen's badge, and a **redraw**, which must keep the same categories (the
-   * design doc's rule 6: *"redraws keep the same position categories"*) — so
-   * `drawOrderOffer` reads the hand it replaces off the state rather than
-   * re-sampling a rainbow seat's decks. Absent on a hand from before the
-   * rework, which no save this build loads can hold.
-   */
-  positions?: HandPosition[];
   /**
    * **This hand has already had its free redraw** — the Rihla's stamp (batch
    * L6a, `CardActionRule` `rerollOffers`). Presence is the state and it dies
@@ -360,36 +284,18 @@ export interface OrderOffer {
    * any discount (`draftCostFor`). Written when a bought hand is dealt, and
    * kept by a reroll (`settleReroll`), so a redrawn hand keeps the price of
    * the hand it replaced. Absent on a free hand (`openFreeDraft`), which cost
-   * nothing. A pick hands it to `payCardDrafted` and a pass to its riders
-   * (`settleOrderSkip`), as the moment's `handPrice` fact, so The Accessions
-   * Register and The Unwritten Chapter pay from it.
+   * nothing. A pick hands it to `payCardDrafted` as the moment's `handPrice`
+   * fact, so The Accessions Register pays from it.
    */
   price?: number;
 }
 
 /**
- * **What category one position of a hand is dealt from** — the vocabulary of
- * the design doc's "Normal three-card hands", rules 1 and 2.
- *
- *   · `deck` — a single-type card of one named deck (the first two positions
- *     of every hand, and the third's every fourth turn);
- *   · `generic` — a row with no membership, everybody's (the third's first and
- *     third turns);
- *   · `cross` — a two-deck row naming either of the seat's decks (the third's
- *     second turn);
- *   · `foreign`: a row of decks the seat does not hold (`foreignCardBag`). The
- *     third position of every hand while the seat holds The Hospitium (batch DT10),
- *     whatever the cadence says.
- *
- * A position whose category holds nothing falls back to the eligible union
- * (rule 5), and the badge then says what the *card* is rather than what the
- * position asked for — `positions` records the ask, the row records the card.
+ * **What one position of a Doctrine offer is dealt from**: a Doctrine of one
+ * named deck, or a Doctrine of any deck the seat holds (`either`). An Order hand
+ * has no positions: all its cards come from one pool (`drawOrderOptions`).
  */
-export type HandPosition =
-  | { kind: 'deck'; deck: DeckId }
-  | { kind: 'generic' }
-  | { kind: 'cross' }
-  | { kind: 'foreign' };
+export type DoctrinePosition = { kind: 'deck'; deck: DeckId } | { kind: 'either' };
 
 /**
  * One growing card's counter: what it is counting for, and how much.
@@ -566,20 +472,6 @@ export interface PlayerStatecraft {
    * again is not a second great person, which is what "once" means.
    */
   grantedOnSlot: OrderId[];
-  /**
-   * **Consecutive drafts this empire has passed** — the pity the skip verb buys
-   * (the user's ruling of 2026-09-04).
-   *
-   * An **absolute count**, in the register `SlottedOrder.sealedUntil` and every
-   * other timed fact in this game keep: it is written by `settleOrderSkip` and
-   * zeroed by `settleOrderChoice`, compared once when the next hand is dealt,
-   * and ticked by nothing. A phase that ticked it would be a phase that can be
-   * skipped, run twice, or run in the wrong order.
-   *
-   * Always present, never optional, so a seat that has passed nothing and a
-   * seat that has passed and then taken a card serialise identically.
-   */
-  orderSkips: number;
   /** Paid Order, Doctrine and great-person rerolls under the current government. */
   rerollsTaken: number;
   freeRerolls?: number;
@@ -608,7 +500,7 @@ export interface PlayerStatecraft {
    * seven, because the tally is what the player watched happen and no part of it
    * is retroactive in either direction.
    *
-   * Always present, never optional — `orderSkips`' rule — so a seat that has
+   * Always present, never optional, so a seat that has
    * counted nothing and a seat that has counted and been benched serialise
    * identically.
    */
@@ -626,7 +518,7 @@ export interface PlayerStatecraft {
    * and nowhere else (`test/sim/ledgerFold.test.ts` reads the source for it) —
    * and nothing removes or zeroes an entry.
    *
-   * Always present on a seat this build made — `orderSkips`' rule. A state
+   * Always present on a seat this build made. A state
    * restored from a print older than 117 has no key here, and every reader
    * takes `?? []` for it: that seat's deck has paid nothing it remembers.
    */
@@ -739,7 +631,6 @@ export function newPlayerStatecraft(): PlayerStatecraft {
     slots: slotLayout(STARTING_GOVERNMENT).map(() => null),
     doctrines: [],
     grantedOnSlot: [],
-    orderSkips: 0,
     rerollsTaken: 0,
     tallies: [],
     yieldTallies: [],
@@ -1092,22 +983,24 @@ export function foreignCardBag(
 ): OrderId[] {
   const dealt = dealGateFor(state, player, tier);
   const live = (state.smallDecks === true ? [...ORDER_IDS, ...SMALL_SET_ORDER_IDS] : ORDER_IDS).filter((id) => orderIsDealt(id));
-  return positionBag(live, { kind: 'foreign' }, player.decks).filter(dealt);
+  return live.filter((id) => {
+    const home = orderDef(id).decks;
+    return home.length > 0 && !home.some((deck) => player.decks.includes(deck)) && dealt(id);
+  });
 }
 
 /**
  * **One card from `foreignCardBag`**, drawn from `state.rng` rarity first at
- * the table's own odds, with no pity (the triage's reading 37): the same
- * draw a hand's card is dealt by (`drawRarityFirst`), asked with no passes.
- * An empty bag gives `undefined` and uses no randomness, as an empty
- * position of a hand does.
+ * the table's own odds (the triage's reading 37): the same draw a hand's card
+ * is dealt by (`drawRarityFirst`). An empty bag gives `undefined` and uses no
+ * randomness.
  *
  * Called by `raiseOnDraft` (`cities.ts`) for The Cabinet of Curiosities. The
  * caller adds the card to the collection (`addToCollection`) and settles it
  * as a pick (`settleCardTaken`).
  */
 export function drawForeignCard(state: GameState, player: Player): OrderId | undefined {
-  return drawRarityFirst(state, foreignCardBag(state, player), 0, 0, humanOrderRarity(state, player));
+  return drawRarityFirst(state, foreignCardBag(state, player), 0, humanOrderRarity(state, player));
 }
 
 // --- the draw ---------------------------------------------------------------
@@ -1195,11 +1088,7 @@ const OFFER_BASE_WORDS: Record<OfferKind, string> = {
  *      trimmed says it was trimmed rather than quietly ignoring a card the
  *      player paid for.
  *
- * A Statecraft draft's **pass** is not in this count and could not be: it is a
- * verb rather than a card (`skipOrderOffer`), so a rider that widens the hand
- * widens the hand and leaves the second answer exactly where it was. The
- * upgrade face this paragraph used to carve out went with the ladder on
- * 2026-09-04.
+ * A Reform is not in this count, because it is a command and not a card.
  */
 export function explainOfferSize(
   state: GameState,
@@ -1344,136 +1233,14 @@ export function offerSize(state: GameState, playerId: number, kind: OfferKind, r
   return foldOfferSize(explainOfferSize(state, playerId, kind, reroll));
 }
 
-// --- the positions -----------------------------------------------------------
+// --- dealing a hand ----------------------------------------------------------
 
 /**
- * **The base hand is three positions** (the design doc's "Normal three-card
- * hands"): two from the seat's decks, one by the cadence. `rules.offers.order`
- * is still the table's size and a rider still widens it (`explainOfferSize`)
- * — the extra cards are dealt after the base hand from the eligible union,
- * rarity-first, *"without extra guaranteed generic or cross positions"* (rule
- * 6). A hand narrower than three (nothing trims one today) deals its first
- * `size` positions and no more.
+ * **The size of the base hand**: three cards. `rules.offers.order` is the table's
+ * size and a rider still widens it (`explainOfferSize`). The Hospitium changes
+ * the last of these three.
  */
 export const HAND_POSITIONS = 3;
-
-/**
- * **The third position's cadence**, by regular draft number: generic → cross →
- * generic → single, repeating (rule 2). Draft one deals a generic third card,
- * draft two a cross, draft four a single-type card from one of the seat's own
- * decks — and *"the extra single-type position alternates between the two
- * leader decks on successive occurrences"*, which is the second index below.
- */
-const THIRD_CADENCE: readonly ('generic' | 'cross' | 'single')[] = [
-  'generic',
-  'cross',
-  'generic',
-  'single',
-];
-
-/**
- * **What the third position asks for on the `draftNumber`-th regular draft**,
- * and — when it asks for a single-type card — *which* of the seat's decks by
- * the count of single turns so far. Pure arithmetic on the draft count, so a
- * redraw of the same draft asks the same question (rule 6: *"a new paid
- * regular draft advances the cadence; repeatedly passing/redrawing one offer
- * does not"*).
- */
-export function thirdPositionOf(draftNumber: number): { turn: 'generic' | 'cross' | 'single'; single: number } {
-  const n = Math.max(1, Math.floor(draftNumber));
-  const turn = THIRD_CADENCE[(n - 1) % THIRD_CADENCE.length]!;
-  return { turn, single: Math.floor((n - 1) / THIRD_CADENCE.length) };
-}
-
-/**
- * **The three positions this hand is dealt into** — the seat's two decks and
- * the third by the cadence, or on a rainbow seat two decks sampled distinct
- * and the third's single turn a *different* deck where one exists (rule 4).
- *
- * The rainbow sampling spends `state.rng` — two rolls for the pair and one
- * more on a single turn — and it is the only part of the ask that does: a
- * two-deck seat's positions are a function of its row and the draft count.
- * Rolled here rather than in the draw so that the ask is written onto the
- * offer (`OrderOffer.positions`) and a redraw can keep it without rolling
- * again — the whole reason `positions` exists.
- *
- * **The Hospitium** (batch DT10, reading 27): while the rule holds, a two-deck seat's
- * third position is `foreign`, whatever the cadence says. A rainbow seat holds every
- * deck, so no deck is foreign to it, and its third position and its rolls stay as
- * they are. `foreignThird` lets the bots ask about a hand with or without the rule
- * (`expectedHandBags`); only they pass it.
- */
-export function drawHandPositions(
-  state: GameState,
-  player: Player,
-  draftNumber: number,
-  foreignThird: boolean = cardActionRule(state, player.id, 'thirdCardForeign'),
-): HandPosition[] {
-  const decks = player.decks;
-  const third = thirdPositionOf(draftNumber);
-  let first: DeckId | undefined;
-  let second: DeckId | undefined;
-  if (isRainbowSeat(player)) {
-    // Two *different* decks, uniformly: the first off the whole list, the
-    // second off the list without it. Deliberately not `drawWithoutReplacement`
-    // over a two-count, whose rolls would be the same two — written out so the
-    // roll contract reads on the page.
-    [first] = drawWithoutReplacement(state, decks, 1);
-    [second] = drawWithoutReplacement(state, decks.filter((deck) => deck !== first), 1);
-  } else {
-    first = decks[0];
-    second = decks[1] ?? decks[0];
-  }
-  const positions: HandPosition[] = [];
-  if (first !== undefined) positions.push({ kind: 'deck', deck: first });
-  if (second !== undefined) positions.push({ kind: 'deck', deck: second });
-  if (foreignThird && !isRainbowSeat(player)) positions.push({ kind: 'foreign' });
-  else if (third.turn === 'generic') positions.push({ kind: 'generic' });
-  else if (third.turn === 'cross') positions.push({ kind: 'cross' });
-  else if (isRainbowSeat(player)) {
-    // "Choose a different third type if possible": the decks not already in
-    // the hand, or the whole list when the seat holds only the two.
-    const others = decks.filter((deck) => deck !== first && deck !== second);
-    const [deck] = drawWithoutReplacement(state, others.length > 0 ? others : decks, 1);
-    if (deck !== undefined) positions.push({ kind: 'deck', deck });
-  } else {
-    const deck = decks[third.single % Math.max(1, decks.length)];
-    if (deck !== undefined) positions.push({ kind: 'deck', deck });
-  }
-  return positions;
-}
-
-/**
- * **The rows of a bag that answer one position's ask.** A `deck` position is
- * the single-type rows of that deck (a cross-type row has two homes and is the
- * cross position's, not either deck's); `cross` is every two-deck row that
- * names any of the seat's decks; `generic` is every row with no home; `foreign`
- * is every row whose decks the seat holds none of (`foreignCardBag`).
- */
-export function positionBag(
-  bag: readonly OrderId[],
-  position: HandPosition,
-  decks: readonly DeckId[],
-): OrderId[] {
-  return bag.filter((id) => {
-    const home = orderDef(id).decks;
-    switch (position.kind) {
-      case 'deck':
-        return home.length === 1 && home[0] === position.deck;
-      case 'cross':
-        return home.length === 2 && home.some((deck) => decks.includes(deck));
-      case 'generic':
-        return home.length === 0;
-      case 'foreign':
-        return home.length > 0 && !home.some((deck) => decks.includes(deck));
-      default: {
-        const unhandled: never = position;
-        void unhandled;
-        return false;
-      }
-    }
-  });
-}
 
 /**
  * **One card, rarity first** (rule 1): a rung at the odds of `rarityOdds`
@@ -1490,12 +1257,11 @@ export function positionBag(
 export function drawRarityFirst(
   state: GameState,
   bag: readonly OrderId[],
-  skips: number,
   rarePercent = 0,
   base = STATECRAFT.rarityOdds,
 ): OrderId | undefined {
   if (bag.length === 0) return undefined;
-  const odds = rarityOdds(skips, rarePercent, base);
+  const odds = rarityOdds(rarePercent, base);
   const rungs = RARITIES.map((rarity) => ({
     rarity,
     cards: bag.filter((id) => orderDef(id).rarity === rarity),
@@ -1521,125 +1287,77 @@ export function drawRarityFirst(
 }
 
 /**
- * **The new cards of one draft**: one per position, then the extras — the
- * design doc's "Normal three-card hands", rules 1, 2, 5 and 6 (the decks
- * rework, D1a; this replaced the M/E/W spread of 2026-09-03).
+ * **The new cards of one draft**, all from one pool (the user, 2026-12-23: *"let's
+ * simplify, all 3 cards share the 60% 30% 10% ratio, from either of the two decks
+ * + generic pools."*).
  *
- * Position by position, in the order `positions` names them: the bag is the
- * position's own category out of what is eligible and not yet in the hand
- * (`positionBag`), or the whole of it when the category is empty (rule 5), and
- * one card comes out rarity-first (`drawRarityFirst`). Then the extra cards a
- * rider added, from the union, the same way. **Every position excludes the
- * hand** — a card dealt twice is two cards and a joke — and nothing here can
- * reach a deck the seat does not hold, because `eligible` is already the
- * seat's own.
+ * `eligible` is the pool: the cards of both of the seat's decks, the shared cards
+ * that name either deck, and the cards with no deck. Each card of the hand is
+ * drawn from it by `drawRarityFirst`, and no card is dealt twice in one hand. So a
+ * hand may hold no card of one of the two decks. Before this, the hand had one
+ * card from each deck and a third card by a fixed cycle.
  *
- * The one exception is a `foreign` position (batch DT10, The Hospitium). It draws
- * from `foreign`, the bag the caller hands in (`foreignCardBag`), and if that bag
- * has nothing left it falls back to the union as any position does (rule 5).
- * `rarePercent` is the rare rung's rise (`cardRareWeight`), and it applies to every
- * card of the hand.
+ * `foreign` is the one exception (batch DT10, The Hospitium): while the seat holds
+ * that Doctrine, the third card comes from this bag. If the bag has nothing left,
+ * the third card comes from the pool. `null` means that the rule is not in force.
  *
- * **The roll contract**: one roll per card actually dealt and none for a
- * position whose bag is empty. Emptiness is a fact about the shelf and the
- * collection, never about the moment, so two runs of one state spend the same
- * rolls in the same order — the replay's whole claim on a draw.
+ * `rarePercent` raises the rare points (`cardRareWeight`) for every card.
  *
- * **The hand comes back in position order**, and that is a change from the
- * spread's file-order shuffle, made on purpose: a position *is* a fact about
- * the card (the badge says which deck asked for it), and `positions` is
- * written beside the options index for index. A choice still names an index
- * into what it is shown.
- *
- * Exported for the pins and for the bot's expectation of a hand: a rule about
- * *what a generator deals* is testable only by asking it for many hands.
+ * **One roll for each card dealt**, and none for a bag that is empty, so two runs
+ * of one state use the same rolls in the same order.
  */
 export function drawOrderOptions(
   state: GameState,
   eligible: readonly OrderId[],
-  positions: readonly HandPosition[],
   size: number,
-  skips: number,
-  decks: readonly DeckId[],
-  foreign: readonly OrderId[] = [],
+  foreign: readonly OrderId[] | null = null,
   rarePercent = 0,
   base = STATECRAFT.rarityOdds,
 ): OrderId[] {
   const hand: OrderId[] = [];
-  const open = (): OrderId[] => eligible.filter((id) => !hand.includes(id));
+  const left = (bag: readonly OrderId[]): OrderId[] => bag.filter((id) => !hand.includes(id));
   const wanted = Math.max(0, Math.floor(size));
-  for (const position of positions.slice(0, wanted)) {
-    const rest = open();
-    // Rule 5: the position's own category, or the whole eligible union when
-    // that category holds nothing this seat does not already own. Never an
-    // inaccessible deck, never a duplicate — both are outside `eligible`.
-    const pool = position.kind === 'foreign' ? foreign.filter((id) => !hand.includes(id)) : rest;
-    const bag = positionBag(pool, position, decks);
-    const drawn = drawRarityFirst(state, bag.length > 0 ? bag : rest, skips, rarePercent, base);
+  for (let index = 0; index < wanted; index++) {
+    const strangers = foreign !== null && index === HAND_POSITIONS - 1 ? left(foreign) : [];
+    const bag = strangers.length > 0 ? strangers : left(eligible);
+    const drawn = drawRarityFirst(state, bag, rarePercent, base);
     if (drawn !== undefined) hand.push(drawn);
-  }
-  // The extra cards a rider adds (rule 6): distinct, eligible, rarity-first,
-  // from the union — no guaranteed category.
-  for (let extra = hand.length; extra < wanted; extra++) {
-    const drawn = drawRarityFirst(state, open(), skips, rarePercent, base);
-    if (drawn === undefined) break;
-    hand.push(drawn);
   }
   return hand;
 }
 
 /**
- * **The bags the next hand would be dealt from, one per card, with no roll** —
- * the draw's shape read as a plan, for the bot's expectation of a hand
- * (`expectedBestOrder`, `ai/value.ts`) and for nothing that deals.
+ * **Does the third card of this seat's hands come from a deck it does not hold?**
+ * (The Hospitium, batch DT10.) A rainbow seat holds every deck, so no deck is
+ * foreign to it.
+ */
+function thirdCardIsForeign(state: GameState, player: Player): boolean {
+  return !isRainbowSeat(player) && cardActionRule(state, player.id, 'thirdCardForeign');
+}
+
+/**
+ * **The bags the next hand would be dealt from, one for each card, with no roll.**
+ * The bots read it to price a hand (`expectedBestOrder`, `ai/value.ts`). It has the
+ * shape of `drawOrderOptions`: the seat's one pool for each card, and the foreign
+ * bag for the third while The Hospitium is held.
  *
- * A two-deck seat's positions are pure arithmetic (`thirdPositionOf`), so its
- * bags are the draw's own, fallback included. A rainbow seat's two decks are
- * rolled at the deal, which a reading may not do, so its deck positions are
- * approximated by **the union of its single-type rows** — an honest widening
- * written down: the estimate reads a rainbow hand as slightly better than any
- * one pair of decks would deal. The count read is the *next* draft's when no
- * hand is on the table (`sc.drafts + 1`), and the standing hand's positions
- * when one is — the same rule the deal keeps.
- *
- * A `foreign` position's bag is `foreignCardBag` (batch DT10). When
- * `foreignThird` is given, the answer is about the next hand with or without The
- * Hospitium, whatever the seat holds and whatever hand is on the table. That is how
- * the bots price the card.
+ * `foreignThird` answers for a hand with or without that Doctrine, whatever the seat
+ * holds, which is how the bots price the Doctrine itself.
  */
 export function expectedHandBags(
   state: GameState,
   player: Player,
-  foreignThird?: boolean,
+  foreignThird: boolean = thirdCardIsForeign(state, player),
   additionalCharter = cardOfferRule(state, player.id, 'additionalCharter'),
 ): OrderId[][] {
-  const sc = player.statecraft;
-  const standing = foreignThird === undefined ? sc.pendingOrder?.positions : undefined;
-  const drafts = standing ? sc.drafts : sc.drafts + 1;
   const eligible = eligibleFor(state, player);
   if (eligible.length === 0) return [];
   const size = offerSize(state, player.id, 'order');
-  const bags: OrderId[][] = [];
-  const third = thirdPositionOf(drafts);
-  const rainbow = isRainbowSeat(player);
-  const anyDeck = eligible.filter((id) => {
-    const home = orderDef(id).decks;
-    return home.length === 1 && player.decks.includes(home[0]!);
-  });
-  const positions: (HandPosition | 'anyDeck')[] = standing
-    ? [...standing]
-    : rainbow
-      ? ['anyDeck', 'anyDeck', third.turn === 'generic' ? { kind: 'generic' } : third.turn === 'cross' ? { kind: 'cross' } : 'anyDeck']
-      : drawHandPositions(state, player, drafts, foreignThird);
-  for (const position of positions.slice(0, size)) {
-    let bag = anyDeck;
-    if (position !== 'anyDeck') {
-      const pool = position.kind === 'foreign' ? foreignCardBag(state, player) : eligible;
-      bag = positionBag(pool, position, player.decks);
-    }
-    bags.push(bag.length > 0 ? bag : eligible);
+  const bags: OrderId[][] = Array.from({ length: size }, () => eligible);
+  if (foreignThird && !isRainbowSeat(player) && size >= HAND_POSITIONS) {
+    const strangers = foreignCardBag(state, player);
+    if (strangers.length > 0) bags[HAND_POSITIONS - 1] = strangers;
   }
-  for (let extra = bags.length; extra < size; extra++) bags.push(eligible);
   if (bags.length < RULES.offers.max && additionalCharter) {
     const charters = eligible.filter(id => orderDef(id).charter !== undefined);
     if (charters.length > 0) bags.push(charters);
@@ -1648,59 +1366,32 @@ export function expectedHandBags(
 }
 
 /**
- * Deals one draft: `offerSize` cards from the seat's eligible bag, into the
- * positions the seat's decks and the draft count decide, rarity-first under
- * the pity this empire's passes have banked.
+ * Deals one draft: `offerSize` cards from the seat's pool (`drawOrderOptions`).
  *
- * One draw and no second one. There *was* a second — an owned card rolled as
- * the upgrade target, the other half of Entry XV's "widen or deepen" — and it
- * went with the ladder on 2026-09-04. What the draft asks now is take one or
- * pass, and the pass is a command rather than a card (`OrderOffer`).
+ * The hand is drawn once and everything about it is decided then. A reroll calls
+ * this again and gets a new hand by the same rules.
  *
- * **The pity is read here, once, at the moment the hand is dealt**, which is
- * the same rule the hand's *size* obeys (`offerSize`): an offer is drawn once
- * and everything about it is decided then. An empire that skips after the cards
- * are on the table has bought itself a better *next* hand, never a better one
- * in front of it.
- *
- * **A redraw keeps the hand's positions** (rule 6). When a hand is already on
- * the table — which is the reroll's case and only the reroll's, since
- * `settleDraft` never deals over an unanswered draft — the ask is read off it
- * rather than rolled again, so a rainbow seat's redraw is dealt into the two
- * decks it was dealt into, and the cadence does not move for a hand that was
- * merely asked twice. The count the cadence reads is `sc.drafts`, which
- * `settleDraft` has already raised to this draft's number.
- *
- * **How many cards is asked of `offerSize`** — which is why this takes the whole
- * player rather than its `PlayerStatecraft`: a rider may sit on a wonder
- * standing in one of its cities, and the empire is what knows that.
- *
- * **The two hand rules of batch DT10** are read here too. A `foreign` position
- * (The Hospitium) is dealt from `foreignCardBag`, and a hand with none never builds
- * that bag. The rare rung's rise (The Jinshi) is read once, with the pity.
+ * It takes the whole player and not only its `PlayerStatecraft`, because a rider
+ * on the hand's size may be on a wonder in one of its cities.
  */
 export function drawOrderOffer(state: GameState, player: Player, reroll = false): OrderOffer {
-  const sc = player.statecraft;
-  const positions = sc.pendingOrder?.positions ?? drawHandPositions(state, player, sc.drafts);
   const eligible = eligibleFor(state, player);
   const base = humanOrderRarity(state, player);
+  const rare = cardRareWeight(state, player.id);
   const options = drawOrderOptions(
     state,
     eligible,
-    positions,
     offerSize(state, player.id, 'order', reroll),
-    sc.orderSkips,
-    player.decks,
-    positions.some((position) => position.kind === 'foreign') ? foreignCardBag(state, player) : [],
-    cardRareWeight(state, player.id),
+    thirdCardIsForeign(state, player) ? foreignCardBag(state, player) : null,
+    rare,
     base,
   );
   if (options.length < RULES.offers.max && cardOfferRule(state, player.id, 'additionalCharter')) {
     const charters = eligible.filter(id => orderDef(id).charter !== undefined && !options.includes(id));
-    const extra = drawRarityFirst(state, charters, sc.orderSkips, cardRareWeight(state, player.id), base);
+    const extra = drawRarityFirst(state, charters, rare, base);
     if (extra !== undefined) options.push(extra);
   }
-  return { options, positions };
+  return { options };
 }
 
 /**
@@ -1850,7 +1541,7 @@ export interface DraftCompletion {
  * the waiting offer is answered.
  *
  * **The hand is bought here**, so the price rises here (`tierPicks`), whether
- * the seat then takes a card, passes, or Reforms.
+ * the seat then takes a card or Reforms.
  */
 export function settleDraft(state: GameState, player: Player): DraftCompletion | null {
   const sc = player.statecraft;
@@ -1870,7 +1561,7 @@ export function settleDraft(state: GameState, player: Player): DraftCompletion |
   const offer = drawOrderOffer(state, player);
   // **The hand keeps its price** (Magisterial batch MG5; the triage's reading
   // 11): the culture just taken from the pool, for the cards that pay from it
-  // when the hand is picked from or passed.
+  // when a card is picked from the hand.
   offer.price = plan.cost;
   sc.pendingOrder = offer;
   return { offer };
@@ -1924,8 +1615,6 @@ export function reformError(state: GameState, playerId: number): string | null {
  * (`docs/plans/draft-reform-2026-12-23.md`). The new tier's governments are
  * offered, the old tier is not dealt again, and the price starts from the new
  * tier's first step.
- *
- * It is not a pass, so it banks no pity and pays no pass rider.
  *
  * Validates nothing: the rule is `reformError`'s.
  */
@@ -1999,7 +1688,7 @@ export function runStatecraft(state: GameState): void {
   }
 }
 
-// --- picking a card, or passing on the hand ---------------------------------
+// --- picking a card ---------------------------------------------------------
 
 /**
  * Why this player cannot take this option, or `null` when they can.
@@ -2032,25 +1721,6 @@ export function orderChoiceError(
   return null;
 }
 
-/**
- * Why this player cannot pass on their draft, or `null` when they can.
- *
- * `orderChoiceError`'s twin, refusal for refusal, and one refusal shorter
- * because a pass names nothing: there is no index to be out of range and no row
- * to be unknown. The only question is whether there is a hand on the table.
- *
- * It asks nothing about the turn for `orderChoiceError`'s reason — that is a
- * question about the actor and belongs to the command.
- */
-export function orderSkipError(state: GameState, playerId: number): string | null {
-  const player = playerById(state, playerId);
-  if (!player) return `No player with id ${String(playerId)}`;
-  if (!player.statecraft.pendingOrder) {
-    return `${player.name} has no Statecraft draft to pass on`;
-  }
-  return null;
-}
-
 /** What a pick did, for the announcement. */
 export interface OrderChoice {
   id: OrderId;
@@ -2075,11 +1745,6 @@ export interface OrderChoice {
  * whole of Entry XV's swap friction, and would be given away by a draft that
  * auto-slotted.
  *
- * **Taking a card zeroes the pity** (the ruling of 2026-09-04). `orderSkips`
- * counts *consecutive* passes and this is the thing that breaks the run: an
- * empire that passes twice and then drafts is back at the table's own weights,
- * not carrying two skips into every hand it ever sees again.
- *
  * A card the empire already holds cannot be dealt (`livePool` filters what is
  * held out of the bag), so there is no second-copy case to answer — which is
  * the levelling ruling read from this end: a draft can only ever widen.
@@ -2092,7 +1757,6 @@ export function settleOrderChoice(player: Player, optionIndex: number): OrderCho
   if (id === undefined || !isOrderId(id)) return null;
 
   delete sc.pendingOrder;
-  sc.orderSkips = 0;
   return addToCollection(player, id);
 }
 
@@ -2100,8 +1764,7 @@ export function settleOrderChoice(player: Player, optionIndex: number): OrderCho
  * **Adds a card to the collection, as a pick does** (Magisterial batch MG14):
  * the card joins `PlayerStatecraft.orders`, never a chair, and a charter
  * applies its grant at once (`applyCharter`, the decks rework D1a). It
- * touches no hand and no pity, which are the pick's own business
- * (`settleOrderChoice`).
+ * touches no hand, which is the pick's own business (`settleOrderChoice`).
  *
  * Two callers: `settleOrderChoice`, the pick of an Order hand, and
  * `raiseOnDraft` (`cities.ts`), for the card The Cabinet of Curiosities draws
@@ -2224,59 +1887,11 @@ export function grantOrderDrafts(state: GameState, player: Player, count: number
   openWaitingOrderOffer(state, player);
 }
 
-/** Deal one earned draft as soon as a hand can open. A pick or pass can release the next. */
+/** Deal one earned draft as soon as a hand can open. A pick or a Reform can release the next. */
 export function openWaitingOrderOffer(state: GameState, player: Player): void {
   const sc = player.statecraft;
   if (!sc.waitingOrderOffers || !openFreeDraft(state, player)) return;
   if (--sc.waitingOrderOffers === 0) delete sc.waitingOrderOffers;
-}
-
-/** What a pass did, for the announcement. */
-export interface OrderSkip {
-  /** Consecutive drafts passed, this one included. The pity the next hand reads. */
-  skips: number;
-}
-
-/**
- * Passes on the whole hand and raises the pity. `settleOrderChoice`'s twin, and
- * the other half of the 2026-09-04 ruling.
- *
- * **The hand is gone, not re-dealt.** An offer is drawn once and spent by a
- * command (CLAUDE.md), and a pass *is* the spend: the same three cards are
- * never on the table again, and the culture the meter spent to deal them stays
- * spent. That is what makes it a choice rather than a reroll — a reroll is
- * something a player pays for, and nobody has priced one.
- *
- * The pity is an **absolute count**, raised here and zeroed by a pick. Nothing
- * ticks it and nothing ages it, so a seat that passes on turn ten and drafts on
- * turn ninety draws that ninetieth hand with one skip's worth of pity, which is
- * the honest reading of "consecutive".
- *
- * It takes the **state** for one reason: The Last Laurels pays a glass bead for
- * a hand turned down, and the pass has exactly one mechanism, so the occasion is
- * announced here rather than in the reducer — the ten Triumph seams' rule, and
- * what makes a bot that passes earn the bead a player would.
- */
-export function settleOrderSkip(state: GameState, player: Player): OrderSkip | null {
-  const sc = player.statecraft;
-  if (!sc.pendingOrder) return null;
-  // **The hand's price, read before the hand goes** (Magisterial batch MG5,
-  // The Unwritten Chapter; the triage's reading 11). Absent on a free hand.
-  const price = sc.pendingOrder.price;
-  delete sc.pendingOrder;
-  sc.orderSkips += 1;
-  // **And the cards pay on it** (Dominion batch D5): The Open Muster's and The
-  // Landsturm's units, at the capital. One call, so the pass keeps one
-  // mechanism. The price travels as the moment's `handPrice` fact.
-  const capital = capitalCityOf(state, player.id);
-  payOccasionRiders(
-    state,
-    player,
-    'draftPassed',
-    capital ? { col: capital.col, row: capital.row } : undefined,
-    price === undefined ? {} : { handPrice: price },
-  );
-  return { skips: sc.orderSkips };
 }
 
 // --- the Doctrine offer's positions --------------------------------------------
@@ -2286,11 +1901,10 @@ export function settleOrderSkip(state: GameState, player: Player): OrderSkip | n
  * decks, its other deck, then either — *"one Doctrine from each deck, then a
  * third from either"*, the rule the reward hands dealt by until they were
  * removed. A rainbow seat, which holds every deck, samples two distinct decks
- * for the first two positions, exactly as its normal hand does. The third
- * position names no deck (`cross`, as the reward hands named it) and is dealt
- * from the whole bag.
+ * for the first two positions. The third position names no deck and is dealt from
+ * the whole bag.
  */
-export function drawDoctrinePositions(state: GameState, player: Player): HandPosition[] {
+export function drawDoctrinePositions(state: GameState, player: Player): DoctrinePosition[] {
   const decks = player.decks;
   let first: DeckId | undefined;
   let second: DeckId | undefined;
@@ -2301,10 +1915,10 @@ export function drawDoctrinePositions(state: GameState, player: Player): HandPos
     first = decks[0];
     second = decks[1] ?? decks[0];
   }
-  const positions: HandPosition[] = [];
+  const positions: DoctrinePosition[] = [];
   if (first !== undefined) positions.push({ kind: 'deck', deck: first });
   if (second !== undefined) positions.push({ kind: 'deck', deck: second });
-  positions.push({ kind: 'cross' });
+  positions.push({ kind: 'either' });
   return positions;
 }
 
@@ -2565,7 +2179,7 @@ export function settleDoctrineChoice(
   return { id, name: doctrineDef(id).name };
 }
 
-/** Why this player cannot pass on their Doctrine offer, or `null`. `orderSkipError`'s twin. */
+/** Why this player cannot pass on their Doctrine offer, or `null`. */
 export function doctrineSkipError(state: GameState, playerId: number): string | null {
   const player = playerById(state, playerId);
   if (!player) return `No player with id ${String(playerId)}`;
@@ -2575,8 +2189,8 @@ export function doctrineSkipError(state: GameState, playerId: number): string | 
 
 /**
  * **Passes on the Doctrine offer** (batch C3: *"the player takes one or
- * passes"*). The offer is spent and nothing is given back: there is no pity
- * and no bead, because a Doctrine offer is not a draft and nothing was paid to
+ * passes"*). The offer is spent and nothing is given back,
+ * because a Doctrine offer is not a draft and nothing was paid to
  * deal it. A Doctrine passed over is not held, so a later offer of the same
  * tier (a wonder's Doctrine grant) may deal it again.
  */

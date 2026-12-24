@@ -163,7 +163,11 @@ export function atWar(state: GameState, x: number, y: number): boolean {
   const first = playerById(state, x);
   const second = playerById(state, y);
   if (first === undefined || second === undefined) return false;
-  if (first.barbarian === true || second.barbarian === true) return true;
+  // An independent town fights only a player who has declared war on it. The
+  // wild leaves the towns alone, and they leave each other alone.
+  const town = first.independent !== undefined || second.independent !== undefined;
+  if (town && first.barbarian && second.barbarian) return false;
+  if (!town && (first.barbarian || second.barbarian)) return true;
   return warBetween(state, x, y) !== undefined;
 }
 

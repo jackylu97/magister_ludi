@@ -1437,7 +1437,7 @@ function faithRowTerms(
       return [
         nest(`the relic it would leave at ${relic.town}`, relic.worth),
         {
-          label: 'its proclamation, its healing and its mission are unpriced stand-ins',
+          label: 'its healing and its missions are unpriced stand-ins',
           value: ctx.ai.score.unknownEffect,
         },
       ];
@@ -2158,9 +2158,8 @@ function turnsToFirstGod(
  *
  * Three things are worth saying beside the arithmetic:
  *
- *   · **the expectation is over the *real* draw** — this government's live pool,
- *     the hand's real width, the M/E/W guarantee, the rarity weights and the
- *     pity this empire's own passes have banked (`expectedBestOrder`). It is
+ *   · **the expectation is over the *real* draw** — the pool of the seat's tier,
+ *     the hand's real width and the rarity odds (`expectedBestOrder`). It is
  *     arithmetic, never a simulation: nothing here touches `state.rng`, which it
  *     could not do anyway without changing every seeded outcome in the game.
  *   · **the replacement is what a card displaces, not what it adds.** An empire
@@ -2194,15 +2193,14 @@ export function draftPlan(
   const shelf = new Set<OrderId>();
   for (const bag of bags) for (const id of bag) shelf.add(id);
   const score = (id: OrderId): number => inputs.cardWorth(id).total;
-  const hand = expectedBestOrder(bags, sc.orderSkips, score, cardRareWeight(state, player.id), humanOrderRarity(state, player));
+  const hand = expectedBestOrder(bags, score, cardRareWeight(state, player.id), humanOrderRarity(state, player));
   const delay = Math.max(0, cost - player.culturePool) / Math.max(1, inputs.cultureRate);
 
   const terms: ValueTerm[] = [
     {
       label:
         `the best of the ${size}-card hand a draft would deal, ` +
-        `over ${shelf.size} card${shelf.size === 1 ? '' : 's'} its decks can still deal` +
-        (sc.orderSkips > 0 ? ` (${sc.orderSkips} pass${sc.orderSkips === 1 ? '' : 'es'} of pity)` : ''),
+        `over ${shelf.size} card${shelf.size === 1 ? '' : 's'} its decks can still deal`,
       value: hand,
     },
   ];

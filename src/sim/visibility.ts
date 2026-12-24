@@ -50,6 +50,7 @@
  * board. `test/stress.test.ts` pins both numbers.
  */
 
+import { allyBy } from './pacts';
 import { buildingCityStat, foldBuildingCityStat } from './buildingEffects';
 import { cardCityStat, cardUnitStat, foldCityStat } from './statecraft/evaluator';
 // Expansionist batch E12: what a town holds, a card's grants included.
@@ -304,20 +305,8 @@ interface SightSource {
 /** The town scope The Confessors asks, read with the viewer as "you". */
 const FOLLOWS_YOUR_RELIGION = { test: 'follows' } as const;
 
-/**
- * Every eye this player has, in state order — units first, then cities, then
- * (under The Confessors) the other empires' towns that follow its religion.
- *
- * Order is part of the answer even though the result is a set of tiles: a test
- * that reads `sources` wants a number it can reproduce, and iterating
- * `state.units` and `state.cities` (never a Map, never a Set) is the same
- * discipline every outcome in this simulation is held to.
- *
- * A city's *owned* tiles are not here. They are visible unconditionally rather
- * than by line of sight — you do not need to see round a mountain to know what
- * is happening in your own territory — so they are added by the flood itself.
- */
-export function sightSources(state: GameState, playerId: number): SightSource[] {
+/** What one empire's own units and towns see: units first, then towns. */
+function ownSources(state: GameState, playerId: number): SightSource[] {
   const sources: SightSource[] = [];
   for (const unit of state.units) {
     if (unit.ownerId !== playerId) continue;
@@ -346,6 +335,28 @@ export function sightSources(state: GameState, playerId: number): SightSource[] 
       ),
     });
   }
+  return sources;
+}
+
+/**
+ * Every eye this player has, in state order — units first, then cities, then
+ * (under The Confessors) the other empires' towns that follow its religion.
+ *
+ * Order is part of the answer even though the result is a set of tiles: a test
+ * that reads `sources` wants a number it can reproduce, and iterating
+ * `state.units` and `state.cities` (never a Map, never a Set) is the same
+ * discipline every outcome in this simulation is held to.
+ *
+ * A city's *owned* tiles are not here. They are visible unconditionally rather
+ * than by line of sight — you do not need to see round a mountain to know what
+ * is happening in your own territory — so they are added by the flood itself.
+ */
+export function sightSources(state: GameState, playerId: number): SightSource[] {
+  const sources = ownSources(state, playerId);
+  // **The defence alliance** shares what the ally's own units and towns see. What
+  // a third empire shows the ally stays with the ally.
+  const ally = allyBy(state, playerId, 'defence');
+  if (ally !== undefined) sources.push(...ownSources(state, ally));
   // **The Confessors** (Devotion batch DV5, the triage's reading 22): every
   // town of another empire that follows a religion this empire is paid by
   // (the `follows` scope, with this empire as the reader) sees for it, at
@@ -485,7 +496,8 @@ function sweepSight(
   // now, as the pass below walks the grid, and lights a hex whose town is one
   // of this empire's. The towns are a set read by membership only.
   const towns = new Set<number>();
-  for (const city of state.cities) if (city.ownerId === playerId) towns.add(city.id);
+  const ally = allyBy(state, playerId, 'defence');
+  for (const city of state.cities) if (city.ownerId === playerId || city.ownerId === ally) towns.add(city.id);
   if (towns.size > 0) {
     for (let index = 0; index < lit.length; index++) {
       if (lit[index]) continue;

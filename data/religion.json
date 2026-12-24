@@ -38,8 +38,6 @@
   },
   "relicFaith": 3,
   "apostle": {
-    "proclaimRange": 10,
-    "proclaimPercent": 50,
     "heal": 25
   },
   "names": {
@@ -1006,16 +1004,15 @@
       "name": "The Pulse of Bells",
       "axis": "sky",
       "flavor": "They rang for an hour. People remember where they were standing.",
-      "text": "A proclamation raises production in your towns within its reach by 25% for ten turns. A later proclamation restarts the ten turns.",
+      "text": "When one of your missions opens, all your towns gain +25% production for ten turns. Another opening restarts the ten turns.",
       "effects": [
         {
           "kind": "windfallRider",
-          "occasion": "proclamationMade",
+          "occasion": "missionOpened",
           "grant": {
             "timed": {
               "turns": 10,
               "renews": true,
-              "townsInReach": true,
               "effects": [
                 {
                   "kind": "percentYields",

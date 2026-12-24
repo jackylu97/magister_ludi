@@ -50,15 +50,12 @@
  * dismiss and no close button; the only way out is to choose, and the End Turn
  * blocker is what stops the player wandering off before they do.
  *
- * **A pass is a choice, never a dismiss** (the Statecraft draft, 2026-09-04).
- * `Offer.pass` puts a second answer on the sheet — "take none of these" — and
- * it is a *button that reports back to the caller*, which dispatches a command,
- * exactly as taking a card does. It is drawn in the answers row above View map
- * and spelled out in words, because the two are the opposite of one another and
- * the one thing this component may never do is let them be confused: View map
- * keeps the offer, a pass spends it. Nothing here decides that a pass is available —
- * an offer that carries no `pass` shows no such button, which is every offer but
- * the Order draft.
+ * **A pass is a choice, never a dismiss.** `Offer.pass` puts a second answer on the
+ * sheet, "take none of these", and it is a button that reports back to the caller,
+ * which sends a command, exactly as taking a card does. View map keeps the offer
+ * and a pass spends it, so the two must never look alike. Only the Doctrine offer
+ * carries one. The Order draft had one until 2026-12-23, when Reform became its
+ * only other answer.
  *
  * Hidden is not dismissed
  * -----------------------
@@ -408,22 +405,21 @@ export interface Offer {
   /**
    * **The second answer**: take none of these.
    *
-   * Present only on an offer that has one, which today is the Statecraft draft
-   * (the ruling of 2026-09-04). It is a *choice* and not a dismiss — see the
+   * Present only on an offer that has one, which today is the Doctrine offer.
+   * It is a *choice* and not a dismiss — see the
    * module docblock — so it reports back to the caller, which dispatches a
    * command, exactly as a pick does; the offer is spent either way.
    *
    * Both strings, like everything else that crosses this boundary. The caller
    * writes what passing does and what it costs, because this component knows
-   * nothing about drafts, rarity or pity and must not start guessing.
+   * nothing about drafts or Doctrines and must not start guessing.
    */
   pass?: {
     /** The button's own words. "Pass". */
     label: string;
     /**
      * The line **on the face**, set in tabular mono under the label: what this
-     * answer is worth. A price for the reroll, and for the pass the pity — what
-     * the next hand's bag is dealt at, which is the only thing a pass buys.
+     * answer costs or gives.
      *
      * A string, like everything else that crosses this boundary: the caller has
      * asked the simulation what the figure is and composed the glyph.

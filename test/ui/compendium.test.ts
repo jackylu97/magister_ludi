@@ -245,7 +245,8 @@ describe('the shelves', () => {
     // Twenty-one since 2026-11-27: **Projects**, so the build queue's card can
     // link a project to its own page as it links a unit, a building and a
     // wonder.
-    expect(BOOK).toHaveLength(21);
+    // Twenty-two since 2026-12-23: the independent towns.
+    expect(BOOK).toHaveLength(22);
     for (const section of BOOK) {
       expect(section.name.length, section.id).toBeGreaterThan(0);
       expect(section.entries.length, section.id).toBeGreaterThan(0);

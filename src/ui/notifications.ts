@@ -38,6 +38,7 @@ import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/visibility';
 import { beliefDef, isBeliefId } from '../sim/religionData';
 import { CHARTER_TECH_IDS, type TechId, techDef } from '../sim/techData';
 import { cityHoldsPost, postGold } from '../sim/routes';
+import { missionIsOpen, missionTurnsLeft, missionsOf } from '../sim/missions';
 import type { CellRef } from './mapView';
 import { seatName } from '../sim/leaderData';
 
@@ -412,18 +413,7 @@ export function createSightingWatcher(): SightingWatcher {
  * is a difference the interface may read for itself, which is exactly the split
  * `TurnReport.triumphs`' docblock draws.
  *
- * **`proclaimed` is gone, and its going is that split doing its job**
- * (2026-08-28). A proclamation used to park a decaying `ReligionPulse` on a hex
- * — a standing fact, and so a watcher's business — and the ruling that made it an
- * instant lump left nothing on the board to read: by the time the command
- * returns the citizens have turned, the banks hold their remainders, and a diff
- * of two states cannot tell a bomb's six converts from a turn of ordinary tide.
- * So the simulation reports it, in the one shape a difference that stops
- * existing has to take (`CommandResult.proclaimed`, `arrivals`' argument in a
- * third currency), and `controls.ts` announces it where the charge was spent.
- * What this watcher still says about a proclamation is the half that *is* a
- * standing fact: the towns that came out flying a new banner, as ordinary
- * `converted` news.
+ * A mission has a watcher of its own (`createMissionWatcher`).
  */
 type ReligionNewsKind = 'founded' | 'converted' | 'enhanced';
 
@@ -439,7 +429,7 @@ interface ReligionNews {
 interface ReligionWatcher {
   /**
    * Everything about religion this seat has learned since the last poll or
-   * baseline, in one fixed order: foundings, enhancements, proclamations, then
+   * baseline, in one fixed order: foundings, enhancements, then
    * conversions — religions in founding order and towns in `state.cities` order,
    * so two polls of one state read the same way round.
    */
@@ -468,7 +458,7 @@ function possessed(name: string): string {
  * **Two structures, because there are two kinds of news here**, and collapsing
  * them would get one of the two wrong:
  *
- *   · a founding, an enhancement and a proclamation are things that *happened
+ *   · a founding and an enhancement are things that *happened
  *     once*, so they are a monotone told-set keyed by identity —
  *     `createSightingWatcher`'s structure and its argument verbatim;
  *   · a **conversion is a change**, so it is a snapshot of what each town
@@ -479,9 +469,7 @@ function possessed(name: string): string {
  *
  * Seat-filtered where the fiction demands it and not where it does not. A
  * founding and an enhancement are **world** news (a religion is a public thing,
- * and `reportWonders` is the precedent for announcing what a rival did); a
- * proclamation is announced only where the seat can see the hex, which is the
- * *occupation* rule this file already keeps for a camp; and a conversion is
+ * and `reportWonders` is the precedent for announcing what a rival did), and a conversion is
  * announced only for this seat's **own** towns, because whose town turned is
  * what makes it news.
  */
@@ -659,6 +647,69 @@ export function createPostWatcher(): PostWatcher {
         const city = state.cities.find((one) => one.id === id);
         if (city === undefined) continue;
         news.push({ cityId: id, town: city.name, gold: postGold(state, city, seatId) });
+      }
+      return news;
+    },
+    baseline(state, seatId): void {
+      toldBySeat.set(seatId, held(state, seatId));
+    },
+    reset(): void {
+      toldBySeat.clear();
+    },
+  };
+}
+
+// --- missions ------------------------------------------------------------------
+
+/** One thing that happened to a mission of this seat's: it was placed, or it opened. */
+export interface MissionNews {
+  town: string;
+  cell: CellRef;
+  /** The line the interface announces. */
+  text: string;
+}
+
+/**
+ * The watcher behind the mission toasts: the towns where this seat's preacher
+ * arrived, and the towns where its mission opened, since it was last asked.
+ *
+ * The trading post watcher's shape and its reasons: both things usually happen
+ * while a turn resolves, with no command of the seat's own, so the news is read
+ * off the state (`City.missions`). A mission that is placed and open in one
+ * reading is told once, as open.
+ */
+interface MissionWatcher {
+  poll(state: GameState, seatId: number): MissionNews[];
+  baseline(state: GameState, seatId: number): void;
+  reset(): void;
+}
+
+export function createMissionWatcher(): MissionWatcher {
+  /** By seat: each town with a mission of the seat's, and whether it was open. */
+  const toldBySeat = new Map<number, Map<number, boolean>>();
+
+  function held(state: GameState, seatId: number): Map<number, boolean> {
+    return new Map(missionsOf(state, seatId).map(({ city, mission }) => [city.id, missionIsOpen(state, mission)]));
+  }
+
+  return {
+    poll(state, seatId): MissionNews[] {
+      const told = toldBySeat.get(seatId);
+      toldBySeat.set(seatId, held(state, seatId));
+      if (told === undefined) return [];
+      const news: MissionNews[] = [];
+      for (const { city, mission } of missionsOf(state, seatId)) {
+        const open = missionIsOpen(state, mission);
+        const was = told.get(city.id);
+        if (was === open) continue;
+        const left = missionTurnsLeft(state, mission);
+        news.push({
+          town: city.name,
+          cell: { col: city.col, row: city.row },
+          text: open
+            ? `Your mission in ${city.name} is open. It presses your religion on the town.`
+            : `Your preacher reached ${city.name}. The mission opens in ${left} ${left === 1 ? 'turn' : 'turns'}.`,
+        });
       }
       return news;
     },

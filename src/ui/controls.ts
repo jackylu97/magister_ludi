@@ -159,6 +159,8 @@
  * driven by an AI or a socket instead.
  */
 
+import { pactAskWords } from './pactCard';
+import { createTownWatcher } from './townSheet';
 import {
   type CompletionGrantReport,
   type ProjectCompletionReport,
@@ -266,9 +268,9 @@ import {
   realPlayers,
   unitById,
 } from '../sim/state';
+import { missionOpenTurns } from '../sim/missions';
 import {
   apostlesRaiseHolySites,
-  buildMissionError,
   chargeCostWords,
   gainBeliefError,
   healAdjacentError,
@@ -276,21 +278,17 @@ import {
   isApostle,
   isInquisitor,
   isProphet,
-  missionPreview,
+  missionaryProblem,
   placeRelicError,
   plantHolySiteError,
   plantingCost,
-  proclaimError,
   purgeError,
   riteCostFor,
   riteError,
 } from '../sim/religion';
 import {
   type HolySitePlanting,
-  type ProclamationReport,
   type PurgeReport,
-  proclaimPreview,
-  proclamationHealingTargets,
   riteUnitTargets,
   purgePreview,
 } from '../sim/religion';
@@ -381,6 +379,7 @@ import {
   type NotificationEntry,
   charterOpenedText,
   createCharterWatcher,
+  createMissionWatcher,
   createPostWatcher,
   postEstablishedText,
   createReligionWatcher,
@@ -728,14 +727,13 @@ export interface RiteOption {
 export type ProphetVerb =
   | 'plantHolySite'
   | 'gainBelief'
-  | 'proclaim'
+  // A preacher's mission, which the prophet and the apostle share.
+  | 'openMission'
   // The apostle's two, which ride this list for the Purge's reason exactly: a
   // greyable, blocker-carrying row is a `ProphetRow` whoever is standing on it.
   | 'healAdjacent'
   | 'placeRelic'
   | 'placeBuildingRelic'
-  // The apostle's mission (the ruling of 2026-11-27).
-  | 'buildMission'
   | 'purge';
 
 /**
@@ -795,84 +793,18 @@ export interface ProphetRow {
 export { chargeCostWords };
 
 /**
- * What Proclaim does, in a first-time player's words (hard rule 7).
+ * What opening a mission does, in one sentence over the rules' own figures.
+ * The town, the pay there and the turns are on the list the row opens
+ * (`missionChooser.ts`).
  *
- * The playtest's complaint (user, 2026-08-28) was that the row said "a wide
- * pulse that converts and then fades" — three of whose words were about a
- * mechanism that has since been deleted, and none of which said how wide, how
- * hard, or what a player would have afterwards. A charge is a third of a prophet
- * and the piece is the most expensive thing a faith buys; the row has to be
- * readable *before* it is spent.
- *
- * The ruling of 2026-08-28 made a proclamation an **instant lump**:
- * `rules.religion.bombLump` pressure banked into every town within `bombRange`
- * at once and converted by the ordinary rule that turn, with nothing standing
- * behind it.
- *
- * **Two sentences, and the preview is preferred**, which is `ritePreview`'s
- * bargain read one verb over: the reducer's own targeted answer ("Converts 6 of
- * 7 in Uruk") beats a rule stated in general every time, because the player is
- * deciding *here*, and `proclaimPreview` already knows about the pressure a town
- * has banked and the temple standing in it. The general sentence survives for
- * the case the preview cannot speak to — no prophet, no faith yet — and it names
- * the exchange rate (`pressurePerConvert`) rather than a mechanism, because
- * "about 6 citizens each" is what 60 pressure *means*.
- *
- * Pure and module-level for `lensForSelection`'s reason: the words are the whole
- * of what can be quietly wrong, and pinning them needs no controls, no reducer
- * and no DOM.
+ * Pure and module-level, so the words can be tested with no controls.
  */
-export function proclaimSays(state: GameState, unitId: number): string {
+export function missionSays(state: GameState, playerId: number): string {
   const rules = RULES.religion;
-  const preview = proclaimPreview(state, unitId);
-  if (preview === null) {
-    const each = Math.max(1, Math.floor(rules.bombLump / Math.max(1, rules.pressurePerConvert)));
-    return (
-      `Applies ${rules.bombLump} pressure at once to every city within ${rules.bombRange} ` +
-      `hexes — about ${each} citizens each, fewer where a temple stands — converting them ` +
-      'immediately.'
-    );
-  }
-  const named = preview.cities.filter((town) => town.wouldConvert > 0);
-  if (named.length === 0) {
-    return (
-      `Applies ${preview.lump} pressure at once to every city within ${preview.range} hexes. ` +
-      'No city in range would turn a citizen from here.'
-    );
-  }
-  const towns = named.map((town) => {
-    const city = state.cities.find((candidate) => candidate.id === town.cityId);
-    return `${town.wouldConvert} of ${town.population} in ${city?.name ?? 'a town'}`;
-  });
   return (
-    `Converts ${towns.join(', ')} — every city within ${preview.range} hexes — ` +
-    `by applying ${preview.lump} pressure at once.`
-  );
-}
-
-/**
- * What raising a mission here would do, in the interface's own sentence over
- * the simulation's facts (`missionPreview`): the price, how many towns in
- * reach still have citizens to win, how far it reaches and what it presses on
- * each a turn. The figures are the ones a proclamation's row prints, and every
- * one of them comes from the function the tide reads.
- *
- * Pure and module-level for `proclaimSays`' reason.
- */
-export function missionSays(state: GameState, playerId: number, at: { col: number; row: number }): string {
-  const charge = chargeCostWords(state, playerId, 'buildMission');
-  const preview = missionPreview(state, playerId, at);
-  const range = RULES.religion.missionRange;
-  if (preview === null) {
-    return `${charge}: raise a mission on land no empire owns; it presses your religion on every town within ${range} hexes`;
-  }
-  const open = preview.cities.filter((town) => town.unconverted > 0).length;
-  const towns = open === 0
-    ? 'no town within reach has a citizen left to win'
-    : `${open} ${open === 1 ? 'town' : 'towns'} within reach ${open === 1 ? 'has' : 'have'} citizens left to win`;
-  return (
-    `${charge}: raise a mission here. It presses your religion by ${preview.strength} a turn ` +
-    `on every town within ${preview.range} hexes, and stays until it is pillaged; ${towns}`
+    `${chargeCostWords(state, playerId, 'openMission')}: choose a town you have found. This unit walks there by itself, ` +
+    `and the mission opens ${missionOpenTurns(state, playerId)} turns after it arrives. It then presses your religion ` +
+    `on that town by ${rules.missionStrength} each turn. In the town of another empire it also pays you faith and culture while the town follows.`
   );
 }
 
@@ -1819,6 +1751,8 @@ export interface GameControlsOptions {
    * they forgot, and a religion offer's "there" is a card rather than a hex.
    */
   onOfferReligion?: () => void;
+  /** Opens the list of towns this preacher can open a mission in (`missionChooser.ts`). */
+  onChooseMission?: (unitId: number) => void;
   /**
    * Puts the local seat's great-person offer on screen — `main.ts`'s
    * `showGreatPersonOffer`. The fourth of the four, and it exists for
@@ -2444,6 +2378,8 @@ export interface GameControls {
   prophetRows(): ProphetRow[];
   /** Takes one of the agent's acts. */
   prophetAct(verb: ProphetVerb): void;
+  /** Sends a preacher to open a mission in this town. The list of towns calls it. */
+  openMission(unitId: number, cityId: number): void;
   /** Renames this empire's religion. The Religion sheet's name field. */
   renameReligion(name: string): void;
 
@@ -2618,6 +2554,8 @@ export interface GameControls {
    */
   proposeDealWith(targetId: number, give: DealTerms, take: DealTerms): void;
   answerDealOf(dealId: number, accept: boolean): void;
+  /** Sends a verb of friendship or alliance. True when the reducer accepted it. */
+  sendPact(command: Command): boolean;
   withdrawDealOf(dealId: number): void;
   /**
    * Sends `declinePeace`: the other empire's standing offer comes off the table
@@ -2676,6 +2614,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     onOfferStatecraft,
     onStatecraftPause,
     onOfferReligion,
+    onChooseMission,
     onOfferGreatPerson,
     onWonderArrived,
     onOfferWager,
@@ -2830,6 +2769,10 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   const charterNews = createCharterWatcher();
   /** The trading posts this seat was told are established. See `createPostWatcher`. */
   const postNews = createPostWatcher();
+  /** The missions this seat was told are placed and open. See `createMissionWatcher`. */
+  const missionNews = createMissionWatcher();
+  /** This seat's standing with the independent towns, as it was last told. See `createTownWatcher`. */
+  const townNews = createTownWatcher();
 
   // --- the context card's message line -------------------------------------
 
@@ -2970,6 +2913,10 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     charterNews.baseline(getGame().state, localPlayerId);
     // And the trading posts it already holds.
     postNews.baseline(getGame().state, localPlayerId);
+    // And its missions.
+    missionNews.baseline(getGame().state, localPlayerId);
+    // And its envoys.
+    townNews.baseline(getGame().state, localPlayerId);
   }
 
   /**
@@ -2991,6 +2938,16 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     }
   }
 
+  /** A preacher arrived, or a mission opened. Read off the state, as the posts are. */
+  function reportMissions(): void {
+    for (const news of missionNews.poll(getGame().state, localPlayerId)) announce(news.text, { cell: news.cell });
+  }
+
+  /** An envoy or a patronage changed, or a town made peace. */
+  function reportTowns(): void {
+    for (const news of townNews.poll(getGame().state, localPlayerId)) announce(news.text, { cell: news.cell });
+  }
+
   /**
    * A drafted charter's own report follows. The one above is the trading
    * posts': a post established this turn, read off the state after every
@@ -3004,9 +2961,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   }
 
   /**
-   * **A faith moved.** A religion founded anywhere, an enhancement drafted, a
-   * proclamation this seat can see, and any of its own towns that changed its
-   * banner.
+   * **A faith moved.** A religion founded anywhere, an enhancement drafted, and any
+   * of its own towns that changed its banner.
    *
    * `pollSightings`' sibling, called from the same funnel and for the same
    * reason: every one of these can happen without this seat issuing a verb — a
@@ -3024,38 +2980,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     }
   }
 
-  /**
-   * What a proclamation just did, announced where the charge was spent.
-   *
-   * The one piece of religious news the watcher above **cannot** carry, and the
-   * reason is `ReligionNewsKind`'s docblock: since the 2026-08-28 ruling a
-   * proclamation is an instant lump with nothing standing behind it, so it is a
-   * difference that stops existing when the command returns and the simulation
-   * has to report it (`CommandResult.proclaimed`) exactly as it reports a
-   * cleared camp's bounty. A diff of two states could not tell a bomb's six
-   * converts from a turn of ordinary tide.
-   *
-   * Every town in range is in the report, the ones a temple held to nothing
-   * included, and the sentence keeps that: "nothing turned" is what a player who
-   * spent a third of a prophet needs to be told, and a line that listed only the
-   * wins would be an announcement that goes quiet on the bad outcome.
-   */
-  function reportProclamation(report: ProclamationReport, cell: CellRef): void {
-    const { state } = getGame();
-    const religion = state.religions[report.religionId];
-    const name = religion?.name ?? 'your faith';
-    const turned = report.cities.filter((town) => town.converted > 0);
-    const said = turned.map((town) => {
-      const city = cityById(state, town.cityId);
-      return `${town.converted} in ${city?.name ?? 'a town'}`;
-    });
-    announce(
-      turned.length === 0
-        ? `Your prophet proclaims ${name} — nothing turned`
-        : `Your prophet proclaims ${name} — ${said.join(', ')}`,
-      { cell },
-    );
-  }
 
   /**
    * Says that a further holy site stands, and what it is for.
@@ -3074,7 +2998,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   }
 
   /**
-   * Says what an inquisitor's purge took away — `reportProclamation`'s mirror.
+   * Says what an inquisitor's purge took away — in one sentence.
    *
    * The same three facts in the same order: which faith was spared, which towns
    * were touched, and what actually happened in them. A purge that emptied a few
@@ -3127,6 +3051,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       pollSightings();
       reportReligion();
       reportPosts();
+      reportMissions();
+      reportTowns();
       reportConsecrations(result);
       reportProjects(result);
       reportExplorers(result);
@@ -3433,6 +3359,34 @@ export function createGameControls(options: GameControlsOptions): GameControls {
             ? `⚔ The ${nameOf(byId)} have declared war on you.`
             : `⚔ The ${nameOf(byId)} have declared war on the ${nameOf(onId)}.`,
       );
+      const { joinedId } = result.warDeclared;
+      if (joinedId !== undefined) {
+        announce(
+          joinedId === localPlayerId
+            ? `⚔ Your defence alliance with the ${nameOf(onId)} calls. You are at war with the ${nameOf(byId)}.`
+            : `⚔ The ${nameOf(joinedId)} have joined the war to defend the ${nameOf(onId)}.`,
+        );
+      }
+    }
+    // Friendships and alliances. Only the two empires hear of them.
+    const withUs = (a: number, b: number): number | null =>
+      a === localPlayerId ? b : b === localPlayerId ? a : null;
+    if (result.pactAgreed) {
+      const { a, b, ask } = result.pactAgreed;
+      const them = withUs(a, b);
+      if (them !== null) announce(`You and the ${nameOf(them)} have agreed to ${pactAskWords(ask)}.`);
+    }
+    if (result.pactNotice && result.pactNotice.to === localPlayerId) {
+      const { by, notice, untilTurn } = result.pactNotice;
+      announce(
+        notice
+          ? `The ${nameOf(by)} have given notice. Your friendship ends after turn ${untilTurn}.`
+          : `The ${nameOf(by)} have taken back their notice.`,
+      );
+    }
+    for (const ended of result.pactsEnded ?? []) {
+      const them = withUs(ended.a, ended.b);
+      if (them !== null) announce(`Your friendship with the ${nameOf(them)} is over.`);
     }
     for (const outcome of result.peaces ?? []) {
       const { a, b } = outcome.peace;
@@ -4552,6 +4506,27 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // now strike, and the layer that draws them keys off the war register.
     renderer.invalidate();
     onUpdate(selectedUnit(), renderer.getHover());
+  }
+
+  /**
+   * Sends one of the three verbs of friendship and alliances. The card greys
+   * each button with the reducer's own sentence, so a refusal here means the
+   * board changed under it. Returns whether the reducer accepted.
+   */
+  function sendPact(command: Command): boolean {
+    if (!canOrder()) {
+      reject(`You have ended turn ${getGame().state.turn}`);
+      return false;
+    }
+    const result = commit(command);
+    if (!result.ok) {
+      reject(result.error);
+      return false;
+    }
+    // Borders open or close with a friendship.
+    renderer.invalidate();
+    onUpdate(selectedUnit(), renderer.getHover());
+    return true;
   }
 
   /**
@@ -6234,14 +6209,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // inquisitor's reason exactly: each is a greyable, blocker-carrying row.
     if (isApostle(unit)) {
       const rows: ProphetRow[] = [
-        {
-          verb: 'proclaim',
-          name: 'Proclaim',
-          blocked: ended ?? proclaimError(state, localPlayerId, unit.id),
-          says: proclaimSays(state, unit.id),
-          previewCells: () => proclamationHealingTargets(state, localPlayerId, unit, unit),
-          cost: chargeCostWords(state, localPlayerId, 'proclaim'),
-        },
+        missionRow(state, unit, ended),
         {
           verb: 'healAdjacent',
           name: 'Lay on hands',
@@ -6255,20 +6223,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
           blocked: ended ?? placeRelicError(state, localPlayerId, unit.id, 'cathedral'),
           says: `${chargeCostWords(state, localPlayerId, 'placeRelic')}: leave a relic in this city, which pays it faith for ever`,
           cost: chargeCostWords(state, localPlayerId, 'placeRelic'),
-        },
-        // **The mission** (the ruling of 2026-11-27): greyed with the gate's
-        // own sentence wherever the apostle stands on land an empire owns.
-        {
-          verb: 'buildMission',
-          name: 'Raise a mission',
-          blocked: ended ?? buildMissionError(state, localPlayerId, unit.id),
-          says: missionSays(state, localPlayerId, unit),
-          previewCells: () =>
-            (missionPreview(state, localPlayerId, unit)?.cities ?? []).flatMap((town) => {
-              const city = state.cities.find((one) => one.id === town.cityId);
-              return city ? [{ col: city.col, row: city.row }] : [];
-            }),
-          cost: chargeCostWords(state, localPlayerId, 'buildMission'),
         },
       ];
       const city = cityAt(state, unit.col, unit.row);
@@ -6304,7 +6258,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     if (!isProphet(unit)) return [];
     // **A price a row, because a prophet has two charges and its acts are not
     // worth the same** (the ruling of 2026-09-10): the founding pair take both
-    // charges, the proclamation takes one, and every figure here is the
+    // charges, a mission takes one, and every figure here is the
     // simulation's own (`chargeCostWords`).
     //
     // **One row whose name follows the board** (batch F3): the same verb founds
@@ -6332,25 +6286,29 @@ export function createGameControls(options: GameControlsOptions): GameControls {
         says: `${chargeCostWords(state, localPlayerId, 'gainBelief')}: draw another belief for ${faith}`,
         cost: chargeCostWords(state, localPlayerId, 'gainBelief'),
       },
-      {
-        verb: 'proclaim',
-        name: 'Proclaim',
-        blocked: ended ?? proclaimError(state, localPlayerId, unit.id),
-        // The one row whose sentence does not open with its price, and
-        // deliberately (user, 2026-08-28): the others do one small legible thing
-        // and this one converts a region, so the row is the *description* and
-        // the price it costs is said on the hover card beside it, exactly as a
-        // rite's is. See `proclaimSays`.
-        says: proclaimSays(state, unit.id),
-        previewCells: () => proclamationHealingTargets(state, localPlayerId, unit, unit),
-        cost: chargeCostWords(state, localPlayerId, 'proclaim'),
-      },
+      missionRow(state, unit, ended),
     ];
   }
 
   /**
+   * The mission row, the same on a prophet's sheet and an apostle's. A preacher
+   * that is already on its way says where, and a press opens the list again so
+   * the player can choose another town.
+   */
+  function missionRow(state: GameState, unit: Unit, ended: string | null): ProphetRow {
+    const bound = unit.missionTo === undefined ? undefined : cityById(state, unit.missionTo);
+    return {
+      verb: 'openMission',
+      name: bound === undefined ? 'Open a mission' : `On its way to ${bound.name}`,
+      blocked: ended ?? missionaryProblem(state, localPlayerId, unit.id),
+      says: missionSays(state, localPlayerId),
+      cost: chargeCostWords(state, localPlayerId, 'openMission'),
+    };
+  }
+
+  /**
    * What a purge would do, in the interface's own sentence over the simulation's
-   * facts — `proclaimSays`' bargain one agent over.
+   * facts — as `missionSays` does.
    *
    * Every figure is `purgePreview`'s, which is the function whose arithmetic the
    * command will actually perform. A forecast, and it says so by naming what is
@@ -6393,13 +6351,18 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * through the one `onOfferReligion` seam the End Turn blocker also uses.
    *
    * The announcement is deliberately **not** here. Founding a religion, a town
-   * turning and a proclamation are all news the world's own watcher composes
+   * turning are news the world's own watcher composes
    * from the state (`reportReligion` in `commit`), because two of the three
    * happen to seats that issued no verb at all.
    */
   function prophetAct(verb: ProphetVerb): void {
     const unit = selectedUnit();
     if (!unit) return;
+    // A mission needs a town, so its row opens the list of towns.
+    if (verb === 'openMission') {
+      onChooseMission?.(unit.id);
+      return;
+    }
     const command: Command =
       verb === 'placeRelic' || verb === 'placeBuildingRelic'
         ? { type: 'placeRelic', playerId: localPlayerId, unitId: unit.id, host: verb === 'placeRelic' ? 'cathedral' : 'belief' }
@@ -6412,12 +6375,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     if (!unitById(getGame().state, unit.id)) {
       selectedId = null;
       setMoveMode(false);
-    }
-    // The hex the charge was spent on, read off the snapshot rather than the
-    // board: the last charge takes the piece with it, so by now there may be no
-    // prophet to ask where it stood.
-    if (result.proclaimed) {
-      reportProclamation(result.proclaimed, { col: unit.col, row: unit.row });
     }
     // The purge's own news, and it is read the same way and for the same reason:
     // the strip is a difference that stops existing when the command returns.
@@ -6433,13 +6390,6 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     if (result.planted && !result.planted.founded) {
       reportPlanting(result.planted);
     }
-    // A mission is news to the seat that raised it alone, so it is said here.
-    if (result.missionRaised) {
-      const raised = result.missionRaised;
-      announce(`A mission stands, and ${raised.religion.name} presses from it on the towns around it`, {
-        cell: { col: raised.col, row: raised.row },
-      });
-    }
     renderer.invalidate();
     refreshOverlays();
     onUpdate(selectedUnit(), renderer.getHover());
@@ -6449,6 +6399,30 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     if (playerById(getGame().state, localPlayerId)?.pantheon.pending !== undefined) {
       onOfferReligion?.();
     }
+  }
+
+  /**
+   * Sends a preacher to open a mission in this town (`openMission`). The unit
+   * walks there by itself. If it stands beside the town already, the mission is
+   * placed at once and the watcher says so (`reportMissions`).
+   */
+  function openMission(unitId: number, cityId: number): void {
+    const result = commit({ type: 'openMission', playerId: localPlayerId, unitId, cityId });
+    if (!result.ok) {
+      reject(result.error);
+      return;
+    }
+    const unit = unitById(getGame().state, unitId);
+    const city = cityById(getGame().state, cityId);
+    if (unit === undefined) {
+      selectedId = null;
+      setMoveMode(false);
+    } else if (unit.missionTo !== undefined && city !== undefined) {
+      announce(`Your ${unitDef(unit.type).name} sets out to open a mission in ${city.name}`);
+    }
+    renderer.invalidate();
+    refreshOverlays();
+    onUpdate(selectedUnit(), renderer.getHover());
   }
 
   /**
@@ -8796,6 +8770,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     performRite,
     prophetRows,
     prophetAct,
+    openMission,
     renameReligion,
     combatForecast,
     swapHint,
@@ -8816,6 +8791,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     offerPeaceTo,
     proposeDealWith,
     answerDealOf,
+    sendPact,
     withdrawDealOf,
     declinePeaceFrom,
     cancelRouteOf,
@@ -8879,6 +8855,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       religionNews.reset();
       charterNews.reset();
       postNews.reset();
+      missionNews.reset();
+      townNews.reset();
       baselineSightings();
       // The board is masked by whoever is sitting at it, and this seat may not
       // be the one the last game left behind — the same first move

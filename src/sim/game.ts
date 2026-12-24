@@ -238,6 +238,7 @@ export function isSavedConfig(value: unknown): value is GameConfig {
   if (value.wagerSetup !== undefined && !isWagerSetup(value.wagerSetup)) return false;
   if (value.tier !== undefined && !isDifficultyTier(value.tier)) return false;
   if (value.barbarians !== undefined && typeof value.barbarians !== 'boolean') return false;
+  if (value.independents !== undefined && typeof value.independents !== 'boolean') return false;
   if (value.smallDecks !== undefined && typeof value.smallDecks !== 'boolean') return false;
   if (value.mapgenOverrides !== undefined && !isRecord(value.mapgenOverrides)) return false;
   if (!Array.isArray(value.players)) return false;

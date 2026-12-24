@@ -1,12 +1,7 @@
 /**
- * Missions on the Faith sheet's Spread chart (`src/ui/spreadTab.ts`; the
- * ruling of 2026-11-27, part A: "Missions show on the Spread chart").
- *
- * `explainPressureBySource` gives a mission's part no source town
- * (`fromCityId: null`) and the mission's hex in `from`. The chart draws each
- * mission the seat knows of (its hex on explored ground) as a small cross in
- * its religion's colour, with its own lines to the towns it presses, as thick
- * as a town's line of the same pressure. A hover on it prints one short line.
+ * Missions on the Faith sheet's Spread chart (`src/ui/spreadTab.ts`). Each
+ * mission is a small cross in its religion's colour beside the town it stands
+ * in. It presses only that town, so it draws no line.
  *
  * Also asked here: the line hover's parts name a road and a capital in the
  * rule's own words, with a road's quarter kept.
@@ -16,12 +11,11 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { getTileAt, raiseImprovement, tileIndex } from '../../src/sim/map';
-import { CAPITAL_LINE, MISSION_LINE, ROAD_LINE, explainPressureBySource, missionStrength } from '../../src/sim/religion';
+import { getTileAt, tileIndex } from '../../src/sim/map';
+import { CAPITAL_LINE, MISSION_LINE, ROAD_LINE } from '../../src/sim/religion';
 import { RULES } from '../../src/sim/rulesData';
 import { type GameState, bumpRevision } from '../../src/sim/state';
-import { EXPLORED, HIDDEN } from '../../src/sim/visibility';
-import { chartPoint } from '../../src/ui/caravanChart';
+import { EXPLORED } from '../../src/sim/visibility';
 import { religionInk } from '../../src/ui/faithWorld';
 import {
   MISSION_MARK_SIZE,
@@ -29,7 +23,6 @@ import {
   createSpreadChart,
   drawMissionMark,
   drawTownMark,
-  lineWidth,
   partWords,
   spreadWorld,
 } from '../../src/ui/spreadTab';
@@ -38,105 +31,62 @@ import { type FakeNode, byClass, faithTabsWorld, installFakeDocument } from './f
 import { sourceOf } from './faithHelpers';
 
 const R = RULES.religion;
-/** The mission's hex: on land no empire owns, in reach of every town of the world. */
-const HEX = { col: 12, row: 2 };
-const KEY = `mission:${HEX.col},${HEX.row}`;
 
 function see(state: GameState, col: number, row: number, level: number): void {
   state.visibility[0]![tileIndex(state.map, col, row)] = level as never;
 }
 
-/** Seat 1's religion raises a mission at `HEX`, on ground seat 0 has explored. */
+/** Seat 1's religion has an open mission in Uruk, seat 0's capital. */
 function withMission() {
   const made = faithTabsWorld();
-  const { state, theirs } = made;
-  expect(state.tileOwner[tileIndex(state.map, HEX.col, HEX.row)]).toBeNull();
-  raiseImprovement(getTileAt(state.map, HEX.col, HEX.row)!, 'mission', state.turn, theirs.id);
-  see(state, HEX.col, HEX.row, EXPLORED);
+  const { state, theirs, uruk } = made;
+  uruk.missions = [{ by: 1, religion: theirs.id, opensTurn: state.turn }];
   bumpRevision(state);
-  return made;
+  return { ...made, key: `mission:${uruk.id}:${theirs.id}` };
 }
 
 describe('a mission on the chart', () => {
-  it('is its own mark at its hex, in its religion’s colour, with one short line for the hover', () => {
-    const { state, theirs } = withMission();
+  it('is its own mark beside its town, in its religion’s colour', () => {
+    const { state, theirs, uruk, key } = withMission();
     const world = spreadWorld(state, 0);
-    expect(world.missions).toHaveLength(1);
-    const mission = world.missions[0]!;
-    const at = chartPoint(state.map.width, world.seam, HEX.col, HEX.row);
-    expect(mission).toEqual({
-      key: KEY,
-      col: HEX.col,
-      row: HEX.row,
-      x: at.x,
-      y: at.y,
-      religion: theirs.id,
-      ink: religionInk(state, theirs),
-      label: `${theirs.name} · ${SPREAD_WORDS.mission}`,
-    });
+    const at = world.towns.find((town) => town.id === uruk.id)!;
+    expect(world.missions).toEqual([
+      {
+        key,
+        town: uruk.id,
+        slot: 0,
+        ours: false,
+        says: 'open',
+        x: at.x,
+        y: at.y,
+        religion: theirs.id,
+        ink: religionInk(state, theirs),
+        label: `${theirs.name} · ${SPREAD_WORDS.mission}`,
+      },
+    ]);
   });
 
-  it('draws a line to each town it presses, its parts the mission’s, and as thick as a town’s line of that much', () => {
-    const { state, theirs } = withMission();
-    const world = spreadWorld(state, 0);
-    const lines = world.lines.filter((line) => line.mission === KEY);
-    expect(lines.length).toBeGreaterThan(0);
-    const each = missionStrength(state, theirs);
-    for (const line of lines) {
-      expect(line.from).toBeNull();
-      expect(line.religion).toBe(theirs.id);
-      expect(line.parts).toEqual([{ source: MISSION_LINE, amount: each }]);
-      expect(line.total).toBe(each);
-      expect(line.key).toBe(`${KEY}>${line.to}:${theirs.id}`);
-    }
-    // Exactly the towns on the chart that the walk says it presses.
-    const pressed = world.towns
-      .filter((town) => {
-        const city = state.cities.find((one) => one.id === town.id)!;
-        return explainPressureBySource(state, city).some((part) => part.source === MISSION_LINE && part.religion === theirs.id);
-      })
-      .map((town) => town.id)
-      .sort();
-    expect(lines.map((line) => line.to).sort()).toEqual(pressed);
-    // A mission's line is drawn by the town lines' own rule for thickness.
-    const chart = buildChart(state);
-    const svg = byClass(chart, 'sp-svg')[0]! as unknown as { innerHTML: string };
-    expect(svg.innerHTML).toContain(`stroke-width:${lineWidth(each)}px`);
-    expect((svg.innerHTML.match(/class="sp-line"/g) ?? []).length).toBe(world.lines.length);
-  });
-
-  it('is named on the pressed town’s card as a mission, not as a town not seen', () => {
-    const { state, theirs, uruk } = withMission();
-    const row = spreadWorld(state, 0).pressure.get(uruk.id)!.find((one) => one.religion === theirs.id)!;
-    expect(row.sources).toEqual([{ from: SPREAD_WORDS.aMission, words: `${MISSION_LINE} ${signedPressure(missionStrength(state, theirs))}` }]);
-  });
-
-  it('is not drawn on ground the seat has never explored, and its pressure is a mission not seen', () => {
-    const { state, theirs, uruk } = withMission();
-    see(state, HEX.col, HEX.row, HIDDEN);
+  it('says how long until it opens', () => {
+    const { state, uruk } = withMission();
+    uruk.missions![0]!.opensTurn = state.turn + 3;
     bumpRevision(state);
+    expect(spreadWorld(state, 0).missions[0]!.label).toContain('opens in 3 turns');
+  });
+
+  it('is named on the town’s card, and draws no line', () => {
+    const { state, theirs, uruk } = withMission();
     const world = spreadWorld(state, 0);
-    expect(world.missions).toEqual([]);
-    expect(world.lines.some((line) => line.mission !== null)).toBe(false);
     const row = world.pressure.get(uruk.id)!.find((one) => one.religion === theirs.id)!;
-    expect(row.sources.map((one) => one.from)).toEqual([SPREAD_WORDS.unseenMission]);
+    expect(row.sources).toContainEqual({
+      from: SPREAD_WORDS.aMission,
+      words: `${MISSION_LINE} ${signedPressure(R.missionStrength)}`,
+    });
+    expect(world.lines.some((line) => line.parts.some((part) => part.source === MISSION_LINE))).toBe(false);
   });
 
-  it('stays its own source when an empire’s borders grow over it: no line comes from that town for it', () => {
-    const { state, theirs, lagash } = withMission();
-    state.tileOwner[tileIndex(state.map, HEX.col, HEX.row)] = lagash.id;
-    bumpRevision(state);
-    const world = spreadWorld(state, 0);
-    expect(world.missions.map((one) => one.key)).toEqual([KEY]);
-    expect(world.lines.some((line) => line.mission === KEY)).toBe(true);
-    expect(world.lines.some((line) => line.from === lagash.id && line.religion === theirs.id)).toBe(false);
-  });
-
-  it('rebuilds the chart when a mission goes up', () => {
-    const { state } = faithTabsWorld();
-    const before = spreadWorld(state, 0).key;
-    const { state: after } = withMission();
-    expect(spreadWorld(after, 0).key).not.toBe(before);
+  it('rebuilds the chart when one is placed', () => {
+    const before = spreadWorld(faithTabsWorld().state, 0).key;
+    expect(spreadWorld(withMission().state, 0).key).not.toBe(before);
   });
 });
 
@@ -148,11 +98,11 @@ describe('the drawing of a mission', () => {
   afterEach(() => undo());
 
   it('is a small cross on a dark disc, unlike a town’s ring and star', () => {
-    const { state, uruk } = withMission();
+    const { state, uruk, key } = withMission();
     const world = spreadWorld(state, 0);
     const mark = drawMissionMark(world.missions[0]!) as unknown as FakeNode;
     expect(mark.className).toBe('sp-mission');
-    expect(mark.dataset.mission).toBe(KEY);
+    expect(mark.dataset.mission).toBe(key);
     expect(mark.attributes['aria-label']).toBe(world.missions[0]!.label);
     expect(mark.props['--ink']).toBe(world.missions[0]!.ink);
     expect(mark.props['--d']).toBe(String(MISSION_MARK_SIZE));
@@ -165,10 +115,10 @@ describe('the drawing of a mission', () => {
   });
 
   it('joins the chart beside the towns, and the hover reads its label', () => {
-    const { state } = withMission();
+    const { state, key } = withMission();
     const chart = buildChart(state);
     const marks = byClass(chart, 'sp-mission');
-    expect(marks.map((one) => one.dataset.mission)).toEqual([KEY]);
+    expect(marks.map((one) => one.dataset.mission)).toEqual([key]);
     const tab = sourceOf('spreadTab.ts');
     expect(tab).toContain("target?.closest?.('.sp-mission')");
     expect(tab).toContain('showTip(mission.label');

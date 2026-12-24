@@ -25,8 +25,8 @@ balance worksheet, sync-tested against the data — is `docs/beliefs.md`.
 | Unit | Called with | Acts |
 |---|---|---|
 | **Augur** | — | **Retired** (`UnitDef.retired`, row kept for replay). Its rites are a town's verbs and its consecration the faith ladder's; `buildError`, `purchaseError` and `consecrateError` all refuse it. |
-| **Prophet** (The High Temple) | faith ladder 120 +60, own ladder | **TWO charges**, priced per act (see below). Both charges: `plantHolySite` (with no faith, founds the religion, raises the site, opens the founding drafts; with a faith, raises a **further** site — see Founding) · `gainBelief` (one belief rung, pool by `nextBeliefPool` — followers to 3, then enhancers to 2, enhancers gated on Theology). One charge: `proclaim`. (The rite over every town left the prophet on 2026-11-26: it is the great rite, see Rites.) |
-| **Apostle** (Theology) | faith ladder 90 +40 | **TWO charges**, movement 4, marker `proclaims`. One charge each: `proclaim` at half a prophet's lump within 10 hexes · `healAdjacent` (25 to every friendly piece on its hex and the six touching it) · `placeRelic` (one per town holding a cathedral). `rules.religion.missionCharges` (1): `buildMission`, a mission on land no empire owns (see Missions). |
+| **Prophet** (The High Temple) | faith ladder 120 +60, own ladder | **TWO charges**, priced per act (see below). Both charges: `plantHolySite` (with no faith, founds the religion, raises the site, opens the founding drafts; with a faith, raises a **further** site — see Founding) · `gainBelief` (one belief rung, pool by `nextBeliefPool` — followers to 3, then enhancers to 2, enhancers gated on Theology). One charge: `openMission` (see Missions). (The rite over every town left the prophet on 2026-11-26: it is the great rite, see Rites.) |
+| **Apostle** (Theology) | faith ladder 90 +40 | **TWO charges**, movement 4, marker `proclaims`. One charge each: `openMission`, a mission in a town (`rules.religion.missionCharges`, see Missions) · `healAdjacent` (25 to every friendly piece on its hex and the six touching it) · `placeRelic` (one per town holding a cathedral). |
 | **Inquisitor** (The Holy Office) | flat 200 faith | Purge: a negative lump vs rival pressure (range 5, `purgeLump` 60; unconverted go to **nobody**) + a standing +2 adjacency aura (the general-aura twin). |
 
 `plantingHandOf` says who may plant what (worker → improvements, great person →
@@ -43,7 +43,6 @@ record and is sync-tested against the data.
 | `foundReligion` | 2 |
 | `plantHolySite` | 2 |
 | `gainBelief` | 2 |
-| `proclaim` | 1 |
 
 - Read in ONE place: `chargeCostOf(state, playerId, verb)` (`religion.ts`). It
   takes the empire because a card may set an act's price for its holder (the
@@ -62,13 +61,13 @@ record and is sync-tested against the data.
   asked on the founding arm only. Both are live figures.
 - The apostle (2 charges) and the inquisitor (1) are unchanged: their acts are
   one charge each, by construction rather than by a data row. The one
-  exception is the apostle's mission (2026-11-27), whose price is
-  `rules.religion.missionCharges`, read by `chargeCostOf`. Under The Abbeys
+  exception is a mission, whose price is `rules.religion.missionCharges` for
+  the prophet and the apostle alike, read by `chargeCostOf`. Under The Abbeys
   (Devotion batch DV7, the `apostlesPlantHolySites` rule) an apostle may also
   raise a further holy site, for an empire that has founded a religion, and it
   pays the planting price, as a prophet does.
 - So a prophet either founds a faith **or** draws a belief and is spent, or it
-  proclaims **twice**.
+  opens **two missions**.
 - Printed by ONE formatter, `chargeCostWords(state, playerId, verb)` → "2
   charges" / "1 charge", on the unit sheet's rows and on the city panel's card
   for a clergy row. The
@@ -358,17 +357,15 @@ part A) added three more:
    (`roadJoinedCities`). A following town both in reach and joined by road
    presses on both lines.
 5. "Trade route": each caravan from a following town.
-6. "Mission": each mission of the religion within `missionRange` presses
-   `missionStrengthPercent` of a town's strength (see Missions).
+6. "Mission": the open mission of the religion in this town presses
+   `missionStrength` (see Missions).
 
 A wonder can add a line. The town's own share changes the total last, in two
 lines: "Resisted", then "Temple".
 
 `explainPressureBySource` is the same walk split by the town each part comes
 from (a holy site's town, a following town, a road's far town, a route's far
-end, a mission's town, a building's town), each with its hex in `from`; a
-mission's `from` is the mission's own hex, and its town is `null` while the hex
-is no empire's. "Resisted" and "Temple" have no source town. `foldPressureBySource` is
+end, a mission's town, a building's town), each with its hex in `from`. "Resisted" and "Temple" have no source town. `foldPressureBySource` is
 its one sum, equal to `pressureTotals` for each religion
 (`test/sim/pressureBySource.test.ts`). The Spread tab reads it; the tide does
 not.
@@ -380,7 +377,7 @@ not.
 | Following capital, percent of a town's strength | `capitalStrengthPercent` | 200 |
 | Following city joined by road (any distance), percent of a town's strength | `roadStrengthPercent` | 25 |
 | Trade route from a following city | `routeStrength` | 3 |
-| Mission in range, percent of a town's strength | `missionRange`/`missionStrengthPercent` | 12 / 50 |
+| Open mission in the town | `missionStrength` | 10 |
 | The town owner's cards on a rival religion ("Resisted") | `rivalPressurePercent` (card rule only; `sources` names the lines it cuts) | 0 |
 | Temple in the city (own faith only) | `templeOwnPercent` | 200 |
 | Wonders | `{ kind: 'pressure', amount, range }` rows | per row |
@@ -420,56 +417,47 @@ not.
 - Taking a belief refreshes the whole empire (`refreshBeliefDerived` —
   register entry).
 
-## Missions (ruled 2026-11-27)
+## Missions (ruled 2026-12-23)
 
-The ruling is `docs/flags.md`, "Playtest notes and rulings of 2026-11-27",
-part A.
+The ruling is `docs/flags.md`, "One pass over all six decks (2026-12-23)". The
+design is `docs/plans/missions-2026-12-23.md`. It replaced two things: Proclaim,
+and the mission of 2026-11-27 that stood on land no empire owned.
 
-- **The act.** An apostle raises a mission on the hex it stands on: the command
-  `buildMission`, gated by `buildMissionError` and done by `buildMissionAt`. It
-  costs `rules.religion.missionCharges` (1) charge.
-- **Where.** On land that no empire owns, not water, not a mountain, with no
-  improvement and no barbarian camp on it (`missionGroundError`). A pillaged
-  work on the hex does not refuse it. A resource does not refuse it either: the
-  mission opens nothing, because it is not a great person's work.
-- **The row.** `mission` in `data/improvements.json`, marked
-  `greatPerson: 'apostle'` so no worker builds it (`isApostleWork`). It pays no
-  yields and is not a great person's work (`isGreatPersonWork`).
-- **Whose religion.** The builder's, stored on the hex as `Tile.missionFaith`
-  and written and cleared only beside `Tile.improvement` by `raiseImprovement`
-  and `razeImprovement`. It cannot be derived: a holy site presses for its
-  hex's owner, but a mission's hex has no owner.
-- **What it presses.** `missionStrengthPercent` (50) of a following town's
-  strength, so 1 at `cityStrength` 2, on every town within `missionRange` (12)
-  hexes, as the "Mission" line (`missionStrength`, `missionSites`). Each
-  mission's figure is floored once; today's figures divide exactly.
-- **What ends it.** A pillage razes it, and no worker can repair it
-  (`repairGroundError`); an apostle can raise a new one. Only a unit of an
-  empire at war with the religion's founder (`religionFounder`), or a
-  barbarian, may pillage it (`missionPillageError`, the user's ruling of
-  2026-11-27: "A civilization at war with you should also be able to pillage
-  the missions"). The founder's own units and an empire at peace with the
-  founder may not. If an empire's borders grow over it, it stays and keeps
-  pressing its builder's religion; a pillage then also needs a war with that
-  empire, and that empire's worker can take it out or build over it. The
-  row's `note` says so in the Compendium.
-- **On the Spread chart.** Each mission on ground the seat has explored is a
-  small cross in its religion's colour at its hex, with its own lines to the
-  towns it presses (`SpreadWorld.missions`, `src/ui/spreadTab.ts`).
-- **The bots** raise one when the apostle stands on ground that takes it, the
-  mission would reach more citizens still to win than a proclamation from the
-  same hex would turn, and some town in reach has citizens to win. An apostle
-  with no relic to leave walks to the best such hex near it.
+- **The act.** `openMission {unitId, cityId}`, by an apostle or a prophet, for
+  `missionCharges` (1). The player picks a town from a list
+  (`src/ui/missionChooser.ts`).
+- **Where.** Any town the empire has explored, its own included, unless the
+  two empires are at war (`missionTownError`). A town holds at most one mission
+  of each religion.
+- **The walk.** The unit walks by itself. `Unit.missionTo` is the errand and
+  the walk is an ordinary march. If the march loses its route, `aimPreachers`
+  plans a new one before the standing orders move. Any other order ends the
+  errand. The mission is placed when the unit is in the town or beside it, and
+  the charge is spent then.
+- **The record.** `City.missions`: who sent it, the religion, and `opensTurn`,
+  an absolute turn. `placeMission` (`missionErrands.ts`) is the one writer.
+- **The opening.** `missionOpenTurns` (10) turns after the unit arrives. The
+  Order Mission Houses takes five off (`pressureRule missionOpenTurns`).
+- **What it presses.** `missionStrength` (10) a turn on its own town and no
+  other. Mission Houses adds 50% in foreign towns (`foreignMissionPercent`).
+- **What it pays.** In another empire's town, while that town follows the
+  religion: `missionFaith` (2) faith, 1 more for every `missionCitizensPerFaith`
+  (5) citizens, and `missionCulture` (1) culture. War with the town's owner
+  stops the pay until peace (`missionPay`). The empire's line is "Missions".
+- **What ends it.** Only razing the town. A capture does not.
+- **The moment.** `missionOpened`, paid in the turn it opens
+  (`runMissionOpenings`; The Pulse of Bells).
+- **On the Spread chart.** A small cross beside the town. The side lists the
+  seat's own missions with what each pays or when it opens.
+- **The bots** open one when there is no relic to leave, no holy site to raise
+  and no belief to draw (`missionChoice`, `src/ai/bot.ts`). They weigh the
+  citizens still to win and the pay against the turns it takes.
 
 ## Lumps (instant, nothing lingers)
 
-- **Proclaim** (prophet charge): `bombRange` 15, `bombLump` 60, temple share
-  taken on the way in (same `templeShare` as the tide), banked then converted
-  on the spot. Reports `CommandResult.proclaimed`; previews via
-  `proclaimPreview`. A bomb converts; a holy site keeps.
-- **Proclaim** (apostle charge): the same act at `apostle.proclaimRange` 10 and
-  `apostle.proclaimPercent` 50 — a *share* of whatever a prophet's lump is worth
-  today, so a retune moves both together.
+- **A card's lump** (`pressLump`): paid at a moment, for example a kill, a founding or a
+  town that turns. The Altar's share is applied first (`templeShare`), then the
+  lump is banked and the citizens turn at once.
 - **Purge** (inquisitor): the negative lump; converts to nobody.
 
 ## A town turns (the conversion moment, Devotion batch DV6)
@@ -496,8 +484,7 @@ feature F of `docs/plans/devotion-themes-triage.md`).
   religion. `City.convertedOn` holds the turn as an absolute stamp, compared
   with `state.turn` and never counted down. So every chain ends.
 - **The cards:** Pentecost presses your religion around the town that turned,
-  as hard as a proclamation (cards that change a proclamation do not change
-  it). The Mass Baptisms pays science and culture the first time a town turns.
+  by 60 within four hexes. The Mass Baptisms pays science and culture the first time a town turns.
   The Lives of the Saints counts the towns that have turned at least once. The
   Mission's commission counts towns turned while it is seated (the
   `foreignCityConverted` tally).

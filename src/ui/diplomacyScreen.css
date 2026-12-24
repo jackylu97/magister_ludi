@@ -162,6 +162,10 @@
     background 90ms;
 }
 
+.dp-door + .dp-door {
+  margin-left: 8px;
+}
+
 .dp-door:hover,
 .dp-door.is-on {
   background: rgba(232, 195, 94, 0.16);
@@ -751,6 +755,25 @@
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* Friendship and alliances: the quiet button above Declare war. */
+.dp-pact-btn {
+  width: 100%;
+  margin-bottom: calc(8 * var(--u));
+  padding: calc(10 * var(--u));
+  border: 1px solid rgba(232, 195, 94, 0.6);
+  border-radius: 4px;
+  background: rgba(22, 19, 24, 0.72);
+  color: var(--y-gold-lit);
+  font-family: var(--face-ui);
+  font-size: var(--size-name);
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.dp-pact-btn:hover {
+  background: rgba(232, 195, 94, 0.16);
 }
 
 .dp-war-btn:hover:not(:disabled) {
@@ -1667,6 +1690,37 @@
   box-shadow: 4px 4px 0 var(--dp-throw);
   color: var(--ink);
   font-family: var(--face-ui);
+}
+
+/* An independent town's row in the panel: the deed's paper, as a button. */
+.dp-town-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  font-size: var(--size-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dp-town-row .dp-deed-turns {
+  grid-column: 2;
+}
+
+.dp-town-row .dp-deed-flow {
+  grid-column: 1;
+}
+
+/* The rows of both side panels stand on the dark ground. */
+#diplomacy-overlay .dp-deals .dp-deed,
+#diplomacy-overlay .dp-deals .dp-deed :is(.dp-deed-name, .dp-town-line, .dp-chip-name, .dp-chip-n, small, em) {
+  color: var(--fg);
+}
+
+#diplomacy-overlay .dp-deals .dp-deed .dp-fig {
+  color: var(--y-gold-lit);
+}
+
+#diplomacy-overlay .dp-town-row:is(:hover, :focus-visible) {
+  border-color: var(--y-gold-lit);
 }
 
 .dp-deed.is-new {

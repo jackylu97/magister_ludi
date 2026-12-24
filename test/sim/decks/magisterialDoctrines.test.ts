@@ -73,7 +73,6 @@ import {
   doctrineBagFor,
   drawDoctrineOffer,
   drawForeignCard,
-  drawHandPositions,
   drawOrderOffer,
   drawRarityFirst,
   describeCard,
@@ -82,7 +81,6 @@ import {
   foreignCardBag,
   ghostCouncilUnderDoctrine,
   orderAtSlotPosition,
-  positionBag,
   rarityFirstOdds,
   rarityOdds,
   recordScalingOccasion,
@@ -1434,7 +1432,7 @@ function handSeat(decks: readonly DeckId[] = TWO_DECKS, tier: Band = 1): { state
   return { state, player };
 }
 
-/** Deals a new hand, as a new draft does: with no hand on the table to keep positions from. */
+/** Deals a new hand, with no hand on the table. */
 function deal(state: GameState, player: Player): OrderOffer {
   delete player.statecraft.pendingOrder;
   return drawOrderOffer(state, player);
@@ -1478,19 +1476,12 @@ describe('The Hospitium', () => {
     const { state, player } = handSeat();
     hold(state, HOSPITIUM);
     const seen = new Set<OrderId>();
+    const pool = eligibleFor(state, player);
     for (let seed = 1; seed <= 1000; seed++) {
       state.rng = makeRng(seed);
-      // Every turn of the cadence, because the rule takes the third position whatever it says.
-      player.statecraft.drafts = 5 + (seed % 4);
       const offer = deal(state, player);
-      expect(offer.positions).toEqual([
-        { kind: 'deck', deck: 'magisterial' },
-        { kind: 'deck', deck: 'dominion' },
-        { kind: 'foreign' },
-      ]);
       expect(offer.options).toHaveLength(3);
-      expect(orderDef(offer.options[0]!).decks).toEqual(['magisterial']);
-      expect(orderDef(offer.options[1]!).decks).toEqual(['dominion']);
+      for (const id of offer.options.slice(0, 2)) expect(pool, id).toContain(id);
       const third = offer.options[2]!;
       const home = orderDef(third).decks;
       expect(home.length, third).toBeGreaterThan(0);
@@ -1501,17 +1492,6 @@ describe('The Hospitium', () => {
     // More than a fixed card: the bag is spread over the decks the seat does not hold.
     const homes = new Set([...seen].flatMap((id) => orderDef(id).decks));
     expect(homes.size).toBeGreaterThan(1);
-  });
-
-  it('leaves the cadence alone for a seat that does not hold it', () => {
-    const { state, player } = handSeat();
-    expect(drawHandPositions(state, player, 1)[2]).toEqual({ kind: 'generic' });
-    expect(drawHandPositions(state, player, 2)[2]).toEqual({ kind: 'cross' });
-    expect(drawHandPositions(state, player, 4)[2]).toEqual({ kind: 'deck', deck: 'magisterial' });
-    hold(state, HOSPITIUM);
-    for (const draft of [1, 2, 3, 4]) {
-      expect(drawHandPositions(state, player, draft)[2]).toEqual({ kind: 'foreign' });
-    }
   });
 
   it('deals by the deal’s own gates: a card the seat holds, or of another band, never comes', () => {
@@ -1528,12 +1508,11 @@ describe('The Hospitium', () => {
     expect(new Set(foreignCardBag(state, player).map((id) => orderDef(id).band))).toEqual(new Set([orderDef(keep).band]));
   });
 
-  it('falls back to the seat’s own cards when the foreign bag is empty, and keeps the position', () => {
+  it('falls back to the seat’s own cards when the foreign bag is empty', () => {
     const { state, player } = handSeat();
     hold(state, HOSPITIUM);
     narrowForeignBagTo(state, player);
     const offer = deal(state, player);
-    expect(offer.positions![2]).toEqual({ kind: 'foreign' });
     expect(offer.options).toHaveLength(3);
     expect(eligibleFor(state, player)).toContain(offer.options[2]);
     expect(new Set(offer.options).size).toBe(3);
@@ -1550,28 +1529,17 @@ describe('The Hospitium', () => {
     expect(state.rng.state).toBe(plain.state.rng.state);
   });
 
-  it('keeps the position through a reroll, and a hand dealt before it keeps its own', () => {
+  it('holds through a reroll, and a hand dealt before the Doctrine rerolls under it', () => {
     const { state, player } = handSeat();
     know(state, REROLL_DOOR);
     player.faithPool = 5_000;
-    hold(state, HOSPITIUM);
     player.statecraft.pendingOrder = deal(state, player);
-    const before = player.statecraft.pendingOrder.positions;
-    expect(applyCommand(state, { type: 'rerollOffer', playerId: 0 }).ok).toBe(true);
-    const after = player.statecraft.pendingOrder!;
-    expect(after.positions).toEqual(before);
-    expect(foreignCardBag(state, player)).toContain(after.options[2]);
-
-    // A hand on the table when the Doctrine is taken: a redraw asks what it asked.
-    const old = handSeat();
-    know(old.state, REROLL_DOOR);
-    old.player.faithPool = 5_000;
-    old.player.statecraft.pendingOrder = deal(old.state, old.player);
-    const asked = old.player.statecraft.pendingOrder.positions;
-    expect(asked![2]!.kind).not.toBe('foreign');
-    hold(old.state, HOSPITIUM);
-    expect(applyCommand(old.state, { type: 'rerollOffer', playerId: 0 }).ok).toBe(true);
-    expect(old.player.statecraft.pendingOrder!.positions).toEqual(asked);
+    expect(foreignCardBag(state, player)).not.toContain(player.statecraft.pendingOrder.options[2]);
+    hold(state, HOSPITIUM);
+    for (let n = 0; n < 2; n++) {
+      expect(applyCommand(state, { type: 'rerollOffer', playerId: 0 }).ok).toBe(true);
+      expect(foreignCardBag(state, player)).toContain(player.statecraft.pendingOrder!.options[2]);
+    }
   });
 
   it('changes nothing for a rainbow seat: the same hands, and the same rolls', () => {
@@ -1580,10 +1548,7 @@ describe('The Hospitium', () => {
     hold(state, HOSPITIUM);
     expect(foreignCardBag(state, player)).toEqual([]);
     for (let n = 0; n < 40; n++) {
-      player.statecraft.drafts = 5 + (n % 4);
-      twin.player.statecraft.drafts = 5 + (n % 4);
       const hand = deal(state, player);
-      expect(hand.positions!.some((position) => position.kind === 'foreign')).toBe(false);
       expect(hand).toEqual(deal(twin.state, twin.player));
       expect(state.rng.state).toBe(twin.state.rng.state);
     }
@@ -1622,7 +1587,7 @@ describe('The Hospitium', () => {
     expect(copy.rng.state).toBe(state.rng.state);
   });
 
-  it('teaches the bots’ view of the next hand, and of a hand on the table', () => {
+  it('teaches the bots’ view of the next hand', () => {
     const { state, player } = handSeat();
     const ordinary = expectedHandBags(state, player);
     hold(state, HOSPITIUM);
@@ -1631,15 +1596,10 @@ describe('The Hospitium', () => {
     expect(bags[0]).toEqual(ordinary[0]);
     expect(bags[1]).toEqual(ordinary[1]);
     expect(bags[2]).toEqual(foreignCardBag(state, player));
-    expect(bags[2]).toEqual(positionBag(foreignCardBag(state, player), { kind: 'foreign' }, player.decks));
     // The two answers the price asks for, whatever the seat holds.
     expect(expectedHandBags(state, player, false)).toEqual(ordinary);
     expect(expectedHandBags(state, player, true)).toEqual(bags);
-    // An ordinary hand on the table: the bots read what it asked.
-    player.statecraft.pendingOrder = { options: [], positions: [{ kind: 'generic' }] };
-    expect(expectedHandBags(state, player)[0]!.every((id) => orderDef(id).decks.length === 0)).toBe(true);
-    // A foreign bag with nothing left falls back to the union, as the deal does.
-    delete player.statecraft.pendingOrder;
+    // A foreign bag with nothing left falls back to the pool, as the deal does.
     narrowForeignBagTo(state, player);
     expect(expectedHandBags(state, player)[2]).toEqual(eligibleFor(state, player));
   });
@@ -1658,34 +1618,25 @@ describe('The Jinshi', () => {
     for (const rarity of ['common', 'uncommon', 'rare'] as const) {
       expect(bag.some((id) => orderDef(id).rarity === rarity), rarity).toBe(true);
     }
-    expect(rarityOdds(0, 100)).toEqual({ common: 60, uncommon: 30, rare: 20 });
-    const odds = rarityFirstOdds(bag, 0, 100);
+    expect(rarityOdds(100)).toEqual({ common: 60, uncommon: 30, rare: 20 });
+    const odds = rarityFirstOdds(bag, 100);
     expect(oddsOfRung(odds, 'common')).toBeCloseTo(60 / 110, 8);
     expect(oddsOfRung(odds, 'uncommon')).toBeCloseTo(30 / 110, 8);
     expect(oddsOfRung(odds, 'rare')).toBeCloseTo(20 / 110, 8);
     expect(odds.reduce((sum, { chance }) => sum + chance, 0)).toBeCloseTo(1, 8);
     // The bare table is untouched.
-    expect(rarityOdds(0)).toEqual({ common: 60, uncommon: 30, rare: 10 });
-  });
-
-  it('lets the pity still move points: a pass moves them, and the rise doubles what the rung holds', () => {
-    expect(rarityOdds(1, 100)).toEqual({ common: 45, uncommon: 40, rare: 30 });
-    expect(rarityOdds(2, 100)).toEqual({ common: 30, uncommon: 50, rare: 40 });
-    // Common's floor still bounds the shift.
-    expect(rarityOdds(50, 100).common).toBe(0);
-    expect(rarityOdds(50, 100).rare).toBeCloseTo(rarityOdds(50).rare * 2, 8);
-    expect(rarityOdds(4, 100).rare).toBeGreaterThan(rarityOdds(3, 100).rare);
+    expect(rarityOdds()).toEqual({ common: 60, uncommon: 30, rare: 10 });
   });
 
   it('agrees with the draw: `rarityFirstOdds` is what `drawRarityFirst` samples', () => {
     const { state, player } = handSeat(['magisterial', 'dominion'], 2);
     const bag = eligibleFor(state, player);
-    for (const [skips, rarePercent] of [[0, 100], [2, 100], [0, 0]] as const) {
-      const odds = rarityFirstOdds(bag, skips, rarePercent);
+    for (const rarePercent of [100, 0]) {
+      const odds = rarityFirstOdds(bag, rarePercent);
       const draws: OrderId[] = [];
-      for (let n = 0; n < 8000; n++) draws.push(drawRarityFirst(state, bag, skips, rarePercent)!);
+      for (let n = 0; n < 8000; n++) draws.push(drawRarityFirst(state, bag, rarePercent)!);
       for (const rarity of ['common', 'uncommon', 'rare'] as const) {
-        expect(Math.abs(rungShare(draws, rarity) - oddsOfRung(odds, rarity)), `${skips} ${rarity}`).toBeLessThan(0.025);
+        expect(Math.abs(rungShare(draws, rarity) - oddsOfRung(odds, rarity)), `${rarePercent} ${rarity}`).toBeLessThan(0.025);
       }
     }
   });
@@ -1703,7 +1654,7 @@ describe('The Jinshi', () => {
     const { state, player } = handSeat(['magisterial', 'dominion'], 2);
     const twin = handSeat(['magisterial', 'dominion'], 2);
     hold(state, JINSHI);
-    const own = positionBag(eligibleFor(state, player), { kind: 'deck', deck: 'magisterial' }, player.decks);
+    const own = eligibleFor(state, player);
     const held: OrderId[] = [];
     const plain: OrderId[] = [];
     for (let seed = 1; seed <= 4000; seed++) {
@@ -1712,8 +1663,8 @@ describe('The Jinshi', () => {
       held.push(deal(state, player).options[0]!);
       plain.push(deal(twin.state, twin.player).options[0]!);
     }
-    expect(Math.abs(rungShare(held, 'rare') - oddsOfRung(rarityFirstOdds(own, 0), 'rare'))).toBeLessThan(0.03);
-    expect(Math.abs(rungShare(plain, 'rare') - oddsOfRung(rarityFirstOdds(own, 0), 'rare'))).toBeLessThan(0.03);
+    expect(Math.abs(rungShare(held, 'rare') - oddsOfRung(rarityFirstOdds(own), 'rare'))).toBeLessThan(0.03);
+    expect(Math.abs(rungShare(plain, 'rare') - oddsOfRung(rarityFirstOdds(own), 'rare'))).toBeLessThan(0.03);
     expect(held).toEqual(plain);
   });
 
@@ -1727,7 +1678,7 @@ describe('The Jinshi', () => {
       state.rng = makeRng(seed);
       thirds.push(deal(state, player).options[2]!);
     }
-    expect(Math.abs(rungShare(thirds, 'rare') - oddsOfRung(rarityFirstOdds(bag, 0), 'rare'))).toBeLessThan(0.03);
+    expect(Math.abs(rungShare(thirds, 'rare') - oddsOfRung(rarityFirstOdds(bag), 'rare'))).toBeLessThan(0.03);
   });
 
   it('does not change The Cabinet of Curiosities’ draw', () => {

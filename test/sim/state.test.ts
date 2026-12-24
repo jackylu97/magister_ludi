@@ -707,7 +707,8 @@ describe("the research queue field", () => {
     // 286: town buildings for each age, the Altar and the Festival Court
     // renames, and no building needs another (the rulings of 2026-12-21).
     // 288: a Reform opens the next tier, and the draft count no longer does.
-    expect(SCHEMA_VERSION).toBe(288);
+    // 290: missions in towns. 291: independent towns. 292: friendship and alliances.
+    expect(SCHEMA_VERSION).toBe(292);
   });
 });
 

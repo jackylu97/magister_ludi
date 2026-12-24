@@ -49,7 +49,6 @@ import { unitDef } from '../../../src/sim/unitData';
 import { type Game } from '../../../src/sim/game';
 import { type GameState, type Player, bumpRevision, playerById } from '../../../src/sim/state';
 import {
-  type HandPosition,
   dealtBandOf,
   deckPoolOf,
   describeCard,
@@ -391,8 +390,6 @@ function dealt(state: GameState, player: Player, hands: number): OrderId[] {
     player.statecraft.tier = Math.min(4, Math.floor((n - 1) / 6)) as Band;
     delete player.statecraft.pendingOrder;
     const offer = drawOrderOffer(state, player);
-    expect(offer.positions, `hand ${n}`).toBeDefined();
-    for (const position of offer.positions as HandPosition[]) expect(position).toBeDefined();
     seen.push(...offer.options);
   }
   return seen;

@@ -1,3 +1,6 @@
+import { type ResourceId } from './resourceData';
+import { seatIndependents } from './independentSeats';
+import { type IndependentId } from './independentData';
 import type { GreatWorkProgress, GreatWorkEvent, WorkYield } from './greatWorkData';
 import type { ChronicleRow } from './chronicle';
 import { addWagerCount, wagerSetupCopy, type WagerSetup, type WagerBook } from './wagerMilestoneData';
@@ -97,6 +100,7 @@ import type { Truce, WarState } from "./wars";
 // `deals.ts` keeps the same bargain, and for the same reason: it imports values
 // from this module, so the two shapes it names here arrive type-only.
 import type { DealProposal, DealState } from "./deals";
+import type { Pact, PactProposal } from "./pacts";
 import {
   type PlayerStatecraft,
   newPlayerStatecraft,
@@ -802,7 +806,24 @@ import {
 // Version 288. A Reform opens the next tier, and the draft count no longer does
 // (`docs/plans/draft-reform-2026-12-23.md`). Draft prices changed, so an earlier
 // log deals different hands.
-export const SCHEMA_VERSION = 288;
+// Version 289. A hand is dealt from one pool, and Pass is gone (the user,
+// 2026-12-23, `docs/plans/draft-reform-2026-12-23.md`). The command
+// `skipOrderOffer` and the field `PlayerStatecraft.orderSkips` are removed, and
+// `OrderOffer.positions` with them. An earlier log deals different hands and may
+// hold a command this build does not know. Start a new game. Nothing is migrated.
+// Version 290. A mission stands in a town (`City.missions`), an apostle walks to
+// it by itself (`Unit.missionTo`), and Proclaim is gone
+// (`docs/plans/missions-2026-12-23.md`). The command `openMission` replaces
+// `proclaim` and `buildMission`, and `Tile.missionFaith` is removed. Start a new
+// game. Nothing is migrated.
+// Version 291. Independent towns (`docs/plans/independent-towns-2026-12-23.md`).
+// `GameConfig.independents` places them, each has a seat of its own
+// (`Player.independent`), and `GameState.independents` holds their quests and
+// patrons. Start a new game. Nothing is migrated.
+// Version 292. Friendship and alliances (`docs/plans/alliances-2026-12-23.md`):
+// `GameState.pacts` and `GameState.pactProposals`. Start a new game. Nothing is
+// migrated.
+export const SCHEMA_VERSION = 292;
 
 /**
  * One effect that expires on a city or a unit
@@ -1273,6 +1294,8 @@ export interface Player {
    * habit back would be an empire the card stopped paying.
    */
   goldSpent: number;
+  /** City projects finished by this empire's towns. Absent before the first. An independent town's quest counts it. */
+  projectsCompleted?: number;
   /** Purchases still count after their town changes hands. */
   buildingsBoughtWithGold?: number;
   buildingsBoughtWithFaith?: number;
@@ -1343,6 +1366,13 @@ export interface Player {
    * fog. Those are the rules it exists to be inside.
    */
   barbarian: boolean;
+  /**
+   * The independent town this seat stands for, or absent. Such a seat also has
+   * `barbarian: true`, which means "not an empire" wherever a sweep asks it:
+   * it is in no roster, scores nothing, researches nothing and never holds up
+   * the turn. `isBarbarian` answers for the raiders alone.
+   */
+  independent?: IndependentId;
   /**
    * A claimed ruin or village whose boon has not been chosen yet, or the key is
    * **absent** — which it is for every player almost all of the time.
@@ -2429,6 +2459,13 @@ export interface Unit {
    */
   autoExplore?: true;
   /**
+   * The town this apostle or prophet is walking to, to open a mission there, or
+   * the key is absent. The unit marches by itself and opens the mission when it
+   * stands beside the town (`missionErrands.ts`). Any other accepted order ends
+   * the errand, in `applyCommand`'s one seam, as it ends `autoExplore`.
+   */
+  missionTo?: number;
+  /**
    * **The experience this unit has earned in combat** (batch WC3,
    * `docs/flags.md` (rrrrrr) part 3), or the key is absent until it earns any.
    *
@@ -2645,6 +2682,58 @@ export type PurchaseCurrency = 'faith' | 'gold' | 'culture';
  * which is what makes "going to war does not remove these posts" true without a
  * clause anywhere saying so.
  */
+export interface Mission {
+  /** The empire that sent it, and the one it pays. A player id. */
+  by: number;
+  /** The religion it presses. */
+  religion: ReligionId;
+  /**
+   * The absolute turn it opens on. Before that it presses nothing and pays
+   * nothing. Written once, when the preacher arrives.
+   */
+  opensTurn: number;
+}
+
+/**
+ * What an independent town asks of one player. `had` is the count when the
+ * quest was shown, so only what the player does afterwards meets it.
+ */
+export type TownQuest =
+  | { kind: 'camp'; col: number; row: number; had: number }
+  | { kind: 'route' }
+  | { kind: 'tech'; tech: TechId }
+  | { kind: 'building'; building: BuildingId }
+  | { kind: 'wonder'; had: number }
+  | { kind: 'project'; had: number }
+  | { kind: 'greatPerson'; had: number }
+  | { kind: 'luxury'; resource: ResourceId };
+
+/** One player's standing in one independent town. Written from the turn they meet. */
+export interface IndependentCourt {
+  by: number;
+  /** Quests finished here. Each is an envoy for the rest of the game, unless the player attacks the town. */
+  quests: number;
+  quest?: TownQuest;
+  /** The absolute turn the next quest may be shown on, after one is finished. */
+  nextQuestTurn?: number;
+  /** The absolute turn this player last struck the town. Read only while the two are at war. */
+  attackedTurn?: number;
+}
+
+/** A town that belongs to nobody (`independents.ts`). Its row in the data gives its name, yield and bonus. */
+export interface IndependentTown {
+  /** The seat that owns the town and its two units. A player id. */
+  seat: number;
+  cityId: number;
+  row: IndependentId;
+  /** The age its size and its garrison were last set for. */
+  age: number;
+  /** The player who holds the town's bonus. Stored, because on a tie the present patron stays. */
+  patron?: number;
+  /** One entry for each player who has met the town, in seat order. */
+  courts: IndependentCourt[];
+}
+
 export interface CommercialPost {
   /** Whose post it is. A player id, never an index into anything. */
   by: number;
@@ -3009,6 +3098,14 @@ export interface City {
    */
   posts?: CommercialPost[];
   /**
+   * The missions in this town, at most one of each religion, or the key is
+   * **absent** on a town with none (`docs/plans/missions-2026-12-23.md`). In the
+   * order the preachers arrived. A mission stays when the town changes hands, and
+   * goes only with the town. The one writer is `placeMission`
+   * (`missionErrands.ts`).
+   */
+  missions?: Mission[];
+  /**
    * The turn this town last bought a unit, in any currency, or the key is
    * **absent** on a town that never has (user, 2026-08-28 playtest: "cities can
    * only purchase a single unit per turn"; and the ruling of 2026-11-23,
@@ -3072,8 +3169,7 @@ export interface City {
    *
    * **Two routines fill it and they share one converter** (`bankPressure`,
    * `religion.ts`): the `spreadReligion` phase (the tide), and `pressLump`,
-   * which presses a lump at once. A lump comes from a proclamation by a
-   * prophet or an apostle, or from a card's grant at a moment (The Crusade's
+   * which presses a lump at once. A lump comes from a card's grant at a moment (The Crusade's
    * kill, The Parishes' founding, Pentecost's conversion).
    */
   pressureBank?: Partial<Record<ReligionId, number>>;
@@ -3733,6 +3829,12 @@ export interface GameConfig {
    */
   barbarians?: boolean;
   /**
+   * Place independent towns, one for each player
+   * (`docs/plans/independent-towns-2026-12-23.md`). Off unless asked, for
+   * `barbarians`' reason, and the game asks.
+   */
+  independents?: boolean;
+  /**
    * Deal only the cards of the small playtest set (`OrderDef.small`). Absent
    * means the full decks. It is in the config so that a save replays to the
    * same hands. The lists are `docs/plans/small-decks-lists-2026-12-13.md`.
@@ -3855,6 +3957,11 @@ export interface GameState {
    * it, which is every world whose config did not ask for them.
    */
   camps: BarbarianCamp[];
+  /**
+   * The towns that still belong to nobody, in the order they were placed, or
+   * absent in a game without them. A town that falls leaves the list.
+   */
+  independents?: IndependentTown[];
   /**
    * Every wonder that has been built, **in the order they were claimed**.
    *
@@ -4017,6 +4124,10 @@ export interface GameState {
    * (`cancelDealsBetween`) for the reason a war takes its peace offers with it.
    */
   dealProposals: DealProposal[];
+  /** The friendships in force, each with its alliance if it has one (`pacts.ts`). */
+  pacts: Pact[];
+  /** Friendships and alliances asked for and not answered yet. */
+  pactProposals: PactProposal[];
   /**
    * The Bead Race — the decks, the hands, the world's register and its clock.
    * See `BeadTable`, and design ledger Entry VI for why there is one victory
@@ -4149,6 +4260,7 @@ export function normalizeConfig(config: GameConfig): GameConfig {
   // the wild existed. `false` and absent are the same world and must serialise
   // the same way.
   if (config.barbarians === true) normalized.barbarians = true;
+  if (config.independents === true) normalized.independents = true;
   if (config.smallDecks === true) normalized.smallDecks = true;
   if (config.tier !== undefined) {
     if (!isDifficultyTier(config.tier)) throw new Error(`Unknown difficulty tier ${String(config.tier)}`);
@@ -4391,6 +4503,8 @@ export function newGame(config: GameConfig): GameState {
     truces: [],
     deals: [],
     dealProposals: [],
+    pacts: [],
+    pactProposals: [],
     // Bead grants use no shuffled deck, so this starts without an RNG draw.
     beads: newBeadTable(),
     // **The first census is on the calendar before the first piece is placed**
@@ -4418,6 +4532,10 @@ export function newGame(config: GameConfig): GameState {
   // nobody's — but seated *nothing*, leaving an ownerIndex the roster never
   // filled. Appended here it costs the real seats nothing at all.
   if (normalized.barbarians === true) seatBarbarians(state);
+  // After the wild, so the wild's seat keeps the id it has in a game without towns.
+  if (normalized.independents === true) {
+    seatIndependents(state, chooseStartPositionsFor(state.map, normalized.players), state.rng);
+  }
   // The opening scouting report. `createUnit` has already refreshed each seat as
   // its pieces landed, but a seat whose roster is empty — a scenario, a future
   // spectator — would otherwise start with no grid computed at all, and a state
@@ -4478,9 +4596,17 @@ function placeStartingUnits(state: GameState, seats: readonly PlayerSpec[]): voi
  * forecast says who is being fought.
  */
 function seatBarbarians(state: GameState): void {
+  seatOutsider(state, "Barbarians", "#7a1f2b");
+}
+
+/**
+ * Appends a seat that is not an empire: the wild, or one independent town. The
+ * two differ in what the caller writes on the seat afterwards.
+ */
+export function seatOutsider(state: GameState, name: string, color: string): Player {
   const player: Player = {
     id: state.players.length,
-    name: "Barbarians",
+    name,
     // The simulation never interprets a colour (see `PlayerSpec`); the diorama
     // maps this one onto `palette.wildRed` in `data/view3d.json`, and every
     // panel that prints a seat's ink — a camp's banner, the info card, the
@@ -4489,7 +4615,7 @@ function seatBarbarians(state: GameState): void {
     // to be read as another empire's (user, 2026-09-08). The red is the *base*
     // now and the rim is nobody's; changing the value here is a config change
     // and moves no outcome, because nothing in `src/sim/` ever reads it.
-    color: "#7a1f2b",
+    color,
     isHuman: false,
     gold: 0,
     sciencePool: 0,
@@ -4546,6 +4672,7 @@ function seatBarbarians(state: GameState): void {
   state.turnEnded.push(true);
   state.visibility.push(newVisibilityGrid(state.map.tiles.length));
   state.citySightings.push([]);
+  return player;
 }
 
 // --- accessors --------------------------------------------------------------
@@ -4999,6 +5126,7 @@ export function captureUnit(
   bumpEconomy(state);
   unit.movesLeft = 0;
   delete unit.path;
+  delete unit.missionTo;
   breakFortify(unit);
   wakeUnit(unit);
   // **Off the payroll, for ever** (the maintenance ruling, 2026-08-28). A piece
@@ -5571,17 +5699,23 @@ export function realPlayers(state: GameState): Player[] {
   return state.players.filter((player) => !player.barbarian);
 }
 
-/** The wild's seat, or `undefined` in a world that has none. */
+/** The wild's seat, or `undefined` in a world that has none. An independent town is not the wild. */
 export function barbarianPlayer(state: GameState): Player | undefined {
   for (const player of state.players) {
-    if (player.barbarian) return player;
+    if (player.barbarian && player.independent === undefined) return player;
   }
   return undefined;
 }
 
 /** Is this id the wild's? False for an id that names nobody. */
 export function isBarbarian(state: GameState, playerId: number): boolean {
-  return playerById(state, playerId)?.barbarian === true;
+  const player = playerById(state, playerId);
+  return player?.barbarian === true && player.independent === undefined;
+}
+
+/** Is this the seat of an independent town? False for an id that names nobody. */
+export function isIndependentSeat(state: GameState, playerId: number): boolean {
+  return playerById(state, playerId)?.independent !== undefined;
 }
 
 /**

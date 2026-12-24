@@ -1,5 +1,8 @@
 # Deck design — what each deck is for
 
+> **Partly deprecated, 2026-12-23.** `docs/card-design.md` replaces the general card rules in this file: "Card design principles", the four roles of "Direction, 2026-10-20", and the notes on commissions and on how cards combine. Where the two disagree, `docs/card-design.md` wins. The sections on each deck, on the pairs of decks and on the improvement families still hold.
+
+
 **Design draft, 2026-10-01.** The determinations below come from a design conversation with the user. They sit above the per-deck sheets in this folder: the sheets list cards, and this file says what those cards are meant to add up to. Where this file and `docs/six-decks-first-cut.md` disagree, this file is the newer decision. The most important difference is that the first-cut doc required every deck to cover every need on its own; that rule is replaced here.
 
 Items marked *(proposal)* are suggestions that have not been agreed yet. Everything else was agreed in conversation.

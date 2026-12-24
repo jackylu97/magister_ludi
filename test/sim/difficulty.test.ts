@@ -141,13 +141,13 @@ describe('beta difficulty', () => {
     expect(unitProductionCost(state, 1, 'warrior')).toBe(unit);
   });
 
-  it('uses the human rarity table before applying skip pity and rare-card bonuses', () => {
+  it('uses the human rarity table before applying rare-card bonuses', () => {
     const state = newGame({ ...config, tier: 5 });
     const rival = state.players[0]!;
     const human = state.players[1]!;
-    expect(rarityOdds(0, 0, humanOrderRarity(state, human))).toEqual({ common: 75, uncommon: 20, rare: 5 });
-    expect(rarityOdds(0, 0, humanOrderRarity(state, rival))).toEqual({ common: 60, uncommon: 30, rare: 10 });
-    expect(rarityOdds(1, 100, humanOrderRarity(state, human))).toEqual({ common: 60, uncommon: 30, rare: 20 });
+    expect(rarityOdds(0, humanOrderRarity(state, human))).toEqual({ common: 75, uncommon: 20, rare: 5 });
+    expect(rarityOdds(0, humanOrderRarity(state, rival))).toEqual({ common: 60, uncommon: 30, rare: 10 });
+    expect(rarityOdds(100, humanOrderRarity(state, human))).toEqual({ common: 75, uncommon: 20, rare: 10 });
     const same = newGame({ ...config, tier: 4 });
     expect(drawOrderOffer(state, rival)).toEqual(drawOrderOffer(same, same.players[0]!));
     expect(drawOrderOffer(state, human)).not.toEqual(drawOrderOffer(same, same.players[1]!));

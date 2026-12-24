@@ -33,8 +33,14 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * standard turn moved from 113 to 95 and the window is turns 95 to 99.
  * With a single government hand at each milestone, the first Projection
  * begins on turn 111. Record turns 108 and 112 to cover its start.
+ * After missions, the one-pool draft and friendships (2026-12-23), seat 0
+ * begins its Projection on turn 113 and wins on turn 120, so the standard turn
+ * moved from 108 to 111 and the window is turns 111 to 115.
+ * After an empire could answer a friendship from one it had not met (the same
+ * day), seat 2 wins on turn 105. A Projection takes seven turns, so it begins on
+ * turn 98, the turn moved from 111 to 95 and the window is turns 95 to 99.
  */
-export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 108 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 95 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

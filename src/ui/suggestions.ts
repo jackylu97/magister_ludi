@@ -67,7 +67,7 @@ import {
   resourceYield,
 } from '../sim/resourceData';
 import { RULES } from '../sim/rulesData';
-import { type City, type GameState, type Player, type QueueItem, type Unit, citiesOf, cityReligion, playerById } from '../sim/state';
+import { type City, type GameState, type Player, type QueueItem, type Unit, citiesOf, cityReligion, playerById, isBarbarian } from '../sim/state';
 import { cityScopeAdmits, indefinite, ref, stripRefs } from '../sim/statecraft';
 import { type OrderId, isOrderId, orderDef } from '../sim/statecraftData';
 import { buildError, gatingTech, isUnlocked, researchExpansion, researchPlan } from '../sim/tech';
@@ -805,7 +805,7 @@ function townCandidates(
     const enemy = enemyInSight(state, seat, city);
     const soldier = enemy === null ? null : strongestQueueable(view, city);
     if (enemy !== null && soldier !== null) {
-      const who = playerById(state, enemy.ownerId)?.barbarian === true ? 'a barbarian' : 'an enemy';
+      const who = isBarbarian(state, enemy.ownerId) ? 'a barbarian' : 'an enemy';
       out.push({
         value: {
           kind: 'arms',

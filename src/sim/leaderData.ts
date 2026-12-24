@@ -786,6 +786,7 @@ export function seatName(state: GameState, playerId: number): string {
 export function seatPeople(state: GameState, playerId: number): string {
   const player = state.players[playerId];
   if (!player) return UNNAMED_SEAT;
+  if (player.independent !== undefined) return `people of ${player.name}`;
   return player.leader === undefined ? player.name : leaderDef(player.leader).people;
 }
 

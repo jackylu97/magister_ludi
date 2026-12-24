@@ -132,6 +132,15 @@
     },
     "lossWindowTurns": 20
   },
+  "pacts": {
+    "friendshipTurns": 20,
+    "turnsBeforeAlliance": 10,
+    "offerTurns": 10,
+    "tradeGoldPerRoute": 4,
+    "learningSciencePercent": 25,
+    "culturePerWork": 2,
+    "faithMissionMultiple": 2
+  },
   "barbarians": {
     "firstCampTurn": 6,
     "campEveryTurns": 3,
@@ -398,12 +407,13 @@
     "capitalStrengthPercent": 200,
     "roadStrengthPercent": 25,
     "routeStrength": 3,
-    "missionRange": 12,
-    "missionStrengthPercent": 50,
+    "missionStrength": 10,
+    "missionOpenTurns": 10,
+    "missionFaith": 2,
+    "missionCitizensPerFaith": 5,
+    "missionCulture": 1,
     "missionCharges": 1,
     "templeOwnPercent": 200,
-    "bombRange": 15,
-    "bombLump": 60,
     "purgeRange": 5,
     "purgeLump": 60,
     "inquisitorAuraStrength": 2,
@@ -415,8 +425,7 @@
     "prophetCosts": {
       "foundReligion": 2,
       "plantHolySite": 2,
-      "gainBelief": 2,
-      "proclaim": 1
+      "gainBelief": 2
     }
   },
   "offers": {

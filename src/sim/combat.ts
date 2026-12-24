@@ -1,3 +1,4 @@
+import { endIndependence, noteTownAttacked } from './independents';
 import { removeUnfinishedWork } from './greatWorkLedger';
 import { greatWorkYield } from './greatWork';
 import { breakProjection, settleCaptureBeads } from './greatWork';
@@ -2742,6 +2743,8 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
   // city both end this function owned by the attacker, and the empire that just
   // *lost* them is the one whose map most needs redrawing.
   const defenderOwnerBefore = target.unit?.ownerId ?? target.city?.ownerId ?? null;
+  // A blow at an independent town, or at its garrison, puts its peace off.
+  if (defenderOwnerBefore !== null) noteTownAttacked(state, attacker.ownerId, defenderOwnerBefore);
   /**
    * And the same reading for a town taken at the **garrison** beat, where the
    * thing that changed hands is not the thing that was aimed at (4b below).
@@ -2801,7 +2804,7 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
       'kill',
       tile,
       {
-        vsBarbarians: playerById(state, fromOwnerId)?.barbarian === true,
+        vsBarbarians: isBarbarian(state, fromOwnerId),
         rivalId: fromOwnerId,
         actor: attacker.type,
         strength: fallenStrength(caravan),
@@ -2896,7 +2899,7 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
       if (!isBarbarian(state, defender.ownerId)) wakeInTrench(defender);
       if (defender.hp <= 0) {
         const fallenOwner = defender.ownerId;
-        const fromWild = playerById(state, fallenOwner)?.barbarian === true;
+        const fromWild = isBarbarian(state, fallenOwner);
         // **Wolf-Mother's Pact: a barbarian you kill joins you at full
         // health.** The blow lands exactly as it always did — the roll, the
         // damage, the counter — and only the *disposal* changes, which is why
@@ -3046,7 +3049,7 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
         'kill',
         tile,
         {
-          vsBarbarians: playerById(state, fallenOwner)?.barbarian === true,
+          vsBarbarians: isBarbarian(state, fallenOwner),
           rivalId: fallenOwner,
           strength: fallenStrength(attacker),
           // The unit killed by the counter-blow (Dominion batch D5).
@@ -3567,6 +3570,9 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
     const religion = heldReligions(state, ownerId)[0];
     if (religion) pressLump(state, religion, city, 0, 0, undefined, true);
   }
+  // An independent town's record goes before it changes hands, so every
+  // player's envoys there end and no patron outlives it.
+  endIndependence(state, loser);
   handOverCity(state, city, ownerId, true);
   // A fraction of the **new** maximum, which is the same maximum as the old one
   // — buildings survive a capture, so the walls a conqueror inherits are the
@@ -3692,7 +3698,7 @@ function tallyFall(state: GameState, killerId: number | null, fallenId: number):
   if (killer && killer.barbarian !== true) {
     killer.enemiesKilled = (killer.enemiesKilled ?? 0) + 1;
   }
-  if (fallen?.barbarian === true) return;
+  if (isBarbarian(state, fallenId)) return;
   if (killer) killer.unitsKilled += 1;
 }
 
@@ -3850,7 +3856,7 @@ export function siegeField(state: GameState, ownerId: number): SiegeField {
   // holds ground for every other purpose in the game and denies nothing here.
   const besiegers = new Set<number>();
   for (const player of state.players) {
-    if (player.id === ownerId) continue;
+    if (player.id === ownerId || player.independent !== undefined) continue;
     if (techsGrant(player.techsResearched, 'siege')) besiegers.add(player.id);
   }
   if (besiegers.size === 0) return { held, denied };

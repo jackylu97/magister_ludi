@@ -32,7 +32,7 @@ import {
   round as round1,
   unweighed,
 } from './decision';
-import { delayTerm, explainLump, lumpOfPoints } from './prices';
+import { explainLump, lumpOfPoints } from './prices';
 import {
   type CardReading,
   type ValueContext,
@@ -46,8 +46,6 @@ import {
   orderPaysOffItsChair,
   // Batch DT9: what a chair that counts twice reads again.
   orderReadAgain,
-  // Magisterial batch MG17: what the seat's cards pay for a pass.
-  passRiderTerms,
   widerHandShare,
 } from './value';
 import { expectedBestOrder } from './wants';
@@ -55,7 +53,6 @@ import { expectedBestOrder } from './wants';
 import { doctrineBagFor } from '../sim/statecraft/draft';
 import { discoveryDef } from '../sim/discoveryData';
 import { seatName } from '../sim/leaderData';
-import { readEmpireRates } from '../sim/readings';
 import {
   beliefPool,
   explainRerollCost,
@@ -75,7 +72,6 @@ import {
   chairFitWithout,
   chairLayoutUnder,
   chairReadingsAt,
-  draftCostFor,
   expectedHandBags,
   offerSize,
   windfallPayout,
@@ -631,26 +627,9 @@ export function reformDecision(state: GameState, player: Player): BotDecision | 
  * (see `scoreCard`). Ties go to the first index, which is draw order and
  * therefore part of the log.
  *
- * **The pass is priced** (batch 6 of `docs/bot-priorities.md`), and until it was
- * this arm carried a written-down non-delivery: *"pricing that trade needs a
- * reading of the bag the appraisal does not have"*. It has one now. The draft
- * plan's estimator (`expectedBestOrder`, `value.ts`) answers *what is the best
- * card a hand dealt from this pool would hold* over the real draw — the live
- * pool, the M/E/W guarantee, the rarity weights and the pity — and the pass is
- * the **difference one more rung of pity makes** to that, discounted by how long
- * the next meter takes to fill (re-folded 2026-09-09):
- *
- *     skip = (E[best at pity + 1] − E[best at pity]) × delayDiscount(next draft)
- *
- * It is a candidate in the same table as the cards, folded from printed terms
- * like every other, and it wins exactly when it outscores all of them. The
- * subtraction is the whole of the fix: the next hand is dealt either way, so
- * crediting a pass with all of it made a pass beat almost any card — seven hands
- * passed in a hundred and twenty turns where a person passes none.
- *
- * The pity is not free and the arithmetic knows it: `skipOrderOffer` spends the
- * hand on the table, so what the pass gives up is the very card the best
- * candidate is worth, and the comparison is between the two.
+ * There is no pass (the user, 2026-12-23), so a hand is answered with a Reform
+ * (`reformDecision`), a reroll when the replacement is worth its price, or the
+ * best card.
  */
 export function orderDecision(state: GameState, player: Player, getContext: () => ValueContext): BotDecision {
   const playerId = player.id;
@@ -672,24 +651,9 @@ export function orderDecision(state: GameState, player: Player, getContext: () =
   const ids: (OrderId | undefined)[] = [...offer.options];
   const picked = pickCard(player, ids, ctx);
   const taken = ids[picked.index];
-  const { pass, expected } = skipCandidate(state, player, ctx);
-  const best = picked.candidates.find((candidate) => candidate.chosen) ?? null;
-  const candidates = [...picked.candidates, pass];
-  const redirect = rerollDecision(state, player, ctx, 'order', candidates, () => expected);
+  const candidates = picked.candidates;
+  const redirect = rerollDecision(state, player, ctx, 'order', candidates, () => expectedNextCard(state, player, ctx));
   if (redirect) return redirect;
-  if (best === null || pass.score > best.score) {
-    if (best !== null) best.chosen = false;
-    pass.chosen = true;
-    return {
-      kind: 'draft',
-      command: { type: 'skipOrderOffer', playerId },
-      subject: seatName(state, player.id),
-      summary:
-        `Passes the whole hand — one more rung of pity on the next deal is worth ` +
-        `${round1(pass.score)} against ${round1(best?.score ?? 0)} for the best card on the table.`,
-      candidates,
-    };
-  }
   return {
     kind: 'draft',
     command: { type: 'chooseOrder', playerId, optionIndex: picked.index },
@@ -703,89 +667,19 @@ export function orderDecision(state: GameState, player: Player, getContext: () =
 }
 
 /**
- * **The pass, as a candidate** — what one more rung of pity is worth, and
- * nothing else.
- *
- * **Re-folded 2026-09-09** (the user: *"sounds like we're valuing orders
- * incorrectly?"* — yes). This used to credit a pass with the *whole* of the next
- * hand, which is a comparison a card on the table can hardly ever win: the next
- * hand comes either way. What a pass actually buys is the **difference** the pity
- * makes to it — `expectedBestOrder(pool, size, skips + 1)` less the same estimate
- * at the pity this empire already has (`skipPity` raises the uncommon and rare
- * weights of the next deal, schema 63) — and what it costs is the whole card
- * forgone, which is the candidate it is compared against. So a pass wins exactly
- * when every card on the table is worth less than one rung of pity, and the bot
- * that passed seven hands in a hundred and twenty turns passes almost none.
- *
- * The estimator is the draft plan's own (`expectedBestOrder`), asked twice of the
- * pool this hand came out of. Two crudenesses ride along and both are the plan's,
- * said once more rather than fixed here: the pool it reads is the *live* one, so
- * the cards on the table are still in it (a pass does not remove them from the
- * bag — a skipped hand's cards can be dealt again), and the replacement a full
- * government would have to bench is not charged, because a pass benches nothing.
- *
- * The discount is unchanged: the pity is only collected at the *next* deal, so it
- * waits for the meter exactly as the hand did.
- *
- * **What the seat's pass riders pay is added** (Magisterial batch MG17), read
- * at this hand's own price (`passRiderTerms`, `value.ts`): The Unwritten
- * Chapter's science, for one. A rider that deals a free hand at once (The
- * Second Sitting, for a hand the seat paid culture for) changes what a pass
- * is: the next hand is dealt now, with the pity the pass raised, and is not
- * waited for. So the pass is then worth that hand's expected best card in
- * full, with no delay, and the pity is not counted again: picking from the
- * free hand spends it. No free hand opens while a Doctrine offer waits or
- * while the decks have nothing left to deal (`freeDraftCanOpen`'s clauses).
+ * **What the best card of a new hand is worth on average**: the estimate a reroll
+ * is priced by. It reads the pool the next hand is dealt from (`expectedHandBags`)
+ * through the draft plan's own estimator (`expectedBestOrder`).
  */
-function skipCandidate(state: GameState, player: Player, ctx: ValueContext): { pass: BotCandidate; expected: number } {
-  const sc = player.statecraft;
-  // The seat's own bags (the decks rework, D1a) — the standing hand's positions,
-  // since one is on the table, and the pity read twice over the same shape.
-  const bags = expectedHandBags(state, player);
-  // The two readings below price the same cards, and a card's score is dear. Nothing
-  // moves between them, so each card is priced once for this call.
-  const scored = new Map<OrderId, number>();
-  const score = (id: OrderId): number => {
-    const held = scored.get(id);
-    if (held !== undefined) return held;
-    // A whole pool, so walked rather than stamped (bot batch BP3, `CardReading`).
-    // Priced as the hand on the table is, with its deck terms (bot batch BP6).
-    const fresh = explainDraftCard(player, id, ctx, 'walk').total;
-    scored.set(id, fresh);
-    return fresh;
-  };
-  const rare = cardRareWeight(state, player.id);
-  const base = humanOrderRarity(state, player);
-  const pitied = expectedBestOrder(bags, sc.orderSkips + 1, score, rare, base);
-  const asIs = expectedBestOrder(bags, sc.orderSkips, score, rare, base);
-  // The next draft's own wait: the whole of the next threshold over what the
-  // meter fills at, because a pass spends the culture already banked for this one.
-  // The threshold is the seat's own price, discounts included (Magisterial
-  // batch MG5, `draftCostFor`).
-  const rate = readEmpireRates(state, player.id).culturePerTurn ?? 0;
-  const delay = draftCostFor(state, player) / Math.max(1, rate);
-  const riders = passRiderTerms(ctx, sc.pendingOrder?.price);
-  const freeHand = riders.freeHand && sc.pendingDoctrine === undefined && bags.length > 0;
-  const terms: ValueTerm[] = freeHand
-    ? [
-        {
-          label:
-            `a free hand dealt at once — its best card is worth about ${round1(pitied)}, ` +
-            `with ${sc.orderSkips + 1} pass${sc.orderSkips + 1 === 1 ? '' : 'es'} of pity`,
-          value: pitied,
-        },
-      ]
-    : [
-        {
-          label:
-            `what one more pass of pity adds to the next hand — ${round1(pitied)} with ` +
-            `${sc.orderSkips + 1} banked against ${round1(asIs)} with ${sc.orderSkips}`,
-          value: pitied - asIs,
-        },
-        delayTerm(delay, ctx, 'the meter has to fill again'),
-      ];
-  for (const term of riders.terms) terms.push(term);
-  return { pass: { label: 'pass the hand', score: foldTerms(terms), chosen: false, terms }, expected: asIs };
+function expectedNextCard(state: GameState, player: Player, ctx: ValueContext): number {
+  // A whole pool, so walked rather than stamped (bot batch BP3, `CardReading`).
+  // Priced as the hand on the table is, with its deck terms (bot batch BP6).
+  return expectedBestOrder(
+    expectedHandBags(state, player),
+    (id) => explainDraftCard(player, id, ctx, 'walk').total,
+    cardRareWeight(state, player.id),
+    humanOrderRarity(state, player),
+  );
 }
 
 /**
@@ -1031,7 +925,7 @@ export function explainCard(player: Player, id: CardId, ctx: ValueContext, readi
  * **What one card is worth as a pick in a draft**: its own price
  * (`explainCard`) and the deck terms (`deckTerms`). The arms that take a card
  * into the collection read this: the Order, Doctrine and belief offers
- * (`pickCard`), the pass's estimate of the next hand (`skipCandidate`) and the
+ * (`pickCard`), a reroll's estimate of the next hand (`expectedNextCard`) and the
  * culture price's estimate of it (the `cardWorth` closure in `bot.ts`). So
  * the hand on the table and the hand it is compared with are priced alike.
  */

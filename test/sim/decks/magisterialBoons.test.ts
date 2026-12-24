@@ -289,19 +289,17 @@ describe('The Cabinet of Curiosities (reading 37)', () => {
     expect(runs[1]!.after).toBe(runs[0]!.after);
   });
 
-  it('draws rarity first at the table odds, with no pity, in one roll', () => {
+  it('draws rarity first at the table odds, in one roll', () => {
     const { state } = board(['magisterial', 'commerce'], 3);
     const saved = snapshotState(state);
-    // The pity a run of passes would give a hand is not read.
-    const withPity = restoreState(saved);
-    playerById(withPity, 0)!.statecraft.orderSkips = 4;
+    const one = restoreState(saved);
     const plain = restoreState(saved);
-    const drawn = drawForeignCard(withPity, playerById(withPity, 0)!);
-    const expected = drawRarityFirst(plain, foreignCardBag(plain, playerById(plain, 0)!), 0);
+    const drawn = drawForeignCard(one, playerById(one, 0)!);
+    const expected = drawRarityFirst(plain, foreignCardBag(plain, playerById(plain, 0)!));
     expect(drawn).toBeDefined();
     expect(drawn).toBe(expected);
-    expect(JSON.stringify(withPity.rng)).toBe(JSON.stringify(plain.rng));
-    expect(JSON.stringify(withPity.rng)).not.toBe(JSON.stringify(state.rng));
+    expect(JSON.stringify(one.rng)).toBe(JSON.stringify(plain.rng));
+    expect(JSON.stringify(one.rng)).not.toBe(JSON.stringify(state.rng));
   });
 
   it('gives nothing and uses no randomness when the bag is empty', () => {
@@ -560,9 +558,9 @@ describe('the seams of the boons', () => {
     expect(filesWith('onDraftPayout(')).toEqual(['sim/cities.ts', 'sim/statecraft/evaluator.ts']);
   });
 
-  it('draws the foreign card rarity first, with no pity', () => {
+  it('draws the foreign card rarity first', () => {
     expect(body('sim/statecraft/draft.ts', 'drawForeignCard')).toContain(
-      'drawRarityFirst(state, foreignCardBag(state, player), 0, 0, humanOrderRarity(state, player))',
+      'drawRarityFirst(state, foreignCardBag(state, player), 0, humanOrderRarity(state, player))',
     );
     expect(filesWith('drawForeignCard(')).toEqual(['sim/cities.ts', 'sim/statecraft/draft.ts']);
   });

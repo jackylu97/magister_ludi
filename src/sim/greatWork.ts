@@ -1,3 +1,4 @@
+import { endPactsOf } from './pacts';
 import { addGreatWorkPoints } from './greatWorkLedger';
 export { addGreatWorkPoints } from './greatWorkLedger';
 import { bumpEconomy } from './slate';
@@ -215,9 +216,14 @@ export function projectionError(state: GameState, playerId: number, cityId: numb
   return null;
 }
 
+/**
+ * Begins the Projection. Every friendship of this empire ends, so that no friend
+ * is bound to stand by while it wins.
+ */
 export function beginProjection(state: GameState, player: Player, cityId: number): void {
   const endsTurn = state.turn + GREAT_WORK.projectionTurns;
   workOf(player).projection = { cityId, startedTurn: state.turn, endsTurn };
+  endPactsOf(state, player.id);
   (state.greatWorkEvents ??= []).push({ kind: 'projectionBegun', playerId: player.id, turn: state.turn, cityId, endsTurn });
   bumpEconomy(state);
 }

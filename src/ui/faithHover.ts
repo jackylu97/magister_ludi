@@ -17,7 +17,7 @@
  * replace: the readout is pinned to the bottom-left corner of the viewport and
  * this card is anchored to the hex the pointer is on, so they never occupy the
  * same ink. Terrain, yields and what is standing there are still worth reading
- * with a faith lens up — a proclamation is planted on ground.
+ * with a faith lens up.
  *
  * What the seat may know
  * ----------------------

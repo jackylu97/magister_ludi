@@ -243,7 +243,7 @@ function playGame(task: Task): { candidate: Standing; base: Standing } {
         { name: 'Crimson', color: '#d4502e' },
         { name: 'Teal', color: '#1f8a85' },
       ],
-      barbarians: true,
+      barbarians: true, independents: true,
     });
     for (let turn = 0; turn < task.turns; turn++) driveBots(game, { warn: () => {} });
     return {

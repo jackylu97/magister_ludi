@@ -6,7 +6,7 @@
  *
  * What is pinned, in the plan's own order: the seat pool for a two-deck leader
  * and for the rainbow; the bands gated on the ladder tier **and** the research
- * age; the draw's positions and cadence over twenty seeded hands; the
+ * age; the draw from one pool; the
  * rarity-first odds within tolerance; a charter pick that grants and seats
  * nothing; the Doctrine offer that replaced the reward hands (batch C3); the
  * retired rows in no pool;
@@ -16,7 +16,7 @@
  *
  * **The shelf is stocked by the bench** (`stockStandardDecks`): every
  * pre-rework row is `retired: true`, and the claims about the *draw* — its
- * positions, its cadence, its odds, its bands — want a shelf whose shape the
+ * pool, its odds, its bands — want a shelf whose shape the
  * test chose, so the bench un-retires rows of the table into decks for the
  * file's lifetime and puts them back after. **D1b's rows stand behind that
  * stocking** now rather than instead of it: the deck files carry a hundred and
@@ -44,7 +44,6 @@ import {
 } from '../../src/sim/state';
 import {
   HAND_POSITIONS,
-  type HandPosition,
   adoptGovernmentAt,
   doctrineBagFor,
   chairMisfitRefusal,
@@ -58,9 +57,9 @@ import {
   drawRarityFirst,
   eligibleFor,
   expectedHandBags,
+  foreignCardBag,
   isRainbowSeat,
   newPlayerStatecraft,
-  positionBag,
   rarityFirstOdds,
   rarityOdds,
   researchAgeOf,
@@ -69,7 +68,6 @@ import {
   slotTypesOf,
   statecraftBlocker,
   stripRefs,
-  thirdPositionOf,
 } from '../../src/sim/statecraft';
 import {
   type DeckId,
@@ -777,21 +775,12 @@ describe('the schema, as landed', () => {
     }
   });
 
-  it('draws rarity first at 60 / 30 / 10, and a pass moves points out of common', () => {
+  it('draws rarity first at 60 / 30 / 10', () => {
     expect(STATECRAFT.rarityOdds).toEqual({ common: 60, uncommon: 30, rare: 10 });
     expect('rarityWeights' in STATECRAFT).toBe(false);
-    const plain = rarityOdds(0);
-    expect(plain.common + plain.uncommon + plain.rare).toBe(100);
-    const once = rarityOdds(1);
-    expect(once.common).toBeLessThan(plain.common);
-    expect(once.uncommon).toBeGreaterThan(plain.uncommon);
-    expect(once.rare).toBeGreaterThan(plain.rare);
-    expect(once.common + once.uncommon + once.rare).toBeCloseTo(100, 6);
-    // The floor: however many passes, common never goes negative and the three
-    // still sum to the table.
-    const many = rarityOdds(50);
-    expect(many.common).toBe(0);
-    expect(many.common + many.uncommon + many.rare).toBeCloseTo(100, 6);
+    // Pass, and the odds it moved, went on 2026-12-23.
+    expect('skipPity' in STATECRAFT).toBe(false);
+    expect(rarityOdds()).toEqual({ common: 60, uncommon: 30, rare: 10 });
   });
 
   it('opens every council with the chiefdom’s three Wildcard chairs, and the Guest’s with a fourth', () => {
@@ -924,16 +913,6 @@ describe('the design doc’s numbers', () => {
       );
     expect(match).not.toBeNull();
     expect([1, 2, 3, 4].map(governmentTierForDoctrineBand)).toEqual(match!.slice(1).map(Number));
-  });
-
-  it('the cadence of rule 2 — generic, cross-type, generic, single-type — is the third position’s', () => {
-    expect(DOC).toContain('**generic, cross-type, generic, single-type**');
-    expect([1, 2, 3, 4, 5, 6, 7, 8].map((n) => thirdPositionOf(n).turn)).toEqual([
-      'generic', 'cross', 'generic', 'single', 'generic', 'cross', 'generic', 'single',
-    ]);
-    expect(thirdPositionOf(4).single).toBe(0);
-    expect(thirdPositionOf(8).single).toBe(1);
-    expect(thirdPositionOf(12).single).toBe(2);
   });
 });
 
@@ -1138,7 +1117,7 @@ describe('with the shelf stocked', () => {
     expect(dealtBandOf(g.state, ada)).toBe(1);
     expect(eligibleFor(g.state, ada)).not.toContain(keptCard);
     expect(dealTo(g.state, ada)).not.toBeNull();
-    expect(applyCommand(g.state, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
+    expect(applyCommand(g.state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
     expect(sc.orders).toContain(seatedCard);
     expect(sc.orders).toContain(keptCard);
     expect(sc.slots[0]?.card).toBe(seatedCard);
@@ -1181,88 +1160,64 @@ describe('with the shelf stocked', () => {
     for (const id of next!.offer.options) expectInBand(id, 1);
   });
 
-  it('deals two positions from the seat’s decks and the third by the cadence, over twenty seeded hands', () => {
+  it('deals every card of a hand from one pool: both decks, their shared cards and the generic ones', () => {
+    // The user, 2026-12-23: "let's simplify, all 3 cards share the 60% 30% 10%
+    // ratio, from either of the two decks + generic pools."
     const g = seated();
     const ada = playerById(g.state, 0)!;
-    const sc = ada.statecraft;
-    const cadence: string[] = [];
-    for (let n = 1; n <= 20; n++) {
-      sc.drafts = n;
-      delete sc.pendingOrder;
+    const pool = eligibleFor(g.state, ada);
+    const kind = (id: OrderId): string => {
+      const home = orderDef(id).decks;
+      return home.length === 0 ? 'generic' : home.length === 2 ? 'shared' : home[0]!;
+    };
+    const every = new Set(pool.map(kind));
+    expect(every).toEqual(new Set(['generic', 'shared', 'expansionist', 'commerce']));
+    // Each place in the hand can hold each kind of card.
+    const seen: Set<string>[] = [new Set(), new Set(), new Set()];
+    let without = 0;
+    for (let n = 1; n <= 400; n++) {
       const offer = drawOrderOffer(g.state, ada);
-      expect(offer.positions).toHaveLength(HAND_POSITIONS);
+      expect(Object.keys(offer)).toEqual(['options']);
       expect(offer.options).toHaveLength(HAND_POSITIONS);
-      const [first, second, third] = offer.positions as HandPosition[];
-      expect(first).toEqual({ kind: 'deck', deck: 'expansionist' });
-      expect(second).toEqual({ kind: 'deck', deck: 'commerce' });
-      const turn = thirdPositionOf(n);
-      if (turn.turn === 'generic') expect(third).toEqual({ kind: 'generic' });
-      else if (turn.turn === 'cross') expect(third).toEqual({ kind: 'cross' });
-      else expect(third).toEqual({ kind: 'deck', deck: ada.decks[turn.single % 2] });
-      // Each dealt card answers its position's ask (the bag is never empty on
-      // this shelf, so the fallback is never taken).
-      const eligible = eligibleFor(g.state, ada);
-      offer.options.forEach((id, index) => {
-        expect(positionBag(eligible, offer.positions![index]!, ada.decks), `${n}:${index}`).toContain(id);
-      });
-      expect(new Set(offer.options).size).toBe(offer.options.length);
-      cadence.push(third!.kind === 'deck' ? `single:${third!.deck}` : third!.kind);
+      expect(new Set(offer.options).size).toBe(HAND_POSITIONS);
+      for (const id of offer.options) expect(pool).toContain(id);
+      offer.options.forEach((id, index) => seen[index]!.add(kind(id)));
+      const homes = offer.options.flatMap((id) => orderDef(id).decks);
+      if (!homes.includes('expansionist') || !homes.includes('commerce')) without += 1;
     }
-    expect(cadence).toEqual([
-      'generic', 'cross', 'generic', 'single:expansionist',
-      'generic', 'cross', 'generic', 'single:commerce',
-      'generic', 'cross', 'generic', 'single:expansionist',
-      'generic', 'cross', 'generic', 'single:commerce',
-      'generic', 'cross', 'generic', 'single:expansionist',
-    ]);
+    for (const place of seen) expect(place).toEqual(every);
+    // A hand may hold no card of one of the two decks.
+    expect(without).toBeGreaterThan(0);
   });
 
-  it('samples the rainbow two distinct decks a hand, and a third deck on the single turn', () => {
+  it('deals a seat with every deck from all six', () => {
     const g = seated();
     const bors = playerById(g.state, 1)!;
-    const sc = bors.statecraft;
     const seen = new Set<DeckId>();
-    for (let n = 1; n <= 40; n++) {
-      sc.drafts = n;
-      delete sc.pendingOrder;
-      const offer = drawOrderOffer(g.state, bors);
-      const [first, second, third] = offer.positions as HandPosition[];
-      expect(first!.kind).toBe('deck');
-      expect(second!.kind).toBe('deck');
-      expect((first as { deck: DeckId }).deck).not.toBe((second as { deck: DeckId }).deck);
-      seen.add((first as { deck: DeckId }).deck);
-      seen.add((second as { deck: DeckId }).deck);
-      if (thirdPositionOf(n).turn === 'single') {
-        expect(third!.kind).toBe('deck');
-        expect([(first as { deck: DeckId }).deck, (second as { deck: DeckId }).deck]).not.toContain(
-          (third as { deck: DeckId }).deck,
-        );
-      }
+    for (let n = 1; n <= 200; n++) {
+      for (const id of drawOrderOffer(g.state, bors).options) for (const deck of orderDef(id).decks) seen.add(deck);
     }
     expect(seen.size).toBe(DECK_IDS.length);
   });
 
-  it('draws rarity first at the table’s odds, within tolerance, and the pity shifts them', () => {
+  it('draws rarity first at the table’s odds, within tolerance', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     const bag = eligibleFor(g.state, ada).filter((id) => orderDef(id).decks[0] === 'expansionist' && orderDef(id).decks.length === 1);
     expect(bag.length).toBeGreaterThanOrEqual(3);
-    const tally = (skips: number, draws: number) => {
+    const tally = (draws: number) => {
       const counts = { common: 0, uncommon: 0, rare: 0 };
-      for (let i = 0; i < draws; i++) counts[orderDef(drawRarityFirst(g.state, bag, skips)!).rarity] += 1;
+      for (let i = 0; i < draws; i++) counts[orderDef(drawRarityFirst(g.state, bag)!).rarity] += 1;
       return counts;
     };
-    const plain = tally(0, 4000);
+    const plain = tally(4000);
     expect(plain.rare / 4000).toBeGreaterThan(0.07);
     expect(plain.rare / 4000).toBeLessThan(0.13);
     expect(plain.uncommon / 4000).toBeGreaterThan(0.26);
     expect(plain.uncommon / 4000).toBeLessThan(0.34);
-    const pitied = tally(2, 4000);
-    expect(pitied.common / 4000).toBeLessThan(plain.common / 4000 - 0.15);
-    expect(pitied.rare / 4000).toBeGreaterThan(plain.rare / 4000 + 0.05);
     // The written distribution agrees with the sampled one: per rung, the
     // odds sum to the rung's renormalised share.
-    const odds = rarityFirstOdds(bag, 0);
+    const odds = rarityFirstOdds(bag);
     const share = (rarity: string) => odds.filter(({ id }) => orderDef(id).rarity === rarity).reduce((s, o) => s + o.chance, 0);
     expect(share('common')).toBeCloseTo(0.6, 6);
     expect(share('uncommon')).toBeCloseTo(0.3, 6);
@@ -1274,24 +1229,24 @@ describe('with the shelf stocked', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     const noRares = eligibleFor(g.state, ada).filter((id) => orderDef(id).rarity !== 'rare');
-    const odds = rarityFirstOdds(noRares, 0);
+    const odds = rarityFirstOdds(noRares);
     const share = (rarity: string) => odds.filter(({ id }) => orderDef(id).rarity === rarity).reduce((s, o) => s + o.chance, 0);
     expect(share('common')).toBeCloseTo(60 / 90, 6);
     expect(share('uncommon')).toBeCloseTo(30 / 90, 6);
     const before = g.state.rng.state;
-    drawRarityFirst(g.state, noRares, 0);
+    drawRarityFirst(g.state, noRares);
     const afterOne = g.state.rng.state;
     expect(afterOne).not.toBe(before);
     // An empty bag spends nothing.
-    expect(drawRarityFirst(g.state, [], 0)).toBeUndefined();
+    expect(drawRarityFirst(g.state, [])).toBeUndefined();
     expect(g.state.rng.state).toBe(afterOne);
   });
 
-  it('excludes the held and the hand, falls back to the union, deals a smaller hand, and charges nothing when dry', () => {
+  it('excludes the held and the hand, deals a smaller hand, and charges nothing when dry', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     const sc = ada.statecraft;
-    // Hold every expansionist single: the first position falls back to the union.
+    // Hold every card of one deck: the hand comes from the rest of the pool.
     const expansionist = eligibleFor(g.state, ada).filter((id) => orderDef(id).decks.length === 1 && orderDef(id).decks[0] === 'expansionist');
     sc.orders.push(...expansionist);
     sc.drafts = 1;
@@ -1315,38 +1270,31 @@ describe('with the shelf stocked', () => {
     expect(draftExhausted(g.state, ada)).toBe(true);
   });
 
-  it('adds a rider’s extra cards after the base hand, from the union, distinct', () => {
+  it('deals a rider’s extra cards from the same pool, distinct', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     const eligible = eligibleFor(g.state, ada);
-    const positions: HandPosition[] = [
-      { kind: 'deck', deck: 'expansionist' },
-      { kind: 'deck', deck: 'commerce' },
-      { kind: 'generic' },
-    ];
-    const hand = drawOrderOptions(g.state, eligible, positions, 5, 0, ada.decks);
+    const hand = drawOrderOptions(g.state, eligible, 5);
     expect(hand).toHaveLength(5);
     expect(new Set(hand).size).toBe(5);
-    expect(orderDef(hand[0]!).decks).toEqual(['expansionist']);
-    expect(orderDef(hand[1]!).decks).toEqual(['commerce']);
-    expect(orderDef(hand[2]!).decks).toEqual([]);
+    for (const id of hand) expect(eligible).toContain(id);
   });
 
-  it('keeps a redraw in the hand’s own positions, and deals the same hand from the same state', () => {
+  it('takes only the third card from the foreign bag, and the pool when that bag is empty', () => {
+    const g = seated();
+    const ada = playerById(g.state, 0)!;
+    const eligible = eligibleFor(g.state, ada);
+    const foreign = foreignCardBag(g.state, ada);
+    expect(foreign.length).toBeGreaterThan(0);
+    const hand = drawOrderOptions(g.state, eligible, 5, foreign);
+    hand.forEach((id, index) => expect(index === 2 ? foreign : eligible, String(index)).toContain(id));
+    for (const id of drawOrderOptions(g.state, eligible, 3, [])) expect(eligible).toContain(id);
+  });
+
+  it('deals the same hand from the same state', () => {
     const a = seated();
     const b = seated();
-    for (const g of [a, b]) {
-      const bors = playerById(g.state, 1)!;
-      bors.statecraft.drafts = 1;
-    }
-    const first = drawOrderOffer(a.state, playerById(a.state, 1)!);
-    const twin = drawOrderOffer(b.state, playerById(b.state, 1)!);
-    expect(twin).toEqual(first);
-    // A redraw over the standing hand keeps its rainbow decks (rule 6).
-    const bors = playerById(a.state, 1)!;
-    bors.statecraft.pendingOrder = first;
-    const again = drawOrderOffer(a.state, bors);
-    expect(again.positions).toEqual(first.positions);
+    expect(drawOrderOffer(b.state, playerById(b.state, 1)!)).toEqual(drawOrderOffer(a.state, playerById(a.state, 1)!));
   });
 
   it('opens a Doctrine offer on adoption from the seat’s own decks, and none when its bag is empty', () => {
@@ -1395,12 +1343,9 @@ describe('with the shelf stocked', () => {
     }
     sc.pendingGovernment = { tier: 1, options: governmentsAtTier(1) };
     adoptGovernmentAt(d.state, seat, 0);
-    const skipsBefore = sc.orderSkips;
     expect(applyCommand(d.state, { type: 'skipDoctrineOffer', playerId: 0 }).ok).toBe(true);
     expect(sc.pendingDoctrine).toBeUndefined();
     expect(sc.doctrines).toEqual([]);
-    // No pity moves: a Doctrine offer is not a draft.
-    expect(sc.orderSkips).toBe(skipsBefore);
   });
 
   it('seats a hand’s card in every chair it fits and refuses the rest, and adoption widens the council to its tier’s count', () => {
@@ -1480,9 +1425,7 @@ describe('with the shelf stocked', () => {
     const bags = expectedHandBags(g.state, ada);
     expect(bags).toHaveLength(3);
     const eligible = eligibleFor(g.state, ada);
-    expect(bags[0]).toEqual(positionBag(eligible, { kind: 'deck', deck: 'expansionist' }, ada.decks));
-    expect(bags[1]).toEqual(positionBag(eligible, { kind: 'deck', deck: 'commerce' }, ada.decks));
-    expect(bags[2]).toEqual(positionBag(eligible, { kind: 'generic' }, ada.decks));
+    for (const bag of bags) expect(bag).toEqual(eligible);
   });
 });
 

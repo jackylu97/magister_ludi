@@ -344,9 +344,9 @@ describe('the faith lens’s rack row', () => {
     expect(main).not.toContain('whose argument is winning');
   });
 
-  it('carries the key to all three of its marks, and why blank ground is blank', () => {
+  it('carries the key to both of its marks, and why blank ground is blank', () => {
     expect(main).toContain('wash = the founder’s ink, darker is stronger; tight ring = holy site;');
-    expect(main).toContain('wide ring = proclamation; unclaimed ground is blank because the tide acts on towns');
+    expect(main).toContain('unclaimed ground is blank because the tide acts on towns');
     // And the gesture that gives the reading, since the towns are where the
     // tide acts and the card is what says by how much (`faithHover.ts`).
     expect(main).toContain('hover a city for its pressure');

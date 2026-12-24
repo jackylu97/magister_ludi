@@ -1,5 +1,8 @@
 # Six decks — expanded full-game proposal
 
+> **Partly deprecated, 2026-12-23.** `docs/card-design.md` replaces the card conventions in this file. This is an old catalogue. The live cards are in `docs/decks/`.
+
+
 **Design proposal · revised 2026-09-16 · not implemented.** Dominion is the user-edited reference. Expansionist, Scientific, Commerce and Devotion now use revised line-based pools; Magisterial retains its preceding card draft pending its revised brief. This file is the review catalogue, not the live balance tables. All card numbers, availability thresholds, government forms and draw weights remain proposals.
 
 **User directions recorded here:** six named decks and the leader assignments below; cross-type cards; a shared common pool; rare cards available in normal drafts; doctrine rewards offer rares, with ordinary Orders requiring a chair and eight on-draft access cards: five Scientific research Charters and three Commerce building Charters; government capacities **3 → 4 → 6 → 9**. Nezahualcoyotl's Scientific pairing remains tentative. The earlier permanent-doctrine and six-chair-endgame proposals are superseded.
@@ -87,6 +90,8 @@ The **capacity sequence is the user's decision**. Retaining thresholds 4/18/29 i
 Earlier cards remain eligible after each unlock. No pool rotates away; no owned card upgrades automatically. Unchosen cards may appear again. This avoids deleting an unfinished strategy when government changes.
 
 ### Normal three-card hands
+
+**Replaced on 2026-12-23.** Every card of a hand now comes from one pool of both decks, their shared cards and the generic cards, at the same 60 / 30 / 10, and there is no pass. The rule is in `docs/plans/draft-reform-2026-12-23.md`. Rules 2, 4 and 6 below no longer apply, and neither do the fixed positions in rule 1.
 
 1. Two positions come from the leader's two single-type pools, one from each. **C, U and R are all eligible in these positions.** Provisional rarity probabilities within an available category: **60% C / 30% U / 10% R**. Draw rarity first, then uniformly among eligible cards of that rarity; renormalize if a rarity is absent. These are probability targets, not per-card weights that change with catalogue size.
 2. The third position alternates by regular draft number: **generic, cross-type, generic, single-type**, repeating. Thus generic commons occupy one sixth of base offer positions, cross-types one twelfth, and single-type identities three quarters. The extra single-type position alternates between the two leader decks on successive occurrences.

@@ -92,10 +92,8 @@ describe('the page dispatches in exactly one place', () => {
     const types = [...MAIN.matchAll(/\bsend\(\s*\{\s*type: '(\w+)'/g)].map((m) => m[1]).sort();
     expect(types).toEqual(
       [
-        // The three hands an offer card answers, and the pass beside the
-        // first and the third (the Doctrine's pass, batch C3).
+        // The three hands an offer card answers, and the Doctrine's pass.
         'chooseOrder',
-        'skipOrderOffer',
         'adoptGovernment',
         'chooseDoctrine',
         'skipDoctrineOffer',

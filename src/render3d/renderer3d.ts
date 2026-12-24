@@ -4448,7 +4448,7 @@ export class Renderer3D implements MapView {
       if (previous !== this.sitesSignature && this.lensView.mode === 'explorer') this.markLensDirty();
     }
     // The tide, which moves in a phase and shows up on no other fingerprint: a
-    // town converted, a citizen turned, a proclamation lit or run out. Only the
+    // town converted, a citizen turned. Only the
     // faith lens is a picture of it, so nothing is rebuilt when it is down —
     // but the signature is kept current either way, or raising the lens ten
     // turns later would come up stale for exactly one frame.

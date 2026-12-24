@@ -10,10 +10,6 @@
     "uncommon": 30,
     "rare": 10
   },
-  "skipPity": {
-    "uncommon": 10,
-    "rare": 5
-  },
   "redraw": {
     "goldMultiple": 3
   },

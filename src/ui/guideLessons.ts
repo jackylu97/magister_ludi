@@ -194,7 +194,6 @@ export const GUIDE_LESSONS = [
     },
     completes: [
       { by: 'command', command: 'slotOrder' },
-      { by: 'command', command: 'skipOrderOffer' },
       { by: 'command', command: 'reform' },
     ],
     opportunistic: true,
@@ -227,7 +226,6 @@ export const GUIDE_LESSONS = [
     trigger: { kind: 'holds', when: onScreen('orderOffer') },
     completes: [
       { by: 'command', command: 'chooseOrder' },
-      { by: 'command', command: 'skipOrderOffer' },
       { by: 'command', command: 'reform' },
     ],
     workingTitle: 'First hand',

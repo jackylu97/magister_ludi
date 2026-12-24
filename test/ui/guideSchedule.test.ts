@@ -132,7 +132,6 @@ const TEST_LESSONS: readonly LessonDef[] = [
     trigger: holds({ any: [{ screen: 'orderOffer' }, has('cardsUnseated')] }),
     completes: [
       { by: 'command', command: 'slotOrder' },
-      { by: 'command', command: 'skipOrderOffer' },
     ],
     opportunistic: true,
     covers: ['cHand'],

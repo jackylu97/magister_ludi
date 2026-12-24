@@ -7,7 +7,7 @@ export function useFixtures(): void {
     "effects": [
       {
         "kind": "windfallRider",
-        "occasion": "draftPassed",
+        "occasion": "cardDrafted",
         "grant": {
           "yield": "science",
           "amount": 0.5,
@@ -22,7 +22,7 @@ export function useFixtures(): void {
     "effects": [
       {
         "kind": "windfallRider",
-        "occasion": "draftPassed",
+        "occasion": "cardDrafted",
         "paidHand": true,
         "grant": {
           "freeDraft": true

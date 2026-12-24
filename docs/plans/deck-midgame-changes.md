@@ -1,5 +1,8 @@
 # Changes after the first deck playtest
 
+> **Deprecated, 2026-12-23.** `docs/card-design.md` replaces this document. It is kept as a record of the pass after the first deck playtest. Do not design from it.
+
+
 The playtest (2026-10-13, Dominion + Expansionist under Mithridates) found the midgame flat and the cards short of synergy. The evidence is `docs/plans/card-measurements-2026-10-13.md` (bot games) and `docs/plans/card-synergy-research.md` (other games). The rulings it rests on are in `docs/decks/deck-design.md`: "Card design principles", the levies-and-tended-works note, and "Dominion is the tempo deck". Nothing below is built yet; open numbers are marked for the user.
 
 ## A. The draft (all decks)

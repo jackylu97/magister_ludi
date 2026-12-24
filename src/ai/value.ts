@@ -3493,14 +3493,6 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       return warIntent(ctx) * townsAtWar(ctx);
     case 'draftRerolled':
       return occasionForecastRate('draftRerolled', ctx);
-    case 'draftPassed': {
-      // Dominion batch D5. A pass is one of the two answers to a draft, so the
-      // rate is half the seat's drafting tempo: the culture it makes each turn
-      // over the price of its next draft, discounts included (Magisterial
-      // batch MG5, `draftCostFor`).
-      const culture = Math.max(0, ratesOf(ctx).culturePerTurn ?? 0);
-      return culture / Math.max(1, afterNextDraftCost(ctx)) / 2;
-    }
     case 'greatPersonGained':
       // Dominion batch D5. A great person is gained about as rarely as one is
       // spent, so this is `greatPersonAct`'s reading.
@@ -3583,7 +3575,9 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       // **A levy** (batch R1, The Terraces of Moray) at the levy rate this
       // seat expects (`levyOutlook`), the rate its levy cards are priced at.
       return levyOutlook(ctx).rate;
-    case 'proclamationMade': {
+    case 'missionOpened': {
+      // A mission opens for each charge the seat's preachers still hold, over
+      // the horizon.
       const charges = ctx.state.units.reduce((sum, unit) => {
         const row = unitDef(unit.type);
         return unit.ownerId === ctx.playerId && (row.proclaims || row.prophesies) ? sum + (unit.chargesLeft ?? 0) : sum;
@@ -3736,9 +3730,9 @@ function scoreWindfallRider(
   if (effect.whileRaisingOpus === true) rate *= opusRaisingShare(ctx);
   if (effect.whileFundingGreatWork === true) rate *= workFundingShare(ctx);
   // **Only a hand the seat paid for** (Magisterial batch MG10, The Second
-  // Sitting's `paidHand`) narrows nothing here: the pass's rate is already
-  // read off the hands the seat buys with culture (`draftPassed`), and a
-  // free hand is not among them.
+  // Sitting's `paidHand`) narrows nothing here: a card's rate is already
+  // read off the hands the seat buys with culture, and a free hand is not
+  // among them.
   rate = capRate(effect, rate);
   if (rate <= 0) return 0;
   let each = 0;
@@ -4249,7 +4243,7 @@ function windfallGrantWorth(
       if (!row.proclaims && !row.prophesies) continue;
       const targets = nearbyHealingTargets(ctx.state, ctx.playerId, speaker, [heal]);
       const total = targets.reduce((sum, { unit, hp }) =>
-        unit.id !== speaker.id || speaker.chargesLeft! > chargeCostOf(ctx.state, ctx.playerId, 'proclaim')
+        unit.id !== speaker.id || speaker.chargesLeft! > chargeCostOf(ctx.state, ctx.playerId, 'openMission')
           ? sum + hp - unit.hp : sum, 0);
       recovered = Math.max(recovered, total);
     }
@@ -5694,7 +5688,7 @@ export function explainCardStamp(ctx: ValueContext, id: CardId): Appraisal | nul
  *     (`stampSubject`) is its stamp plus what a stamp cannot see
  *     (`explainBeyondStamp`).
  *   · `'walk'`: an estimate over a whole pool: the draft plan's expected best
- *     card and the pass's rung of pity, which price every card the decks could
+ *     card and a reroll's, which price every card the decks could
  *     still deal. A stamp costs one sweep of the empire's towns, and a pool is
  *     forty cards or more, so the walk prices these as it always did. The one
  *     exception is a card the walk cannot read at all (`hasFoldReadEngine`),
@@ -10069,8 +10063,8 @@ function occasionMeasureForecast(
   if (occasion === 'rite' && measure === 'population') return riteTownPopulation(ctx, inTown);
   if (occasion === 'townConverted' && measure === 'population') return convertTownPopulation(ctx);
   // **Magisterial batch MG17**: the culture a hand cost (The Accessions
-  // Register, The Unwritten Chapter), at the price of the seat's next hand.
-  if ((occasion === 'cardDrafted' || occasion === 'draftPassed') && measure === 'handPrice') {
+  // Register), at the price of the seat's next hand.
+  if (occasion === 'cardDrafted' && measure === 'handPrice') {
     return handPriceForecast(ctx);
   }
   // **Batch R1**: the production of a levy (The Terraces of Moray), at the
@@ -13275,7 +13269,6 @@ function freshChairReading(ctx: ValueContext, empty: ChairReading): ChairReading
       ? 0
       : expectedBestOrder(
           bags,
-          sc.orderSkips,
           (id) => (neverSeatedError(sc, id) !== null ? 0 : explainCardEffects(id, orderDef(id).effects, ctx, 'walk').total),
           cardRareWeight(ctx.state, ctx.playerId),
           humanOrderRarity(ctx.state, player),
@@ -13313,40 +13306,29 @@ export function widerHandShare(base: number, wider: number): number {
  *
  * `drawOrderOffer`'s shape, read as a distribution (the decks rework, D1a):
  *
- *   · a hand is dealt **one card per position** — the seat's first deck, its
- *     second, the third by the cadence, then a rider's extras from the union —
- *     and `expectedHandBags` (`statecraft/draft.ts`) hands over exactly those
- *     bags, fallback included, so the plan and the deal read one shape;
- *   · within a bag each card's chance is **rarity-first** (`rarityFirstOdds`:
- *     the rung's points renormalised over the rungs present, then even over
- *     the rung's cards, with `skipPity` moved per banked pass, and the rare rung
- *     raised by `rarePercent`, what The Jinshi adds at the deal).
+ *   · a hand is dealt one card from each bag of `expectedHandBags`
+ *     (`statecraft/draft.ts`), so the plan and the deal have one shape;
+ *   · inside a bag each card's chance is `rarityFirstOdds`: the rarity first, then
+ *     even over its cards, with the rare points raised by `rarePercent`, which is
+ *     what The Jinshi adds at the deal.
  *
  * The expectation of the maximum is taken through the **CDF**, which is what
  * makes it exact rather than a mean of means: for a threshold `t`,
  * `P(best ≤ t) = Π over the draws of P(that draw ≤ t)`, and
  * `E[best] = Σ over the distinct scores of v × (F(v) − F(v⁻))`.
  *
- * **The one stated approximation is independence.** The deal excludes the
- * hand from every later position, and this treats the positions as independent
- * draws from their own bags. That over-counts the chance of seeing the same
- * excellent card twice where two bags overlap (the fallback and the extras)
- * and therefore reads such a hand as very slightly better than it is; the
- * alternative is an inclusion-exclusion over every subset of the shelf. An
- * honest approximation, written down — and exact whenever the bags are
- * disjoint, which the three base positions of a two-deck seat are.
+ * **The one stated approximation is independence.** The deal never gives one card
+ * twice in a hand, and this treats the cards as separate draws from the same pool.
+ * So it counts the best card of the pool a little too often, and it reads a hand as
+ * slightly better than it is. The exact answer needs a sum over every subset of the
+ * pool.
  *
- * `skips` is the pity the *next* hand would be dealt under, which is what makes
- * this the same function the skip candidate asks with `skips + 1`
- * (`orderDecision`, `council.ts`).
- *
- * Exported for the tests and for `council.ts`' skip candidate: the arithmetic is a
+ * Exported for the tests and for `council.ts`: the arithmetic is a
  * claim about a distribution, and a played board can only demonstrate it
  * statistically.
  */
 export function expectedBestOrder(
   bags: readonly (readonly OrderId[])[],
-  skips: number,
   score: (id: OrderId) => number,
   rarePercent = 0,
   base?: Record<OrderRarity, number>,
@@ -13357,7 +13339,7 @@ export function expectedBestOrder(
   for (const bag of draws) for (const id of bag) if (!scores.has(id)) scores.set(id, score(id));
 
   // Each bag's own distribution, the draw's arithmetic and not a copy of it.
-  const odds = draws.map((bag) => rarityFirstOdds(bag, skips, rarePercent, base));
+  const odds = draws.map((bag) => rarityFirstOdds(bag, rarePercent, base));
   // The distinct scores, ascending — the points the step function of the maximum
   // can jump at, and nowhere else.
   const values = [...new Set([...scores.values()])].sort((a, b) => a - b);
@@ -13424,17 +13406,16 @@ function handCardPrice(id: OrderId, ctx: ValueContext): number {
 /**
  * **The Hospitium** (`thirdCardForeign`, batch DT10): the best card of the next hand
  * with the third card foreign, less the best card with the ordinary third card. Both
- * readings use the same pity and rare weight. A seat whose own third card is better
+ * readings use the same rare weight. A seat whose own third card is better
  * than a stranger's prints a negative worth, because the Doctrine really does take
  * that card away. A rainbow seat has nothing foreign, so it reads nothing.
  */
 function hospitiumWorth(ctx: ValueContext): number {
   return handRuleWorth('hospitium', ctx, (player, score) => {
     if (isRainbowSeat(player)) return 0;
-    const skips = player.statecraft.orderSkips;
     const rare = cardRareWeight(ctx.state, ctx.playerId);
-    const wider = expectedBestOrder(expectedHandBags(ctx.state, player, true), skips, score, rare);
-    const plain = expectedBestOrder(expectedHandBags(ctx.state, player, false), skips, score, rare);
+    const wider = expectedBestOrder(expectedHandBags(ctx.state, player, true), score, rare);
+    const plain = expectedBestOrder(expectedHandBags(ctx.state, player, false), score, rare);
     return wider - plain;
   });
 }
@@ -13450,10 +13431,9 @@ function jinshiWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCo
   return handRuleWorth(`rare:${percent}`, ctx, (player, score) => {
     const live = effectsOfKind(ctx.state, ctx.playerId, 'rule').some((row) => row.effect === effect);
     const others = cardRareWeight(ctx.state, ctx.playerId) - (live ? percent : 0);
-    const skips = player.statecraft.orderSkips;
     const bags = expectedHandBags(ctx.state, player);
     return (
-      expectedBestOrder(bags, skips, score, others + percent) - expectedBestOrder(bags, skips, score, others)
+      expectedBestOrder(bags, score, others + percent) - expectedBestOrder(bags, score, others)
     );
   });
 }
@@ -13513,9 +13493,8 @@ function offerRiderWorth(effect: Extract<CardEffect, { kind: 'offerRider' }>, ct
       const plain = expectedHandBags(ctx.state, player, undefined, false);
       const wider = expectedHandBags(ctx.state, player, undefined, true);
       if (wider.length === plain.length) return 0;
-      const skips = player.statecraft.orderSkips;
       const rare = cardRareWeight(ctx.state, player.id);
-      return expectedBestOrder(wider, skips, score, rare) - expectedBestOrder(plain, skips, score, rare);
+      return expectedBestOrder(wider, score, rare) - expectedBestOrder(plain, score, rare);
     });
   }
   if (effect.rule === 'doubleScoutDiscovery') {
@@ -13556,9 +13535,9 @@ function draftDiscountWorth(share: number, ctx: ValueContext): number {
 
 /**
  * **What the culture a hand cost tells a rider** (`handPrice`, Magisterial
- * batch MG5: The Accessions Register, The Unwritten Chapter): the price of the
+ * batch MG5: The Accessions Register): the price of the
  * seat's next hand (`draftCostFor`), the hand the moment will most often name.
- * A free hand has no price, and the two moments' rates count only the hands
+ * A free hand has no price, and the moment's rate counts only the hands
  * the seat pays for.
  */
 function handPriceForecast(ctx: ValueContext): number {
@@ -14511,7 +14490,7 @@ const FOREIGN_CARD_MEMO = new WeakMap<ValueContext, number>();
 function foreignCardWorth(player: Player, ctx: ValueContext): number {
   return onContext(FOREIGN_CARD_MEMO, ctx, () => {
     let worth = 0;
-    for (const { id, chance } of rarityFirstOdds(foreignCardBag(ctx.state, player), 0, 0, humanOrderRarity(ctx.state, player))) {
+    for (const { id, chance } of rarityFirstOdds(foreignCardBag(ctx.state, player), 0, humanOrderRarity(ctx.state, player))) {
       worth += chance * explainCardEffects(id, orderDef(id).effects, ctx).total;
     }
     return worth;
@@ -14687,57 +14666,3 @@ function magisterialGoalForecast(
   }
 }
 
-/**
- * **What this seat's live cards pay when it passes the hand on the table**
- * (Magisterial batch MG17), for the pass candidate (`skipCandidate`,
- * `council.ts`). `price` is the culture the hand cost (`OrderOffer.price`), absent
- * on a free hand.
- *
- * Each live rider on the pass (`draftPassed`) is read at this hand's own
- * price, as `windfallPayout` reads it: a rider that pays only for a hand the
- * seat paid for (`paidHand`, The Second Sitting) pays nothing for a free one;
- * a yield scaled by the hand's price (The Unwritten Chapter's science) is the
- * share of this price, capped and rounded down as the row says, as a lump; any
- * other grant is its ordinary price (`windfallGrantWorth`). A pass is one
- * firing set beside the price of a card, which is a rate, so each grant goes
- * through the lump exchange (`firingPerTurn`).
- *
- * A free hand (`freeDraft`) is not priced here. It is dealt at once, and what
- * it is worth is the expected best of the hand, which is the card appraisal
- * `bot.ts` keeps, so `freeHand` says only that one comes.
- */
-export function passRiderTerms(
-  ctx: ValueContext,
-  price: number | undefined,
-): { terms: ValueTerm[]; freeHand: boolean } {
-  const terms: ValueTerm[] = [];
-  let freeHand = false;
-  for (const { source, effect } of effectsOfKind(ctx.state, ctx.playerId, 'windfallRider')) {
-    if (effect.occasion !== 'draftPassed' || effect.grant === undefined) continue;
-    if (effect.paidHand === true && !((price ?? 0) > 0)) continue;
-    const { freeDraft, ...rest } = effect.grant;
-    if (freeDraft === true) freeHand = true;
-    let times = 1;
-    if (effect.perAge === true) times *= Math.max(1, ctx.age);
-    if (effect.perSlottedOrder === true) times *= slottedOrderCount(ctx);
-    let worth: number;
-    if (rest.yield !== undefined && rest.amount !== undefined && rest.fromOccasion === 'handPrice') {
-      let figure = rest.amount * Math.max(0, price ?? 0);
-      if (rest.max !== undefined) figure = Math.min(figure, rest.max);
-      if (rest.whole === true) figure = Math.floor(figure);
-      const bag: YieldBag = {};
-      bag[rest.yield as Voice] = figure * times;
-      const { yield: _yield, amount: _amount, fromOccasion: _measure, max: _max, whole: _whole, ...others } = rest;
-      void _yield;
-      void _amount;
-      void _measure;
-      void _max;
-      void _whole;
-      worth = explainLump(bag, ctx).total + firingPerTurn(windfallGrantWorth(others, ctx, 'draftPassed'), ctx) * times;
-    } else {
-      worth = firingPerTurn(windfallGrantWorth(rest, ctx, 'draftPassed'), ctx) * times;
-    }
-    if (worth !== 0) terms.push({ label: `+ what ${source} pays when the hand is passed`, value: worth });
-  }
-  return { terms, freeHand };
-}

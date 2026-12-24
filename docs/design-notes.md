@@ -123,13 +123,12 @@ with no deeds in it (Q1; it was 20, which was priced for the decks).
   rule until the user rules the mix), and the seat takes one or passes. The deck
   sheets are the rows of record, and `docs/plans/doctrine-review-2026-11-05.md` holds
   the user's comments on them.
-- **No levels** (schema 63): a card is what its row prints, held once. A draft
-  is take one or pass — `skipOrderOffer` spends the hand, raises `orderSkips`
-  (absolute; zeroed by a pick), and each banked skip adds `skipPity` to the
-  uncommon and rare weights of the next draw.
-- **Rarity is the draw's weight**: `OrderDef.rarity` (● common · ◆ uncommon ·
-  ○ rare, mirrored by the doc's Rarity column and pinned by a sync test), weighed
-  4/2/1 (`rarityWeights`) inside each sub-bag of the guaranteed M/E/W spread.
+- **No levels** (schema 63): a card is what its row prints, held once. A hand is
+  answered by taking one card or by a Reform. There is no pass (2026-12-23).
+- **The deal**: every card of a hand comes from one pool of both decks, their shared
+  cards and the generic cards, at 60 / 30 / 10 by rarity. `OrderDef.rarity`
+  (● common · ◆ uncommon · ○ rare) is mirrored by the doc's Rarity column and pinned
+  by a sync test.
 - `retired: true` rows leave pools, keep rows for saves.
 
 ## Religion

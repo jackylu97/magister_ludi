@@ -674,6 +674,24 @@ interface TradeRules {
   };
 }
 
+/** Friendship and alliances (`pacts.ts`, `docs/plans/alliances-2026-12-23.md`). */
+interface PactRules {
+  /** The turns of one term. A term renews by itself. */
+  friendshipTurns: number;
+  /** Two empires must be friends for this many turns before an alliance. */
+  turnsBeforeAlliance: number;
+  /** Turns a proposal stays open without an answer. */
+  offerTurns: number;
+  /** Trade: what each route between the two pays each of them. */
+  tradeGoldPerRoute: number;
+  /** Learning: the extra science toward a technology the ally knows. */
+  learningSciencePercent: number;
+  /** Culture: what each great person's work of the ally pays. */
+  culturePerWork: number;
+  /** Faith: a mission in the ally's town pays this many times its wage. */
+  faithMissionMultiple: number;
+}
+
 /**
  * War: the peace that follows one, and what a town taken in one costs its
  * captor (`docs/war-diplomacy.md`, ruled 2026-09-03).
@@ -2020,17 +2038,23 @@ interface ReligionRules {
   /** What a caravan from a following city presses on its destination. */
   routeStrength: number;
   /**
-   * An apostle's **mission** (the ruling of 2026-11-27): how far it presses
-   * its religion, in hexes, and what it presses as a whole percentage of
-   * `cityStrength` after the cards have shifted it. 50 is half a town's
-   * strength, which is exactly 1 at today's `cityStrength` of 2. Each
-   * mission's figure is floored once, so an odd `cityStrength` would lose the
-   * half; a test pins that today's figures divide exactly.
+   * A **mission** in a town (`docs/plans/missions-2026-12-23.md`): what it
+   * presses on its town each turn once it is open, and how many turns it takes
+   * to open after the preacher arrives. The pressure is in the currency of
+   * `pressurePerConvert`, so 10 against 10 turns one citizen a turn.
    */
-  missionRange: number;
-  missionStrengthPercent: number;
+  missionStrength: number;
+  missionOpenTurns: number;
   /**
-   * What raising a mission costs an apostle, in charges. Read in one place,
+   * What a mission in another empire's town pays its sender each turn while the
+   * town follows the religion: `missionFaith`, one more faith for each
+   * `missionCitizensPerFaith` citizens, and `missionCulture`.
+   */
+  missionFaith: number;
+  missionCitizensPerFaith: number;
+  missionCulture: number;
+  /**
+   * What opening a mission costs an apostle or a prophet, in charges. Read in one place,
    * `chargeCostOf` (`religion.ts`), like the prophet's prices below.
    */
   missionCharges: number;
@@ -2043,36 +2067,12 @@ interface ReligionRules {
    */
   templeOwnPercent: number;
   /**
-   * A prophet's proclamation: how far it reaches, and what it presses **once**.
-   *
-   * The bomb is a *lump*, not a source (user, 2026-08-28): the whole figure is
-   * banked into every town in range at the moment the prophet speaks, the
-   * temple's own resistance applied, and the phase's converter is run on the
-   * spot. So it is quoted in the same currency as `pressurePerConvert` rather
-   * than in faith-a-turn like every source above it — 60 against 10 a convert is
-   * six citizens, which is a majority in a town of eleven and half of one in a
-   * town of twelve. A temple does not weaken it, but a temple doubles a bomb
-   * of the faith its town already follows (`templeOwnPercent`).
-   */
-  bombRange: number;
-  bombLump: number;
-  /**
    * An inquisitor's Purge: how far it reaches, and what it strips **once**
    * (design ledger Entry LVIII, The Holy Office).
    *
-   * The proclamation's two numbers read backwards, and deliberately quoted in
-   * the same currency: a bomb banks `bombLump` *for* one faith on every town in
-   * range, a purge takes `purgeLump` *away from* every other faith on every town
-   * in range. Same bank (`City.pressureBank`), same convert price
-   * (`pressurePerConvert`), opposite sign — which is what lets the two share one
-   * converter (`purgePressure` beside `bankPressure`) rather than growing a
-   * second theory of what banked faith is worth.
-   *
-   * The reach is shorter than the bomb's. A proclamation acts on a region from
-   * outside it. A purge acts on your own realm, and an inquisitor that reached
-   * far from the capital would never have to march. The purge was set at half
-   * the bomb's reach; the ruling of 2026-11-26 raised the bomb's reach and left
-   * this one unchanged.
+   * Quoted in the currency of the bank (`City.pressureBank`): a purge takes
+   * `purgeLump` away from every other faith on every town in range. An
+   * inquisitor acts on its own realm, so the reach is short.
    */
   purgeRange: number;
   purgeLump: number;
@@ -2100,13 +2100,8 @@ interface ReligionRules {
    * charge. Founding a religion creates a holy site and consumes two charges.
    * Drawing a new belief costs two charges."*).
    *
-   * The whole of the prophet's price ladder, and the reason it is five numbers
-   * rather than a marker on the verb: the two acts that settle what a faith *is*
-   * — founding it on stones, drawing it another belief — take the piece whole,
-   * and the two that merely spend its voice take half of it, so a prophet either
-   * does one lasting thing or speaks twice. Which is which is a **figure a
-   * designer may move**, not a shape the code knows: raise `proclaim` to two and
-   * the piece is one act again, with no line of simulation touched.
+   * Opening a mission is priced beside these (`missionCharges`), because the
+   * apostle pays the same price for it.
    *
    * Read in exactly one place (`chargeCostOf`, `religion.ts`), so the reducer's
    * refusal, the sheet's price and the bots' plan are all quoting the same table.
@@ -2118,9 +2113,9 @@ interface ReligionRules {
 }
 
 /**
- * The four acts a prophet's charges buy, each with its price. A fifth, the rite
- * said over the realm, left the prophet on 2026-11-26 (the great rite needs no
- * prophet).
+ * The three acts only a prophet's charges buy, each with its price. The fourth
+ * act, opening a mission, is shared with the apostle and has its own figure
+ * (`missionCharges`).
  *
  * `foundReligion` and `plantHolySite` are two keys for what is today one verb
  * (planting *is* founding since Entry LVIII) because they are two questions:
@@ -2132,7 +2127,6 @@ interface ProphetChargeCosts {
   foundReligion: number;
   plantHolySite: number;
   gainBelief: number;
-  proclaim: number;
 }
 
 /**
@@ -2393,6 +2387,7 @@ interface RulesConfig {
   improvements: ImprovementRules;
   trade: TradeRules;
   war: WarRules;
+  pacts: PactRules;
   barbarians: BarbarianRules;
   cities: CityRules;
   meters: MeterRules;

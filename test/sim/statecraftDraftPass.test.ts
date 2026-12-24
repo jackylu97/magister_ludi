@@ -44,13 +44,9 @@ describe('the reroll starts again under a new government', () => {
     const player = g.state.players[0]!;
     const sc = player.statecraft;
     sc.rerollsTaken = 3;
-    // A pick and a pass leave the bill standing — the ladder is not a discount
-    // for drafting.
+    // A pick leaves the bill standing.
     sc.pendingOrder = { options: ['theFieldMass', 'theCountryFair'] };
     dispatch(g, { type: 'chooseOrder', playerId: 0, optionIndex: 0 } as Command);
-    expect(sc.rerollsTaken).toBe(3);
-    sc.pendingOrder = { options: ['theCountryFair'] };
-    dispatch(g, { type: 'skipOrderOffer', playerId: 0 } as Command);
     expect(sc.rerollsTaken).toBe(3);
 
     climbToCharter(g);

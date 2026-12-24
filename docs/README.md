@@ -37,7 +37,7 @@ Every seat in an Arena or spectator game counts as a rival.
 Growth modifiers apply to the food surplus. Production modifiers apply at the
 empire percentage stage. Build prices use the same breakdown for the queue and
 for purchases priced from production. Order rarity changes the initial weights
-before skip pity and rare-card modifiers.
+before rare-card modifiers.
 
 An age-close wave uses the opening camp sweep's count, spacing, visibility
 and world cap. Each new camp needs room for its band. Existing camps remain.
@@ -76,7 +76,7 @@ Reference: **`docs/mapgen.md`** · data: `data/mapgen.json` · code:
   that made the map is in the config.
 - **Nothing may regenerate a tile mid-game.** Features and resources are placed
   once, in `newGame`. The only mutable tile fields include `improvement`, `improvedOn`, `damagedImprovement`, `feature`,
-  `discovery`, `road`, `missionFaith`.
+  `discovery`, `road`.
 - A pillaged work stops providing yields, resource access and bonuses. Orders
   count the tile as unimproved. Damaged models and ash mark the site. Land
   improvements also show embers on the turn of the raid. Crossed spears mark
@@ -875,11 +875,15 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     so the card goes in first and comes out last (`councilDiff`,
     `statecraftStaging.ts`), and that ordering and the flair gallery are the
     only readers of the plain rule outside the fit's own modules.
-- **No levels**: an Order is what its row prints, held once. A draft is take one,
-  **pass** or **Reform**. A skip spends the hand and raises `orderSkips`, and each banked
-  skip adds pity to the uncommon and rare weights of the next draw. Rarity
-  (● common ◆ uncommon ○ rare) is weighed 4/2/1 inside each sub-bag of the
-  guaranteed military/economic/wildcard spread.
+- **No levels**: an Order is what its row prints, held once. A hand has two answers:
+  take one card or **Reform**. There is no pass.
+- **The deal** (2026-12-23): every card of a hand comes from one pool
+  (`drawOrderOptions`, `statecraft/draft.ts`): the tier's cards of both of the seat's
+  decks, the shared cards that name either deck, and the generic cards. Each card picks a
+  rarity first at 60 / 30 / 10 (● common ◆ uncommon ○ rare; `rarityOdds` in
+  `data/statecraft.json`), spread over the rarities that the pool holds, and then a card of
+  that rarity evenly. A hand can hold no card of one of the two decks. The one exception is
+  The Hospitium, whose third card comes from a deck the seat does not hold.
 - **Tiers and Reform** (2026-12-23, `docs/plans/draft-reform-2026-12-23.md`):
   `PlayerStatecraft.tier` runs from 0 to 5, and a seat is dealt Orders of that tier only. The
   `reform` command answers an Order hand: the seat takes no card, moves up one tier, and is
@@ -1170,7 +1174,7 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
     A grant's count may name the hexes it counts (`GrantCount.tile`). An
     Order can also hand over a random card from a deck the seat does not
     hold (the `foreignCard` arm, The Cabinet of Curiosities;
-    `drawForeignCard`, rarity first from `state.rng`, with no pity).
+    `drawForeignCard`, rarity first from `state.rng`).
   - Drafting The Great Raising completes the front unit or ordinary building
     in each owned town. It skips puppets and permits towns in unrest. Units use
     purchase placement. Existing progress on the finished item is spent, and
@@ -1341,9 +1345,8 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
   city joined by road at any distance, each trade route from a city that
   follows, and each mission. The ruling of 2026-11-23 cut them to three; the
   ruling of 2026-11-27 (`docs/flags.md` part A) restored the roads, doubled the
-  capital and added the apostle's mission (`buildMission`, on land no empire
-  owns, half a town's strength out to 12 hexes; the religion is stored on the
-  hex as `Tile.missionFaith`). A wonder can add a line. An Altar (the row that
+  capital and added the mission. Since 2026-12-23 a mission stands in a town
+  and presses only that town (next bullet). A wonder can add a line. An Altar (the row that
   was called the Temple until 2026-12-21) doubles the pressure of the faith its
   city follows, and other religions press it at full strength. The new Temple
   row does not.
@@ -1354,18 +1357,21 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
   exact in a JavaScript number, so a line, `City.pressureBank` and the convert
   may hold 0.5. The Spread tab prints the quarter (`signedPressure`); the other
   faith surfaces still round to a whole point.
-- **Only an empire at war with a mission's founder, or a barbarian, may
-  pillage the mission** (`missionPillageError`, `improvements.ts`; the ruling
-  of 2026-11-27). The founder is `religionFounder` of `Tile.missionFaith`.
-  Inside an empire's borders the ground's own war rule applies too.
+- **Missions** (2026-12-23, `src/sim/missions.ts` and `missionErrands.ts`): an
+  apostle or a prophet is sent to any explored town of an empire you are not at
+  war with (`openMission`), and walks there by itself (`Unit.missionTo`). The
+  mission (`City.missions`) opens ten turns after it arrives and then presses
+  the town by 10 a turn. In a foreign town that follows, it pays its sender 2
+  faith, 1 more for every five citizens, and 1 culture. It ends only if the
+  town is razed. It replaced Proclaim and the mission on wild land.
 - **The Consistory** (age IV empire building, The Holy Office): rival
   religions press the owner's towns 50% less along roads, trade routes and
   missions (`pressureRule rivalPressurePercent` −50 with `sources`, read by
   `cardRivalPressureBySource`). It adds to Inquisition and The Holy
   Inquisition on those lines only, each line floored at nothing, in the one
   "Resisted" line.
-- **Missions on the Spread chart**: a small cross in the religion's colour at
-  each mission on explored ground, with its own lines (`SpreadWorld.missions`).
+- **Missions on the Spread chart**: a small cross beside the town, in the
+  religion's colour, and a list of your own missions in the side.
 - **The enhancer belief Inquisition** (ruled 2026-11-23, `docs/flags.md`,
   "Follow-ups to the eight simpler rules"): rival religions press the holder's
   towns at 70% strength (`pressureRule rivalPressurePercent` −30, read by
@@ -1380,18 +1386,18 @@ Reference: **`docs/religion-v2.md`** (the machinery) and **`docs/beliefs.md`**
 - **Religion is a tide, not a verb.** A city's religion is derived (the faith
   more than half its citizens follow), never stored. `spreadReligion` measures
   every town against one board, then moves every town; `bankPressure` has exactly
-  two callers, the tide and `pressLump`. `pressLump` has exactly four, pinned
-  by source in `test/sim/religion.test.ts`: a proclamation (`proclaimAt`), a
+  two callers, the tide and `pressLump`. `pressLump` has exactly three, pinned
+  by source in `test/sim/religion.test.ts`: a
   battle rider's lump (`payBattleRiders`, `combat.ts`; The Crusader Orders), a
   founding's lump (`foundCityAt`, `cities.ts`; The Parishes) and a conversion
-  moment's lump (`drainConversions`, `religion.ts`; Pentecost). The last three
+  moment's lump (`drainConversions`, `religion.ts`; Pentecost). All
   hand a presser down to `payWindfallGrants`, because the evaluator may not
   import `religion.ts`.
 - A founding draws one unused name. It prefers the pantheon’s axes, then uses
   the rest of the roster. The cap is ⌈2/3 × real players⌉.
 - **The clergy**: the prophet (two charges; founding, a further holy site, or a
-  belief takes both; a proclamation takes one), the apostle
-  (two charges; proclaim, heal, place a relic), the inquisitor (purge, plus a
+  belief takes both; a mission takes one), the apostle
+  (two charges; open a mission, heal, place a relic), the inquisitor (purge, plus a
   standing adjacency aura). Rites are city actions. Charge prices are read in one place (`chargeCostOf(state, playerId,
   verb)`), spent in one, refused in one, printed by one. The price takes the
   empire because a card may set it (the `chargePrice` rule, read through
@@ -1757,6 +1763,57 @@ biases** (three stages, `startPositions.ts`), a list of **city names**, a pair o
 sentences that want a nation; all four are tables in `docs/leaders.md`, mirrored
 in `data/leaders.json` and held together by sync tests. A seat is **called by its
 figure everywhere** — see the surfaces section's `seatName` / `seatPeople` note.
+
+## Independent towns
+
+`docs/plans/independent-towns-2026-12-23.md` is the spec; the rows and numbers
+are `data/independents.json`. A game has them when `GameConfig.independents` is
+true.
+
+- **Seats.** Each town has its own seat after the barbarian seat, with
+  `barbarian: true` (it is no empire, so `realPlayers` leaves it out) and
+  `independent: <row id>`. So a war with one town is an ordinary row in
+  `GameState.wars`. `isBarbarian()` means the wild only; `isIndependentSeat()`
+  means a town.
+- **Files.** `independentSeats.ts` places the towns and their garrisons,
+  `independents.ts` reads envoys and patronage, `independentTurns.ts` does the
+  end of the turn (age, peace, quests, patron) at the start of the
+  `commissions` phase.
+- **Envoys** are counted fresh by `explainEnvoys`: finished quests, one for a
+  trading post, one for the town's religion. `IndependentTown.patron` is stored,
+  because a tie keeps the present patron; `settlePatron` is its one writer.
+- **Pay.** The envoys' yields and the patron's bonus are card effects, pushed at
+  the end of `buildLiveEffects`.
+- **War.** `declareWarAt` has a path for a town: no riders, no deals, envoys
+  gone. Ten turns without an attack end it. A capture calls `endIndependence`.
+- **Bots** (`src/ai/envoys.ts`): an envoy is a term of a route's worth and of a
+  mission's. A bot declares on a town only when it has no other war.
+- **Interface.** The banner flies the patron's crest and opens the town's sheet
+  (`src/ui/townSheet.ts`). Foreign courts lists every met town. The Compendium
+  shelf is `town`.
+
+## Friendship and alliances
+
+`docs/plans/alliances-2026-12-23.md` is the spec; the numbers are the `pacts`
+block of `data/rules.json`.
+
+- **Files.** `pacts.ts` is a leaf: the register (`GameState.pacts`,
+  `GameState.pactProposals`), its readings and the end of a term.
+  `pactVerbs.ts` holds the verbs and their gates. `alliancePay.ts` holds the
+  trade and culture lines, which `empireStandingLines` adds.
+- **Commands.** `proposePact`, `answerPact`, `noticePact`. If both sides ask for
+  the same thing, they agree at once. A proposal lapses after `offerTurns`.
+- **Friendship.** `declareWarError` refuses a friend. `bordersOpenTo` answers
+  true. `settlePacts` renews or ends each term in `settleDiplomacy`.
+  `beginProjection` ends every friendship of that empire.
+- **Alliances.** Learning is a line of `explainTechCost`. Faith is in
+  `missionWage`. Defence is `joinDefence` in `diplomacy.ts` and the ally's own
+  sight in `sightSources`. An ally joins only when it could declare that war
+  itself, so a friendship or a truce with the attacker keeps it out.
+- **Bots** (`src/ai/pacts.ts`) judge a pact by `warLean`; `declarationLean` reads
+  0 for a friend. The knobs are the `pacts` group of `data/ai.json`.
+- **Interface.** `src/ui/pactCard.ts`, opened from Foreign courts or from a
+  proposal by the turn button.
 
 ## Barbarians
 
@@ -3048,6 +3105,7 @@ Eight root pages, all named in `vite.config.ts` inputs:
 | `city-screen.md` · `pamphlet.md` | two shipped specs of record, each with a tail still open |
 | `art-pass.md` · `splash-art.md` | art direction: a live backlog and the standing refusals |
 | `playtest_notes.md` | the user's running playtest diary |
+| `card-design.md` | how we design Orders and Doctrines: the rules, the jobs of rarities and tiers, and the lessons from other games. In use since 2026-12-23. It replaces the general card rules in `decks/deck-design.md` |
 | `decks/` | the six decks: `deck-design.md` (the goals, the rules and the dated rulings) and one sheet per deck, the spec of record for its cards. Every card of all six is built on branch `decks` (2026-10-26), so each sheet row says `implemented`, or `modify` with the reason. Every Doctrine on a sheet is built and dealt too. `common.md` is the user's proposal of 2026-10-12 for the cards that belong to no deck; the game still deals the older 13. The card-design skill (`.claude/skills/card-design/`) reads them |
 | `plans/` | work in progress: the tutorial plan (`tutorial.md`, with `tutorial-research.md`), the interface rework (`hud-ux-decisions.md`, `hud-empire-panel-spec.md`, the city and faith screen plans), the deck measurements and research, each deck's themes pass (`<deck>-themes.md`), build plan with "Built" notes (`<deck>-themes-triage.md`, Scientific's `scientific-build-triage.md`) and first proposal for its Doctrines (`<deck>-doctrines.md`), the Doctrine build plan (`doctrines-build-triage.md`), the tidy-up after the builds (`tidy-2026-10-26.md`), and the plans the code still cites |
 

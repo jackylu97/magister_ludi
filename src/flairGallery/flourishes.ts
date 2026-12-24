@@ -761,6 +761,7 @@ function bannerAnchorStall(into: HTMLElement): void {
     // A stall has no city screen to open and no board hover to light, so both
     // seams are stubs — the pill is here to be looked at, not pressed.
     onOpenCity: () => {},
+    onOpenTown: () => {},
     openCity: () => null,
     // The ring on the row is the shipping derivation's, so the knob hands it an
     // id and lets it decide what a selected roundel looks like.

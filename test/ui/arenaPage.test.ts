@@ -321,6 +321,7 @@ describe('a headless run', () => {
     sizeName: 'duel',
     turns: 4,
     barbarians: false,
+    independents: false,
     seats: [
       { name: 'Crimson', color: '#d4502e', persona: 'balanced' },
       { name: 'Teal', color: '#1f8a85', persona: 'balanced' },

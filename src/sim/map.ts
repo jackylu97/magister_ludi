@@ -190,26 +190,6 @@ export interface Tile {
    */
   improvedOn?: number;
   /**
-   * **The religion the mission on this hex presses** (a `ReligionId`), or the
-   * key is **absent**, which it is on every hex that carries no mission (the
-   * ruling of 2026-11-27, `docs/flags.md` part A).
-   *
-   * The tenth field on a tile that changes during a game, and it is bound to
-   * `improvement` exactly as `improvedOn` is: `raiseImprovement` writes it when
-   * an apostle raises a mission and clears it for any other row, and
-   * `razeImprovement` clears it. Nothing else writes or deletes it
-   * (`test/sim/missions.test.ts` reads the sources).
-   *
-   * **Stored, not derived**, because nothing on the board could derive it. A
-   * holy site presses for whoever owns its hex (`holySites`), but a mission
-   * stands on land no empire owns, so there is no owner to ask. And the ruling
-   * says a mission presses its builder's religion, which stays true when an
-   * empire's borders later grow over the hex. A religion id rather than the
-   * builder's seat, because the religion is the question the tide asks, and an
-   * empire founds at most one, so the two never disagree.
-   */
-  missionFaith?: number;
-  /**
    * The ancient ruin or tribal village standing on this tile, or the key is
    * **absent** — which it is on all but a handful of hexes. Absence rather than a
    * `'none'` sentinel, for the reason `resource` gives above.
@@ -406,23 +386,15 @@ export function tileHex(tile: Tile): Hex {
  * The turn is handed in rather than read, for the reason every other absolute
  * stamp in the simulation takes one: this file has no `GameState` and never
  * will.
- *
- * `missionFaith` is the religion an apostle's mission presses (`buildMissionAt`,
- * the ruling of 2026-11-27), and it is the third field of the set: written
- * here when it is given and deleted here when it is not, so a farm laid over a
- * mission leaves no religion behind on the hex.
  */
 export function raiseImprovement(
   tile: Tile,
   improvement: ImprovementId,
   turn: number,
-  missionFaith?: number,
 ): void {
   delete tile.damagedImprovement;
   tile.improvement = improvement;
   tile.improvedOn = turn;
-  if (missionFaith !== undefined) tile.missionFaith = missionFaith;
-  else delete tile.missionFaith;
 }
 
 /**
@@ -432,14 +404,12 @@ export function raiseImprovement(
  * A stamp left behind on bare ground would be an age waiting for the next farm
  * to inherit — exactly the bug `pillageAt` already guards one field over, where
  * `roadFree` goes with the road it is a fact *about*. So a farm torn up and
- * rebuilt is a new farm, which is the reading a player can act on. A mission's
- * religion (`missionFaith`) goes with the mission for the same reason.
+ * rebuilt is a new farm, which is the reading a player can act on. 
  */
 export function razeImprovement(tile: Tile): void {
   delete tile.damagedImprovement;
   delete tile.improvement;
   delete tile.improvedOn;
-  delete tile.missionFaith;
 }
 
 /** Keep the original work for repair while all rules read the tile as unimproved. */

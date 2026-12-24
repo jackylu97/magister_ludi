@@ -44,7 +44,7 @@ const leaders: readonly LeaderId[] = scenario.leaders ?? [
 ];
 const game = createGame({
   mapgenOverrides: NEW_WORLD,
-  seed, sizeName: scenario.sizeName ?? 'standard', barbarians: true,
+  seed, sizeName: scenario.sizeName ?? 'standard', barbarians: true, independents: true,
   players: leaders.map(id => {
     const leader = leaderDef(id);
     return { name: leader.name, leader: id, color: leader.colors.primary, persona: leader.persona, isHuman: false };
@@ -104,7 +104,7 @@ while (state.turn <= limit && state.winnerId === null) {
   if (turn <= decisionsThrough || recordWars || recordCombat) {
     // Keep the original frozen-board appraisal. Repricing a replay can give a different explanation.
     for (const step of runBotTurn(game, { warn, report })) {
-      const economy = turn <= decisionsThrough && ['setCityProduction', 'purchaseItem', 'chooseResearch', 'chooseOrder', 'skipOrderOffer', 'slotOrder'].includes(step.decision.command.type);
+      const economy = turn <= decisionsThrough && ['setCityProduction', 'purchaseItem', 'chooseResearch', 'chooseOrder', 'slotOrder'].includes(step.decision.command.type);
       const combat = recordCombat && step.decision.kind === 'unitOrder';
       if (step.result.ok && (economy || combat || (recordWars && step.decision.kind === 'war'))) {
         const index = game.log.length - 1;

@@ -153,6 +153,8 @@ export function playSeatedGame(
       sizeName: spec.sizeName,
       players,
       barbarians: spec.barbarians,
+      // Every game a player starts has the independent towns.
+      independents: true,
     });
     let warnings = 0;
     let stalled = false;

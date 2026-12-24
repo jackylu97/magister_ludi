@@ -192,6 +192,7 @@ function start(): void {
     mapgenOverrides: NEW_WORLD,
     players: seated,
     barbarians: true,
+    independents: true,
   };
   const session = createGame(config);
   game = session;

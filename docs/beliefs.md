@@ -118,7 +118,7 @@ world-scale counts live here.
 | Inquisition | war | Rival religions press your towns at 70% strength. Gain +1 authority for every two devout towns. |
 | The Long Road | road | Towns that follow press your religion along roads at a town's full strength. Your trade routes press your religion at both ends and press 2 harder. |
 | Itinerant Preachers | road | Towns that follow press your religion 5 hexes further. |
-| The Pulse of Bells | sky | A proclamation raises production in your towns within its reach by 25% for ten turns. A later proclamation restarts the ten turns. |
+| The Pulse of Bells | sky | When one of your missions opens, all your towns gain +25% production for ten turns. Another opening restarts the ten turns. |
 | Ecclesia | stone | A town that starts a rite adds 20 pressure for your religion to every town within six hexes. |
 | Apostles | none | Your faith buys 40% more when you buy an apostle. |
 | Holy Order | war | Unlocks Knights Templar, bought with faith. They gain +6 strength in land that follows your religion. |

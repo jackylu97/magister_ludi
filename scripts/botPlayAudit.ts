@@ -45,7 +45,7 @@ const players = lineup.map((_, index) => {
 if (seat !== 'all' && (!Number.isInteger(Number(seat)) || Number(seat) < 0 || Number(seat) >= players.length)) {
   throw Error('The seat index must name a player in the test game.');
 }
-const game = createGame({ seed, sizeName: mapSize, players, barbarians: true, mapgenOverrides: NEW_WORLD });
+const game = createGame({ seed, sizeName: mapSize, players, barbarians: true, independents: true, mapgenOverrides: NEW_WORLD });
 const state = game.state;
 const settings: PersonaOverride | undefined = policy === 'custom'
   ? JSON.parse(readFileSync(settingsPath!, 'utf8'))

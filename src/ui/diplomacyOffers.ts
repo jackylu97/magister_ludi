@@ -10,6 +10,8 @@
  * press on a row opens the sheet on that court with the offer loaded on the
  * paper. With one offer, a press on the notice opens it at once.
  */
+import { pactProposal } from '../sim/pacts';
+import { pactAskWords } from './pactCard';
 import type { GameState } from '../sim/state';
 import { seatName } from '../sim/leaderData';
 import { peaceTermsOn } from '../sim/wars';
@@ -17,7 +19,7 @@ import { element } from './dom';
 import { courtMarkNode, courtSeal, sideOfPeace, termLines } from './diplomacyScreen';
 import './diplomacyOffers.css';
 
-interface PendingCourtOffer { key: string; by: number; kind: 'trade' | 'peace'; }
+interface PendingCourtOffer { key: string; by: number; kind: 'trade' | 'peace' | 'pact'; }
 export function pendingCourtOffers(state: GameState, seat: number): PendingCourtOffer[] {
   const offers: PendingCourtOffer[] = state.dealProposals
     .filter(p => p.to === seat && p.by !== seat)
@@ -28,11 +30,15 @@ export function pendingCourtOffers(state: GameState, seat: number): PendingCourt
       offers.push({ key: `peace-${by}`, by, kind: 'peace' });
     }
   }
+  for (const row of state.pactProposals) {
+    if (row.to === seat) offers.push({ key: `pact-${row.by}`, by: row.by, kind: 'pact' });
+  }
   return offers;
 }
 
-/** Which paper the sheet opens for an offer: the bargain's id, or their peace. */
-export function offerPaper(offer: PendingCourtOffer): number | 'peace' {
+/** Which paper the sheet opens for an offer: the bargain's id, their peace, or the card for a friendship. */
+export function offerPaper(offer: PendingCourtOffer): number | 'peace' | 'pact' {
+  if (offer.kind === 'pact') return 'pact';
   return offer.kind === 'peace' ? 'peace' : Number(offer.key.slice('deal-'.length));
 }
 
@@ -52,6 +58,10 @@ export function offerNoticeLine(state: GameState, seat: number, offer: PendingCo
     if (asks.length > 0) parts.push(`asks ${asks.join(', ')}`);
     return parts.length > 0 ? `offers peace: ${parts.join('; ')}` : 'offers peace';
   }
+  if (offer.kind === 'pact') {
+    const row = pactProposal(state, offer.by, seat);
+    return `asks for ${pactAskWords(row?.ask ?? 'friendship')}`;
+  }
   const paper = state.dealProposals.find((row) => row.id === offerPaper(offer));
   if (!paper) return 'offers a bargain';
   const gives = real(termLines(state, paper.give));
@@ -65,7 +75,7 @@ export function createDiplomacyOffers(options: {
   getState(): GameState;
   getPlayerId(): number;
   /** Opens the sheet on that court, with this offer on the paper. */
-  review(by: number, offer: number | 'peace'): void;
+  review(by: number, offer: number | 'peace' | 'pact'): void;
 }) {
   const root = element('div', 'diplomacy-offers');
   const button = element('button', 'diplomacy-offers-button') as HTMLButtonElement;

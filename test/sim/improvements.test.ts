@@ -42,7 +42,6 @@ import {
   improvementYield,
   improvesAnyResource,
   isCardOpenedWork,
-  isApostleWork,
   isGreatPersonWork,
   isImprovementId,
 } from '../../src/sim/improvementData';
@@ -204,7 +203,6 @@ describe('the improvement table', () => {
       'holySite',
       // The mission (the ruling of 2026-11-27): an apostle's work, marked
       // `greatPerson: 'apostle'`, raised on land no empire owns.
-      'mission',
       // The four tended works (the Expansionist deck): worker rows marked
       // `tended`, each opened by its own charter rather than by the tree.
       'forestGarden',
@@ -2327,7 +2325,6 @@ describe('explainTileYield', () => {
       // An apostle's mission (2026-11-27) pays nothing either: its worth is
       // the religious pressure it adds (`missions.test.ts`).
       if (
-        isApostleWork(id) ||
         def.copiesNeighbours === true ||
         def.claimsUnowned !== undefined ||
         (def.watersBeside === true && !Object.values(def.yields).some(amount => amount !== 0))
@@ -2563,7 +2560,7 @@ describe('improvements in the log', () => {
     for (const tile of state.map.tiles) {
       for (const id of IMPROVEMENT_IDS) {
         // An apostle's mission is no worker's row either (2026-11-27).
-        if (isGreatPersonWork(id) || isApostleWork(id)) continue;
+        if (isGreatPersonWork(id)) continue;
         if (improvementErrorAt(state, playerId, tile, id) === null) return { tile, id };
       }
     }

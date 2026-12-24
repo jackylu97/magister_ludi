@@ -264,6 +264,11 @@ const REGISTER: readonly (readonly [string, SurfaceKind])[] = [
   ['triumph', 'news'],
   ['bead', 'news'],
   ['confirm', 'news'],
+  // The towns a preacher can go to, an independent town's sheet, and the card
+  // for friendship and alliances (2026-12-23). Each uses the confirm frame.
+  ['mission', 'news'],
+  ['town', 'news'],
+  ['pact', 'news'],
   ['ceremony', 'news'],
   // The age plate (batch SS7): raised when the world's age turns over.
   ['agePlate', 'news'],
@@ -450,6 +455,8 @@ describe('main.ts keeps no hand-written close lists', () => {
     const closes = [...code.matchAll(/([\w.]+)\??\.close\(\);/g)].map((match) => match[1]!);
     expect(closes.sort()).toEqual(
       [
+        // Show on the map, from an independent town's sheet.
+        'diplomacy',
         'help',
         'lens',
         'menu',

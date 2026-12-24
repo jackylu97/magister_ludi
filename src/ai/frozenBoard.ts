@@ -421,7 +421,6 @@ function choosesFromAnOffer(command: Command): boolean {
   switch (command.type) {
     case 'chooseDiscovery':
     case 'chooseOrder':
-    case 'skipOrderOffer':
     case 'reform':
     case 'rerollOffer':
     case 'adoptGovernment':

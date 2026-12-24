@@ -28,7 +28,7 @@ import { describe, expect, it } from 'vitest';
 import { typedChiefdomInThisBlock } from './chiefdomHelpers';
 
 import { nextBotDecision, valueContext } from '../../src/ai/bot';
-import { explainDraftCard, scoreCard } from '../../src/ai/council';
+import { scoreCard } from '../../src/ai/council';
 import { type ValueTerm } from '../../src/ai/decision';
 import {
   type ValueContext,
@@ -495,7 +495,7 @@ describe('the moments', () => {
     expect(scoreEffects(effectsOf(LAST_COMMISSION), valueContext(state, player))).toBe(0);
   });
 
-  it('reads the hand’s price for a pass and a pick (Rule input 1, The Accessions Register)', () => {
+  it('reads the hand’s price for a pick (Rule input 1, The Accessions Register)', () => {
     const { state, player } = board([6]);
     const ctx = valueContext(state, player);
     const culture = Math.max(0, foldEmpireRates(state, 0).culturePerTurn ?? 0);
@@ -504,7 +504,7 @@ describe('the moments', () => {
     const after = draftCostFor(state, player, player.statecraft.tier, player.statecraft.tierPicks + 1);
     // Each firing in full, times the pace of drafting (bot batch BP4).
     const science = valueOfYields({ science: Math.floor(0.5 * price) }, ctx);
-    expect(scoreEffects(effectsOf(UNWRITTEN_CHAPTER), ctx)).toBeCloseTo((culture / after / 2) * science, 10);
+    expect(scoreEffects(effectsOf(UNWRITTEN_CHAPTER), ctx)).toBeCloseTo((culture / after) * science, 10);
     const production = valueOfYields({ production: Math.floor(0.5 * price) }, ctx);
     expect(scoreEffects(effectsOf(ACCESSIONS_REGISTER), ctx)).toBeCloseTo((culture / after) * production, 10);
   });
@@ -514,9 +514,9 @@ describe('the moments', () => {
     const ctx = valueContext(state, player);
     const culture = Math.max(0, foldEmpireRates(state, 0).culturePerTurn ?? 0);
     const after = draftCostFor(state, player, player.statecraft.tier, player.statecraft.tierPicks + 1);
-    // The hand's culture in full, times the pace of passing (bot batch BP4).
+    // The hand's culture in full, times the pace of drafting (bot batch BP4).
     const hand = valueOfYields({ culture: nextDraftCost(state, player) }, ctx);
-    expect(scoreEffects(effectsOf(SECOND_SITTING), ctx)).toBeCloseTo((culture / after / 2) * hand, 10);
+    expect(scoreEffects(effectsOf(SECOND_SITTING), ctx)).toBeCloseTo((culture / after) * hand, 10);
   });
 });
 
@@ -778,7 +778,7 @@ describe('the grants', () => {
     bumpRevision(state);
     const ctx = valueContext(state, player);
     let expected = 0;
-    for (const { id, chance } of rarityFirstOdds(foreignCardBag(state, player), 0)) {
+    for (const { id, chance } of rarityFirstOdds(foreignCardBag(state, player))) {
       expected += chance * explainCardEffects(id, effectsOf(id), ctx).total;
     }
     expect(foreignCardBag(state, player).length).toBeGreaterThan(0);
@@ -1076,55 +1076,6 @@ describe('the commissions', () => {
 
 // --- the behaviours ---------------------------------------------------------------------------
 
-describe('the pass candidate', () => {
-  /** A seat with a paid hand of three on the table. */
-  function dealt(price: number): { state: GameState; player: Player } {
-    const { state, player } = board([6]);
-    player.statecraft.pendingOrder = {
-      options: [SECOND_READING, OPEN_DOOR, WANDERING_MUSE],
-      ...(price > 0 ? { price } : {}),
-    } as never;
-    bumpRevision(state);
-    return { state, player };
-  }
-
-  function passRow(state: GameState): { score: number; terms: ValueTerm[] } {
-    const decision = nextBotDecision(state, 0)!;
-    const row = decision.candidates.find((candidate) => candidate.label === 'pass the hand');
-    if (!row) throw new Error('no pass candidate');
-    return row;
-  }
-
-  it('adds Rule input 1’s science at this hand’s own price', () => {
-    const { state, player } = dealt(120);
-    const before = passRow(state).score;
-    hold(state, 0, UNWRITTEN_CHAPTER);
-    const ctx = valueContext(state, player);
-    const row = passRow(state);
-    const rider = row.terms.find((term) => term.label.includes(orderDef(UNWRITTEN_CHAPTER).name))!;
-    expect(rider.value).toBeCloseTo(explainLump({ science: 60 }, ctx).total, 10);
-    expect(row.score).toBeGreaterThan(before);
-  });
-
-  it('reads Rule input 2’s free hand in full and at once for a paid hand, and not for a free one', () => {
-    const { state, player } = dealt(120);
-    hold(state, 0, SECOND_SITTING);
-    const ctx = valueContext(state, player);
-    // The pass prices the whole pool, so it walks the cards (bot batch BP3), and
-    // it prices each as a pick, with the deck terms of a draft (bot batch BP6).
-    const pitied = expectedBestOrder(expectedHandBags(state, player), player.statecraft.orderSkips + 1, (id) =>
-      explainDraftCard(player, id, ctx, 'walk').total,
-    );
-    const row = passRow(state);
-    expect(row.terms[0]!.label).toContain('a free hand dealt at once');
-    expect(row.score).toBeCloseTo(pitied, 8);
-    // A free hand on the table: the card deals nothing for passing it.
-    const free = dealt(0);
-    hold(free.state, 0, SECOND_SITTING);
-    expect(passRow(free.state).terms[0]!.label).toContain('what one more pass of pity adds');
-  });
-});
-
 describe('the culture purse under Magnificence', () => {
   /** A seat raising a wonder, deep in the draft ladder, with culture banked below its next hand. */
   function raising(held: boolean): { state: GameState; player: Player; city: City } {
@@ -1253,8 +1204,8 @@ describe('the two Doctrines that change what an Order hand deals', () => {
     const { state, player } = seatBuyingHands();
     const ctx = valueContext(state, player);
     const score = priced(ctx);
-    const wider = expectedBestOrder(expectedHandBags(state, player, true), 0, score);
-    const plain = expectedBestOrder(expectedHandBags(state, player, false), 0, score);
+    const wider = expectedBestOrder(expectedHandBags(state, player, true), score);
+    const plain = expectedBestOrder(expectedHandBags(state, player, false), score);
     expect(handsInForce(state, player)).toBeGreaterThan(0);
     expect(wider).not.toBe(plain);
     const row = doctrineDef(HOSPITIUM).effects;
@@ -1282,8 +1233,8 @@ describe('the two Doctrines that change what an Order hand deals', () => {
     function check(): void {
       const ctx = valueContext(state, player);
       const score = priced(ctx);
-      const wider = expectedBestOrder(expectedHandBags(state, player, true), 0, score);
-      const ordinary = expectedBestOrder(expectedHandBags(state, player, false), 0, score);
+      const wider = expectedBestOrder(expectedHandBags(state, player, true), score);
+      const ordinary = expectedBestOrder(expectedHandBags(state, player, false), score);
       expect(scoreEffects(doctrineDef(HOSPITIUM).effects, ctx))
         .toBeCloseTo(handsInForce(state, player) * (wider - ordinary), 6);
     }
@@ -1318,12 +1269,12 @@ describe('the two Doctrines that change what an Order hand deals', () => {
     const bags = expectedHandBags(state, player);
     const rungs: Record<OrderRarity, number> = { common: 1, uncommon: 5, rare: 20 };
     const rarity = (id: OrderId): number => rungs[orderDef(id).rarity];
-    expect(expectedBestOrder(bags, 0, rarity, 100)).toBeGreaterThan(expectedBestOrder(bags, 0, rarity));
+    expect(expectedBestOrder(bags, rarity, 100)).toBeGreaterThan(expectedBestOrder(bags, rarity));
     // No figure reads as nought, so every caller written before the rule still agrees.
-    expect(expectedBestOrder(bags, 0, rarity, 0)).toBe(expectedBestOrder(bags, 0, rarity));
+    expect(expectedBestOrder(bags, rarity, 0)).toBe(expectedBestOrder(bags, rarity));
   });
 
-  it('prices a hand at the odds it is dealt at, in the draft plan and in a pass', () => {
+  it('prices a hand at the odds it is dealt at, in the draft plan', () => {
     const { state, player } = seatBuyingHands();
     const rungs: Record<OrderRarity, number> = { common: 1, uncommon: 5, rare: 20 };
     const cardWorth = (id: OrderId) => ({ total: rungs[orderDef(id).rarity], terms: [] });
@@ -1331,22 +1282,8 @@ describe('the two Doctrines that change what an Order hand deals', () => {
     const planBest = (): number => draftPlan(state, player, valueContext(state, player), inputs)[0]!.terms[0]!.value;
     const before = planBest();
     take(state, JINSHI);
-    expect(planBest()).toBeCloseTo(expectedBestOrder(expectedHandBags(state, player), 0, (id) => cardWorth(id).total, 0), 8);
+    expect(planBest()).toBeCloseTo(expectedBestOrder(expectedHandBags(state, player), (id) => cardWorth(id).total, 0), 8);
     expect(planBest()).toBeCloseTo(before, 8);
-
-    // A pass on a hand on the table: both readings of the pity take the weight.
-    player.statecraft.pendingOrder = drawOrderOffer(state, player);
-    bumpRevision(state);
-    const ctx = valueContext(state, player);
-    const bags = expectedHandBags(state, player);
-    // The pass prices the whole pool, so it walks the cards (bot batch BP3), and
-    // it prices each as a pick, with the deck terms of a draft (bot batch BP6).
-    const score = (id: OrderId): number => explainDraftCard(player, id, ctx, 'walk').total;
-    const row = nextBotDecision(state, 0)!.candidates.find((candidate) => candidate.label === 'pass the hand')!;
-    expect(row.terms[0]!.value).toBeCloseTo(
-      expectedBestOrder(bags, 1, score, 0) - expectedBestOrder(bags, 0, score, 0),
-      6,
-    );
   });
 
   it('ends the walk when a card’s price asks for these prices again', () => {
@@ -1379,7 +1316,7 @@ describe('the two Doctrines that change what an Order hand deals', () => {
     expect(foreignCardBag(state, player)).toContain(player.statecraft.pendingOrder.options[2]);
     const decision = nextBotDecision(state, 0)!;
     const labels = decision.candidates.map((candidate) => candidate.label);
-    expect(labels).toContain('pass the hand');
+    expect(labels).toHaveLength(3);
     const third = orderDef(player.statecraft.pendingOrder.options[2]!).name;
     expect(labels.some((label) => label.includes(third))).toBe(true);
   });

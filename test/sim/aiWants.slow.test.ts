@@ -221,72 +221,16 @@ describe('the focus arm, over a played duel', () => {
 });
 
 describe('the draft plan, over a played duel', () => {
-  it('takes the hands it is dealt: a pass is worth the pity it buys and no more', () => {
-    // **Re-aimed 2026-09-09** (X1d-ground, the user's ruling on `docs/flags.md`
-    // item (ggg): *"sounds like we're valuing orders incorrectly?"*). What stood
-    // here asserted the opposite claim — that the bot passes hands — and it was
-    // true because a pass was credited with the *whole* of the next hand, which
-    // no ordinary card can beat. The next hand is dealt either way; what a pass
-    // buys is one rung of pity, and against that a card on the table almost
-    // always wins. Measured on this same duel: **seven passes in sixty turns
-    // before the re-fold and none after**, with the drafts themselves unchanged
-    // in number.
-    const hands: BotDecision[] = [];
+  it('answers every hand with its best card, a Reform or a reroll', () => {
     let drafts = 0;
     for (const step of playedDuel()) {
-      if (step.decision.kind !== 'draft') continue;
-      if (step.decision.command.type === 'chooseOrder') drafts += 1;
-      if (step.decision.command.type === 'skipOrderOffer') {
-        // A pass this bot proposes is still a pass the rules take.
-        expect(step.ok).toBe(true);
-      }
-      hands.push(step.decision);
+      if (step.decision.kind !== 'draft' || step.decision.command.type !== 'chooseOrder') continue;
+      drafts += 1;
+      expect(step.ok).toBe(true);
+      const chosen = step.decision.candidates.find((candidate) => candidate.chosen)!;
+      for (const other of step.decision.candidates) expect(chosen.score).toBeGreaterThanOrEqual(other.score);
     }
     expect(drafts).toBeGreaterThan(0);
-    const offered = hands.filter((decision) =>
-      decision.candidates.some((candidate) => candidate.label === 'pass the hand'),
-    );
-    expect(offered.length).toBeGreaterThan(0);
-    for (const decision of offered) {
-      const pass = decision.candidates.find((candidate) => candidate.label === 'pass the hand')!;
-      const cards = decision.candidates.filter((candidate) => candidate.label !== 'pass the hand');
-      expect(foldTerms(pass.terms)).toBe(pass.score);
-      // **The margin, not the hand.** The term prints both estimates — the next
-      // hand with one more rung of pity banked and the same hand without it —
-      // and the value it folds is the difference between them, which is strictly
-      // less than either.
-      const margin = pass.terms[0]!;
-      const printed = [...margin.label.matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
-      const pitied = printed[0]!;
-      const plain = printed[2]!;
-      // Both estimates print to a tenth, so the difference is within two of
-      // those of the value the term folds.
-      expect(Math.abs(margin.value - (pitied - plain))).toBeLessThanOrEqual(0.11);
-      expect(pitied).toBeGreaterThanOrEqual(0);
-      expect(margin.value).toBeLessThan(pitied);
-      // Whoever won, won on the argmax and on nothing else.
-      const chosen = decision.candidates.find((candidate) => candidate.chosen)!;
-      for (const other of [pass, ...cards]) {
-        if (other === chosen) continue;
-        expect(chosen.score).toBeGreaterThanOrEqual(other.score);
-      }
-    }
-    // **Re-cut for the decks rework** (D1a): this used to add that no hand on
-    // this board was passed at all. That was a fact about the old chiefdom
-    // pool; the bench's stocked shelf deals rows this seat scores at nothing
-    // (a coastal card to an inland town, a caravan card with no route), and a
-    // hand of three such is exactly the hand the ruling says to pass. The claim
-    // that survives is the ruling itself, asserted above hand by hand: a pass
-    // wins only on the argmax, against a margin and never against the whole
-    // next hand.
-    const passed = offered.filter((decision) => decision.command.type === 'skipOrderOffer');
-    for (const decision of passed) {
-      const pass = decision.candidates.find((candidate) => candidate.label === 'pass the hand')!;
-      for (const card of decision.candidates) {
-        if (card === pass) continue;
-        expect(card.score).toBeLessThanOrEqual(pass.score);
-      }
-    }
   });
 });
 

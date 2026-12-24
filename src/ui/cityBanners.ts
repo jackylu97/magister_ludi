@@ -267,6 +267,7 @@
  * truth cannot.
  */
 
+import { independentAt } from '../sim/independents';
 import { leaderBannerInk } from '../art/leaderBanners';
 import {
   explainFoodCarried,
@@ -314,6 +315,8 @@ interface CityBannersOptions {
   localPlayerId: () => number;
   /** Called when the player clicks one of their own banners. */
   onOpenCity: (cityId: number) => void;
+  /** Opens the sheet of an independent town, for a press on its banner. */
+  onOpenTown: (cityId: number) => void;
   /**
    * The city whose screen is open, or `null`.
    *
@@ -435,6 +438,8 @@ interface BannerFacts {
   row: number;
   name: string;
   ownerId: number;
+  /** The town is independent, and this is its patron's seat, or `null` without one. Absent for any other town. */
+  independent?: { patron: number | null };
   /** The town's size now. */
   pop: string;
   /**
@@ -888,6 +893,8 @@ function townFacts(
     unrest: city.unrest !== undefined,
     mine,
   };
+  const independent = independentAt(state, city.id);
+  if (independent !== undefined) facts.independent = { patron: independent.patron ?? null };
   if (!mine) return facts;
 
   // The town's list, read once through the revision memo and shared by the
@@ -1359,6 +1366,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
     getGame,
     localPlayerId,
     onOpenCity,
+    onOpenTown,
     openCity,
     onHoverCity,
     selectedUnitId,
@@ -1536,6 +1544,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
 
       const player = state.players[facts.ownerId];
       banner.root.classList.toggle('is-mine', facts.mine);
+      banner.root.classList.toggle('is-independent', facts.independent !== undefined);
       // **The seat's pair**, through the one door (batch H7): the primary is the
       // plate's rim and the size roundel's ground, the secondary the canton's
       // device. Written outside the signature gate beside the classes above, for
@@ -1545,12 +1554,20 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
       const inks = seatInks(player);
       banner.root.style.setProperty('--banner-color', player?.color ?? '#9fb0c2');
       banner.root.style.setProperty('--banner-trim', inks.secondary);
-      banner.canton.style.setProperty('--canton-field', player?.color ?? '#9fb0c2');
-      banner.canton.style.setProperty('--canton-device', leaderBannerInk(player?.leader, inks.primary, inks.secondary));
-      banner.canton.style.setProperty(
-        '--canton-mark',
-        `url("${heraldryMarkDataUri(heraldryFor(facts.ownerId, player?.charge, player?.leader))}")`,
-      );
+      // An independent town flies its patron's crest beside its own colour. With
+      // no patron the canton is hidden.
+      const crestId = facts.independent === undefined ? facts.ownerId : facts.independent.patron;
+      const crest = crestId === null ? undefined : state.players[crestId];
+      banner.canton.style.display = crestId === null ? 'none' : '';
+      if (crestId !== null) {
+        const ink = seatInks(crest);
+        banner.canton.style.setProperty('--canton-field', crest?.color ?? '#9fb0c2');
+        banner.canton.style.setProperty('--canton-device', leaderBannerInk(crest?.leader, ink.primary, ink.secondary));
+        banner.canton.style.setProperty(
+          '--canton-mark',
+          `url("${heraldryMarkDataUri(heraldryFor(crestId, crest?.charge, crest?.leader))}")`,
+        );
+      }
 
       // The alarm ink is a class and is toggled outside the signature gate,
       // beside the other two: a class costs nothing to re-apply and a flag that
@@ -1644,7 +1661,11 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
 
       // Rebound every refresh: the seat can change under a banner, and a label
       // that used to be yours must stop being a button.
-      banner.root.onclick = facts.mine ? () => onOpenCity(facts.cityId) : null;
+      banner.root.onclick = facts.mine
+        ? () => onOpenCity(facts.cityId)
+        : facts.independent !== undefined
+          ? () => onOpenTown(facts.cityId)
+          : null;
     }
 
     for (const [id, banner] of [...banners]) {

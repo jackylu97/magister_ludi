@@ -416,7 +416,7 @@ export interface UnitDef {
   greatWork?: boolean;
   /**
    * True when this unit's charges are a **prophet's** — founding a religion,
-   * planting a holy site, proclaiming, redrafting what the faith believes — or
+   * planting a holy site, opening a mission, redrafting what the faith believes — or
    * the field is **absent** for everything that digs, prays or leaves a work.
    *
    * Presence is the marker, exactly as with `foundsCity`, `charges`,
@@ -448,7 +448,7 @@ export interface UnitDef {
    */
   purges?: boolean;
   /**
-   * True when this unit's charges are an **apostle's** — a lesser proclamation,
+   * True when this unit's charges are an **apostle's** — a mission,
    * a laying-on of hands, and the relic it may leave in a cathedral town — or
    * the field is **absent** for everything that digs, prays, prophesies, purges
    * or leaves a work.
@@ -460,8 +460,7 @@ export interface UnitDef {
    * box, one charge each, and *which* acts is this flag.
    *
    * It is deliberately **not** `prophesies`. The two pieces share one act out of
-   * four (the proclamation, and the apostle's is half the weight over half the
-   * ground) and share none of the others: an apostle founds nothing, plants no
+   * four (opening a mission) and share none of the others: an apostle founds nothing, plants no
    * stones and draws no belief. One marker for both would have made every
    * prophet gate ask "and is it the small one".
    */

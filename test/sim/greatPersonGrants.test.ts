@@ -18,7 +18,7 @@ import { found, game } from './statecraftHelpers';
 import { openEveryWar } from './warHelpers';
 
 describe('grants paid when a great person is spent', () => {
-  it('keeps the current hand and deals both John Dee drafts after a pick and a pass', () => {
+  it('keeps the current hand and deals both John Dee drafts after each pick', () => {
     const { state } = game(4);
     const city = found(state, 0);
     const player = state.players[0]!;
@@ -36,10 +36,10 @@ describe('grants paid when a great person is spent', () => {
     expect(player.statecraft.pendingOrder?.options.length).toBeGreaterThan(0);
     expect(player.statecraft.pendingOrder?.price).toBeUndefined();
     expect(player.statecraft.waitingOrderOffers).toBe(1);
-    expect(applyCommand(state, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
+    expect(applyCommand(state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
     expect(player.statecraft.pendingOrder?.options.length).toBeGreaterThan(0);
     expect(player.statecraft.waitingOrderOffers).toBeUndefined();
-    expect(applyCommand(state, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
+    expect(applyCommand(state, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
     expect(player.statecraft.pendingOrder).toBeUndefined();
     expect(player.statecraft.drafts).toBe(drafts);
     expect(greatPersonCard('johnDee').legacy[0]?.text).toContain('when spent, open 2 free Order drafts');

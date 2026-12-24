@@ -1,3 +1,5 @@
+import { envoyEffects, patronages } from '../independents';
+import { isIndependentId, independentDef } from '../independentData';
 import { addGreatWorkPoints } from '../greatWorkLedger';
 import { greatWorkOpen } from '../greatWorkGate';
 import { isProjectId, projectDef } from '../projectData';
@@ -369,6 +371,7 @@ export interface LiveCardEffect {
 
 /** How each class of card names itself on a breakdown line. One table, one voice. */
 const CLASS_WORD = {
+  patron: 'Patron',
   government: 'Government',
   doctrine: 'Doctrine',
   order: 'Order',
@@ -465,6 +468,7 @@ function readCardDef(id: CardId): CardDefBase {
   // breakdown line carrying either resolves to a name like every other line.
   // Asked before the building arm because the id spaces are disjoint and the
   // cheaper guard should not have to prove it.
+  if (isIndependentId(id)) return { ...independentDef(id), flavor: '' };
   if (isLeaderAbilityId(id)) return leaderAbilityDef(id);
   if (isLeaderId(id)) {
     const def = leaderDef(id);
@@ -1232,6 +1236,14 @@ function buildLiveEffects(state: GameState, playerId: number): LiveCardEffect[] 
     // that is the name a breakdown line should carry: it is the leader that
     // brought the piece.
     push(leader, CLASS_WORD.leader, unitDef(sheet.unit).effects ?? []);
+  }
+  // **The independent towns** (`independents.ts`): what this seat's envoys pay,
+  // then the bonus of each town it is patron of.
+  if (state.independents !== undefined) {
+    list.push(...envoyEffects(state, playerId));
+    for (const town of patronages(state, playerId)) {
+      push(town.row, CLASS_WORD.patron, independentDef(town.row).effects);
+    }
   }
   // A ghost board may set some entries aside, for the In play screen's
   // readings (`setEffectsAside`). Never set on a board a command sees.
@@ -10946,8 +10958,6 @@ export interface WindfallOccasionFacts {
   countsAsWonder?: true;
   /** Number of ranks held when the unit retired. */
   ranks?: number;
-  /** Own towns within the reach of this proclamation. */
-  townsInReach?: number[];
   /** Named identity and recursion guard for a newly gained unit. */
   actorPerson?: GreatPersonId;
   unitCopy?: true;
@@ -11161,13 +11171,11 @@ export interface WindfallOccasionFacts {
   techCost?: number;
   /**
    * The culture this empire paid for the Order hand the moment is about, on
-   * the `cardDrafted` and `draftPassed` occasions (Magisterial batch MG5, The
-   * Accessions Register and The Unwritten Chapter; the triage's reading 11).
-   * It is the hand's `OrderOffer.price`, read before the pick or the pass
-   * removes the hand: `applyChooseOrder` hands it to `payCardDrafted`, and
-   * `settleOrderSkip` reads it itself. Absent for a free hand, which cost
-   * nothing. Read by the `handPrice` measure, and since Magisterial batch
-   * MG10 by a rider's `paidHand` filter (The Second Sitting).
+   * the `cardDrafted` occasion (Magisterial batch MG5, The Accessions Register;
+   * the triage's reading 11). It is the hand's `OrderOffer.price`, read before
+   * the pick removes the hand: `applyChooseOrder` hands it to `payCardDrafted`.
+   * Absent for a free hand, which cost nothing. Read by the `handPrice` measure
+   * and by a rider's `paidHand` filter.
    */
   handPrice?: number;
   /**
@@ -11465,11 +11473,9 @@ export function windfallPayout(
     // by, so the rider never banks its production toward an Opus not begun.
     if (effect.whileRaisingOpus === true && opusCityOf(state, playerId) === null) return false;
     if (effect.whileFundingGreatWork === true && (!greatWorkOpen(state) || !citiesOf(state, playerId).some(city => city.queue[0]?.kind === 'project' && projectDef(city.queue[0].id).greatWork))) return false;
-    // The Second Sitting (Magisterial batch MG10, the triage's reading 16):
-    // the rider pays only for a hand the seat paid culture for. The price is
-    // the moment's own fact (`handPrice`), read before the pick or the pass
-    // removed the hand. A free hand carries none, so passing it pays nothing,
-    // and a moment that names no hand never pays this rider.
+    // `paidHand` (Magisterial batch MG10): the rider pays only for a hand the
+    // seat paid culture for. A free hand carries no price, and neither does a
+    // moment that names no hand.
     if (effect.paidHand === true && !((facts.handPrice ?? 0) > 0)) return false;
     return true;
   };
@@ -11757,9 +11763,7 @@ export function windfallPayout(
       // `timedLive` reads them the way it reads a rite's, because a bill is a
       // bill.
       const turns = Math.max(1, grant.timed.turns);
-      const targets = grant.timed.townsInReach ? facts.townsInReach ?? [] : [undefined];
-      for (const townId of targets) payout.timed.push({
-        ...(townId === undefined ? {} : { townId }),
+      payout.timed.push({
         card,
         source,
         turns,

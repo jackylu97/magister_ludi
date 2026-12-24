@@ -85,7 +85,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
-| **Mission Houses** | common | implemented | Your proclamations reach 50% farther and are 50% more effective in foreign towns. | Civic |
+| **Mission Houses** | common | implemented | Your missions open in five turns instead of ten, and press 50% harder in foreign towns. | Civic |
 | **Temple Estates** | common | implemented | A holy site gains +2 food and +2 production for each improved hex beside it. | Economic |
 | **The Anchorites** | common | implemented | Your prophets raise a further holy site for one charge instead of two. | Civic |
 | **The Deaconries** | common | implemented | Devout towns gain +1 happiness for every three citizens. | Civic |

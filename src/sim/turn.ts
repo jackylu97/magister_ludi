@@ -1,3 +1,4 @@
+import { type PactEndReport, settlePacts } from './pacts';
 import { settleGreatWorkMilestones, settleProjections, greatWorkEventsSince } from './greatWork';
 import type { GreatWorkEvent } from './greatWorkData';
 /**
@@ -136,6 +137,7 @@ import {
 } from "./religion";
 import { tileOwnerField } from "./state";
 import { tileIndex } from "./map";
+import { aimPreachers, runMissionOpenings, settleMissionArrivals } from "./missionErrands";
 import { type RerouteReport, advanceAlongPath, rerouteReport } from "./movement";
 import {
   runPeriodicBoons,
@@ -159,6 +161,7 @@ import { runWagers } from "./wagers";
 import { runCensus } from "./census";
 import { recordChronicle } from "./chronicle";
 import { type CommissionReport, runCommissions } from "./commissions";
+import { runIndependents } from "./independentTurns";
 import type { TechAge } from "./techData";
 import { runRenown } from "./renown";
 import { advanceResearch } from "./tech";
@@ -518,6 +521,8 @@ export interface TurnReport {
    * hears.
    */
   dealsEnded: DealEndReport[];
+  /** Every friendship that ended with this turn, by notice or because an empire fell. */
+  pactsEnded: PactEndReport[];
   /**
    * Every offer that ended unanswered during the resolution, in the register's
    * own order (`OfferEndReport`, `rules.war.offerTurns`). A difference for
@@ -562,7 +567,10 @@ function settleDiplomacy(state: GameState, report: TurnReport): void {
   // whose last turn is ending comes off the table now, before the turn
   // counter moves on, and counts as a refusal (`endLapsedProposals`).
   report.offersEnded.push(...endLapsedProposals(state));
-  for (const ended of lapsed) {
+  // The friendships renew or end in the same beat (`settlePacts`).
+  const parted = settlePacts(state);
+  report.pactsEnded.push(...parted);
+  for (const ended of [...lapsed, ...parted]) {
     for (const seat of [ended.a, ended.b]) {
       for (const city of state.cities) {
         if (city.ownerId === seat) refreshCityDerived(state, city);
@@ -593,6 +601,7 @@ export function emptyTurnReport(): TurnReport {
     beads: [],
     peaces: [],
     dealsEnded: [],
+    pactsEnded: [],
     offersEnded: [],
     commissions: [],
     unrest: [],
@@ -655,7 +664,7 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     // of the faith it just adopted is paid for it the same turn rather than a
     // turn late.
     //
-    // It sweeps nothing (schema 30): a proclamation is a lump paid the instant
+    // It sweeps nothing (schema 30): a lump is paid the instant
     // it is made (`pressLump`), so there is nothing standing on the board with
     // an expiry. The phase and the bomb share one converter, `bankPressure`.
     run: (state) => {
@@ -690,6 +699,8 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     run: (state) => {
       runRoadJoinings(state);
       runPostEstablishments(state);
+      // The missions that open this turn pay their moment here too.
+      runMissionOpenings(state);
     },
   },
   {
@@ -774,6 +785,7 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     // two thousand gold" reads the turn's own gold; culture paid here reaches
     // the draft below and renown reaches `renown`. See `runCommissions`.
     run: (state, report) => {
+      runIndependents(state);
       report.commissions.push(...runCommissions(state));
     },
   },
@@ -976,7 +988,12 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     name: "spendLeftoverMovement",
     // Standing orders march once more on **this** turn's unspent points, before
     // anything is refilled. The position is the rule — see the function.
-    run: spendLeftoverMovement,
+    run: (state, report) => {
+      // A preacher on its way to open a mission marches like any other unit.
+      aimPreachers(state);
+      spendLeftoverMovement(state, report);
+      settleMissionArrivals(state);
+    },
   },
   {
     name: "resetMovement",

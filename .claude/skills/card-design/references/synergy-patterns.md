@@ -1,4 +1,4 @@
-# Synergy patterns
+# What a card can read in the code
 
 ## What cards can read today
 
@@ -18,32 +18,6 @@ These lists are a snapshot (2026-10-13). Check the source before relying on one;
 
 **The deck keywords** the user wants more cards to share (ruling, 2026-10-13): **levies** (a town spends a citizen), **tended works** (managed wild land), **commissions** (a goal that pays and leaves its chair), **charters** (a card that unlocks something and needs no chair).
 
-## What the bot measurements found about raising and reading (2026-10-13 audit)
+## Design rules
 
-- Garrisons and military buildings saturate at one per town, with about 23 cards reading them between them. Readers of saturating quantities scale with towns, not effort.
-- Units trained had about 12 cards making more of them and only 2 reading them.
-- Citizens had about 20 creators and only about 4 midgame readers.
-- Most scaling readers sat in Tier IV, too late to build around.
-- Loops that already work: food → levy → trained unit; happiness; time.
-
-## Patterns from other games (`docs/plans/card-synergy-research.md`)
-
-- **Balatro.** Every joker touches the same few numbers, so jokers combine without being designed together. Three layers: flat adds (strong early, fall off), multipliers (worth more on a big flat base), and scaling jokers that grow as you act. Our yield fold has the same layers: flats, then town percentages, then empire percentages.
-- **Slay the Spire.** Archetypes are built on a resource that grows (Strength, Poison). Set-up cards stand alone; pay-offs reward commitment; many medium pay-offs that are easy to reach and a few huge ones that are hard to reach. Bridge cards serve two archetypes. Conflicting archetypes produce dead cards.
-- **TFT and Battlegrounds.** Our decks already work like tribes: two decks per seat narrow the pool. Battlegrounds' doublers (Brann, Baron) multiply a whole category and are the most memorable pay-offs. TFT's warning: cheap access to a deep threshold breaks balance.
-- **Monster Train.** Two clans per run, like our two decks. Cross-clan synergy comes from generic keywords both clans make or use, not from pair-specific cards.
-- **Hades.** Duo boons appear only once both gods are held, so the pay-off is never dead.
-- **Against the Storm.** Cornerstones chosen each year reward the same kinds of events, so they combine with each other.
-- **Magic: The Gathering's draft design** (from Wizards' published design writing, not researched in the repo). Each two-colour pair has a draft archetype, and a "signpost" uncommon in the pair's colours tells the drafter what it does. Commons are either glue that any deck plays or archetype cards strong in one or two archetypes. A set is tuned so that drafting for an archetype competes with taking the strongest card. The mapping to us: a seat's two decks are its two colours, the shared cards are the gold cards, and a band is a pack. A finished build is our archetype.
-
-Declined by the user: tags written to make cards combine, and a smaller pool per game. Open: counters every card raises or reads, pay-offs that arrive when they work, keystone moments at band openings.
-
-## Traps
-
-- A pay-off whose quantity no card in the seat's pool raises before its band.
-- A condition the player cannot meet in the band the card is dealt (Established Routes: a route kept 30 turns).
-- Two narrow facts in one condition.
-- A flat number written for the wrong age (a band 2 card at band 0 size).
-- War-only cards too weak to hold a chair through peace.
-- Early culture priced at face value.
-- For Dominion: pay that grows with army size held at peace.
+The patterns from other games and the traps that stood here are now in `docs/card-design.md`.

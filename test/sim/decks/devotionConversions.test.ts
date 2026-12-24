@@ -34,12 +34,15 @@ import {
   type GameState,
   bumpRevision,
   cityReligion,
-  createUnit,
   playerById,
 } from '../../../src/sim/state';
 import { describeCard, stripRefs, windfallPayout } from '../../../src/sim/statecraft';
 import { type OrderId, orderDef, orderIsDealt, ordersForDecks } from '../../../src/sim/statecraftData';
 import { at, bareState } from '../improvementHelpers';
+
+/** The size and the reach of the lumps these tests press. */
+const LUMP = 60;
+const LUMP_RANGE = 15;
 
 const PENTECOST = 'pentecost' as OrderId;
 const BAPTISMS = 'theMassBaptisms' as OrderId;
@@ -149,11 +152,9 @@ describe('the conversion moment', () => {
     return { state, home, abroad, religion };
   }
 
-  function proclaim(state: GameState, playerId: number, col: number, row: number): void {
-    const prophet = createUnit(state, playerId, 'prophet', col, row);
-    bumpRevision(state);
-    const result = applyCommand(state, { type: 'proclaim', playerId, unitId: prophet.id } as Command);
-    expect(result.ok, result.ok ? '' : result.error).toBe(true);
+  /** Presses a lump of seat 0's religion around a hex, as Pentecost does. */
+  function press(state: GameState, religion: number, col: number, row: number): void {
+    pressLump(state, state.religions[religion]!, { col, row }, LUMP_RANGE, LUMP);
   }
 
   it('carries the town, its citizens, and the first time it turns', () => {
@@ -170,13 +171,13 @@ describe('the conversion moment', () => {
     expect(again.grants).toEqual([]);
   });
 
-  it('counts a foreign town turned by proclamation toward the commission', () => {
+  it('counts a foreign town turned by a lump toward the commission', () => {
     const { state, abroad, religion } = board();
     slot(state, 0, BAPTISMS);
     const count = momentCounter(state, 0);
     const seat = playerById(state, 0)!;
     const science = seat.sciencePool;
-    proclaim(state, 0, 8, 5);
+    press(state, religion, 8, 5);
     expect(cityReligion(abroad)).toBe(religion);
     expect(count()).toBe(1);
     expect(seat.sciencePool - science).toBe(0);
@@ -203,7 +204,7 @@ describe('the conversion moment', () => {
   });
 
   it('pays nothing for a town of your own that turns', () => {
-    // Wide enough that the proclamation at (8, 5) cannot reach the rival's
+    // Wide enough that the lump at (8, 5) cannot reach the rival's
     // own town, either way round the map.
     const state = bareState(60, 10);
     const rivalSeat = town(state, 1, 38, 5);
@@ -217,7 +218,7 @@ describe('the conversion moment', () => {
     slot(state, 0, BAPTISMS);
     const count = momentCounter(state, 0);
     const science = playerById(state, 0)!.sciencePool;
-    proclaim(state, 0, 8, 5);
+    press(state, mine, 8, 5);
     expect(cityReligion(own)).toBe(mine);
     expect(count()).toBe(0);
     expect(playerById(state, 0)!.sciencePool).toBe(science);
@@ -235,7 +236,7 @@ describe('the conversion moment', () => {
     const count = momentCounter(state, 0);
     const seat = playerById(state, 0)!;
     const science = seat.sciencePool;
-    const lump = RULES.religion.bombLump;
+    const lump = LUMP;
     pressLump(state, state.religions[mine]!, { col: abroad.col, row: abroad.row }, 0, lump);
     expect(cityReligion(abroad)).toBe(mine);
     expect(seat.sciencePool - science).toBe(0);
@@ -259,7 +260,7 @@ describe('the conversion moment', () => {
     const rival = religionAt(state, rivalSeat, [rivalSeat]);
     const abroad = town(state, 1, 16, 5);
     const count = momentCounter(state, 0);
-    const lump = RULES.religion.bombLump;
+    const lump = LUMP;
     const at = { col: abroad.col, row: abroad.row };
     pressLump(state, state.religions[mine]!, at, 0, lump);
     expect(count()).toBe(1);
@@ -295,7 +296,7 @@ describe('the conversion moment', () => {
     slot(state, 0, MISSION);
     const tally = (): number =>
       playerById(state, 0)!.statecraft.tallies.find((row) => row.card === MISSION)?.count ?? 0;
-    const lump = RULES.religion.bombLump;
+    const lump = LUMP;
     const at = { col: abroad.col, row: abroad.row };
     pressLump(state, state.religions[mine]!, at, 0, lump);
     expect(cityReligion(abroad)).toBe(mine);
@@ -333,29 +334,28 @@ describe('the conversion moment', () => {
 // --- Pentecost ----------------------------------------------------------------
 
 describe('Pentecost', () => {
-  it('presses a proclamation’s base lump within four hexes, whatever changes a proclamation', () => {
+  it('presses the base lump within four hexes, whatever other cards are held', () => {
     const state = bareState(30, 10);
     slot(state, 0, PENTECOST);
     const lumps = (): { amount: number; range: number }[] =>
       windfallPayout(state, 0, 'townConverted', 0, 0, { townId: 1, population: 4 }).pressure.map(
         (lump) => ({ amount: lump.amount, range: lump.range }),
       );
-    expect(lumps()).toEqual([{ amount: RULES.religion.bombLump, range: 4 }]);
-    // Mission Houses makes a proclamation press harder. This is not one.
+    expect(lumps()).toEqual([{ amount: LUMP, range: 4 }]);
+    // Mission Houses changes missions. This is not one.
     slot(state, 0, MISSION_HOUSES);
-    expect(lumps()).toEqual([{ amount: RULES.religion.bombLump, range: 4 }]);
+    expect(lumps()).toEqual([{ amount: LUMP, range: 4 }]);
   });
 
   /**
    * Seat 0's holy city at (2, 5); seat 1's towns at (14, 5), within a
-   * proclamation's reach of a prophet at (5, 5), and at (18, 5), past that
+   * lump's reach of (5, 5), and at (18, 5), past that
    * reach and within four hexes of the first.
    */
   function board(): { state: GameState; near: City; far: City; religion: number } {
-    // The prophet stands at (5, 5). The near town is one hex inside the
-    // proclamation's reach and the far town four hexes past it, which is
-    // outside the proclamation and inside Pentecost's own reach of four.
-    const reach = RULES.religion.bombRange;
+    // The lump falls at (5, 5). The near town is one hex inside its reach and
+    // the far town four hexes past it, which is outside that lump and inside Pentecost's own reach of four.
+    const reach = LUMP_RANGE;
     const state = bareState(70, 10);
     const home = town(state, 0, 2, 5);
     const near = town(state, 1, 5 + reach - 1, 5);
@@ -364,26 +364,23 @@ describe('Pentecost', () => {
     return { state, near, far, religion };
   }
 
-  function proclaimAt(state: GameState): void {
-    const prophet = createUnit(state, 0, 'prophet', 5, 5);
-    bumpRevision(state);
-    const result = applyCommand(state, { type: 'proclaim', playerId: 0, unitId: prophet.id } as Command);
-    expect(result.ok, result.ok ? '' : result.error).toBe(true);
+  function pressAt(state: GameState, religion: number): void {
+    pressLump(state, state.religions[religion]!, { col: 5, row: 5 }, LUMP_RANGE, LUMP);
   }
 
   it('turns the towns around a town that turned, and pays their moments in turn', () => {
     const bare = board();
-    proclaimAt(bare.state);
+    pressAt(bare.state, bare.religion);
     expect(cityReligion(bare.near)).toBe(bare.religion);
     expect(cityReligion(bare.far)).toBeNull();
 
     const { state, near, far, religion } = board();
     slot(state, 0, PENTECOST);
     const count = momentCounter(state, 0);
-    proclaimAt(state);
+    pressAt(state, religion);
     expect(cityReligion(near)).toBe(religion);
     expect(cityReligion(far)).toBe(religion);
-    // The town the proclamation turned, then the town Pentecost turned.
+    // The town the lump turned, then the town Pentecost turned.
     expect(count()).toBe(2);
   });
 
@@ -394,8 +391,8 @@ describe('Pentecost', () => {
     const other = religionAt(state, second, [second]);
     slot(state, 0, PENTECOST);
     const count = momentCounter(state, 0);
-    proclaimAt(state);
-    // The proclamation turns the near town to the first religion. Its moment
+    pressAt(state, religion);
+    // The lump turns the near town to the first religion. Its moment
     // presses both religions around it, the first and then the second, so
     // the far town turns to each in founding order and ends on the second.
     // That moment turns the near town to the second too.

@@ -61,6 +61,6 @@ describe('nonblocking diplomatic reminders', () => {
     const notice = uiSource('diplomacyOffers.ts');
     expect(notice).toContain('options.review(offer.by, offerPaper(offer))');
     expect(notice).toContain("'You can end the turn without an answer.'");
-    expect(uiSource('main.ts')).toContain('review: (id, offer) => diplomacy?.open(id, offer),');
+    expect(uiSource('main.ts')).toContain("review: (id, offer) => (offer === 'pact' ? openPactCard(id) : diplomacy?.open(id, offer)),");
   });
 });

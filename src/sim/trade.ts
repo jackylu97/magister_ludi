@@ -163,6 +163,7 @@ import {
   playerById,
   realPlayers,
   unitById,
+  isBarbarian,
 } from './state';
 import { atWar } from './wars';
 import {
@@ -236,7 +237,7 @@ const TRADE = RULES.trade;
 // --- what a route is --------------------------------------------------------
 
 /** Every unit of this empire currently carrying a route, in `state.units` order. */
-function tradersOf(state: GameState, playerId: number): Unit[] {
+export function tradersOf(state: GameState, playerId: number): Unit[] {
   const list: Unit[] = [];
   for (const unit of state.units) {
     if (unit.ownerId !== playerId) continue;
@@ -316,7 +317,7 @@ export function hasSendablePair(state: GameState, playerId: number): boolean {
       if (to.ownerId !== playerId) {
         if (banned) continue;
         const them = playerById(state, to.ownerId);
-        if (them === undefined || them.barbarian === true) continue;
+        if (them === undefined || isBarbarian(state, them.id)) continue;
         if (atWar(state, playerId, to.ownerId)) continue;
         if (!hasMetSeat(state, playerId, to.ownerId)) continue;
       }

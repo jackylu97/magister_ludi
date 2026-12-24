@@ -92,7 +92,7 @@ import { getTileAt, offsetToAxial, tileIndex, wrappedDistance } from '../sim/map
 import { connectedCities } from '../sim/roads';
 import { routeAge } from '../sim/routes';
 import { RULES } from '../sim/rulesData';
-import { type City, type GameState, capitalCityOf, playerById } from '../sim/state';
+import { type City, type GameState, capitalCityOf, playerById, isBarbarian } from '../sim/state';
 import { seatPeople } from '../sim/leaderData';
 import { cityDisplayName } from './cityDisplay';
 import { YIELD_GLYPH, figure, signedFigure } from './figures';
@@ -486,7 +486,7 @@ export function tradeContext(state: GameState, seat: number): TradeContext {
 function partnerIsVisible(state: GameState, seat: number, to: City): boolean {
   if (to.ownerId === seat) return true;
   const owner = playerById(state, to.ownerId);
-  if (owner === undefined || owner.barbarian === true) return false;
+  if (owner === undefined || isBarbarian(state, owner.id)) return false;
   return hasMetSeat(state, seat, to.ownerId);
 }
 

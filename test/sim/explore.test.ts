@@ -1469,9 +1469,12 @@ describe('determinism', () => {
   // Version 288 adds the seat's tier and its count of hands bought in it. Nothing
   // else differs: with those 23 bytes a seat removed, both games print the
   // earlier pair, 'ec7dd120:191033' and '86e94d89:190555'.
+  // Version 292 removes `orderSkips` from each seat and adds the two empty lists
+  // of pacts. With both undone, the games print the earlier pair:
+  // '66aca612:191102' and 'b121ef19:190624'.
   const RANGED_BOARDS: Record<number, string> = {
-    11: '66aca612:191102',
-    2026: 'b121ef19:190624',
+    11: '15d55ee8:191087',
+    2026: 'cfe0db99:190609',
   };
 
   for (const seed of [11, 2026]) {

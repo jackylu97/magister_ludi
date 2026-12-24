@@ -36,6 +36,7 @@
  * end to end into the ledger it touches, the timed effects' expiry and broom,
  * and the panel's previews. What is here is only what needs a *game*.
  */
+import { openMissionError } from '../../src/sim/missionErrands';
 import { describe, expect, it } from 'vitest';
 
 import type { Command } from '../../src/sim/commands';
@@ -323,7 +324,7 @@ describe('determinism', () => {
 function playTwoFaiths(maxTurns: number): {
   game: ReturnType<typeof createGame>;
   religionsFounded: number;
-  bombs: number;
+  missions: number;
   converts: number;
   secondSites: number;
 } {
@@ -340,10 +341,10 @@ function playTwoFaiths(maxTurns: number): {
   // closure of The High Temple in display order, so a re-cut chain cannot
   // silently strand the script on a refused chooseResearch again.
   const ROAD: TechId[] = closureOf('theHighTemple' as TechId);
-  let bombs = 0;
+  let missions = 0;
   // **One further site in the game** (batch F3): the second planting is in the
   // log so the replay has to reproduce it, and it is capped so the script still
-  // spends its remaining prophets on the bombs this game is named after.
+  // spends its remaining prophets on missions.
   //
   // The cap was one *apiece* until 2026-09-11. The user's new mapgen defaults
   // (`docs/flags.md` (tttt)) moved every seeded board, and on this one the faith
@@ -541,12 +542,13 @@ function playTwoFaiths(maxTurns: number): {
             continue;
           }
           // Budget spent: this seat stops reserving prophets for stones and the
-          // one in hand answers the proclamation clause below. The cap is left
+          // one in hand answers the mission clause below. The cap is left
           // open, so the other seat may still raise the game's further site.
           siteGaveUp[seat] = true;
         }
-        if (dispatch(g, { type: 'proclaim', playerId: seat, unitId: unit.id } as Command).ok) {
-          bombs += 1;
+        const heathen = g.state.cities.find((city) => openMissionError(g.state, seat, unit.id, city.id) === null);
+        if (heathen && dispatch(g, { type: 'openMission', playerId: seat, unitId: unit.id, cityId: heathen.id }).ok) {
+          missions += 1;
           continue;
         }
         // Nowhere to plant HERE: walk home. `nearestSite` is a settler's
@@ -634,7 +636,7 @@ function playTwoFaiths(maxTurns: number): {
   return {
     game: g,
     religionsFounded: g.state.religions.length,
-    bombs,
+    missions,
     converts,
     secondSites: secondSiteBySeat[0]! + secondSiteBySeat[1]!,
   };
@@ -682,13 +684,13 @@ describe('two faiths and a bomb', () => {
     // eslint-disable-next-line no-console
     console.log(
       `[religion v2] ${played.religionsFounded} religions founded, ${played.secondSites} ` +
-        `further holy sites raised, ${played.bombs} ` +
+        `further holy sites raised, ${played.missions} ` +
         `proclamations made, ${played.converts} citizens converted in 340 turns`,
     );
     // The log actually contains the subsystem. A determinism test over a game
     // where nobody founded anything would be a determinism test of nothing.
     expect(played.religionsFounded).toBe(2);
-    expect(played.bombs).toBeGreaterThan(0);
+    expect(played.missions).toBeGreaterThan(0);
     expect(played.converts).toBeGreaterThan(0);
     // And it contains batch F3's second arm: a `plantHolySite` that founded
     // nothing, in the log, replayed byte for byte with everything else.

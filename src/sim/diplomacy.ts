@@ -1,3 +1,6 @@
+import { allyBy, dropPactProposals, pactBetween, pactProposal } from './pacts';
+import { INDEPENDENT_RULES } from './independentData';
+import { spurnTown } from './independents';
 import { addWagerCount } from './wagerMilestoneData';
 /**
  * The verbs of war and peace: declaring, suing, annexing, razing — and the two
@@ -46,7 +49,7 @@ import { addWagerCount } from './wagerMilestoneData';
 
 import { isWonder } from './buildingData';
 import { arriveOnTile } from './arrival';
-import { type City, allocateEntityId, cityById, playerById, realPlayers } from './state';
+import { type City, allocateEntityId, cityById, playerById, realPlayers, isBarbarian, isIndependentSeat } from './state';
 import type { GameState, Unit } from './state';
 import {
   availableCopies,
@@ -135,6 +138,8 @@ export interface WarDeclaredReport {
   onId: number;
   /** `state.turn` at the declaration, so a screen can say "since". */
   turn: number;
+  /** The defence ally who is now at war with whoever declared. */
+  joinedId?: number;
 }
 
 /** A war ending, and the truce it bought. `a < b`, the register's own key. */
@@ -233,7 +238,7 @@ export function declareWarError(
   const target = playerById(state, targetId);
   if (!target) return `No player with id ${String(targetId)}`;
   if (target.id === actor.id) return 'You cannot declare war on yourself';
-  if (actor.barbarian === true || target.barbarian === true) {
+  if (actor.barbarian === true || isBarbarian(state, target.id)) {
     return 'The wild keeps no treaties — there is nothing to declare';
   }
   if (target.eliminated) return `The ${seatPeople(state, target.id)} are gone`;
@@ -243,6 +248,13 @@ export function declareWarError(
     return left === 1
       ? `The peace with the ${seatPeople(state, target.id)} holds for one more turn`
       : `The peace with the ${seatPeople(state, target.id)} holds for ${String(left)} more turns`;
+  }
+  const friendship = pactBetween(state, actor.id, target.id);
+  if (friendship) {
+    const people = seatPeople(state, target.id);
+    return friendship.notice === undefined
+      ? `You are friends with the ${people}. Give notice first`
+      : `Your friendship with the ${people} ends after turn ${String(friendship.untilTurn)}`;
   }
   // **Canossa binds both seats** (batch DT7, reading 35), so it is asked both ways
   // round. It comes after "already at war", so a war already running goes on.
@@ -309,6 +321,17 @@ export function declareWarAt(
   targetId: number,
 ): { report: WarDeclaredReport; routesEnded: RouteEndReport[]; dealsEnded: DealEndReport[] } {
   openWar(state, playerId, targetId);
+  dropPactProposals(state, playerId, targetId);
+  // War on an independent town is war on that town alone. No empire's deals or
+  // declaration riders have anything to do with it.
+  if (isIndependentSeat(state, targetId)) {
+    spurnTown(state, playerId, targetId);
+    return {
+      report: { byId: playerId, onId: targetId, turn: state.turn },
+      routesEnded: cancelRoutesBetween(state, playerId, targetId),
+      dealsEnded: [],
+    };
+  }
   // **Every bargain between the two goes with the caravans** (the ruling, 9b:
   // deals auto-cancel on declaration), in the same breath and for the same
   // reason: this is the one place a war starts, and a consequence a caller had
@@ -325,11 +348,41 @@ export function declareWarAt(
   // A declaration pays the attacker. Only riders that name either side also pay the defender.
   payDeclarationRiders(state, playerId);
   payDeclarationRiders(state, targetId, true);
+  const routesEnded = cancelRoutesBetween(state, playerId, targetId);
+  const joinedId = joinDefence(state, playerId, targetId, routesEnded, dealsEnded);
   return {
-    report: { byId: playerId, onId: targetId, turn: state.turn },
-    routesEnded: cancelRoutesBetween(state, playerId, targetId),
+    report: { byId: playerId, onId: targetId, turn: state.turn, ...(joinedId !== null && { joinedId }) },
+    routesEnded,
     dealsEnded,
   };
+}
+
+/**
+ * **The defence alliance answers an attack**: the ally of the empire attacked is
+ * at war with the attacker. It joins only if it could declare that war itself,
+ * so a friendship or a truce with the attacker keeps it out. Its own ally is not
+ * called, so one war never becomes a chain, and it is paid nothing for a
+ * declaration it did not make.
+ */
+function joinDefence(
+  state: GameState,
+  attackerId: number,
+  targetId: number,
+  routesEnded: RouteEndReport[],
+  dealsEnded: DealEndReport[],
+): number | null {
+  const ally = allyBy(state, targetId, 'defence');
+  if (ally === undefined || declareWarError(state, ally, attackerId) !== null) return null;
+  openWar(state, ally, attackerId);
+  dropPactProposals(state, ally, attackerId);
+  const ended = cancelDealsBetween(state, ally, attackerId);
+  if (ended.length > 0) {
+    reseatEmpire(state, ally);
+    reseatEmpire(state, attackerId);
+  }
+  dealsEnded.push(...ended);
+  routesEnded.push(...cancelRoutesBetween(state, ally, attackerId));
+  return ally;
 }
 
 /**
@@ -725,6 +778,9 @@ export function bargainSeatError(
   if (!target) return `No player with id ${String(targetId)}`;
   if (target.id === actor.id) return 'You cannot bargain with yourself';
   if (!seatsMayBargain(state, actor.id, target.id)) {
+    if (target.independent !== undefined) {
+      return `${target.name} makes no deals. Finish its quests to gain envoys there`;
+    }
     return 'The wild keeps no treaties — there is nobody to talk to';
   }
   if (target.eliminated) return `The ${seatPeople(state, target.id)} are gone`;
@@ -897,6 +953,9 @@ export function proposePeaceError(
   if (!target) return `No player with id ${String(targetId)}`;
   if (target.id === actor.id) return 'You cannot make peace with yourself';
   if (actor.barbarian === true || target.barbarian === true) {
+    if (target.independent !== undefined) {
+      return `${target.name} signs no treaty. It makes peace when you leave it alone for ${INDEPENDENT_RULES.peaceTurns} turns`;
+    }
     return 'The wild keeps no treaties — there is nobody to talk to';
   }
   const war = warBetween(state, actor.id, target.id);
@@ -1476,7 +1535,7 @@ export function diplomaticSeats(state: GameState, playerId: number): number[] {
  * Each derived clause is something the player can point at on their own chart:
  *
  *   · **a standing relation** — a war row, a truce, a bargain running, a paper
- *     on the table. Two empires that have signed anything have met, and this
+ *     on the table, a friendship, or a question about one. Two empires that have signed anything have met, and this
  *     clause is the load-bearing one rather than a nicety: a seat declared upon
  *     by an empire it never scouted must still be able to open the sheet and sue
  *     for peace, and a roster that hid the declarer would hide the peace with it;
@@ -1520,9 +1579,18 @@ export function hasMetSeat(state: GameState, playerId: number, otherId: number):
   if (warBetween(state, playerId, otherId) !== undefined) return true;
   if (truceTurnsLeft(state, playerId, otherId) > 0) return true;
   if (dealsBetween(state, playerId, otherId).length > 0) return true;
+  // A friendship, or a question about one, which the asked side must be able to answer.
+  if (pactBetween(state, playerId, otherId) !== undefined) return true;
+  if (pactProposal(state, playerId, otherId) || pactProposal(state, otherId, playerId)) return true;
   for (const proposal of state.dealProposals) {
     if (proposal.by === playerId && proposal.to === otherId) return true;
     if (proposal.by === otherId && proposal.to === playerId) return true;
+  }
+
+  // An independent town is met when its town is seen. It has no other land or
+  // people to be met by, so the sweeps below are skipped for it.
+  if (other.independent !== undefined) {
+    return (state.citySightings[playerId] ?? []).some((sighting) => sighting.ownerId === otherId);
   }
 
   // 2 · a town of theirs this seat remembers, under whatever flag it last flew.

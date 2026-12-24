@@ -168,10 +168,9 @@ describe('the opening walkthrough (§5.3)', () => {
   it('lets lesson 8 wait for the first draft without stalling the rest', () => {
     const firstCard = lessonById('firstCard');
     expect(firstCard?.opportunistic).toBe(true);
-    // A card seated or a hand passed completes it.
+    // A card seated or a Reform completes it.
     expect(firstCard?.completes).toEqual([
       { by: 'command', command: 'slotOrder' },
-      { by: 'command', command: 'skipOrderOffer' },
       { by: 'command', command: 'reform' },
     ]);
     expect(firstCard?.covers).toEqual(['firstHand', 'seatCard']);

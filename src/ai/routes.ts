@@ -59,6 +59,7 @@
  * every town.
  */
 
+import { envoyTerm } from './envoys';
 import { type Appraisal, type ValueTerm, appraise, nest } from './decision';
 import {
   type ValueContext,
@@ -273,7 +274,9 @@ function pricedPairs(
     for (const to of state.cities) {
       if (to.id === from.id) continue;
       if (banned && to.ownerId !== player.id) continue;
-      pairs.push({ from, to, pay: explainRoutePay(state, from, to, ctx) });
+      const pay = explainRoutePay(state, from, to, ctx);
+      const envoy = to.ownerId === player.id ? null : envoyTerm(state, ctx, to);
+      pairs.push({ from, to, pay: envoy === null ? pay : appraise([...pay.terms, envoy]) });
     }
   }
   // Richest first, ties by the two towns' ids — founding order, a fact about
@@ -317,7 +320,9 @@ function firstLegal(
     // simulation would not bank.
     const paid = mode === 'land' ? pair.pay : explainRoutePay(state, pair.from, pair.to, ctx, mode);
     const road = roadTerm(pair.to, mode, ctx, roads);
-    const pay = road === null ? paid : appraise([nest('what it pays', paid), road]);
+    const envoy = mode === 'land' || pair.to.ownerId === playerId ? null : envoyTerm(state, ctx, pair.to);
+    const more = [road, envoy].filter((term): term is ValueTerm => term !== null);
+    const pay = more.length === 0 ? paid : appraise([nest('what it pays', paid), ...more]);
     return { from: pair.from, to: pair.to, mode, pay };
   }
   return null;

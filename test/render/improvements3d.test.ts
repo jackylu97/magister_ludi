@@ -29,16 +29,11 @@ import {
   IMPROVEMENT_IDS,
   type ImprovementId,
   improvementDef,
-  isApostleWork,
 } from '../../src/sim/improvementData';
 
-/**
- * The works a great person or a prophet plants. An apostle's mission (the
- * ruling of 2026-11-27) carries the same marker so no worker builds it, but it
- * is no great work, so it wears no gilt and keeps a job's size.
- */
+/** The works a great person or a prophet plants. */
 function isGreatWorkRow(id: ImprovementId): boolean {
-  return improvementDef(id).greatPerson !== undefined && !isApostleWork(id);
+  return improvementDef(id).greatPerson !== undefined;
 }
 import { type Tile, createMap, getTileAt, tileIndex } from '../../src/sim/map';
 import { type GameState } from '../../src/sim/state';

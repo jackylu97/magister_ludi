@@ -279,7 +279,7 @@
   display: block;
 }
 
-/* --- a mission: a small cross in its religion's colour, at its hex ---------------- */
+/* --- a mission: a small cross in its religion's colour, beside its town ----------- */
 
 /* Smaller than any town (`MISSION_MARK_SIZE`), on a dark disc so the cross
    reads on the land. A town's mark has a ring and a four-point star; a
@@ -298,7 +298,12 @@
   border: 1px solid color-mix(in srgb, var(--ink) 70%, transparent);
   border-radius: 50%;
   background: rgba(22, 20, 26, 0.8);
-  transform: translate(calc(var(--x) * var(--k, 30) * 1px), calc(var(--y) * var(--k, 30) * 1px));
+  /* Up and right of the town's centre, and one mark's width further for each
+     mission the town already shows. */
+  transform: translate(
+    calc(var(--x) * var(--k, 30) * 1px + (14 + 13 * var(--slot, 0)) * var(--u)),
+    calc(var(--y) * var(--k, 30) * 1px - 13 * var(--u))
+  );
   pointer-events: auto;
   cursor: help;
 }
@@ -738,6 +743,12 @@
 
 .sp-chip .rt-fig {
   font-size: var(--size-label);
+}
+
+/* The seat's missions: a list that scrolls when it is long. */
+.sp-missions .sp-rows {
+  max-height: calc(150 * var(--u));
+  overflow-y: auto;
 }
 
 /* The world's religions, at the foot of the side. */

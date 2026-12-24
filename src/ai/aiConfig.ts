@@ -60,6 +60,28 @@ export interface TacticalRoleWeights {
 }
 
 export interface AiConfig {
+  /** Friendships and alliances (`src/ai/pacts.ts`). A lean is `warLean`, from 0 to 1. */
+  pacts: {
+    /** The seat agrees to a pact while it leans less than this toward a war with the other. */
+    friendLean: number;
+    /** It gives notice at this lean. */
+    noticeLean: number;
+    /** It asks each other empire once in this many turns. */
+    askEveryTurns: number;
+    /** What a defence alliance is worth, in yield a turn. */
+    defenceWorth: number;
+    /** It has no friend who is this many stages ahead on the Great Work. */
+    workLead: number;
+  };
+  /** What the independent towns are worth to a bot, and how it weighs a war on one. */
+  independents: {
+    /** What a town's bonus is worth to the seat that would become its patron. */
+    patron: number;
+    /** The town's own strength counts this many times beside its two units. */
+    townStrength: number;
+    /** How near a piece must stand for the war to be fought before the town makes peace. */
+    townReach: number;
+  };
   greatWork: {
     upkeepReserveTurns: number;
     /** The bot keeps research and science for beads while it holds fewer than this. Projection itself needs none. */

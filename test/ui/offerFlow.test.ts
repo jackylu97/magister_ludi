@@ -40,7 +40,7 @@ describe('the statecraft offer chain checks its results', () => {
     expect(lesson).toBeLessThan(offer.indexOf('if (sc.pendingDoctrine !== undefined)'));
   });
 
-  it('puts the Reform beside Pass, with the new price first and the old one after it', () => {
+  it('puts the Reform before the take button, with the new price first and the old one after it', () => {
     // The user, 2026-12-23: a Reform makes drafts much dearer, so the player has
     // to read the jump before pressing. The button takes the reducer's own refusal.
     expect(offerSource('showStatecraftOffer')).toContain('...reformControl(seat, player)');
@@ -55,7 +55,6 @@ describe('the statecraft offer chain checks its results', () => {
   it('captures every statecraft pick result and guides on refusal', () => {
     for (const kind of [
       "'chooseOrder'",
-      "'skipOrderOffer'",
       "'reform'",
       "'adoptGovernment'",
       "'chooseDoctrine'",
@@ -251,22 +250,6 @@ describe('the reroll button', () => {
     expect(greyed).toBeGreaterThan(-1);
     expect(STYLE.slice(greyed, STYLE.indexOf('}', greyed))).toContain('background: var(--parchment)');
   });
-
-  /**
-   * **The pass prints the bag, not a sentence with a number in it** (ruling r).
-   * The pity is `rarityDrawWeight`'s reading asked twice — the weight a rare card
-   * carries now, and in the bag the next hand is dealt from — so a retuned
-   * `skipPity` moves the button with no edit here.
-   */
-  it('reads the pity off the simulation’s own bag', () => {
-    const figure = offerSource('passFigure');
-    expect(figure).toContain("rarityDrawWeight('rare', skips, rarePercent, base)");
-    expect(figure).toContain("rarityDrawWeight('rare', skips + 1, rarePercent, base)");
-    expect(offerSource('passNote')).toContain('leans rarer');
-    expect(MAIN).toContain('figure: passFigure(game.state, player)');
-    expect(figure).toContain('const base = humanOrderRarity(state, player)');
-    expect(figure).toContain('const rarePercent = cardRareWeight(state, player.id)');
-  });
 });
 
 describe('the soft pause lives on the End Turn button (user, 2026-08-30)', () => {
@@ -384,10 +367,8 @@ describe('every draft deals a tarot face', () => {
 });
 
 /**
- * **The pass, in a player's words and beside its twin** (the user, 2026-09-07:
- * "the 'rare 1 -> 2' text isn't informative for a player"; and 2026-09-08, item
- * (ccc): "more center-aligned … their colours also currently feel out of
- * place"). The face says the promise, never the bag's weights.
+ * **The answers in the foot of the sheet** (the user, 2026-09-08, item (ccc): "more
+ * center-aligned … their colours also currently feel out of place").
  *
  * The bottom-right corner and the two poster grounds were the answer for a day
  * and are gone: the row is centred, the two answers are one size, and what tells
@@ -410,14 +391,13 @@ describe('the pass beside its twin', () => {
     >
   )['../../src/ui/offerCard.ts'];
 
-  it('says the promise, not the weights', () => {
-    const start = MAIN.indexOf('function passFigure(');
-    const body = MAIN.slice(start, MAIN.indexOf('\n  }\n', start));
-    expect(body).toContain("'See rarer cards next draft'");
-    expect(body).toContain("'No rarer cards next draft'");
-    expect(body).not.toContain('→');
-    // Still the simulation's reading: the knob retuned to nothing prints nothing rarer.
-    expect(body).toContain("rarityDrawWeight('rare', skips + 1, rarePercent, base)");
+  it('gives an Order hand no Pass, and a Doctrine offer one', () => {
+    // The user, 2026-12-23: "Pass can be removed". Reform is the other answer.
+    const offer = offerSource('showStatecraftOffer');
+    const doctrine = offer.indexOf('if (sc.pendingDoctrine !== undefined)');
+    expect(offer.slice(0, doctrine)).not.toContain('pass:');
+    expect(offer.slice(doctrine)).toContain("label: 'Pass'");
+    expect(MAIN).not.toContain('skipOrderOffer');
   });
 
   it('stands the answers in the board’s foot, told apart by mark and place', () => {

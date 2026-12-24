@@ -27,6 +27,8 @@ function fixture(seat: number) {
   const source = storedPosition ?? String(gunzipSync(readFileSync(path)));
   storedPosition = source;
   const { state } = JSON.parse(source) as { state: GameState };
+  // This stored board is older than friendships, so it has no list of pacts.
+  state.pacts ??= [];
   const price = vi.fn(foldTile);
   const cache = new BoardTileYields(price);
   const shown = new Map();

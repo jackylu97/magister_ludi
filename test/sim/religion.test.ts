@@ -89,11 +89,10 @@ import {
   nextRungWords,
   pantheonPlaces,
   explainPressure,
-  proclaimError,
-  proclaimPreview,
   foundReligion,
   foundReligionError,
   maxReligions,
+  missionaryProblem,
   pressLump,
   pressureTotals,
   religionBeliefPool,
@@ -214,6 +213,10 @@ import {
 import { BUILDING_IDS, buildingDef } from "../../src/sim/buildingData";
 import { openEveryWar } from "./warHelpers";
 import { createGame } from './newGameHelpers';
+
+/** The size and the reach of the lumps these tests press. */
+const LUMP = 60;
+const LUMP_RANGE = 15;
 
 // --- harness ----------------------------------------------------------------
 
@@ -1530,24 +1533,6 @@ describe("the apostle", () => {
     expect(techDef("theology").unlocks.units ?? []).toContain("apostle");
   });
 
-  it("proclaims at half a prophet’s weight, over six hexes", () => {
-    const { g, apostle } = ready();
-    const player = playerById(g.state, 0)!;
-    keep(g.state, 0, BELIEF_IDS[0]!);
-    foundReligion(g.state, player);
-    const preview = proclaimPreview(g.state, apostle.id)!;
-    expect(preview.range).toBe(RELIGION.apostle.proclaimRange);
-    expect(preview.lump).toBe(Math.floor((RULES.religion.bombLump * 50) / 100));
-    // The prophet's own figures are untouched by the apostle's share.
-    const prophet = createUnit(g.state, 0, "prophet", apostle.col, apostle.row);
-    expect(proclaimPreview(g.state, prophet.id)!.lump).toBe(
-      RULES.religion.bombLump,
-    );
-    expect(proclaimPreview(g.state, prophet.id)!.range).toBe(
-      RULES.religion.bombRange,
-    );
-  });
-
   it("lays on hands: mends every friendly piece on its hex and the six touching it", () => {
     const { g, apostle } = ready();
     const player = playerById(g.state, 0)!;
@@ -2690,15 +2675,10 @@ describe("the pressure ledger", () => {
     return { g, religion, target, prophet };
   }
 
+  /** A lump of `bombLump` pressed around the prophet's hex, as Pentecost presses one. */
   function proclaim(g: ReturnType<typeof game>, prophetId: number) {
-    const result = applyCommand(g.state, {
-      type: "proclaim",
-      playerId: 0,
-      unitId: prophetId,
-    } as Command);
-    expect(result.ok).toBe(true);
-    if (!result.ok) throw new Error(result.error);
-    return result;
+    const { col, row } = g.state.units.find((unit) => unit.id === prophetId)!;
+    return pressLump(g.state, g.state.religions[0]!, { col, row }, LUMP_RANGE, LUMP);
   }
 
   it("lands the whole lump at once: a size-seven town follows the turn it is bombed", () => {
@@ -2714,8 +2694,8 @@ describe("the pressure ledger", () => {
     expect(target.pressureBank).toBeUndefined();
 
     // And the news the interface says it with. See `ProclamationReport`.
-    expect(result.proclaimed?.religionId).toBe(religion.id);
-    expect(result.proclaimed?.cities).toContainEqual({
+    expect(result.religionId).toBe(religion.id);
+    expect(result.cities).toContainEqual({
       cityId: target.id,
       converted: 6,
       nowFollows: true,
@@ -2753,12 +2733,12 @@ describe("the pressure ledger", () => {
   it("does not reach a town one hex past its range", () => {
     const { g, prophet } = bombWorld(7);
     // One hex past the proclamation's reach, on the prophet's row.
-    const far = town(g.state, 1, prophet.col + RULES.religion.bombRange + 1, 6);
+    const far = town(g.state, 1, prophet.col + LUMP_RANGE + 1, 6);
     far.population = 7;
     const here = tileHex(getTileAt(g.state.map, prophet.col, prophet.row)!);
     const there = tileHex(getTileAt(g.state.map, far.col, far.row)!);
     expect(wrappedDistance(g.state.map, here, there)).toBe(
-      RULES.religion.bombRange + 1,
+      LUMP_RANGE + 1,
     );
 
     const result = proclaim(g, prophet.id);
@@ -2766,7 +2746,7 @@ describe("the pressure ledger", () => {
     expect(far.pressureBank).toBeUndefined();
     // Out of range is *absent* from the report, not a zero in it: the list is
     // the towns the proclamation reached.
-    expect(result.proclaimed?.cities.some((one) => one.cityId === far.id)).toBe(
+    expect(result.cities.some((one) => one.cityId === far.id)).toBe(
       false,
     );
     expect(cityReligion(far)).toBeNull();
@@ -2787,7 +2767,7 @@ describe("the pressure ledger", () => {
     expect(target.pressureBank?.[religion.id]).toBe(
       RULES.religion.pressurePerConvert - 1,
     );
-    expect(result.proclaimed?.cities).toContainEqual({
+    expect(result.cities).toContainEqual({
       cityId: target.id,
       converted: 0,
       nowFollows: true,
@@ -2805,44 +2785,6 @@ describe("the pressure ledger", () => {
     proclaim(g, prophet.id);
     expect(target.followers?.[religion.id]).toBe(6);
     expect(target.pressureBank?.[religion.id]).toBe(carried);
-  });
-
-  it("previews the bomb town by town, and the preview is what the command pays", () => {
-    const { g, religion, target, prophet } = bombWorld(7);
-    const guarded = town(g.state, 1, 9, 6);
-    guarded.population = 7;
-    guarded.buildings.push("altar");
-    bumpRevision(g.state);
-
-    const preview = proclaimPreview(g.state, prophet.id)!;
-    expect(preview.range).toBe(RULES.religion.bombRange);
-    expect(preview.lump).toBe(RULES.religion.bombLump);
-    expect(preview.cities).toContainEqual({
-      cityId: target.id,
-      population: 7,
-      wouldConvert: 6,
-      wouldFollow: true,
-    });
-    // The Temple takes nothing off a faith its town does not follow, so six of
-    // the guarded town's seven turn, as in the open town.
-    expect(preview.cities).toContainEqual({
-      cityId: guarded.id,
-      population: 7,
-      wouldConvert: 6,
-      wouldFollow: true,
-    });
-
-    // A promise on a button is kept by the function that made it.
-    proclaim(g, prophet.id);
-    expect(target.followers?.[religion.id]).toBe(6);
-    expect(guarded.followers?.[religion.id]).toBe(6);
-  });
-
-  it("refuses a preview to a prophet with no faith to proclaim", () => {
-    const g = game();
-    town(g.state, 0, 6, 6);
-    const prophet = prophetAt(g.state, 0, 7, 6);
-    expect(proclaimPreview(g.state, prophet.id)).toBeNull();
   });
 
   it("turns citizens through one converter, shared by the phase and the bomb", () => {
@@ -2879,13 +2821,12 @@ describe("the pressure ledger", () => {
     expect(source.match(/\bunconvertCitizen\(/g)?.length).toBe(1);
     expect(body("purgePressure")).toContain("unconvertCitizen(");
 
-    // Pressure enters through rites, proclamations, conversion rewards,
+    // Pressure enters through rites, conversion rewards,
     // battle rewards, city founding and Field Mass on capture. Register each
     // caller here so another entry point cannot bypass the shared rules.
-    // This file has three callers and the declaration.
-    expect(source.match(/\bpressLump\(/g)?.length).toBe(4);
+    // This file has two callers and the declaration.
+    expect(source.match(/\bpressLump\(/g)?.length).toBe(3);
     expect(body("payRiteRiders")).toContain("pressLump(");
-    expect(body("proclaimAt")).toContain("pressLump(");
     expect(body("drainConversions")).toContain("pressLump(");
     const fight = simSource("combat.ts");
     expect(fight.match(/\bpressLump\(/g)?.length).toBe(2);
@@ -3398,53 +3339,6 @@ describe("the prophet’s four verbs", () => {
     void prophet;
   });
 
-  it("is used up by a proclamation, and the report says what it did", () => {
-    const { g, prophet } = readyProphet();
-    const religion = faith(g.state, 0, "starReaders");
-    const spoke = applyCommand(g.state, {
-      type: "proclaim",
-      playerId: 0,
-      unitId: prophet.id,
-    } as Command);
-    // The proclamation is an *act*, not a thing left on the board: what it did
-    // comes back on the result and nothing on the religion records it.
-    expect(spoke.ok && spoke.proclaimed?.religionId).toBe(religion.id);
-    // **One charge of two**, so the prophet walks away — and its day goes with
-    // the charge, which is what stops a second proclamation on the same turn.
-    const left = g.state.units.find((u) => u.id === prophet.id)!;
-    expect(left.chargesLeft).toBe(1);
-    expect(left.movesLeft).toBe(0);
-    expect(proclaimError(g.state, 0, prophet.id)).toBe(
-      `Unit ${prophet.id} has no movement left`,
-    );
-  });
-
-  it("leaves the board when a proclamation takes its last charge", () => {
-    const { g, prophet } = readyProphet();
-    faith(g.state, 0, "starReaders");
-    prophet.chargesLeft = 1;
-    expect(
-      applyCommand(g.state, {
-        type: "proclaim",
-        playerId: 0,
-        unitId: prophet.id,
-      } as Command).ok,
-    ).toBe(true);
-    expect(g.state.units.find((u) => u.id === prophet.id)).toBeUndefined();
-  });
-
-  it("refuses a proclamation from an empire with no religion", () => {
-    const { g, prophet } = readyProphet();
-    const before = snapshotState(g.state);
-    const result = applyCommand(g.state, {
-      type: "proclaim",
-      playerId: 0,
-      unitId: prophet.id,
-    } as Command);
-    expect(result.ok).toBe(false);
-    expect(snapshotState(g.state)).toBe(before);
-  });
-
   it("still gates the enhancer rung on Theology, and says so on the ladder", () => {
     // Unchanged by the rework (Entry LVIII): the enhancer pool opens at
     // `ENHANCER_TECH`. What changed is *when the rung is reached* — the follower
@@ -3597,44 +3491,6 @@ describe("the prophet’s four verbs", () => {
     expect(improvementError(g.state, apostle.id, 'farm')).not.toBeNull();
   });
 
-  it("preaches: the apostle presses half the lump out of the same purse", () => {
-    const g = game();
-    learn(
-      g.state,
-      0,
-      "divination",
-      "stonecraft",
-      "theHighTemple",
-      "philosophy",
-      "theology",
-    );
-    const seat = found(g.state, 0);
-    seat.population = 8;
-    const religion = faith(g.state, 0);
-    const apostle = createUnit(g.state, 0, "apostle", seat.col, seat.row);
-    expect(proclaimError(g.state, 0, apostle.id)).toBeNull();
-    const result = applyCommand(g.state, {
-      type: "proclaim",
-      playerId: 0,
-      unitId: apostle.id,
-    } as Command);
-    expect(result.ok).toBe(true);
-    // Half of the prophet's sixty against ten a convert: three citizens of
-    // eight, which is not a majority — the cheap lever, and it is the *same*
-    // lever the prophet's charge pulls (`pressLump`), reported through the same
-    // field of the same result.
-    expect(seat.followers?.[religion.id]).toBe(3);
-    expect(cityReligion(seat)).toBeNull();
-    expect(result.ok && result.proclaimed?.cities).toContainEqual({
-      cityId: seat.id,
-      converted: 3,
-      nowFollows: false,
-    });
-    // Nothing is left standing on the board.
-    expect(seat.pressureBank).toBeUndefined();
-    // And one charge of two is gone: the apostle walks away.
-    expect(g.state.units.find((u) => u.id === apostle.id)!.chargesLeft).toBe(1);
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -3756,7 +3612,6 @@ describe("the prophet’s price ladder", () => {
       foundReligion: 2,
       plantHolySite: 2,
       gainBelief: 2,
-      proclaim: 1,
     });
     // And the one reader every surface asks — the reducer, the sheet, the bots.
     // It takes the empire since Devotion batch DV7, because a card may set a
@@ -3765,7 +3620,7 @@ describe("the prophet’s price ladder", () => {
     expect(chargeCostOf(state, 0, "foundReligion")).toBe(2);
     expect(chargeCostOf(state, 0, "plantHolySite")).toBe(2);
     expect(chargeCostOf(state, 0, "gainBelief")).toBe(2);
-    expect(chargeCostOf(state, 0, "proclaim")).toBe(1);
+    expect(chargeCostOf(state, 0, "openMission")).toBe(RULES.religion.missionCharges);
     // The small preachers' acts are one charge apiece by construction, and say
     // so in the function rather than in a data row nobody may turn alone.
     expect(chargeCostOf(state, 0, "healAdjacent")).toBe(1);
@@ -3867,35 +3722,6 @@ describe("the prophet’s price ladder", () => {
     expect(snapshotState(g.state)).toBe(before);
   });
 
-  it("the voice: one charge each, so a prophet proclaims twice", () => {
-    const { g, prophet } = readyProphet();
-    faith(g.state, 0, "starReaders");
-    learn(g.state, 0, "burial");
-    expect(applyCommand(g.state, {
-      type: "proclaim",
-      playerId: 0,
-      unitId: prophet.id,
-    } as Command).ok).toBe(true);
-    // One charge of two: the piece walks away, and its day went with the act.
-    const spoken = g.state.units.find((u) => u.id === prophet.id)!;
-    expect(spoken.chargesLeft).toBe(1);
-    expect(spoken.movesLeft).toBe(0);
-
-    // The next day, the same prophet proclaims again: the second charge, and
-    // the act that empties it takes the piece off the board. (The rite over the
-    // realm was the other one-charge act until 2026-11-26; it is the great rite
-    // now and needs no prophet.)
-    spoken.movesLeft = fullMovement(spoken, g.state);
-    bumpRevision(g.state);
-    expect(proclaimError(g.state, 0, spoken.id)).toBeNull();
-    expect(applyCommand(g.state, {
-      type: "proclaim",
-      playerId: 0,
-      unitId: spoken.id,
-    } as Command).ok).toBe(true);
-    expect(g.state.units.find((u) => u.id === prophet.id)).toBeUndefined();
-  });
-
   it("names the act it cannot afford, in the piece’s own words", () => {
     // One sentence-maker, so every verb's refusal reads the same way and names
     // the deed rather than the command.
@@ -3909,9 +3735,8 @@ describe("the prophet’s price ladder", () => {
     expect(plantHolySiteError(g.state, 0, prophet.id)).toContain(
       "cannot plant a holy site",
     );
-    // And the one-charge acts are not refused at all — the prophet still has a
-    // voice, which is the whole point of the ladder.
-    expect(proclaimError(g.state, 0, prophet.id)).toBeNull();
+    // And a mission takes one charge, so the piece itself is not refused.
+    expect(missionaryProblem(g.state, 0, prophet.id)).toBeNull();
   });
 
   it("leaves the apostle where it was, and gives the inquisitor two charges", () => {
@@ -3920,16 +3745,6 @@ describe("the prophet’s price ladder", () => {
     // acts. The age IV build of 2026-11-27 gave the inquisitor two charges.
     expect(unitDef("apostle").charges).toBe(2);
     expect(unitDef("inquisitor").charges).toBe(2);
-    const g = game(9);
-    const seat = town(g.state, 0, 6, 6);
-    faith(g.state, 0, "starReaders");
-    const apostle = createUnit(g.state, 0, "apostle", seat.col, seat.row);
-    expect(applyCommand(g.state, {
-      type: "proclaim",
-      playerId: 0,
-      unitId: apostle.id,
-    } as Command).ok).toBe(true);
-    expect(g.state.units.find((u) => u.id === apostle.id)!.chargesLeft).toBe(1);
   });
 });
 
@@ -5452,8 +5267,8 @@ describe("Inquisition", () => {
     const { g, theirs, target, hold } = inquisitionWorld();
     hold();
     const perConvert = RULES.religion.pressurePerConvert;
-    const pressed = share(RULES.religion.bombLump);
-    pressLump(g.state, theirs, { col: 12, row: 6 }, RULES.religion.bombRange, RULES.religion.bombLump);
+    const pressed = share(LUMP);
+    pressLump(g.state, theirs, { col: 12, row: 6 }, LUMP_RANGE, LUMP);
     expect(target.followers?.[theirs.id]).toBe(
       Math.min(target.population, Math.floor(pressed / perConvert)),
     );

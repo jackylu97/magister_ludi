@@ -37,9 +37,10 @@
  * than a clock, so deleting nothing would change no outcome.
  */
 
+import { areFriends } from './pacts';
 import { RULES } from './rulesData';
 import { type ResourceId, resourceDef } from './resourceData';
-import { type GameState, isBarbarian, playerById } from './state';
+import { type GameState, playerById } from './state';
 import { seatPeople } from './leaderData';
 import { bumpEconomy } from './slate';
 
@@ -400,6 +401,7 @@ export function lendsLuxuryToAnother(state: GameState, giver: number, receiver: 
  */
 export function bordersOpenTo(state: GameState, holderId: number, moverId: number): boolean {
   if (holderId === moverId) return false;
+  if (areFriends(state, holderId, moverId)) return true;
   for (const deal of state.deals) {
     if (!dealIsLive(state, deal)) continue;
     if (deal.a === holderId && deal.b === moverId) {
@@ -640,7 +642,8 @@ export function isLendableResource(id: ResourceId): boolean {
 export function seatsMayBargain(state: GameState, x: number, y: number): boolean {
   if (x === y) return false;
   if (playerById(state, x) === undefined || playerById(state, y) === undefined) return false;
-  return !isBarbarian(state, x) && !isBarbarian(state, y);
+  // Not `isBarbarian`: an independent town signs no deals either.
+  return playerById(state, x)?.barbarian !== true && playerById(state, y)?.barbarian !== true;
 }
 
 // --- the writers ------------------------------------------------------------

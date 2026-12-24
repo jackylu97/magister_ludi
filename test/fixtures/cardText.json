@@ -3249,12 +3249,12 @@
   ],
   "missionHouses": [
    {
-    "raw": "proclamations reach 50% farther",
-    "text": "proclamations reach 50% farther"
+    "raw": "your missions open in 5 turns instead of 10",
+    "text": "your missions open in 5 turns instead of 10"
    },
    {
-    "raw": "proclamations press 50% harder in foreign towns",
-    "text": "proclamations press 50% harder in foreign towns"
+    "raw": "your missions press 50% harder in foreign towns",
+    "text": "your missions press 50% harder in foreign towns"
    }
   ],
   "theSettledFaith": [
@@ -5869,8 +5869,8 @@
   ],
   "thePulseOfBells": [
    {
-    "raw": "making a proclamation gives your towns within its reach +25% production for 10 turns, restarted each time",
-    "text": "making a proclamation gives your towns within its reach +25% production for 10 turns, restarted each time"
+    "raw": "one of your missions opening grants +25% production in every city for 10 turns, restarted each time",
+    "text": "one of your missions opening grants +25% production in every city for 10 turns, restarted each time"
    }
   ],
   "ecclesia": [

@@ -32,7 +32,6 @@ import {
   plantHolySiteError,
   plantingCost,
   greatRiteError,
-  proclaimError,
   religionBeliefPool,
 } from '../../src/sim/religion';
 import {
@@ -61,7 +60,7 @@ import {
   pressureLedgerText,
   religionReading,
 } from '../../src/ui/religionScreen';
-import { chargeCostWords, proclaimSays } from '../../src/ui/controls';
+import { chargeCostWords, missionSays } from '../../src/ui/controls';
 import { unitDef } from '../../src/sim/unitData';
 import { newGame } from '../sim/newGameHelpers';
 
@@ -309,7 +308,7 @@ describe('the pressure ledger a hover prints', () => {
 // --- the prophet's sheet ----------------------------------------------------
 
 describe('the religious agents’ sheet', () => {
-  const rows = fn('controls.ts', 'prophetRows');
+  const rows = fn('controls.ts', 'prophetRows') + fn('controls.ts', 'missionRow');
 
   it('greys each row with the reducer’s own gate and no other sentence', () => {
     // The whole contract of this sheet: an offered row is a command `commit`
@@ -319,7 +318,7 @@ describe('the religious agents’ sheet', () => {
     for (const gate of [
       'plantHolySiteError(state, localPlayerId, unit.id)',
       'gainBeliefError(state, localPlayerId, unit.id)',
-      'proclaimError(state, localPlayerId, unit.id)',
+      'missionaryProblem(state, localPlayerId, unit.id)',
       'purgeError(state, localPlayerId, unit.id)',
     ]) {
       expect(`${gate}: ${rows.includes(gate)}`).toBe(`${gate}: true`);
@@ -328,11 +327,10 @@ describe('the religious agents’ sheet', () => {
 
   it('asks the seat’s own question in front of every one of them', () => {
     // `chopBlocker`'s split: this client's question first, the act's delegated
-    // whole. Three prophet rows (the rite over the realm left the prophet on
-    // 2026-11-26), the apostle's three and its building relic, its mission
-    // (2026-11-27), the apostle's planting row under The Abbeys (Devotion
-    // batch DV7) and the inquisitor's one — every row, one `ended ??`.
-    expect(rows.match(/ended \?\?/g) ?? []).toHaveLength(10);
+    // whole. The prophet's two rows, the apostle's healing and its two relics,
+    // its planting row under The Abbeys, the inquisitor's one, and the mission
+    // row that a prophet and an apostle share. Every row has one `ended ??`.
+    expect(rows.match(/ended \?\?/g) ?? []).toHaveLength(8);
   });
 
   it('is offered only to the two agents, and asked of the markers rather than names', () => {
@@ -400,17 +398,15 @@ describe('the religious agents’ sheet', () => {
     const state = world();
     expect(chargeCostWords(state, 0, 'foundReligion')).toBe('2 charges');
     expect(chargeCostWords(state, 0, 'gainBelief')).toBe('2 charges');
-    expect(chargeCostWords(state, 0, 'proclaim')).toBe('1 charge');
+    expect(chargeCostWords(state, 0, 'openMission')).toBe('1 charge');
     expect(chargeCostWords(state, 0, 'purge')).toBe('1 charge');
     // Every row on the sheet prices itself through that one formatter, asked of
-    // the seat — ten rows, eight of them asking on the spot (the apostle's
-    // mission, 2026-11-27, among them), the founding's asked once and shared
+    // the seat. Most rows ask on the spot, the founding's asked once and shared
     // with its own sentence, and the apostle's planting row the same way. Not
     // one figure is written into the interface.
     expect(
       (rows.match(/cost: chargeCostWords\(state, localPlayerId, '[a-zA-Z]+'\)/g) ?? []).length,
-    ).toBe(8);
-    expect(chargeCostWords(state, 0, 'buildMission')).toBe('1 charge');
+    ).toBe(6);
     expect(rows).toContain('cost: founding,');
     expect(rows).toContain('cost: site,');
     expect(rows).toContain("const site = chargeCostWords(state, localPlayerId, 'plantHolySite');");
@@ -431,7 +427,7 @@ describe('the religious agents’ sheet', () => {
     // which was the builder's sentence read off a field the two pieces share.
     const card = fn('cityPanel.ts', 'agentChargeNotes');
     expect(card).toContain("chargeCostWords(state, seat, 'foundReligion')");
-    expect(card).toContain("chargeCostWords(state, seat, 'proclaim')");
+    expect(card).toContain("chargeCostWords(state, seat, 'openMission')");
     // Devotion batch DV7: a further holy site gets a line when a card prices
     // it apart from the founding, or lets an apostle raise one.
     expect(card).toContain("chargeCostWords(state, seat, 'plantHolySite')");
@@ -447,8 +443,8 @@ describe('the religious agents’ sheet', () => {
     const state = world();
     const price = (verb: Parameters<typeof chargeCostOf>[2]): number => chargeCostOf(state, 0, verb);
     expect(price('gainBelief')).toBe(price('foundReligion'));
-    expect(price('healAdjacent')).toBe(price('proclaim'));
-    expect(price('purge')).toBe(price('proclaim'));
+    expect(price('healAdjacent')).toBe(price('openMission'));
+    expect(price('purge')).toBe(price('openMission'));
   });
 
   it('gives the prophet no rite over the realm: the great rite needs no prophet', () => {
@@ -466,7 +462,6 @@ describe('the religious agents’ sheet', () => {
     expect(gainBeliefError(state, 0, prophet.id)).toBe(
       'You have founded no religion to teach',
     );
-    expect(proclaimError(state, 0, prophet.id)).toBe('You have founded no religion to proclaim');
     // The great rite (2026-11-26) needs no prophet and refuses on the holy
     // city: a realm with no religion holds none.
     expect(greatRiteError(state, 0, 'riteOfTheHarvest')).toContain('holds no holy city');
@@ -513,69 +508,19 @@ describe('the religious agents’ sheet', () => {
   });
 });
 
-/**
- * **What the Proclaim row says** (user, 2026-08-28). The row read "a wide pulse
- * that converts and then fades", three of whose words were about a mechanism
- * that has since been deleted and none of which said how wide, how hard, or what
- * a player would have afterwards. A charge is a third of a prophet.
- *
- * Driven for real, because the sentence *is* the feature: the numbers are the
- * ones `proclaimAt` will apply, and the towns are `proclaimPreview`'s own.
- */
-describe('what the Proclaim row says', () => {
-  it('is the general rule when there is no prophet to ask about', () => {
-    const state = world();
-    // 60 pressure, 10 hexes, and 10 pressure to a citizen — every figure off
-    // `RULES.religion` rather than written into the sentence.
-    expect(proclaimSays(state, 999)).toBe(
-      `Applies ${RULES.religion.bombLump} pressure at once to every city within ` +
-        `${RULES.religion.bombRange} hexes — about ` +
-        `${Math.floor(RULES.religion.bombLump / RULES.religion.pressurePerConvert)} citizens ` +
-        'each, fewer where a temple stands — converting them immediately.',
-    );
-  });
-
-  it('names the towns and the citizens once a prophet is standing somewhere', () => {
-    const state = world();
-    found(state, 0);
-    state.cities[0]!.population = 7;
-    state.cities[1]!.population = 7;
-    const prophet = createUnit(state, 0, 'prophet', 4, 4);
-    // Both towns are inside `bombRange`, and a lump of 60 buys six citizens in
-    // each — the preview's arithmetic, not this test's.
-    expect(proclaimSays(state, prophet.id)).toBe(
-      'Converts 6 of 7 in Uruk, 6 of 7 in Lagash — every city within ' +
-        `${RULES.religion.bombRange} hexes — by applying ${RULES.religion.bombLump} ` +
-        'pressure at once.',
-    );
-  });
-
-  it('says so plainly when nothing in range would turn', () => {
-    const state = world();
-    found(state, 0);
-    // Two towns already wholly converted: there is nobody left to turn, and a
-    // row promising six citizens would be the preview lying about its own
-    // arithmetic.
-    for (const city of state.cities) {
-      city.population = 3;
-      city.followers = { 0: 3 };
-    }
-    const prophet = createUnit(state, 0, 'prophet', 4, 4);
-    expect(proclaimSays(state, prophet.id)).toBe(
-      `Applies ${RULES.religion.bombLump} pressure at once to every city within ` +
-        `${RULES.religion.bombRange} hexes. No city in range would turn a citizen from here.`,
-    );
+/** The row a prophet and an apostle share: open a mission in a town. */
+describe('what the mission row says', () => {
+  it('gives the price, the turns and the pressure from the rules', () => {
+    const said = missionSays(world(), 0);
+    expect(said).toContain('1 charge');
+    expect(said).toContain(`opens ${RULES.religion.missionOpenTurns} turns after it arrives`);
+    expect(said).toContain(`by ${RULES.religion.missionStrength} each turn`);
   });
 
   it('is the row’s whole sentence, and the hover card prints it too', () => {
-    // The one prophet row that does not open with its price: it converts a
-    // region, so the row is the description and the price is on the card beside it,
-    // exactly as a rite's is.
-    expect(fn('controls.ts', 'prophetRows')).toContain('says: proclaimSays(state, unit.id)');
-    const sheet = sourceOf('unitPanel.ts');
-    expect(sheet).toContain("row.verb === 'proclaim' || row.verb === 'purge'");
+    expect(sourceOf('controls.ts')).toContain('says: missionSays(state, localPlayerId)');
+    expect(sourceOf('unitPanel.ts')).toContain("row.verb === 'openMission' || row.verb === 'purge'");
     expect(fn('unitPanel.ts', 'prophetCard')).toContain('row.says');
-    // The price line is the row's own, never a sentence written on the card.
     expect(fn('unitPanel.ts', 'prophetCard')).toContain('row.cost');
   });
 });
@@ -857,21 +802,6 @@ describe('what a seat is told about a faith', () => {
     expect(news[0]!.text).toBe(`Uruk now follows ${mine.name}`);
   });
 
-  /**
-   * And the charge's own report, which is the reducer's: `CommandResult`'s
-   * field, announced by `controls.ts` where the charge was spent, because a
-   * difference that stops existing cannot be read off the board afterwards
-   * (`arrivals`' argument in a third currency).
-   */
-  it('is the reducer that reports the charge, and controls that announces it', () => {
-    const controls = sourceOf('controls.ts');
-    expect(controls).toContain('function reportProclamation(');
-    expect(controls).toContain('if (result.proclaimed)');
-    // Both spenders: the prophet's charge and the augur's Preaching, which is
-    // the same lump out of a smaller purse and reports through the same field.
-    expect(controls.split('result.proclaimed').length - 1).toBeGreaterThanOrEqual(2);
-  });
-
   it('announces an enhancement, and names the belief when it is yours', () => {
     const state = world();
     const religion = found(state, 0);
@@ -936,7 +866,7 @@ describe('the Compendium’s religion rows', () => {
     // paragraphs. The rule in words is on the Faith and religion page.
     const costs = RULES.religion.prophetCosts;
     expect(clauses.some((text) => text.includes(`found a religion ${costs.foundReligion}`))).toBe(true);
-    expect(clauses.some((text) => text.includes(`proclaim the faith ${costs.proclaim}`))).toBe(true);
+    expect(clauses.some((text) => text.includes(`open a mission ${RULES.religion.missionCharges}`))).toBe(true);
     expect(clauses.some((text) => text.includes('pools back'))).toBe(false);
     // The worker's sentence would otherwise fire on a piece with charges and no
     // other marker.
@@ -1019,7 +949,7 @@ describe('the Faith concept’s prose', () => {
     for (const link of [
       '[[unit:prophet|',
       '[[concept:foundingReligion|',
-      '[[concept:proclamation|',
+      '[[concept:mission|',
       '[[rite:about|',
       '[[improvement:holySite|',
     ]) {

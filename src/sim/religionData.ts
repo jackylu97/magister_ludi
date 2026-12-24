@@ -296,7 +296,7 @@ export interface PlayerPantheon {
    * is a rung, and a ladder that priced itself off `beliefs.length` would charge
    * an empire for a god it was given.
    *
-   * Always present, never optional (`orderSkips`' rule), so a seat that has
+   * Always present, never optional, so a seat that has
    * climbed nothing serialises exactly like one that has.
    */
   rungs: number;
@@ -396,24 +396,8 @@ interface RiteCostConfig {
   greatRitePercentPerTown: number;
 }
 
-/**
- * **What an apostle's three acts are worth** (ruled 2026-09-06,
- * `docs/history/fewer-things.md` §3 and `docs/history/tech-gifts.md` §7).
- *
- * Here rather than in `rules.religion` for `RiteGrantSpec.lump`'s old reason,
- * which outlived the field: the *bomb's* numbers are the rules' and belong to
- * the prophet, and a piece that read them would preach a different distance the
- * day somebody retuned a prophet. What the apostle borrows it borrows as a
- * **share** — `proclaimPercent` of whatever a prophet's lump is worth today — so
- * the ruled sentence ("half a prophet's strength") stays true through a retune,
- * while the reach is its own figure, because the ruled reaches of the two
- * pieces are not in that proportion.
- */
+/** What an apostle's laying-on of hands is worth. A mission's figures are in `rules.religion`. */
 interface ApostleConfig {
-  /** How far its proclamation carries, in hexes. */
-  proclaimRange: number;
-  /** What share of a prophet's lump it presses, in whole percent. */
-  proclaimPercent: number;
   /** Hit points its laying-on of hands mends on each piece beside it. */
   heal: number;
 }

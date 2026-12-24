@@ -21,7 +21,6 @@ import { explainBuildingRow } from '../../src/ai/value';
 import { valueContext } from '../../src/ai/bot';
 import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
 import { foundCityAt } from '../../src/sim/cities';
-import { type Command, applyCommand } from '../../src/sim/commands';
 import { createMap, getTileAt } from '../../src/sim/map';
 import {
   MISSION_LINE,
@@ -95,10 +94,7 @@ function world() {
     const trader = createUnit(state, 0, 'trader', capital.col, ROW);
     trader.trade = { from: capital.id, to: target.id, outbound: true };
   }
-  for (const col of [18, 19]) {
-    const apostle = createUnit(state, 0, 'apostle', col, ROW);
-    expect(applyCommand(state, { type: 'buildMission', playerId: 0, unitId: apostle.id } as Command).ok).toBe(true);
-  }
+  target.missions = [{ by: 0, religion: religion.id, opensTurn: state.turn }];
   for (let col = capital.col + 1; col < target.col; col++) getTileAt(state.map, col, ROW)!.road = 0;
   bumpRevision(state);
   return { state, capital, near, target, religion };
@@ -178,7 +174,7 @@ describe('the cut, line by line', () => {
     expect(before.far).toBe(
       2 * ((R.cityStrength * R.roadStrengthPercent) / 100) +
         2 * R.routeStrength +
-        2 * ((R.cityStrength * R.missionStrengthPercent) / 100),
+        R.missionStrength,
     );
     expect(before.resisted).toBe(0);
 
@@ -198,7 +194,7 @@ describe('the cut, line by line', () => {
       // Take away the other far kinds, so this kind is the only one cut.
       if (kind !== ROAD_LINE) for (const tile of state.map.tiles) delete tile.road;
       if (kind !== 'Trade route') state.units = state.units.filter((unit) => unit.trade === undefined);
-      if (kind !== MISSION_LINE) for (const tile of state.map.tiles) if (tile.improvement === 'mission') delete tile.improvement;
+      if (kind !== MISSION_LINE) delete target.missions;
       bumpRevision(state);
       const before = heard(state, target, religion.id);
       expect(before.lines.map((line) => line.source), kind).toEqual(['Nearby city', kind]);
@@ -208,7 +204,7 @@ describe('the cut, line by line', () => {
     }
   });
 
-  it('does not touch a lump: a proclamation comes by none of these lines', () => {
+  it('does not touch a lump, which comes by none of these lines', () => {
     const { state, target, religion } = world();
     target.buildings.push(CONSISTORY);
     bumpRevision(state);

@@ -422,6 +422,18 @@
     "doorValue": 0,
     "groundWeight": 1
   },
+  "pacts": {
+    "friendLean": 0.5,
+    "noticeLean": 1,
+    "askEveryTurns": 10,
+    "defenceWorth": 6,
+    "workLead": 2
+  },
+  "independents": {
+    "patron": 12,
+    "townStrength": 3,
+    "townReach": 5
+  },
   "religion": {
     "prophetTechValue": 600,
     "tideShare": 0.5

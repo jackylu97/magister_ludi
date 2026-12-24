@@ -1,3 +1,4 @@
+import { explainAlliancePay } from '../alliancePay';
 import { addGreatWorkPoints, foldGreatWorkContribution } from '../greatWork';
 import { foldCityAllocation } from './town';
 import { addWagerCount } from '../wagerMilestoneData';
@@ -45,10 +46,12 @@ import {
   cityReligion,
   playerById,
   removeUnit,
+  isIndependentSeat,
 } from '../state';
 import type { TurnReport } from '../turn';
 import { empireResourceYields } from '../resourceEffects';
 import { senderRouteYields } from '../routeYields';
+import { explainMissionPay } from '../missions';
 import { explainEmpireGold, type TradeGoldLine } from '../empireGold';
 import { disbandCandidate } from '../upkeep';
 import {
@@ -115,6 +118,8 @@ export function collectYields(state: GameState, report?: TurnReport): void {
   const priced: { city: City; yields: CityYields; workPoints: number }[] = [];
   for (const city of state.cities) {
     assignCitizens(state, city);
+    // An independent town works its land, so a route to it can be priced, but it banks nothing.
+    if (isIndependentSeat(state, city.ownerId)) continue;
     const allocation = foldCityAllocation(state, city, [], city.queue[0]);
     priced.push({ city, yields: allocation.yields, workPoints: foldGreatWorkContribution(allocation.work) });
   }
@@ -456,7 +461,7 @@ export function explainEmpireCardYields(
  * the additive lines above it, one per voice. `'share'` is what a card takes of the
  * empire's income (`explainEmpireIncomeShares`).
  */
-type EmpireLineOrigin = 'resource' | 'route' | 'gold' | 'card' | 'stage' | 'share';
+type EmpireLineOrigin = 'resource' | 'route' | 'mission' | 'alliance' | 'gold' | 'card' | 'stage' | 'share';
 
 /**
  * One labelled line of what an empire banks **beyond its towns** — the shape
@@ -496,7 +501,8 @@ export interface EmpireYieldLine extends CityYields {
 
 /**
  * The empire's **standing** additive lines: the luxuries' empire signatures, the
- * caravans abroad, and the treasury's own ledger — everything but the cards.
+ * caravans abroad, the missions, and the treasury's own ledger: everything but
+ * the cards.
  *
  * Private, and the cards are out of it for `foldEmpireRates`' reason: an empire card
  * line is computed *from* the rate this list feeds, so a list that carried them
@@ -516,6 +522,19 @@ function empireStandingLines(state: GameState, playerId: number): EmpireYieldLin
   }
   for (const line of senderRouteYields(state, playerId)) {
     lines.push({ ...emptyCityYields(), ...voicesOf(line), source: line.source, origin: 'route', ...(line.card && { card: line.card }), ...(line.resource && { resource: line.resource }) });
+  }
+  const missions = explainMissionPay(state, playerId);
+  if (missions.towns > 0) {
+    lines.push({
+      ...emptyCityYields(),
+      faith: missions.faith,
+      culture: missions.culture,
+      source: `Missions · ${missions.towns} ${missions.towns === 1 ? 'town' : 'towns'}`,
+      origin: 'mission',
+    });
+  }
+  for (const { source, gold, culture } of explainAlliancePay(state, playerId)) {
+    lines.push({ ...emptyCityYields(), gold, culture, source, origin: 'alliance' });
   }
   for (const line of explainEmpireGold(state, playerId)) {
     lines.push({

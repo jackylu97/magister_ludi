@@ -110,7 +110,6 @@ import {
   newPlayerStatecraft,
   orderChoiceError,
   planDraft,
-  rarityDrawWeight,
   runPeriodicBoons,
   sealRemaining,
   sealTurnsFor,
@@ -706,7 +705,6 @@ describe("the meter", () => {
     const player = g.state.players[0]!;
     const sc = player.statecraft;
     sc.tier = (tier - 1) as Band;
-    sc.orderSkips = 2;
     player.culturePool = draftCost(tier - 1, 0) + draftCost(tier, 0);
     settleCultureWindfall(g.state, player);
     expect(sc.pendingOrder).toBeDefined();
@@ -723,7 +721,6 @@ describe("the meter", () => {
     expect(sc.pendingDoctrine?.options.length).toBeGreaterThan(0);
     expect(sc.pendingOrder).toBeUndefined();
     expect(dispatch(g, { type: "skipDoctrineOffer", playerId: 0 }).ok).toBe(true);
-    expect(sc.orderSkips).toBe(2);
     expect(statecraftBlocker(player)).toBeNull();
     runStatecraft(g.state);
     expect(sc.pendingOrder).toBeDefined();
@@ -793,9 +790,8 @@ describe("the draft", () => {
     const pool = new Set(eligibleFor(g.state, player));
     for (const id of offer.options) expect(pool.has(id), id).toBe(true);
     // The hand is the whole offer: there is no fourth face since the levelling
-    // ruling of 2026-09-04 — and since D1a the positions it was dealt into ride
-    // beside it, so a redraw can keep them.
-    expect(Object.keys(offer)).toEqual(["options", "positions"]);
+    // ruling of 2026-09-04.
+    expect(Object.keys(offer)).toEqual(["options"]);
     void sc;
   });
 
@@ -2505,109 +2501,6 @@ describe("a card is what it prints", () => {
 
 });
 
-describe("the draw is rarity-first", () => {
-  /**
-   * **Re-cut for the decks rework** (D1a). The describe that stood here pinned
-   * the per-card weights of 2026-09-04 (4 · 2 · 1 inside the M/E/W spread) and
-   * the pity added to them. The draw is rarity-first now — a rung at 60 / 30 /
-   * 10, then a card within it — and the pity is a shift of those points; the
-   * positions, the cadence, the odds within tolerance, the one-roll contract
-   * and the pity's effect on a dealt hand are pinned in `decks.test.ts`. What
-   * stays here is the shape of the table the old pins read.
-   */
-  it("reads the ratified odds off the table, and the pity beside them", () => {
-    expect(STATECRAFT.rarityOdds).toEqual({ common: 60, uncommon: 30, rare: 10 });
-    expect(STATECRAFT.skipPity).toEqual({ uncommon: 10, rare: 5 });
-    expect("rarityWeights" in STATECRAFT).toBe(false);
-  });
-
-  it("moves the rare rung up with every pass, and floors common at nought", () => {
-    // Strictly up while common still has points to give (four passes empty
-    // it at 10 + 5 a pass), then the floor holds the shift where it is.
-    let last = rarityDrawWeight("rare", 0);
-    for (let skips = 1; skips <= 4; skips++) {
-      const now = rarityDrawWeight("rare", skips);
-      expect(now).toBeGreaterThan(last);
-      last = now;
-    }
-    expect(rarityDrawWeight("common", 99)).toBe(0);
-  });
-});
-
-describe("passing on a draft", () => {
-  it("spends the hand, raises the pity, and blocks nothing afterwards", () => {
-    const g = game();
-    const player = g.state.players[0]!;
-    const sc = player.statecraft;
-    sc.pendingOrder = {
-      options: ["theFieldMass", "theCountryFair", "dominionBloodedSpears"],
-    };
-    expect(statecraftBlocker(player)).toBe("an Order draft is waiting");
-    expect(
-      dispatch(g, { type: "skipOrderOffer", playerId: 0 } as Command).ok,
-    ).toBe(true);
-    // Gone, not re-dealt: an offer is drawn once and spent by a command, and a
-    // pass is the second way to spend one.
-    expect(sc.pendingOrder).toBeUndefined();
-    expect(sc.orders).toEqual([]);
-    expect(sc.orderSkips).toBe(1);
-    expect(statecraftBlocker(player)).toBeNull();
-  });
-
-  it("counts consecutive passes and zeroes them on a pick", () => {
-    const g = game();
-    const sc = g.state.players[0]!.statecraft;
-    for (let i = 1; i <= 3; i++) {
-      sc.pendingOrder = { options: ["theFieldMass"] };
-      dispatch(g, { type: "skipOrderOffer", playerId: 0 } as Command);
-      expect(sc.orderSkips).toBe(i);
-    }
-    sc.pendingOrder = { options: ["theFieldMass"] };
-    dispatch(g, {
-      type: "chooseOrder",
-      playerId: 0,
-      optionIndex: 0,
-    } as Command);
-    expect(sc.orderSkips).toBe(0);
-  });
-
-  it("refuses a pass with no draft on the table, byte-identically", () => {
-    const g = game();
-    const before = snapshotState(g.state);
-    const refused = dispatch(g, {
-      type: "skipOrderOffer",
-      playerId: 0,
-    } as Command);
-    expect(refused.ok).toBe(false);
-    if (!refused.ok)
-      expect(refused.error).toContain("no Statecraft draft to pass on");
-    expect(snapshotState(g.state)).toEqual(before);
-  });
-
-  it("replays byte-identically through a pass", () => {
-    // The determinism claim, end to end: the pass is in the log, the culture it
-    // spent stays spent, and the hand it threw away never comes back.
-    const play = (g: ReturnType<typeof game>): void => {
-      const sc = g.state.players[0]!.statecraft;
-      sc.pendingOrder = drawOrderOffer(g.state, g.state.players[0]!);
-      dispatch(g, { type: "skipOrderOffer", playerId: 0 } as Command);
-      sc.pendingOrder = drawOrderOffer(g.state, g.state.players[0]!);
-      dispatch(g, {
-        type: "chooseOrder",
-        playerId: 0,
-        optionIndex: 0,
-      } as Command);
-    };
-    const a = game(31);
-    const b = game(31);
-    play(a);
-    play(b);
-    expect(snapshotState(a.state)).toEqual(snapshotState(b.state));
-    expect(a.state.players[0]!.statecraft.orderSkips).toBe(0);
-    expect(a.state.players[0]!.statecraft.orders).toHaveLength(1);
-  });
-});
-
 // --- the master-list cut of 2026-08-28 --------------------------------------
 
 /**
@@ -2922,9 +2815,8 @@ describe("the Order draft", () => {
    * **Re-cut for the decks rework** (D1a). The five pins that stood here were
    * the M/E/W spread's — one of every office in a hand of three, a legal hand
    * from a pool with no military left, the file-order shuffle, the plain draw
-   * for a narrow hand — and the spread is retired: a hand is three positions
-   * (the seat's two decks and the cadence's third), dealt rarity-first, in
-   * position order. Those rules are pinned in `decks.test.ts`; what stays here
+   * for a narrow hand — and the spread is retired: a hand is dealt
+   * rarity-first from the seat's one pool. Those rules are pinned in `decks.test.ts`; what stays here
    * is the one claim both draws made and the one this file's bench can make.
    */
   it("deals the seat's own shelf and nothing behind it, and the same hand from the same state", () => {

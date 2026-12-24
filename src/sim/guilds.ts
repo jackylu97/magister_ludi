@@ -69,7 +69,7 @@ import { refreshCityDerived, workableSeats } from './cities';
 import { SPECIALIST_FAMILIES, type SpecialistFamily } from './greatPeopleData';
 import { RULES } from './rulesData';
 import { canFormGuild, guildThreshold, totalSpecialists } from './specialists';
-import { type City, type GameState, hasEndedTurn } from './state';
+import { type City, type GameState, hasEndedTurn, isIndependentSeat } from './state';
 // The Burghers' line (Expansionist batch E10). Called inside a function and
 // never at load time, so the edge back through `cities.ts` stays a
 // function-level one (`test/mapgen/moduleCycles.test.ts`).
@@ -351,6 +351,7 @@ export function dismissSpecialistAt(
  */
 export function runGuilds(state: GameState, report?: TurnReport): void {
   for (const city of state.cities) {
+    if (isIndependentSeat(state, city.ownerId)) continue;
     city.guildBasket += cityGuildInflow(state, city);
 
     let converted = false;

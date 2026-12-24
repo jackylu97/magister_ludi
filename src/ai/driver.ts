@@ -8,6 +8,8 @@
  * separately because it must answer only that offer and leave the turn open.
  */
 
+import { pactProposal } from '../sim/pacts';
+import { answerPact } from './pacts';
 import { aiConfigFor } from './aiConfig';
 import { type BotSitting, type nextBotCommand, botSitting, valueContext } from './bot';
 import { pendingDealRefusal, rememberDealRefusal } from './dealMemory';
@@ -444,6 +446,26 @@ export function answerAudience(game: Game, options: AudienceOptions): BotDecisio
     `[ai] seat ${seat.id}: the reducer refused ${decision.command.type} at the table — ${result.error}`,
     decision.command,
   );
+  return decision;
+}
+
+/**
+ * The same audience for a friendship or an alliance (`answerPact`, `pacts.ts`).
+ * The answer reads two armies and no appraisal, so it needs no worker. `null`
+ * for a human seat, a seat that has ended its turn, or no proposal.
+ */
+export function answerPactAudience(
+  game: Game,
+  options: Pick<AudienceOptions, 'seatId' | 'askerId' | 'report'>,
+): BotDecision | null {
+  const { state } = game;
+  const seat = playerById(state, options.seatId);
+  const row = pactProposal(state, options.askerId, options.seatId);
+  if (!seat || !row || seat.isHuman || seat.eliminated || hasEndedTurn(state, seat.id)) return null;
+  const decision = answerPact(state, seat, row);
+  const result = dispatch(game, decision.command);
+  if (!result.ok) return null;
+  options.report?.(decision.command, result);
   return decision;
 }
 

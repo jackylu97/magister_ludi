@@ -615,7 +615,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Votive Gifts | 1 | ● | P | Towns keeping a rite gain production equal to half their faith. |
 | The Pilgrim Staff | 1 | ● | S | Spending faith grants culture equal to a fourth of it. |
 | The Spiritual Host | 2 | ● | S | Military units gain +4 strength in land that follows your religion. |
-| Mission Houses | 2 | ● | S | Your proclamations reach 50% farther and are 50% more effective in foreign towns. |
+| Mission Houses | 2 | ● | S | Your missions open in five turns instead of ten, and press 50% harder in foreign towns. |
 | The Settled Faith | 2 | ◆ | P | Devout towns gain +15% science and culture. |
 | The Holy Inquisition | 3 | ◆ | S | Rival religions press your towns 80% less. |
 | The Offered Stones | 3 | ◆ | P | +4 culture for each building you have bought with faith. |
@@ -1075,7 +1075,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 - **Commission: The Parishes** — A town you found follows your religion from its first turn, however many citizens it starts with. If no religion pays you, nothing happens.
 - **Commission: The State Church** — Every town you hold must be devout at once. The goal is checked at the end of each turn.
 - **The Confessors** — A foreign town that follows your religion shows you what a town sees, but not what its owner's buildings and cards add. What you see from those towns is updated when one of your units moves and at the end of each turn.
-- **Pentecost** — Each time, it presses as hard as a prophet's proclamation, but cards that change a proclamation do not change it. A town it turns presses the towns around it in turn. Each town counts at most once a turn for each religion, so a chain always ends. If more than one religion pays you, each one presses.
+- **Pentecost** — A town it turns presses the towns around it in turn. Each town counts at most once a turn for each religion, so a chain always ends. If more than one religion pays you, each one presses.
 - **The Anchorites** — Founding a religion still costs both of a prophet's charges. Under The Abbeys, an apostle pays the same lower price.
 - **The Caliphate** — A town that stops following your religion costs authority again. While this is seated, the reward of Commission: The State Church has nothing left to do.
 - **The Abbeys** — An apostle can raise a holy site only once you have founded a religion, so it never founds one. It pays what a prophet pays for a further holy site.

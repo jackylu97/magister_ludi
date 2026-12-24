@@ -258,6 +258,10 @@ const ANNOUNCEMENTS = ['bumpEconomy(', 'bumpRevision('];
  * own fix off the message.
  */
 const ANNOUNCING = new Set([
+  // The independent towns (2026-12-23): a garrison renewed, an age, and a capture.
+  'independentSeats.ts#placeGarrison',
+  'independentTurns.ts#raiseTown',
+  'independents.ts#endIndependence',
   'beads.ts#awardBead',
   // Batch P2, then TR2: a route the march ends under a ban leaves the routes The
   // Silk Road's loans read, and a phase may read them next. The march announces
@@ -423,6 +427,7 @@ const ANNOUNCING = new Set([
  * state whose callers announce instead (named, so the pair can be checked).
  */
 const EXCUSED = new Map<string, string>([
+  ['independentSeats.ts#seatTown', 'builds the board inside `newGame`, before any tenant exists'],
   ['ledgerFold.ts#nonDeckSources', 'The Ledger adds signed gold payments to a fresh set of source rows.'],
   ['cardImpact.ts#ghostPair', 'The card preview copies the council slots before changing its own board.'],
   // Batch P3: these two folds name the six voices rather than walk a key list.
@@ -765,7 +770,8 @@ describe('the register of what can see a piece', () => {
     }
     expect(callers.sort()).toEqual(['commands.ts', 'movement.ts', 'movement.ts']);
     const commands = simFiles().find((row) => row.file === 'commands.ts')!.text;
-    expect(commands.match(/recomputeMarchSight\(/g)?.length).toBe(2);
+    // A march, the walk a mission begins with, and a swap of places.
+    expect(commands.match(/recomputeMarchSight\(/g)?.length).toBe(3);
     expect(bodyOf('visibility.ts', 'recomputeVisibility')).toContain('bumpEconomy(state);');
   });
 

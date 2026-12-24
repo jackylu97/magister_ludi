@@ -492,6 +492,24 @@ dialog.dh-table::backdrop {
     border-radius: 3px;
     padding: 3px;
   }
+
+  /* The slip is paper on this table, so its lines are ink. The rules in
+     `style.css` draw them for a dark slip. */
+  & .offer-slip :is(.offer-slip-name, .offer-slip-line, .offer-slip-line.is-total, .offer-slip-figure) {
+    color: #22162f;
+  }
+
+  & .offer-slip :is(.offer-slip-age, .offer-slip-note) {
+    color: #6b3d0c;
+  }
+
+  & .offer-slip .offer-slip-line.is-total .offer-slip-figure {
+    color: #24478f;
+  }
+
+  & .offer-slip .offer-slip-line + .offer-slip-line {
+    border-top-color: rgba(34, 22, 47, 0.25);
+  }
 }
 .dh-table > .dh-offer {
   position: absolute;

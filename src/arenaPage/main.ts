@@ -62,6 +62,7 @@ const seedInput = need<HTMLInputElement>('seed');
 const sizeSelect = need<HTMLSelectElement>('size');
 const seatsSelect = need<HTMLSelectElement>('seats');
 const barbariansToggle = need<HTMLInputElement>('barbarians');
+const independentsToggle = need<HTMLInputElement>('independents');
 const seatPersonasEl = need<HTMLElement>('seat-personas');
 const startButton = need<HTMLButtonElement>('run-start');
 const cancelButton = need<HTMLButtonElement>('run-cancel');
@@ -383,6 +384,7 @@ function start(): void {
         turns,
         seats,
         barbarians: barbariansToggle.checked,
+        independents: independentsToggle.checked,
         tuning,
         tuningSeat: target,
       },

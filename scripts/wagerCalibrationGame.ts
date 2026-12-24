@@ -49,7 +49,7 @@ export function play(manifest: Manifest, seed: number, board: Manifest['boards']
     const leader = leaderDef(id);
     return { leader: id, name: leader.name, persona: leader.persona, color: leader.colors.primary, isHuman: false };
   });
-  const game = createGame({ seed, sizeName: board.sizeName, players, barbarians: true, wagerSetup: setup, mapgenOverrides: NEW_WORLD });
+  const game = createGame({ seed, sizeName: board.sizeName, players, barbarians: true, independents: true, wagerSetup: setup, mapgenOverrides: NEW_WORLD });
   const state = game.state;
   const immediate = new Set<string>();
   const warnings: string[] = [];

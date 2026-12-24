@@ -70,6 +70,7 @@
  * file growing a second address space.
  */
 
+import { type IndependentId, INDEPENDENT_IDS, INDEPENDENT_RULES, independentDef } from '../sim/independentData';
 import { type BadgeClass, badgeClassFor, unitBadgeUri } from '../art/unitBadges';
 import { charterIconPath, charterWorkIcons } from '../art/charterWorkIcons';
 import {
@@ -281,6 +282,8 @@ export type CompendiumSectionId =
   // choice made at the same moment, and a reader deciding who to play needs them
   // on one page.
   | 'leader'
+  /** The independent towns, one page for each row of `data/independents.json`. */
+  | 'town'
   | 'meter'
   | 'trade';
 
@@ -424,6 +427,7 @@ const SECTION_NAMES: readonly (readonly [CompendiumSectionId, string])[] = [
   ['bead', 'The Bead Race'],
   ['wager', 'The Wager'],
   ['leader', 'Leaders'],
+  ['town', 'Independent Towns'],
   ['meter', 'The Meters'],
   ['trade', 'Trade'],
 ];
@@ -869,9 +873,7 @@ function improvementOpening(id: ImprovementId): CompendiumClause {
       text:
         def.greatPerson === 'prophet'
           ? 'Unlocked by no technology: only a prophet builds it.'
-          : def.greatPerson === 'apostle'
-            ? 'Unlocked by no technology: only an apostle builds it.'
-            : 'Unlocked by no technology: only a great person builds it.',
+          : 'Unlocked by no technology: only a great person builds it.',
     };
   }
   if (def.requiresTech !== undefined) return openedByTech(def.requiresTech);
@@ -1014,7 +1016,6 @@ const PROPHET_ACT_WORDS: readonly (readonly [keyof typeof RULES.religion.prophet
   ['foundReligion', ref('concept', 'foundingReligion', 'found a religion')],
   ['plantHolySite', `plant a further ${ref('improvement', 'holySite', 'holy site')}`],
   ['gainBelief', 'draw a belief'],
-  ['proclaim', `${ref('concept', 'proclamation', 'proclaim')} the faith`],
 ];
 
 /**
@@ -1034,7 +1035,7 @@ function unitMarkers(def: UnitDef): CompendiumClause[] {
   // explaining it (the user, 2026-11-21: "maybe just a line that says: see
   // 'faith and religion'").
   const seeFaith = { text: `See ${ref('concept', 'religion', 'Faith and religion')}.` };
-  const proclaim = ref('concept', 'proclamation', 'proclaim');
+  const mission = ref('concept', 'mission', 'mission');
   if (def.foundsCity) out.push({ text: 'Founds a city. Is used up when it does.' });
   if (def.haltsGrowth) {
     out.push({
@@ -1043,7 +1044,10 @@ function unitMarkers(def: UnitDef): CompendiumClause[] {
   }
   if (def.prophesies === true) {
     const costs = RULES.religion.prophetCosts;
-    const acts = PROPHET_ACT_WORDS.map(([verb, words]) => `${words} ${figure(costs[verb])}`);
+    const acts = [
+      ...PROPHET_ACT_WORDS.map(([verb, words]) => `${words} ${figure(costs[verb])}`),
+      `open a ${mission} ${figure(RULES.religion.missionCharges)}`,
+    ];
     out.push({
       text: `Spends charges on its acts: ${acts.join(', ')}. Is used up when it has no charges left.`,
     });
@@ -1051,12 +1055,7 @@ function unitMarkers(def: UnitDef): CompendiumClause[] {
   }
   if (def.proclaims === true) {
     out.push({
-      text: `Spends one charge on each act: ${proclaim} the faith over a small area, heal your units beside it, or leave ${withArticle(buildingRef('relic'))} in a city with ${withArticle(buildingRef('cathedral'))}.`,
-    });
-    // The fourth act (the ruling of 2026-11-27), whose price is a data row.
-    const charges = RULES.religion.missionCharges;
-    out.push({
-      text: `Raises ${withArticle(improvementRef('mission'))} on land that no empire owns, for ${figure(charges)} ${plural(charges, 'charge')}. It presses your religion on the towns around it for as long as it stands.`,
+      text: `Spends one charge on each act: open a ${mission} in a town, heal your units beside it, or leave ${withArticle(buildingRef('relic'))} in a city with ${withArticle(buildingRef('cathedral'))}.`,
     });
     out.push(seeFaith);
   }
@@ -1897,9 +1896,6 @@ function improvementGroup(id: ImprovementId): string | undefined {
   if (improvementIsAbsent(id)) return ABSENT_GROUP;
   if (def.unlockedByLeader === true) return LEADER_GROUP;
   if (def.tended === true || def.unlockedByCard === true) return CARD_GROUP;
-  // An apostle's mission is not a great person's work (`isGreatPersonWork`),
-  // so it stands with the other improvements.
-  if (def.greatPerson === 'apostle') return undefined;
   if (def.greatPerson !== undefined) return WORKS_GROUP;
   return undefined;
 }
@@ -1921,17 +1917,7 @@ function improvementMarkers(id: ImprovementId): CompendiumClause[] {
   // A great person's work stands on any land hex but a mountain. The holy site
   // has its own rules for where a prophet may build it, which the prophet's
   // sheet states, so the sentence is not said for it.
-  if (def.greatPerson === 'apostle') {
-    // The mission (the ruling of 2026-11-27). Every figure is read from
-    // `RULES`, and the row's `note` says what ends it.
-    const faith = RULES.religion;
-    out.push({
-      text: `Built by an apostle for ${figure(faith.missionCharges)} ${plural(faith.missionCharges, 'charge')}, on a land hex that no empire owns and that has no improvement or barbarian camp on it. It may stand on a resource, and gives access to none.`,
-    });
-    out.push({
-      text: `Presses the apostle’s religion on every town within ${figure(faith.missionRange)} hexes, at ${figure(faith.missionStrengthPercent)}% of the strength of a town that follows it. See ${ref('concept', 'religion', 'Faith and religion')}.`,
-    });
-  } else if (def.greatPerson !== undefined && def.greatPerson !== 'prophet') {
+  if (def.greatPerson !== undefined && def.greatPerson !== 'prophet') {
     out.push({ text: 'Can be built on any land hex that is not a mountain.' });
   }
   if (def.hillsIf !== undefined && def.hillsIf.length > 0) {
@@ -2079,7 +2065,7 @@ function improvementEntry(id: ImprovementId): CompendiumEntry {
   // The parts of the row's design the game does not have yet, struck through.
   for (const waiting of def.deferred ?? []) clauses.push({ text: waiting, deferred: true });
   // The row's own note: a fact a player needs that no field of the row can
-  // print (the mission's, on what ends it), as a building's note is printed.
+  // print, as a building's note is printed.
   if (def.note !== undefined) clauses.push({ text: def.note, note: true });
   // Whose row this is, read off the roster so a row that changes hands changes
   // the eyebrow with it.
@@ -2092,8 +2078,6 @@ function improvementEntry(id: ImprovementId): CompendiumEntry {
     eyebrow:
       def.greatPerson === 'prophet'
         ? 'improvement built by a prophet'
-        : def.greatPerson === 'apostle'
-          ? 'improvement built by an apostle'
           : def.greatPerson !== undefined
           ? 'improvement built by a great person'
           : whoseRow !== null
@@ -2648,11 +2632,7 @@ function orderEntry(id: OrderId): CompendiumEntry {
           : `${BAND_WORDS[def.band] ?? ''} ${def.lastBand === def.band + 1 ? 'and' : 'to'} ${BAND_WORDS[def.lastBand] ?? ''}`,
       ),
       ...(def.slot === undefined ? [] : row('Slot it fitted', def.slot)),
-      // **How often it turns up** (the levelling ruling of 2026-09-04). A draft
-      // weighs its bag by this and by nothing else, and passing on a hand
-      // raises what the next one is likely to hold — so a player who is told
-      // the pass buys rarer cards has to be able to find out which cards those
-      // are. The mark and the word the dealt card wears, off one table.
+      // How often it turns up: a draft picks a rarity first, then a card of it.
       ...row('Rarity', rarityFigure(def.rarity)),
       ...lineRow(def),
       // **A Scaler's value before its first gain** (batch DS8): the figure its
@@ -3089,6 +3069,21 @@ function leaderEntry(id: LeaderId): CompendiumEntry {
   };
 }
 
+/** One page for each independent town: what an envoy pays, and what the patron gains. */
+function independentEntry(id: IndependentId): CompendiumEntry {
+  const def = independentDef(id);
+  return {
+    id: compendiumId('town', id),
+    section: 'town',
+    name: def.name,
+    eyebrow: 'independent town',
+    mark: { kind: 'glyph', glyph: YIELD_GLYPH[def.yield] },
+    rows: row('Each envoy', `${signedFigure(INDEPENDENT_RULES.envoyYield)}${YIELD_GLYPH[def.yield]}`),
+    clauses: [{ text: 'The patron gains:' }, ...describeCard(id)],
+    flavor: null,
+  };
+}
+
 function meterEntries(): CompendiumEntry[] {
   const happiness = RULES.meters.happiness;
   const authority = RULES.meters.authority;
@@ -3439,6 +3434,7 @@ export function compendiumSections(): CompendiumSection[] {
   for (const id of GREAT_PERSON_IDS) push(greatPersonEntry(id));
   for (const id of TRIUMPH_IDS) push(triumphEntry(id));
   for (const entry of beadEntries()) push(entry);
+  for (const id of INDEPENDENT_IDS) push(independentEntry(id));
   // **The leaders** (batch L2a): one page a figure, carrying its own line and
   // all twelve cards of its deck. In sheet order, like every other generated
   // shelf, so the book's order is the data's own.

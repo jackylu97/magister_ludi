@@ -92,8 +92,6 @@ import {
   type TileYieldContribution,
 } from './yields/hex';
 import {
-  IMPROVEMENT_IDS,
-  isApostleWork,
   improvesAnyResource,
   type ImprovementId,
   type WorkFamily,
@@ -142,7 +140,6 @@ import {
   windfallPayout,
   windfallPayoutIsEmpty,
   timedEffectIsLive,
-  religionFounder,
 } from './statecraft/evaluator';
 import { indefinite, tileConditionWords } from './statecraft/describers';
 import { recordScalingOccasion, settleCultureWindfall } from './statecraft/draft';
@@ -286,50 +283,6 @@ export function hexStanding(state: GameState, tile: Tile): HexStanding {
 }
 
 /**
- * Why this **ground** cannot take an apostle's mission (`isApostleWork`), or
- * `null` when it could (the ruling of 2026-11-27, `docs/religion-v2.md`,
- * "Missions"). It is the whole of `improvementGroundError` for that row, and
- * `buildMissionError` (`religion.ts`) asks it after the apostle's own
- * questions. A bot asks it of a hex no apostle stands on yet.
- *
- * The refusals, in the order a player would think of them:
- *
- *   · no town on the hex, in the sentence every row is refused a town with;
- *   · **the land must be no empire's.** The ruling's own clause, and the
- *     reverse of every other row's;
- *   · not water, and not ground no piece can stand on (a mountain);
- *   · no improvement already on the hex. A pillaged work is not an
- *     improvement any more, so a mission may go up over its ruins;
- *   · no barbarian camp on the hex.
- *
- * **A resource does not refuse it.** A mission on a resource opens nothing,
- * because it is not a great person's work (`isGreatPersonWork`). If an
- * empire's borders later take the hex, its worker can build the improvement
- * the resource wants over the mission. Refusing the hex would have kept
- * missions off good ground for no rule a player could act on.
- */
-export function missionGroundError(
-  state: GameState,
-  tile: Tile,
-  standing: HexStanding = hexStanding(state, tile),
-): string | null {
-  const mission = IMPROVEMENT_IDS.find(isApostleWork);
-  if (mission === undefined) return 'There is no mission to raise';
-  const def = improvementDef(mission);
-  if (standing.town !== undefined) return `${standing.town.name} stands on this tile`;
-  if (standing.owner !== null) return `${def.name}s stand only on land that no empire owns`;
-  if (isWaterTerrain(tile.terrain)) return `${ARow(def)} cannot be built on water`;
-  if (terrainDef(tile.terrain).moveCost === null) return `${ARow(def)} cannot be built on ${tile.terrain}`;
-  if (tile.improvement !== undefined) {
-    return `This tile already has ${aRow(improvementDef(tile.improvement))}`;
-  }
-  if (state.camps.some((camp) => camp.col === tile.col && camp.row === tile.row)) {
-    return 'A barbarian camp stands on this tile';
-  }
-  return null;
-}
-
-/**
  * Why this **ground** cannot take this improvement, or `null` when it could —
  * every question about the hex, and not one about the empire's tree.
  *
@@ -407,10 +360,6 @@ export function improvementGroundError(
   standing: HexStanding = hexStanding(state, tile),
 ): string | null {
   const def = improvementDef(improvementId);
-  // **An apostle's mission has its own ground** (the ruling of 2026-11-27): land
-  // no empire owns, which every other row is refused.
-  if (isApostleWork(improvementId)) return missionGroundError(state, tile, standing);
-
   const owner = standing.owner;
   if (owner !== null && owner !== ownerId) return `This tile belongs to player ${owner}`;
 
@@ -1490,12 +1439,6 @@ export function removeImprovementAt(state: GameState, unit: Unit, tile: Tile): v
 export function repairGroundError(state: GameState, tile: Tile): string | null {
   const damaged = tile.damagedImprovement;
   if (damaged === undefined) return 'Nothing to repair on this tile';
-  // **A pillaged mission is gone** (the ruling of 2026-11-27): it is an
-  // apostle's work, and the damage kept no record of the religion it pressed,
-  // so a worker cannot raise it again. An apostle can raise a new one.
-  if (isApostleWork(damaged.id)) {
-    return `${ARow(improvementDef(damaged.id))} cannot be repaired; an apostle can raise a new one`;
-  }
   return improvementDef(damaged.id).onePerTown ? townWorkLimitError(state, tile, damaged.id) : null;
 }
 
@@ -1889,38 +1832,7 @@ export function pillageError(state: GameState, unitId: number): string | null {
     const them = seatPeople(state, owner);
     return `You are not at war with the ${them}`;
   }
-  return missionPillageError(state, unit.ownerId, tile);
-}
-
-/**
- * Why this empire's unit may not pillage the mission on this hex, or `null`
- * when it may or when the hex holds no mission.
- *
- * The user's ruling of 2026-11-27: "A civilization at war with you should
- * also be able to pillage the missions." A mission stands on land no empire
- * owns, so the ground's owner, which is what `pillageError` asks about any
- * other work, is nobody. The mission is asked about its religion's founder
- * instead (`Tile.missionFaith`, `religionFounder`: the empire that holds the
- * holy city):
- *
- *   - the founder's own units may not pillage it;
- *   - another empire's unit may, only while that empire is at war with the
- *     founder;
- *   - a barbarian always may, because `atWar` is true for the wild.
- *
- * This is asked after the ground's own rule, so a mission inside an empire's
- * borders also needs a war with the ground's owner, and that owner removes it
- * with a worker (`removeImprovementAt`) rather than by a pillage.
- */
-function missionPillageError(state: GameState, playerId: number, tile: Tile): string | null {
-  const work = pillageableImprovement(tile);
-  if (work === undefined || !isApostleWork(work)) return null;
-  const religion = tile.missionFaith === undefined ? undefined : state.religions[tile.missionFaith];
-  if (religion === undefined) return null;
-  const founder = religionFounder(state, religion);
-  if (founder === playerId) return 'This mission spreads your own religion';
-  if (atWar(state, playerId, founder)) return null;
-  return `You are not at war with the ${seatPeople(state, founder)}, whose religion this mission spreads`;
+  return null;
 }
 
 /**

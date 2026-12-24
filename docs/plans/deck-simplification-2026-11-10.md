@@ -1,5 +1,8 @@
 # Deck simplification and governments: the spec of record (2026-11-10)
 
+> **Partly deprecated, 2026-12-23.** `docs/card-design.md` replaces "Rules of the pass". The rest is a record of what was built.
+
+
 This file is what the build batches DS1 to DS9 and G1 are built from. The user reviewed the proposal on the review page (https://claude.ai/artifact/3f88ASee5LW3q3Xjx3QRAZ), left 24 comments on 2026-11-10, approved the governments in chat, and then called the deck simplification and the governments rework finalized. `docs/flags.md` item (hhhhhhh) records the rulings and the readings.
 
 ## Why

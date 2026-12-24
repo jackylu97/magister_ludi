@@ -1192,7 +1192,7 @@ describe('the draft plan', () => {
 
     // 1. **A one-card hand is that card.** One draw from one bag whose only
     //    member scores 10 is worth exactly 10.
-    const one = expectedBestOrder([[pool[0]!]], 0, () => 10);
+    const one = expectedBestOrder([[pool[0]!]], () => 10);
     expect(one).toBe(10);
 
     // 2. **A wider hand is never worth less than a narrower one.** More draws
@@ -1200,7 +1200,7 @@ describe('the draft plan', () => {
     const score = (id: string): number => id.length;
     let previous = -Infinity;
     for (const size of [1, 2, 3, 4, 5]) {
-      const value = expectedBestOrder(Array.from({ length: size }, () => pool), 0, score as never);
+      const value = expectedBestOrder(Array.from({ length: size }, () => pool), score as never);
       expect(value).toBeGreaterThanOrEqual(previous);
       previous = value;
     }
@@ -1209,29 +1209,15 @@ describe('the draft plan', () => {
     //    expectation of a maximum over cards drawn from that pool cannot leave
     //    the pool's own range.
     const values = pool.map((id) => score(id));
-    const hand = expectedBestOrder(bags, 0, score as never);
+    const hand = expectedBestOrder(bags, score as never);
     expect(hand).toBeGreaterThanOrEqual(Math.min(...values));
     expect(hand).toBeLessThanOrEqual(Math.max(...values));
 
     // 4. **Nothing is rolled.** The same question twice is the same number, and
     //    an empty pool or an empty hand is nought rather than a throw.
-    expect(expectedBestOrder(bags, 0, score as never)).toBe(hand);
-    expect(expectedBestOrder([], 0, score as never)).toBe(0);
-    expect(expectedBestOrder([[]], 0, score as never)).toBe(0);
-  });
-
-  it('reads the pity: a passed draft makes the next hand worth more, never less', () => {
-    // The whole reason a pass is worth anything. `rarityOdds` moves `skipPity`
-    // points out of common and into the uncommon and rare rungs, so a bag drawn
-    // with a pass banked leans toward the rarer cards — and if the rarer cards
-    // are the better ones, the expected best of the hand rises.
-    const state = benchState(1);
-    const bags = expectedHandBags(state, seat(state, 0));
-    const rarity = (id: string): number =>
-      ({ common: 1, uncommon: 5, rare: 20 })[orderDef(id as never).rarity] ?? 0;
-    const plain = expectedBestOrder(bags, 0, rarity as never);
-    const pitied = expectedBestOrder(bags, 3, rarity as never);
-    expect(pitied).toBeGreaterThan(plain);
+    expect(expectedBestOrder(bags, score as never)).toBe(hand);
+    expect(expectedBestOrder([], score as never)).toBe(0);
+    expect(expectedBestOrder([[]], score as never)).toBe(0);
   });
 
   it('prices culture off the draft, inside the band, and folds its worth from its terms', () => {
@@ -1269,52 +1255,16 @@ describe('the draft plan', () => {
     expect(printed.terms[0]!.label).toContain('the culture price');
   });
 
-  it('puts the pass on the table beside the cards, folded like any other candidate', () => {
-    // The batch's other half of part 3: a draft arm that can only ever take a
-    // card is an arm with one option. The pass is a candidate, its score folds
-    // from its own terms, and it is compared against the best card on the table
-    // by the ordinary argmax.
+  it('takes the best card of a hand', () => {
     const state = benchState(2);
     const player = seat(state, 0);
     player.statecraft.pendingOrder = { options: eligibleFor(state, player).slice(0, 3) };
-    const decision = nextBotDecision(state, player.id);
-    expect(decision?.kind).toBe('draft');
-    const pass = decision!.candidates.find((candidate) => candidate.label === 'pass the hand');
-    expect(pass).toBeDefined();
-    expect(foldTerms(pass!.terms)).toBe(pass!.score);
-    expect(pass!.terms.some((term) => term.label.includes('pity'))).toBe(true);
-    // Whichever wins, the command matches the candidate that carries the mark.
-    const chosen = decision!.candidates.find((candidate) => candidate.chosen)!;
-    expect(decision!.command.type).toBe(
-      chosen.label === 'pass the hand' ? 'skipOrderOffer' : 'chooseOrder',
-    );
-  });
-
-  it('never passes a hand of three cards it wants', () => {
-    // The ruling's own bench: *"a pass then wins only when every card on the
-    // table is worth less than one rung of pity"*. Three cards this seat scores
-    // above nothing are three cards it takes.
-    const state = benchState(2);
-    const player = seat(state, 0);
-    const ctx = valueContext(state, player);
-    // The three the seat itself scores highest out of the live pool — an
-    // arranged hand rather than whatever the first three ids happen to be.
-    const wanted = eligibleFor(state, player)
-      .map((id) => ({ id, score: explainCard(player, id, ctx).total }))
-      .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1))
-      .slice(0, 3);
-    expect(wanted.every((row) => row.score > 0)).toBe(true);
-    player.statecraft.pendingOrder = { options: wanted.map((row) => row.id) };
-    const decision = nextBotDecision(state, player.id);
-    const pass = decision!.candidates.find((candidate) => candidate.label === 'pass the hand')!;
-    const cards = decision!.candidates.filter((candidate) => candidate.label !== 'pass the hand');
-    expect(cards.length).toBe(3);
-    expect(cards.every((card) => card.score > 0)).toBe(true);
-    expect(decision!.command.type).toBe('chooseOrder');
-    expect(pass.chosen).toBe(false);
-    // The pass is on the table and it is small: one rung of pity against a whole
-    // card, which is the comparison the ruling asked for.
-    for (const card of cards) expect(card.score).toBeGreaterThan(pass.score);
+    const decision = nextBotDecision(state, player.id)!;
+    expect(decision.kind).toBe('draft');
+    expect(decision.command.type).toBe('chooseOrder');
+    expect(decision.candidates).toHaveLength(3);
+    const chosen = decision.candidates.find((candidate) => candidate.chosen)!;
+    for (const other of decision.candidates) expect(chosen.score).toBeGreaterThanOrEqual(other.score);
   });
 });
 

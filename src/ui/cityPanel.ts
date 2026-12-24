@@ -1269,8 +1269,8 @@ export function cultureCaption(): string {
  *
  * The card told a player that a prophet "builds 2 improvements, then is spent",
  * which was the *builder's* sentence read off a field the two pieces happen to
- * share. A prophet lays no farms: it founds a faith, deepens one or proclaims
- * it (the rite over the realm left it on 2026-11-26), and since the ruling of 2026-09-10
+ * share. A prophet lays no farms: it founds a faith, deepens one or opens
+ * a mission (the rite over the realm left it on 2026-11-26), and since the ruling of 2026-09-10
  * (`docs/flags.md` (bbbb)) those acts are not worth the same — which is exactly
  * the fact somebody deciding whether to spend a hundred faith on the piece is
  * deciding against.
@@ -1295,18 +1295,18 @@ function agentChargeNotes(state: GameState, seat: number, def: UnitDef): string[
     const founding = chargeCostWords(state, seat, 'foundReligion');
     const lines = [
       `Founding a faith, or drawing a belief · ${founding}`,
-      `A proclamation · ${chargeCostWords(state, seat, 'proclaim')}`,
+      `A mission · ${chargeCostWords(state, seat, 'openMission')}`,
     ];
     if (siteCost !== founding) lines.push(site);
     return lines;
   }
   if (def.proclaims === true) {
-    const each = chargeCostWords(state, seat, 'proclaim');
+    const each = chargeCostWords(state, seat, 'openMission');
     if (!apostlesRaiseHolySites(state, seat)) return [`Each of its acts · ${each}`];
-    return [`A proclamation, healing or a relic · ${each}`, site];
+    return [`A mission, healing or a relic · ${each}`, site];
   }
   if (def.purges === true) {
-    return [`Each of its acts · ${chargeCostWords(state, seat, 'proclaim')}`];
+    return [`Each of its acts · ${chargeCostWords(state, seat, 'purge')}`];
   }
   return [];
 }

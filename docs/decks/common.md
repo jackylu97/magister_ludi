@@ -4,7 +4,7 @@ The generic Orders, by tier: name, rarity, status, ability and type. They belong
 
 **This sheet is the spec of record for the generic set.** You approved the set on 2026-11-18 with ten comments (`docs/flags.md`, "Generic Orders: a candidate set of changes (2026-11-18)"). The reasoning for each card, your comments, and the build list are in `docs/plans/generic-orders-proposal-2026-11-18.md` (sections 7 and 8 are current). All 39 approved Orders are in the game.
 
-- **How a seat meets them.** On every second draft the third card of the hand is generic. That is 2 looks in Tier 0, 3 in Tier I, 4 in Tier II, 4 in Tier III and 0 to 2 in Tier IV.
+- **How a seat meets them.** Every card of every hand can be generic: the generic cards of a tier are in one pool with the cards of the seat's two decks (2026-12-23).
 - **Status** uses the words of the deck sheets:
   - `add`: a new card, not in the data yet.
   - `modify: tuned` or `modify: reworked`: the row is in the data and changes. The ability shown is the target.

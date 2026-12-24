@@ -165,6 +165,7 @@ import {
   createUnit,
   realPlayers,
   unitById,
+  isIndependentSeat,
 } from './state';
 import type { TechId } from './techData';
 import { UNIT_UNLOCK_TECH } from './techData';
@@ -918,7 +919,7 @@ export function nearestTarget(
   const candidates: RaidTarget[] = [];
   let order = 0;
   const consider = (col: number, row: number, ownerId: number, targetUnit?: Unit): void => {
-    if (ownerId === wild.id) return;
+    if (ownerId === wild.id || isIndependentSeat(state, ownerId)) return;
     const tile = getTileAt(map, col, row);
     if (!tile) return;
     const distance = wrappedDistance(map, hex, tileHex(tile));

@@ -47,9 +47,8 @@ import './ui/ivoryControls.css';
 import { getMapSize } from './sim/mapgen';
 import { NEW_WORLD } from './sim/mapgenData';
 import { type Game, dispatch } from './sim/game';
-import { humanOrderRarity } from './sim/difficulty';
 import type { Command, CommandResult } from './sim/commands';
-import { answerAudience, botSeatsToDrive, driveBots } from './ai/driver';
+import { answerAudience, answerPactAudience, botSeatsToDrive, driveBots } from './ai/driver';
 import { valueContext } from './ai/bot';
 import { counterRefusal, counterTerms } from './ai/diplomacy';
 import type { BotDecision } from './ai/decision';
@@ -215,6 +214,9 @@ import { type Rect as TutorialRect, createTutorial } from './ui/tutorial';
 import { createPamphletOverlay, shouldShowPamphlet } from './ui/pamphlet';
 import { readMeter } from './sim/readings';
 import { type ConfirmCard, type ConfirmRequest, createConfirmCard } from './ui/confirmCard';
+import { type MissionChooser, createMissionChooser } from './ui/missionChooser';
+import { type PactCard, createPactCard } from './ui/pactCard';
+import { type TownSheet, createTownSheet, declareTownConfirm } from './ui/townSheet';
 import { triumphDef } from './sim/triumphData';
 import type { TriumphAward } from './sim/triumphs';
 import { beliefCardType, beliefOfferEyebrow } from './ui/religionScreen';
@@ -241,14 +243,12 @@ import { type CaptureSheet, createCaptureSheet } from './ui/captureSheet';
 import { CARD_LINE_NAME, cardLineMarkUrl, lineOf } from './ui/cardLine';
 import {
   type OfferKind,
-  cardRareWeight,
   chairLayoutUnder,
   describeCard,
   draftCostAfterReform,
   explainOfferSize,
   nextDraftCost,
   nextTierOf,
-  rarityDrawWeight,
   reformError,
   slotTypesOf,
   stripRefs,
@@ -479,6 +479,11 @@ const beadOverlayEl = requireElement<HTMLElement>('bead-overlay');
 /* The confirm card's shell — `ui/confirmCard.ts` builds its contents on each
    ask. The smallest of the three modal shapes: one question, two answers. */
 const confirmOverlayEl = requireElement<HTMLElement>('confirm-overlay');
+/* The list of towns for a mission (`ui/missionChooser.ts`), on the same frame. */
+const missionOverlayEl = requireElement<HTMLElement>('mission-overlay');
+/* The sheet of an independent town (`ui/townSheet.ts`). */
+const pactOverlayEl = requireElement<HTMLElement>('pact-overlay');
+const townOverlayEl = requireElement<HTMLElement>('town-overlay');
 /* The way back to an offer put away behind View map. Pinned in the End Turn
    corner because that button stops on the very same offer — see `index.html`. */
 const offerReturnEl = requireElement<HTMLButtonElement>('offer-return');
@@ -1353,6 +1358,15 @@ function clearBeadNews(): void {
  */
 const confirmCard: ConfirmCard = createConfirmCard(confirmOverlayEl);
 
+/** The list of towns a preacher can go to. Built here for the confirm card's reason. */
+const missionChooser: MissionChooser = createMissionChooser(missionOverlayEl);
+
+/** The sheet of an independent town. Built with the first game, because it needs the controls. */
+let townSheet: TownSheet | null = null;
+
+/** Friendship and alliances with one court. Built with the first game, for the same reason. */
+let pactCard: PactCard | null = null;
+
 /**
  * The Compendium: every table in the game, read back off the data.
  *
@@ -1526,6 +1540,9 @@ screens.register({
   close: () => beadSheet?.clear(),
 });
 screens.register(held('confirm', 'news', () => confirmCard));
+screens.register(held('mission', 'news', () => missionChooser));
+screens.register(held('town', 'news', () => townSheet));
+screens.register(held('pact', 'news', () => pactCard));
 screens.register(held('ceremony', 'news', () => ceremony));
 // Closed by `clear`, which tells nobody: a sweep must not raise the wager sheet
 // the plate was standing in front of.
@@ -2099,6 +2116,7 @@ function currentConfig(): GameConfig {
     // world it always had (see that field); a real game played by a person is
     // the caller that wants camps in the fog, and this is where it says so.
     barbarians: true,
+    independents: true,
     ...(smallDecksToggle.checked ? { smallDecks: true } : {}),
   };
 }
@@ -3183,7 +3201,7 @@ async function boot(initial: Game | null): Promise<void> {
    * **anchored to the hex** and the tile readout is pinned to the corner, which
    * is the whole of why the two do not fight: they stack rather than replace,
    * and terrain, yields and what is standing there stay worth reading with the
-   * lens up (a proclamation is planted on ground).
+   * lens up.
    *
    * Three conditions, all of them cheap, and the order is the cheap one first:
    * the lens on the *board* (`boardLens`, never `lens()` — a prophet raises it
@@ -3549,46 +3567,6 @@ async function boot(initial: Game | null): Promise<void> {
   }
 
   /**
-   * What passing on a draft costs and what it buys, in plain words.
-   *
-   * Two sentences and both are load-bearing. The **cost** is said first because
-   * it is the part a player would otherwise discover afterwards: the culture is
-   * already spent and these cards are gone for good, which is what makes a pass
-   * a decision rather than a reroll. The **pity** is said second, and it counts
-   * out loud once there is anything to count — an empire that has passed twice
-   * running is looking at a materially different bag, and a promise the
-   * interface never mentions again is a promise nobody believes.
-   */
-  function passNote(skips: number): string {
-    const cost = 'These cards are gone and the culture stays spent.';
-    if (skips <= 0) return `${cost} Your next hand leans rarer.`;
-    const runs = skips === 1 ? 'one draft passed' : `${skips} drafts passed`;
-    return `${cost} ${runs} — your next hand leans rarer still.`;
-  }
-
-  /**
-   * What a pass is **worth**, on the button's face, in a player's words.
-   *
-   * It printed the bag's own weights for a day ("rare 1 → 2") and the user
-   * read it as noise (2026-09-07: *"the 'rare 1 -> 2' text isn't informative
-   * for a player — maybe just have it say 'see rarer cards next draft'"*). The
-   * pity is a weight, not a percentage, and a weight is not a number a player
-   * has a feel for; what they want to know is the *promise*. So the face says
-   * the promise, and the sentence under it (`passNote`) counts the drafts
-   * already passed. The reading is still the simulation's — `rarityDrawWeight`
-   * asked twice — so a knob retuned to nothing prints an honest nothing rather
-   * than a promise the bag will not keep.
-   */
-  function passFigure(state: GameState, player: Player): string {
-    const skips = player.statecraft.orderSkips;
-    const rarePercent = cardRareWeight(state, player.id);
-    const base = humanOrderRarity(state, player);
-    const now = rarityDrawWeight('rare', skips, rarePercent, base);
-    const next = rarityDrawWeight('rare', skips + 1, rarePercent, base);
-    return next === now ? 'No rarer cards next draft' : 'See rarer cards next draft';
-  }
-
-  /**
    * **This page's one dispatcher**, and the register test's whole subject.
    *
    * The board has a funnel of its own (`commit` in `controls.ts`) and two
@@ -3803,17 +3781,6 @@ async function boot(initial: Game | null): Promise<void> {
           options,
           back: () => offerBackNode('sun'),
           widening: wideningLines('order'),
-          // The second answer (the ruling of 2026-09-04). Plain words on both
-          // halves: what it does, and what it costs — the culture is already
-          // spent and the cards do not come back, which a player has to be told
-          // before they press it rather than after.
-          pass: {
-            label: 'Pass',
-            // The bag's own numbers, never a sentence with a figure invented in
-            // it — see `passFigure`.
-            figure: passFigure(game.state, player),
-            note: passNote(sc.orderSkips),
-          },
           ...reformControl(seat, player),
           // **The third answer** (2026-09-06): faith buys another hand. Absent
           // for a seat whose calendars have not opened the door — see
@@ -3835,14 +3802,7 @@ async function boot(initial: Game | null): Promise<void> {
           // re-showing it to a seat that cannot answer is the loop the bug was.
           if (!hasEndedTurn(game.state, seat)) showStatecraftOffer();
         },
-        () => {
-          // Checked like every answer, and refused for the same one reachable
-          // reason: a seat that Shift-ended its turn with the draft still up.
-          const result = send({ type: 'skipOrderOffer', playerId: seat });
-          if (!result.ok) controls.guide(`☞ ${result.error}`);
-          statecraft?.refresh();
-          if (!hasEndedTurn(game.state, seat)) showStatecraftOffer();
-        },
+        undefined,
         (currency) => rerollOffer(seat, showStatecraftOffer, currency),
         () => reformSeat(seat),
       );
@@ -3871,7 +3831,7 @@ async function boot(initial: Game | null): Promise<void> {
           // lifetime count, and the doubling printed as a line of the fold.
           ...rerollControls(seat, 'doctrine'),
           // **The pass** (batch C3: *"the player takes one or passes"*). It
-          // spends the offer for nothing; there is no pity to bank.
+          // spends the offer for nothing.
           pass: {
             label: 'Pass',
             figure: 'No Doctrine',
@@ -4457,7 +4417,7 @@ async function boot(initial: Game | null): Promise<void> {
       // gesture that gives it (`faithHover.ts`).
       legend:
         'wash = the founder’s ink, darker is stronger; tight ring = holy site; ' +
-        'wide ring = proclamation; unclaimed ground is blank because the tide acts on towns; ' +
+        'unclaimed ground is blank because the tide acts on towns; ' +
         'hover a city for its pressure',
     },
   ];
@@ -4507,7 +4467,10 @@ async function boot(initial: Game | null): Promise<void> {
       (wonderPlate?.isOpen ?? false) ||
       (opusClose?.isOpen ?? false) ||
       (victory?.isOpen ?? false) ||
-      confirmCard.isOpen
+      confirmCard.isOpen ||
+      missionChooser.isOpen ||
+      (townSheet?.isOpen ?? false) ||
+      (pactCard?.isOpen ?? false)
     );
   }
 
@@ -4773,6 +4736,14 @@ async function boot(initial: Game | null): Promise<void> {
     // The button's promise kept: the pause opens the thing that waits.
     onStatecraftPause: (kind) => openStatecraftPause(kind),
     onOfferReligion: showReligionOffer,
+    onChooseMission: (unitId) => {
+      screens.opening('mission');
+      missionChooser.open(game.state, controls.localPlayerId(), unitId, (cityId) => {
+        controls.openMission(unitId, cityId);
+        updatePanel(null, renderer.getHover());
+        religion?.refresh();
+      });
+    },
     onOfferGreatPerson: showGreatPersonOffer,
     // The local seat's own wonder (stage 4): its plate is news, and the In
     // play door's count and dot wait for the wonder to land there.
@@ -5776,7 +5747,62 @@ async function boot(initial: Game | null): Promise<void> {
   if (previousCommissions) previousCommissions.root.replaceWith(commissionRail.root);
   else empireCornerEl.after(commissionRail.root);
   gameDisposers.push(() => commissionRail?.dispose());
+  townSheet = createTownSheet({
+    container: townOverlayEl,
+    getState: () => game.state,
+    getPlayerId: () => controls.localPlayerId(),
+    declareWar: (seat, name) => {
+      askConfirm(declareTownConfirm(name), () => {
+        controls.declareWarOn(seat);
+        controls.repaint();
+      });
+    },
+    showTown: (col, row) => {
+      diplomacy?.close();
+      controls.panTo({ col, row });
+    },
+  });
+  const openTownSheet = (cityId: number): void => {
+    screens.opening('town');
+    townSheet?.open(cityId);
+  };
+  pactCard = createPactCard({
+    container: pactOverlayEl,
+    getState: () => game.state,
+    getPlayerId: () => controls.localPlayerId(),
+    propose: (targetId, ask) => {
+      const playerId = controls.localPlayerId();
+      let answer: BotDecision | null = null;
+      if (controls.sendPact({ type: 'proposePact', playerId, targetId, ask })) {
+        answer = answerPactAudience(game, {
+          seatId: targetId,
+          askerId: playerId,
+          report: (command: Command, result: CommandResult) => controls.reportCommand(command, result),
+        });
+      }
+      controls.repaint();
+      diplomacy?.refresh();
+      if (answer === null || answer.command.type !== 'answerPact') return null;
+      return answer.command.accept ? 'We agree.' : answer.summary;
+    },
+    answer: (targetId, accept) => {
+      controls.sendPact({ type: 'answerPact', playerId: controls.localPlayerId(), targetId, accept });
+      controls.repaint();
+      diplomacy?.refresh();
+    },
+    notice: (targetId, notice) => {
+      controls.sendPact({ type: 'noticePact', playerId: controls.localPlayerId(), targetId, notice });
+      controls.repaint();
+      diplomacy?.refresh();
+    },
+  });
+  const openPactCard = (targetId: number): void => {
+    screens.opening('pact');
+    pactCard?.open(targetId);
+  };
   diplomacy = createDiplomacyScreen({
+    openTown: openTownSheet,
+    openPact: openPactCard,
     overlay: diplomacyOverlayEl,
     body: diplomacyBodyEl,
     closeButton: requireElement('diplomacy-close'),
@@ -5888,7 +5914,7 @@ async function boot(initial: Game | null): Promise<void> {
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
     // The offer opens on the sheet's paper (batch SS6), as "Read" does there.
-    review: (id, offer) => diplomacy?.open(id, offer),
+    review: (id, offer) => (offer === 'pact' ? openPactCard(id) : diplomacy?.open(id, offer)),
   });
   gameDisposers.push(() => { diplomacyOffers?.dispose(); diplomacyOffers = null; });
   warDispatch=createWarDispatch({
@@ -6057,6 +6083,7 @@ async function boot(initial: Game | null): Promise<void> {
     getGame: () => game,
     localPlayerId: () => controls.localPlayerId(),
     onOpenCity: (cityId) => controls.setOpenCity(cityId),
+    onOpenTown: openTownSheet,
     // Read fresh every refresh, not pushed — see `cityBanners.ts`'s "The open
     // city has no banner". Whatever this returns simply drops out of the list.
     openCity: () => controls.openCity(),

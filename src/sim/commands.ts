@@ -1,3 +1,5 @@
+import { answerPactAt, answerPactError, noticeError, proposePactAt, proposePactError, setNotice } from './pactVerbs';
+import { type PactAsk, type PactEndReport, isPactAsk, pactProposal, pactBetween } from './pacts';
 import { technologyOfferError, chooseTechnologyOffer } from './researchOffers';
 import { recomputeAllVisibility } from './visibility';
 import { greatWorkPurchaseError, purchaseGreatWorkPoints, greatWorkBoonError, chooseGreatWorkBoon, projectionError, beginProjection, greatWorkEventsSince } from './greatWork';
@@ -133,12 +135,11 @@ import {
   settleGreatPersonChoice,
 } from './greatPeople';
 import { type Tile, getTileAt, tileIndex } from './map';
+import { beginMission, openMissionError, settleMissionArrival } from './missionErrands';
 import { type RerouteReport, advanceAlongPath, rerouteReport, swapPlaces } from './movement';
 import { type Cell, canStopOn, findPath, isPassable, planSwap } from './pathfind';
 import {
   type HolySitePlanting,
-  type MissionRaising,
-  type ProclamationReport,
   type PurgeReport,
   beliefChoiceError,
   gainBeliefAt,
@@ -146,8 +147,6 @@ import {
   performRiteAt,
   plantHolySiteAt,
   plantHolySiteError,
-  proclaimAt,
-  proclaimError,
   purgeAt,
   purgeError,
   greatRiteAt,
@@ -156,8 +155,6 @@ import {
   healAdjacentError,
   placeRelicAt,
   placeRelicError,
-  buildMissionAt,
-  buildMissionError,
   renameReligionAt,
   renameReligionError,
   rerollError,
@@ -214,7 +211,6 @@ import {
   governmentChoiceError,
   openWaitingOrderOffer,
   orderChoiceError,
-  orderSkipError,
   reformAt,
   reformError,
   orderOpensChairs,
@@ -224,7 +220,6 @@ import {
   settleDoctrineSkip,
   settleOrderChoice,
   settleCouncilFit,
-  settleOrderSkip,
   slotOrderAt,
   slotOrderError,
   unslotOrderAt,
@@ -917,8 +912,8 @@ interface ChooseDiscoveryCommand extends PlayerCommand {
  *
  * Every option is a **new card**. There was a fourth face until 2026-09-04 —
  * an upgrade that deepened something already held — and it went with the
- * levelling ruling; what stands in its place is `skipOrderOffer`, a verb rather
- * than an index.
+ * levelling ruling; the other answer to a hand is now `reform`, a
+ * command of its own.
  *
  * The card lands in the **collection**, never in a slot. Slotting is
  * `slotOrder`, because it is its own decision and it costs a seal.
@@ -968,34 +963,6 @@ interface DismissCensusCommand extends PlayerCommand {
 }
 
 /**
- * **Passes on a Statecraft draft** — the other half of the levelling ruling of
- * 2026-09-04 (*"players are given an option to skip and increase the rarity of
- * their next draft"*).
- *
- * A pick's twin, and it names nothing because there is nothing to name: the
- * whole hand goes. It is a *command* rather than an option index for the reason
- * a pass is not a card — the reducer would otherwise have to tell one index
- * apart from the others, and the offer card would have to deal a face that is
- * not a face.
- *
- * **The hand is spent, not thrown away.** An offer is drawn once from
- * `state.rng` and spent by a command (CLAUDE.md); this is the second way to
- * spend one. The same cards never come back, and the culture the meter spent
- * dealing them stays spent — which is what makes passing a decision instead of
- * a reroll.
- *
- * What it buys is the *next* hand: `PlayerStatecraft.orderSkips` counts
- * consecutive passes, each one adding `skipPity` to the uncommon and rare
- * weights of the next draw, and taking a card puts it back to nought.
- *
- * Turn-gated like every other act, and not a trap for `chooseOrder`'s reason:
- * the End Turn blocker will not let a seat hand over with a draft outstanding.
- */
-interface SkipOrderOfferCommand extends PlayerCommand {
-  type: 'skipOrderOffer';
-}
-
-/**
  * **Reforms** (the user, 2026-12-23, `docs/plans/draft-reform-2026-12-23.md`):
  * gives up the Order hand, offers the next tier's governments, and moves the
  * seat's drafts to that tier and its price. `reformError` holds the rule.
@@ -1009,7 +976,7 @@ interface ReformCommand extends PlayerCommand {
  * currency that had nothing to buy (ruled 2026-09-06, `docs/history/fewer-things.md` §1:
  * *"the dice go entirely; faith rerolls a draft"*).
  *
- * It names nothing, exactly as a pass names nothing: there is one hand on the
+ * It names nothing: there is one hand on the
  * table and the whole of it goes back in the bag. Which hand that is, is the
  * state's answer rather than the command's (`rerollKindFor`), and there are four
  * of them — an Order draft, a **Doctrine** draft, a **great-person** draft
@@ -1022,9 +989,7 @@ interface ReformCommand extends PlayerCommand {
  *
  * **The hand is spent and a new one is drawn in its place**, inside this
  * command, so the drawn-once doctrine holds: the deal is a function of the log
- * and never of when somebody looked at a screen. What it deliberately does not
- * touch is `orderSkips` — a pass banks pity for giving a hand up, and paying to
- * see another one is the opposite bargain.
+ * and never of when somebody looked at a screen.
  *
  * The price rises with every reroll this empire has taken
  * (`PlayerStatecraft.rerollsTaken`, raised by all three paid kinds) and with the
@@ -1142,9 +1107,8 @@ interface ChooseDoctrineCommand extends PlayerCommand {
 
 /**
  * **Passes on the Doctrine offer** an adoption opened (batch C3: *"the player
- * takes one or passes"*). The offer is spent for nothing — no pity, no refund,
- * no bead — and the Doctrines on it stay unheld. `skipOrderOffer`'s shape
- * without its bargain.
+ * takes one or passes"*). The offer is spent for nothing — no refund,
+ * no bead — and the Doctrines on it stay unheld.
  */
 interface SkipDoctrineOfferCommand extends PlayerCommand {
   type: 'skipDoctrineOffer';
@@ -1269,7 +1233,7 @@ interface GreatRiteCommand extends PlayerCommand {
  * Spends **one** of an apostle's charges on mending every friendly piece on its
  * hex and the six touching it.
  *
- * `proclaim`'s shape: it names the piece and nothing else, because the hex the
+ * It names the piece and nothing else, because the hex the
  * apostle stands on is where it happens and the ring is the rule.
  *
  * Turn-gated like every other act.
@@ -1300,19 +1264,17 @@ interface PlaceRelicCommand extends PlayerCommand {
 }
 
 /**
- * Spends an apostle's mission price in charges (`rules.religion.missionCharges`)
- * on **raising a mission** on the hex it stands on (the ruling of 2026-11-27,
- * `docs/flags.md` part A).
- *
- * `placeRelic`'s shape: it names the piece, and the hex it stands on is where
- * the mission goes. The hex must be land that no empire owns, with no
- * improvement and no camp on it: `buildMissionError`.
+ * Sends an apostle or a prophet to open a mission in a town
+ * (`docs/plans/missions-2026-12-23.md`). The unit walks there by itself, over
+ * as many turns as it needs, and places the mission when it stands beside the
+ * town. The mission's price in charges is taken then.
  *
  * Turn-gated like every other act.
  */
-interface BuildMissionCommand extends PlayerCommand {
-  type: 'buildMission';
+interface OpenMissionCommand extends PlayerCommand {
+  type: 'openMission';
   unitId: number;
+  cityId: number;
 }
 
 /**
@@ -1366,7 +1328,7 @@ interface GainBeliefCommand extends PlayerCommand {
  * stripped off every town within reach, and the congregations the deficit
  * reaches turned back to following nothing.
  *
- * `proclaim`'s shape and its mirror: it names the piece and nothing else,
+ * It names the piece and nothing else,
  * because the hex the inquisitor stands on is where it happens. The faith it
  * spares is its empire's own (`servedReligion`) and is never named by the
  * command — an inquisitor does not choose a side.
@@ -1375,22 +1337,6 @@ interface GainBeliefCommand extends PlayerCommand {
  */
 interface PurgeCommand extends PlayerCommand {
   type: 'purge';
-  unitId: number;
-}
-
-/**
- * Spends a charge on a **proclamation** — the faith bomb.
- *
- * It leaves a pulse on the hex the prophet stands on: a wide, strong, *decaying*
- * source of pressure that converts what it reaches and then fades. The user's
- * ruling of 2026-08-27 is that it plants **no site** — "it makes the decision
- * more important between the two" — so a bomb converts and a site keeps, and a
- * prophet with two charges has a real question to answer twice.
- *
- * Turn-gated like every other act.
- */
-interface ProclaimCommand extends PlayerCommand {
-  type: 'proclaim';
   unitId: number;
 }
 
@@ -1739,6 +1685,30 @@ interface WithdrawDealCommand extends PlayerCommand {
 }
 
 /**
+ * Asks another empire for a friendship, or a friend for an alliance
+ * (`pactVerbs.ts`). If the other side has asked for the same, both agree at once.
+ */
+interface ProposePactCommand extends PlayerCommand {
+  type: 'proposePact';
+  targetId: number;
+  ask: PactAsk;
+}
+
+/** Answers what another empire asked for. `targetId` is the empire that asked. */
+interface AnswerPactCommand extends PlayerCommand {
+  type: 'answerPact';
+  targetId: number;
+  accept: boolean;
+}
+
+/** Gives notice on a friendship, or takes the notice back. */
+interface NoticePactCommand extends PlayerCommand {
+  type: 'noticePact';
+  targetId: number;
+  notice: boolean;
+}
+
+/**
  * Takes a puppet into the empire proper — full authority, full contentment,
  * and a queue its owner may set (`docs/war-diplomacy.md`, 9b).
  *
@@ -1801,7 +1771,6 @@ export type Command =
   | ChooseOrderCommand
   | ChooseWagerCommand
   | DismissCensusCommand
-  | SkipOrderOfferCommand
   | ReformCommand
   | RerollOfferCommand
   | SlotOrderCommand
@@ -1816,11 +1785,10 @@ export type Command =
   | PlantHolySiteCommand
   | GainBeliefCommand
   | PurgeCommand
-  | ProclaimCommand
   | GreatRiteCommand
   | HealAdjacentCommand
   | PlaceRelicCommand
-  | BuildMissionCommand
+  | OpenMissionCommand
   | RenameReligionCommand
   | ChooseGreatPersonCommand
   | PurchaseGreatPersonOfferCommand
@@ -1837,6 +1805,9 @@ export type Command =
   | AnnexCityCommand
   | RazeCityCommand
   | ProposeDealCommand
+  | ProposePactCommand
+  | AnswerPactCommand
+  | NoticePactCommand
   | AcceptDealCommand
   | DeclineDealCommand
   | WithdrawDealCommand;
@@ -1886,11 +1857,8 @@ export type CommandResult =
       guilds?: GuildReport[];
       /** Explains why the player needs to choose again, even when the roster has run out. */
       greatPersonOfferRefreshed?: string;
-      proclaimed?: ProclamationReport;
       purged?: PurgeReport;
       planted?: HolySitePlanting;
-      /** The mission an apostle raised (`buildMission`), for the announcement. */
-      missionRaised?: MissionRaising;
       campBounties?: { ownerId: number; col: number; row: number; bounty: CampBounty }[];
       beads?: BeadAward[];
       beadAgeOpened?: TechAge;
@@ -1978,7 +1946,7 @@ export type CommandResult =
       /**
        * A town pulled down, from `razeCity` alone (`RazeReport`).
        *
-       * `proclaimed`'s kind of field — one act on one board, so not a list —
+       * One act on one board, so not a list —
        * and `arrivals`' argument in a fourth currency: by the time this returns
        * the city is not in `state.cities`, its ground is unclaimed, and no diff
        * of two boards can say what stood there.
@@ -1999,6 +1967,12 @@ export type CommandResult =
        * `endTurn`, whose broom sweeps the ones that have run out.
        */
       dealsEnded?: DealEndReport[];
+      /** Every friendship that ended with this turn. */
+      pactsEnded?: PactEndReport[];
+      /** The friendship or the alliance this command agreed. */
+      pactAgreed?: { a: number; b: number; ask: PactAsk };
+      /** Notice given on a friendship, or taken back, and the last turn of the term. */
+      pactNotice?: { by: number; to: number; notice: boolean; untilTurn: number };
       /**
        * Offers that ended unanswered during an `endTurn` resolution
        * (`OfferEndReport`, `rules.war.offerTurns`). Each counts as a refusal.
@@ -2093,15 +2067,6 @@ export type CommandResult =
  * which is a property of the report rather than a flag: the first is the one
  * whose `count` is one.
  *
- * `proclaimed` is the twelfth and the only one that is **not** a list, which is
- * why it is set beside this helper rather than passed through it: a proclamation
- * is one act on one board, and an eleventh positional `undefined` on every other
- * caller would be a worse price than the two lines it saves. Two commands
- * produce it — `proclaim`, a prophet's faith bomb, and `performRite`, the
- * augur's Preaching — and it is `arrivals`' argument in a third currency: by the
- * time this returns the citizens have turned and nothing on the board says which
- * towns were spoken to (see `ProclamationReport`).
- *
  * `campBounties` is the thirteenth, from `endTurn` alone (`TurnReport.campBounties`,
  * 2026-08-29): every camp a **standing order** burnt out during the resolution,
  * which `spendLeftoverMovement` cannot report any other way
@@ -2116,15 +2081,15 @@ export type CommandResult =
  * of two boards can say the search came back empty rather than never having
  * run.
  *
- * `purged` is the fifteenth and `proclaimed`'s mirror, from `purge` alone
+ * `purged` is the fifteenth, from `purge` alone
  * (Entry LVIII): what an inquisitor stripped off the towns around it. Set beside
- * the helper for `proclaimed`'s reason exactly — it is one act on one board, not
+ * the helper because it is one act on one board, not
  * a list of them — and carried out for `arrivals`' reason: by the time this
  * returns the banks are empty and the congregations are smaller, and no diff of
  * two boards could tell an inquisitor's work from a rival's bad turn.
  *
  * `planted` is the sixteenth, from `plantHolySite` alone (batch F3), and it is
- * set beside the helper for `proclaimed`'s reason — one act on one board. It is
+ * set beside the helper because it is one act on one board. It is
  * carried out because the act now has **two outcomes** and only one of them is
  * visible afterwards: a founding leaves a new religion for the world's watcher
  * to announce, and a later planting leaves a hex with stones on it and nothing
@@ -2266,7 +2231,7 @@ function applyEndTurn(state: GameState, command: EndTurnCommand): CommandResult 
     report.exploreEnded,
   );
   // The resolution's beads, **with the boon lines the settlements produced** —
-  // set beside the helper rather than passed through it for `proclaimed`'s
+  // set beside the helper rather than passed through it for `purged`'s
   // reason (a fourteenth positional argument on every other caller is a worse
   // price than the two lines it saves), and set *before* `applyCommand`'s own
   // diff runs, which is what stops the same bead being announced twice.
@@ -2303,6 +2268,7 @@ function applyEndTurn(state: GameState, command: EndTurnCommand): CommandResult 
   // The bargains the broom swept out — `peaces`' sibling, and reported for its
   // reason: a moment later there is simply no row to ask.
   if (result.ok && report.dealsEnded.length > 0) result.dealsEnded = [...report.dealsEnded];
+  if (result.ok && report.pactsEnded.length > 0) result.pactsEnded = [...report.pactsEnded];
   // The offers that ended unanswered, for the same reason: a moment later
   // there is no offer left to ask about.
   if (result.ok && report.offersEnded.length > 0) result.offersEnded = [...report.offersEnded];
@@ -2512,7 +2478,7 @@ function applyCancelOrder(state: GameState, command: CancelOrderCommand): Comman
   // Auto-explore is the third subject (2026-08-30), for sleep's reason: it is
   // a standing order with no wake verb of its own, and "never mind" is this
   // command. The flag itself is cleared by `applyCommand`'s one seam.
-  if (!marching && unit.sleeping !== true && unit.autoExplore !== true) {
+  if (!marching && unit.sleeping !== true && unit.autoExplore !== true && unit.missionTo === undefined) {
     return fail(`Unit ${unit.id} has no standing order`);
   }
 
@@ -3583,29 +3549,6 @@ function applyDismissCensus(state: GameState, command: DismissCensusCommand): Co
 }
 
 /**
- * Passes on a draft. See `SkipOrderOfferCommand`.
- *
- * `applyChooseOrder`'s twin down to the shape: the seat's two questions here,
- * everything about the *offer* delegated whole to `orderSkipError`, and not one
- * line below the validation runs until both have been answered — so a refused
- * pass leaves the state byte-identical exactly as a refused pick does.
- */
-function applySkipOrderOffer(state: GameState, command: SkipOrderOfferCommand): CommandResult {
-  const actor = resolveActor(state, command.playerId);
-  if (typeof actor === 'string') return fail(actor);
-  if (hasEndedTurn(state, actor.id)) {
-    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot pass on a draft`);
-  }
-
-  const problem = orderSkipError(state, actor.id);
-  if (problem) return fail(problem);
-
-  settleOrderSkip(state, actor);
-  openWaitingOrderOffer(state, actor);
-  return ok();
-}
-
-/**
  * Reforms. See `ReformCommand`. The seat's two questions are asked here and the
  * rule is `reformError`'s, so a refused Reform leaves the state byte-identical.
  */
@@ -3627,11 +3570,11 @@ function applyReform(state: GameState, command: ReformCommand): CommandResult {
 /**
  * Deals the hand again for faith. See `RerollOfferCommand`.
  *
- * `applySkipOrderOffer`'s twin down to the shape: the seat's two questions here,
+ * `applyChooseOrder`'s twin down to the shape: the seat's two questions here,
  * everything about the *offer and the price* delegated whole to `rerollError`
  * (`religion.ts`), and not one line below the validation runs until both have
  * been answered — so a refused reroll leaves the state byte-identical, generator
- * included, exactly as a refused pass does.
+ * included, exactly as a refused pick does.
  */
 function applyRerollOffer(state: GameState, command: RerollOfferCommand): CommandResult {
   const actor = resolveActor(state, command.playerId);
@@ -3777,7 +3720,7 @@ function applyAdoptGovernment(
 
 /**
  * Passes on the Doctrine offer. See `SkipDoctrineOfferCommand`.
- * `applySkipOrderOffer`'s twin down to the shape: the seat's two questions
+ * `applyChooseOrder`'s twin down to the shape: the seat's two questions
  * here, everything about the *offer* delegated whole to `doctrineSkipError`,
  * and nothing below the validation runs until both are answered, so a refused
  * pass leaves the state byte-identical.
@@ -4020,7 +3963,7 @@ function applyPlantHolySite(state: GameState, command: PlantHolySiteCommand): Co
   const tile = getTileAt(state.map, unit.col, unit.row)!;
   const done = plantHolySiteAt(state, actor, unit, tile);
   const result = ok();
-  // Carried out rather than derived, `proclaimed`'s argument: a planting that
+  // Carried out rather than derived, `purged`'s argument: a planting that
   // founded nothing leaves stones on a hex and no other trace, so the interface
   // would have to diff its own copy of the board to notice the act happened.
   if (result.ok) result.planted = done;
@@ -4053,34 +3996,13 @@ function applyPurge(state: GameState, command: PurgeCommand): CommandResult {
   const problem = purgeError(state, actor.id, command.unitId);
   if (problem) return fail(problem);
 
-  // **The strip happens inside the command**, the proclamation's rule mirrored:
+  // **The strip happens inside the command**, 
   // what it took away is a difference that stops existing the moment this
   // returns, so it is carried out rather than re-derived. Always present on a
   // success, even when every town in range held nothing.
   const done = purgeAt(state, actor, unitById(state, command.unitId)!);
   const result = ok();
   if (result.ok) result.purged = done;
-  return result;
-}
-
-/** Presses a lump of faith on every town in range. See `ProclaimCommand`. */
-function applyProclaim(state: GameState, command: ProclaimCommand): CommandResult {
-  const actor = resolveActor(state, command.playerId);
-  if (typeof actor === 'string') return fail(actor);
-  if (hasEndedTurn(state, actor.id)) {
-    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot proclaim`);
-  }
-
-  const problem = proclaimError(state, actor.id, command.unitId);
-  if (problem) return fail(problem);
-
-  // **The bomb lands inside the command** (user, 2026-08-28), so what it
-  // converted is a difference that stops existing the moment this returns and
-  // has to be carried out. Always present on a success, even when every town in
-  // range held: "Nippur resisted" is the news a spent charge earns.
-  const done = proclaimAt(state, actor, unitById(state, command.unitId)!);
-  const result = ok();
-  if (result.ok) result.proclaimed = done;
   return result;
 }
 
@@ -4140,29 +4062,23 @@ function applyPlaceRelic(state: GameState, command: PlaceRelicCommand): CommandR
   return ok();
 }
 
-/**
- * Raises a mission where the apostle stands. See `BuildMissionCommand`.
- *
- * The stones go up through `buildMissionAt`, which writes the hex through the
- * one writer of a work (`raiseImprovement`) with the apostle's religion, so the
- * tide presses from it the next time it walks the board.
- */
-function applyBuildMission(state: GameState, command: BuildMissionCommand): CommandResult {
+/** Sends a preacher to open a mission, and walks its first leg. See `OpenMissionCommand`. */
+function applyOpenMission(state: GameState, command: OpenMissionCommand): CommandResult {
   const actor = resolveActor(state, command.playerId);
   if (typeof actor === 'string') return fail(actor);
   if (hasEndedTurn(state, actor.id)) {
-    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot raise a mission`);
+    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot open a mission`);
   }
 
-  const problem = buildMissionError(state, actor.id, command.unitId);
+  const problem = openMissionError(state, actor.id, command.unitId, command.cityId);
   if (problem) return fail(problem);
 
   const unit = unitById(state, command.unitId)!;
-  const tile = getTileAt(state.map, unit.col, unit.row)!;
-  const done = buildMissionAt(state, actor, unit, tile);
-  const result = ok();
-  if (result.ok) result.missionRaised = done;
-  return result;
+  const route = beginMission(state, unit, cityById(state, command.cityId)!);
+  const walk = advanceAlongPath(state, unit, route);
+  settleMissionArrival(state, unit);
+  recomputeMarchSight(state, actor.id);
+  return ok(walk.arrivals.length > 0 ? walk.arrivals : undefined);
 }
 
 /**
@@ -4574,6 +4490,49 @@ function applyProposeDeal(state: GameState, command: ProposeDealCommand): Comman
   return ok();
 }
 
+/** The three verbs of friendship and alliances. Each gate is in `pactVerbs.ts`. */
+function applyPact(
+  state: GameState,
+  command: ProposePactCommand | AnswerPactCommand | NoticePactCommand,
+): CommandResult {
+  const actor = resolveActor(state, command.playerId);
+  if (typeof actor === 'string') return fail(actor);
+  if (hasEndedTurn(state, actor.id)) {
+    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot talk terms`);
+  }
+  const { targetId } = command;
+  if (typeof targetId !== 'number' || !Number.isInteger(targetId)) {
+    return fail(`${command.type} needs an integer targetId, got ${String(targetId)}`);
+  }
+  if (command.type === 'proposePact') {
+    if (!isPactAsk(command.ask)) return fail(`There is no pact called ${String(command.ask)}`);
+    const refusal = proposePactError(state, actor.id, targetId, command.ask);
+    if (refusal !== null) return fail(refusal);
+    const agreed = proposePactAt(state, actor.id, targetId, command.ask);
+    const result = ok();
+    if (result.ok && agreed) result.pactAgreed = { a: actor.id, b: targetId, ask: command.ask };
+    return result;
+  }
+  if (command.type === 'answerPact') {
+    const accept = command.accept === true;
+    const refusal = answerPactError(state, actor.id, targetId, accept);
+    if (refusal !== null) return fail(refusal);
+    const { ask } = pactProposal(state, targetId, actor.id)!;
+    answerPactAt(state, actor.id, targetId, accept);
+    const result = ok();
+    if (result.ok && accept) result.pactAgreed = { a: targetId, b: actor.id, ask };
+    return result;
+  }
+  const notice = command.notice === true;
+  const refusal = noticeError(state, actor.id, targetId, notice);
+  if (refusal !== null) return fail(refusal);
+  setNotice(state, actor.id, targetId, notice);
+  const result = ok();
+  const { untilTurn } = pactBetween(state, actor.id, targetId)!;
+  if (result.ok) result.pactNotice = { by: actor.id, to: targetId, notice, untilTurn };
+  return result;
+}
+
 /**
  * Signs, refuses or takes back a bargain — one handler for three verbs, because
  * all three name a paper by id and differ only in which gate is asked and what
@@ -4835,7 +4794,7 @@ function applyDisbandUnit(state: GameState, command: DisbandUnitCommand): Comman
   if (owner) payOccasionRiders(state, owner, 'disband', at, facts);
 
   const result = ok();
-  // Set beside the helper rather than passed through it, `proclaimed`'s reason:
+  // Set beside the helper rather than passed through it, `purged`'s reason:
   // eight positional `undefined`s at one call site is a worse price than a line.
   if (result.ok) result.disbanded = [report];
   return result;
@@ -4879,13 +4838,12 @@ function orderedUnitId(command: Command): number | undefined {
     // Commands wake the prophet even when they spend it.
     case 'plantHolySite':
     case 'gainBelief':
-    case 'proclaim':
     // An apostle told to lay on hands or to leave a relic is a piece given an
     // order, and both spend a charge of it.
     case 'healAdjacent':
     case 'placeRelic':
-    // An apostle told to raise a mission is a piece given an order too.
-    case 'buildMission':
+    // A preacher sent to open a mission is a piece given an order too.
+    case 'openMission':
     // An inquisitor told to purge is a piece given an order, like every other.
     case 'purge':
     // A great person told to act or to plant is a piece given an order, so it
@@ -4947,7 +4905,6 @@ function orderedUnitId(command: Command): number | undefined {
     // Closing the book on the census names a page. There is nothing standing on
     // the board to wake, and reading is not an order.
     case 'dismissCensus':
-    case 'skipOrderOffer':
     case 'reform':
     case 'rerollOffer':
     case 'slotOrder':
@@ -4995,6 +4952,9 @@ function orderedUnitId(command: Command): number | undefined {
     case 'acceptDeal':
     case 'declineDeal':
     case 'withdrawDeal':
+    case 'proposePact':
+    case 'answerPact':
+    case 'noticePact':
       return undefined;
     default: {
       const unhandled: never = kind;
@@ -5072,7 +5032,6 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   chooseGreatWorkBoon: 'economy',
   beginProjection: 'economy',
   dismissCensus: 'receipt',
-  skipOrderOffer: 'economy',
   reform: 'economy',
   rerollOffer: 'economy',
   slotOrder: 'economy',
@@ -5087,11 +5046,10 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   plantHolySite: 'economy',
   gainBelief: 'economy',
   purge: 'economy',
-  proclaim: 'economy',
   greatRite: 'economy',
   healAdjacent: 'economy',
   placeRelic: 'economy',
-  buildMission: 'economy',
+  openMission: 'economy',
   renameReligion: 'economy',
   chooseGreatPerson: 'economy',
   purchaseGreatPersonOffer: 'economy',
@@ -5111,6 +5069,9 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   acceptDeal: 'economy',
   declineDeal: 'economy',
   withdrawDeal: 'economy',
+  proposePact: 'economy',
+  answerPact: 'economy',
+  noticePact: 'economy',
 };
 
 /**
@@ -5222,6 +5183,8 @@ export function applyCommand(state: GameState, command: Command): CommandResult 
       // `setAutoExplore` that erased what it just wrote would be a switch
       // that cannot be turned on.
       if (command.type !== 'setAutoExplore') delete unit.autoExplore;
+      // A preacher's errand (`Unit.missionTo`) ends the same way.
+      if (command.type !== 'openMission') delete unit.missionTo;
       // A dug-in unit's state (`Unit.dugIn`) ends the same way: any other
       // accepted order that names the unit clears it, so an awake unit given
       // an order stops asking and one waiting to heal stops waiting. The one
@@ -5329,8 +5292,6 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyChooseWager(state, command);
     case 'dismissCensus':
       return applyDismissCensus(state, command);
-    case 'skipOrderOffer':
-      return applySkipOrderOffer(state, command);
     case 'reform':
       return applyReform(state, command);
     case 'rerollOffer':
@@ -5359,16 +5320,14 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyGainBelief(state, command);
     case 'purge':
       return applyPurge(state, command);
-    case 'proclaim':
-      return applyProclaim(state, command);
     case 'greatRite':
       return applyGreatRite(state, command);
     case 'healAdjacent':
       return applyHealAdjacent(state, command);
     case 'placeRelic':
       return applyPlaceRelic(state, command);
-    case 'buildMission':
-      return applyBuildMission(state, command);
+    case 'openMission':
+      return applyOpenMission(state, command);
     case 'renameReligion':
       return applyRenameReligion(state, command);
     case 'chooseGreatPerson':
@@ -5399,6 +5358,10 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyAnnexCity(state, command);
     case 'razeCity':
       return applyRazeCity(state, command);
+    case 'proposePact':
+    case 'answerPact':
+    case 'noticePact':
+      return applyPact(state, command);
     case 'proposeDeal':
       return applyProposeDeal(state, command);
     case 'acceptDeal':

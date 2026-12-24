@@ -46,6 +46,7 @@ export interface ArenaSpec {
   turns: number;
   seats: readonly ArenaSeat[];
   barbarians: boolean;
+  independents: boolean;
   /** All Arena seats are rivals. Zero uses standard rules. */
   tier?: number;
   /** The panel's sparse sheet, or `null` for `data/ai.json` exactly as it is. */
@@ -163,6 +164,7 @@ export function runArenaGame(spec: ArenaSpec, onTurn?: (turn: number) => void): 
       mapgenOverrides: NEW_WORLD,
       players,
       barbarians: spec.barbarians,
+      independents: spec.independents,
       tier: spec.tier,
     });
 

@@ -1,0 +1,90 @@
+{
+  "rules": {
+    "minDistance": 7,
+    "preferredDistance": 10,
+    "walls": "stoneWalls",
+    "envoyYield": 1,
+    "firstPatronEnvoys": 2,
+    "questGapTurns": 10,
+    "campRange": 8,
+    "techColumns": 2,
+    "peaceTurns": 10,
+    "color": "#8a7f6a",
+    "ages": [
+      { "population": 4, "centre": "spearman", "outer": "archer" },
+      { "population": 7, "centre": "swordsman", "outer": "bowman" },
+      { "population": 10, "centre": "legionary", "outer": "compositeBowman" },
+      { "population": 14, "centre": "longswordsman", "outer": "crossbowman" }
+    ]
+  },
+  "towns": {
+    "ragusa": {
+      "name": "Ragusa",
+      "yield": "gold",
+      "text": "You may run one more trade route.",
+      "effects": [{ "kind": "routeRider", "extra": 1 }]
+    },
+    "malacca": {
+      "name": "Malacca",
+      "yield": "gold",
+      "text": "Your harbours give +4 gold.",
+      "effects": [
+        { "kind": "pays", "where": "city", "gold": 4, "scope": { "test": "hasBuilding", "building": "harbour" } }
+      ]
+    },
+    "kilwa": {
+      "name": "Kilwa",
+      "yield": "gold",
+      "text": "Each different luxury you hold gives +3 gold.",
+      "effects": [
+        { "kind": "pays", "where": "empire", "basis": "count", "to": "gold", "amount": 3, "count": "uniqueLuxuries" }
+      ]
+    },
+    "chinguetti": {
+      "name": "Chinguetti",
+      "yield": "science",
+      "text": "Your libraries give +3 science.",
+      "effects": [
+        { "kind": "pays", "where": "city", "science": 3, "scope": { "test": "hasBuilding", "building": "library" } }
+      ]
+    },
+    "khiva": {
+      "name": "Khiva",
+      "yield": "science",
+      "text": "Your trade routes give +3 science.",
+      "effects": [{ "kind": "pays", "where": "route", "science": 3 }]
+    },
+    "siena": {
+      "name": "Siena",
+      "yield": "culture",
+      "text": "Your great people's works give +4 culture.",
+      "effects": [{ "kind": "pays", "where": "hex", "on": { "test": "greatWork" }, "culture": 4 }]
+    },
+    "kyoto": {
+      "name": "Kyoto",
+      "yield": "culture",
+      "text": "Each wonder you hold gives +3 culture.",
+      "effects": [
+        { "kind": "pays", "where": "empire", "basis": "count", "to": "culture", "amount": 3, "count": "wonders" }
+      ]
+    },
+    "varanasi": {
+      "name": "Varanasi",
+      "yield": "faith",
+      "text": "Your rites last three more turns.",
+      "effects": [{ "kind": "effectAmplifier", "target": "riteDuration", "amount": 3 }]
+    },
+    "echternach": {
+      "name": "Echternach",
+      "yield": "faith",
+      "text": "Your missions give +2 faith.",
+      "effects": [{ "kind": "pressureRule", "rule": "missionFaith", "delta": 2 }]
+    },
+    "toledo": {
+      "name": "Toledo",
+      "yield": "production",
+      "text": "Units you train start with +3 strength.",
+      "effects": [{ "kind": "unitStamp", "strength": 3, "class": { "category": "military" } }]
+    }
+  }
+}

@@ -42,6 +42,7 @@ export function drawDiplomacyGameReview(root:HTMLElement) {
   function command(c:Command){const r=dispatch(game,c);el('court-status').textContent=r.ok?'Command accepted':r.error;if(r.ok&&r.warDeclared?.onId===seat){const {byId,onId}=r.warDeclared;news.enqueue({byId,onId,turn:state.turn,name:seatName(state,byId),people:seatPeople(state,byId)});}screen.refresh();offers?.refresh();return r;}
   let offers: ReturnType<typeof createDiplomacyOffers> | undefined;
   const screen=createDiplomacyScreen({overlay:el('diplomacy-overlay'),body:el('diplomacy-body'),closeButton:el('diplomacy-close'),trigger:el('court-open'),getState:()=>state,getPlayerId:()=>seat,
+    openTown:()=>{},openPact:()=>{},
     declareWar:targetId=>{command({type:'declareWar',playerId:seat,targetId});},
     offerPeace:(targetId,standing,offered)=>{command(standing?{type:'proposePeace',playerId:seat,targetId,...(offered?{give:offered.give,take:offered.take}:{})}:{type:'withdrawPeace',playerId:seat,targetId});},
     proposeDeal:(targetId,give,take)=>{command({type:'proposeDeal',playerId:seat,targetId,give,take});},

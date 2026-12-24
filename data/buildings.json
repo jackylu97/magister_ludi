@@ -2941,7 +2941,7 @@
       "sciencePerPop": 0,
       "oncePerEmpire": true,
       "empireBuilding": true,
-      "note": "It weakens only rival religions, and only the pressure that comes along roads, along trade routes and from missions. Pressure from nearby towns, holy sites, wonders and proclamations is not changed. An empire with no religion can build it.",
+      "note": "It weakens only rival religions, and only the pressure that comes along roads, along trade routes and from missions. Pressure from nearby towns, holy sites and wonders is not changed. An empire with no religion can build it.",
       "effects": [
         {
           "kind": "pressureRule",

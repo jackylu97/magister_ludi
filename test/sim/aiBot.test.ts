@@ -1343,6 +1343,9 @@ describe('the bot module', () => {
     expect(files.sort()).toEqual([
       'advisor.ts',
       'aiConfig.ts',
+      // What the independent towns are worth, and how a bot keeps friends.
+      'envoys.ts',
+      'pacts.ts',
       'armySupport.ts',
       'bot.ts',
       'campaign.ts',
@@ -1375,7 +1378,7 @@ describe('the bot module', () => {
       'wager.ts',
       'wants.ts',
       'warLedger.ts',
-    ]);
+    ].sort());
   });
 
   it('rolls no dice of its own, and takes none out of the simulation', () => {
@@ -1428,6 +1431,9 @@ describe('the bot module', () => {
     // them in the file would be leaving two dials that turn nothing.
     const config = (await import('../../data/ai.json')).default;
     expect(Object.keys(config).sort()).toEqual([
+      // The independent towns, and friendships and alliances (2026-12-23).
+      'independents',
+      'pacts',
       // The camp hunt (bot batch BP8): the force a camp wants, the exchange a
       // whole force strikes at, how far a piece walks to join one, and what a
       // camp's raids and a blocked site cost the seat.
@@ -1480,7 +1486,7 @@ describe('the bot module', () => {
       'war',
       'weights',
       'workers',
-    ]);
+    ].sort());
     // The JSON is imported in exactly one place — `aiConfig.ts`, the leaf both
     // the policy and the appraisal stand on — so there is one answer to "what is
     // tuned" rather than two import sites that could drift apart.

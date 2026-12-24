@@ -336,6 +336,8 @@ export function unitAwaitsOrders(unit: Unit): boolean {
   // (`marchExplorers` in `turn.ts`), so the piece is busy even on the turn it
   // stands waiting for its next aim — `trade`'s case one verb over.
   if (unit.autoExplore === true) return false;
+  // A preacher on its way to a town walks by itself (`missionErrands.ts`).
+  if (unit.missionTo !== undefined) return false;
   if (unit.trade !== undefined) return false;
   // The whole class, routed or idle — see the docblock's sixth clause.
   if (unitDef(unit.type).routeOnly === true) return false;

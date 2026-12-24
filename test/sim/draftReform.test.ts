@@ -79,13 +79,6 @@ describe('what a Reform does', () => {
     expect(statecraftBlocker(player)).toBeNull();
   });
 
-  it('is not a pass: it banks no pity', () => {
-    const { g, sc } = withHand();
-    sc.orderSkips = 2;
-    expect(dispatch(g, REFORM).ok).toBe(true);
-    expect(sc.orderSkips).toBe(2);
-  });
-
   it('costs no more culture than the hand did', () => {
     const { g, player } = withHand();
     player.culturePool = 9;
@@ -104,12 +97,6 @@ describe('what a Reform does', () => {
     expect(sc.tierPicks).toBe(0);
     expect(dispatch(g, REFORM).ok).toBe(true);
     expect(sc.tier).toBe(1);
-  });
-
-  it('counts a hand the seat passes on, because the culture was spent', () => {
-    const { g, sc } = withHand();
-    expect(dispatch(g, { type: 'skipOrderOffer', playerId: 0 }).ok).toBe(true);
-    expect(sc.tierPicks).toBe(1);
   });
 
   it('opens Tier V from Tier IV with no government and the same price', () => {
@@ -198,7 +185,7 @@ describe('saves', () => {
       // Answers the hand the last turn dealt, when it dealt one.
       dispatch(g, REFORM);
       for (const playerId of [0, 1]) {
-        dispatch(g, { type: 'skipOrderOffer', playerId });
+        dispatch(g, { type: 'chooseOrder', playerId, optionIndex: 0 });
         dispatch(g, { type: 'endTurn', playerId } as Command);
       }
     }

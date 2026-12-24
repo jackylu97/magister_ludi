@@ -204,7 +204,7 @@ describe('the Faith sheet has three tabs', () => {
 
   it('lays Spread out as the chart and its side: the rail, the card, the world’s religions', () => {
     const side = top('spreadTab.ts', 'export function drawSpreadSide(');
-    expect(side).toContain('drawRail(scene, handlers), drawCard(world, scene, handlers), drawWorldTable(world, view, handlers)');
+    expect(side).toContain('drawRail(scene, handlers), drawCard(world, scene, handlers), ...drawMissions(world), drawWorldTable(world, view, handlers)');
     const tab = fn('religionScreen.ts', 'drawSpread');
     expect(tab).toContain('tab.append(stage.root, side);');
   });

@@ -311,7 +311,7 @@ stage over their fold, then the banks.
 | # | Step | Reads | Add / mult | Stage |
 |---|---|---|---|---|
 | 15 | **The luxuries' empire signatures** — `empireResourceYields` | the empire's holdings | additive | — |
-| 16 | **The caravans abroad** — `senderRouteYields` | routes this seat sent to another empire; the sea premium rides this fold too | additive | — |
+| 16 | **The caravans abroad** — `senderRouteYields` | routes this seat sent to another empire; the sea premium rides this fold too. Then the missions this seat has in other empires' towns (`explainMissionPay`, one line), and its trade and culture alliances (`explainAlliancePay`, one line each) | additive | — |
 | 17 | **The treasury's ledger** — `explainEmpireGold` | connections, maintenance, the levy's surcharge, the charter's rebate, the treaties; every line declares itself **income** or **bill** (`TradeGoldKind`) | additive | — |
 | 18 | **The cards' empire payouts** — `explainEmpireCardYields` | the empire-scale card lines; **last**, because a rate conversion reads the rates 15–17 produced. Under The Apostolic Camera's rule (`followerBeliefsPayAbroad`), also what each follower belief's town lines pay in each foreign town that follows a religion this seat holds (`explainFollowerLinesAbroad`), one line for each belief and town, in the four voices an empire banks | additive | — |
 | 19 | **The empire stage** — `stageEmpireFold`, one reconciliation line a voice. Then what a card takes of the income (`explainEmpireIncomeShares`; The Contented City, batch DT19c), one line for each row, named for the card | the additive fold of 15–18 **minus the bills** (`foldEmpireIncome`) | multiplicative | empire |

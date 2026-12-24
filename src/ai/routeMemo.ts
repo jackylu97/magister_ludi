@@ -281,6 +281,8 @@ function papersOf(state: GameState): string {
     if (deal.terms.a.openBorders !== true && deal.terms.b.openBorders !== true) continue;
     text += `${deal.a}-${deal.b}:${deal.terms.a.openBorders === true ? 1 : 0}${deal.terms.b.openBorders === true ? 1 : 0}@${deal.untilTurn};`;
   }
+  text += '|';
+  for (const pact of state.pacts) text += `${pact.a}-${pact.b};`;
   return text;
 }
 

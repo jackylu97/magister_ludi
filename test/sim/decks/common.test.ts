@@ -25,13 +25,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { type Game } from '../../../src/sim/game';
-import { applyCommand } from '../../../src/sim/commands';
 import { type GameState, type Player, bumpRevision, playerById } from '../../../src/sim/state';
 import {
   eligibleFor,
-  positionBag,
   settleDraft,
-  thirdPositionOf,
 } from '../../../src/sim/statecraft';
 import { describeCard, describeEffects, stripRefs } from '../../../src/sim/statecraft/describers';
 import {
@@ -273,18 +270,18 @@ function dealTo(state: GameState, player: Player) {
   return settleDraft(state, player);
 }
 
-describe('the third position, dealt to a two-deck seat', () => {
-  it('bags a generic for everybody and a cross only where a deck is shared', () => {
+describe('the shared and generic cards, dealt to a two-deck seat', () => {
+  it('holds the generic cards for everybody, and a shared card only where a deck is shared', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
     expect(ada.decks).toEqual(['expansionist', 'commerce']);
     const eligible = eligibleFor(g.state, ada);
 
-    const generic = positionBag(eligible, { kind: 'generic' }, ada.decks);
+    const generic = eligible.filter((id) => orderDef(id).decks.length === 0);
     expect(generic.length, 'no generic is eligible at the opening band').toBeGreaterThan(0);
     for (const id of generic) expect(orderDef(id).decks, id).toEqual([]);
 
-    const cross = positionBag(eligible, { kind: 'cross' }, ada.decks);
+    const cross = eligible.filter((id) => orderDef(id).decks.length === 2);
     expect(cross.length, 'no cross-type is eligible at the opening band').toBeGreaterThan(0);
     for (const id of cross) {
       const home = orderDef(id).decks;
@@ -305,54 +302,26 @@ describe('the third position, dealt to a two-deck seat', () => {
     for (const id of foreign) expect(cross, id).not.toContain(id);
   });
 
-  it('deals a generic on the cadence’s generic turns and a shared cross on its cross turns', () => {
+  it('deals both kinds in ordinary hands, and never a shared card of two other decks', () => {
     const g = seated();
     const ada = playerById(g.state, 0)!;
-    let dealtGeneric = 0;
-    let dealtCross = 0;
-    // Eight regular drafts: the cadence (generic · cross · generic · single)
-    // twice over. Each hand is skipped, which spends it and advances the count.
-    for (let n = 1; n <= 8; n++) {
+    let generic = 0;
+    let shared = 0;
+    for (let n = 1; n <= 60; n++) {
       const dealt = dealTo(g.state, ada);
       expect(dealt, `draft ${n}`).not.toBeNull();
       expect(ada.statecraft.drafts, `draft ${n}`).toBe(n);
-      const options = dealt!.offer.options;
-      const positions = dealt!.offer.positions;
-      expect(positions?.[2], `draft ${n} — the third position`).toEqual(
-        thirdPositionOf(n).turn === 'single'
-          ? { kind: 'deck', deck: ada.decks[thirdPositionOf(n).single % ada.decks.length]! }
-          : { kind: thirdPositionOf(n).turn },
-      );
-      const third = options[2];
-      if (third !== undefined) {
-        const home = orderDef(third).decks;
-        if (thirdPositionOf(n).turn === 'generic') {
-          expect(home, `draft ${n} — the third card`).toEqual([]);
-          dealtGeneric += 1;
-        } else if (thirdPositionOf(n).turn === 'cross') {
-          expect(home.length, `draft ${n} — the third card`).toBe(2);
-          expect(
-            home.some((deck) => ada.decks.includes(deck)),
-            `draft ${n} dealt ${third} (${home.join(' · ')}), which names neither of the seat's decks`,
-          ).toBe(true);
-          dealtCross += 1;
-        }
-      }
-      // A cross naming neither deck is never anywhere in the hand.
-      for (const id of options) {
+      for (const id of dealt!.offer.options) {
         const home = orderDef(id).decks;
-        if (home.length !== 2) continue;
-        expect(
-          home.some((deck) => ada.decks.includes(deck)),
-          `draft ${n} dealt ${id} (${home.join(' · ')}) out of the seat's pool`,
-        ).toBe(true);
+        if (home.length === 0) generic += 1;
+        else expect(home.some((deck) => ada.decks.includes(deck)), `draft ${n} dealt ${id}`).toBe(true);
+        if (home.length === 2) shared += 1;
       }
-      expect(applyCommand(g.state, { type: 'skipOrderOffer', playerId: 0 }).ok, `draft ${n}`).toBe(true);
+      // Clears the hand without taking a card, so the pool stays the same.
+      delete ada.statecraft.pendingOrder;
     }
-    // The cadence actually came round: four generic turns and two cross turns
-    // in eight drafts, and both kinds were really dealt.
-    expect(dealtGeneric).toBe(4);
-    expect(dealtCross).toBe(2);
+    expect(generic).toBeGreaterThan(0);
+    expect(shared).toBeGreaterThan(0);
   });
 });
 

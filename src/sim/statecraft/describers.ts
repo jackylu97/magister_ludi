@@ -3940,8 +3940,8 @@ function describeEffect(
         const howLong = timedLengthWords(turns, grant.timed.renews === true);
         out.push({
           text:
-            `${occasion} ${grant.timed.townsInReach ? 'gives your towns within its reach' : pays ? 'grants' : 'costs your empire'} ` +
-            `${inner.map((clause) => grant.timed?.townsInReach ? clause.text.replace(' in every city', '') : clause.text).join('; ')} ${howLong}${per}`,
+            `${occasion} ${pays ? 'grants' : 'costs your empire'} ` +
+            `${inner.map((clause) => clause.text).join('; ')} ${howLong}${per}`,
         });
       }
       // Scientific batch S8, The Invitations: a great person to call, the
@@ -5268,13 +5268,10 @@ const PRESSURE_RULE_WORDS: Record<PressureRuleId, (delta: number) => string> = {
   // Batch B1: The Long Road's words, which say that the pressure is stronger.
   routeStrength: (delta) => `your religion presses ${signed(delta)} harder along trade routes`,
   templeOwnPercent: (delta) => `a Temple holds its own faith ${signed(delta)}% harder`,
-  bombRangePercent: (delta) => `proclamations reach ${delta}% farther`,
-  foreignBombPercent: (delta) => `proclamations press ${delta}% harder in foreign towns`,
-  bombRange: (delta) => `a proclamation reaches ${signed(delta)} hexes further`,
-  bombLump: (delta) =>
-    delta < 0
-      ? `a proclamation presses ${-delta} faith less`
-      : `a proclamation presses ${signed(delta)} faith harder`,
+  missionOpenTurns: (delta) =>
+    `your missions open in ${Math.max(1, RULES.religion.missionOpenTurns + delta)} turns instead of ${RULES.religion.missionOpenTurns}`,
+  missionFaith: (delta) => `your missions give ${signed(delta)} faith`,
+  foreignMissionPercent: (delta) => `your missions press ${delta}% harder in foreign towns`,
   // Batch B1: Sacred Cartography's words.
   routeBothWays: (delta) =>
     delta > 0 ? 'your trade routes press your religion at both ends' : 'your trade routes press your religion at one end',
@@ -7744,7 +7741,6 @@ const OCCASION_WORDS: Record<WindfallOccasion, string> = {
   // Dominion batch D4, The Provincial Census.
   pacified: 'pacifying a city',
   // Dominion batch D5.
-  draftPassed: 'passing on an Order hand',
   raze: 'razing a city you captured',
   greatPersonGained: 'gaining a great person',
   // Dominion batch D6, War Reparations and Danegeld.
@@ -7769,7 +7765,7 @@ const OCCASION_WORDS: Record<WindfallOccasion, string> = {
   greatPersonSpent: 'spending a great person',
   // Batch R1: The Terraces of Moray and The Pilgrim Staff.
   levy: 'a levy',
-  proclamationMade: 'making a proclamation',
+  missionOpened: 'one of your missions opening',
   faithSpent: 'spending faith',
 };
 
@@ -7803,9 +7799,6 @@ const OCCASION_MEASURE_WORDS: Partial<
   // The Fondaci (Commerce batch T3): "its" after "a trading post" would name
   // the post, and the figure is the town's.
   postEstablished: { population: 'the population of its city' },
-  // The Unwritten Chapter (Magisterial batch MG5): the draft passed is the
-  // hand, so "its hand" would name nothing.
-  draftPassed: { handPrice: 'the culture paid for that hand' },
 };
 
 /** The founding shares with a common name (The Great Colonies' "a third"). */
@@ -7897,13 +7890,12 @@ const ON_HEX_OCCASION_WORDS: Partial<Record<WindfallOccasion, Partial<Record<Til
 };
 
 /**
- * The two draft moments, said for a hand that cost culture (Magisterial batch
- * MG10, The Second Sitting: the rider's `paidHand` filter). The narrowing goes
+ * The draft moment, said for a hand that cost culture (Magisterial batch
+ * MG10: the rider's `paidHand` filter). The narrowing goes
  * inside the occasion's own phrase, as a family or a first does. A moment
  * missing here names no hand, so the filter is said in the parenthesis.
  */
 const PAID_HAND_OCCASION_WORDS: Partial<Record<WindfallOccasion, string>> = {
-  draftPassed: 'passing on an Order hand you paid culture for',
   cardDrafted: 'drafting a card from a hand you paid culture for',
 };
 
@@ -9051,11 +9043,10 @@ const CHARGE_PRICE_WORDS: Record<ChargeVerbName, string> = {
   foundReligion: 'founding a religion',
   plantHolySite: 'raising a further holy site',
   gainBelief: 'drawing another belief',
-  proclaim: 'a proclamation',
   healAdjacent: 'laying on hands',
   placeRelic: 'leaving a relic',
   purge: 'a purge',
-  buildMission: 'raising a mission',
+  openMission: 'opening a mission',
 };
 
 /**

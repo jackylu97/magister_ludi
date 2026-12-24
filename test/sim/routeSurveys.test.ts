@@ -303,7 +303,9 @@ describe('the bots choose the same commands with the surveys kept', () => {
   // 101 and 105 do.
   // The duel game moved to turn 97 on 2026-12-23, when the recordings were
   // rebuilt after the Reform: turn 81 sends no route now.
-  for (const [id, turn, turns] of [['six-duel', 97, 1], ['six-standard', 61, 1]] as const) {
+  // The standard game moved to turn 81 later the same day, after missions,
+  // the one-pool draft and friendships: turn 61 sends no route now.
+  for (const [id, turn, turns] of [['six-duel', 97, 1], ['six-standard', 81, 1]] as const) {
     it(`${id} from turn ${turn}, ${turns} turn(s)`, () => {
       const play = (on: boolean) =>
         keeping(on, () => {

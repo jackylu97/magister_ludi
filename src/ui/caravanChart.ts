@@ -49,7 +49,7 @@
 import { inkDistance, seatInks } from '../art/seatInks';
 import { hash3, hashUnit } from '../render3d/hash';
 import { type GameMap, NEIGHBOUR_SLOTS, getTileAt, neighbourTable, tileIndex } from '../sim/map';
-import { type GameState, capitalCityOf, playerById, realPlayers, tileOwnerField } from '../sim/state';
+import { type GameState, capitalCityOf, playerById, realPlayers, tileOwnerField, isBarbarian } from '../sim/state';
 import { isWaterTerrain } from '../sim/terrainData';
 import { HIDDEN, townKnownTo } from '../sim/visibility';
 import { atWar } from '../sim/wars';
@@ -182,7 +182,7 @@ export function ownershipAsSeen(state: GameState, seat: number): Int32Array {
     if (owner === null) continue;
     if (owner !== seat) {
       if (grid === undefined || (grid[index] ?? HIDDEN) === HIDDEN) continue;
-      if (playerById(state, owner)?.barbarian === true) continue;
+      if (isBarbarian(state, owner)) continue;
     }
     out[index] = owner;
   }
@@ -692,7 +692,7 @@ export function chartTowns(state: GameState, seat: number): ChartTown[] {
   for (const city of state.cities) {
     const mine = city.ownerId === seat;
     if (!townIsCharted(state, seat, city)) continue;
-    if (!mine && playerById(state, city.ownerId)?.barbarian === true) continue;
+    if (!mine && isBarbarian(state, city.ownerId)) continue;
     towns.push({
       id: city.id,
       col: city.col,
