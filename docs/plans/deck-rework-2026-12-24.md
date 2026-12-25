@@ -59,9 +59,9 @@ A new shape is a rule that the card code cannot express today. The other new and
 
 61 cards need a new shape, and some of them are built with Tiers 0 to II. Celebrating towns, projects, missions, friends, envoys and quests are parts of systems that already have a design. Each needs a reading for cards.
 
-### One question
+### A town that joins you through a quest
 
-**May an independent town join you through a quest?** The Magisterial Doctrine The Habsburg Marriages says: "When you complete a quest for an independent town you are the patron of, the town joins your empire." You ruled that these towns cannot be bought. This is not a purchase, but it is a second way to take one without a war. Recommendation: yes.
+The user, 2026-12-25: *"i think if it were to be a mechanic, it should happen early, as a new town in the late game is not very impactful."* So it is now a Tier I Doctrine, The Attalid Bequest: "When you complete a quest for an independent town you are the patron of, the town joins your empire." It is a proposal, not yet agreed.
 
 The older questions are closed. The common faith and the first Scientific placeholders were built with Tiers 0 to II. The placeholders of Tiers III and IV are still marked. The build will take the cards that fit today's rules first.
 
@@ -1219,7 +1219,7 @@ Of the 51 live Doctrines in these tiers, 34 stay, 11 change and 6 are cut. 13 ar
 
 Status: a proposal for review, 2026-12-25. The user: *"i think the tier 0-2 cards feel a lot more fun now. Could you do a proposed set of changes for tiers 3/4 like i did for 0-2?"* Do not build it before the user agrees.
 
-Of the 51 live Doctrines in these tiers, 28 stay, 14 change and 9 are cut. 13 are new, so there are 55. 23 of the new and changed ones need a new rule in the code. The builder must confirm each fit.
+Of the 51 live Doctrines in these tiers, 28 stay, 14 change and 9 are cut. 13 are new, so there are 55. One more new Doctrine, The Attalid Bequest, is for Tier I. 24 of all these new and changed ones need a new rule in the code. The builder must confirm each fit.
 
 - **The test** is the same as in section 10: break a rule, or commit the player to one direction. A plain yield for each of something is not enough.
 - **Few plain ones.** The Bardi and Peruzzi, Combined Arms and The Council of Ten stay as the general, strong ones.
@@ -1308,6 +1308,7 @@ Of the 51 live Doctrines in these tiers, 28 stay, 14 change and 9 are cut. 13 ar
 
 | Doctrine | Tier | Verdict | Today | Proposed | Builds | Why | Rule |
 |---|---|---|---|---|---|---|---|
+| The Attalid Bequest | I | New |  | When you complete a quest for an independent town you are the patron of, the town joins your empire. | the court | The user, 2026-12-25: a new town in the late game has little effect, so this belongs early. You lose the town's patron bonus and your envoys there, and you pay its authority. The last king of Pergamon left the kingdom to Rome in a will. | new |
 | The Council of Ten | III | Keep | You have two more Wildcard chairs. | The same text. | the council | One of the few plain, strong ones. | existing |
 | Scutage | III | Keep | Orders you hold but have not seated pay half their yields. You have one fewer Wildcard chair. | The same text. | the council |  | existing |
 | The Joyous Entries | III | New |  | Your towns that work a great-person work always celebrate a Festival. | great artists | Today an artist either acts, for a Festival, or lays a work. This joins the two halves of the build. The towns gain the effect only, not the culture paid at the end of a Festival. | new |
@@ -1318,5 +1319,5 @@ Of the 51 live Doctrines in these tiers, 28 stay, 14 change and 9 are cut. 13 ar
 | The Union of Lublin | IV | Keep | You also gain the abilities of the other two governments of your tier. | The same text. | the council |  | existing |
 | The Escorial | IV | Keep | Completing a wonder gives you a free great-person draft. | The same text. | the great capital |  | existing |
 | The Kitabkhana | IV | Change | Spending a great person grants 200 renown for each age you have reached. | Your capital also gains the yields of every great-person work your other towns work. | great artists, the great capital | Great people paid for more great people. Now you lay works everywhere, and the capital copies them all. | new |
-| The Habsburg Marriages | IV | New |  | When you complete a quest for an independent town you are the patron of, the town joins your empire. | the court | You grow without a war or a settler. You lose the town's patron bonus and your envoys there, and you pay its authority. | new |
+| The Concert of Europe | IV | New |  | You also gain the patron bonus of every independent town whose patron is your ally. | the court | You want strong allies who win towns of their own. It replaces The Habsburg Marriages, whose idea moved to Tier I. | new |
 | The Gobelins | IV | Cut | +10% to Great Work points sent by your towns per hex carrying a great person's work in your borders (at most +50%). |  | great artists | A percentage with a limit, on the Great Work only. The Kitabkhana keeps this build. |  |
