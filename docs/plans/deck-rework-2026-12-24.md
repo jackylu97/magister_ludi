@@ -1,22 +1,22 @@
 # The deck rework, 2026-12-24
 
-Status: a proposal for review. Nothing here is built. The rules are in `docs/card-design.md`.
+Status: Tiers 0 to II and the Doctrines of Tiers I and II are approved to build (2026-12-24). Tiers III and IV are still a proposal. The rules are in `docs/card-design.md`.
 
-The list covers every live Order of the small set. Doctrines are not in it. All numbers are first numbers for a playtest.
+The list covers every live Order of the small set. Section 10 holds the Doctrines of Tiers I and II. All numbers are first numbers for a playtest.
 
 ## 1. Totals
 
 | Verdict | Cards |
 |---|---|
-| Keep as today | 307 |
-| Change | 114 |
-| Cut | 61 |
+| Keep as today | 220 |
+| Change | 178 |
+| Cut | 84 |
 | Move to the no-deck pool | 7 |
 | **Live today** | **489** |
-| New | 130 |
-| **Live after the rework** | **558** |
+| New | 144 |
+| **Live after the rework** | **549** |
 
-Of the 114 changes, 38 change the text. The others change only the tier, the rarity, the deck or the name.
+Of the 178 changes, 45 have only a lower number and 13 have only a higher number (some also move tier or rarity), 57 have a new text, and 63 change only the tier, the rarity, the deck or the name.
 
 ### New shapes needed
 
@@ -29,23 +29,33 @@ A new shape is a rule that the card code cannot express today. The other new and
 | Holding a project | 5 | No moment, count or multiplier reads a finished Symposium or Festival, by name. The finish of a project must become a moment that cards can read. |
 | Missions abroad | 3 | No count reads "towns abroad that hold my mission". The missions build stores the fact. |
 | Friends and allies | 3 | No count reads the empires you are friends with, or your allies. The nearest count reads trade deals. |
-| Envoys and patronage | 3 | No count reads your envoys, or the independent towns you are the patron of. |
-| Your main luxury | 2 | Nothing finds the luxury you hold the most copies of. It needs one reading, used as a hex condition and as a count. |
+| Envoys and patronage | 6 | No count reads your envoys, or the independent towns you are the patron of. No trade route condition reads patronage. A card cannot change what an envoy counts for, or make a patron's town send a unit. |
+| A trade route in wartime | 1 | A route to an empire ends when war starts with it. |
+| Slow ground inside your borders | 1 | The cost of a step does not read whose land the hex is on. |
+| Sight of every camp | 1 | No card changes what a seat sees of barbarian camps. |
+| Town strength from a count | 1 | Town strength from a card is a flat number. It cannot grow with the cards you have seated. |
+| Your main luxury | 1 | Nothing finds the luxury you hold the most copies of. It needs one reading, used as a hex condition and as a count. |
 | The best town | 2 | No city scope means "the town that holds the most buildings of this kind". |
 | Part of one yield as another, on a place | 2 | A share of a yield exists for a town. It does not exist for one hex or for one kind of building. |
-| Units outside your borders | 2 | No count or goal reads where your units stand. |
+| Units outside your borders | 1 | No count or goal reads where your units stand. |
 | A quest completed | 2 | A finished quest of an independent town is not a moment that cards can read. |
-| A new place to start a trade route | 1 | A trade route starts in your own town. The rule must accept a town that holds your trading post. |
+| Ranks in a garrison | 2 | A count of garrisoned units exists. It does not count the ranks they hold. |
+| Garrisoned towns nearby | 1 | A count of your towns in range exists. It does not ask for a garrison. |
+| Religious pressure | 1 | No count reads the pressure that a town feels from one religion. |
+| A bought unit | 1 | A unit does not remember that you bought it. It needs a lasting mark, as a bought building has, and a movement bonus that reads the mark only while the card is seated. |
 | Longer celebrations | 1 | The ten turns of a project's effect are fixed. A rule must change the length. |
 | A share of an ally's yields | 1 | A share reads your own yields only. |
 | Alliances that pay twice | 1 | Alliance pay does not go through the card multipliers. |
+| A discovery or a meeting as a goal | 2 | A commission's goal cannot count claimed discoveries, or the empires you have met. |
+| A chance | 1 | Blood Brothers changes every barbarian you kill today. The rule needs a chance, drawn from the game's own seeded random numbers. |
+| A building of two kinds | 1 | A building has one category. The House of Measures needs two, so that cards for science buildings and cards for gold buildings both read it. |
 
-40 cards need a new shape. Celebrating towns, projects, missions, friends, envoys and quests are parts of systems that already have a design. Each needs a reading for cards.
+53 cards need a new shape. Celebrating towns, projects, missions, friends, envoys and quests are parts of systems that already have a design. Each needs a reading for cards.
 
 ### Three questions
 
 1. **Is "the common faith" the fourth Devotion build?** You convert your own towns, and faith buildings then raise happiness and authority. You have not confirmed it. Recommendation: yes. If no, its cards in section 6 need a new purpose.
-2. **Do the twelve Scientific placeholders go in?** You asked for them to review, and you have not ruled on them. This list includes all twelve and marks each one. Two of them change: The Book of Ingenious Devices ("Academies gain production equal to half their science.") becomes a common, and The Annals of the School ("+2 culture in your capital for each Symposium you have held this game.") moves to Tier IV and pays +4. Recommendation: yes.
+2. **Do the twelve Scientific placeholders go in?** You asked for them to review, and you have not ruled on them. This list includes all twelve and marks each one. Two of them change: The Book of Ingenious Devices ("Academies gain production equal to half their science.") becomes a common, and The Annals of the School ("+2 culture in your capital for each Symposium you have held this game.") moves to Tier IV and pays +8. Recommendation: yes.
 3. **Do we build in two stages?** Stage one is the cuts, the moves, the changes and the new cards that fit today's code. Stage two is the cards that need a new shape. Recommendation: yes. You can then playtest the new pool sizes first.
 
 ### Pool sizes after the rework
@@ -54,14 +64,14 @@ Each cell is common / uncommon / rare. The target is 10 / 6 / 2 in Tier III and 
 
 | Pool | 0 | I | II | III | IV | Great Work |
 |---|---|---|---|---|---|---|
-| Commerce | 6 / 3 / 1 | 8 / 4 / 1 | 8 / 4 / 1 | 10 / 6 / 2 | 6 / 4 / 2 | 1 / 0 / 0 |
-| Scientific | 6 / 3 / 1 | 8 / 4 / 1 | 9 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 | 1 / 0 / 0 |
-| Expansionist | 7 / 3 / 1 | 9 / 5 / 1 | 9 / 5 / 2 | 10 / 6 / 2 | 6 / 5 / 2 | 1 / 0 / 0 |
-| Dominion | 7 / 3 / 1 | 8 / 4 / 1 | 8 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 | 1 / 0 / 0 |
-| Devotion | 8 / 2 / 1 | 12 / 5 / 1 | 9 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 | 1 / 0 / 0 |
-| Magisterial | 6 / 3 / 1 | 8 / 4 / 1 | 8 / 5 / 1 | 10 / 6 / 3 | 6 / 4 / 2 | 1 / 0 / 0 |
+| Commerce | 6 / 3 / 1 | 8 / 3 / 1 | 9 / 6 / 1 | 10 / 6 / 2 | 6 / 4 / 2 | 1 / 0 / 0 |
+| Scientific | 5 / 3 / 1 | 8 / 5 / 1 | 9 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 | 1 / 0 / 0 |
+| Expansionist | 6 / 3 / 1 | 10 / 5 / 1 | 9 / 5 / 2 | 10 / 6 / 2 | 6 / 5 / 2 | 1 / 0 / 0 |
+| Dominion | 7 / 3 / 1 | 7 / 4 / 1 | 8 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 | 1 / 0 / 0 |
+| Devotion | 8 / 2 / 1 | 10 / 5 / 1 | 9 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 | 1 / 0 / 0 |
+| Magisterial | 6 / 3 / 1 | 8 / 3 / 2 | 8 / 5 / 1 | 10 / 6 / 3 | 6 / 4 / 2 | 1 / 0 / 0 |
 | No deck | 8 / 0 / 0 | 6 / 5 / 0 | 7 / 4 / 0 | 4 / 4 / 2 | 3 / 2 / 4 | 1 / 0 / 0 |
-| Shared by two decks | 4 / 0 / 0 | 10 / 9 / 1 | 8 / 26 / 4 | 0 / 12 / 10 | 0 / 1 / 0 | 0 / 0 / 0 |
+| Shared by two decks | 3 / 0 / 0 | 7 / 8 / 1 | 9 / 22 / 4 | 0 / 12 / 10 | 0 / 1 / 0 | 0 / 0 / 0 |
 
 Two pools are one card over the target: Magisterial has three rares in Tier III, and Expansionist has five uncommons in Tier IV. The shared cards are heavy in uncommons in Tier II. The hand rolls the rarity first, so this does not make uncommons more frequent.
 
@@ -72,11 +82,105 @@ Two pools are one card over the target: Magisterial has three rares in Tier III,
 - A yield that grows by a percentage starts in Tier III.
 - No new card has a cap. These live cards have a limit today, and they keep it until you say otherwise:
   - The Imperial Highways: "+3% to Great Work points sent by your towns per connected town (at most +45%)."
-  - The Pacified Marches: "+1 authority and +5 culture for each barbarian camp you have cleared, at most +8 and +40."
   - The Marshalate: "Your great generals' aura gives +1 more strength for each great general you have gained this game, at most +5."
   - The Brick Kilns: "Gains +1 science and +1 gold for your empire each time you finish a building, at most +20."
   - The Votive Accounts: "Starts at +2 culture and +2 faith for your empire. Gains +1 of each every time you buy something with gold or faith, or start a rite, at most +20."
   - The New Code: "Capturing a city deals you a free Order hand, at most once every ten turns."
+
+## 1a. Power by tier (third version, after your second targets)
+
+Your targets, 2026-12-24:
+
+- First: *"lets target ~4 yields in tier 0, 10 in tier 1, keep tier 2 the same, and then tone down tier 3 and 4"*
+- Then: *"lets raise tier 2 to about 18, tier 3 can go up to 65, tier 4 can go up to 200"*
+
+The lists below already hold these numbers. This version reads your number for a tier as the pay of a middle card in an empire that suits it. A common pays less and a rare pays more.
+
+| Tier | An empire makes | A card pays today | Second version | Now | Target: common / uncommon / rare |
+|---|---|---|---|---|---|
+| 0 | about 40 (measured in October) | 7 | 5 | 7 | 4 / 5 / 8 |
+| I | 80 | 6 | 9 for a plain yield card, 7 with every other kind | the same | 10 / 11 / 13 |
+| II | 275 | 16 | 13 | 17 | 16 / 22 / 30 |
+| III | 1,030 | 93 | 38 | 61 | 45 / 60 / 85 |
+| IV | 3,000 and more | 370 | 135 | 188 | 100 / 180 / 300 |
+
+**How the estimate was made.** The recorded test games hold saved positions. For 68 empires in them, the game's own card ledger gave the yields that each live card would add each turn. All six yields count the same. The table shows the pay in an empire that suits the card, near the top of the empires measured. The new pay is today's pay multiplied by the change in the text. Where a card's rule also changed, the new pay is a judgement.
+
+**Limits of the estimate.**
+
+- Bots played all 68 empires, and only one had reached Tier IV. The Tier IV row also uses the largest Tier III empires, so it is the least certain.
+- Tier 0 cards were measured on Tier I empires. At Tier 0 the empire is smaller, so they pay less in play.
+- The new cards were not measured. Their numbers come from what the 68 empires hold.
+- In Tier I, cards that give happiness or authority, and cards that start small and grow, pay fewer yields when drafted. They are why the full Tier I figure is 7.
+
+**What changed since today's game.**
+
+- Tier 0: a middle card pays about the same as today, after your comments. A few cards are lower.
+- Tier I: plain yield cards are higher. Cards that pay for every Order, garrison or resource are a little lower, because they already paid 15 or more.
+- Tier II: close to today's game. Most cards return to today's number. Three weak ones are higher: The Tax Rolls ("Each town gains +2 gold for every three citizens."), The Tea Horse Road ("Your trade routes give +2 gold and +1 culture for every six hexes they travel.") and The University Roads ("Your trade routes pay their origin +1 science for every two citizens of the origin.").
+- Tier III: about a third lower.
+- Tier IV: about half.
+- The Money Lenders stays as you ruled.
+- Governments, beliefs and buildings are not in this pass. Doctrines of Tiers I and II are in section 10.
+
+**Changes in Tier I that follow from the new Tier II.**
+
+- The Peddlers drops to "Each town gains +1 gold, and +1 gold more for every two citizens." With +2 gold it beat The Tax Rolls in Tier II.
+- Four cards stay below 10 (The Census, The Livery Halls, The Road Towns and The Royal Estates), because each would match a Tier II card with the same job.
+
+**Your page comments, folded in on 2026-12-24.**
+
+- The Packed Saddles is out. Commission: The Road to Punt takes its place: "Goal: claim three discoveries. Reward: you may run one more trade route."
+- Travellers' Letters pays "+2 science for each empire you have met" in your capital.
+- The Weights of the Agora pays "+2 gold for each building" in your capital.
+- The Counting Boards becomes "Completing a technology grants 15 production in your capital."
+- The Hill Schools is out. The Trainers' Charter takes its place, with the Palaestra. A later comment moved it to Tier I and added +2 science.
+- The Elders' Lore became The Craftsmen's Lore. The City Engineers has now taken its place.
+- The Proceedings gains +3 science for each Symposium held while it is seated.
+- The Measurers' Charter is new, with the House of Measures: +5 gold, your gold buys 30% more in its town, and it counts as a science building and a gold building.
+
+**Your second page comments, on Tier 0.**
+
+- Moved to Tier I: The Trainers' Charter, The Transhumance, and The Country Fair, which keeps today's text.
+- New: Commission: The Three Shrines ("Goal: build three Shrines. Reward: faith buildings give +1 food and +1 production.") and Commission: The First Embassy ("Goal: meet another empire. Reward: 150 gold.").
+- Cut: The Purification and The Prytaneion.
+- Not added: a Tier 0 card for faster settlers. The Land Hunger (Tier I) already does that job, and it stays as it is today: "Towns build settlers 50% faster. Your gold buys 50% more settlers."
+- Back to the higher number: Sword and Plough, The Calling, The Monument Masons and The Ancestral Hall. For the last three, your comment was "keep as is", which means "do not lower it".
+- New number or text: Granary Levies (8 production), The Scribes (now The Barley Rations, "Every town gains +2 food."), The Captured Arms (+1 culture as well), Blood Brothers (a 50% chance), The Oracle's Leave (workers too) and The Twelve Tables (+1 production and +1 gold for each seated card).
+- The Temple Workshops (Tier I) rises to "Faith buildings give +2 food and +2 production each." Commission: The Three Shrines pays its old number for good and needs no chair.
+
+**Your third page comments, on Tier I.**
+
+- Cut: The Sky Watchers, The Division of Spoils, The Foreign Gods, The Blessing of the House, The Priest-Astronomers, The Barbarian Frontier, The Temple Guard and The Founding Sacrifice.
+- Moved to Tier II: The Waystations and The Incense Road.
+- Back to today's text: The Aediles, Martial Law, The Captive Craftsmen and The Gathering Host.
+- Higher number: The Metropolis ("Your capital gains +2 food and +2 production for each of your towns of 9 or fewer citizens."), The Encyclopedia (+3 science to start, and +3 each time).
+- New text: The Nest Egg, The Surveyors' Charter, The Daughter Towns (six hexes), The Grain Census, The Transhumance, Commission: The Border Watch, The Pacified Marches (no cap), The Sword of State, Field Academies, The Rogations, Commission: The Lectisternium, The Octave and Commission: The Eighth Wonder.
+- New rarity: Commission: The Roll of the Senate is a rare.
+- The Nest Egg pays +2 culture for each building you have bought, so two later cards rise above it. The Cloth Halls (Tier III) pays +2 science and +1 culture for each, and The Auction Rooms (Tier IV) pays +2 production and +2 culture for each.
+
+**Your first page comments on Tier II.**
+
+- Commission: The Champagne Fairs asks for 100 yields a turn from trade routes, not 80.
+- The Army Contractors becomes "Your gold buys 100% more melee units. While this card is seated, units you have bought have +1 movement."
+- The Merchant Adventurers becomes "Your trade routes to an independent town you are the patron of pay their origin +3 food and +3 production." It is now an uncommon, so Commerce has no rare of its own in Tier II.
+
+**Your second page comments on Tier II.**
+
+- Cut: The Prize Courts, The Medici Stipends, The Stone Yards, The Training Cadre, The House of Translation and Veteran Colonies.
+- New: The Datini Ledgers, The Factors' Reports and The Burghal Hidage.
+- Back to today's effect: The Latifundia and The Living Hymnal.
+- New text or number: The Tea Horse Road, The Patrons' Quarter, The Monopoly, The Blast Furnaces, The Engineers' Drawings, The Paper-Makers' Charter, The Vici, The Village Headmen, The Colonists, The Daughter Towns, Commission: The Punitive Expedition, Commission: The Winter Quarters, Commission: Take the City, The Soldier-Scholars, Pentecost and The Honoured Dead.
+- The Datini Ledgers is the Tier II rare of Commerce.
+
+Two cards rose earlier, and they keep the higher numbers. The Drill Books (Tier II) becomes "Military buildings give +3 science and +2 production." The Powder Mills (Tier III) becomes "Military and defensive buildings give +3 science and +2 production."
+
+**The utility cards.** Twelve cards change what you can do instead of adding yields. Ten are Military, because most governments have a Military chair and most decks had little to seat there. Eleven take the place of a plain yield card. The Field Surgeons takes the place that The Training Cadre left.
+
+**Watch in the playtest.**
+
+- Some cards in Tiers III and IV pay well above their target in the largest empires. Examples: The Silk Caravans ("Your trade routes pay +1 gold for every three different luxuries you hold.") at about 100, and The Palace Quarter ("The buildings in your capital yield 40% more.") at about 325.
+- Yields in Tiers III and IV are lower than today, so the late game is slower. The Projection may start later unless technology costs also fall.
 
 ## 2. Commerce
 
@@ -91,41 +195,48 @@ The four builds:
 
 | | 0 | I | II | III | IV |
 |---|---|---|---|---|---|
-| After (common / uncommon / rare) | 6 / 3 / 1 | 8 / 4 / 1 | 8 / 4 / 1 | 10 / 6 / 2 | 6 / 4 / 2 |
+| After (common / uncommon / rare) | 6 / 3 / 1 | 8 / 3 / 1 | 9 / 6 / 1 | 10 / 6 / 2 | 6 / 4 / 2 |
 | Target | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | 10 / 6 / 2 | 6 / 4 / 2 |
 
-### New cards (23)
+### New cards (26)
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
+| The Neutral Flag | III common | Military | Your trade routes continue during a war. | trading posts. A utility card | NEW SHAPE: a trade route in wartime |
+| The Caravan Escorts | I common | Military | Your caravans cannot be plundered, and your trade routes reach 4 hexes further. | trading posts. A utility card | existing |
+| The Factors' Reports | II common | Economic | Each town holding your trading post gives you +3 science. | trading posts. Your comment: a new card | existing |
+| The Datini Ledgers | II rare | Economic | Gains +2 science and +2 culture in your capital each time you buy something with gold. | the purse. Your comment: a new card that grows with no cap | existing |
 | The Bargain Tables | 0 common | Civic | Buying a unit or a building grants 10 culture. | the purse | existing |
 | The Cargo Seals | 0 common | Economic | Improved luxury hexes gain +2 gold. | luxury estates | existing |
-| The Packed Saddles | 0 common | Economic | Your trade routes may run 25% further. | trading posts | existing |
+| Commission: The Road to Punt | 0 common | Wildcard | Goal: claim three discoveries. Reward: you may run one more trade route. | trading posts. Your comment: it replaces The Packed Saddles ("Your trade routes may run 25% further.") | NEW SHAPE: a discovery or a meeting as a goal |
 | The Stall Rents | 0 common | Economic | Finishing a building grants 10 gold. | market towns | existing |
 | The Clearing of the Groves | 0 uncommon | Economic | Improving a luxury hex grants 25 gold and 10 culture. | luxury estates | existing |
-| The Weights of the Agora | 0 uncommon | Economic | Your capital gains +1 gold and +1 culture for each building it holds. | market towns | existing |
+| The Weights of the Agora <!-- was: Your capital gains +1 gold and +1 culture for each building it holds. --> | 0 uncommon | Economic | Your capital gains +2 gold for each building it holds. | market towns | existing |
 | The Open Tab | 0 rare | Economic | You may buy with gold you do not have, down to a debt of 100 gold. | the purse | existing |
 | The Quartermasters' Contracts | II common | Economic | Buying a building grants its town 25 food and 25 production. | the purse | existing |
-| The Merchant Adventurers | II rare | Wildcard | You may start trade routes from any town that holds your trading post. | trading posts | NEW SHAPE: a new place to start a trade route |
-| The Caravan Cooks | III common | Economic | Your trade routes pay their origin +5 food and +5 production. | trading posts | existing |
+| The Merchant Adventurers | II uncommon | Economic | Your trade routes to an independent town you are the patron of pay their origin +3 food and +3 production. | trading posts. Your comment: this text replaces trade routes that start from your trading posts abroad. It breaks no rule, so it is an uncommon and not a rare | NEW SHAPE: envoys and patronage |
+| The Caravan Cooks <!-- was: Your trade routes pay their origin +5 food and +5 production. --> | III common | Economic | Your trade routes pay their origin +4 food and +3 production. | trading posts | existing |
 | The Damask Looms | III common | Economic | Your empire gains +4 gold and +2 science for each extra copy of a luxury you hold. | luxury estates | existing |
 | The Exchange Floors | III common | Economic | Gold buildings give +4 production. | market towns | existing |
 | The Mercers' Chapels | III common | Civic | Gold buildings give +3 culture and +1 happiness. | market towns | existing |
 | The Paiza | III common | Economic | Your trade routes of 12 or more hexes pay +6 gold and +4 science. | trading posts | existing |
 | The Provisioners | III common | Economic | Buying a building grants its town food equal to a fifth of the gold paid. | the purse | existing |
 | The Sugar Estates | III common | Economic | Improved luxury hexes gain +3 food and +3 production. | luxury estates | existing |
-| The Weigh Houses | III common | Economic | Towns with a Market gain +6 gold and +4 food. | market towns | existing |
-| The Auction Rooms | IV common | Economic | Your capital gains +4 production and +4 culture for each building you have bought. | the purse | existing |
-| The Company Ships | IV common | Economic | Your trade routes pay +8 gold and +5 culture. | trading posts | existing |
+| The Auction Rooms <!-- was: Your capital gains +4 production and +4 culture for each building you have bought. --> | IV common | Economic | Your capital gains +2 production and +2 culture for each building you have bought. | the purse | existing |
+| The Company Ships <!-- was: Your trade routes pay +8 gold and +5 culture. --> | IV common | Economic | Your trade routes pay +4 gold and +3 culture. | trading posts | existing |
 | The Factors | IV common | Civic | Each town that holds your trading post gives your empire +4 science and +4 food. | trading posts | existing |
 | The Great Estates | IV common | Economic | Improved luxury hexes gain +6 gold and +4 science. | luxury estates | existing |
-| The Joint-Stock Houses | IV common | Economic | Gold buildings give +8 production. | market towns | existing |
+| The Joint-Stock Houses <!-- was: Gold buildings give +8 production. --> | IV common | Economic | Gold buildings give +6 production. | market towns | existing |
 | The Plantation Isles | IV uncommon | Economic | Your capital gains +4% gold and +4% production for each copy you hold of the luxury you hold most of. | luxury estates | NEW SHAPE: your main luxury |
 
-### Changes (14)
+### Changes (25)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
+| The Monopoly <!-- id:theMonopoly --> | III rare → III uncommon | For each luxury that only you hold, every town gains +5 gold and +3 culture. | For each luxury that only you hold, your capital gains +15 gold and +10 culture. | It paid every town. Now it pays one place. Your comment said that +10 gold and +6 culture was too weak, so the number is higher. |
+| The Latifundia <!-- id:theLatifundia --> | III uncommon → III rare | Improved luxury hexes pay twice their yields. | The same text. | Your comment: keep the original text. It is a rare, because it doubles every luxury hex. |
+| Commission: The Champagne Fairs <!-- id:commissionTheChampagneFairs --> | II uncommon | Goal: have your trade routes pay you 80 yields a turn in total. Reward: you may run 3 more trade routes. | Goal: have your trade routes pay you 100 yields a turn in total. Reward: you may run 3 more trade routes. | Your comment. |
+| The Waystations <!-- id:theWaystations --> | I uncommon → II uncommon | Workers may build one waystation in each town, on a road: +2 gold, +1 science and +1 culture. Each of your trade routes that passes it gains the yields of its hex. | The same text. | Your comment. |
 | The Nest Egg <!-- id:smallTheNestEgg --> | I common | Your capital gains +1 culture for every 40 gold in your treasury. | Your capital gains +2 culture for each building you have bought. | Saving gold is one rare side road now. This card moves to buying. |
 | The Tenant Farms <!-- id:theTenantFarms --> | I uncommon → I common | An improved luxury hex gains +1 gold for each improved hex beside it. | The same text. | A plain support card for estates. The tier needs commons. |
 | The Aerarium <!-- id:theAerarium --> | II common | +1 happiness for every 150 gold in your treasury. | Gold buildings give +1 happiness. | It read the treasury. Market towns need happiness to grow. |
@@ -133,18 +244,26 @@ The four builds:
 | The Putting-Out Houses <!-- id:thePuttingOutHouses --> | II uncommon → II common | Improved luxury hexes gain +1 science for each gold building in their town. | The same text. | It works alone and supports two builds, so it is a common. |
 | Civic Receipts <!-- id:smallCivicReceipts --> | III uncommon → III common | Buying a building grants science and culture equal to 15% of the gold or faith paid. | The same text. | A plain payment for buying. The tier needs commons. |
 | The Scholars' Roads <!-- id:smallTheScholarsRoads --> | III common | A trade route to a town that holds your trading post pays twice its science and culture. | Your trade routes to a town that holds your trading post pay +4 science and +4 culture. | A doubler becomes a plain number. It no longer needs other route cards first. |
-| The Cloth Halls <!-- id:smallTheClothHalls --> | III rare → III uncommon | Your empire gains +2 science and +2 culture for each building you have bought this game. | The same text. | It rewards one build and breaks no rule, so it is an uncommon. |
-| The Monopoly <!-- id:theMonopoly --> | III rare → III uncommon | For each luxury that only you hold, every town gains +5 gold and +3 culture. | For each luxury that only you hold, your capital gains +15 gold and +10 culture. | It paid every town. Now it pays one place. |
-| The Latifundia <!-- id:theLatifundia --> | III uncommon → III rare | Improved luxury hexes pay twice their yields. | Improved hexes of the luxury you hold most of pay three times their yields. | A doubler for every luxury becomes a reward for copies of one. NEW SHAPE: your main luxury. |
-| Money at Work <!-- id:moneyAtWork --> | IV rare → IV common | Each town gains +1 science for every 4 gold it makes each turn. | Each town gains +1 science for every 6 gold it makes each turn. | Plain and useful to many. A smaller rate suits a common. |
+| The Cloth Halls <!-- id:smallTheClothHalls --> | III rare → III uncommon | Your empire gains +2 science and +2 culture for each building you have bought this game. | Your empire gains +2 science and +1 culture for each building you have bought this game. | Lower number. It rewards one build and breaks no rule, so it is an uncommon. |
+| Money at Work <!-- id:moneyAtWork --> <!-- was: Each town gains +1 science for every 6 gold it makes each turn. --> | IV rare → IV common | Each town gains +1 science for every 4 gold it makes each turn. | Each town gains +1 science for every 12 gold it makes each turn. | Plain and useful to many. A smaller rate suits a common. |
 | The Arte di Calimala <!-- id:theArteDiCalimala --> | IV rare → IV uncommon | Your gold buildings count twice for your cards. | Your gold buildings count three times for your cards in the town that holds the most of them. | A doubler for every town becomes a reward for one great market. NEW SHAPE: the best town. |
-| The Spice Exchange <!-- id:smallTheSpiceExchange --> | III rare → IV uncommon | Every city gains +2% science and +2% culture for each different luxury you hold. | Your capital gains +4% science and +4% culture for each different luxury you hold. | It paid every town. It is now the late payoff for different luxuries. |
+| The Spice Exchange <!-- id:smallTheSpiceExchange --> <!-- was: Your capital gains +4% science and +4% culture for each different luxury you hold. --> | III rare → IV uncommon | Every city gains +2% science and +2% culture for each different luxury you hold. | Your capital gains +5% science and +5% culture for each different luxury you hold. | It paid every town. It is now the late payoff for different luxuries. |
 | The World's Fair <!-- id:theWorldsFair --> | IV rare → IV uncommon | Goal: trade with four empires. Reward: your trade routes to other empires pay twice as much. | The same text. | A commission that points to one build, so it is an uncommon. |
+| Travellers' Letters <!-- id:travellersLetters --> | 0 common | Your capital gains +2 science and +2 culture for each empire you have met. | Your capital gains +2 science for each empire you have met. | Lower number. It keeps its job: trading posts. |
+| The Dye Works <!-- id:theDyeWorks --> | I common | Improved luxury hexes gain +2 culture. | Improved luxury hexes gain +2 culture and +1 gold. | Higher number. It keeps its job: luxury estates. |
+| The Peddlers <!-- id:thePeddlers --> | I common | Each town gains +1 gold for every two citizens. | Each town gains +1 gold, and +1 gold more for every two citizens. | Higher number. It keeps its job: market towns. |
+| The Salt Road <!-- id:theSaltRoad --> | II common | Your trade routes pay their origin +3 food and +2 production. | Your trade routes pay their origin +2 food and +2 production. | Lower number. It keeps its job: trading posts. |
+| The Tea Horse Road <!-- id:theTeaHorseRoad --> | II common | Your trade routes give +1 gold and +1 culture for every six hexes they travel. | Your trade routes give +2 gold and +1 culture for every six hexes they travel. | Higher number. It keeps its job: trading posts. |
+| The Bills of Exchange <!-- id:theBillsOfExchange --> | III uncommon | Buying anything with gold returns 30% of the gold paid, 5 turns later. | Buying anything with gold returns 25% of the gold paid, 5 turns later. | Lower number. It keeps its job: the purse. |
+| The Feitorias <!-- id:theFeitorias --> | III uncommon | Each town holding your trading post gives you +1 science and +1 culture for every two of its citizens. | Each town holding your trading post gives you +1 science and +1 culture for every four of its citizens. | Lower number. It keeps its job: trading posts. |
+| The Rialto <!-- id:theRialto --> | III uncommon | Towns with three or more gold buildings gain +25% gold and +25% science. | Towns with three or more gold buildings gain +18% gold and +18% science. | Lower number. It keeps its job: market towns. |
+| The Silk Caravans <!-- id:theSilkCaravans --> | III uncommon | Your trade routes pay +1 gold and +1 culture for each different luxury you hold. | Your trade routes pay +1 gold for every three different luxuries you hold. | Lower number. It keeps its job: trading posts. |
 
-### Cuts (9)
+### Cuts (10)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
+| The Emporia <!-- id:smallTheEmporia --> | I common | Hexes with a resource gain +1 food and +1 gold. | any build. The Caravan Escorts takes its place. |
 | The Tally Sticks <!-- id:theTallySticks --> | I common | Founding a town grants 40 gold. | Founding towns is the Expansionist's work, and it points to none of the four builds. |
 | The Amber Road <!-- id:theAmberRoad --> | I uncommon | Every town gains +1 gold for each different luxury you hold. | It pays a number from the whole empire again in every town. Salt Tithes (+2 gold and +2 science for each different luxury you have improved) does the same job once. |
 | The Grain Banks <!-- id:theGrainBanks --> | I uncommon | When a town with a Granary grows, gain 15 gold. | It reads Granaries and growth, which none of the four builds asks for. |
@@ -161,36 +280,24 @@ The four builds:
 |---|---|---|---|
 | The Gilded Scaffold <!-- id:theGildedScaffold --> | III rare | You may buy world wonders with gold. | A general wonder card. |
 
-### Keep (30)
+### Keep (18)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
 | Market Day <!-- id:marketDay --> | 0 common | Your capital gains +1 gold for every citizen. | any build |
-| Travellers' Letters <!-- id:travellersLetters --> | 0 common | Your capital gains +2 science and +2 culture for each empire you have met. | trading posts |
 | The Pathfinders' Company <!-- id:thePathfindersCompany --> | 0 uncommon | Scouts gain +1 sight and +1 movement. | trading posts |
 | Salt Tithes <!-- id:smallCommerceSaltTithes --> | I common | +2 gold and +2 science for each different luxury you have improved. | trading posts |
-| The Dye Works <!-- id:theDyeWorks --> | I common | Improved luxury hexes gain +2 culture. | luxury estates |
-| The Emporia <!-- id:smallTheEmporia --> | I common | Hexes with a resource gain +1 food and +1 gold. | any build |
 | The Estate Lands <!-- id:smallTheEstateLands --> | I common | Improving a luxury hex claims the unowned hexes beside it. | luxury estates |
 | The Livery Halls <!-- id:theLiveryHalls --> | I common | Gold buildings provide +2 culture. | market towns |
-| The Peddlers <!-- id:thePeddlers --> | I common | Each town gains +1 gold for every two citizens. | market towns |
 | Commission: The Civic Benefactors <!-- id:commissionTheCivicBenefactors --> | I uncommon | Goal: spend 800 gold buying buildings. Reward: each building you have bought gives +1 food and +1 production. | the purse |
 | The First Caravan <!-- id:smallTheFirstCaravan --> | I uncommon | On draft: gain a caravan, and room for one more trade route. | trading posts |
 | The Planters' Charter <!-- id:thePlantersCharter --> | I uncommon | Unlocks the Plantation House, a building you buy with gold. The building gives +2 gold on each luxury resource its town owns, and lets you run one more trade route. | luxury estates |
-| The Waystations <!-- id:theWaystations --> | I uncommon | Workers may build one waystation in each town, on a road: +2 gold, +1 science and +1 culture. Each of your trade routes that passes it gains the yields of its hex. | trading posts |
 | The Open Market <!-- id:smallCommerceOpenMarket --> | I rare | Your gold buys 25% more. | the purse |
 | Commercial Education <!-- id:smallCommercialEducation --> | II common | Gold buildings provide +3 science. | market towns |
 | The Monsoon Fleets <!-- id:theMonsoonFleets --> | II common | Your sea trade routes pay +3 gold and +3 science. | trading posts |
-| The Salt Road <!-- id:theSaltRoad --> | II common | Your trade routes pay their origin +3 food and +2 production. | trading posts |
-| The Tea Horse Road <!-- id:theTeaHorseRoad --> | II common | Your trade routes give +1 gold and +1 culture for every six hexes they travel. | trading posts |
-| Commission: The Champagne Fairs <!-- id:commissionTheChampagneFairs --> | II uncommon | Goal: have your trade routes pay you 80 yields a turn in total. Reward: you may run 3 more trade routes. | trading posts |
 | Commission: The Hanse Towns <!-- id:commissionTheHanseTowns --> | II uncommon | Goal: hold a Market in six towns. Reward: a great merchant, and each Market gives +2 culture. | market towns |
 | Private Patronage <!-- id:smallPrivatePatronage --> | II uncommon | Buying a building grants every town +2 gold and +2 science for ten turns. | the purse |
 | The Entrepôt <!-- id:theEntrepot --> | II uncommon | Improved luxury hexes beside a customs house gain +3 gold and +2 culture. | luxury estates |
-| The Bills of Exchange <!-- id:theBillsOfExchange --> | III uncommon | Buying anything with gold returns 30% of the gold paid, 5 turns later. | the purse |
-| The Feitorias <!-- id:theFeitorias --> | III uncommon | Each town holding your trading post gives you +1 science and +1 culture for every two of its citizens. | trading posts |
-| The Rialto <!-- id:theRialto --> | III uncommon | Towns with three or more gold buildings gain +25% gold and +25% science. | market towns |
-| The Silk Caravans <!-- id:theSilkCaravans --> | III uncommon | Your trade routes pay +1 gold and +1 culture for each different luxury you hold. | trading posts |
 | Merchant Princes <!-- id:merchantPrinces --> | III rare | You may buy great-person drafts with gold. | the purse |
 | The Double Entry <!-- id:theDoubleEntry --> | IV rare | Cards that pay when you buy something pay twice. | the purse |
 | The Money Lenders <!-- id:theMoneyLenders --> | IV rare | Earn interest equal to 4% of your treasury each turn, with no cap. | the purse |
@@ -209,27 +316,29 @@ The four builds:
 
 | | 0 | I | II | III | IV |
 |---|---|---|---|---|---|
-| After (common / uncommon / rare) | 6 / 3 / 1 | 8 / 4 / 1 | 9 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 |
+| After (common / uncommon / rare) | 5 / 3 / 1 | 8 / 5 / 1 | 9 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 |
 | Target | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | 10 / 6 / 2 | 6 / 4 / 2 |
 
-### New cards (31)
+### New cards (33)
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
+| The City Engineers | I common | Military | Towns build defensive buildings 100% faster. | the arsenal. A utility card | existing |
 | The Bronze Smiths | 0 common | Economic | Hexes with a strategic resource gain +1 production and +1 science. | the arsenal | existing |
-| The Counting Boards | 0 common | Civic | Finishing a building grants 10 science. | buildings and wonders | existing |
+| The Counting Boards | 0 common | Civic | Completing a technology grants 15 production in your capital. | buildings and wonders. Your comment: it paid 10 science for each finished building | existing |
 | The Field Notes | 0 common | Civic | Improving a hex grants 5 science. | charters | existing |
-| The Hill Schools | 0 common | Civic | Towns on a hill gain +2 science. | scholars and academies | existing |
+| The Trainers' Charter | I common | Civic | Opens Physical Training, which unlocks the Palaestra, one in each town: +2 happiness, +2 science and +2 scholar renown. It counts as a public work and as a science building. | charters. Your comment: Tier I, with +2 science | existing |
 | The Stone Tallies | 0 common | Economic | Mines and quarries gain +1 science. | buildings and wonders | existing |
 | The Surveying Tour | 0 uncommon | Civic | Your capital gains +1 science for each different kind of improvement it works. | scholars and academies | existing |
 | The Disputations | I common | Civic | A Symposium pays twice its science. *(placeholder)* | scholars and academies | NEW SHAPE: holding a project |
 | The Long Walls | I common | Military | Each defensive building gives +2 happiness. *(placeholder)* | the arsenal | existing |
 | The Toolmakers' Charter | I common | Economic | Opens Improved Tools: farms, mines and quarries gain +1 food and +1 production. *(your proposal)* | charters | existing |
 | The Guild of Builders | I uncommon | Economic | +30% production towards buildings. *(your proposal)* | buildings and wonders | existing |
-| The Proceedings | I uncommon | Civic | Gains +1 science in your capital each time a Symposium is held in one of your towns. A great scholar's act counts once for each town. *(placeholder)* | scholars and academies | NEW SHAPE: holding a project |
-| The Crowned Poets | II common | Civic | Holding a Symposium also grants culture and scholar renown equal to a quarter of its cost. *(placeholder)* | scholars and academies | NEW SHAPE: holding a project |
-| The Drill Books | II common | Military | Military buildings give +3 science. | the arsenal | existing |
-| The Engineers' Drawings | II common | Civic | Each empire building gives its town +4 science and +3 culture. | buildings and wonders | existing |
+| The Proceedings | I uncommon | Civic | Gains +3 science in your capital each time one of your towns holds a Symposium while this card is seated. A great scholar's act counts once for each town. *(placeholder)* | scholars and academies. Your comment: it gained +1 | NEW SHAPE: holding a project |
+| The Measurers' Charter | I uncommon | Economic | Opens Weights and Measures, which unlocks the House of Measures, one in your empire: +5 gold, and your gold buys 30% more in its town. It counts as a science building and as a gold building. | charters. Your comment: a new card | NEW SHAPE: a building of two kinds |
+| The Crowned Poets | II common | Civic | Holding a Symposium also grants culture equal to a quarter of its cost, and the same amount of scholar renown on top of its usual renown. *(placeholder)* | scholars and academies. Your question: yes, this is in addition to the renown that a Symposium already gives | NEW SHAPE: holding a project |
+| The Drill Books <!-- was: Military buildings give +3 science. --> | II common | Military | Military buildings give +3 science and +2 production. | the arsenal | existing |
+| The Engineers' Drawings | II common | Civic | Towns with an empire building build buildings and wonders 50% faster. | buildings and wonders. Your comment | existing |
 | The Mechanical Problems | II common | Economic | Towns that work an Academy gain +4 production. *(placeholder)* | scholars and academies | existing |
 | The Reference Shelves | II common | Economic | Science buildings give +2 production and +2 culture. | buildings and wonders | existing |
 | The Siege Engineers | II common | Military | Siege and ranged units gain +3 strength. | the arsenal | existing |
@@ -238,39 +347,45 @@ The four builds:
 | The Wall-Builders' Charter | II uncommon | Civic | Opens Fortification, which unlocks the Bastion: +8 town defence and +2 science, and your units inside its town's borders gain +3 strength. *(placeholder)* | the arsenal | existing |
 | The Book of Ingenious Devices | III common | Economic | Academies gain production equal to half their science. *(placeholder, moved from uncommon to common)* | scholars and academies | NEW SHAPE: part of one yield as another, on a place |
 | The Cabinet of Models | III common | Civic | Your capital gains +5 science and +5 production for each charter technology you know. | charters | existing |
-| The Powder Mills | III common | Military | Military and defensive buildings give +4 science and +2 production. | the arsenal | existing |
-| The Garden School | III uncommon | Civic | Celebrating towns gain +20% science. *(placeholder)* | scholars and academies | NEW SHAPE: celebrating towns |
+| The Powder Mills <!-- was: Military and defensive buildings give +4 science and +2 production. --> | III common | Military | Military and defensive buildings give +3 science and +2 production. | the arsenal | existing |
+| The Garden School <!-- was: Celebrating towns gain +20% science. *(placeholder)* --> | III uncommon | Civic | Celebrating towns gain +15% science. *(placeholder)* | scholars and academies | NEW SHAPE: celebrating towns |
 | The Feast of the Muses | III rare | Civic | Your towns celebrate for twice as long. *(placeholder)* | scholars and academies | NEW SHAPE: longer celebrations |
 | The Charter Library | IV common | Civic | Your capital gains +10 science and +6 culture for each charter technology you know. | charters | existing |
 | The Endowed Chairs | IV common | Civic | Each empire building gives its town +12 science and +4 happiness. | buildings and wonders | existing |
 | The Great Laboratory | IV common | Economic | Academies gain +10 production and +6 food. | scholars and academies | existing |
 | The Learned Journals | IV common | Civic | Science buildings give +6 culture. | buildings and wonders | existing |
-| The Polytechnic | IV common | Military | Military buildings give +8 science and +6 production. | the arsenal | existing |
-| The Annals of the School | IV uncommon | Civic | +4 culture in your capital for each Symposium you have held this game. *(placeholder, moved from Tier III and doubled)* | scholars and academies | NEW SHAPE: holding a project |
+| The Polytechnic <!-- was: Military buildings give +8 science and +6 production. --> | IV common | Military | Military buildings give +4 science and +3 production. | the arsenal | existing |
+| The Annals of the School <!-- was: +4 culture in your capital for each Symposium you have held this game. *(placeholder, moved from Tier III and doubled)* --> | IV uncommon | Civic | +8 culture in your capital for each Symposium you have held this game. *(placeholder, moved from Tier III, with a higher number)* | scholars and academies | NEW SHAPE: holding a project |
 
-### Changes (14)
+### Changes (17)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
-| The Elders' Lore <!-- id:theEldersLore --> | I uncommon → I common | Your capital gains +1 science for every two technologies you know. | The same text. | Plain, and useful to every Scientific player. |
+| The Paper-Makers' Charter <!-- id:thePaperMakersCharter --> | II common | Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy. | Opens Papermaking, which unlocks the Scriptorium: +3 science and +2 scholar renown, and +4 science more if its town has an Academy. | No percentage yields before Tier III. Your comment: the building already gives +2 scholar renown today, and the text now says so. |
+| The Blast Furnaces <!-- id:theBlastFurnaces --> | III uncommon → III common | A smelter gains +2 production and +2 science for each mine or quarry beside it. | Strategic resources gain +1 science for each military building in their town. | Your comment: it no longer needs the smelter, which another card opens. |
+| The Surveyors' Charter <!-- id:theSurveyorsCharter --> | I common | Opens Surveying: you may build the Aqueduct early, and workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +1 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. | Opens Surveying: workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +2 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. | Your comment: no early Aqueduct, and +1 production more. |
+| The Scribes, renamed The Barley Rations <!-- id:theScribes --> | 0 common | +1 science in every town and +1 science in your capital. | Every town gains +2 food. | Your comment. The old name does not fit food, so the card takes a new one: the first scribes wrote lists of barley rations. |
 | The Charter Rolls <!-- id:theCharterRolls --> | I uncommon → I rare | Your drafts contain an additional charter if one is available. | The same text. | It changes how your hands are dealt, so it is a rare. |
-| The Paper-Makers' Charter <!-- id:thePaperMakersCharter --> | II common | Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy. | Opens Papermaking, which unlocks the Scriptorium: +3 science, and +4 science more beside an Academy. | No percentage yields before Tier III. |
 | The Royal Charter Commission <!-- id:theRoyalCharterCommission --> | II uncommon → II common | Goal: complete a charter technology. Reward: a great scholar and 100 culture. | The same text. | A short, plain goal for the charter build. The tier needs commons. |
-| The House of Translation <!-- id:theHouseOfTranslation --> | II uncommon | Your trade routes pay their origin +2 science for each science building there. | The same text. | It reads trade routes and science buildings, so it moves to the cards that Commerce and Scientific share. New home: Commerce and Scientific. |
-| The Blast Furnaces <!-- id:theBlastFurnaces --> | III uncommon → III common | A smelter gains +2 production and +2 science for each mine or quarry beside it. | The same text. | It supports the smelter and breaks no rule. The tier needs commons. |
 | The Latin Quarter <!-- id:smallTheLatinQuarter --> | III uncommon → III common | Hexes on or beside an Academy gain +2 science and +1 culture. | The same text. | It supports Academies. The tier needs commons. |
 | The Nizamiyya <!-- id:theNizamiyya --> | III common | Academies yield 50% more. | Academies gain +4 science and +2 culture. | A percentage on every Academy becomes a plain number for a common. |
 | The Paper Road <!-- id:thePaperRoad --> | III uncommon | Your Academies gain +1 science for each town that holds your trading post. | The same text. | It reads trading posts and Academies, so it moves to the cards that Commerce and Scientific share. New home: Commerce and Scientific. |
-| The Royal Academies <!-- id:theRoyalAcademies --> | III rare → III uncommon | +5% production and culture for each empire building you hold. | The same text. | It rewards one build and breaks no rule, so it is an uncommon. |
-| The Hall of Worthies <!-- id:theHallOfWorthies --> | IV uncommon | Your science buildings yield twice as much. | Science buildings yield three times as much in the town that holds the most of them. | A doubler for every town becomes a reward for one great school town. NEW SHAPE: the best town. |
+| The Royal Academies <!-- id:theRoyalAcademies --> | III rare → III uncommon | +5% production and culture for each empire building you hold. | +4% production and culture for each empire building you hold. | Lower number. It rewards one build and breaks no rule, so it is an uncommon. |
+| The Hall of Worthies <!-- id:theHallOfWorthies --> <!-- was: Science buildings yield three times as much in the town that holds the most of them. --> | IV uncommon | Your science buildings yield twice as much. | Science buildings yield twice as much in the town that holds the most of them. | A doubler for every town becomes a reward for one great school town. NEW SHAPE: the best town. |
 | The Invisible College <!-- id:theInvisibleCollege --> | IV rare → IV uncommon | On draft: choose two great scholars. | The same text. | A large one-time gift, not a broken rule. |
 | The Collected Works <!-- id:theCollectedWorks --> | III rare → IV rare | Your great scholars may act twice. | The same text. | It moves up a tier. In Tier III it sat beside two other scholar rares. |
 | The Maragha Observatory <!-- id:theMaraghaObservatory --> | IV rare | Your Academies pay twice their yields. | An Academy beside another Academy pays three times its yields. | A doubler for every Academy becomes a reward for where you place them. NEW SHAPE: a multiplier with a limit. |
+| The Printers' Charter <!-- id:thePrintersCharter --> | II uncommon | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for every two technologies you know. | Lower number. It keeps its job: charters. |
+| The Doctorate <!-- id:theDoctorate --> | III common | Gaining a great scholar grants culture equal to eight turns of your culture. | Gaining a great scholar grants culture equal to six turns of your culture. | Lower number. It keeps its job: scholars and academies. |
+| The Laboratories <!-- id:theLaboratories --> | III common | Science buildings give +10% production. | Science buildings give +4% production. | Lower number. It keeps its job: buildings and wonders. |
 
-### Cuts (8)
+### Cuts (11)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
+| The Elders' Lore <!-- id:theEldersLore --> | I uncommon | Your capital gains +1 science for every two technologies you know. | the arsenal. The City Engineers takes its place. |
+| The House of Translation <!-- id:theHouseOfTranslation --> | II uncommon | Your trade routes pay their origin +2 science for each science building there. | You cut it in a page comment. |
+| The Sky Watchers <!-- id:theSkyWatchers --> | I common | Completing a technology grants faith equal to a tenth of its cost. | You cut it in a page comment. |
 | The Royal Workshops <!-- id:theRoyalWorkshops --> | 0 common | Completing a technology grants 8 production in each of your towns. | You cut it in the workbench. |
 | The Curators of Works <!-- id:smallTheCuratorsOfWorks --> | I common | Public works give +1 science and +1 happiness. | Public works belong to the Expansionist, whose Thermae (each public work gives its town +2 science) does this job. |
 | The Astronomical Diaries <!-- id:theAstronomicalDiaries --> | I uncommon | Gains +1 science and +1 culture in your capital each time one of your towns grows past eight citizens. | It reads towns growing past eight. That is the Expansionist's work, and it fits neither small nor large towns. |
@@ -280,27 +395,21 @@ The four builds:
 | The Dedications <!-- id:smallTheDedications --> | II uncommon | Gaining a science building or an empire building grants culture equal to its production cost. | You cut it in the workbench. |
 | The Translation Movement <!-- id:theTranslationMovement --> | II uncommon | Technologies of an age before your newest cost you a third less research. | You cut it in the workbench. |
 
-### Keep (26)
+### Keep (20)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
-| The Scribes <!-- id:theScribes --> | 0 common | +1 science in every town and +1 science in your capital. | any build |
 | The Clay Map <!-- id:theClayMap --> | 0 uncommon | Scouts gain +1 sight and receive double bonuses from discoveries. | charters |
 | The Smelters' Charter <!-- id:theSmeltersCharter --> | 0 uncommon | Opens Smelting: workers may build one smelter in each town: +1 production, and +1 production and +1 science more for each mine or quarry beside it. | charters |
 | The House of Life <!-- id:theHouseOfLife --> | 0 rare | Your capital gains science equal to half its production. | buildings and wonders |
 | The Royal Estates <!-- id:theRoyalEstates --> | I common | Each empire building gives its town +3 food and +3 production. +50% production towards empire buildings. | buildings and wonders |
 | The Scholars' Fame <!-- id:theScholarsFame --> | I common | Completing a technology grants scholar renown equal to a twentieth of its cost. | scholars and academies |
-| The Sky Watchers <!-- id:theSkyWatchers --> | I common | Completing a technology grants faith equal to a tenth of its cost. | charters |
-| The Surveyors' Charter <!-- id:theSurveyorsCharter --> | I common | Opens Surveying: you may build the Aqueduct early, and workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +1 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. | charters |
 | Commission: The Old Learning <!-- id:theOldLearning --> | I uncommon | Goal: know every technology of the first age. Reward: choose a great scholar. | scholars and academies |
 | The Librarians' Charter <!-- id:theLibrariansCharter --> | I uncommon | Opens Cataloguing, which unlocks the Mouseion: +4 scholar renown, and +2 culture for each empire building you hold. | charters |
 | The Royal Tutors <!-- id:smallTheRoyalTutors --> | II common | +2 scholar renown each turn for each science building. | scholars and academies |
 | The Archivists' Charter <!-- id:theArchivistsCharter --> | II uncommon | Opens Record-Keeping, which unlocks the Great Archive, one in your empire: +5 science for each charter you hold. | charters |
-| The Printers' Charter <!-- id:thePrintersCharter --> | II uncommon | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | charters |
 | The Invitations <!-- id:theInvitations --> | II rare | The first time you complete each empire building, gain a great scholar. | buildings and wonders |
-| The Doctorate <!-- id:theDoctorate --> | III common | Gaining a great scholar grants culture equal to eight turns of your culture. | scholars and academies |
 | The Instrument-Makers' Charter <!-- id:stargazersCharter --> | III common | Opens Instrument-Making, which unlocks the Orrery. | charters |
-| The Laboratories <!-- id:theLaboratories --> | III common | Science buildings give +10% production. | buildings and wonders |
 | The Old Academy <!-- id:smallTheOldAcademy --> | III common | Academies gain +3 food and +3 production. | scholars and academies |
 | The Arsenal <!-- id:theArsenal --> | III uncommon | Military units you gain in a town that works a smelter start as Veterans. | the arsenal |
 | The Gunfounders' Charter <!-- id:theGunfoundersCharter --> | III uncommon | Opens Gunfounding, which unlocks the Tophane: its town builds military units 50% faster, with +4 strength. | the arsenal |
@@ -324,58 +433,71 @@ The four builds:
 
 | | 0 | I | II | III | IV |
 |---|---|---|---|---|---|
-| After (common / uncommon / rare) | 7 / 3 / 1 | 9 / 5 / 1 | 9 / 5 / 2 | 10 / 6 / 2 | 6 / 5 / 2 |
+| After (common / uncommon / rare) | 6 / 3 / 1 | 10 / 5 / 1 | 9 / 5 / 2 | 10 / 6 / 2 | 6 / 5 / 2 |
 | Target | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | 10 / 6 / 2 | 6 / 4 / 2 |
 
-### New cards (10)
+### New cards (12)
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
+| The Border Marches | III common | Military | Enemy units pay 1 more movement for each hex inside your borders. | new towns. A utility card | NEW SHAPE: slow ground inside your borders |
+| The Work Gangs | II common | Economic | Workers you gain have two more charges. | worked land. Your comment: two, not one. A utility card | existing |
+| The Palisades | I common | Military | Your towns of 9 or fewer citizens gain +10 strength. | new towns. A utility card | existing |
 | The Terraced Slopes | II common | Economic | Improved hexes on hills gain +2 production and +1 food. | worked land | existing |
-| The Village Headmen | II common | Civic | Towns of 9 or fewer citizens gain +2 gold and +2 science. | new towns | existing |
-| The Field Boundaries | III common | Civic | Each town gains +3 culture for each different kind of improvement it works. | worked land | existing |
-| The Paved Streets | III common | Economic | Connected towns gain +5 science and +4 gold. | roads and public works | existing |
-| The Water Stairs | III common | Civic | Each public work gives its town +4 culture and +3 gold. | roads and public works | existing |
-| The Great Theatres | IV common | Civic | Towns of 12 or more citizens gain +1 culture for each citizen. | great cities | existing |
+| The Village Headmen | II common | Civic | Towns of 9 or fewer citizens gain +2 science and +3 production. | new towns. Your comment | existing |
+| The Paved Streets <!-- was: Connected towns gain +5 science and +4 gold. --> | III common | Economic | Connected towns gain +4 science and +3 gold. | roads and public works | existing |
+| The Water Stairs <!-- was: Each public work gives its town +4 culture and +3 gold. --> | III common | Civic | Each public work gives its town +3 culture and +2 gold. | roads and public works | existing |
+| The Great Theatres <!-- was: Towns of 12 or more citizens gain +1 culture for each citizen. --> | IV common | Civic | Towns of 12 or more citizens gain +2 culture for each citizen. | great cities | existing |
 | The Improved Estates | IV common | Economic | Unique improvements gain +6 production and +6 science. | worked land | existing |
-| The Post Roads | IV common | Economic | Connected towns gain +8 gold and +6 culture. | roads and public works | existing |
-| The Settled Frontier | IV common | Economic | Towns of 9 or fewer citizens gain +8 science and +8 production. | new towns | existing |
-| The Storehouses | IV common | Economic | Improved resource hexes gain +5 production and +3 food. | worked land | existing |
+| The Post Roads <!-- was: Connected towns gain +8 gold and +6 culture. --> | IV common | Economic | Connected towns gain +7 gold and +5 culture. | roads and public works | existing |
+| The Settled Frontier <!-- was: Towns of 9 or fewer citizens gain +8 science and +8 production. --> | IV common | Economic | Towns of 9 or fewer citizens gain +7 science and +7 production. | new towns | existing |
+| The Storehouses <!-- was: Improved resource hexes gain +5 production and +3 food. --> | IV common | Economic | Improved resource hexes gain +4 production and +2 food. | worked land | existing |
 
-### Changes (25)
+### Changes (33)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
+| The Colonists <!-- id:theColonists --> | II uncommon | Towns of at least six citizens may spend a citizen to raise a settler. | Towns of at least eight citizens may spend a citizen to raise a settler. | Your comment. |
+| The Daughter Towns <!-- id:theDaughterTowns --> | I common | Each town gains +1 food and +1 production for each other town of yours within six hexes. | Each town within six hexes of your capital gains +2 food, +2 production and +2 gold. | Your comment. Each town paid for every other town, so the pay grew with the square of your towns. |
+| The Vici <!-- id:theVici --> | II uncommon | Your towns of 7 or fewer citizens cost no happiness. | Your towns of 9 or fewer citizens cost half as much happiness. | Your comment. A small town is 9 citizens or fewer in every deck. |
+| The Grain Census <!-- id:theGrainCensus --> | I uncommon | Gains +1 production and +1 gold each time a town grows past its largest size. | Gains +1 science and +1 gold each time a town grows past its largest size. | Your comment. |
+| The Transhumance <!-- id:theTranshumance --> | 0 common → I common | Pastures and camps gain +1 production and +1 culture. | Pastures and camps gain +2 food and +1 production. | Your comment. |
 | The Fish Weirs <!-- id:theFishWeirs --> | 0 common → 0 uncommon | Workers may build one fish weir in each town, on a coast or lake tile beside a sea resource: +3 food and +1 production, and +1 food more for each water tile beside it. | The same text. | It adds a new choice for your workers, so it is an uncommon. |
 | The Orchards <!-- id:theOrchards --> | 0 common → 0 uncommon | Workers may plant one orchard in each town, in forest or jungle: +2 food and +2 gold, and +1 gold more for each forest or jungle hex beside it. | The same text. | It adds a new choice for your workers, so it is an uncommon. |
-| The Daughter Towns <!-- id:theDaughterTowns --> | I common | Each town gains +1 food and +1 production for each other town of yours within six hexes. | Each town with another of your towns within five hexes gains +2 food and +2 production. | Each town paid for every other town, so the pay grew with the square of your towns. |
 | The Mill Ponds <!-- id:theMillPonds --> | I uncommon → I common | Workers may dig one mill pond in each town, beside a river: +2 food and +2 production. It counts as a public work. | The same text. | It supports two builds and works alone. The tier needs commons. |
 | The Royal Post <!-- id:theRoyalPost --> | I uncommon → I common | +1 authority for each connected town. | The same text. | Plain support for connected towns. |
 | The Metropolis <!-- id:theMetropolis --> | I uncommon | Your capital gains +2 food and +2 production for each town you hold. | Your capital gains +2 food and +2 production for each of your towns of 9 or fewer citizens. | It paid the same to many towns and to great cities. Now it pays one build. |
 | The Harvest Homes <!-- id:theHarvestHomes --> | II uncommon → II common | When a town grows, it gains culture equal to three times its new population. | The same text. | Plain support for growth. The tier needs commons. |
-| The Itinerary <!-- id:theItinerary --> | II uncommon → II common | For every two connected towns, each connected town gains +1 gold. | Connected towns gain +3 gold and +1 culture. | Each town paid for every other town. Now each pays for itself. |
+| The Itinerary <!-- id:theItinerary --> <!-- was: Connected towns gain +3 gold and +1 culture. --> | II uncommon → II common | For every two connected towns, each connected town gains +1 gold. | Connected towns gain +3 gold and +2 culture. | Each town paid for every other town. Now each pays for itself. |
 | The Public Gardens <!-- id:thePublicGardens --> | II uncommon → II common | Each public work gives +1 happiness. | The same text. | Plain support for public works. The tier needs commons. |
 | The Thermae <!-- id:theThermae --> | II uncommon → II common | Each public work gives its town +2 science. | The same text. | Plain support for public works. The tier needs commons. |
 | Commission: Marble for Brick <!-- id:commissionMarbleForBrick --> | II rare → II uncommon | Goal: hold 10 public works. Reward: a great engineer, and each public work gives its town +2 culture. | The same text. | A commission that points to one build, so it is an uncommon. |
-| The Vici <!-- id:theVici --> | II uncommon | Your towns of 7 or fewer citizens cost no happiness. | Your towns of 9 or fewer citizens cost no happiness. | A small town is 9 citizens or fewer in every deck. |
-| Veteran Colonies <!-- id:veteranColonies --> | II uncommon | A military unit with a rank in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds. | The same text. | It reads military ranks, so it moves to the cards that Dominion and Expansionist share. New home: Dominion and Expansionist. |
 | The Master Builders <!-- id:theMasterBuilders --> | I uncommon → II rare | You may build a second of each unique improvement in each town. | The same text. | It breaks a rule, so it is a rare. It moves up a tier, when unique improvements are common. |
 | The Polders <!-- id:thePolders --> | III uncommon → III common | Workers may build one polder in each town, on a coast tile beside three of your land tiles: +3 food and +2 production, and +1 food more for each farm beside it. | Workers may build one polder in each town, on a coast tile beside three of your land tiles: +3 food and +2 production, and +1 food more for each improved hex beside it. | It read farms. |
-| The Provincial Assemblies <!-- id:theProvincialAssemblies --> | III uncommon → III common | Every town gains +1 science and +1 culture for every two towns you hold. | Towns of 9 or fewer citizens gain +4 science and +4 culture. | It paid a count of towns again in every town. Now each town pays for itself. |
+| The Provincial Assemblies <!-- id:theProvincialAssemblies --> <!-- was: Towns of 9 or fewer citizens gain +4 science and +4 culture. --> | III uncommon → III common | Every town gains +1 science and +1 culture for every two towns you hold. | Towns of 9 or fewer citizens gain +3 science and +3 culture. | It paid a count of towns again in every town. Now each town pays for itself. |
 | The Roman Peace <!-- id:theRomanPeace --> | III uncommon → III common | While you hold eight or more towns, each of your towns gives +1 happiness. | The same text. | Plain happiness for the build that lacks it. |
 | Bread and Circuses <!-- id:breadAndCircuses --> | III uncommon | Citizens above ten cost half their happiness. | Citizens above twelve cost half their happiness. | A large town is 12 citizens or more in every deck. |
-| The Megalopolis <!-- id:theMegalopolis --> | III rare → III uncommon | Each town gains +2 science and +2 production for each citizen above ten. | Each town gains +3 science and +3 production for each citizen above twelve. | A large town is 12 citizens or more. It rewards one build, so it is an uncommon. |
+| The Megalopolis <!-- id:theMegalopolis --> <!-- was: Each town gains +3 science and +3 production for each citizen above twelve. --> | III rare → III uncommon | Each town gains +2 science and +2 production for each citizen above ten. | Each town gains +2 science and +1 production for each citizen above twelve. | A large town is 12 citizens or more. It rewards one build, so it is an uncommon. |
 | The Imperial Highways <!-- id:theImperialHighways --> | IV uncommon → IV common | +3% to Great Work points sent by your towns per connected town (at most +45%). | The same text. | Plain support for the Great Work. |
 | The Keeps <!-- id:theKeeps --> | IV rare → IV uncommon | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. | The same text. | A new choice for your workers. It rewards well improved land. |
-| The Mother City <!-- id:theMotherCity --> | IV rare → IV uncommon | Your capital gains +1 production and +1 culture for each citizen in your connected towns. | The same text. | It rewards one build and breaks no rule, so it is an uncommon. |
+| The Mother City <!-- id:theMotherCity --> | IV rare → IV uncommon | Your capital gains +1 production and +1 culture for each citizen in your connected towns. | Your capital gains +1 production and +1 culture for every three citizens in your connected towns. | Lower number. It rewards one build and breaks no rule, so it is an uncommon. |
 | The Water Boards <!-- id:theWaterBoards --> | IV uncommon | Your public works yield twice as much. | Public works in your capital yield three times as much. | A doubler for every town becomes a reward for building them all in the capital. NEW SHAPE: a multiplier with a limit. |
 | The Lustrum <!-- id:theLustrum --> | IV rare | For your cards, your towns count as having twice their citizens. | While you hold six or fewer towns, your towns count as having twice their citizens for your cards. | The first two builds must exclude each other. NEW SHAPE: a multiplier with a limit. |
 | The Municipal Charters <!-- id:theMunicipalCharters --> | IV rare | Each of your towns counts as two towns for your cards. | Your towns of 9 or fewer citizens count as two towns each for your cards. | The first two builds must exclude each other. NEW SHAPE: a multiplier with a limit. |
+| Granary Levies <!-- id:expansionistGranaryLevies --> | 0 common | When a city grows in population, gain 15 production | When a city grows in population, gain 8 production | Lower number. It keeps its job: great cities. |
+| Sweet Water <!-- id:sweetWater --> | 0 common | Tiles beside a river or lake gain +1 food. | Tiles beside a river or lake in your capital gain +1 food. | Lower number. It keeps its job: great cities. |
+| Commission: The Dodecapolis <!-- id:commissionTheDodecapolis --> | III uncommon | Goal: hold ten towns. Reward: every town gains +3 food, +3 production and +3 culture. | Goal: hold ten towns. Reward: every town gains +2 food, +2 production and +3 culture. | Lower number. It keeps its job: new towns. |
+| The Book of Settlements <!-- id:smallTheBookOfSettlements --> | III uncommon | +2% production and gold for every town you have founded this game. | +1% production for every town you have founded this game. | Lower number. It keeps its job: new towns. |
+| The Staple Towns <!-- id:theStapleTowns --> | III uncommon | Connected towns gain +15% to the yield they make most of. | Connected towns gain +9% to the yield they make most of. | Lower number. It keeps its job: roads and public works. |
+| The Million City <!-- id:theMillionCity --> | IV uncommon | Towns of twenty or more citizens gain +20% to every yield. | Towns of twenty or more citizens gain +16% to every yield. | Lower number. It keeps its job: great cities. |
 
-### Cuts (11)
+### Cuts (14)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
+| Old Workings <!-- id:smallOldWorkings --> | II common | Mines, quarries and lumber mills gain +2 production. | worked land. The Work Gangs takes its place. |
+| The Centuriation <!-- id:theCenturiationGrid --> | I common | Improved hexes beside a town centre gain +1 food and +1 production. | worked land. The Palisades takes its place. |
+| Veteran Colonies <!-- id:veteranColonies --> | II uncommon | A military unit with a rank in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds. | You cut it in a page comment. |
 | Smallholdings <!-- id:smallholdings --> | 0 common | Worked farms and pastures gain +1 food and +1 gold. | A farm card. |
 | The Three Sisters <!-- id:theThreeSisters --> | I common | Farms beside a plantation or pasture gain +2 food and +2 production. | A farm card, and its condition names three improvements. |
 | The Clerks of Works <!-- id:smallTheClerksOfWorks --> | I uncommon | Each public work gives +1 renown toward great engineers each turn. | A second card for public works in a tier that has four. |
@@ -388,49 +510,38 @@ The four builds:
 | The Same Track <!-- id:theSameTrack --> | III rare | Each public work also pays its yields to every other connected town within six hexes. | Each public work pays every connected town near it, so the pay grows with the square of your towns. |
 | The Age of Improvement <!-- id:theAgeOfImprovement --> | IV rare | The bonuses your cards give to improved tiles are doubled. This includes Doctrines, wonders and great people. | An unconditional doubler for every improved hex card. |
 
-### Keep (40)
+### Keep (29)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
 | Commission: The Three Tribes <!-- id:commissionTheThreeTribes --> | 0 common | Goal: hold three towns. Reward: +3 authority. | new towns |
-| Granary Levies <!-- id:expansionistGranaryLevies --> | 0 common | When a city grows in population, gain 15 production | great cities |
-| Sweet Water <!-- id:sweetWater --> | 0 common | Tiles beside a river or lake gain +1 food. | great cities |
 | The Master of Works <!-- id:theMasterOfWorks --> | 0 common | Towns build public works 100% faster. | roads and public works |
 | The Road Home <!-- id:theRoadHome --> | 0 common | Each town you found or capture is joined to your nearest town by road. | roads and public works |
-| The Transhumance <!-- id:theTranshumance --> | 0 common | Pastures and camps gain +1 production and +1 culture. | worked land |
 | The Woodwards <!-- id:theWoodwards --> | 0 common | Lumber mills and camps gain +1 production and +1 science. | worked land |
 | The Seed Grain <!-- id:smallTheSeedGrain --> | 0 uncommon | Towns you found start with 3 extra hexes. | new towns |
 | The Patient Harvest <!-- id:thePatientHarvest --> | 0 rare | Towns keep 30% of their food when they grow. | great cities |
 | Levy of the Land <!-- id:levyOfTheLand --> | I common | A town may spend a citizen for production equal to the food it took to grow. Once every five turns. | great cities |
-| The Centuriation <!-- id:theCenturiationGrid --> | I common | Improved hexes beside a town centre gain +1 food and +1 production. | worked land |
 | The Land Hunger <!-- id:theLandHunger --> | I common | Towns build settlers 50% faster. Your gold buys 50% more settlers. | new towns |
 | The Public Works <!-- id:thePublicWorks --> | I common | Each public work gives its town +2 food and +2 production. | roads and public works |
 | The Road Towns <!-- id:theRoadTowns --> | I common | Connected towns gain +4 production and +1 happiness. | roads and public works |
 | The Three-Field System <!-- id:theThreeFieldSystem --> | I common | A town gains +2 production for each different kind of improvement it works. | worked land |
 | Outposts <!-- id:outposts --> | I uncommon | Workers may plant one outpost for each town, on an unowned hex within three hexes of its border. It claims its hex and the ring around it. | new towns |
 | The Aediles <!-- id:smallTheAediles --> | I uncommon | Gains +2 production and +2 culture in your capital each time you finish a public work. | roads and public works |
-| The Grain Census <!-- id:theGrainCensus --> | I uncommon | Gains +1 production and +1 gold each time a town grows past its largest size. | great cities |
 | The Makers of Land <!-- id:smallTheMakersOfLand --> | I uncommon | Gains +1 science and +1 culture for every 2 improvements you build. | worked land |
 | The Staked Claims <!-- id:theStakedClaims --> | I rare | Each town you found claims every unowned hex within two hexes of it. | new towns |
-| Old Workings <!-- id:smallOldWorkings --> | II common | Mines, quarries and lumber mills gain +2 production. | worked land |
 | The Great Households <!-- id:theGreatHouseholds --> | II common | Each town gains +1 production for every 2 citizens. | great cities |
 | The Mansiones <!-- id:theMansiones --> | II common | Connected towns gain +2 culture for each public work. | roads and public works |
 | Commission: The Reclaimed Lands <!-- id:smallCommissionTheReclaimedLands --> | II uncommon | Goal: build 8 unique improvements. Reward: unique improvements gain +2 food and +2 production. | worked land |
 | The Breadbasket <!-- id:expansionistTheBreadbasket --> | II uncommon | A town told to stop growing adds its food surplus to its production. | great cities |
-| The Colonists <!-- id:theColonists --> | II uncommon | Towns of at least six citizens may spend a citizen to raise a settler. | new towns |
 | The Great Colonies <!-- id:theGreatColonies --> | II rare | Towns you found start with a fourth of the citizens of your largest town. | new towns |
 | Commission: The Engineers' Yards <!-- id:theEngineersYards --> | III common | Goal: hold two manufactories. Reward: improvements beside a manufactory gain +3 production. | worked land |
 | Commission: The Freedom of the City <!-- id:theFreedomOfTheCity --> | III common | Goal: hold three towns of 15 or more citizens. Reward: each of your towns of 15 or more citizens gains production equal to forty times its population. | great cities |
 | Plenty <!-- id:plenty --> | III common | When a town grows, it gains production equal to five times its new population. | great cities |
 | The Thousand Villages <!-- id:theThousandVillages --> | III common | +1 culture for every two citizens in your empire. | any build |
-| Commission: The Dodecapolis <!-- id:commissionTheDodecapolis --> | III uncommon | Goal: hold ten towns. Reward: every town gains +3 food, +3 production and +3 culture. | new towns |
-| The Book of Settlements <!-- id:smallTheBookOfSettlements --> | III uncommon | +2% production and gold for every town you have founded this game. | new towns |
 | The Cadastre <!-- id:theCadastre --> | III uncommon | Unique improvements gain +2 science, and +1 more for each charter you hold. | worked land |
-| The Staple Towns <!-- id:theStapleTowns --> | III uncommon | Connected towns gain +15% to the yield they make most of. | roads and public works |
 | The Colonial Charters <!-- id:theColonialCharters --> | III rare | Towns you found start with each public work your capital holds. | new towns |
 | The Roman Plan <!-- id:theRomanPlan --> | III rare | For your cards, connected towns count as holding each public work your capital holds. | roads and public works |
 | The Domesday Survey <!-- id:theDomesdaySurvey --> | IV uncommon | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. | worked land |
-| The Million City <!-- id:theMillionCity --> | IV uncommon | Towns of twenty or more citizens gain +20% to every yield. | great cities |
 | Commission: The Green Lion <!-- id:theGreenLion --> | Great Work common | Goal: hold 3 towns of 25 or more citizens. Reward: a bead, and +2 citizens in every town. | great cities |
 
 ## 5. Dominion
@@ -446,57 +557,70 @@ The four builds:
 
 | | 0 | I | II | III | IV |
 |---|---|---|---|---|---|
-| After (common / uncommon / rare) | 7 / 3 / 1 | 8 / 4 / 1 | 8 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 |
+| After (common / uncommon / rare) | 7 / 3 / 1 | 7 / 4 / 1 | 8 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 |
 | Target | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | 10 / 6 / 2 | 6 / 4 / 2 |
 
-### New cards (19)
+### New cards (22)
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
+| The Field Surgeons | II common | Military | Your units heal 10 more each turn outside your borders. | conquest. A utility card | existing |
+| The Scouts' Reports | I common | Military | You see every barbarian camp on the map. | campaigns and generals. A utility card | NEW SHAPE: sight of every camp |
+| The Burghal Hidage | II uncommon | Military | Each town gains +1 production and +2 gold for every other garrisoned town within six hexes. | Your comment: a new card. New home: Dominion and Expansionist. | NEW SHAPE: garrisoned towns nearby |
 | Commission: The First Trophies | 0 common | Wildcard | Goal: kill three units. Reward: military units gain +1 strength. | raiding | existing |
-| Commission: The Long Patrol | 0 common | Wildcard | Goal: reveal 150 hexes. Reward: your capital gains +3 science and +3 culture. | campaigns and generals | existing |
-| Commission: The Border Watch | I common | Wildcard | Goal: keep four units outside your borders at one time. Reward: your capital gains +5 gold and +5 production. | campaigns and generals | NEW SHAPE: units outside your borders |
-| Commission: The Punitive Expedition | II common | Wildcard | Goal: pillage six hexes. Reward: pillaging a hex grants 40 production. | raiding | existing |
-| Commission: The Winter Quarters | II common | Wildcard | Goal: keep a garrison in six towns at one time. Reward: garrisoned towns gain +2 food and +2 production. | the garrison state | existing |
+| Commission: The Long Patrol <!-- was: Goal: reveal 150 hexes. Reward: your capital gains +3 science and +3 culture. --> | 0 common | Wildcard | Goal: reveal 150 hexes. Reward: your capital gains +2 science and +2 culture. | campaigns and generals | existing |
+| Commission: The Border Watch | I common | Wildcard | Goal: keep four garrisoned units at one time. Reward: your capital gains +5 gold and +5 production. | the garrison state. Your comment: the goal was four units outside your borders | existing |
+| Commission: The Punitive Expedition | II common | Wildcard | Goal: pillage six hexes. Reward: pillaging a hex grants 20 science and 20 gold. | raiding. Your comment | existing |
+| Commission: The Winter Quarters | II common | Wildcard | Goal: keep a garrison in six towns at one time. Reward: garrisoned towns gain +1 food and +1 production for each rank of their garrison. | the garrison state. Your comment | NEW SHAPE: ranks in a garrison |
 | The Triumphal Rolls | II uncommon | Civic | Your capital gains +3 production and +3 culture for each commission you have fulfilled. | campaigns and generals | existing |
 | Commission: The Eagles Abroad | III common | Wildcard | Goal: keep eight units outside your borders at one time. Reward: your capital gains +12 gold and +12 culture. | campaigns and generals | NEW SHAPE: units outside your borders |
 | Commission: The Tally of Trophies | III common | Wildcard | Goal: kill twelve units. Reward: killing a unit grants 80 gold. | raiding | existing |
 | The Burnt Fields | III common | Economic | Pillaging a hex grants 40 science and 40 gold. | raiding | existing |
 | The Castle Towns | III common | Civic | Defensive buildings give +4 culture and +2 happiness. | the garrison state | existing |
 | The Occupation Rolls | III common | Economic | Towns you captured gain +6 production and +4 science. | conquest | existing |
-| The Campaign Ledger | III uncommon | Civic | Your capital gains +8 science and +8 culture for each commission you have fulfilled. | campaigns and generals | existing |
-| The Razzia | III uncommon | Military | Killing a unit grants science and production equal to five times its strength. | raiding | existing |
-| Commission: The Last Rampart | IV common | Wildcard | Goal: keep a garrison in ten towns at one time. Reward: garrisoned towns gain +10 production and +6 culture. | the garrison state | existing |
+| The Campaign Ledger <!-- was: Your capital gains +8 science and +8 culture for each commission you have fulfilled. --> | III uncommon | Civic | Your capital gains +5 science and +5 culture for each commission you have fulfilled. | campaigns and generals | existing |
+| The Razzia <!-- was: Killing a unit grants science and production equal to five times its strength. --> | III uncommon | Military | Killing a unit grants science and production equal to four times its strength. | raiding | existing |
+| Commission: The Last Rampart <!-- was: Goal: keep a garrison in ten towns at one time. Reward: garrisoned towns gain +10 production and +6 culture. --> | IV common | Wildcard | Goal: keep a garrison in ten towns at one time. Reward: garrisoned towns gain +7 production and +5 culture. | the garrison state | existing |
 | Commission: The Thousand Banners | IV common | Wildcard | Goal: kill 25 units. Reward: military units gain +3 strength. | raiding | existing |
-| The Fortress Academies | IV common | Civic | Defensive buildings give +6 science. | the garrison state | existing |
+| The Fortress Academies <!-- was: Defensive buildings give +6 science. --> | IV common | Civic | Defensive buildings give +8 science. | the garrison state | existing |
 | The General Quarters | IV common | Economic | Citadels give +12 production and +10 science. | campaigns and generals | existing |
 | The Governors | IV common | Economic | Towns you captured gain +12 production and +8 gold. | conquest | existing |
 | The Scorched Earth | IV common | Civic | Pillaging a hex grants 100 science and 100 culture. | raiding | existing |
 
-### Changes (14)
+### Changes (21)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
+| Commission: Take the City <!-- id:dominionTakeTheCity --> | II uncommon | Goal: capture a city of 8 or more citizens. Reward: each city you capture grants 250 science and 250 culture per age. | Goal: capture a city of 8 or more citizens. Reward: each city you capture grants 150 science and 150 culture per age. | Your comment. |
+| The Pacified Marches <!-- id:thePacifiedMarches --> | I uncommon | +1 authority and +5 culture for each barbarian camp you have cleared, at most +8 and +40. | +1 authority and +3 culture for each barbarian camp you have cleared. | Your comment: no cap. The culture for each camp is lower, so that the card can grow without a limit. |
+| Blood Brothers <!-- id:bloodBrothers --> | 0 rare | A barbarian unit you kill joins your side. | A barbarian unit you kill has a 50% chance to join your side. | Your comment. NEW SHAPE: a chance. |
 | The Bards' Praise <!-- id:theBardsPraise --> | 0 common → 0 uncommon | Killing a unit grants culture equal to its strength. | The same text. | It pays for what you do next, so it is an uncommon. |
-| The Captured Arms <!-- id:theCapturedArms --> | 0 common → 0 uncommon | +1 science for every unit you have killed this game, no cap. | The same text. | It pays for what you do next, so it is an uncommon. |
+| The Captured Arms <!-- id:theCapturedArms --> | 0 common → 0 uncommon | +1 science for every unit you have killed this game, no cap. | +1 science and +1 culture for every unit you have killed this game, no cap. | Your comment. It pays for what you do next, so it is an uncommon. |
 | The Ver Sacrum <!-- id:dominionTheVerSacrum --> | 0 rare → 0 uncommon | On draft: gain a Settler and a melee unit. | The same text. | A strong gift, but it breaks no rule. |
 | Honours of the Legion <!-- id:theWarHallSchools --> | I uncommon → I common | Each time one of your units earns a rank, gain science and culture equal to its strength. | The same text. | Ranks stay as support, so this is a common. |
 | The Foederati <!-- id:dominionTheFoederati --> | I uncommon → I common | Clearing a barbarian camp adds 2 citizens to your capital. | The same text. | A plain payment for clearing camps. |
 | Conquered Archives <!-- id:conqueredArchives --> | II common | Captured cities gain +5 science and +5 culture, and +5 more of each for each science building they hold. | Captured cities gain +3 science and +3 culture, and +3 more of each for each science building they hold. | Your note in the workbench. |
 | Commission: The Chosen Men <!-- id:dominionTheChosenMen --> | III uncommon → III common | Goal: have three units become Elite. Reward: your Elite units gain +1 movement and ignore enemy zone of control. | The same text. | Ranks stay as support, so this is a common. |
-| The Castellans <!-- id:dominionTheCastellans --> | III uncommon → III common | Towns gain +6 production for each military and defensive building. | The same text. | Plain support for the garrison state. The tier needs commons. |
+| The Castellans <!-- id:dominionTheCastellans --> | III uncommon → III common | Towns gain +6 production for each military and defensive building. | Towns gain +4 production for each military and defensive building. | Lower number. Plain support for the garrison state. The tier needs commons. |
 | The Tagmata <!-- id:theTagmata --> | III uncommon → III common | Veteran and Elite units gain +5 strength. | The same text. | Ranks stay as support, so this is a common. |
-| Standing Garrisons <!-- id:standingGarrisons --> | III common → III uncommon | Per garrisoned unit, the city gains +12% production and +12% culture. | The same text. | It pays more for each unit you add, so it points to a build. |
+| Standing Garrisons <!-- id:standingGarrisons --> | III common → III uncommon | Per garrisoned unit, the city gains +12% production and +12% culture. | Per garrisoned unit, the city gains +7% production and +7% culture. | Lower number. It pays more for each unit you add, so it points to a build. |
 | The Limitanei <!-- id:theLimitanei --> | III rare → III uncommon | A garrisoned town works one more hex. | The same text. | It rewards one build, so it is an uncommon. |
 | The Annexed Provinces <!-- id:dominionTheAnnexedProvinces --> | IV rare → IV uncommon | Each captured city you hold gives +5% science and +5% culture in every city, at most +25%. | Your capital gains +6% science and +6% culture for each captured town you hold. | It paid every town and needed a cap. Now it pays one place. |
-| The Grand Army <!-- id:dominionTheGrandArmy --> | IV rare → IV uncommon | Your capital gains +6 science and +6 culture for each military unit you have. | Your capital gains +8 science and +8 culture for each town with a garrison. | It paid for a large army at peace. Now it pays for towns that are guarded. |
+| The Grand Army <!-- id:dominionTheGrandArmy --> <!-- was: Your capital gains +8 science and +8 culture for each town with a garrison. --> | IV rare → IV uncommon | Your capital gains +6 science and +6 culture for each military unit you have. | Your capital gains +6 science and +6 culture for each town with a garrison. | It paid for a large army at peace. Now it pays for towns that are guarded. |
 | The Marshalate <!-- id:dominionTheMarshalate --> | IV rare → IV uncommon | Your great generals' aura gives +1 more strength for each great general you have gained this game, at most +5. | The same text. | It rewards generals, so it is an uncommon. Its text already has a limit. |
+| The Grain Tribute <!-- id:theGrainTribute --> | 0 common | +1 food and +1 production in every city. | +1 production in every city. | Lower number. It keeps its job: any build. |
+| The Outriders <!-- id:theOutriders --> | 0 common | Clearing a barbarian camp grants 20 production to every town. | Clearing a barbarian camp grants 15 production to every town. | Lower number. It keeps its job: campaigns and generals. |
+| The Watch Fires <!-- id:theWatchFires --> | I common | Each town with a garrison gains +2 science. | Each town with a garrison gains +3 science. | Higher number. It keeps its job: the garrison state. |
+| The Regimental Schools <!-- id:theRegimentalSchools --> | III common | Each garrisoned unit gives its town +6 science and +6 production. | Each garrisoned unit gives its town +2 science and +3 production. | Lower number. It keeps its job: the garrison state. |
 
-### Cuts (9)
+### Cuts (12)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
-| The Tropaion <!-- id:theTropaion --> | I uncommon | Your capital gains +1 culture and +1 production for each unit you have killed, at most +15. | The Captured Arms (+1 science for every unit you have killed this game, no cap) does the same job one tier earlier. |
+| The Quartermasters <!-- id:dominionTheQuartermasters --> | I common | Worked strategic resources gain +3 food and +3 production. | any build. The Scouts' Reports takes its place. |
+| The Training Cadre <!-- id:smallDrillManuals --> | II common | Units gained in a town with a Barracks start as Veterans. | You cut it in a page comment. |
+| The Division of Spoils <!-- id:theDivisionOfSpoils --> | I common | Clearing a barbarian camp grants 40 gold and 20 culture. | You cut it in a page comment. |
+| The Tropaion <!-- id:theTropaion --> | I uncommon | Your capital gains +1 culture and +1 production for each unit you have killed, at most +15. | The Captured Arms (+1 science and +1 culture for every unit you have killed this game, no cap) does the same job one tier earlier. |
 | The Field of Mars <!-- id:dominionTheFieldOfMars --> | II uncommon | Each time you complete a technology, every military unit you have gains 2 experience. | Ranks are support now, and three rank cards stay below Tier IV. |
 | The Phalerae <!-- id:thePhalerae --> | II uncommon | Each time one of your units earns a rank, gain science and culture equal to four times its strength. | Honours of the Legion (each time one of your units earns a rank, gain science and culture equal to its strength) does this job. |
 | The Victor's Works <!-- id:theVictorsWorks --> | II uncommon | In towns you captured, your gold buys 100% more. | Buying more with gold is Commerce's work. |
@@ -506,38 +630,28 @@ The four builds:
 | The Huscarls <!-- id:theHuscarls --> | IV rare | Elite units in a garrison give twice the per-unit garrison bonuses of your other cards. | A doubler that needs Elite units and garrison cards at the same time. |
 | The Varangian Guard <!-- id:theVarangianGuard --> | IV rare | Elite units may attack twice a turn. | It needs Elite units, and The Companion Cavalry (a unit of yours that kills a unit regains its movement and may attack again) does this job. |
 
-### Keep (36)
+### Keep (26)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
 | Blooded Spears <!-- id:dominionBloodedSpears --> | 0 common | Military units gain +2 strength. | any build |
 | Sword and Plough <!-- id:dominionSwordAndPlough --> | 0 common | Each city with a garrison gains +1 culture and +2 production. | the garrison state |
-| The Grain Tribute <!-- id:theGrainTribute --> | 0 common | +1 food and +1 production in every city. | any build |
-| The Outriders <!-- id:theOutriders --> | 0 common | Clearing a barbarian camp grants 20 production to every town. | campaigns and generals |
 | The Spear Makers <!-- id:theSpearMakers --> | 0 common | +40% production toward military units. Your gold buys 40% more military units. | any build |
-| Blood Brothers <!-- id:bloodBrothers --> | 0 rare | A barbarian unit you kill joins your side. | raiding |
 | Commission: Clear the Frontier <!-- id:dominionClearTheFrontier --> | I common | Goal: clear 2 barbarian camps. Reward: choose a great general. | campaigns and generals |
 | Martial Law <!-- id:martialLaw --> | I common | Each garrisoned unit grants its city +2 happiness and +4 food. | the garrison state |
-| The Division of Spoils <!-- id:theDivisionOfSpoils --> | I common | Clearing a barbarian camp grants 40 gold and 20 culture. | campaigns and generals |
-| The Quartermasters <!-- id:dominionTheQuartermasters --> | I common | Worked strategic resources gain +3 food and +3 production. | any build |
-| The Watch Fires <!-- id:theWatchFires --> | I common | Each town with a garrison gains +2 science. | the garrison state |
 | Commission: The First Province <!-- id:dominionTheFirstProvince --> | I uncommon | Goal: capture a town. Reward: towns you captured gain +6 gold and +3 happiness. | conquest |
 | The Captive Craftsmen <!-- id:theCaptiveCraftsmen --> | I uncommon | Gains +2 science and +2 production each time you pillage a hex. | raiding |
 | The Gathering Host <!-- id:theGatheringHost --> | I uncommon | Gains +1 science and +1 culture each time you gain a military unit. | any build |
-| The Pacified Marches <!-- id:thePacifiedMarches --> | I uncommon | +1 authority and +5 culture for each barbarian camp you have cleared, at most +8 and +40. | campaigns and generals |
 | Songs of the Fallen <!-- id:songsOfTheFallen --> | I rare | Killing or losing a unit grants science and culture equal to twice its strength. | raiding |
 | Commission: The Citadel Works <!-- id:dominionTheCitadelWorks --> | II common | Goal: hold two citadels. Reward: citadels gain +6 science and +6 general renown. | campaigns and generals |
 | Stockpiles <!-- id:stockpiles --> | II common | Cities gain +4 food and +1 happiness per defensive building. | the garrison state |
 | The Drill Masters <!-- id:theDrillMasters --> | II common | Garrisoned units gain 1 experience each turn. | the garrison state |
 | The General Staff <!-- id:smallDominionTheGeneralStaff --> | II common | Each Barracks gives +5 production and +2 general renown. | campaigns and generals |
-| The Training Cadre <!-- id:smallDrillManuals --> | II common | Units gained in a town with a Barracks start as Veterans. | the garrison state |
-| Commission: Take the City <!-- id:dominionTakeTheCity --> | II uncommon | Goal: capture a city of 8 or more citizens. Reward: each city you capture grants 250 science and 250 culture per age. | conquest |
 | Spoils of War <!-- id:spoilsOfWar --> | II uncommon | Gains +3 gold a turn each time you pillage a hex or plunder a trader, and pays 15 culture each time. | raiding |
 | The Castle Demesne <!-- id:smallTheCastleDemesne --> | II uncommon | Citadels give +5 food and +5 production. | campaigns and generals |
 | The Grass Crown <!-- id:dominionTheGrassCrown --> | II uncommon | Capturing a city grants 200 renown, favouring great generals, doubled if the city holds a wonder. | conquest |
 | War Feeds Itself <!-- id:warFeedsItself --> | II rare | At the end of your turn, each of your units in enemy territory yields you its hex's yields. | raiding |
 | Commission: The Victory Mint <!-- id:theVictoryMint --> | III common | Goal: hold three captured towns. Reward: capturing a city grants gold equal to forty times its population. | conquest |
-| The Regimental Schools <!-- id:theRegimentalSchools --> | III common | Each garrisoned unit gives its town +6 science and +6 production. | the garrison state |
 | The Bakufu <!-- id:theBakufu --> | III uncommon | A town with a citadel gains +25% production, science and culture. | campaigns and generals |
 | The Tributary Kings <!-- id:theTributaryKings --> | III uncommon | Your capital gains +1 production and +1 gold for each citizen in towns you captured. | conquest |
 | Pax Romana <!-- id:paxRomana --> | III rare | Towns you capture are pacified at once, and each gains +5 food and +5 production for good. | conquest |
@@ -560,14 +674,16 @@ The four builds:
 
 | | 0 | I | II | III | IV |
 |---|---|---|---|---|---|
-| After (common / uncommon / rare) | 8 / 2 / 1 | 12 / 5 / 1 | 9 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 |
+| After (common / uncommon / rare) | 8 / 2 / 1 | 10 / 5 / 1 | 9 / 5 / 1 | 10 / 6 / 2 | 6 / 4 / 2 |
 | Target | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | 10 / 6 / 2 | 6 / 4 / 2 |
 
-### New cards (13)
+### New cards (15)
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
-| The Oracle's Leave | 0 rare | Civic | Your capital may buy settlers with faith. | faith as money | existing |
+| The Edict of Thessalonica | II common | Military | Other religions cannot press your towns. | the common faith. I first called it The Defenders of the Faith, but a live card has that name. A utility card | existing |
+| Commission: The Three Shrines | 0 common | Wildcard | Goal: build three Shrines. Reward: faith buildings give +1 food and +1 production. | the common faith. Your comment: a new card | existing |
+| The Oracle's Leave | 0 rare | Civic | Your capital may buy settlers and workers with faith. | faith as money. Your comment: workers too | existing |
 | The Covenant | I rare | Civic | Your towns that follow your religion each use 1 less authority. | the common faith | existing |
 | The Canon Law | II common | Civic | +1 authority for every two devout towns you hold. | the common faith | existing |
 | The Confessors | II common | Civic | Devout towns gain +2 happiness. | the common faith | existing |
@@ -577,90 +693,90 @@ The four builds:
 | The Mission Presses | III common | Civic | Your empire gains +5 science and +4 gold for each town abroad that holds your mission. | spreading by missions | NEW SHAPE: missions abroad |
 | The Bishops' Granges | IV common | Economic | Your empire gains +4 gold and +4 production for each building you have bought with faith. | faith as money | existing |
 | The Great Synods | IV common | Civic | Devout towns gain +10 culture and +3 happiness. | the common faith | existing |
-| The Mission Colleges | IV common | Civic | Your empire gains +10 science for each town abroad that holds your mission. | spreading by missions | NEW SHAPE: missions abroad |
-| The Perpetual Rites | IV common | Civic | Towns keeping a rite gain +10 production and +6 food. | rites | existing |
-| The Chantry Endowments | IV uncommon | Economic | Gains +4 production and +4 culture in your capital each time you buy something with faith. | faith as money | existing |
+| The Mission Colleges <!-- was: Your empire gains +10 science for each town abroad that holds your mission. --> | IV common | Civic | Your empire gains +12 science for each town abroad that holds your mission. | spreading by missions | NEW SHAPE: missions abroad |
+| The Perpetual Rites <!-- was: Towns keeping a rite gain +10 production and +6 food. --> | IV common | Civic | Towns keeping a rite gain +7 production and +4 food. | rites | existing |
+| The Chantry Endowments <!-- was: Gains +4 production and +4 culture in your capital each time you buy something with faith. --> | IV uncommon | Economic | Gains +3 production and +3 culture in your capital each time you buy something with faith. | faith as money | existing |
 
-### Changes (18)
+### Changes (30)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
+| Pentecost <!-- id:pentecost --> | II rare → II uncommon | When a foreign town turns to your religion, your religion presses every town within four hexes of it. | Your towns gain +1 faith for every 4 points of religious pressure they feel from your religion. | Your comment: the old effect could grow by itself and was not fun to play against. NEW SHAPE: religious pressure. |
+| The Octave <!-- id:devotionTheQuietHours --> | I uncommon | Your rites last twice as long. | Your faith buys 100% more rites. | Your comment. |
+| Commission: The Lectisternium <!-- id:commissionTheLectisternium --> | I uncommon | Goal: hold a Shrine in three towns. Reward: you may hold one more god. | Goal: hold a Shrine in five towns. Reward: you may hold one more god. | Your comment. |
 | The Founding Vows <!-- id:theFoundingVows --> | I uncommon → I common | Goal: start three rites. Reward: 250 faith. | The same text. | A short, plain goal. |
-| The Rogations <!-- id:theRogations --> | I uncommon → I common | Gains +1 faith and +1 culture each time a town starts a rite, and again for each ten turns it keeps one. | Gains +1 faith and +1 culture each time a town starts a rite. | It counted the turns that a rite had run. |
-| The Sacred Precinct <!-- id:theSacredPrecinct --> | I uncommon → I common | Your capital gains +1 faith and +1 culture for each town you hold. | The same text. | A plain number for each town. |
+| The Rogations <!-- id:theRogations --> | I uncommon → I common | Gains +1 faith and +1 culture each time a town starts a rite, and again for each ten turns it keeps one. | Gains +2 faith each time a town starts a rite. | Your comment. It also counted the turns that a rite had run. |
+| The Sacred Precinct <!-- id:theSacredPrecinct --> | I uncommon → I common | Your capital gains +1 faith and +1 culture for each town you hold. | Your capital gains +2 faith and +1 culture for each town you hold. | Higher number. A plain number for each town. |
 | The Fetials <!-- id:theFetials --> | II uncommon → II common | Military units you gain in a town keeping a rite start as Veterans. | The same text. | A plain support card. |
 | The Mission <!-- id:theMission --> | II uncommon → II common | Goal: convert two foreign towns. Reward: an Apostle and 300 culture. | The same text. | A plain goal for the missions build. The tier needs commons. |
-| Pentecost <!-- id:pentecost --> | II rare → II uncommon | When a foreign town turns to your religion, your religion presses every town within four hexes of it. | The same text. | It rewards one build, so it is an uncommon. |
 | The Offering Chests <!-- id:theOfferingChests --> | II rare → II uncommon | Your faith buys 25% more. | The same text. | It changes numbers, not rules, so it is an uncommon. |
 | The Call to Prayer <!-- id:theCallToPrayer --> | III uncommon → III common | Opens Liturgy: your holy sites press your religion 6 hexes further. | The same text. | Plain support for holy sites. |
 | The Consecration Feast <!-- id:theConsecrationFeast --> | III uncommon → III common | Finishing or buying a faith building grants its town food and culture equal to ten times its population. | The same text. | A plain payment for faith buildings. |
-| The Naming Feasts <!-- id:theNamingFeasts --> | III uncommon → III common | Towns keeping a rite gain +1 food for each citizen. | The same text. | Plain support for rites. |
+| The Naming Feasts <!-- id:theNamingFeasts --> | III uncommon → III common | Towns keeping a rite gain +1 food for each citizen. | Towns keeping a rite gain +1 food for every two citizens. | Lower number. Plain support for rites. |
 | The Psalter <!-- id:thePsalter --> | III uncommon → III common | Each rite a town starts grants science and culture equal to five times the town's population, and again for each ten turns it keeps the rite. | Each rite a town starts grants science and culture equal to five times the town's population. | It counted the turns that a rite had run. |
-| The Conversion of Kings <!-- id:theConversionOfKings --> | III rare → III uncommon | Goal: convert a rival's capital. Reward: a Prophet and 1,000 culture. | The same text. | A commission that points to one build, so it is an uncommon. |
+| The Conversion of Kings <!-- id:theConversionOfKings --> | III rare → III uncommon | Goal: convert a rival's capital. Reward: a Prophet and 1,000 culture. | Goal: convert a rival's capital. Reward: a Prophet and 800 culture. | Lower number. A commission that points to one build, so it is an uncommon. |
 | The Rites Commonwealth <!-- id:smallTheRitesCommonwealth --> | II rare → III rare | A rite your capital starts is kept by every town you hold. | The same text. | It moves up a tier, so that Tier II has one rare for rites. |
 | Commission: The Host Restored <!-- id:theHostRestored --> | IV uncommon → IV common | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. | The same text. | A plain goal for the rites build. |
 | The Last Offering <!-- id:theLastOffering --> | IV uncommon → IV common | Your faith buys 50% more Great Work points. | The same text. | Plain support for the Great Work. |
-| The Doctors of the Church <!-- id:theDoctorsOfTheChurch --> | IV rare → IV uncommon | Follower beliefs pay 150% more in your towns. | The same text. | It reads beliefs, which you choose, so it is an uncommon. |
-| The Prince-Bishops <!-- id:thePrinceBishops --> | IV uncommon | Your faith buildings yield twice as much. | Faith buildings yield three times as much in devout towns of 12 or more citizens. | A doubler for every town becomes a reward for a few large ones. NEW SHAPE: a multiplier with a limit. |
-| The Jubilee Year <!-- id:theJubileeYear --> | IV rare | Your rites pay twice. | Your rites pay twice in towns of 9 or fewer citizens. | A doubler for every town becomes the payoff for many small towns. NEW SHAPE: a multiplier with a limit. |
+| The Doctors of the Church <!-- id:theDoctorsOfTheChurch --> | IV rare → IV uncommon | Follower beliefs pay 150% more in your towns. | Follower beliefs pay 80% more in your towns. | Lower number. It reads beliefs, which you choose, so it is an uncommon. |
+| The Prince-Bishops <!-- id:thePrinceBishops --> <!-- was: Faith buildings yield three times as much in devout towns of 12 or more citizens. --> | IV uncommon | Your faith buildings yield twice as much. | Faith buildings yield twice as much in devout towns of 12 or more citizens. | A doubler for every town becomes a reward for a few large ones. NEW SHAPE: a multiplier with a limit. |
+| The Jubilee Year <!-- id:theJubileeYear --> <!-- was: Your rites pay twice in towns of 9 or fewer citizens. --> | IV rare | Your rites pay twice. | Your rites pay three times in towns of 9 or fewer citizens. | A doubler for every town becomes the payoff for many small towns. NEW SHAPE: a multiplier with a limit. |
+| The Household Gods <!-- id:theHouseholdGods --> | 0 common | +2 faith in every town. | +1 faith in every town. | Lower number. It keeps its job: any build. |
+| Lay Offerings <!-- id:smallLayOfferings --> | I common | Pastures, camps and plantations gain +1 faith and +1 food. | Pastures, camps and plantations gain +2 faith and +1 food. | Higher number. It keeps its job: any build. |
+| The Hearth Cults <!-- id:theHearthCults --> | I common | Each town gains +1 faith for every three citizens. | Each town gains +1 faith for every two citizens. | Higher number. It keeps its job: any build. |
+| The Temple Workshops <!-- id:theWaysideShrines --> | I common | Faith buildings give +1 food and +1 production each. | Faith buildings give +2 food and +2 production each. | Higher number. It keeps its job: the common faith. |
+| The Votive Gifts <!-- id:theVotiveGifts --> | I common | Towns keeping a rite gain production equal to half their faith. | Towns keeping a rite gain production equal to their faith. | Higher number. It keeps its job: rites. |
+| The Creed <!-- id:theCreed --> | I uncommon | Your capital gains +3 faith and +3 culture for every god and belief you hold. | Your capital gains +2 faith and +2 culture for every god and belief you hold. | Lower number. It keeps its job: the common faith. |
+| The Parish Schools <!-- id:theParishSchools --> | II common | Devout towns gain +3 science and +3 culture. | Devout towns gain +3 science and +2 culture. | Lower number. It keeps its job: the common faith. |
+| The Cathedral Works <!-- id:theCathedralWorks --> | III common | Cathedrals give +8 science and +2 happiness. | Cathedrals give +6 science and +2 happiness. | Lower number. It keeps its job: the common faith. |
+| Commission: The Anointing <!-- id:commissionTheAnointing --> | III uncommon | Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production. | Goal: start eight rites. Reward: towns keeping a rite gain +12% science and production. | Lower number. It keeps its job: rites. |
+| The Settled Faith <!-- id:smallTheSettledFaith --> | III uncommon | Devout towns gain +15% science and culture. | Devout towns gain +12% science and culture. | Lower number. It keeps its job: the common faith. |
 
-### Cuts (8)
+### Cuts (12)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
+| The Temple Herds <!-- id:smallTheTempleHerds --> | II common | Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town. | faith as money. The Edict of Thessalonica takes its place. |
+| The Blessing of the House <!-- id:theBlessingOfTheHouse --> | I common | Finishing a building grants 10 faith. | You cut it in a page comment. |
+| The Foreign Gods <!-- id:theForeignGods --> | I common | Your capital gains +2 faith and +1 culture for each empire you have met. | You cut it in a page comment. |
+| The Purification <!-- id:thePurification --> | 0 common | Clearing a barbarian camp grants 40 faith. | You cut it in a page comment. |
 | The Sacred Fields <!-- id:theSacredFields --> | 0 common | Farms gain +1 faith. | A farm card. |
-| The Blessing of the Fields <!-- id:theBlessingOfTheFields --> | I common | Building an improvement grants 6 faith. | The Blessing of the House (finishing a building grants 10 faith) does a like job. |
-| The Deep Shrines <!-- id:theDeepShrines --> | I common | Mines and quarries gain +1 faith. | Lay Offerings (pastures, camps and plantations gain +1 faith and +1 food) does the same job in this tier. |
+| The Blessing of the Fields <!-- id:theBlessingOfTheFields --> | I common | Building an improvement grants 6 faith. | A small one-time payment. You also cut The Blessing of the House, which did a like job. |
+| The Deep Shrines <!-- id:theDeepShrines --> | I common | Mines and quarries gain +1 faith. | Lay Offerings (pastures, camps and plantations gain +2 faith and +1 food) does the same job in this tier. |
 | The Tithe Barns <!-- id:smallTheTitheBarns --> | I common | Cities with a Granary gain +1 faith and +1 production. | Finished commons in this tier are many, and it reads one small building. |
 | The Daily Office <!-- id:theDailyOffice --> | I uncommon | Your empire gains +2 faith for each Order you hold. | It reads Orders, which is the Magisterial council. |
-| The Offerings of Grain <!-- id:theOfferingsOfGrain --> | I uncommon | Towns gain food equal to half their faith. | One of three cards that turn a town's faith into something else. The Votive Gifts (towns keeping a rite gain production equal to half their faith) stays. |
+| The Offerings of Grain <!-- id:theOfferingsOfGrain --> | I uncommon | Towns gain food equal to half their faith. | One of three cards that turn a town's faith into something else. The Votive Gifts (towns keeping a rite gain production equal to their faith) stays. |
 | The Temple Treasury <!-- id:theTempleTreasury --> | I uncommon | Towns gain gold equal to half their faith. | One of three cards that turn a town's faith into something else. You declined the temple treasury as a build. |
 | The Chapter Houses <!-- id:theChapterHouses --> | III common | Every town with a Cathedral gains +2 science and +2 culture for each Cathedral you hold, at most +12 of each. | Each Cathedral pays every other Cathedral, so the pay grows with the square. |
 
-### Keep (44)
+### Keep (28)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
+| The Double Feast <!-- id:theDoubleFeast --> | II rare | Your towns may keep two rites at once. | rites. Your question: no, a town with two rites still counts once for cards that read "towns keeping a rite" |
 | The Calling <!-- id:theCalling --> | 0 common | Your capital gains +2 faith, and +1 faith more for each point of spare authority. | the common faith |
 | The First Offering <!-- id:theFirstOffering --> | 0 common | On draft: gain 20 faith and three free rerolls. | any build |
 | The Healer-Priests <!-- id:theHealerPriests --> | 0 common | Your units gain +10 healing per turn in your own territory. | any build |
-| The Household Gods <!-- id:theHouseholdGods --> | 0 common | +2 faith in every town. | any build |
-| The Purification <!-- id:thePurification --> | 0 common | Clearing a barbarian camp grants 40 faith. | any build |
 | The Roadside Altars <!-- id:theRoadsideAltars --> | 0 common | Claiming a discovery grants 15 faith and 15 gold. | any build |
 | The Thank-Offerings <!-- id:theThankOfferings --> | 0 common | When a town grows, gain 8 faith. | the common faith |
 | The Votive Stones <!-- id:theVotiveStones --> | 0 common | Luxury and bonus resource hexes gain +1 faith. | faith as money |
 | The Megaliths <!-- id:theMegaliths --> | 0 uncommon | Workers may raise one stone circle in each town, on flat land: +2 faith and +1 culture, and +1 faith more for each pasture, camp or plantation beside it. | any build |
 | The Royal Cult <!-- id:theRoyalCult --> | 0 uncommon | Your capital gains +1 faith for each citizen. | the common faith |
 | First Rites <!-- id:devotionFirstRites --> | I common | Shrines give +2 faith and +1 culture. | rites |
-| Lay Offerings <!-- id:smallLayOfferings --> | I common | Pastures, camps and plantations gain +1 faith and +1 food. | any build |
-| The Blessing of the House <!-- id:theBlessingOfTheHouse --> | I common | Finishing a building grants 10 faith. | the common faith |
-| The Foreign Gods <!-- id:theForeignGods --> | I common | Your capital gains +2 faith and +1 culture for each empire you have met. | spreading by missions |
-| The Hearth Cults <!-- id:theHearthCults --> | I common | Each town gains +1 faith for every three citizens. | any build |
 | The Pilgrim Staff <!-- id:thePilgrimStaff --> | I common | Spending faith grants culture equal to a fourth of it. | faith as money |
 | The Processions <!-- id:theProcessions --> | I common | Towns keeping a rite gain +3 culture. | rites |
-| The Temple Workshops <!-- id:theWaysideShrines --> | I common | Faith buildings give +1 food and +1 production each. | the common faith |
-| The Votive Gifts <!-- id:theVotiveGifts --> | I common | Towns keeping a rite gain production equal to half their faith. | rites |
-| Commission: The Lectisternium <!-- id:commissionTheLectisternium --> | I uncommon | Goal: hold a Shrine in three towns. Reward: you may hold one more god. | the common faith |
-| The Creed <!-- id:theCreed --> | I uncommon | Your capital gains +3 faith and +3 culture for every god and belief you hold. | the common faith |
 | The Hallowed Ground <!-- id:theHallowedGround --> | I uncommon | Towns keeping a rite gain +1 faith on each improved hex. | rites |
-| The Octave <!-- id:devotionTheQuietHours --> | I uncommon | Your rites last twice as long. | rites |
 | The Temple Scribes <!-- id:theTempleScribes --> | I uncommon | Your capital gains science equal to its faith. | the common faith |
 | Consecrated Labor <!-- id:smallConsecratedLabor --> | II common | Towns with a Shrine may buy settlers and workers with faith. | faith as money |
 | Mission Houses <!-- id:missionHouses --> | II common | Your missions open in five turns instead of ten, and press 50% harder in foreign towns. | spreading by missions |
-| The Parish Schools <!-- id:theParishSchools --> | II common | Devout towns gain +3 science and +3 culture. | the common faith |
-| The Temple Herds <!-- id:smallTheTempleHerds --> | II common | Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town. | faith as money |
 | Commission: The Synod <!-- id:commissionTheSynod --> | II uncommon | Goal: hold four devout towns. Reward: your religion may hold one more follower belief. | the common faith |
 | The Gifts of the Faithful <!-- id:smallTheGiftsOfTheFaithful --> | II uncommon | Towns with a Shrine may buy culture and faith buildings with faith. | faith as money |
 | The Living Hymnal <!-- id:theLivingHymnal --> | II uncommon | Your capital gains +3 science and +3 culture for every town in the world that follows your religion, with no cap. | spreading by missions |
-| The Double Feast <!-- id:theDoubleFeast --> | II rare | Your towns may keep two rites at once. | rites |
 | Temple Estates <!-- id:smallTempleEstates --> | III common | A holy site gains +2 food and +2 production for each improved hex beside it. | any build |
-| The Cathedral Works <!-- id:theCathedralWorks --> | III common | Cathedrals give +8 science and +2 happiness. | the common faith |
 | The Fabric Fund <!-- id:fabricFund --> | III common | Buying a building with faith grants its town production equal to a quarter of the faith paid. | faith as money |
-| Commission: The Anointing <!-- id:commissionTheAnointing --> | III uncommon | Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production. | rites |
 | Commission: The Mass Baptisms <!-- id:theMassBaptisms --> | III uncommon | Goal: six foreign towns follow your religion. Reward: science and culture equal to twenty times the population of each foreign town that follows your religion. | spreading by missions |
 | The Offered Stones <!-- id:theOfferedStones --> | III uncommon | +4 culture for each building you have bought with faith. | faith as money |
 | The Pilgrim Towns <!-- id:thePilgrimTowns --> | III uncommon | Holy sites gain +1 production and +1 culture for each town in the world that follows your religion. | spreading by missions |
-| The Settled Faith <!-- id:smallTheSettledFaith --> | III uncommon | Devout towns gain +15% science and culture. | the common faith |
 | The Pious Masons <!-- id:thePiousMasons --> | III rare | Towns with a Cathedral may buy a half-built wonder with faith. | faith as money |
 | The Year of Release <!-- id:theYearOfRelease --> | IV uncommon | On draft: gain faith equal to ten turns of your faith. | faith as money |
 | The Great Commission <!-- id:theGreatCommission --> | IV rare | Goal: more than half the world's towns follow your religion. Reward: each town that follows your religion, at home or abroad, gives you +3 science and +3 culture. | spreading by missions |
@@ -679,36 +795,38 @@ The four builds:
 
 | | 0 | I | II | III | IV |
 |---|---|---|---|---|---|
-| After (common / uncommon / rare) | 6 / 3 / 1 | 8 / 4 / 1 | 8 / 5 / 1 | 10 / 6 / 3 | 6 / 4 / 2 |
+| After (common / uncommon / rare) | 6 / 3 / 1 | 8 / 3 / 2 | 8 / 5 / 1 | 10 / 6 / 3 | 6 / 4 / 2 |
 | Target | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | 10 / 6 / 2 | 6 / 4 / 2 |
 
-### New cards (29)
+### New cards (31)
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
+| The Palace Guard | III common | Military | Your towns gain +3 strength for each card you have seated. | the council. A utility card | NEW SHAPE: town strength from a count |
+| The Client Levies | II common | Military | Every 15 turns, each town you are the patron of sends you a military unit. | the court. A utility card | NEW SHAPE: patronage |
+| The Proxenoi | I common | Civic | Your first envoy in each independent town counts as two. | the court. A utility card | NEW SHAPE: envoys |
+| Commission: The First Embassy | 0 common | Wildcard | Goal: meet another empire. Reward: 150 gold. | the court. Your comment: a new card | NEW SHAPE: a discovery or a meeting as a goal |
 | The First Colours | 0 common | Civic | Improved resource hexes in your capital gain +1 culture. | great artists | existing |
 | The Monument Masons | 0 common | Civic | Monuments give +2 culture. | the great capital | existing |
-| The Olive Branch | 0 common | Civic | While you are at war with nobody, your capital gains +3 culture and +2 gold. | the court | existing |
+| The Olive Branch <!-- was: While you are at war with nobody, your capital gains +3 culture and +2 gold. --> | 0 common | Civic | While you are at war with nobody, your capital gains +2 culture and +2 gold. | the court | existing |
 | The Reed Pens | 0 common | Economic | Drafting a card grants your capital 20 production. | the council | existing |
 | The Ancestral Hall | 0 uncommon | Civic | Your capital gains +1 culture for each building it holds. | the great capital | existing |
-| The Court Gifts | 0 uncommon | Civic | Completing an independent town's quest grants 40 culture and 40 gold. | the court | NEW SHAPE: a quest completed |
+| The Court Gifts <!-- was: Completing an independent town's quest grants 40 culture and 40 gold. --> | 0 uncommon | Civic | Completing an independent town's quest grants 30 culture and 30 gold. | the court | NEW SHAPE: a quest completed |
 | The Chorus Trainers | I common | Civic | A Festival pays twice its culture. | great artists | NEW SHAPE: holding a project |
 | The Guest-Friends | I common | Civic | Your capital gains +3 culture and +3 gold for each empire you are friends with. | the court | NEW SHAPE: friends and allies |
 | The Court of Petitions | II common | Civic | Completing an independent town's quest grants 60 renown. | the court | NEW SHAPE: a quest completed |
 | The Festival Grounds | II common | Civic | Celebrating towns gain +4 culture and +3 food. | great artists | NEW SHAPE: celebrating towns |
-| The Odeon | II common | Civic | Culture buildings in your capital give +3 culture and +2 science. | the great capital | existing |
 | The Resident Envoys | II uncommon | Civic | Your capital gains +2 culture and +2 science for each envoy you have. | the court | NEW SHAPE: envoys and patronage |
 | Embassy Row | III common | Civic | Your capital gains +6 culture and +6 gold for each empire you are friends with. | the court | NEW SHAPE: friends and allies |
-| The Court Painters | III common | Civic | Great-person works gain +4 culture and +3 science. | great artists | existing |
-| The Painters' Company | III common | Civic | Celebrating towns gain +8 culture and +4 gold. | great artists | NEW SHAPE: celebrating towns |
+| The Painters' Company <!-- was: Celebrating towns gain +8 culture and +4 gold. --> | III common | Civic | Celebrating towns gain +6 culture and +3 gold. | great artists | NEW SHAPE: celebrating towns |
 | The Public Theatres | III common | Civic | Culture buildings give +4 food and +1 happiness. | any build | existing |
 | The Rolls of Precedence | III common | Civic | Your capital gains +3 production and +3 faith for each card you have seated. | the council | existing |
 | The Royal Theatre | III common | Civic | Culture buildings in your capital give +5 science and +4 production. | the great capital | existing |
-| The Dionysia | III uncommon | Civic | Celebrating towns gain +20% culture. | great artists | NEW SHAPE: celebrating towns |
-| The Tribute Bearers | III uncommon | Civic | Your capital gains +6 science and +6 culture for each independent town you are the patron of. | the court | NEW SHAPE: envoys and patronage |
+| The Dionysia <!-- was: Celebrating towns gain +20% culture. --> | III uncommon | Civic | Celebrating towns gain +15% culture. | great artists | NEW SHAPE: celebrating towns |
+| The Tribute Bearers <!-- was: Your capital gains +6 science and +6 culture for each independent town you are the patron of. --> | III uncommon | Civic | Your capital gains +8 science and +8 culture for each independent town you are the patron of. | the court | NEW SHAPE: envoys and patronage |
 | The Congress of Princes | III rare | Civic | Your capital gains science and culture equal to 10% of what each of your allies makes. | the court | NEW SHAPE: a share of an ally's yields |
 | The Academy of Painting | IV common | Civic | Great-person works gain +8 culture and +6 production. | great artists | existing |
-| The Carnival | IV common | Civic | Celebrating towns gain +15 culture and +10 gold. | great artists | NEW SHAPE: celebrating towns |
+| The Carnival <!-- was: Celebrating towns gain +15 culture and +10 gold. --> | IV common | Civic | Celebrating towns gain +10 culture and +6 gold. | great artists | NEW SHAPE: celebrating towns |
 | The Grand Stage | IV common | Civic | Culture buildings in your capital give +12 culture. | the great capital | existing |
 | The Hall of Minutes | IV common | Civic | Your capital gains +6 science and +6 production for each card you have seated. | the council | existing |
 | The Palace of Audiences | IV common | Civic | Your capital gains +20 culture and +20 science for each of your allies. | the court | NEW SHAPE: friends and allies |
@@ -716,11 +834,12 @@ The four builds:
 | The Crown of Cities | IV uncommon | Civic | Your capital gains +4% culture and +4% production for each culture building and wonder it holds. | the great capital | existing |
 | The Grand Alliance | IV rare | Wildcard | Your alliances pay you twice. | the court | NEW SHAPE: alliances that pay twice |
 
-### Changes (16)
+### Changes (22)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
-| The Prytaneion <!-- id:thePrytaneion --> | 0 uncommon → 0 common | Each town gains +1 food for each card you have seated. | The same text. | A plain number that counts something of yours. |
+| Commission: The Eighth Wonder <!-- id:magisterialTheEighthWonder --> | I uncommon | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. | Goal: complete a wonder. Reward: each wonder you hold gives +5 culture. | Your comment. |
+| Commission: The Roll of the Senate <!-- id:magisterialTheRollOfTheSenate --> | I uncommon → I rare | Goal: hold eight Orders. Reward: one more Wildcard chair. | The same text. | Your comment. |
 | The Court Scribes <!-- id:theCourtScribes --> | I uncommon → I common | Your capital gains +2 science for each card you have seated. | The same text. | A plain number that counts something of yours. |
 | The Working Court <!-- id:theWorkingCourt --> | I rare | Towns with a Monument gain production equal to 20% of their culture. | Each Culture building gives production equal to its culture. | No percentage yields before Tier III. NEW SHAPE: part of one yield as another, on a place. |
 | The Accessions Register <!-- id:theAccessionsRegister --> | II uncommon → II common | Each card you draft grants your capital production equal to half the culture its hand cost. | The same text. | Plain support for drafting. |
@@ -732,20 +851,27 @@ The four builds:
 | The Cabinet of Curiosities <!-- id:theCabinetOfCuriosities --> | III rare → III common | On draft: gain a random card of your tier from a deck you do not hold. | The same text. | One random card is a small gift, not a new plan. |
 | The Masters' Domain <!-- id:theMastersDomain --> | III uncommon → III common | Worked great-person works give +6 food and +6 production. | The same text. | Plain support for works. |
 | Commission: The Paradise Garden <!-- id:magisterialTheParadiseGarden --> | III rare → III uncommon | Goal: have one town work three great-person works. Reward: each great-person work gives +2 of its own yield for each other work in its town. | The same text. | A commission that points to one build, so it is an uncommon. |
-| The Seven Sights <!-- id:smallTheSevenSights --> | III uncommon | +3% culture and science for each wonder you hold. | Your capital gains +6% culture and +6% science for each wonder it holds. | It paid the whole empire. Now it pays the one city that holds them. |
-| Commission: The Ideal City <!-- id:magisterialTheIdealCity --> | IV rare → IV uncommon | Goal: have one town hold two wonders and work two great-person works. Reward: that town's culture, science and production are doubled. | The same text. | A commission that points to one build, so it is an uncommon. |
-| The Polymath's Study <!-- id:thePolymathsStudy --> | IV rare → IV uncommon | Your towns gain +8% science and production for each different deck among the cards you hold, at most +40%. | Your capital gains +10% science and +10% production for each different deck among the cards you hold. | It paid every town and needed a cap. Now it pays one place. |
+| The Seven Sights <!-- id:smallTheSevenSights --> <!-- was: Your capital gains +6% culture and +6% science for each wonder it holds. --> | III uncommon | +3% culture and science for each wonder you hold. | Your capital gains +3% culture and +3% science for each wonder it holds. | It paid the whole empire. Now it pays the one city that holds them. |
+| Commission: The Ideal City <!-- id:magisterialTheIdealCity --> | IV rare → IV uncommon | Goal: have one town hold two wonders and work two great-person works. Reward: that town's culture, science and production are doubled. | Goal: have one town hold two wonders and work two great-person works. Reward: that town gains +50% culture, science and production. | Lower number. A commission that points to one build, so it is an uncommon. |
+| The Polymath's Study <!-- id:thePolymathsStudy --> <!-- was: Your capital gains +10% science and +10% production for each different deck among the cards you hold. --> | IV rare → IV uncommon | Your towns gain +8% science and production for each different deck among the cards you hold, at most +40%. | Your capital gains +5% science and +5% production for each different deck among the cards you hold. | It paid every town and needed a cap. Now it pays one place. |
 | The Processional Way <!-- id:theProcessionalWay --> | IV rare → IV uncommon | Hexes beside two or more great-person works give +10 culture and +10 science. | The same text. | It rewards where you place works, so it is an uncommon. |
+| The Heralds <!-- id:magisterialTheHeralds --> | 0 common | Founding a town grants 30 culture. | Founding a town grants 20 culture. | Lower number. It keeps its job: any build. |
+| The Twelve Tables <!-- id:magisterialTheTwelveTables --> | 0 rare | Your capital gains +1 production and +1 culture for each card you have seated. | Your capital gains +1 production and +1 gold for each card you have seated. | Lower number. It keeps its job: the council. |
+| The Temple of the Muses <!-- id:smallTheTempleOfTheMuses --> | I common | Culture buildings give +2 faith each. | Culture buildings give +3 faith each. | Higher number. It keeps its job: the great capital. |
+| The Encyclopedia <!-- id:theEncyclopedia --> | I uncommon | Starts at +4 science for your empire. Gains +4 science every time you gain an Order, complete a wonder or fulfil a commission. | Starts at +3 science for your empire. Gains +3 science every time you gain an Order, complete a wonder or fulfil a commission. | Lower number. It keeps its job: the council. |
+| The Boule <!-- id:theBoule --> | III uncommon | +3% science for each card you have seated. | +2% science for each card you have seated. | Lower number. It keeps its job: the council. |
 
-### Cuts (8)
+### Cuts (10)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
+| The Stelae <!-- id:theStelae --> | I common | Towns with a Monument gain +2 culture and +1 science. | any build. The Proxenoi takes its place. |
+| The Prytaneion <!-- id:thePrytaneion --> | 0 uncommon | Each town gains +1 food for each card you have seated. | You cut it in a page comment. |
 | The Quarry Gangs <!-- id:smallMagisterialTheQuarryGangs --> | I common | Quarries give +1 production and +1 culture. | Quarries belong to no Magisterial build. |
 | The Changing Council <!-- id:theChangingCouncil --> | III rare | Each different Order you seat while this is active adds +2 production and +2 science in your capital. Seating the same Order again adds nothing. Orders are locked for two turns. | It asks you to move cards every two turns, which is a chore. |
 | The Golden Age <!-- id:smallTheGoldenAge --> | III rare | Completing a wonder gives your cities +25% production and culture for ten turns. A later one restarts the ten turns. | A percentage for every town that wonder cards can keep on for the rest of the game. |
 | The Grand Vizier <!-- id:smallTheGrandVizier --> | III rare | The card in your first Economic chair pays its yields twice. | It repeats whatever card is best. The Privy Council (the cards in your Wildcard chairs pay their yields twice) does this job later. |
-| The Wonder Commonwealth <!-- id:theWonderCommonwealth --> | III rare | Towns holding a wonder gain +35% production and food. | The Seven Sights (your capital gains +6% culture and +6% science for each wonder it holds) is the one percentage card for wonders. |
+| The Wonder Commonwealth <!-- id:theWonderCommonwealth --> | III rare | Towns holding a wonder gain +35% production and food. | The Seven Sights (your capital gains +3% culture and +3% science for each wonder it holds) is the one percentage card for wonders. |
 | The Divine Proportion <!-- id:theDivineProportion --> | IV rare | The bonuses your cards give great-person works are doubled. | An unconditional doubler for works. The Processional Way (hexes beside two or more great-person works give +10 culture and +10 science) rewards where you place them. |
 | The Immortals <!-- id:theImmortals --> | IV rare | The legacies of your great people count twice. | An unconditional doubler for great people. |
 | The Second Summons <!-- id:theSecondSummons --> | IV rare | Your great people may act twice. | The Universal Genius (your great people may act, and then still lay their work. Each leaves one legacy.) does this job. |
@@ -754,36 +880,28 @@ The four builds:
 
 | Card | Tier and rarity | Text | Why |
 |---|---|---|---|
+| The Honoured Dead <!-- id:theHonouredDead --> | II uncommon | Starts at +6 science and +6 production in your capital. Gains +6 of each every time you gain a great person. | A general great-person card. Your comment: it was +5 of each, and it started at zero. |
 | The Friends of Khufu <!-- id:magisterialTheFriendsofKhufu --> | I uncommon | A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns. | A general wonder card. |
 | The Wandering Muse <!-- id:theWanderingMuse --> | I uncommon | On draft: gain a free great-person draft. | A general great-person card. |
-| The Honoured Dead <!-- id:theHonouredDead --> | II uncommon | Gains +5 science and +5 production in your capital each time you gain a great person. | A general great-person card. |
 | Letters Patent <!-- id:smallLettersPatent --> | III uncommon | Your great people's acts pay double. | A general great-person card. |
 | The Universal Genius <!-- id:theUniversalGenius --> | III rare | Your great people may act, and then still lay their work. Each leaves one legacy. | A general great-person card. |
 | The Nine Jewels <!-- id:magisterialTheNineJewels --> | IV rare | On draft: gain two free great-person drafts. | A general great-person card. |
 
-### Keep (24)
+### Keep (16)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
-| The Heralds <!-- id:magisterialTheHeralds --> | 0 common | Founding a town grants 30 culture. | any build |
 | The Second Reading <!-- id:theSecondReading --> | 0 uncommon | The first reroll of each hand is free. | the council |
-| The Twelve Tables <!-- id:magisterialTheTwelveTables --> | 0 rare | Your capital gains +1 production and +1 culture for each card you have seated. | the council |
 | Civic Granaries <!-- id:civicGranaries --> | I common | Culture buildings give +1 food and +2 production each. | the great capital |
 | The Cornerstone <!-- id:smallTheCornerstone --> | I common | Towns build wonders, culture buildings and public works 25% faster. | the great capital |
 | The Foundation Deposits <!-- id:theFoundationDeposits --> | I common | Finishing a building grants 15 culture. | the great capital |
-| The Stelae <!-- id:theStelae --> | I common | Towns with a Monument gain +2 culture and +1 science. | any build |
-| The Temple of the Muses <!-- id:smallTheTempleOfTheMuses --> | I common | Culture buildings give +2 faith each. | the great capital |
-| Commission: The Eighth Wonder <!-- id:magisterialTheEighthWonder --> | I uncommon | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. | the great capital |
-| Commission: The Roll of the Senate <!-- id:magisterialTheRollOfTheSenate --> | I uncommon | Goal: hold eight Orders. Reward: one more Wildcard chair. | the council |
 | The Anteroom <!-- id:theAnteroom --> | I uncommon | Your capital gains +3 culture for each Order you hold but have not seated. | the council |
-| The Encyclopedia <!-- id:theEncyclopedia --> | I uncommon | Starts at +4 science for your empire. Gains +4 science every time you gain an Order, complete a wonder or fulfil a commission. | the council |
 | The Dedication Games <!-- id:theDedicationGames --> | II common | Completing a wonder grants culture equal to five turns of your culture. | the great capital |
 | The Workshop at Olympia <!-- id:smallTheWorkshopAtOlympia --> | II common | +3 renown a turn for each wonder you hold. | the great capital |
 | Commission: The Patron's Gallery <!-- id:magisterialThePatronsGallery --> | II uncommon | Goal: hold three great-person works. Reward: a free great-person draft and 200 culture. | great artists |
 | The Senate Charter <!-- id:theSenateCharter --> | II uncommon | Unlocks the Assembly Hall in your capital: one more Wildcard chair and +3 happiness. | the council |
 | The Unveiling <!-- id:smallTheUnveiling --> | II uncommon | Completing a wonder deals you a free Order hand. | the great capital |
 | The Quarter of Masters <!-- id:smallMagisterialTheQuarterOfMasters --> | III common | A great-person work beside another great-person work gives +4 culture and +4 production. | great artists |
-| The Boule <!-- id:theBoule --> | III uncommon | +3% science for each card you have seated. | the council |
 | The Divan <!-- id:magisterialTheDivan --> | III uncommon | You have one more Economic chair and one more Military chair. | the council |
 | Magnificence <!-- id:magnificence --> | III rare | You may buy a wonder you are building with culture, one culture for each hammer it still needs. | the great capital |
 | Officials by Merit <!-- id:officialsByMerit --> | III rare | Order hands deal two extra cards. You cannot reroll Order hands. | the council |
@@ -798,13 +916,13 @@ Every player can draw these cards. The seven cards that move here are in the lis
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
-| The Parish Registers | III common | Civic | Each town gains +1 science for every three citizens. | any empire | existing |
+| The Parish Registers <!-- was: Each town gains +1 science for every three citizens. --> | III common | Civic | Each town gains +2 science for every three citizens. | any empire | existing |
 | The Town Wells | III common | Economic | Each town gains +4 food and +2 happiness. | any empire | existing |
-| The Great Census | IV common | Economic | Each town gains +1 production for every two citizens. | any empire | existing |
-| The People's Libraries | IV common | Civic | Each town gains +1 science and +1 culture for every three citizens. | any empire | existing |
+| The Great Census <!-- was: Each town gains +1 production for every two citizens. --> | IV common | Economic | Each town gains +1 production for each citizen. | any empire | existing |
+| The People's Libraries <!-- was: Each town gains +1 science and +1 culture for every three citizens. --> | IV common | Civic | Each town gains +1 science and +1 culture for every two citizens. | any empire | existing |
 | The Year of Games | IV common | Civic | Each town gains +5 happiness and +5 gold. | any empire | existing |
 
-### Changes (9)
+### Changes (14)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
@@ -815,8 +933,13 @@ Every player can draw these cards. The seven cards that move here are in the lis
 | The Office of Works <!-- id:theOfficeOfWorks --> | III uncommon → III common | On draft: gain a great engineer draft. | The same text. | One draft is a gift, not a plan. |
 | The Old Patterns <!-- id:theOldPatterns --> | III uncommon → III common | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. | The same text. | A plain support card. |
 | The Summer Palace <!-- id:smallTheSummerPalace --> | III rare → III uncommon | Cards that pay your capital pay 50% more. | The same text. | It rewards one place, so it is an uncommon. |
-| The Good Years <!-- id:theGoodYears --> | IV rare → IV uncommon | Your bonus from spare happiness is doubled. | The same text. | It rewards spare happiness, so it is an uncommon. |
+| The Good Years <!-- id:theGoodYears --> | IV rare → IV uncommon | Your bonus from spare happiness is doubled. | Your bonus from spare happiness is 50% larger. | Lower number. It rewards spare happiness, so it is an uncommon. |
 | The Long Memory <!-- id:theLongMemory --> | IV rare → IV uncommon | Your scalers gain twice as much each time. | The same text. | It rewards cards that grow. It has a direction, but it breaks no rule. |
+| The Royal Household <!-- id:theRoyalHousehold --> | 0 common | Your capital gains +3 culture and +2 happiness. | Your capital gains +2 culture and +2 happiness. | Lower number. It keeps its job: any empire. |
+| The Tax Rolls <!-- id:theTaxRolls --> | II common | Each town gains +1 gold for every three citizens. | Each town gains +2 gold for every three citizens. | Higher number. It keeps its job: any empire. |
+| The Guild Halls <!-- id:theGuildHalls --> | II uncommon | Each town gains +2 production and +2 culture for each different category of building it holds. | Each town gains +1 production for each different category of building it holds. | Lower number. It keeps its job: any empire. |
+| The Seat of Empire <!-- id:theSeatOfEmpire --> | III uncommon | Your capital gains +4 science and +4 culture for each wonder and great-person work you hold. | Your capital gains +3 science and +3 culture for each wonder and great-person work you hold. | Lower number. It keeps its job: any empire. |
+| The Palace Quarter <!-- id:thePalaceQuarter --> | IV rare | The buildings in your capital yield twice as much. | The buildings in your capital yield 40% more. | Lower number. It keeps its job: any empire. |
 
 ### Cuts (4)
 
@@ -827,7 +950,7 @@ Every player can draw these cards. The seven cards that move here are in the lis
 | The Personal Union <!-- id:smallThePersonalUnion --> | III rare | Cards that belong to two decks pay 50% more. | It reads how a card is printed, not the map. |
 | The Charter of Liberties <!-- id:theCharterOfLiberties --> | IV rare | Your unique improvements pay twice their yields. | An unconditional doubler. The Improved Estates (unique improvements gain +6 production and +6 science) does this job. |
 
-### Keep (29)
+### Keep (24)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
@@ -836,7 +959,6 @@ Every player can draw these cards. The seven cards that move here are in the lis
 | The Home Fields <!-- id:theHomeFields --> | 0 common | Resource tiles in your capital gain +1 food. | any empire |
 | The Marchmen <!-- id:theMarchmen --> | 0 common | Your units gain +3 strength against barbarians. | any empire |
 | The Palace School <!-- id:thePalaceSchool --> | 0 common | Your capital gains +2 science and +2 culture. | any empire |
-| The Royal Household <!-- id:theRoyalHousehold --> | 0 common | Your capital gains +3 culture and +2 happiness. | any empire |
 | The Threshing Floor <!-- id:theThreshingFloor --> | 0 common | Your capital gains +1 production, and +1 production more for every two citizens. | any empire |
 | The Wagon Trains <!-- id:theWagonTrains --> | 0 common | Settlers and workers gain +1 movement. | any empire |
 | Common Festivals <!-- id:commonFestivals --> | I common | Every town gains +2 happiness. | any empire |
@@ -850,59 +972,64 @@ Every player can draw these cards. The seven cards that move here are in the lis
 | The Caravan Cities <!-- id:theCaravanCities --> | II common | A town at either end of one of your trade routes gains +2 production and +2 culture. | any empire |
 | The Hall of Fame <!-- id:smallTheHallOfFame --> | II common | +30% renown in your capital. | any empire |
 | The Laurels <!-- id:theLaurels --> | II common | Gaining a great person grants culture equal to five turns of your culture. | any empire |
-| The Tax Rolls <!-- id:theTaxRolls --> | II common | Each town gains +1 gold for every three citizens. | any empire |
-| The Guild Halls <!-- id:theGuildHalls --> | II uncommon | Each town gains +2 production and +2 culture for each different category of building it holds. | any empire |
 | The Royal Demesne <!-- id:theRoyalDemesne --> | II uncommon | Improved hexes beside a great-person work gain +2 production and +2 gold. | any empire |
 | The Royal Seal <!-- id:theRoyalSeal --> | II uncommon | Fulfilling a commission deals you a free Order hand. | any empire |
-| The Seat of Empire <!-- id:theSeatOfEmpire --> | III uncommon | Your capital gains +4 science and +4 culture for each wonder and great-person work you hold. | any empire |
 | The Sound Coinage <!-- id:theSoundCoinage --> | III uncommon | Your gold and your faith each buy 15% more. | any empire |
 | The Great Raising <!-- id:theGreatRaising --> | IV rare | On draft: every town finishes what it is building. Not wonders. | any empire |
-| The Palace Quarter <!-- id:thePalaceQuarter --> | IV rare | The buildings in your capital yield twice as much. | any empire |
 | The Twice-Told Charter <!-- id:theTwiceToldCharter --> | IV rare | The lasting rewards of your commissions apply twice. | any empire |
 | Commission: The Royal Art <!-- id:theRoyalArt --> | Great Work common | Goal: choose the same element at 2 Great Work stages. Reward: a bead. | any empire |
 
 ## 9. Shared by two decks
 
-A player who holds one of the two decks can draw these cards. Three more cards move here from Scientific and Expansionist, and the lists above show them.
+A player who holds one of the two decks can draw these cards. Two more cards belong here: The Paper Road (in the Scientific list) and The Burghal Hidage (in the Dominion list).
 
-### Changes (4)
+### Changes (16)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
+| The Soldier-Scholars <!-- id:scientificTheSoldierScholars --> | Dominion and Scientific. II uncommon | Each military unit in your towns gives +2 science. | Each military unit in your towns gives +2 science for each rank it holds. | Your comment. NEW SHAPE: ranks in a garrison. |
+| The Patrons' Quarter <!-- id:thePatronsQuarter --> | Commerce and Magisterial. II uncommon | Great-person works gain +2 production and +2 culture for each gold building in their town. | Great-person works gain +2 gold and +1 culture for each gold building in their town. | Your comment. |
+| The Army Contractors <!-- id:theArmyContractors --> | Commerce and Dominion. II uncommon | Buying a military unit grants its town production equal to a quarter of the gold paid. | Your gold buys 100% more melee units. While this card is seated, units you have bought have +1 movement. | Your comments. NEW SHAPE: a bought unit. |
+| Field Academies <!-- id:fieldAcademies --> | Dominion and Scientific. I uncommon | Your first kill each turn grants 25 science for each age you have reached. | Gaining a military unit grants science equal to half its strength. | Your comment. |
+| The Sword of State <!-- id:theSwordOfState --> | Dominion and Magisterial. I common | On draft: gain a melee unit. It costs no upkeep. | On draft: gain a melee unit and a ranged unit. They cost no upkeep. | Your comment. |
+| The Incense Road <!-- id:smallTheIncenseRoad --> | Commerce and Devotion. I common → II common | Your trade routes to a town that follows your religion pay +3 faith. | The same text. | Your comment. |
+| The Country Fair <!-- id:smallTheCountryFair --> | Commerce and Expansionist. 0 common → I common | Luxury resources gain +1 food and +1 production. | The same text. | Your comment. |
 | The Assay <!-- id:scientificTheAssay --> | Expansionist and Scientific. I common | Hexes with a strategic resource gain +2 science. | Hexes with a strategic resource gain +2 production and +1 science. | Your note in the workbench. |
 | The Golden Milestone <!-- id:theGoldenMilestone --> | Expansionist and Magisterial. II uncommon | Connected towns gain +1 production and +1 culture for each wonder you hold. | Your capital gains +2 production and +2 culture for each connected town. | Each town paid for every wonder. Now it pays one place. |
 | The Grain Merchants <!-- id:theGrainMerchants --> | Commerce and Expansionist. II uncommon | Towns gain gold equal to 20% of their food. | Towns gain +1 gold for every five food they make. | The same pay, without a percentage before Tier III. |
-| The Cloth Towns <!-- id:theClothTowns --> | Commerce and Expansionist. III uncommon | Gold buildings in towns of ten or more citizens gain +3 gold and +3 production. | Gold buildings in towns of 12 or more citizens gain +3 gold and +3 production. | A large town is 12 citizens or more in every deck. |
+| The Cloth Towns <!-- id:theClothTowns --> <!-- was: Gold buildings in towns of 12 or more citizens gain +3 gold and +3 production. --> | Commerce and Expansionist. III uncommon | Gold buildings in towns of ten or more citizens gain +3 gold and +3 production. | Gold buildings in towns of 12 or more citizens gain +2 gold and +2 production. | A large town is 12 citizens or more in every deck. |
+| The Art Dealers <!-- id:smallTheArtDealers --> | I common | +6 gold for each Economic card seated in your government. | +4 gold for each Economic card seated in your government. | Lower number. It keeps its job: Commerce and Magisterial. |
+| The Granary Accounts <!-- id:theGranaryAccounts --> | I common | Towns with a Granary gain +1 science for every three citizens. | Towns with a Granary gain +1 science for every two citizens. | Higher number. It keeps its job: Expansionist and Scientific. |
+| The University Roads <!-- id:theUniversityRoads --> | II common | Your trade routes pay their origin +1 science for every four citizens of the origin. | Your trade routes pay their origin +1 science for every two citizens of the origin. | Higher number. It keeps its job: Commerce and Scientific. |
+| The Sutlers <!-- id:theSutlers --> | II uncommon | Garrisoned towns gain +1 gold for each citizen. | Garrisoned towns gain +1 gold for every two citizens. | Lower number. It keeps its job: Commerce and Dominion. |
+| The Fair Days <!-- id:theFairDays --> | III uncommon | Trade routes from a town keeping a rite pay 50% more. | Trade routes from a town keeping a rite pay 20% more. | Lower number. It keeps its job: Commerce and Devotion. |
 
-### Cuts (4)
+### Cuts (11)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
+| The Stone Yards <!-- id:theStoneYards --> | Magisterial and Scientific. II uncommon | Towns that work a quarry build wonders 25% faster. | You cut it in a page comment. |
+| The Medici Stipends <!-- id:theMediciStipends --> | Commerce and Scientific. II uncommon | Buying a science building with gold grants science equal to the gold paid. | You cut it in a page comment. |
+| The Prize Courts <!-- id:thePrizeCourts --> | Commerce and Dominion. II uncommon | Killing a unit grants gold equal to three times its strength. | You cut it in a page comment. |
+| The Founding Sacrifice <!-- id:theFoundingSacrifice --> | Expansionist and Devotion. I common | Founding a town grants 40 faith. | You cut it in a page comment. |
+| The Temple Guard <!-- id:theTempleGuard --> | Dominion and Devotion. I common | Each garrisoned unit gives its town +2 faith and +1 culture. | You cut it in a page comment. |
+| The Barbarian Frontier <!-- id:theBarbarianFrontier --> | Dominion and Expansionist. I uncommon | Clearing a barbarian camp claims its hex and the unowned hexes around it. | You cut it in a page comment. |
+| The Priest-Astronomers <!-- id:thePriestAstronomers --> | Scientific and Devotion. I common | Your capital gains +2 science and +2 faith for each town keeping a rite. | You cut it in a page comment. |
 | Illuminated Treatises <!-- id:illuminatedTreatises --> | Magisterial and Scientific. 0 common | Completing a technology grants culture equal to a tenth of its cost. | You cut it in the workbench. |
 | The Blessed Forges <!-- id:theBlessedForges --> | Scientific and Devotion. I uncommon | Improved strategic resources gain +1 faith and +1 production. | You cut it in the workbench. |
 | The Exchange of Discoveries <!-- id:theExchangeOfDiscoveries --> | Commerce and Scientific. I uncommon | Mines and quarries on a resource gain +2 science. | You cut it in the workbench. |
 | The Royal Patents <!-- id:theRoyalPatents --> | Commerce and Scientific. III uncommon | Researching a technology grants 100 gold for each age you have reached. | You cut it in the workbench. |
 
-### Keep (78)
+### Keep (59)
 
 | Card | Tier and rarity | Text | Decks |
 |---|---|---|---|
 | Rites of Passage <!-- id:commonRitesOfPassage --> | 0 common | Gaining a military unit grants 12 faith. | Dominion and Devotion |
-| The Country Fair <!-- id:smallTheCountryFair --> | 0 common | Luxury resources gain +1 food and +1 production. | Commerce and Expansionist |
 | The Frontier Militia <!-- id:theFrontierMilitia --> | 0 common | Each town you found starts with a melee unit. | Dominion and Expansionist |
 | The Herbalists' Charter <!-- id:theHerbalistsCharter --> | 0 common | Opens Herbals: workers may plant one Physic Garden in each town, on flat land with fresh water: +2 science and +2 happiness, and +1 science more for each forest or jungle hex beside it. | Expansionist and Scientific |
-| The Art Dealers <!-- id:smallTheArtDealers --> | I common | +6 gold for each Economic card seated in your government. | Commerce and Magisterial |
-| The Founding Sacrifice <!-- id:theFoundingSacrifice --> | I common | Founding a town grants 40 faith. | Expansionist and Devotion |
-| The Granary Accounts <!-- id:theGranaryAccounts --> | I common | Towns with a Granary gain +1 science for every three citizens. | Expansionist and Scientific |
-| The Incense Road <!-- id:smallTheIncenseRoad --> | I common | Your trade routes to a town that follows your religion pay +3 faith. | Commerce and Devotion |
-| The Priest-Astronomers <!-- id:thePriestAstronomers --> | I common | Your capital gains +2 science and +2 faith for each town keeping a rite. | Scientific and Devotion |
 | The Ransoms <!-- id:theRansoms --> | I common | Killing a unit grants gold equal to twice its strength. | Commerce and Dominion |
 | The Royal Foundations <!-- id:theRoyalFoundations --> | I common | +2 authority and +3 culture for each empire building you have built. | Expansionist and Scientific |
-| The Sword of State <!-- id:theSwordOfState --> | I common | On draft: gain a melee unit. It costs no upkeep. | Dominion and Magisterial |
-| The Temple Guard <!-- id:theTempleGuard --> | I common | Each garrisoned unit gives its town +2 faith and +1 culture. | Dominion and Devotion |
-| Field Academies <!-- id:fieldAcademies --> | I uncommon | Your first kill each turn grants 25 science for each age you have reached. | Dominion and Scientific |
 | Garden Cities <!-- id:smallGardenCities --> | I uncommon | Towns with a Monument gain +1 culture for every two improved tiles they work. | Expansionist and Magisterial |
-| The Barbarian Frontier <!-- id:theBarbarianFrontier --> | I uncommon | Clearing a barbarian camp claims its hex and the unowned hexes around it. | Dominion and Expansionist |
 | The Muster of the Fields <!-- id:theMusterOfTheFields --> | I uncommon | Towns of 5 or more citizens may spend a citizen to raise a melee unit. | Dominion and Expansionist |
 | The Observers' Charter <!-- id:theObserversCharter --> | I uncommon | Opens Astronomy: your towns may keep the Night Watch, a rite: for ten turns the city gains +1 science for each citizen. | Scientific and Devotion |
 | The Painted Chapels <!-- id:thePaintedChapels --> | I uncommon | Finishing or buying a faith building gives you one free reroll. | Magisterial and Devotion |
@@ -917,28 +1044,20 @@ A player who holds one of the two decks can draw these cards. Three more cards m
 | The Monastery Libraries <!-- id:smallTheMonasteryLibraries --> | II common | Towns with a Shrine may buy science buildings with faith. Altars give +2 science. | Scientific and Devotion |
 | The Shrine Guards <!-- id:smallTheShrineGuards --> | II common | Towns with a Shrine may buy melee units with faith. | Dominion and Devotion |
 | The Temple Baths <!-- id:theTempleBaths --> | II common | Each public work gives its town +2 faith and +1 happiness. | Expansionist and Devotion |
-| The University Roads <!-- id:theUniversityRoads --> | II common | Your trade routes pay their origin +1 science for every four citizens of the origin. | Commerce and Scientific |
 | Commission: The Patrons' Ledger <!-- id:smallThePatronsLedger --> | II uncommon | Goal: spend 1500 gold buying. Reward: buying anything with gold grants renown equal to 10% of the gold paid. | Commerce and Magisterial |
 | Looted Art <!-- id:lootedArt --> | II uncommon | Capturing a city grants 50 culture for each wonder and great-person work you hold. | Dominion and Magisterial |
 | Pilgrim Markets <!-- id:pilgrimMarkets --> | II uncommon | Trade routes to or from a town that follows your religion gain +3 gold and +3 faith. | Commerce and Devotion |
 | Sacred Commissions <!-- id:sacredCommissions --> | II uncommon | Towns with a Holy Site build wonders 30% faster. | Magisterial and Devotion |
-| The Army Contractors <!-- id:theArmyContractors --> | II uncommon | Buying a military unit grants its town production equal to a quarter of the gold paid. | Commerce and Dominion |
 | The Caravanserais <!-- id:theCaravanserais --> | II uncommon | Your trade routes pay their origin +2 gold for each public work there. | Commerce and Expansionist |
 | The Casting of Lots <!-- id:theCastingOfLots --> | II uncommon | When you reroll a hand, gain 25 renown. | Magisterial and Devotion |
 | The Feast of Dedication <!-- id:theFeastOfDedication --> | II uncommon | Completing a wonder grants faith equal to ten turns of your faith. | Magisterial and Devotion |
 | The Hanlin Academy <!-- id:magisterialTheHanlinAcademy --> | II uncommon | +20% renown toward scholars. Great-person works give +2 science. | Magisterial and Scientific |
 | The Hillforts <!-- id:theHillforts --> | II uncommon | Workers may build one hillfort in each town, on a hill: +2 production, and +1 production more for each farm, pasture or camp beside it. A unit on it gains +5 strength when it defends. | Dominion and Expansionist |
 | The Knightly Vows <!-- id:theKnightlyVows --> | II uncommon | Each time one of your units earns a rank, gain faith equal to five times its strength. | Dominion and Devotion |
-| The Medici Stipends <!-- id:theMediciStipends --> | II uncommon | Buying a science building with gold grants science equal to the gold paid. | Commerce and Scientific |
-| The Patrons' Quarter <!-- id:thePatronsQuarter --> | II uncommon | Great-person works gain +2 production and +2 culture for each gold building in their town. | Commerce and Magisterial |
 | The Pilgrim Roads <!-- id:thePilgrimRoads --> | II uncommon | Your towns that follow your religion count as connected for your cards. | Expansionist and Devotion |
 | The Praetorians <!-- id:thePraetorians --> | II uncommon | Military units you gain in a town that holds a wonder start as Veterans. | Dominion and Magisterial |
-| The Prize Courts <!-- id:thePrizeCourts --> | II uncommon | Killing a unit grants gold equal to three times its strength. | Commerce and Dominion |
 | The Provincial Fair <!-- id:theProvincialFair --> | II uncommon | Towns with a Market gain +2 gold on plantations, camps and pastures. | Commerce and Expansionist |
 | The Schoolmen's Charter <!-- id:theSchoolmensCharter --> | II uncommon | Opens Scholasticism, which unlocks the Cathedral School: +2 science for each faith building in its town, doubled while the town keeps a rite. | Scientific and Devotion |
-| The Soldier-Scholars <!-- id:scientificTheSoldierScholars --> | II uncommon | Each military unit in your towns gives +2 science. | Dominion and Scientific |
-| The Stone Yards <!-- id:theStoneYards --> | II uncommon | Towns that work a quarry build wonders 25% faster. | Magisterial and Scientific |
-| The Sutlers <!-- id:theSutlers --> | II uncommon | Garrisoned towns gain +1 gold for each citizen. | Commerce and Dominion |
 | The Travellers' Road <!-- id:theTravellersRoad --> | II uncommon | Your trade routes to or from a town that holds a wonder pay +4 gold and +4 culture. | Commerce and Magisterial |
 | Examinations of State <!-- id:examinationsOfState --> | II rare | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Dominion and Magisterial |
 | The Brokers' Redraw <!-- id:theBrokersRedraw --> | II rare | You may reroll any hand with gold. | Commerce and Magisterial |
@@ -947,7 +1066,6 @@ A player who holds one of the two decks can draw these cards. Three more cards m
 | Carried-Off Scholars <!-- id:carriedOffScholars --> | III uncommon | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Dominion and Scientific |
 | Professional Soldiers <!-- id:professionalSoldiers --> | III uncommon | Units you purchase gain +3 combat strength. | Commerce and Dominion |
 | The Collectors' Cabinets <!-- id:theCollectorsCabinets --> | III uncommon | Great-person works gain +1 culture for each different luxury you hold. | Commerce and Magisterial |
-| The Fair Days <!-- id:theFairDays --> | III uncommon | Trade routes from a town keeping a rite pay 50% more. | Commerce and Devotion |
 | The Field Mass <!-- id:theFieldMass --> | III uncommon | Capturing a town turns it to your religion. | Dominion and Devotion |
 | The Fuggers' Mines <!-- id:theFuggersMines --> | III uncommon | Towns with a Market gain +1 gold and +1 production on mines and quarries. | Commerce and Scientific |
 | The House of Wisdom <!-- id:commonTheHouseOfWisdom --> | III uncommon | Towns working an Academy build wonders 30% faster. | Magisterial and Scientific |
@@ -965,3 +1083,108 @@ A player who holds one of the two decks can draw these cards. Three more cards m
 | The Temple Banks <!-- id:theTempleBanks --> | III rare | Your faith buildings count as gold buildings for your cards, and your gold buildings count as faith buildings. | Commerce and Devotion |
 | The Tithe <!-- id:smallCommonTheTithe --> | III rare | Towns with an Altar gain gold equal to 25% of their faith. | Commerce and Devotion |
 | The Republic of Letters <!-- id:theRepublicOfLetters --> | IV uncommon | Your trade routes to other empires pay +6 science and +3 culture. | Commerce and Scientific |
+
+## 10. Doctrines, Tiers I and II
+
+Status: approved to build. The user, 2026-12-24: *"ok the rest of these seem very fun. Let's add these in and playtest!!"* The user, earlier the same day: *"Could we do a pass on the doctrines now? I'd like to playtest the tier 1/2 changes first before making judgements on 3/4"*. So this section covers Tiers I and II only. The Doctrines of Tiers III and IV stay as they are.
+
+Of the 51 live Doctrines in these tiers, 34 stay, 11 change and 6 are cut. 13 are new, so there are 58. 19 of the new and changed ones need a new rule in the code. The check read the lists of shapes only, so the builder must confirm each fit.
+
+- **The test** is yours: a Doctrine must be strong enough to build a game around. Each one here names its build.
+- **Your direction,** 2026-12-24: *"doctrines are okay to have a drawback (although they dont all need one, probably a minority). Doctrines should be somewhat build defining (breaks a rule, like the peripatetic school), or at least commits the player in a certain direction. We can have a few generic strong doctrines but for the most part, they should be somewhat pointed, and can also require a condition to achieve this."*
+- **Commerce and Expansionist** change in three places. The other Doctrines you passed in December stay.
+- **Size.** The 48 saved empires in these tiers gave the pay of today's Doctrines that show a yield. In an empire that suits it, the largest in Tier I pays 16 (The Gift of the River), and the largest in Tier II pay about 40 (The Consular Roads, The Georgics, The Magnaura). The new numbers aim at 15 to 20 and 30 to 45. They are judgements, not measurements.
+
+### Commerce Doctrines
+
+| Doctrine | Tier | Verdict | Today | Proposed | Builds | Why | Rule |
+|---|---|---|---|---|---|---|---|
+| The Karum of Kanesh | I | Keep | For every three trading posts you hold, you may run one more trade route. | The same text. | trading posts | | existing |
+| The Apoikia | I | Keep | Your other towns gain +100% production toward gold buildings your capital holds. | The same text. | market towns | | existing |
+| The Trapezitai | I | Keep | You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first. | The same text. | the purse | | existing |
+| The Laurion Leases | I | Keep | Improved luxury hexes gain +1 gold, and every bonus your cards give to Markets or gold buildings. | The same text. | luxury estates, market towns | | existing |
+| The Forbidden Silks | II | Keep | You keep the happiness and the bonus of luxuries you trade away. | The same text. | luxury estates | | existing |
+| The Treasury of Persepolis | II | Keep | Every town gains +1 production for every 150 gold in your treasury. | The same text. | the purse | | existing |
+| The Flying Money | II | Keep | In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold. | The same text. | market towns, the purse | | existing |
+| The Sogdian Colonies | II | Change | Each town holding your trading post, at home or abroad, gives you +3 culture and +3 renown, favouring merchants. | You also hold every luxury of a foreign town that holds your trading post. You cannot trade these copies. | trading posts | It only added a yield for each post. Your comment: the copies cannot be traded. | new |
+| The Grand Canal | II | Change | Your domestic trade routes supply +1 food for every 2 hexes they travel. | The first domestic trade route from each of your towns does not count toward your limit. | trading posts | It only added food. | new |
+
+### Scientific Doctrines
+
+| Doctrine | Tier | Verdict | Today | Proposed | Builds | Why | Rule |
+|---|---|---|---|---|---|---|---|
+| The Removal to Xianyang | I | Keep | Your towns grow 30% faster. Settlers cost twice as much. | The same text. | any build | | existing |
+| The Workshops of Syracuse | I | Keep | Your military units gain +5 combat strength. They cost 50% more to build and to buy. | The same text. | the arsenal | | existing |
+| The Pythagorean Brotherhood | I | Change | +2 science in every city, doubled in cities with a Shrine. | The first time you complete each different building, gain science equal to its production cost. | buildings and wonders | It paid every empire the same, and it asked for a Shrine. Now you build many kinds of building, not many copies of one. | new |
+| The Pinakes | I | New | | Completing a charter technology deals you a free Order hand. | charters | You spend science on charters before the main technologies, and you draft more for it. Charters can deal you more charters. | existing |
+| The Grove of Academus | I | New | | Towns hold Symposiums 100% faster. | scholars and academies | The Proceedings, The Disputations and The Crowned Poets all pay for Symposiums. You give up buildings to hold them. | new |
+| The Jixian Academy | II | Keep | Completing a technology grants culture equal to a fifth of its cost. | The same text. | charters | | existing |
+| The Pandidakterion | II | Keep | Hexes with an Academy have double yields, applied after every other change to the hex. | The same text. | scholars and academies | | existing |
+| The Peripatetic School | II | Change | Academies gain +2 science and +2 production. Science buildings and wonders give +30% renown. | Your great artists, merchants, engineers and generals also hold a Symposium in every town when they act. | scholars and academies | Today only a great scholar holds a Symposium. | new |
+| The Academy of Gondishapur | II | Change | +15% science in every city holding an empire building. +20% production toward empire buildings, except buildings that grant beads. | The first time you complete each empire building, you also complete the technology you are researching. | buildings and wonders | You approved this text. The choice is timing: line up your most expensive technology. | new |
+| The Greek Fire | II | New | | The first time you learn each technology that unlocks a military unit, gain that unit. It costs no upkeep. | the arsenal | It makes your question real: military technologies now, or infrastructure technologies first. | new |
+| The Hippodamian Plan | II | Cut | Your towns of ten or more citizens ask 30% less happiness. Towns you found cost 1 more authority. | | any build | It was a convenience, and large towns are not one of the four builds. The Greek Fire takes its place. | |
+
+### Expansionist Doctrines
+
+| Doctrine | Tier | Verdict | Today | Proposed | Builds | Why | Rule |
+|---|---|---|---|---|---|---|---|
+| Bound to the Soil | I | Keep | Workers gain +1 charge. Unique improvements gain +2 food and +3 production. | The same text. | worked land | | existing |
+| The Gift of the River | I | Keep | Worked tiles beside a river gain +1 food and +1 production. | The same text. | worked land | | existing |
+| The Commanderies | I | Keep | Each of your towns costs 1 less authority, minimum one. Your borders grow 30% more slowly. | The same text. | new towns | | existing |
+| The Ministry of Works | I | Keep | The first time you hold each kind of public work, gain 100 renown toward great engineers. Public works give twice their renown. | The same text. | roads and public works | | existing |
+| The Georgics | II | Keep | Every improved tile gains +1 food and +1 gold. | The same text. | worked land | | existing |
+| Empire Without End | II | Keep | Abilities that count towns within a range reach 3 hexes further. Towns within six hexes of your capital gain +3 production and +2 culture. | The same text. | new towns | | existing |
+| The Royal Road | II | Keep | Connected towns gain +1 production for each public work in your capital. | The same text. | roads and public works | | existing |
+| The Corvée | II | Keep | A levy in one town also pays every connected town within six hexes half as much. | The same text. | great cities, roads and public works | | existing |
+| Synoecism | II | Change | Your towns of six or more citizens grow 30% faster. | While you hold six or fewer towns, they grow twice as fast. | great cities | It helped every empire a little. Now it commits you to a few great cities. | existing |
+
+### Dominion Doctrines
+
+| Doctrine | Tier | Verdict | Today | Proposed | Builds | Why | Rule |
+|---|---|---|---|---|---|---|---|
+| The Steppe Confederacy | I | Keep | +50% production toward mounted units. Mounted units gain +3 strength when attacking a wounded unit. | The same text. | raiding | | existing |
+| The Marian Reforms | I | Keep | Your military units cost no upkeep, but your towns build them 25% more slowly. Buying them is unaffected. | The same text. | the garrison state, conquest | | existing |
+| The Soldiers' Share | I | Keep | Melee units gain +1 movement and +3 strength. | The same text. | conquest | | existing |
+| The Legion Workshops | I | New | | Each garrisoned unit gives its town production equal to a quarter of its strength. | the garrison state | You garrison your best units, not your oldest. It grows as your units do. | new |
+| The Cursus Honorum | I | New | | Your Order hands hold a fourth card: a commission of your tier, if one is left. | campaigns and generals | You meet the goals on the map, and their rewards need no chair. | new |
+| The Citizen Phalanx | I | Cut | Towns of three or more citizens may spend a citizen to raise a melee unit. It costs no upkeep. | | conquest | A shared card already does this: The Muster of the Fields ("Towns of 5 or more citizens may spend a citizen to raise a melee unit."). The Legion Workshops takes its place. | |
+| The Consular Roads | II | Keep | Cities connected to your capital by road and holding a garrison gain +5 science and +5 culture, and are pacified at once. | The same text. | the garrison state, conquest | | existing |
+| The Laws of Lord Shang | II | Keep | While a town builds a military unit, its surplus food goes into the unit instead of into growth. | The same text. | conquest | | existing |
+| The Plunder Economy | II | Keep | Pillaging a hex yields production equal to 50% of your unit's strength in every city. Your units lose 4 strength when attacking cities. | The same text. | raiding | | existing |
+| The Magistri Militum | II | New | | Fulfilling a commission lets you choose a great general. | campaigns and generals | Commissions feed generals, and generals lay citadels, which several cards pay for. | new |
+| The Akritai | II | New | | Your units within one hex of your town count as its garrison for your cards. | the garrison state | It breaks the rule of one garrison for each town. Every card that pays for a garrisoned unit pays for each of them. You pay the upkeep. | new |
+| Centurions | II | Cut | Each Elite unit gives +3 strength to your units beside it, and costs 1 less upkeep. | | campaigns and generals | You dropped ranks as a build. The Magistri Militum takes its place. | |
+
+### Devotion Doctrines
+
+| Doctrine | Tier | Verdict | Today | Proposed | Builds | Why | Rule |
+|---|---|---|---|---|---|---|---|
+| The Serapeum | I | Keep | Each of your gods gives twice its effects. | The same text. | any build | | existing |
+| The Paean | I | Keep | Your military units gain +1 strength for every god and belief you hold. | The same text. | any build | | existing |
+| The Temenos | I | Change | The hexes beside your towns with a Shrine gain +1 food and +1 faith. | You may buy hexes with faith. Each hex you buy with faith gains +1 faith. | faith as money | It only added a yield. | new |
+| The Rites of Zhou | I | Change | Each town holding a rite gains +2 food and +2 happiness. | When your capital completes a rite, gain 3 free rerolls. Each time one of your towns completes a rite, gain 10 renown. | rites | Your design. The figure of 10 renown is a first guess. A rite is complete when its ten turns end, and again for each ten turns more. A rite that another rite replaces early is not complete. The capital is one of your towns, so it also pays the renown. | new |
+| The Eanna | I | New | | Towns with a Shrine may buy production and gold buildings with faith. | faith as money | Faith becomes a second treasury. Two Tier II cards then add the other kinds of building. | existing |
+| The Patrimony of Peter | II | Keep | Your holy city's citizens demand no happiness. | The same text. | the common faith | | existing |
+| The Ribats | II | Keep | Military units created in a town following your religion gain +3 strength for good. Conquering a town converts it to your religion. | The same text. | spreading by missions, the common faith | | existing |
+| The Seven Councils | II | Keep | Your religion may hold one more follower belief and one more enhancer belief. | The same text. | spreading by missions, the common faith | | existing |
+| The Inexhaustible Treasury | II | New | | Spending faith grants gold equal to half of it. | faith as money, rites | Every rite, purchase and reroll pays you back. You spend instead of saving. | existing |
+| The Nestorian Missions | II | New | | When one of your missions opens in a foreign town, gain 15 science and 15 culture for each citizen of that town. | spreading by missions | You send missions to the largest foreign towns, which are the hardest to convert. | new |
+| The Capitulary of Herstal | II | Cut | Rites cost half as much. | | rites | It is a discount, and a Tier I card does the same job: The Octave ("Your faith buys 100% more rites."). The Inexhaustible Treasury takes its place. | |
+
+### Magisterial Doctrines
+
+| Doctrine | Tier | Verdict | Today | Proposed | Builds | Why | Rule |
+|---|---|---|---|---|---|---|---|
+| The Arthashastra | I | Keep | You have one more Wildcard chair. The card seated in it counts twice. | The same text. | the council | | existing |
+| The Hospitium | I | Keep | The third card in each of your Order hands comes from a deck you do not hold. | The same text. | the council | | existing |
+| The Choregia | I | Change | Culture buildings give +3 culture and +2 renown each. | Your towns may buy Festivals with gold. | great artists | It only added a yield. A choregos was a rich citizen who paid for a festival. | new |
+| The Periclean Works | I | Change | Each wonder you hold gives +2 production in every town. | Each wonder in your capital gives your capital +3 production and +3 culture. | the great capital | It paid every town, so it was best in a wide empire. The great capital wants the opposite. | existing |
+| The Amphictyony | I | New | | Each quest you complete for an independent town gives your capital +3 culture and +3 production. | the court | You explore early and do quests that you would skip. The pay is permanent. | new |
+| The Magnaura | II | Keep | Each town gains +2 science for each Civic card you have seated. | The same text. | the council | | existing |
+| The Jinshi | II | Keep | You have two more Civic chairs. | The same text. | the council | | existing |
+| The Peregrini | II | Change | Great-person works give +1 food and +1 production to every hex beside them. | Your great-person works count as wonders for your cards. | great artists | It only added a small yield. | new |
+| The New Rome | II | New | | Culture buildings in your capital count twice for your cards. | the great capital | Every card that pays for a culture building pays double in one place. | new |
+| The Heqin | II | New | | You have one more Wildcard chair for each alliance you hold. | the court, the council | Allies become part of your council. An empire at war with everyone gets nothing. | new |
+| The Stele of Deeds | II | Cut | You have one more Wildcard chair for every three wonders you hold, at most two more. | | the council | The Jinshi ("You have two more Civic chairs.") already does this job in Tier II. The Heqin takes its place. | |
+| The Barmakids | II | Cut | Each great person you have gained gives every town +1 food and +1 production. | | great artists | The Honoured Dead ("Starts at +6 science and +6 production in your capital. Gains +6 of each every time you gain a great person.") has the same job. The New Rome takes its place. | |

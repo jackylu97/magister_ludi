@@ -284,6 +284,12 @@ Rosewater describes three kinds of player. A tier should have something for each
 
 A small convenience is too weak. A broken rule with no use gives no direction.
 
+The user added a direction on 2026-12-24: *(ruled)*
+- A Doctrine should define a build by breaking a rule, or at least commit the player to one direction. It may ask for a condition to do this.
+- A few Doctrines may be strong and general. Most should be pointed.
+- A drawback is allowed. Only a minority of Doctrines should have one.
+- A Doctrine that only adds a yield for each of something is weak and boring, even if the number is good. (The user, on The Academy of Gondishapur.)
+
 | Kind | Rule |
 |---|---|
 | **Commission** | A goal that pays once met. It belongs to one player and is never a race. *(ruled)* The goal must be reachable in its tier. |

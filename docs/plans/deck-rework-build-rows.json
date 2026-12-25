@@ -1,0 +1,2632 @@
+{
+ "orders": [
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Caravan Escorts",
+   "id": null,
+   "tier": "I common",
+   "type": "Military",
+   "text": "Your caravans cannot be plundered, and your trade routes reach 4 hexes further.",
+   "build": "trading posts. A utility card",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Factors' Reports",
+   "id": null,
+   "tier": "II common",
+   "type": "Economic",
+   "text": "Each town holding your trading post gives you +3 science.",
+   "build": "trading posts. Your comment: a new card",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Datini Ledgers",
+   "id": null,
+   "tier": "II rare",
+   "type": "Economic",
+   "text": "Gains +2 science and +2 culture in your capital each time you buy something with gold.",
+   "build": "the purse. Your comment: a new card that grows with no cap",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Bargain Tables",
+   "id": null,
+   "tier": "0 common",
+   "type": "Civic",
+   "text": "Buying a unit or a building grants 10 culture.",
+   "build": "the purse",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Cargo Seals",
+   "id": null,
+   "tier": "0 common",
+   "type": "Economic",
+   "text": "Improved luxury hexes gain +2 gold.",
+   "build": "luxury estates",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "Commission: The Road to Punt",
+   "id": null,
+   "tier": "0 common",
+   "type": "Wildcard",
+   "text": "Goal: claim three discoveries. Reward: you may run one more trade route.",
+   "build": "trading posts. Your comment: it replaces The Packed Saddles (\"Your trade routes may run 25% further.\")",
+   "shape": "NEW SHAPE: a discovery or a meeting as a goal"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Stall Rents",
+   "id": null,
+   "tier": "0 common",
+   "type": "Economic",
+   "text": "Finishing a building grants 10 gold.",
+   "build": "market towns",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Clearing of the Groves",
+   "id": null,
+   "tier": "0 uncommon",
+   "type": "Economic",
+   "text": "Improving a luxury hex grants 25 gold and 10 culture.",
+   "build": "luxury estates",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Weights of the Agora",
+   "id": null,
+   "tier": "0 uncommon",
+   "type": "Economic",
+   "text": "Your capital gains +2 gold for each building it holds.",
+   "build": "market towns",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Open Tab",
+   "id": null,
+   "tier": "0 rare",
+   "type": "Economic",
+   "text": "You may buy with gold you do not have, down to a debt of 100 gold.",
+   "build": "the purse",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Quartermasters' Contracts",
+   "id": null,
+   "tier": "II common",
+   "type": "Economic",
+   "text": "Buying a building grants its town 25 food and 25 production.",
+   "build": "the purse",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Commerce",
+   "name": "The Merchant Adventurers",
+   "id": null,
+   "tier": "II uncommon",
+   "type": "Economic",
+   "text": "Your trade routes to an independent town you are the patron of pay their origin +3 food and +3 production.",
+   "build": "trading posts. Your comment: this text replaces trade routes that start from your trading posts abroad. It breaks no rule, so it is an uncommon and not a rare",
+   "shape": "NEW SHAPE: envoys and patronage"
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "Commission: The Champagne Fairs",
+   "id": "commissionTheChampagneFairs",
+   "tier": "II uncommon",
+   "today": "Goal: have your trade routes pay you 80 yields a turn in total. Reward: you may run 3 more trade routes.",
+   "proposed": "Goal: have your trade routes pay you 100 yields a turn in total. Reward: you may run 3 more trade routes.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Waystations",
+   "id": "theWaystations",
+   "tier": "I uncommon → II uncommon",
+   "today": "Workers may build one waystation in each town, on a road: +2 gold, +1 science and +1 culture. Each of your trade routes that passes it gains the yields of its hex.",
+   "proposed": "The same text.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Nest Egg",
+   "id": "smallTheNestEgg",
+   "tier": "I common",
+   "today": "Your capital gains +1 culture for every 40 gold in your treasury.",
+   "proposed": "Your capital gains +2 culture for each building you have bought.",
+   "why": "Saving gold is one rare side road now. This card moves to buying."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Tenant Farms",
+   "id": "theTenantFarms",
+   "tier": "I uncommon → I common",
+   "today": "An improved luxury hex gains +1 gold for each improved hex beside it.",
+   "proposed": "The same text.",
+   "why": "A plain support card for estates. The tier needs commons."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Aerarium",
+   "id": "theAerarium",
+   "tier": "II common",
+   "today": "+1 happiness for every 150 gold in your treasury.",
+   "proposed": "Gold buildings give +1 happiness.",
+   "why": "It read the treasury. Market towns need happiness to grow."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Merchants' Inns",
+   "id": "theMerchantsInns",
+   "tier": "II uncommon → II common",
+   "today": "Your trade routes to a town that holds your trading post pay +3 gold, and pay their origin +3 production.",
+   "proposed": "The same text.",
+   "why": "It supports trading posts and works without them after one route. The tier needs commons."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Putting-Out Houses",
+   "id": "thePuttingOutHouses",
+   "tier": "II uncommon → II common",
+   "today": "Improved luxury hexes gain +1 science for each gold building in their town.",
+   "proposed": "The same text.",
+   "why": "It works alone and supports two builds, so it is a common."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "Travellers' Letters",
+   "id": "travellersLetters",
+   "tier": "0 common",
+   "today": "Your capital gains +2 science and +2 culture for each empire you have met.",
+   "proposed": "Your capital gains +2 science for each empire you have met.",
+   "why": "Lower number. It keeps its job: trading posts."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Dye Works",
+   "id": "theDyeWorks",
+   "tier": "I common",
+   "today": "Improved luxury hexes gain +2 culture.",
+   "proposed": "Improved luxury hexes gain +2 culture and +1 gold.",
+   "why": "Higher number. It keeps its job: luxury estates."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Peddlers",
+   "id": "thePeddlers",
+   "tier": "I common",
+   "today": "Each town gains +1 gold for every two citizens.",
+   "proposed": "Each town gains +1 gold, and +1 gold more for every two citizens.",
+   "why": "Higher number. It keeps its job: market towns."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Salt Road",
+   "id": "theSaltRoad",
+   "tier": "II common",
+   "today": "Your trade routes pay their origin +3 food and +2 production.",
+   "proposed": "Your trade routes pay their origin +2 food and +2 production.",
+   "why": "Lower number. It keeps its job: trading posts."
+  },
+  {
+   "kind": "Changes",
+   "section": "Commerce",
+   "name": "The Tea Horse Road",
+   "id": "theTeaHorseRoad",
+   "tier": "II common",
+   "today": "Your trade routes give +1 gold and +1 culture for every six hexes they travel.",
+   "proposed": "Your trade routes give +2 gold and +1 culture for every six hexes they travel.",
+   "why": "Higher number. It keeps its job: trading posts."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Commerce",
+   "name": "The Emporia",
+   "id": "smallTheEmporia",
+   "tier": "I common",
+   "text": "Hexes with a resource gain +1 food and +1 gold.",
+   "why": "any build. The Caravan Escorts takes its place."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Commerce",
+   "name": "The Tally Sticks",
+   "id": "theTallySticks",
+   "tier": "I common",
+   "text": "Founding a town grants 40 gold.",
+   "why": "Founding towns is the Expansionist's work, and it points to none of the four builds."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Commerce",
+   "name": "The Amber Road",
+   "id": "theAmberRoad",
+   "tier": "I uncommon",
+   "text": "Every town gains +1 gold for each different luxury you hold.",
+   "why": "It pays a number from the whole empire again in every town. Salt Tithes (+2 gold and +2 science for each different luxury you have improved) does the same job once."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Commerce",
+   "name": "The Grain Banks",
+   "id": "theGrainBanks",
+   "tier": "I uncommon",
+   "text": "When a town with a Granary grows, gain 15 gold.",
+   "why": "It reads Granaries and growth, which none of the four builds asks for."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Commerce",
+   "name": "The Royal Treasury",
+   "id": "theRoyalTreasury",
+   "tier": "I uncommon",
+   "text": "Your capital gains +1 science for every 25 gold in your treasury.",
+   "why": "Saving gold is one rare side road now (The Money Lenders: 4% interest on your treasury each turn)."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Commerce",
+   "name": "The Convoy Season",
+   "id": "theConvoySeason",
+   "tier": "II uncommon",
+   "text": "Your trade routes pay +1 gold for every two trade routes you run.",
+   "why": "Each route pays for every other route, so the pay grows with the square of your routes."
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The City Engineers",
+   "id": null,
+   "tier": "I common",
+   "type": "Military",
+   "text": "Towns build defensive buildings 100% faster.",
+   "build": "the arsenal. A utility card",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Bronze Smiths",
+   "id": null,
+   "tier": "0 common",
+   "type": "Economic",
+   "text": "Hexes with a strategic resource gain +1 production and +1 science.",
+   "build": "the arsenal",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Counting Boards",
+   "id": null,
+   "tier": "0 common",
+   "type": "Civic",
+   "text": "Completing a technology grants 15 production in your capital.",
+   "build": "buildings and wonders. Your comment: it paid 10 science for each finished building",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Field Notes",
+   "id": null,
+   "tier": "0 common",
+   "type": "Civic",
+   "text": "Improving a hex grants 5 science.",
+   "build": "charters",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Trainers' Charter",
+   "id": null,
+   "tier": "I common",
+   "type": "Civic",
+   "text": "Opens Physical Training, which unlocks the Palaestra, one in each town: +2 happiness, +2 science and +2 scholar renown. It counts as a public work and as a science building.",
+   "build": "charters. Your comment: Tier I, with +2 science",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Stone Tallies",
+   "id": null,
+   "tier": "0 common",
+   "type": "Economic",
+   "text": "Mines and quarries gain +1 science.",
+   "build": "buildings and wonders",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Surveying Tour",
+   "id": null,
+   "tier": "0 uncommon",
+   "type": "Civic",
+   "text": "Your capital gains +1 science for each different kind of improvement it works.",
+   "build": "scholars and academies",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Disputations",
+   "id": null,
+   "tier": "I common",
+   "type": "Civic",
+   "text": "A Symposium pays twice its science. *(placeholder)*",
+   "build": "scholars and academies",
+   "shape": "NEW SHAPE: holding a project"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Long Walls",
+   "id": null,
+   "tier": "I common",
+   "type": "Military",
+   "text": "Each defensive building gives +2 happiness. *(placeholder)*",
+   "build": "the arsenal",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Toolmakers' Charter",
+   "id": null,
+   "tier": "I common",
+   "type": "Economic",
+   "text": "Opens Improved Tools: farms, mines and quarries gain +1 food and +1 production. *(your proposal)*",
+   "build": "charters",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Guild of Builders",
+   "id": null,
+   "tier": "I uncommon",
+   "type": "Economic",
+   "text": "+30% production towards buildings. *(your proposal)*",
+   "build": "buildings and wonders",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Proceedings",
+   "id": null,
+   "tier": "I uncommon",
+   "type": "Civic",
+   "text": "Gains +3 science in your capital each time one of your towns holds a Symposium while this card is seated. A great scholar's act counts once for each town. *(placeholder)*",
+   "build": "scholars and academies. Your comment: it gained +1",
+   "shape": "NEW SHAPE: holding a project"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Measurers' Charter",
+   "id": null,
+   "tier": "I uncommon",
+   "type": "Economic",
+   "text": "Opens Weights and Measures, which unlocks the House of Measures, one in your empire: +5 gold, and your gold buys 30% more in its town. It counts as a science building and as a gold building.",
+   "build": "charters. Your comment: a new card",
+   "shape": "NEW SHAPE: a building of two kinds"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Crowned Poets",
+   "id": null,
+   "tier": "II common",
+   "type": "Civic",
+   "text": "Holding a Symposium also grants culture equal to a quarter of its cost, and the same amount of scholar renown on top of its usual renown. *(placeholder)*",
+   "build": "scholars and academies. Your question: yes, this is in addition to the renown that a Symposium already gives",
+   "shape": "NEW SHAPE: holding a project"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Drill Books",
+   "id": null,
+   "tier": "II common",
+   "type": "Military",
+   "text": "Military buildings give +3 science and +2 production.",
+   "build": "the arsenal",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Engineers' Drawings",
+   "id": null,
+   "tier": "II common",
+   "type": "Civic",
+   "text": "Towns with an empire building build buildings and wonders 50% faster.",
+   "build": "buildings and wonders. Your comment",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Mechanical Problems",
+   "id": null,
+   "tier": "II common",
+   "type": "Economic",
+   "text": "Towns that work an Academy gain +4 production. *(placeholder)*",
+   "build": "scholars and academies",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Reference Shelves",
+   "id": null,
+   "tier": "II common",
+   "type": "Economic",
+   "text": "Science buildings give +2 production and +2 culture.",
+   "build": "buildings and wonders",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Siege Engineers",
+   "id": null,
+   "tier": "II common",
+   "type": "Military",
+   "text": "Siege and ranged units gain +3 strength.",
+   "build": "the arsenal",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Painted Porch",
+   "id": null,
+   "tier": "II uncommon",
+   "type": "Civic",
+   "text": "Celebrating towns gain +4 production and +2 culture. *(placeholder)*",
+   "build": "scholars and academies",
+   "shape": "NEW SHAPE: celebrating towns"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Wall Wardens",
+   "id": null,
+   "tier": "II uncommon",
+   "type": "Military",
+   "text": "Each defensive building gives +1 science and +1 happiness for each military unit in its town. *(placeholder)*",
+   "build": "the arsenal",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Scientific",
+   "name": "The Wall-Builders' Charter",
+   "id": null,
+   "tier": "II uncommon",
+   "type": "Civic",
+   "text": "Opens Fortification, which unlocks the Bastion: +8 town defence and +2 science, and your units inside its town's borders gain +3 strength. *(placeholder)*",
+   "build": "the arsenal",
+   "shape": "existing"
+  },
+  {
+   "kind": "Changes",
+   "section": "Scientific",
+   "name": "The Paper-Makers' Charter",
+   "id": "thePaperMakersCharter",
+   "tier": "II common",
+   "today": "Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy.",
+   "proposed": "Opens Papermaking, which unlocks the Scriptorium: +3 science and +2 scholar renown, and +4 science more if its town has an Academy.",
+   "why": "No percentage yields before Tier III. Your comment: the building already gives +2 scholar renown today, and the text now says so."
+  },
+  {
+   "kind": "Changes",
+   "section": "Scientific",
+   "name": "The Surveyors' Charter",
+   "id": "theSurveyorsCharter",
+   "tier": "I common",
+   "today": "Opens Surveying: you may build the Aqueduct early, and workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +1 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water.",
+   "proposed": "Opens Surveying: workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +2 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water.",
+   "why": "Your comment: no early Aqueduct, and +1 production more."
+  },
+  {
+   "kind": "Changes",
+   "section": "Scientific",
+   "name": "The Scribes, renamed The Barley Rations",
+   "id": "theScribes",
+   "tier": "0 common",
+   "today": "+1 science in every town and +1 science in your capital.",
+   "proposed": "Every town gains +2 food.",
+   "why": "Your comment. The old name does not fit food, so the card takes a new one: the first scribes wrote lists of barley rations."
+  },
+  {
+   "kind": "Changes",
+   "section": "Scientific",
+   "name": "The Charter Rolls",
+   "id": "theCharterRolls",
+   "tier": "I uncommon → I rare",
+   "today": "Your drafts contain an additional charter if one is available.",
+   "proposed": "The same text.",
+   "why": "It changes how your hands are dealt, so it is a rare."
+  },
+  {
+   "kind": "Changes",
+   "section": "Scientific",
+   "name": "The Royal Charter Commission",
+   "id": "theRoyalCharterCommission",
+   "tier": "II uncommon → II common",
+   "today": "Goal: complete a charter technology. Reward: a great scholar and 100 culture.",
+   "proposed": "The same text.",
+   "why": "A short, plain goal for the charter build. The tier needs commons."
+  },
+  {
+   "kind": "Changes",
+   "section": "Scientific",
+   "name": "The Printers' Charter",
+   "id": "thePrintersCharter",
+   "tier": "II uncommon",
+   "today": "Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know.",
+   "proposed": "Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for every two technologies you know.",
+   "why": "Lower number. It keeps its job: charters."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Elders' Lore",
+   "id": "theEldersLore",
+   "tier": "I uncommon",
+   "text": "Your capital gains +1 science for every two technologies you know.",
+   "why": "the arsenal. The City Engineers takes its place."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The House of Translation",
+   "id": "theHouseOfTranslation",
+   "tier": "II uncommon",
+   "text": "Your trade routes pay their origin +2 science for each science building there.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Sky Watchers",
+   "id": "theSkyWatchers",
+   "tier": "I common",
+   "text": "Completing a technology grants faith equal to a tenth of its cost.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Royal Workshops",
+   "id": "theRoyalWorkshops",
+   "tier": "0 common",
+   "text": "Completing a technology grants 8 production in each of your towns.",
+   "why": "You cut it in the workbench."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Curators of Works",
+   "id": "smallTheCuratorsOfWorks",
+   "tier": "I common",
+   "text": "Public works give +1 science and +1 happiness.",
+   "why": "Public works belong to the Expansionist, whose Thermae (each public work gives its town +2 science) does this job."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Astronomical Diaries",
+   "id": "theAstronomicalDiaries",
+   "tier": "I uncommon",
+   "text": "Gains +1 science and +1 culture in your capital each time one of your towns grows past eight citizens.",
+   "why": "It reads towns growing past eight. That is the Expansionist's work, and it fits neither small nor large towns."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Copyists",
+   "id": "theCopyists",
+   "tier": "II common",
+   "text": "Towns with a Library gain +3 culture.",
+   "why": "You cut it in the workbench."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Reading Rooms",
+   "id": "smallTheReadingRooms",
+   "tier": "II common",
+   "text": "Towns with a Library gain +1 happiness for every four citizens.",
+   "why": "You cut it in the workbench."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Scribes' Hall",
+   "id": "smallScientificTheScribesHall",
+   "tier": "II common",
+   "text": "Libraries give +3 science.",
+   "why": "You cut it in the workbench."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Dedications",
+   "id": "smallTheDedications",
+   "tier": "II uncommon",
+   "text": "Gaining a science building or an empire building grants culture equal to its production cost.",
+   "why": "You cut it in the workbench."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Scientific",
+   "name": "The Translation Movement",
+   "id": "theTranslationMovement",
+   "tier": "II uncommon",
+   "text": "Technologies of an age before your newest cost you a third less research.",
+   "why": "You cut it in the workbench."
+  },
+  {
+   "kind": "New cards",
+   "section": "Expansionist",
+   "name": "The Work Gangs",
+   "id": null,
+   "tier": "II common",
+   "type": "Economic",
+   "text": "Workers you gain have two more charges.",
+   "build": "worked land. Your comment: two, not one. A utility card",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Expansionist",
+   "name": "The Palisades",
+   "id": null,
+   "tier": "I common",
+   "type": "Military",
+   "text": "Your towns of 9 or fewer citizens gain +10 strength.",
+   "build": "new towns. A utility card",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Expansionist",
+   "name": "The Terraced Slopes",
+   "id": null,
+   "tier": "II common",
+   "type": "Economic",
+   "text": "Improved hexes on hills gain +2 production and +1 food.",
+   "build": "worked land",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Expansionist",
+   "name": "The Village Headmen",
+   "id": null,
+   "tier": "II common",
+   "type": "Civic",
+   "text": "Towns of 9 or fewer citizens gain +2 science and +3 production.",
+   "build": "new towns. Your comment",
+   "shape": "existing"
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Colonists",
+   "id": "theColonists",
+   "tier": "II uncommon",
+   "today": "Towns of at least six citizens may spend a citizen to raise a settler.",
+   "proposed": "Towns of at least eight citizens may spend a citizen to raise a settler.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Daughter Towns",
+   "id": "theDaughterTowns",
+   "tier": "I common",
+   "today": "Each town gains +1 food and +1 production for each other town of yours within six hexes.",
+   "proposed": "Each town within six hexes of your capital gains +2 food, +2 production and +2 gold.",
+   "why": "Your comment. Each town paid for every other town, so the pay grew with the square of your towns."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Vici",
+   "id": "theVici",
+   "tier": "II uncommon",
+   "today": "Your towns of 7 or fewer citizens cost no happiness.",
+   "proposed": "Your towns of 9 or fewer citizens cost half as much happiness.",
+   "why": "Your comment. A small town is 9 citizens or fewer in every deck."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Grain Census",
+   "id": "theGrainCensus",
+   "tier": "I uncommon",
+   "today": "Gains +1 production and +1 gold each time a town grows past its largest size.",
+   "proposed": "Gains +1 science and +1 gold each time a town grows past its largest size.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Transhumance",
+   "id": "theTranshumance",
+   "tier": "0 common → I common",
+   "today": "Pastures and camps gain +1 production and +1 culture.",
+   "proposed": "Pastures and camps gain +2 food and +1 production.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Fish Weirs",
+   "id": "theFishWeirs",
+   "tier": "0 common → 0 uncommon",
+   "today": "Workers may build one fish weir in each town, on a coast or lake tile beside a sea resource: +3 food and +1 production, and +1 food more for each water tile beside it.",
+   "proposed": "The same text.",
+   "why": "It adds a new choice for your workers, so it is an uncommon."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Orchards",
+   "id": "theOrchards",
+   "tier": "0 common → 0 uncommon",
+   "today": "Workers may plant one orchard in each town, in forest or jungle: +2 food and +2 gold, and +1 gold more for each forest or jungle hex beside it.",
+   "proposed": "The same text.",
+   "why": "It adds a new choice for your workers, so it is an uncommon."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Mill Ponds",
+   "id": "theMillPonds",
+   "tier": "I uncommon → I common",
+   "today": "Workers may dig one mill pond in each town, beside a river: +2 food and +2 production. It counts as a public work.",
+   "proposed": "The same text.",
+   "why": "It supports two builds and works alone. The tier needs commons."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Royal Post",
+   "id": "theRoyalPost",
+   "tier": "I uncommon → I common",
+   "today": "+1 authority for each connected town.",
+   "proposed": "The same text.",
+   "why": "Plain support for connected towns."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Metropolis",
+   "id": "theMetropolis",
+   "tier": "I uncommon",
+   "today": "Your capital gains +2 food and +2 production for each town you hold.",
+   "proposed": "Your capital gains +2 food and +2 production for each of your towns of 9 or fewer citizens.",
+   "why": "It paid the same to many towns and to great cities. Now it pays one build."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Harvest Homes",
+   "id": "theHarvestHomes",
+   "tier": "II uncommon → II common",
+   "today": "When a town grows, it gains culture equal to three times its new population.",
+   "proposed": "The same text.",
+   "why": "Plain support for growth. The tier needs commons."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Itinerary",
+   "id": "theItinerary",
+   "tier": "II uncommon → II common",
+   "today": "For every two connected towns, each connected town gains +1 gold.",
+   "proposed": "Connected towns gain +3 gold and +2 culture.",
+   "why": "Each town paid for every other town. Now each pays for itself."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Public Gardens",
+   "id": "thePublicGardens",
+   "tier": "II uncommon → II common",
+   "today": "Each public work gives +1 happiness.",
+   "proposed": "The same text.",
+   "why": "Plain support for public works. The tier needs commons."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Thermae",
+   "id": "theThermae",
+   "tier": "II uncommon → II common",
+   "today": "Each public work gives its town +2 science.",
+   "proposed": "The same text.",
+   "why": "Plain support for public works. The tier needs commons."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "Commission: Marble for Brick",
+   "id": "commissionMarbleForBrick",
+   "tier": "II rare → II uncommon",
+   "today": "Goal: hold 10 public works. Reward: a great engineer, and each public work gives its town +2 culture.",
+   "proposed": "The same text.",
+   "why": "A commission that points to one build, so it is an uncommon."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "The Master Builders",
+   "id": "theMasterBuilders",
+   "tier": "I uncommon → II rare",
+   "today": "You may build a second of each unique improvement in each town.",
+   "proposed": "The same text.",
+   "why": "It breaks a rule, so it is a rare. It moves up a tier, when unique improvements are common."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "Granary Levies",
+   "id": "expansionistGranaryLevies",
+   "tier": "0 common",
+   "today": "When a city grows in population, gain 15 production",
+   "proposed": "When a city grows in population, gain 8 production",
+   "why": "Lower number. It keeps its job: great cities."
+  },
+  {
+   "kind": "Changes",
+   "section": "Expansionist",
+   "name": "Sweet Water",
+   "id": "sweetWater",
+   "tier": "0 common",
+   "today": "Tiles beside a river or lake gain +1 food.",
+   "proposed": "Tiles beside a river or lake in your capital gain +1 food.",
+   "why": "Lower number. It keeps its job: great cities."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "Old Workings",
+   "id": "smallOldWorkings",
+   "tier": "II common",
+   "text": "Mines, quarries and lumber mills gain +2 production.",
+   "why": "worked land. The Work Gangs takes its place."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "The Centuriation",
+   "id": "theCenturiationGrid",
+   "tier": "I common",
+   "text": "Improved hexes beside a town centre gain +1 food and +1 production.",
+   "why": "worked land. The Palisades takes its place."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "Veteran Colonies",
+   "id": "veteranColonies",
+   "tier": "II uncommon",
+   "text": "A military unit with a rank in one of your towns may retire. The town gains two citizens, and a lasting +4 food and +4 production for each rank the unit holds.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "Smallholdings",
+   "id": "smallholdings",
+   "tier": "0 common",
+   "text": "Worked farms and pastures gain +1 food and +1 gold.",
+   "why": "A farm card."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "The Three Sisters",
+   "id": "theThreeSisters",
+   "tier": "I common",
+   "text": "Farms beside a plantation or pasture gain +2 food and +2 production.",
+   "why": "A farm card, and its condition names three improvements."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "The Clerks of Works",
+   "id": "smallTheClerksOfWorks",
+   "tier": "I uncommon",
+   "text": "Each public work gives +1 renown toward great engineers each turn.",
+   "why": "A second card for public works in a tier that has four."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "The Land Registry",
+   "id": "theLandRegistry",
+   "tier": "I uncommon",
+   "text": "Gains +2 food and +2 production in your capital each time you build a unique improvement.",
+   "why": "The Makers of Land (gains +1 science and +1 culture for every 2 improvements you build) does the same job in the same tier."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "The Ever-Normal Granaries",
+   "id": "theEverNormalGranaries",
+   "tier": "II uncommon",
+   "text": "Each Granary gives +1 food to every other connected town within six hexes.",
+   "why": "Each Granary pays every town near it, so the pay grows with the square of your towns."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "The Travelling Masons",
+   "id": "theTravellingMasons",
+   "tier": "II uncommon",
+   "text": "Connected towns gain +1 science and +1 production for each different public work within six hexes.",
+   "why": "Each public work pays every town near it, so the pay grows with the square of your towns."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Expansionist",
+   "name": "The Water Tribunal",
+   "id": "theWaterTribunal",
+   "tier": "II uncommon",
+   "text": "Improved hexes gain +1 food in towns with three or more public works.",
+   "why": "The Public Works (each public work gives its town +2 food and +2 production) already pays food for the same towns."
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "The Field Surgeons",
+   "id": null,
+   "tier": "II common",
+   "type": "Military",
+   "text": "Your units heal 10 more each turn outside your borders.",
+   "build": "conquest. A utility card",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "The Scouts' Reports",
+   "id": null,
+   "tier": "I common",
+   "type": "Military",
+   "text": "You see every barbarian camp on the map.",
+   "build": "campaigns and generals. A utility card",
+   "shape": "NEW SHAPE: sight of every camp"
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "The Burghal Hidage",
+   "id": null,
+   "tier": "II uncommon",
+   "type": "Military",
+   "text": "Each town gains +1 production and +2 gold for every other garrisoned town within six hexes.",
+   "build": "Your comment: a new card. New home: Dominion and Expansionist.",
+   "shape": "NEW SHAPE: garrisoned towns nearby"
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "Commission: The First Trophies",
+   "id": null,
+   "tier": "0 common",
+   "type": "Wildcard",
+   "text": "Goal: kill three units. Reward: military units gain +1 strength.",
+   "build": "raiding",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "Commission: The Long Patrol",
+   "id": null,
+   "tier": "0 common",
+   "type": "Wildcard",
+   "text": "Goal: reveal 150 hexes. Reward: your capital gains +2 science and +2 culture.",
+   "build": "campaigns and generals",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "Commission: The Border Watch",
+   "id": null,
+   "tier": "I common",
+   "type": "Wildcard",
+   "text": "Goal: keep four garrisoned units at one time. Reward: your capital gains +5 gold and +5 production.",
+   "build": "the garrison state. Your comment: the goal was four units outside your borders",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "Commission: The Punitive Expedition",
+   "id": null,
+   "tier": "II common",
+   "type": "Wildcard",
+   "text": "Goal: pillage six hexes. Reward: pillaging a hex grants 20 science and 20 gold.",
+   "build": "raiding. Your comment",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "Commission: The Winter Quarters",
+   "id": null,
+   "tier": "II common",
+   "type": "Wildcard",
+   "text": "Goal: keep a garrison in six towns at one time. Reward: garrisoned towns gain +1 food and +1 production for each rank of their garrison.",
+   "build": "the garrison state. Your comment",
+   "shape": "NEW SHAPE: ranks in a garrison"
+  },
+  {
+   "kind": "New cards",
+   "section": "Dominion",
+   "name": "The Triumphal Rolls",
+   "id": null,
+   "tier": "II uncommon",
+   "type": "Civic",
+   "text": "Your capital gains +3 production and +3 culture for each commission you have fulfilled.",
+   "build": "campaigns and generals",
+   "shape": "existing"
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "Commission: Take the City",
+   "id": "dominionTakeTheCity",
+   "tier": "II uncommon",
+   "today": "Goal: capture a city of 8 or more citizens. Reward: each city you capture grants 250 science and 250 culture per age.",
+   "proposed": "Goal: capture a city of 8 or more citizens. Reward: each city you capture grants 150 science and 150 culture per age.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "The Pacified Marches",
+   "id": "thePacifiedMarches",
+   "tier": "I uncommon",
+   "today": "+1 authority and +5 culture for each barbarian camp you have cleared, at most +8 and +40.",
+   "proposed": "+1 authority and +3 culture for each barbarian camp you have cleared.",
+   "why": "Your comment: no cap. The culture for each camp is lower, so that the card can grow without a limit."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "Blood Brothers",
+   "id": "bloodBrothers",
+   "tier": "0 rare",
+   "today": "A barbarian unit you kill joins your side.",
+   "proposed": "A barbarian unit you kill has a 50% chance to join your side.",
+   "why": "Your comment. NEW SHAPE: a chance."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "The Bards' Praise",
+   "id": "theBardsPraise",
+   "tier": "0 common → 0 uncommon",
+   "today": "Killing a unit grants culture equal to its strength.",
+   "proposed": "The same text.",
+   "why": "It pays for what you do next, so it is an uncommon."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "The Captured Arms",
+   "id": "theCapturedArms",
+   "tier": "0 common → 0 uncommon",
+   "today": "+1 science for every unit you have killed this game, no cap.",
+   "proposed": "+1 science and +1 culture for every unit you have killed this game, no cap.",
+   "why": "Your comment. It pays for what you do next, so it is an uncommon."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "The Ver Sacrum",
+   "id": "dominionTheVerSacrum",
+   "tier": "0 rare → 0 uncommon",
+   "today": "On draft: gain a Settler and a melee unit.",
+   "proposed": "The same text.",
+   "why": "A strong gift, but it breaks no rule."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "Honours of the Legion",
+   "id": "theWarHallSchools",
+   "tier": "I uncommon → I common",
+   "today": "Each time one of your units earns a rank, gain science and culture equal to its strength.",
+   "proposed": "The same text.",
+   "why": "Ranks stay as support, so this is a common."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "The Foederati",
+   "id": "dominionTheFoederati",
+   "tier": "I uncommon → I common",
+   "today": "Clearing a barbarian camp adds 2 citizens to your capital.",
+   "proposed": "The same text.",
+   "why": "A plain payment for clearing camps."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "Conquered Archives",
+   "id": "conqueredArchives",
+   "tier": "II common",
+   "today": "Captured cities gain +5 science and +5 culture, and +5 more of each for each science building they hold.",
+   "proposed": "Captured cities gain +3 science and +3 culture, and +3 more of each for each science building they hold.",
+   "why": "Your note in the workbench."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "The Grain Tribute",
+   "id": "theGrainTribute",
+   "tier": "0 common",
+   "today": "+1 food and +1 production in every city.",
+   "proposed": "+1 production in every city.",
+   "why": "Lower number. It keeps its job: any build."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "The Outriders",
+   "id": "theOutriders",
+   "tier": "0 common",
+   "today": "Clearing a barbarian camp grants 20 production to every town.",
+   "proposed": "Clearing a barbarian camp grants 15 production to every town.",
+   "why": "Lower number. It keeps its job: campaigns and generals."
+  },
+  {
+   "kind": "Changes",
+   "section": "Dominion",
+   "name": "The Watch Fires",
+   "id": "theWatchFires",
+   "tier": "I common",
+   "today": "Each town with a garrison gains +2 science.",
+   "proposed": "Each town with a garrison gains +3 science.",
+   "why": "Higher number. It keeps its job: the garrison state."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Dominion",
+   "name": "The Quartermasters",
+   "id": "dominionTheQuartermasters",
+   "tier": "I common",
+   "text": "Worked strategic resources gain +3 food and +3 production.",
+   "why": "any build. The Scouts' Reports takes its place."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Dominion",
+   "name": "The Training Cadre",
+   "id": "smallDrillManuals",
+   "tier": "II common",
+   "text": "Units gained in a town with a Barracks start as Veterans.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Dominion",
+   "name": "The Division of Spoils",
+   "id": "theDivisionOfSpoils",
+   "tier": "I common",
+   "text": "Clearing a barbarian camp grants 40 gold and 20 culture.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Dominion",
+   "name": "The Tropaion",
+   "id": "theTropaion",
+   "tier": "I uncommon",
+   "text": "Your capital gains +1 culture and +1 production for each unit you have killed, at most +15.",
+   "why": "The Captured Arms (+1 science and +1 culture for every unit you have killed this game, no cap) does the same job one tier earlier."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Dominion",
+   "name": "The Field of Mars",
+   "id": "dominionTheFieldOfMars",
+   "tier": "II uncommon",
+   "text": "Each time you complete a technology, every military unit you have gains 2 experience.",
+   "why": "Ranks are support now, and three rank cards stay below Tier IV."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Dominion",
+   "name": "The Phalerae",
+   "id": "thePhalerae",
+   "tier": "II uncommon",
+   "text": "Each time one of your units earns a rank, gain science and culture equal to four times its strength.",
+   "why": "Honours of the Legion (each time one of your units earns a rank, gain science and culture equal to its strength) does this job."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Dominion",
+   "name": "The Victor's Works",
+   "id": "theVictorsWorks",
+   "tier": "II uncommon",
+   "text": "In towns you captured, your gold buys 100% more.",
+   "why": "Buying more with gold is Commerce's work."
+  },
+  {
+   "kind": "New cards",
+   "section": "Devotion",
+   "name": "The Edict of Thessalonica",
+   "id": null,
+   "tier": "II common",
+   "type": "Military",
+   "text": "Other religions cannot press your towns.",
+   "build": "the common faith. I first called it The Defenders of the Faith, but a live card has that name. A utility card",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Devotion",
+   "name": "Commission: The Three Shrines",
+   "id": null,
+   "tier": "0 common",
+   "type": "Wildcard",
+   "text": "Goal: build three Shrines. Reward: faith buildings give +1 food and +1 production.",
+   "build": "the common faith. Your comment: a new card",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Devotion",
+   "name": "The Oracle's Leave",
+   "id": null,
+   "tier": "0 rare",
+   "type": "Civic",
+   "text": "Your capital may buy settlers and workers with faith.",
+   "build": "faith as money. Your comment: workers too",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Devotion",
+   "name": "The Covenant",
+   "id": null,
+   "tier": "I rare",
+   "type": "Civic",
+   "text": "Your towns that follow your religion each use 1 less authority.",
+   "build": "the common faith",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Devotion",
+   "name": "The Canon Law",
+   "id": null,
+   "tier": "II common",
+   "type": "Civic",
+   "text": "+1 authority for every two devout towns you hold.",
+   "build": "the common faith",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Devotion",
+   "name": "The Confessors",
+   "id": null,
+   "tier": "II common",
+   "type": "Civic",
+   "text": "Devout towns gain +2 happiness.",
+   "build": "the common faith",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Devotion",
+   "name": "The Mission Gardens",
+   "id": null,
+   "tier": "II common",
+   "type": "Economic",
+   "text": "Your capital gains +3 food and +3 production for each town abroad that holds your mission.",
+   "build": "spreading by missions",
+   "shape": "NEW SHAPE: missions abroad"
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "Pentecost",
+   "id": "pentecost",
+   "tier": "II rare → II uncommon",
+   "today": "When a foreign town turns to your religion, your religion presses every town within four hexes of it.",
+   "proposed": "Your towns gain +1 faith for every 4 points of religious pressure they feel from your religion.",
+   "why": "Your comment: the old effect could grow by itself and was not fun to play against. NEW SHAPE: religious pressure."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Octave",
+   "id": "devotionTheQuietHours",
+   "tier": "I uncommon",
+   "today": "Your rites last twice as long.",
+   "proposed": "Your faith buys 100% more rites.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "Commission: The Lectisternium",
+   "id": "commissionTheLectisternium",
+   "tier": "I uncommon",
+   "today": "Goal: hold a Shrine in three towns. Reward: you may hold one more god.",
+   "proposed": "Goal: hold a Shrine in five towns. Reward: you may hold one more god.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Founding Vows",
+   "id": "theFoundingVows",
+   "tier": "I uncommon → I common",
+   "today": "Goal: start three rites. Reward: 250 faith.",
+   "proposed": "The same text.",
+   "why": "A short, plain goal."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Rogations",
+   "id": "theRogations",
+   "tier": "I uncommon → I common",
+   "today": "Gains +1 faith and +1 culture each time a town starts a rite, and again for each ten turns it keeps one.",
+   "proposed": "Gains +2 faith each time a town starts a rite.",
+   "why": "Your comment. It also counted the turns that a rite had run."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Sacred Precinct",
+   "id": "theSacredPrecinct",
+   "tier": "I uncommon → I common",
+   "today": "Your capital gains +1 faith and +1 culture for each town you hold.",
+   "proposed": "Your capital gains +2 faith and +1 culture for each town you hold.",
+   "why": "Higher number. A plain number for each town."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Fetials",
+   "id": "theFetials",
+   "tier": "II uncommon → II common",
+   "today": "Military units you gain in a town keeping a rite start as Veterans.",
+   "proposed": "The same text.",
+   "why": "A plain support card."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Mission",
+   "id": "theMission",
+   "tier": "II uncommon → II common",
+   "today": "Goal: convert two foreign towns. Reward: an Apostle and 300 culture.",
+   "proposed": "The same text.",
+   "why": "A plain goal for the missions build. The tier needs commons."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Offering Chests",
+   "id": "theOfferingChests",
+   "tier": "II rare → II uncommon",
+   "today": "Your faith buys 25% more.",
+   "proposed": "The same text.",
+   "why": "It changes numbers, not rules, so it is an uncommon."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Rites Commonwealth",
+   "id": "smallTheRitesCommonwealth",
+   "tier": "II rare → III rare",
+   "today": "A rite your capital starts is kept by every town you hold.",
+   "proposed": "The same text.",
+   "why": "It moves up a tier, so that Tier II has one rare for rites."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Household Gods",
+   "id": "theHouseholdGods",
+   "tier": "0 common",
+   "today": "+2 faith in every town.",
+   "proposed": "+1 faith in every town.",
+   "why": "Lower number. It keeps its job: any build."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "Lay Offerings",
+   "id": "smallLayOfferings",
+   "tier": "I common",
+   "today": "Pastures, camps and plantations gain +1 faith and +1 food.",
+   "proposed": "Pastures, camps and plantations gain +2 faith and +1 food.",
+   "why": "Higher number. It keeps its job: any build."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Hearth Cults",
+   "id": "theHearthCults",
+   "tier": "I common",
+   "today": "Each town gains +1 faith for every three citizens.",
+   "proposed": "Each town gains +1 faith for every two citizens.",
+   "why": "Higher number. It keeps its job: any build."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Temple Workshops",
+   "id": "theWaysideShrines",
+   "tier": "I common",
+   "today": "Faith buildings give +1 food and +1 production each.",
+   "proposed": "Faith buildings give +2 food and +2 production each.",
+   "why": "Higher number. It keeps its job: the common faith."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Votive Gifts",
+   "id": "theVotiveGifts",
+   "tier": "I common",
+   "today": "Towns keeping a rite gain production equal to half their faith.",
+   "proposed": "Towns keeping a rite gain production equal to their faith.",
+   "why": "Higher number. It keeps its job: rites."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Creed",
+   "id": "theCreed",
+   "tier": "I uncommon",
+   "today": "Your capital gains +3 faith and +3 culture for every god and belief you hold.",
+   "proposed": "Your capital gains +2 faith and +2 culture for every god and belief you hold.",
+   "why": "Lower number. It keeps its job: the common faith."
+  },
+  {
+   "kind": "Changes",
+   "section": "Devotion",
+   "name": "The Parish Schools",
+   "id": "theParishSchools",
+   "tier": "II common",
+   "today": "Devout towns gain +3 science and +3 culture.",
+   "proposed": "Devout towns gain +3 science and +2 culture.",
+   "why": "Lower number. It keeps its job: the common faith."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Temple Herds",
+   "id": "smallTheTempleHerds",
+   "tier": "II common",
+   "text": "Pastures, camps and plantations gain +1 food and +1 production for each building that supplies faith in their town.",
+   "why": "faith as money. The Edict of Thessalonica takes its place."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Blessing of the House",
+   "id": "theBlessingOfTheHouse",
+   "tier": "I common",
+   "text": "Finishing a building grants 10 faith.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Foreign Gods",
+   "id": "theForeignGods",
+   "tier": "I common",
+   "text": "Your capital gains +2 faith and +1 culture for each empire you have met.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Purification",
+   "id": "thePurification",
+   "tier": "0 common",
+   "text": "Clearing a barbarian camp grants 40 faith.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Sacred Fields",
+   "id": "theSacredFields",
+   "tier": "0 common",
+   "text": "Farms gain +1 faith.",
+   "why": "A farm card."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Blessing of the Fields",
+   "id": "theBlessingOfTheFields",
+   "tier": "I common",
+   "text": "Building an improvement grants 6 faith.",
+   "why": "A small one-time payment. You also cut The Blessing of the House, which did a like job."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Deep Shrines",
+   "id": "theDeepShrines",
+   "tier": "I common",
+   "text": "Mines and quarries gain +1 faith.",
+   "why": "Lay Offerings (pastures, camps and plantations gain +2 faith and +1 food) does the same job in this tier."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Tithe Barns",
+   "id": "smallTheTitheBarns",
+   "tier": "I common",
+   "text": "Cities with a Granary gain +1 faith and +1 production.",
+   "why": "Finished commons in this tier are many, and it reads one small building."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Daily Office",
+   "id": "theDailyOffice",
+   "tier": "I uncommon",
+   "text": "Your empire gains +2 faith for each Order you hold.",
+   "why": "It reads Orders, which is the Magisterial council."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Offerings of Grain",
+   "id": "theOfferingsOfGrain",
+   "tier": "I uncommon",
+   "text": "Towns gain food equal to half their faith.",
+   "why": "One of three cards that turn a town's faith into something else. The Votive Gifts (towns keeping a rite gain production equal to their faith) stays."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Devotion",
+   "name": "The Temple Treasury",
+   "id": "theTempleTreasury",
+   "tier": "I uncommon",
+   "text": "Towns gain gold equal to half their faith.",
+   "why": "One of three cards that turn a town's faith into something else. You declined the temple treasury as a build."
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Client Levies",
+   "id": null,
+   "tier": "II common",
+   "type": "Military",
+   "text": "Every 15 turns, each town you are the patron of sends you a military unit.",
+   "build": "the court. A utility card",
+   "shape": "NEW SHAPE: patronage"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Proxenoi",
+   "id": null,
+   "tier": "I common",
+   "type": "Civic",
+   "text": "Your first envoy in each independent town counts as two.",
+   "build": "the court. A utility card",
+   "shape": "NEW SHAPE: envoys"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "Commission: The First Embassy",
+   "id": null,
+   "tier": "0 common",
+   "type": "Wildcard",
+   "text": "Goal: meet another empire. Reward: 150 gold.",
+   "build": "the court. Your comment: a new card",
+   "shape": "NEW SHAPE: a discovery or a meeting as a goal"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The First Colours",
+   "id": null,
+   "tier": "0 common",
+   "type": "Civic",
+   "text": "Improved resource hexes in your capital gain +1 culture.",
+   "build": "great artists",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Monument Masons",
+   "id": null,
+   "tier": "0 common",
+   "type": "Civic",
+   "text": "Monuments give +2 culture.",
+   "build": "the great capital",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Olive Branch",
+   "id": null,
+   "tier": "0 common",
+   "type": "Civic",
+   "text": "While you are at war with nobody, your capital gains +2 culture and +2 gold.",
+   "build": "the court",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Reed Pens",
+   "id": null,
+   "tier": "0 common",
+   "type": "Economic",
+   "text": "Drafting a card grants your capital 20 production.",
+   "build": "the council",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Ancestral Hall",
+   "id": null,
+   "tier": "0 uncommon",
+   "type": "Civic",
+   "text": "Your capital gains +1 culture for each building it holds.",
+   "build": "the great capital",
+   "shape": "existing"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Court Gifts",
+   "id": null,
+   "tier": "0 uncommon",
+   "type": "Civic",
+   "text": "Completing an independent town's quest grants 30 culture and 30 gold.",
+   "build": "the court",
+   "shape": "NEW SHAPE: a quest completed"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Chorus Trainers",
+   "id": null,
+   "tier": "I common",
+   "type": "Civic",
+   "text": "A Festival pays twice its culture.",
+   "build": "great artists",
+   "shape": "NEW SHAPE: holding a project"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Guest-Friends",
+   "id": null,
+   "tier": "I common",
+   "type": "Civic",
+   "text": "Your capital gains +3 culture and +3 gold for each empire you are friends with.",
+   "build": "the court",
+   "shape": "NEW SHAPE: friends and allies"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Court of Petitions",
+   "id": null,
+   "tier": "II common",
+   "type": "Civic",
+   "text": "Completing an independent town's quest grants 60 renown.",
+   "build": "the court",
+   "shape": "NEW SHAPE: a quest completed"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Festival Grounds",
+   "id": null,
+   "tier": "II common",
+   "type": "Civic",
+   "text": "Celebrating towns gain +4 culture and +3 food.",
+   "build": "great artists",
+   "shape": "NEW SHAPE: celebrating towns"
+  },
+  {
+   "kind": "New cards",
+   "section": "Magisterial",
+   "name": "The Resident Envoys",
+   "id": null,
+   "tier": "II uncommon",
+   "type": "Civic",
+   "text": "Your capital gains +2 culture and +2 science for each envoy you have.",
+   "build": "the court",
+   "shape": "NEW SHAPE: envoys and patronage"
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "Commission: The Eighth Wonder",
+   "id": "magisterialTheEighthWonder",
+   "tier": "I uncommon",
+   "today": "Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture.",
+   "proposed": "Goal: complete a wonder. Reward: each wonder you hold gives +5 culture.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "Commission: The Roll of the Senate",
+   "id": "magisterialTheRollOfTheSenate",
+   "tier": "I uncommon → I rare",
+   "today": "Goal: hold eight Orders. Reward: one more Wildcard chair.",
+   "proposed": "The same text.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Court Scribes",
+   "id": "theCourtScribes",
+   "tier": "I uncommon → I common",
+   "today": "Your capital gains +2 science for each card you have seated.",
+   "proposed": "The same text.",
+   "why": "A plain number that counts something of yours."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Working Court",
+   "id": "theWorkingCourt",
+   "tier": "I rare",
+   "today": "Towns with a Monument gain production equal to 20% of their culture.",
+   "proposed": "Each Culture building gives production equal to its culture.",
+   "why": "No percentage yields before Tier III. NEW SHAPE: part of one yield as another, on a place."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Accessions Register",
+   "id": "theAccessionsRegister",
+   "tier": "II uncommon → II common",
+   "today": "Each card you draft grants your capital production equal to half the culture its hand cost.",
+   "proposed": "The same text.",
+   "why": "Plain support for drafting."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Landmark Bounds",
+   "id": "smallTheLandmarkBounds",
+   "tier": "II uncommon → II common",
+   "today": "Laying a great-person work claims every unowned hex beside it.",
+   "proposed": "The same text.",
+   "why": "Plain support for Landmarks and other works."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Laureate",
+   "id": "smallMagisterialTheLaureate",
+   "tier": "II uncommon → II common",
+   "today": "Towns working a great-person work gain +5 culture and +3 science.",
+   "proposed": "The same text.",
+   "why": "Plain support for Landmarks and other works."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Symposium, renamed The Long Table",
+   "id": "theSymposium",
+   "tier": "II uncommon",
+   "today": "Each time one of your great people acts, you are dealt a free Order hand.",
+   "proposed": "The same text.",
+   "why": "It takes a new name, The Long Table, because The Symposium is also a city project."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Spirit Way",
+   "id": "magisterialTheSpiritWay",
+   "tier": "II uncommon → II rare",
+   "today": "Your wonders count as great-person works.",
+   "proposed": "The same text.",
+   "why": "It changes what counts as a work, so it is a rare."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Heralds",
+   "id": "magisterialTheHeralds",
+   "tier": "0 common",
+   "today": "Founding a town grants 30 culture.",
+   "proposed": "Founding a town grants 20 culture.",
+   "why": "Lower number. It keeps its job: any build."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Twelve Tables",
+   "id": "magisterialTheTwelveTables",
+   "tier": "0 rare",
+   "today": "Your capital gains +1 production and +1 culture for each card you have seated.",
+   "proposed": "Your capital gains +1 production and +1 gold for each card you have seated.",
+   "why": "Lower number. It keeps its job: the council."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Temple of the Muses",
+   "id": "smallTheTempleOfTheMuses",
+   "tier": "I common",
+   "today": "Culture buildings give +2 faith each.",
+   "proposed": "Culture buildings give +3 faith each.",
+   "why": "Higher number. It keeps its job: the great capital."
+  },
+  {
+   "kind": "Changes",
+   "section": "Magisterial",
+   "name": "The Encyclopedia",
+   "id": "theEncyclopedia",
+   "tier": "I uncommon",
+   "today": "Starts at +4 science for your empire. Gains +4 science every time you gain an Order, complete a wonder or fulfil a commission.",
+   "proposed": "Starts at +3 science for your empire. Gains +3 science every time you gain an Order, complete a wonder or fulfil a commission.",
+   "why": "Lower number. It keeps its job: the council."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Magisterial",
+   "name": "The Stelae",
+   "id": "theStelae",
+   "tier": "I common",
+   "text": "Towns with a Monument gain +2 culture and +1 science.",
+   "why": "any build. The Proxenoi takes its place."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Magisterial",
+   "name": "The Prytaneion",
+   "id": "thePrytaneion",
+   "tier": "0 uncommon",
+   "text": "Each town gains +1 food for each card you have seated.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Magisterial",
+   "name": "The Quarry Gangs",
+   "id": "smallMagisterialTheQuarryGangs",
+   "tier": "I common",
+   "text": "Quarries give +1 production and +1 culture.",
+   "why": "Quarries belong to no Magisterial build."
+  },
+  {
+   "kind": "Moves to the no-deck pool",
+   "section": "Magisterial",
+   "name": "The Honoured Dead",
+   "id": "theHonouredDead",
+   "tier": "II uncommon",
+   "text": "Starts at +6 science and +6 production in your capital. Gains +6 of each every time you gain a great person.",
+   "why": "A general great-person card. Your comment: it was +5 of each, and it started at zero."
+  },
+  {
+   "kind": "Moves to the no-deck pool",
+   "section": "Magisterial",
+   "name": "The Friends of Khufu",
+   "id": "magisterialTheFriendsofKhufu",
+   "tier": "I uncommon",
+   "text": "A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns.",
+   "why": "A general wonder card."
+  },
+  {
+   "kind": "Moves to the no-deck pool",
+   "section": "Magisterial",
+   "name": "The Wandering Muse",
+   "id": "theWanderingMuse",
+   "tier": "I uncommon",
+   "text": "On draft: gain a free great-person draft.",
+   "why": "A general great-person card."
+  },
+  {
+   "kind": "Changes",
+   "section": "No deck",
+   "name": "The Elders' Council",
+   "id": "theEldersCouncil",
+   "tier": "I uncommon",
+   "today": "Your empire gains +1 science and +1 culture for each Order you hold.",
+   "proposed": "Your capital gains +1 science and +1 production for each Order you hold.",
+   "why": "It paid culture, which buys the Orders that it counts."
+  },
+  {
+   "kind": "Changes",
+   "section": "No deck",
+   "name": "Commission: The Building Programme",
+   "id": "smallTheBuildingProgramme",
+   "tier": "II uncommon → II common",
+   "today": "Goal: finish 12 buildings. Reward: every town gains +3 production.",
+   "proposed": "The same text.",
+   "why": "A plain goal for any empire."
+  },
+  {
+   "kind": "Changes",
+   "section": "No deck",
+   "name": "The Master's Workshop",
+   "id": "theMastersWorkshop",
+   "tier": "II uncommon → II common",
+   "today": "A town that works a great-person work builds buildings 25% faster.",
+   "proposed": "The same text.",
+   "why": "A plain support card."
+  },
+  {
+   "kind": "Changes",
+   "section": "No deck",
+   "name": "The Monument Villages",
+   "id": "theMonumentVillages",
+   "tier": "II uncommon → II common",
+   "today": "Improved hexes in a town that holds a wonder gain +1 production.",
+   "proposed": "The same text.",
+   "why": "A plain support card."
+  },
+  {
+   "kind": "Changes",
+   "section": "No deck",
+   "name": "The Royal Household",
+   "id": "theRoyalHousehold",
+   "tier": "0 common",
+   "today": "Your capital gains +3 culture and +2 happiness.",
+   "proposed": "Your capital gains +2 culture and +2 happiness.",
+   "why": "Lower number. It keeps its job: any empire."
+  },
+  {
+   "kind": "Changes",
+   "section": "No deck",
+   "name": "The Tax Rolls",
+   "id": "theTaxRolls",
+   "tier": "II common",
+   "today": "Each town gains +1 gold for every three citizens.",
+   "proposed": "Each town gains +2 gold for every three citizens.",
+   "why": "Higher number. It keeps its job: any empire."
+  },
+  {
+   "kind": "Changes",
+   "section": "No deck",
+   "name": "The Guild Halls",
+   "id": "theGuildHalls",
+   "tier": "II uncommon",
+   "today": "Each town gains +2 production and +2 culture for each different category of building it holds.",
+   "proposed": "Each town gains +1 production for each different category of building it holds.",
+   "why": "Lower number. It keeps its job: any empire."
+  },
+  {
+   "kind": "Cuts",
+   "section": "No deck",
+   "name": "The Hearth Tax",
+   "id": "theHearthTax",
+   "tier": "I common",
+   "text": "Every town gains +2 gold.",
+   "why": "The Census (each town gains +1 gold and +1 culture for every four citizens) does this job and counts something of yours."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Soldier-Scholars",
+   "id": "scientificTheSoldierScholars",
+   "tier": "Dominion and Scientific. II uncommon",
+   "today": "Each military unit in your towns gives +2 science.",
+   "proposed": "Each military unit in your towns gives +2 science for each rank it holds.",
+   "why": "Your comment. NEW SHAPE: ranks in a garrison."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Patrons' Quarter",
+   "id": "thePatronsQuarter",
+   "tier": "Commerce and Magisterial. II uncommon",
+   "today": "Great-person works gain +2 production and +2 culture for each gold building in their town.",
+   "proposed": "Great-person works gain +2 gold and +1 culture for each gold building in their town.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Army Contractors",
+   "id": "theArmyContractors",
+   "tier": "Commerce and Dominion. II uncommon",
+   "today": "Buying a military unit grants its town production equal to a quarter of the gold paid.",
+   "proposed": "Your gold buys 100% more melee units. While this card is seated, units you have bought have +1 movement.",
+   "why": "Your comments. NEW SHAPE: a bought unit."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "Field Academies",
+   "id": "fieldAcademies",
+   "tier": "Dominion and Scientific. I uncommon",
+   "today": "Your first kill each turn grants 25 science for each age you have reached.",
+   "proposed": "Gaining a military unit grants science equal to half its strength.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Sword of State",
+   "id": "theSwordOfState",
+   "tier": "Dominion and Magisterial. I common",
+   "today": "On draft: gain a melee unit. It costs no upkeep.",
+   "proposed": "On draft: gain a melee unit and a ranged unit. They cost no upkeep.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Incense Road",
+   "id": "smallTheIncenseRoad",
+   "tier": "Commerce and Devotion. I common → II common",
+   "today": "Your trade routes to a town that follows your religion pay +3 faith.",
+   "proposed": "The same text.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Country Fair",
+   "id": "smallTheCountryFair",
+   "tier": "Commerce and Expansionist. 0 common → I common",
+   "today": "Luxury resources gain +1 food and +1 production.",
+   "proposed": "The same text.",
+   "why": "Your comment."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Assay",
+   "id": "scientificTheAssay",
+   "tier": "Expansionist and Scientific. I common",
+   "today": "Hexes with a strategic resource gain +2 science.",
+   "proposed": "Hexes with a strategic resource gain +2 production and +1 science.",
+   "why": "Your note in the workbench."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Golden Milestone",
+   "id": "theGoldenMilestone",
+   "tier": "Expansionist and Magisterial. II uncommon",
+   "today": "Connected towns gain +1 production and +1 culture for each wonder you hold.",
+   "proposed": "Your capital gains +2 production and +2 culture for each connected town.",
+   "why": "Each town paid for every wonder. Now it pays one place."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Grain Merchants",
+   "id": "theGrainMerchants",
+   "tier": "Commerce and Expansionist. II uncommon",
+   "today": "Towns gain gold equal to 20% of their food.",
+   "proposed": "Towns gain +1 gold for every five food they make.",
+   "why": "The same pay, without a percentage before Tier III."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Art Dealers",
+   "id": "smallTheArtDealers",
+   "tier": "I common",
+   "today": "+6 gold for each Economic card seated in your government.",
+   "proposed": "+4 gold for each Economic card seated in your government.",
+   "why": "Lower number. It keeps its job: Commerce and Magisterial."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Granary Accounts",
+   "id": "theGranaryAccounts",
+   "tier": "I common",
+   "today": "Towns with a Granary gain +1 science for every three citizens.",
+   "proposed": "Towns with a Granary gain +1 science for every two citizens.",
+   "why": "Higher number. It keeps its job: Expansionist and Scientific."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The University Roads",
+   "id": "theUniversityRoads",
+   "tier": "II common",
+   "today": "Your trade routes pay their origin +1 science for every four citizens of the origin.",
+   "proposed": "Your trade routes pay their origin +1 science for every two citizens of the origin.",
+   "why": "Higher number. It keeps its job: Commerce and Scientific."
+  },
+  {
+   "kind": "Changes",
+   "section": "Shared by two decks",
+   "name": "The Sutlers",
+   "id": "theSutlers",
+   "tier": "II uncommon",
+   "today": "Garrisoned towns gain +1 gold for each citizen.",
+   "proposed": "Garrisoned towns gain +1 gold for every two citizens.",
+   "why": "Lower number. It keeps its job: Commerce and Dominion."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Stone Yards",
+   "id": "theStoneYards",
+   "tier": "Magisterial and Scientific. II uncommon",
+   "text": "Towns that work a quarry build wonders 25% faster.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Medici Stipends",
+   "id": "theMediciStipends",
+   "tier": "Commerce and Scientific. II uncommon",
+   "text": "Buying a science building with gold grants science equal to the gold paid.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Prize Courts",
+   "id": "thePrizeCourts",
+   "tier": "Commerce and Dominion. II uncommon",
+   "text": "Killing a unit grants gold equal to three times its strength.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Founding Sacrifice",
+   "id": "theFoundingSacrifice",
+   "tier": "Expansionist and Devotion. I common",
+   "text": "Founding a town grants 40 faith.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Temple Guard",
+   "id": "theTempleGuard",
+   "tier": "Dominion and Devotion. I common",
+   "text": "Each garrisoned unit gives its town +2 faith and +1 culture.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Barbarian Frontier",
+   "id": "theBarbarianFrontier",
+   "tier": "Dominion and Expansionist. I uncommon",
+   "text": "Clearing a barbarian camp claims its hex and the unowned hexes around it.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Priest-Astronomers",
+   "id": "thePriestAstronomers",
+   "tier": "Scientific and Devotion. I common",
+   "text": "Your capital gains +2 science and +2 faith for each town keeping a rite.",
+   "why": "You cut it in a page comment."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "Illuminated Treatises",
+   "id": "illuminatedTreatises",
+   "tier": "Magisterial and Scientific. 0 common",
+   "text": "Completing a technology grants culture equal to a tenth of its cost.",
+   "why": "You cut it in the workbench."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Blessed Forges",
+   "id": "theBlessedForges",
+   "tier": "Scientific and Devotion. I uncommon",
+   "text": "Improved strategic resources gain +1 faith and +1 production.",
+   "why": "You cut it in the workbench."
+  },
+  {
+   "kind": "Cuts",
+   "section": "Shared by two decks",
+   "name": "The Exchange of Discoveries",
+   "id": "theExchangeOfDiscoveries",
+   "tier": "Commerce and Scientific. I uncommon",
+   "text": "Mines and quarries on a resource gain +2 science.",
+   "why": "You cut it in the workbench."
+  }
+ ],
+ "doctrines": [
+  {
+   "deck": "Commerce",
+   "name": "The Sogdian Colonies",
+   "tier": "II",
+   "verdict": "Change",
+   "today": "Each town holding your trading post, at home or abroad, gives you +3 culture and +3 renown, favouring merchants.",
+   "proposed": "You also hold every luxury of a foreign town that holds your trading post. You cannot trade these copies.",
+   "build": "trading posts",
+   "why": "It only added a yield for each post. Your comment: the copies cannot be traded.",
+   "rule": "new"
+  },
+  {
+   "deck": "Commerce",
+   "name": "The Grand Canal",
+   "tier": "II",
+   "verdict": "Change",
+   "today": "Your domestic trade routes supply +1 food for every 2 hexes they travel.",
+   "proposed": "The first domestic trade route from each of your towns does not count toward your limit.",
+   "build": "trading posts",
+   "why": "It only added food.",
+   "rule": "new"
+  },
+  {
+   "deck": "Scientific",
+   "name": "The Pythagorean Brotherhood",
+   "tier": "I",
+   "verdict": "Change",
+   "today": "+2 science in every city, doubled in cities with a Shrine.",
+   "proposed": "The first time you complete each different building, gain science equal to its production cost.",
+   "build": "buildings and wonders",
+   "why": "It paid every empire the same, and it asked for a Shrine. Now you build many kinds of building, not many copies of one.",
+   "rule": "new"
+  },
+  {
+   "deck": "Scientific",
+   "name": "The Pinakes",
+   "tier": "I",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Completing a charter technology deals you a free Order hand.",
+   "build": "charters",
+   "why": "You spend science on charters before the main technologies, and you draft more for it. Charters can deal you more charters.",
+   "rule": "existing"
+  },
+  {
+   "deck": "Scientific",
+   "name": "The Grove of Academus",
+   "tier": "I",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Towns hold Symposiums 100% faster.",
+   "build": "scholars and academies",
+   "why": "The Proceedings, The Disputations and The Crowned Poets all pay for Symposiums. You give up buildings to hold them.",
+   "rule": "new"
+  },
+  {
+   "deck": "Scientific",
+   "name": "The Peripatetic School",
+   "tier": "II",
+   "verdict": "Change",
+   "today": "Academies gain +2 science and +2 production. Science buildings and wonders give +30% renown.",
+   "proposed": "Your great artists, merchants, engineers and generals also hold a Symposium in every town when they act.",
+   "build": "scholars and academies",
+   "why": "Today only a great scholar holds a Symposium.",
+   "rule": "new"
+  },
+  {
+   "deck": "Scientific",
+   "name": "The Academy of Gondishapur",
+   "tier": "II",
+   "verdict": "Change",
+   "today": "+15% science in every city holding an empire building. +20% production toward empire buildings, except buildings that grant beads.",
+   "proposed": "The first time you complete each empire building, you also complete the technology you are researching.",
+   "build": "buildings and wonders",
+   "why": "You approved this text. The choice is timing: line up your most expensive technology.",
+   "rule": "new"
+  },
+  {
+   "deck": "Scientific",
+   "name": "The Greek Fire",
+   "tier": "II",
+   "verdict": "New",
+   "today": "",
+   "proposed": "The first time you learn each technology that unlocks a military unit, gain that unit. It costs no upkeep.",
+   "build": "the arsenal",
+   "why": "It makes your question real: military technologies now, or infrastructure technologies first.",
+   "rule": "new"
+  },
+  {
+   "deck": "Scientific",
+   "name": "The Hippodamian Plan",
+   "tier": "II",
+   "verdict": "Cut",
+   "today": "Your towns of ten or more citizens ask 30% less happiness. Towns you found cost 1 more authority.",
+   "proposed": "",
+   "build": "any build",
+   "why": "It was a convenience, and large towns are not one of the four builds. The Greek Fire takes its place.",
+   "rule": ""
+  },
+  {
+   "deck": "Expansionist",
+   "name": "Synoecism",
+   "tier": "II",
+   "verdict": "Change",
+   "today": "Your towns of six or more citizens grow 30% faster.",
+   "proposed": "While you hold six or fewer towns, they grow twice as fast.",
+   "build": "great cities",
+   "why": "It helped every empire a little. Now it commits you to a few great cities.",
+   "rule": "existing"
+  },
+  {
+   "deck": "Dominion",
+   "name": "The Legion Workshops",
+   "tier": "I",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Each garrisoned unit gives its town production equal to a quarter of its strength.",
+   "build": "the garrison state",
+   "why": "You garrison your best units, not your oldest. It grows as your units do.",
+   "rule": "new"
+  },
+  {
+   "deck": "Dominion",
+   "name": "The Cursus Honorum",
+   "tier": "I",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Your Order hands hold a fourth card: a commission of your tier, if one is left.",
+   "build": "campaigns and generals",
+   "why": "You meet the goals on the map, and their rewards need no chair.",
+   "rule": "new"
+  },
+  {
+   "deck": "Dominion",
+   "name": "The Citizen Phalanx",
+   "tier": "I",
+   "verdict": "Cut",
+   "today": "Towns of three or more citizens may spend a citizen to raise a melee unit. It costs no upkeep.",
+   "proposed": "",
+   "build": "conquest",
+   "why": "A shared card already does this: The Muster of the Fields (\"Towns of 5 or more citizens may spend a citizen to raise a melee unit.\"). The Legion Workshops takes its place.",
+   "rule": ""
+  },
+  {
+   "deck": "Dominion",
+   "name": "The Magistri Militum",
+   "tier": "II",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Fulfilling a commission lets you choose a great general.",
+   "build": "campaigns and generals",
+   "why": "Commissions feed generals, and generals lay citadels, which several cards pay for.",
+   "rule": "new"
+  },
+  {
+   "deck": "Dominion",
+   "name": "The Akritai",
+   "tier": "II",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Your units within one hex of your town count as its garrison for your cards.",
+   "build": "the garrison state",
+   "why": "It breaks the rule of one garrison for each town. Every card that pays for a garrisoned unit pays for each of them. You pay the upkeep.",
+   "rule": "new"
+  },
+  {
+   "deck": "Dominion",
+   "name": "Centurions",
+   "tier": "II",
+   "verdict": "Cut",
+   "today": "Each Elite unit gives +3 strength to your units beside it, and costs 1 less upkeep.",
+   "proposed": "",
+   "build": "campaigns and generals",
+   "why": "You dropped ranks as a build. The Magistri Militum takes its place.",
+   "rule": ""
+  },
+  {
+   "deck": "Devotion",
+   "name": "The Temenos",
+   "tier": "I",
+   "verdict": "Change",
+   "today": "The hexes beside your towns with a Shrine gain +1 food and +1 faith.",
+   "proposed": "You may buy hexes with faith. Each hex you buy with faith gains +1 faith.",
+   "build": "faith as money",
+   "why": "It only added a yield.",
+   "rule": "new"
+  },
+  {
+   "deck": "Devotion",
+   "name": "The Rites of Zhou",
+   "tier": "I",
+   "verdict": "Change",
+   "today": "Each town holding a rite gains +2 food and +2 happiness.",
+   "proposed": "When your capital completes a rite, gain 3 free rerolls. Each time one of your towns completes a rite, gain 10 renown.",
+   "build": "rites",
+   "why": "Your design. The figure of 10 renown is a first guess. A rite is complete when its ten turns end, and again for each ten turns more. A rite that another rite replaces early is not complete. The capital is one of your towns, so it also pays the renown.",
+   "rule": "new"
+  },
+  {
+   "deck": "Devotion",
+   "name": "The Eanna",
+   "tier": "I",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Towns with a Shrine may buy production and gold buildings with faith.",
+   "build": "faith as money",
+   "why": "Faith becomes a second treasury. Two Tier II cards then add the other kinds of building.",
+   "rule": "existing"
+  },
+  {
+   "deck": "Devotion",
+   "name": "The Inexhaustible Treasury",
+   "tier": "II",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Spending faith grants gold equal to half of it.",
+   "build": "faith as money, rites",
+   "why": "Every rite, purchase and reroll pays you back. You spend instead of saving.",
+   "rule": "existing"
+  },
+  {
+   "deck": "Devotion",
+   "name": "The Nestorian Missions",
+   "tier": "II",
+   "verdict": "New",
+   "today": "",
+   "proposed": "When one of your missions opens in a foreign town, gain 15 science and 15 culture for each citizen of that town.",
+   "build": "spreading by missions",
+   "why": "You send missions to the largest foreign towns, which are the hardest to convert.",
+   "rule": "new"
+  },
+  {
+   "deck": "Devotion",
+   "name": "The Capitulary of Herstal",
+   "tier": "II",
+   "verdict": "Cut",
+   "today": "Rites cost half as much.",
+   "proposed": "",
+   "build": "rites",
+   "why": "It is a discount, and a Tier I card does the same job: The Octave (\"Your faith buys 100% more rites.\"). The Inexhaustible Treasury takes its place.",
+   "rule": ""
+  },
+  {
+   "deck": "Magisterial",
+   "name": "The Choregia",
+   "tier": "I",
+   "verdict": "Change",
+   "today": "Culture buildings give +3 culture and +2 renown each.",
+   "proposed": "Your towns may buy Festivals with gold.",
+   "build": "great artists",
+   "why": "It only added a yield. A choregos was a rich citizen who paid for a festival.",
+   "rule": "new"
+  },
+  {
+   "deck": "Magisterial",
+   "name": "The Periclean Works",
+   "tier": "I",
+   "verdict": "Change",
+   "today": "Each wonder you hold gives +2 production in every town.",
+   "proposed": "Each wonder in your capital gives your capital +3 production and +3 culture.",
+   "build": "the great capital",
+   "why": "It paid every town, so it was best in a wide empire. The great capital wants the opposite.",
+   "rule": "existing"
+  },
+  {
+   "deck": "Magisterial",
+   "name": "The Amphictyony",
+   "tier": "I",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Each quest you complete for an independent town gives your capital +3 culture and +3 production.",
+   "build": "the court",
+   "why": "You explore early and do quests that you would skip. The pay is permanent.",
+   "rule": "new"
+  },
+  {
+   "deck": "Magisterial",
+   "name": "The Peregrini",
+   "tier": "II",
+   "verdict": "Change",
+   "today": "Great-person works give +1 food and +1 production to every hex beside them.",
+   "proposed": "Your great-person works count as wonders for your cards.",
+   "build": "great artists",
+   "why": "It only added a small yield.",
+   "rule": "new"
+  },
+  {
+   "deck": "Magisterial",
+   "name": "The New Rome",
+   "tier": "II",
+   "verdict": "New",
+   "today": "",
+   "proposed": "Culture buildings in your capital count twice for your cards.",
+   "build": "the great capital",
+   "why": "Every card that pays for a culture building pays double in one place.",
+   "rule": "new"
+  },
+  {
+   "deck": "Magisterial",
+   "name": "The Heqin",
+   "tier": "II",
+   "verdict": "New",
+   "today": "",
+   "proposed": "You have one more Wildcard chair for each alliance you hold.",
+   "build": "the court, the council",
+   "why": "Allies become part of your council. An empire at war with everyone gets nothing.",
+   "rule": "new"
+  },
+  {
+   "deck": "Magisterial",
+   "name": "The Stele of Deeds",
+   "tier": "II",
+   "verdict": "Cut",
+   "today": "You have one more Wildcard chair for every three wonders you hold, at most two more.",
+   "proposed": "",
+   "build": "the council",
+   "why": "The Jinshi (\"You have two more Civic chairs.\") already does this job in Tier II. The Heqin takes its place.",
+   "rule": ""
+  },
+  {
+   "deck": "Magisterial",
+   "name": "The Barmakids",
+   "tier": "II",
+   "verdict": "Cut",
+   "today": "Each great person you have gained gives every town +1 food and +1 production.",
+   "proposed": "",
+   "build": "great artists",
+   "why": "The Honoured Dead (\"Starts at +6 science and +6 production in your capital. Gains +6 of each every time you gain a great person.\") has the same job. The New Rome takes its place.",
+   "rule": ""
+  }
+ ]
+}
