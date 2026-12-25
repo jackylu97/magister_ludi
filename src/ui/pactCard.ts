@@ -172,6 +172,8 @@ interface PactCardOptions {
   notice: (targetId: number, notice: boolean) => void;
 }
 
+export type PactActions = Pick<PactCardOptions, 'propose' | 'answer' | 'notice'>;
+
 export interface PactCard {
   open(targetId: number): void;
   close(): void;

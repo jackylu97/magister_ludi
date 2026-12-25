@@ -1,0 +1,850 @@
+/* All three views share the hall's lintel. Only the trade desk needs a
+   second row of standards. Leave the room and the portrait on their own layer. */
+#diplomacy #diplomacy-overlay[data-page] {
+  --fc-rule: #dcab7159;
+  --fc-gold: #ffd484;
+  --fc-ink: #261725;
+  --fc-text: #fff1d6;
+  --fc-dim: #dac8bd;
+  --fc-small: clamp(12px, 1vw, 16px);
+  --fc-normal: clamp(14px, 1.16vw, 19px);
+  --fc-name: clamp(16px, 1.42vw, 24px);
+  --fc-pad: clamp(15px, 1.8vw, 38px);
+  & .dp-sheet {
+    --crown: clamp(54px, 7.3vh, 78px);
+    --strip: clamp(50px, 7.1vh, 78px);
+    --view: clamp(185px, min(35vh, 32vw), 510px);
+  }
+  & .dp-sheet:has(.dp-rail):not(:has(.dp-empty)) {
+    & .dp-head {
+      margin-bottom: var(--strip);
+    }
+    & .dp-vista {
+      top: calc(var(--crown) + var(--strip));
+    }
+    & .dp-rail {
+      top: calc(-1 * var(--strip));
+      height: var(--strip);
+      left: 0;
+      right: 0;
+      border: 0;
+      border-bottom: 1px solid #d99e5c;
+      background: #211522;
+    }
+    & .dp-court {
+      padding: 0.3em 1.2vw;
+    }
+    & .dp-court[aria-selected='true'] {
+      box-shadow: inset 0 -2px var(--fc-gold);
+      background: #693128;
+      border-color: transparent;
+      border-radius: 0;
+    }
+  }
+  & .dp-sheet:has(.fc-spread) .dp-vista {
+    visibility: hidden;
+  }
+  & .dp-head-acts {
+    align-items: center;
+  }
+  & .fc-nav {
+    display: flex;
+    position: absolute;
+    top: 0;
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 0.3vw;
+  }
+  & .fc-tab {
+    font: 600 clamp(15px, 1.38vw, 23px)/1 var(--face-name);
+    background: transparent;
+    border: 0;
+    color: #ebd8bf;
+    padding: 0 1.3vw;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  & .fc-tab b {
+    margin-left: 0.55em;
+    font: 600 0.83em var(--face-num);
+    color: var(--fc-gold);
+  }
+  & .fc-tab[aria-pressed='true'],
+  & .fc-tab:hover {
+    color: var(--fc-gold);
+    background: #ffca7b13;
+    box-shadow: inset 0 -3px currentColor;
+  }
+  & .dp-pact-btn,
+  & .dp-war-btn {
+    min-height: 34px;
+    padding: 0.56em 0.25em;
+    border-radius: 3px;
+    font: 600 var(--fc-normal)/1.2 var(--face-ui);
+    letter-spacing: 0;
+    box-shadow: none;
+    border-width: 1px;
+  }
+  & .dp-pact-btn {
+    background: #123e47;
+    color: var(--fc-text);
+    border: 1px solid #bcaf83;
+  }
+  & .dp-pact-btn:hover {
+    background: #175864;
+  }
+  & .dp-pact-btn[aria-pressed='true'] {
+    border-color: #f0bd69;
+    color: var(--fc-gold);
+    background: #142f36;
+  }
+  & .dp-war-btn.fc-notice {
+    background: #281627;
+    border-color: #98694d;
+    color: #ebc5a9;
+  }
+  & .dp-court .dp-court-st.is-offer {
+    color: #ffd77f;
+  }
+  & .is-pact .dp-shelf {
+    opacity: 0.4;
+  }
+  & .fc-pacts .dp-paper {
+    padding: max(14px, 1.8vh) 1.35vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    overflow-y: auto;
+    text-align: center;
+  }
+  & .fc-contract {
+    display: grid;
+    gap: 0.7vh;
+    font: 500 clamp(14px, 1.22vw, 21px)/1.24 var(--face-name);
+    color: #32181f;
+  }
+  & .fc-contract h3 {
+    font: 500 clamp(19px, 1.83vw, 30px)/1.08 var(--face-display);
+    margin: 0 0 0.22em;
+  }
+  & .fc-contract p {
+    margin: 0;
+  }
+  & .fc-pacts .dp-paper {
+    container: terms / size;
+    flex: 1 1 0;
+  }
+  @container terms (height < 226px) {
+    & .fc-alliance-title {
+      display: none;
+    }
+  }
+  @container terms (height >= 255px) {
+    & .fc-contract {
+      gap: 1.05vh;
+      font-size: clamp(16px, 1.36vw, 22px);
+    }
+    & .fc-contract :is(.fc-note, .fc-reason, .fc-reply, .fc-gain, .fc-choice) {
+      font-size: clamp(13px, 1.06vw, 17px);
+    }
+    & .fc-contract .fc-choice {
+      padding-block: 0.64em;
+    }
+  }
+  & .fc-note,
+  & .fc-reason,
+  & .fc-reply,
+  & .fc-gain {
+    font: 500 var(--fc-small)/1.3 var(--face-ui);
+    color: #623c2a;
+  }
+  & .fc-reason {
+    color: #922e16;
+    font-weight: 700;
+  }
+  & .fc-reply,
+  & .fc-gain {
+    color: #154848;
+    font-weight: 700;
+  }
+  & .fc-options {
+    display: flex;
+    gap: 0.32vw;
+    margin-bottom: 0.5vh;
+  }
+  & .fc-choice {
+    display: grid;
+    grid-template-rows: 1.55em auto;
+    place-items: center;
+    flex: 1;
+    gap: 0.24em;
+    padding: 0.42em 0.1em;
+    cursor: pointer;
+    border: 1px solid #934d2c77;
+    border-radius: 2px;
+    color: #632818;
+    background: #ffeecd55;
+    font: 650 var(--fc-small)/1.1 var(--face-ui);
+  }
+  & .fc-choice .fc-mark {
+    font-size: 1.5em;
+  }
+  & .fc-choice:hover {
+    background: #ecc085;
+  }
+  & .fc-choice[aria-pressed='true'] {
+    color: #ffda93;
+    background: #342033;
+  }
+  & .fc-sign {
+    display: flex;
+    gap: 0.6vw;
+    align-items: center;
+    width: 100%;
+    justify-content: center;
+    padding-top: 0.8vh;
+  }
+  & .fc-sign .fc-action {
+    font-size: clamp(12px, 1.02vw, 17px);
+  }
+}
+
+#fc-again:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #261627;
+  display: flex;
+  gap: 1em;
+  place-items: center;
+  justify-content: center;
+}
+.fc-action {
+  font: 650 var(--fc-normal, 15px)/1.22 var(--face-ui);
+  background: #261527;
+  border: 1px solid #c68d53;
+  color: #ffe4b3;
+  padding: 0.62em 1em;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fc-action.is-gold {
+  background: #f3be72;
+  color: #321923;
+  border-color: #ffe2a4;
+}
+.fc-action.is-danger {
+  color: #ffbaa0;
+  background: #491b25;
+  border-color: #be6149;
+}
+.fc-action:hover:not(:disabled) {
+  background: #ffda91;
+  color: #281629;
+}
+.fc-action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.fc-mark {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  mask: var(--symbol) center/contain no-repeat;
+  vertical-align: -0.13em;
+}
+.fc-action .fc-mark {
+  margin-right: 0.55em;
+}
+
+.fc-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(342px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--fc-pad);
+  position: absolute;
+  inset: 0;
+  padding: var(--fc-pad);
+  background:
+    linear-gradient(105deg, #22111b40, #220f2188),
+    var(--dp-wood) center/cover,
+    #391f29;
+  color: var(--fc-text);
+  font: 500 var(--fc-normal)/1.3 var(--face-ui);
+  & :is(p, h3, h4) {
+    margin: 0;
+  }
+  & h3 {
+    font: 400 clamp(24px, 2.25vw, 40px)/1.15 var(--face-display);
+  }
+  & :is(.fc-chart, .fc-detail, .fc-register, .fc-no-towns) {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+    isolation: isolate;
+    border: 1px solid #e6af62;
+    box-shadow:
+      0 0 0 3px #321722,
+      0 7px 15px #170b1b91;
+    background:
+      var(--grain) center/340px,
+      #281926;
+    background-blend-mode: soft-light;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  & .fc-gold {
+    color: var(--fc-gold);
+  }
+}
+.fc-eyebrow {
+  color: var(--fc-gold);
+  font: 600 clamp(14px, 1.23vw, 21px)/1.2 var(--face-name);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+.fc-caption {
+  font: italic 400 clamp(14px, 1.2vw, 20px)/1.35 var(--face-name);
+  color: var(--fc-dim);
+  text-align: center;
+}
+.fc-detail .fc-end {
+  flex: none;
+  background: #1c1121a1;
+  padding: 1.9vh 0.9vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--fc-rule);
+  gap: 0.7vw;
+}
+.fc-info,
+.fc-entries,
+.fc-ledger {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: #bd8b55 #1f1522;
+}
+.fc-person {
+  font: 600 var(--fc-name)/1.15 var(--face-name);
+}
+.fc-person small {
+  display: block;
+  margin-top: 0.35em;
+  color: var(--fc-dim);
+  font: 500 var(--fc-small)/1.25 var(--face-ui);
+}
+
+/* A relationship is a thread, repeated beside its name in the register. */
+.fc-relations {
+  & [data-kind='alliance'] {
+    --thread: #ffcc62;
+  }
+  & [data-kind='war'] {
+    --thread: #ff785b;
+  }
+  & [data-kind='friends'] {
+    --thread: #63e5c2;
+  }
+  & [data-kind='truce'] {
+    --thread: #d7abff;
+  }
+  & [data-kind='peace'] {
+    --thread: #c5bbc0;
+  }
+  & .fc-chart {
+    background:
+      var(--grain) center/400px,
+      radial-gradient(ellipse, #20498b, #101936 92%);
+    background-blend-mode: soft-light;
+    box-shadow:
+      inset 0 0 0 5px #101730,
+      inset 0 0 0 6px #c494535e,
+      0 0 0 3px #321722,
+      0 7px 15px #170b1b91;
+  }
+  & .fc-key {
+    display: flex;
+    justify-content: center;
+    padding: 1.65vh 0.5vw 0;
+    gap: 0.3vw;
+  }
+  & .fc-key-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 0.7em;
+    color: var(--fc-text);
+    background: transparent;
+    border: 1px solid transparent;
+    font: 600 var(--fc-normal) var(--face-ui);
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  & .fc-key-item:hover,
+  & .fc-key-item[aria-pressed='true'] {
+    color: var(--thread);
+    border-color: currentColor;
+    background: #11162e90;
+  }
+  & .fc-thread {
+    display: inline-block;
+    width: 1.75em;
+    border-top: 3px solid var(--thread);
+    vertical-align: middle;
+  }
+  & [data-kind='truce'] .fc-thread {
+    border-top-style: dashed;
+  }
+  & [data-kind='war'] .fc-thread {
+    border-top: 4px double var(--thread);
+  }
+  & [data-kind='peace'] .fc-thread {
+    display: none;
+  }
+  & .fc-map {
+    position: relative;
+    flex: 1;
+    margin: 2vh 2.1vw 0.5vh;
+  }
+  & .fc-compass {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    height: 102%;
+    width: 100%;
+    transform: translate(-50%, -50%);
+    stroke: #ffc978;
+    opacity: 0.34;
+    fill: none;
+    pointer-events: none;
+  }
+  & .fc-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  & .fc-lines line {
+    stroke: var(--thread);
+    stroke-width: 2.5;
+    opacity: 0.62;
+  }
+  & .fc-lines [data-kind='truce'] {
+    stroke-dasharray: 8 5;
+  }
+  & .fc-lines .is-near {
+    opacity: 1;
+    stroke-width: 4;
+  }
+  & .fc-lines .is-muted {
+    opacity: 0.08;
+  }
+  & .fc-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: var(--fc-text);
+  }
+  & .fc-face,
+  & .fc-thumb {
+    display: grid;
+    place-content: center;
+    background-color: var(--coat);
+    background-size: cover;
+    border-radius: 50%;
+    width: clamp(64px, min(8vw, 12vh), 146px);
+    aspect-ratio: 1;
+    flex: none;
+    box-shadow:
+      0 0 0 3px var(--coat),
+      0 0 0 5px #16142b,
+      0 4px 12px #10071c;
+    border: 1.5px solid #ffe5ab;
+  }
+  & .is-many .fc-face {
+    width: min(5.3vw, 7.65vh);
+  }
+  & .is-many .fc-pin .fc-tag {
+    font-size: clamp(12px, 1.06vw, 18px);
+    padding: 0.22em 0.46em;
+  }
+  & .fc-thumb {
+    width: clamp(34px, min(3.4vw, 6vh), 65px);
+    border-width: 1px;
+    box-shadow: 0 0 0 2px var(--coat);
+  }
+  & .fc-tag {
+    position: absolute;
+    left: 50%;
+    top: 95%;
+    transform: translateX(-50%);
+    padding: 0.3em 0.72em;
+    border: 1px solid #dbaf70;
+    background: #1c1729;
+    color: #fff1d6;
+    border-radius: 2px;
+    font: 600 clamp(14px, 1.25vw, 22px)/1.1 var(--face-name);
+    white-space: nowrap;
+  }
+  & .fc-pin:is(:hover, [aria-pressed='true']) {
+    z-index: 1;
+  }
+  & .fc-pin:is(:hover, [aria-pressed='true']) .fc-face {
+    outline: 2px solid #ffcc74;
+    outline-offset: 6px;
+  }
+  & .fc-pin:is(:hover, [aria-pressed='true']) .fc-tag {
+    color: #311725;
+    background: #ffd184;
+  }
+  & .fc-chart .fc-caption {
+    padding: 0.8vh 1em 2.3vh;
+  }
+  & .fc-title {
+    display: flex;
+    align-items: center;
+    gap: 1.6vw;
+    padding: 3.4vh var(--fc-pad);
+    background: #170e1d55;
+    border-bottom: 1px solid var(--fc-rule);
+  }
+  & .fc-title .fc-face {
+    width: clamp(64px, min(7.8vw, 11vh), 120px);
+  }
+  & .fc-title h3 {
+    margin-top: 0.16em;
+  }
+  & .fc-link {
+    display: flex;
+    gap: 1.1vw;
+    align-items: center;
+    width: 100%;
+    min-height: 11.3vh;
+    padding: 1.95vh 1.4vw;
+    border: 0;
+    border-bottom: 1px solid var(--fc-rule);
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    text-align: left;
+  }
+  & .fc-detail:has(.fc-warning) .fc-link {
+    min-height: 10.2vh;
+    padding-block: 1.35vh;
+  }
+  & .fc-link:hover {
+    background: #f7ae5721;
+  }
+  & .fc-state {
+    display: flex;
+    gap: 0.55em;
+    margin-left: auto;
+    color: var(--thread);
+    align-items: center;
+    font: 600 var(--fc-small)/1.3 var(--face-ui);
+    text-align: right;
+  }
+  & .fc-state .fc-thread {
+    width: 1.1em;
+    flex: none;
+  }
+}
+
+/* A register on the left, one illustrated town and its envoy race on the right. */
+.fc-towns {
+  & .fc-no-towns {
+    place-self: center;
+    grid-column: 1/-1;
+    padding: 3em;
+    text-align: center;
+    gap: 1em;
+  }
+  & .fc-register {
+    background:
+      var(--grain) center/380px,
+      #12263c;
+    background-blend-mode: soft-light;
+  }
+  & .fc-counts {
+    display: flex;
+    align-items: center;
+    gap: 1.5vw;
+    padding: 2.6vh var(--fc-pad);
+    border-bottom: 1px solid var(--fc-rule);
+  }
+  & .fc-counts h3 {
+    margin-right: auto;
+  }
+  & .fc-counts span {
+    color: var(--fc-dim);
+    font-size: var(--fc-small);
+  }
+  & .fc-counts b {
+    color: var(--fc-gold);
+    font: 600 var(--fc-name) var(--face-num);
+    margin-right: 0.45em;
+  }
+  & .fc-columns {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 36% minmax(0, 1fr) 17%;
+    gap: 1.1vw;
+    padding: 1.25vh var(--fc-pad);
+    align-items: center;
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid var(--fc-rule);
+  }
+  & .fc-columns.fc-eyebrow {
+    background: #0b152bb0;
+  }
+  & .fc-columns > :last-child {
+    text-align: center;
+  }
+  & .fc-town {
+    color: var(--fc-text);
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    min-height: max(72px, 10.75vh);
+  }
+  & .fc-town:focus-visible {
+    outline-offset: -4px;
+  }
+  & .fc-town:hover {
+    background: #fff7cc10;
+  }
+  & .fc-town[aria-pressed='true'] {
+    background: #285572;
+    box-shadow: inset 5px 0 var(--fc-gold);
+  }
+  & .fc-town-name {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+  }
+  & .fc-town-art {
+    flex: none;
+    background: #3f4766 center/cover;
+    width: clamp(38px, min(4.4vw, 6.5vh), 82px);
+    aspect-ratio: 1/1.12;
+    border-radius: 50% 50% 2px 2px / 45% 45% 2px 2px;
+    border: 1px solid #eeb766;
+  }
+  & .fc-job {
+    color: #fff4d9;
+    font: 500 var(--fc-normal)/1.35 var(--face-ui);
+  }
+  & .is-waiting {
+    color: #c2bdbe;
+    font-style: italic;
+  }
+  & .fc-total {
+    font: 600 clamp(18px, 1.7vw, 29px)/1.1 var(--face-num);
+  }
+  & .fc-pay {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.27em;
+    font: 600 var(--fc-small)/1.3 var(--face-num);
+    color: var(--fc-gold);
+  }
+  & .fc-pay.is-science {
+    color: #90caff;
+  }
+  & .fc-pay.is-production {
+    color: #ffab74;
+  }
+  & .fc-pay.is-culture {
+    color: #daacff;
+  }
+  & .fc-pay.is-faith {
+    color: #ffb2ce;
+  }
+  & .fc-pay.is-food {
+    color: #adf391;
+  }
+  & .fc-register .fc-caption {
+    padding: 1.8vh 2vw;
+    border-top: 1px solid var(--fc-rule);
+    background: #0b152b88;
+  }
+  & .fc-skyline {
+    display: flex;
+    flex: none;
+    align-items: end;
+    height: 26%;
+    background: #162e51 center 52% / cover;
+    border-bottom: 1px solid #de9e55;
+  }
+  & .fc-plaque {
+    margin: 0 0 1.4vh 1vw;
+    padding: 0.6em 1em;
+    background: #211422ed;
+    border-left: 3px solid var(--fc-gold);
+  }
+  & .fc-plaque span {
+    display: block;
+    margin-top: 0.25em;
+    font-size: var(--fc-small);
+    color: var(--fc-gold);
+  }
+  & .fc-info {
+    padding: 0 var(--fc-pad) 2vh;
+  }
+  & h4 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--fc-gold);
+    font: 600 var(--fc-name) var(--face-name);
+    padding: 1.85vh 0 0.75vh;
+  }
+  & .fc-info p {
+    font-size: var(--fc-small);
+    margin-bottom: 1.25vh;
+    color: var(--fc-dim);
+    line-height: 1.35;
+  }
+  & .fc-info .fc-bonus {
+    font: 500 var(--fc-normal)/1.33 var(--face-name);
+    color: var(--fc-text);
+  }
+  & .fc-standing {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 44% 1fr 1.8em;
+    gap: 0.6em;
+    font-size: var(--fc-small);
+    padding: 0.33vh 0;
+  }
+  & .fc-standing b {
+    font-family: var(--face-num);
+    text-align: right;
+  }
+  & .fc-track {
+    display: block;
+    height: 0.45em;
+    background: #f4d19726;
+  }
+  & .fc-track span {
+    display: block;
+    height: 100%;
+    background: #af99b3;
+  }
+  & .fc-gold + .fc-track span {
+    background: var(--fc-gold);
+  }
+  & .fc-info p + h4,
+  & .fc-standing + h4 {
+    border-top: 1px solid var(--fc-rule);
+    margin-top: 1.45vh;
+  }
+}
+
+@media (max-width: 1050px) {
+  #diplomacy #diplomacy-overlay[data-page] {
+    & .fc-tab {
+      padding: 0 0.82vw;
+    }
+    & .dp-door {
+      padding: 0.5em;
+      font-size: 12px;
+    }
+    & .fc-sign .fc-action {
+      padding: 0.55em 0.62em;
+    }
+    & .fc-contract {
+      font-size: 14px;
+    }
+  }
+  .fc-towns .fc-counts span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .fc-towns .fc-columns {
+    grid-template-columns: 35% minmax(0, 1fr) 14%;
+  }
+  .fc-towns .fc-town-art {
+    width: 32px;
+  }
+  .fc-relations .fc-key-item {
+    font-size: 13px;
+    padding: 0.42em;
+  }
+  .fc-relations .fc-tag {
+    white-space: normal;
+    width: max-content;
+    max-width: 12vw;
+  }
+}
+@media (max-width: 860px) {
+  #diplomacy #diplomacy-overlay[data-page] {
+    & .dp-titles {
+      display: none;
+    }
+    & .fc-nav {
+      transform: none;
+      left: 2vw;
+    }
+  }
+  .fc-spread {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.72fr);
+  }
+  .fc-towns .fc-town-art {
+    display: none;
+  }
+  .fc-towns .fc-counts span {
+    font-size: 12px;
+  }
+  .fc-towns .fc-counts h3 {
+    font-size: 19px;
+  }
+  .fc-relations .fc-key-item {
+    font-size: 12px;
+  }
+  .fc-relations .fc-key .fc-thread {
+    width: 1em;
+  }
+}
+@media (max-width: 690px) {
+  .fc-spread {
+    overflow: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 540px 560px;
+  }
+  .fc-relations .fc-tag {
+    max-width: 25vw;
+  }
+  #diplomacy #diplomacy-overlay[data-page] .fc-tab {
+    font-size: 13px;
+  }
+}
+
+#diplomacy-overlay .fc-warning {
+  margin: 0;
+  padding: 0.85em 1.1em;
+  font: 550 var(--fc-small)/1.35 var(--face-ui);
+  text-align: center;
+  color: #ffd0aa;
+  background: #5c242a;
+  border-top: 1px solid #dd8d56;
+}
+#diplomacy-overlay .dp-side-foot .fc-warning {
+  margin-bottom: 0.6em;
+  border-radius: 2px;
+  padding: 0.5em;
+}

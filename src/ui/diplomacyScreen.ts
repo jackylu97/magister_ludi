@@ -53,10 +53,11 @@
  * be a function a test can call.
  */
 
-import { pactBetween, pactProposal } from '../sim/pacts';
-import { pactStatus, pactAskWords } from './pactCard';
+import { type AllianceType, pactBetween, pactProposal } from '../sim/pacts';
+import { type PactActions, pactStatus } from './pactCard';
 import { metTowns } from './townSheet';
-import { type CourtRelations, type RelationTie, courtRelations } from './courtRelations';
+import { defenderOf } from './courtRelations';
+import { type CourtPage, type Relation, shortName, relationsPage, townsPage, pactTable } from './foreignCourts';
 import { leaderBannerInk } from '../art/leaderBanners';
 import type { GameState } from '../sim/state';
 import { playerById } from '../sim/state';
@@ -1230,16 +1231,7 @@ function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-/**
- * A leader's name as the narrow list of courts prints it: the words before
- * " the " or " of " ("Alexander the Great" is "Alexander"), and the first word
- * of a name still longer than eleven letters ("Jayavarman VII" is
- * "Jayavarman"). The list's label and the screen reader say the whole name.
- */
-export function shortName(name: string): string {
-  const cut = name.split(/ (?:the|of) /)[0] ?? name;
-  return cut.length > 11 ? (cut.split(' ')[0] ?? cut) : cut;
-}
+export { shortName };
 
 /** The word under a court's face on the list. */
 function stripStatus(row: DiplomacyRow): string {
@@ -1375,14 +1367,6 @@ export const COURT_WORDS = {
   pact: 'Friendship and alliances',
   dealsInForce: 'Deals in force',
   towns: 'Independent towns',
-  relations: 'Relations',
-  relationsHint: 'How the other empires stand with each other',
-  atWar: 'At war',
-  allies: 'Allies',
-  friends: 'Friends',
-  truces: 'Truce',
-  noTies: 'At peace with everyone you know, with no friends or allies.',
-  unmetAll: 'You have not met another empire yet.',
   returnToOffers: 'Return to offers',
   noDeals: 'No deal is in force.',
   turnsLeft: 'turns left',
@@ -1735,6 +1719,9 @@ interface DiplomacyScreenOptions {
   askConfirm: (request: ConfirmRequest, run: () => void) => void;
   /** Opens the card for a friendship with this court (`pactCard.ts`). */
   openPact: (targetId: number) => void;
+  pactActions?: PactActions;
+  declareTownWar?: (id: number, name: string) => void;
+  locateTown?: (cityId: number) => void;
   /** Opens the sheet of an independent town (`townSheet.ts`). */
   openTown: (cityId: number) => void;
   onOpen?: () => void;
@@ -1747,7 +1734,7 @@ export interface DiplomacyScreen {
    * with an offer waiting. A court's waiting offer is always on its paper
    * first; `offer` names it, as the notice by the turn button does.
    */
-  open(targetId?: number, offer?: OfferPaper): void;
+  open(targetId?: number, offer?: OfferPaper | 'pact'): void;
   close(): void;
   toggle(): void;
   refresh(): void;
@@ -1994,8 +1981,30 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
   let refusal: { seatId: number; half: 'give' | 'take'; kind: GoodsKind; text: string } | null = null;
   /** A control to focus after the next draw, by its `data-focus` key. */
   let focusAfter: string | null = null;
-  /** The panel open over the right of the table: the deals in force, the independent towns, or neither. */
-  let sidePanel: 'deals' | 'towns' | 'relations' | null = null;
+  let sidePanel: 'deals' | null = null;
+  let page: CourtPage = 'trade';
+  let focusCourt = options.getPlayerId();
+  let filter: Relation | null = null;
+  let cityId: number | null = null;
+  let editingPact = false;
+  let alliance: AllianceType | null = null;
+  let reply: string | null = null;
+  function update(key: string): void {
+    focusAfter = key;
+    draw();
+  }
+  function resetPact(): void {
+    editingPact = false;
+    alliance = null;
+    reply = null;
+  }
+  function resetPages(): void {
+    page = 'trade';
+    filter = null;
+    cityId = null;
+    focusCourt = options.getPlayerId();
+    resetPact();
+  }
   /** What was typed in each towns list's find field. */
   const find: Record<'give' | 'take', string> = { give: '', take: '' };
   /** Set by an agreement: the next draw sends the goods to each side. */
@@ -2032,10 +2041,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
 
   // --- the head ---------------------------------------------------------------
 
-  /**
-   * The head's one door: "Deals in force" with the count of accepted deals in
-   * force. It opens the panel over the right of the table.
-   */
+  /** Trade, relations and towns share the same door to current deals. */
   function paintHead(state: GameState, seat: number): void {
     const slot = overlay.querySelector<HTMLElement>('.dp-head-acts');
     if (!slot) return;
@@ -2054,37 +2060,27 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       focusAfter = sidePanel === null ? 'deals-door' : 'deals-return';
       draw();
     });
-    slot.replaceChildren(door);
-    const relationsDoor = button(`dp-door${sidePanel === 'relations' ? ' is-on' : ''}`, COURT_WORDS.relations);
-    relationsDoor.dataset.focus = 'relations-door';
-    relationsDoor.title = COURT_WORDS.relationsHint;
-    relationsDoor.setAttribute('aria-expanded', String(sidePanel === 'relations'));
-    relationsDoor.setAttribute('aria-controls', 'diplomacy-relations');
-    relationsDoor.addEventListener('click', () => {
-      sidePanel = sidePanel === 'relations' ? null : 'relations';
-      focusAfter = sidePanel === null ? 'relations-door' : 'deals-return';
-      draw();
-    });
-    slot.prepend(relationsDoor);
-    // A game with no independent towns, and a seat that has met none, has no second door.
-    const towns = metTowns(state, seat).length;
-    if (towns === 0) return;
-    const townDoor = button(`dp-door${sidePanel === 'towns' ? ' is-on' : ''}`, '');
-    townDoor.dataset.focus = 'towns-door';
-    townDoor.setAttribute('aria-expanded', String(sidePanel === 'towns'));
-    townDoor.setAttribute('aria-controls', 'diplomacy-towns');
-    townDoor.append(COURT_WORDS.towns, element('b', 'dp-fig', whole(towns)));
-    townDoor.addEventListener('click', () => {
-      sidePanel = sidePanel === 'towns' ? null : 'towns';
-      focusAfter = sidePanel === null ? 'towns-door' : 'deals-return';
-      draw();
-    });
-    slot.prepend(townDoor);
+    overlay.dataset.page = page;
+    const nav = element('nav', 'fc-nav');
+    nav.setAttribute('aria-label', 'Diplomacy');
+    for (const [key, title] of [['trade','Trade'], ['relations','Relations'], ['towns','Independent towns']] as const) {
+      const tab = button('fc-tab', title);
+      tab.setAttribute('aria-pressed', String(key === page));
+      tab.dataset.focus = 'view-' + key;
+      if (key === 'towns') tab.append(element('b', '', ' ' + metTowns(state, seat).length));
+      tab.addEventListener('click', () => {
+        sidePanel = null;
+        page = key;
+        update('view-' + key);
+      });
+      nav.append(tab);
+    }
+    slot.replaceChildren(nav, door);
   }
 
   /** Shuts the panel over the table and gives the keyboard back to its door. */
   function closePanel(): void {
-    focusAfter = `${sidePanel ?? 'deals'}-door`;
+    focusAfter = 'deals-door';
     sidePanel = null;
     draw();
   }
@@ -2093,6 +2089,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
 
   /** Puts another court on the table and keeps the keyboard on its face. */
   function choose(playerId: number): void {
+    resetPact();
     if (playerId !== selectedId) {
       selectedId = playerId;
       // What one court said is about one table.
@@ -2112,17 +2109,20 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
    */
   function drawCourt(state: GameState, court: StripCourt, chosenId: number | null): HTMLElement {
     const row = court.row;
+    const invitation = !!pactProposal(state, row.playerId, options.getPlayerId());
+    const hasOffer = court.offer || invitation;
     const active = row.playerId === chosenId;
-    const node = button(`dp-court is-${row.relation}${court.offer ? ' has-offer' : ''}`, '');
+    const node = button(`dp-court is-${row.relation}${hasOffer ? ' has-offer' : ''}`, '');
     node.setAttribute('role', 'option');
     node.setAttribute('aria-selected', String(active));
     node.setAttribute('aria-label', court.label);
+    if (invitation) node.setAttribute('aria-description', 'Invitation awaiting your reply');
     node.tabIndex = active ? 0 : -1;
     node.dataset.focus = `court:${row.playerId}`;
     node.dataset.court = String(row.playerId);
     node.title = court.label;
     node.append(courtBanner(state, row.playerId));
-    if (court.offer) {
+    if (hasOffer) {
       const badge = element('span', 'dp-court-badge is-offer');
       badge.append(courtMarkNode('envelope', 'dp-badge-mark'));
       node.append(badge);
@@ -2132,7 +2132,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       node.append(badge);
     }
     node.append(element('span', 'dp-court-name', court.short));
-    node.append(element('span', `dp-court-st${court.offer ? ' is-offer' : row.relation === 'war' ? ' is-war' : ''}`, court.status));
+    node.append(element('span', `dp-court-st${hasOffer ? ' is-offer' : row.relation === 'war' ? ' is-war' : ''}`, invitation ? 'Invitation' : court.status));
     node.addEventListener('click', () => choose(row.playerId));
     return node;
   }
@@ -2443,11 +2443,42 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       return foot;
     }
     const asked = pactProposal(options.getState(), row.playerId, options.getPlayerId())?.ask;
-    const pact = button('dp-pact-btn', asked === undefined ? COURT_WORDS.pact : `They ask for ${pactAskWords(asked)}`);
+    const pending = pactProposal(options.getState(), options.getPlayerId(), row.playerId);
+    const label = asked ? 'Review invitation' : pending ? 'View proposal' :
+      row.pact === 'ally' ? 'Manage alliance' : row.pact ? 'View alliances' : 'Declare friendship';
+    const pact = button('dp-pact-btn', editingPact ? (row.pact ? 'Friendship & alliances' : 'Friendship terms') : label + ' →');
     pact.dataset.focus = 'pact';
-    pact.title = `Friendship and alliances with the ${row.people}`;
-    pact.addEventListener('click', () => options.openPact(row.playerId));
+    pact.setAttribute('aria-expanded', String(editingPact));
+    pact.setAttribute('aria-pressed', String(editingPact));
+    pact.addEventListener('click', () => {
+      if (!options.pactActions) return options.openPact(row.playerId);
+      if (editingPact) resetPact();
+      else editingPact = true;
+      update(editingPact ? 'trade-back' : 'pact');
+    });
     foot.append(pact);
+    const actions = options.pactActions;
+    const seat = options.getPlayerId();
+    const id = row.playerId;
+    const agreement = pactBetween(options.getState(), seat, id);
+    if (agreement && actions) {
+      // Friends cannot declare war. Put the legal alternative in its place.
+      const withdraw = agreement.notice?.includes(seat);
+      const notice = button('dp-war-btn fc-notice', withdraw ? 'Withdraw notice' : 'Give notice');
+      notice.dataset.focus = 'notice';
+      notice.addEventListener('click', () => {
+        const run = () => { actions.notice(id, !withdraw); reply = null; update('notice'); };
+        if (withdraw) return run();
+        options.askConfirm({
+          title: 'End the friendship with ' + row.name + '?',
+          body: 'Your friendship and any alliance will end after turn ' + agreement.untilTurn +
+            '. You can withdraw your notice before then.',
+          confirmLabel: 'Give notice', cancelLabel: 'Cancel',
+        }, run);
+      });
+      foot.append(notice);
+      return foot;
+    }
     const declare = button('dp-war-btn', '');
     declare.dataset.focus = 'declare';
     declare.append(courtMarkNode('war', 'dp-war-mark'), COURT_WORDS.declare);
@@ -2455,7 +2486,9 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       declare.disabled = true;
       declare.title = plain(row.declareError);
     } else {
-      declare.title = `Open a war with the ${row.people}`;
+      const warning = defenderOf(options.getState(), seat, id);
+      if (warning) foot.append(element('p','fc-warning',warning));
+      declare.title = warning ?? `Open a war with the ${row.people}`;
       declare.addEventListener('click', () => {
         options.askConfirm(declareConfirm(row.people), () => {
           options.declareWar(row.playerId);
@@ -3226,117 +3259,6 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     return panel;
   }
 
-  /**
-   * Every independent town this seat has met, one row each: its patron, this
-   * seat's envoys and the quest. A press opens the town's own sheet.
-   */
-  function drawIndependents(state: GameState, seat: number): HTMLElement {
-    const panel = element('aside', 'dp-deals');
-    panel.id = 'diplomacy-towns';
-    panel.setAttribute('role', 'region');
-    panel.setAttribute('aria-label', COURT_WORDS.towns);
-    panel.append(element('h3', 'dp-deals-h', COURT_WORDS.towns));
-    const list = element('div', 'dp-deals-list');
-    list.dataset.scroll = 'towns';
-    for (const town of metTowns(state, seat)) {
-      const row = button('dp-deed dp-town-row', '');
-      row.dataset.focus = `town:${town.cityId}`;
-      row.append(element('span', 'dp-deed-name', town.name));
-      const envoys = element('span', 'dp-deed-turns');
-      envoys.append(
-        element('b', 'dp-fig', whole(town.envoys)),
-        element('small', '', town.envoys === 1 ? 'envoy' : 'envoys'),
-      );
-      row.append(envoys);
-      const lines = element('span', 'dp-deed-flow');
-      lines.append(
-        element('span', 'dp-town-line', town.peaceTurn === null ? town.patronLine : 'You are at war.'),
-        element('span', 'dp-town-line', town.quest),
-      );
-      row.append(lines);
-      row.addEventListener('click', () => options.openTown(town.cityId));
-      list.append(row);
-    }
-    panel.append(list);
-    const foot = element('div', 'dp-deals-foot');
-    const back = button('dp-act is-send', COURT_WORDS.returnToOffers);
-    back.dataset.focus = 'deals-return';
-    back.addEventListener('click', closePanel);
-    foot.append(back);
-    panel.append(foot);
-    return panel;
-  }
-
-  /** One line of a court's relations: the label, then each other empire as a shield and a name. */
-  function tieLine(state: GameState, seat: number, label: string, ties: readonly RelationTie[], kind: string): HTMLElement | null {
-    if (ties.length === 0) return null;
-    const line = element('span', 'dp-deed-line');
-    const list = element('span', 'dp-ties');
-    for (const tie of ties) {
-      const chip = element('span', `dp-tie is-${kind}`);
-      chip.append(
-        courtSeal(state, tie.playerId, 'small'),
-        element('b', '', tie.playerId === seat ? COURT_WORDS.you : shortName(seatName(state, tie.playerId))),
-      );
-      if (tie.note !== '') chip.append(element('span', 'dp-tie-note', tie.note));
-      list.append(chip);
-    }
-    line.append(element('em', '', label), list);
-    return line;
-  }
-
-  /**
-   * How the other empires stand with each other (`courtRelations`), one row for
-   * each court this seat has met. A press puts that court on the table.
-   */
-  function drawRelations(state: GameState, seat: number): HTMLElement {
-    const panel = element('aside', 'dp-deals');
-    panel.id = 'diplomacy-relations';
-    panel.setAttribute('role', 'region');
-    panel.setAttribute('aria-label', COURT_WORDS.relations);
-    panel.append(element('h3', 'dp-deals-h', COURT_WORDS.relations));
-    const list = element('div', 'dp-deals-list');
-    list.dataset.scroll = 'relations';
-    const rows = courtRelations(state, seat);
-    if (rows.length === 0) list.append(element('p', 'dp-deals-none', COURT_WORDS.unmetAll));
-    for (const row of rows) list.append(relationsRow(state, seat, row));
-    panel.append(list);
-    const foot = element('div', 'dp-deals-foot');
-    const back = button('dp-act is-send', COURT_WORDS.returnToOffers);
-    back.dataset.focus = 'deals-return';
-    back.addEventListener('click', closePanel);
-    foot.append(back);
-    panel.append(foot);
-    return panel;
-  }
-
-  function relationsRow(state: GameState, seat: number, row: CourtRelations): HTMLElement {
-    const node = button('dp-deed dp-relations-row', '');
-    node.dataset.focus = `relations:${row.playerId}`;
-    node.append(
-      courtFace(state, row.playerId),
-      element('span', 'dp-deed-name', `${shortName(seatName(state, row.playerId))} of the ${row.people}`),
-    );
-    const lines = [
-      tieLine(state, seat, COURT_WORDS.atWar, row.wars, 'war'),
-      tieLine(state, seat, COURT_WORDS.allies, row.allies, 'ally'),
-      tieLine(state, seat, COURT_WORDS.friends, row.friends, 'friend'),
-      tieLine(state, seat, COURT_WORDS.truces, row.truces, 'truce'),
-    ].filter((line) => line !== null);
-    const flow = element('span', 'dp-deed-flow');
-    if (lines.length === 0) flow.append(element('span', 'dp-tie-note', COURT_WORDS.noTies));
-    flow.append(...lines);
-    if (row.joins !== null) flow.append(element('span', 'dp-tie-joins', row.joins));
-    node.append(flow);
-    node.addEventListener('click', () => choose(row.playerId));
-    return node;
-  }
-
-  function drawSidePanel(state: GameState, seat: number, which: 'deals' | 'towns' | 'relations'): HTMLElement {
-    if (which === 'deals') return drawDeals(state, seat);
-    return which === 'towns' ? drawIndependents(state, seat) : drawRelations(state, seat);
-  }
-
   // --- drawing the whole sheet ----------------------------------------------------------
 
   function draw(): void {
@@ -3345,6 +3267,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     const state = options.getState();
     const seat = options.getPlayerId();
     if (draftGame !== state || draftSeat !== seat) {
+      resetPages();
       drafts.clear();
       forgetTalk();
       considering = null;
@@ -3365,6 +3288,19 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     }
     body.replaceChildren();
     paintHead(state, seat);
+    if (page !== 'trade') {
+      body.append(page === 'relations'
+        ? relationsPage(state, seat, focusCourt, filter,
+          id => { focusCourt = id; update('pin-' + id); },
+          kind => { filter = filter === kind ? null : kind; update('key-' + kind); },
+          id => { page = 'trade'; choose(id); })
+        : townsPage(state, seat, cityId, id => { cityId = id; update('town-' + id); },
+          options.declareTownWar,
+          options.locateTown));
+      if (sidePanel !== null) body.append(drawDeals(state, seat));
+      restore(scrolls, focusKey);
+      return;
+    }
 
     const strip = courtStrip(state, seat);
     const chosen = chosenCourt(strip, selectedId);
@@ -3386,7 +3322,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       empty.append(note);
       room.append(empty);
       body.append(room);
-      if (sidePanel !== null) body.append(drawSidePanel(state, seat, sidePanel));
+      if (sidePanel !== null) body.append(drawDeals(state, seat));
       restore(scrolls, focusKey);
       return;
     }
@@ -3442,10 +3378,28 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       you.append(drawShelf(chosen, model, model.yours, draftNow.give, 'give', view));
       them.append(drawShelf(chosen, model, model.theirs, draftNow.take, 'take', view));
     }
+    const actions = options.pactActions;
+    const id = chosen.playerId;
+    if (chosen.relation === 'war') resetPact();
     them.append(drawSideFoot(chosen));
-    room.append(you, drawTable(state, chosen, model, view, shown, mine === null ? offer : null, standing), them, drawRail(state, strip, chosen));
+    let center: HTMLElement;
+    if (editingPact && actions) {
+      room.classList.add('is-pact');
+      for (const side of [you, them]) {
+        const shelf = side.querySelector<HTMLElement>('.dp-shelf');
+        if (shelf) shelf.inert = true;
+      }
+      center = pactTable(state, seat, id, alliance, reply,
+        type => { alliance = type; reply = null; update('alliance-' + type); },
+        ask => { reply = actions.propose(id, ask); update('trade-back'); },
+        accept => { actions.answer(id, accept); reply = accept ? 'Invitation accepted.' : 'Invitation declined.'; update('trade-back'); },
+        () => { resetPact(); update('pact'); });
+    } else {
+      center = drawTable(state, chosen, model, view, shown, mine === null ? offer : null, standing);
+    }
+    room.append(you, center, them, drawRail(state, strip, chosen));
     body.append(room);
-    if (sidePanel !== null) body.append(drawSidePanel(state, seat, sidePanel));
+    if (sidePanel !== null) body.append(drawDeals(state, seat));
     restore(scrolls, focusKey);
     if (fly) {
       fly = false;
@@ -3680,14 +3634,23 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
         closePanel();
         return true;
       }
-      if (stepStrip(event)) return true;
-      if (actKey(event)) return true;
+      if (event.key === 'Escape' && (page !== 'trade' || editingPact)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (page === 'trade') { resetPact(); update('pact'); }
+        else { page = 'trade'; update('view-trade'); }
+        return true;
+      }
+      if (page === 'trade') {
+        if (stepStrip(event)) return true;
+        if (!editingPact && actKey(event)) return true;
+      }
       if (event.key !== 'Tab') return false;
       // The list of courts keeps one tab stop (the chosen court); its other
       // faces are reached with the arrow keys, so they are not counted here.
       const nodes = Array.from(
         overlay.querySelectorAll<HTMLElement>('button:not(:disabled):not([tabindex="-1"]),input:not(:disabled),[tabindex="0"]'),
-      ).filter((el) => el.getClientRects().length > 0 && el.closest('[hidden]') === null);
+      ).filter((el) => el.getClientRects().length > 0 && el.closest('[hidden],[inert]') === null);
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -3703,6 +3666,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       return false;
     },
     onClose: () => {
+      resetPages();
       selectedId = null;
       forgetTalk();
       sidePanel = null;
@@ -3720,7 +3684,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     get isOpen(): boolean {
       return shell.isOpen;
     },
-    open(targetId?: number, offer?: OfferPaper) {
+    open(targetId?: number, offer?: OfferPaper | 'pact') {
       const state = options.getState();
       const seat = options.getPlayerId();
       if (draftGame !== state || draftSeat !== seat) {
@@ -3731,6 +3695,8 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
         draftGame = state;
         draftSeat = seat;
       }
+      resetPages();
+      editingPact = offer === 'pact' && !!options.pactActions;
       if (targetId !== undefined && targetId !== selectedId) {
         selectedId = targetId;
         forgetTalk();
