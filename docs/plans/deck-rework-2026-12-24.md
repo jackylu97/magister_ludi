@@ -1061,7 +1061,7 @@ A player who holds one of the two decks can draw these cards. Two more cards bel
 | The Travellers' Road <!-- id:theTravellersRoad --> | II uncommon | Your trade routes to or from a town that holds a wonder pay +4 gold and +4 culture. | Commerce and Magisterial |
 | Examinations of State <!-- id:examinationsOfState --> | II rare | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Dominion and Magisterial |
 | The Brokers' Redraw <!-- id:theBrokersRedraw --> | II rare | You may reroll any hand with gold. | Commerce and Magisterial |
-| The League of Cities <!-- id:theLeagueOfCities --> | II rare | Cards that pay your capital also pay your second-largest town. | Commerce and Magisterial |
+| The League of Cities <!-- id:theLeagueOfCities --> | II rare | Orders, Doctrines and beliefs that pay your capital also pay your second-largest town. | Commerce and Magisterial |
 | The Lodge Books <!-- id:theLodgeBooks --> | II rare | Completing a wonder completes the technology you are researching. | Magisterial and Scientific |
 | Carried-Off Scholars <!-- id:carriedOffScholars --> | III uncommon | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Dominion and Scientific |
 | Professional Soldiers <!-- id:professionalSoldiers --> | III uncommon | Units you purchase gain +3 combat strength. | Commerce and Dominion |

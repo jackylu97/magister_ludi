@@ -2170,7 +2170,7 @@
           }
         }
       ],
-      "note": "Only your Orders and Doctrines count the second town. Wonders, governments, beliefs, leaders, great people, luxuries and building sites still mean your true capital. The largest town is read again each time, so another town can take its place, and the older town keeps a tie. Neither capital grows more slowly. A one-time gift still lands in your true capital. The palace and authority do not change."
+      "note": "Only your Orders, Doctrines and beliefs count the second town. Wonders, governments, leaders, great people, luxuries and building sites still mean your true capital. The largest town is read again each time, so another town can take its place, and the older town keeps a tie. Neither capital grows more slowly. A one-time gift still lands in your true capital. The palace and authority do not change."
     },
     "thePinakes": {
       "name": "The Pinakes",

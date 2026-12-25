@@ -212,7 +212,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | **The Art Dealers** | common | Magisterial | I | implemented | +3 gold for each card seated in your government. | Economic |
 | **The Brokers' Redraw** | rare | Magisterial | II | implemented | You may reroll any hand with gold. | Wildcard |
 | **The Patrons' Quarter** | uncommon | Magisterial | II | implemented | Great-person works gain +2 production and +2 culture for each gold building in their town. | Civic |
-| **The League of Cities** | rare | Magisterial | II | implemented | Cards that pay your capital also pay your second-largest town. | Wildcard |
+| **The League of Cities** | rare | Magisterial | II | implemented | Orders, Doctrines and beliefs that pay your capital also pay your second-largest town. | Wildcard |
 | **The Patrons' Ledger** | uncommon | Magisterial | II | implemented | Buying anything with gold grants renown equal to 10% of the gold paid. | Civic |
 | **The Exchange of Discoveries** | uncommon | Scientific | I | implemented | Mines and quarries on a resource gain +2 science. | Civic |
 | **The Merchant Navigators** | common | Scientific | II | implemented | A town's fishing boats gain +2 science for its Lighthouse and +2 science for its Harbour. | Civic |

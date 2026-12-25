@@ -2814,7 +2814,7 @@ export function secondCapitalCity(state: GameState, playerId: number): City | un
 }
 
 /**
- * **Which towns count as this empire's capital for its Orders and Doctrines** (batch
+ * **Which towns count as this empire's capital for its Orders, Doctrines and beliefs** (batch
  * DT17, The Two Capitals; the triage's reading 33). The true capital, then the second
  * town while the `secondCapital` rule holds. Empty for a seat with no town.
  *
@@ -2826,13 +2826,14 @@ export function secondCapitalCity(state: GameState, playerId: number): City | un
  * evaluated reads the law under `conditionDepth`, and that walk asks no condition,
  * so the two cannot recurse.
  *
- * **Only an Order or a Doctrine reaches the second town, and the row says so.** The
+ * **Only an Order, a Doctrine or a belief reaches the second town, and the row says
+ * so.** Beliefs joined on 2026-12-25 (the user, for The League of Cities). The
  * scope evaluator has no idea which card a scope came from, and a scope is asked
  * from dozens of places. So the words in the data decide. `capital`, `notCapital`
- * and `where: 'capital'` mean this list, and only an Order or a Doctrine may write
- * them plainly. Every other row (a wonder, a building's site, a government, a belief,
- * a leader, a legacy, a luxury) uses `trueCapital` or `notTrueCapital` instead.
- * The data test rejects the plain forms outside Orders and Doctrines.
+ * and `where: 'capital'` mean this list, and only those three may write
+ * them plainly. Every other row (a wonder, a building's site, a government, a leader,
+ * a legacy, a luxury) uses `trueCapital` or `notTrueCapital` instead.
+ * The data test rejects the plain forms everywhere else.
  *
  * **What reads this:**
  *   - the `capital` and `notCapital` scope tests (`cityScopeAdmits`);

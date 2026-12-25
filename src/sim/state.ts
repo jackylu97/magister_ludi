@@ -828,7 +828,10 @@ import {
 // changed, so an earlier log deals different hands. New fields:
 // `Player.questsCompleted`, `Unit.bought`, `Tile.boughtWithFaith` and
 // `IndependentTown.nextLevyTurn`. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 293;
+// Version 294. The League of Cities and The Two Capitals also pay a belief that
+// pays the capital (the user, 2026-12-25). An earlier log replays to different
+// yields. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 294;
 
 /**
  * One effect that expires on a city or a unit

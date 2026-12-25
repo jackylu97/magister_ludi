@@ -1739,7 +1739,7 @@ describe('The Two Capitals (batch DT17)', () => {
     });
   });
 
-  describe('only an Order or a Doctrine reaches the second town', () => {
+  describe('only an Order, a Doctrine or a belief reaches the second town', () => {
     /** What one source pays this town in this voice, by the card that holds the row. */
     function culture(state: GameState, city: City, card: string): number {
       return pays(state, city, card, 'culture');
@@ -1774,6 +1774,29 @@ describe('The Two Capitals (batch DT17)', () => {
       expect(percent(capital)).toBeGreaterThan(0);
       expect(percent(second)).toBe(percent(capital));
       expect(percent(third)).toBe(0);
+    });
+
+    it('pays a capital belief in both towns, under The Two Capitals and The League of Cities', () => {
+      for (const league of [false, true]) {
+        const { state, capital, second, third } = board(!league);
+        if (league) slot(state, 'theLeagueOfCities');
+        seat(state).pantheon.beliefs.push('smallAncestorWorship' as never);
+        bumpRevision(state);
+        for (const city of [capital, second]) {
+          const lines = explainCardCityYields(state, city).filter((entry) => entry.card === 'smallAncestorWorship');
+          expect(lines.reduce((sum, entry) => sum + entry.faith, 0)).toBe(3);
+          expect(lines.reduce((sum, entry) => sum + entry.culture, 0)).toBe(3);
+        }
+        expect(culture(state, third, 'smallAncestorWorship')).toBe(0);
+      }
+    });
+
+    it('pays a capital belief in the capital alone without the rule', () => {
+      const { state, capital, second } = board(false);
+      seat(state).pantheon.beliefs.push('smallAncestorWorship' as never);
+      bumpRevision(state);
+      expect(culture(state, capital, 'smallAncestorWorship')).toBe(3);
+      expect(culture(state, second, 'smallAncestorWorship')).toBe(0);
     });
 
     it('pays the Walls of Uruk bonus only where a Palisade stands', () => {
@@ -1924,17 +1947,17 @@ describe('The Two Capitals (batch DT17)', () => {
         for (const [key, inner] of Object.entries(row)) wideReadings(inner, `${path}/${key}`, into);
       }
 
-      /** The same walk over a data file, with its Orders and Doctrines left out. */
+      /** The same walk over a data file, with its Orders, Doctrines and beliefs left out. */
       function outsideTheCards(file: { name: string; rows: unknown }): string[] {
         const found: string[] = [];
         for (const [section, rows] of Object.entries(file.rows as Record<string, unknown>)) {
-          if (section === 'orders' || section === 'doctrines') continue;
+          if (section === 'orders' || section === 'doctrines' || section === 'beliefs') continue;
           wideReadings(rows, `${file.name}/${section}`, found);
         }
         return found;
       }
 
-      it('finds no row outside the Orders and Doctrines that could gain the second capital', () => {
+      it('finds no row outside the Orders, Doctrines and beliefs that could gain the second capital', () => {
         expect(dataFiles().flatMap(outsideTheCards)).toEqual([]);
       });
 
@@ -1948,7 +1971,7 @@ describe('The Two Capitals (batch DT17)', () => {
         expect(caught({ kind: 'pays', where: 'empire', count: 'capitalPopulation' })).toBe(1);
         expect(caught({ kind: 'pays', where: 'capital', scope: { test: 'trueCapital' } })).toBe(0);
         expect(caught({ retired: true, scope: { test: 'capital' } })).toBe(0);
-        // An Order or a Doctrine may write the plain form.
+        // An Order, a Doctrine or a belief may write the plain form.
         expect(outsideTheCards({ name, rows: { orders: { row: { scope: { test: 'capital' } } } } })).toEqual([]);
       });
 
@@ -1986,8 +2009,6 @@ describe('The Two Capitals (batch DT17)', () => {
             'resources.json/resources/olives/effects',
             'resources.json/resources/tyrian/effects',
             'resources.json/resources/whales/effects',
-            'smallSetBeliefs.json/beliefs/smallAncestorWorship/effects',
-            'smallSetBeliefs.json/beliefs/smallSpiritsOfTheWood/effects',
           ].sort(),
         );
       });
@@ -2167,7 +2188,7 @@ describe('The Two Capitals (batch DT17)', () => {
 
     it('states its limits in the note, with no figures and no identifiers', () => {
       const note = doctrineDef(ID as DoctrineId).note ?? '';
-      expect(note).toContain('Only your Orders and Doctrines count the second town');
+      expect(note).toContain('Only your Orders, Doctrines and beliefs count the second town');
       expect(note).toContain('true capital');
       expect(note).toContain('Neither capital grows more slowly');
       expect(note).not.toMatch(/\d/);

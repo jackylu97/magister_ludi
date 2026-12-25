@@ -631,7 +631,7 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
       expect(scoreEffects(SECOND_RULE, valueContext(state, player))).toBeCloseTo(sum + hearth, 8);
     });
 
-    it('prices no capital row outside the Orders and Doctrines', () => {
+    it('prices no capital row outside the Orders, Doctrines and beliefs', () => {
       const { state, player } = board(3, 60);
       // A civic Order with no capital line of its own, so Divine Mandate's count pays.
       const civic = ORDER_IDS.find((id) => {
@@ -650,6 +650,14 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
       seatOrders(state, player, ['marketDay']);
       const sum = orderWorth(state, player, 'marketDay');
       expect(scoreEffects(SECOND_RULE, valueContext(state, player))).toBeCloseTo(sum, 8);
+    });
+
+    it('prices a capital belief once more', () => {
+      const { state, player } = board(3, 60);
+      const none = scoreEffects(SECOND_RULE, valueContext(state, player));
+      player.pantheon.beliefs.push('smallAncestorWorship' as never);
+      bumpRevision(state);
+      expect(scoreEffects(SECOND_RULE, valueContext(state, player))).toBeGreaterThan(none);
     });
 
     it('prices a row the same with the `trueCapital` scope as without it', () => {

@@ -5726,3 +5726,10 @@ The user, 2026-12-23, after the three specs were written: *"we don't need to run
 
 - Approved to build, in this order: missions (`docs/plans/missions-2026-12-23.md`), independent towns (`docs/plans/independent-towns-2026-12-23.md`), friendship and alliances (`docs/plans/alliances-2026-12-23.md`). Claude's readings in those files stand until the user changes them.
 - The test games, the core tier and the build run once, after the last of the three.
+
+### The League of Cities reaches beliefs (2026-12-25)
+
+The user, 2026-12-25: *"lets make the card include beliefs too"*
+
+- Ruled: The League of Cities pays the second-largest town for beliefs as well as Orders and Doctrines. Its text is now "Orders, Doctrines and beliefs that pay your capital also pay your second-largest town."
+- Claude's reading: The Two Capitals uses the same rule, so it counts beliefs too. Wonders, governments, leaders, great people and luxuries still pay the true capital alone, and a one-time gift still lands there.

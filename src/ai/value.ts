@@ -9161,8 +9161,8 @@ function scopeNames(scope: CityScope | undefined, test: 'capital' | 'notCapital'
 
 /**
  * **The Two Capitals** (`secondCapital`, batch DT17): every capital line on this
- * seat's Orders and Doctrines pays once more, at the town that would be the second.
- * Only those two classes are asked, because no other row reaches the second town
+ * seat's Orders, Doctrines and beliefs pays once more, at the town that would be the second.
+ * Only those three classes are asked, because no other row reaches the second town
  * (`cardCapitalIds`).
  *
  * Each row is priced through `scoreEffects` on the seat's own board, so a line is
@@ -9191,7 +9191,7 @@ function secondCapitalWorth(ctx: ValueContext): number {
   for (const id of capitals) citizens += cityById(ctx.state, id)?.population ?? 0;
   let worth = 0;
   for (const { card, effect } of liveEffects(ctx.state, ctx.playerId)) {
-    if (!isOrderId(card) && !isDoctrineId(card)) continue;
+    if (!isOrderId(card) && !isDoctrineId(card) && !isBeliefId(card)) continue;
     const pays = effect.kind === 'pays' ? effect : undefined;
     const scope = (effect as { scope?: CityScope }).scope;
     if (!passes(scope)) continue;

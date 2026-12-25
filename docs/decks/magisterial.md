@@ -235,7 +235,7 @@ These rows live in `data/decks/common.json`. A seat holding Magisterial or the d
 | **The Sculpted Landscape** | uncommon | Expansionist | III | implemented | Farms beside a great-person work gain +2 food and +2 culture. | Civic |
 | **Sacred Patronage** | rare | Devotion | III | implemented | You may buy a great-person draft with faith, at 5 faith for each point of renown the next great person costs. | Civic |
 | **The New Code** | rare | Dominion | III | implemented | Capturing a city deals you a free Order hand, at most once every ten turns. | Wildcard |
-| **The League of Cities** | rare | Commerce | II | implemented | Cards that pay your capital also pay your second-largest town. | Wildcard |
+| **The League of Cities** | rare | Commerce | II | implemented | Orders, Doctrines and beliefs that pay your capital also pay your second-largest town. | Wildcard |
 | **The Patrons' Ledger** | uncommon | Commerce | II | implemented | Buying anything with gold grants renown equal to 10% of the gold paid. | Civic |
 | **The Patrons' Quarter** | uncommon | Commerce | II | implemented | Great-person works gain +2 production and +2 culture for each gold building in their town. | Civic |
 | **Illuminated Treatises** | common | Scientific | 0 | implemented | Completing a technology grants culture equal to a tenth of its cost. | Civic |

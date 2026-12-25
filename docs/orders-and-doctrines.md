@@ -900,7 +900,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Founders' Stores | Expansionist · Commerce | 1 | ◆ | S | Towns you found start with a Granary. |
 | The Grain Merchants | Expansionist · Commerce | 2 | ◆ | P | Towns gain gold equal to 20% of their food. |
 | The Incense Road | Commerce · Devotion | 1 | ● | P | +2 faith for each different luxury you hold. |
-| The League of Cities | Commerce · Magisterial | 2 | ○ | S | Cards that pay your capital also pay your second-largest town. |
+| The League of Cities | Commerce · Magisterial | 2 | ○ | S | Orders, Doctrines and beliefs that pay your capital also pay your second-largest town. |
 | The Patrons' Ledger | Commerce · Magisterial | 2 | ◆ | S | Buying anything with gold grants renown equal to 10% of the gold paid. |
 | The Royal Patents | Commerce · Scientific | 3 | ◆ | S | Researching a technology grants 100 gold for each age you have reached. |
 | The Patrons' Quarter | Commerce · Magisterial | 2 | ◆ | P | Great-person works gain +2 production and +2 culture for each gold building in their town. |

@@ -2602,7 +2602,7 @@
       "rarity": "rare",
       "type": "wildcard",
       "flavor": "The league is a promise between markets, not between kings.",
-      "text": "Cards that pay your capital also pay your second-largest town.",
+      "text": "Orders, Doctrines and beliefs that pay your capital also pay your second-largest town.",
       "effects": [
         {
           "kind": "rule",
