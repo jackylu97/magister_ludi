@@ -56,6 +56,7 @@
 import { pactBetween, pactProposal } from '../sim/pacts';
 import { pactStatus, pactAskWords } from './pactCard';
 import { metTowns } from './townSheet';
+import { type CourtRelations, type RelationTie, courtRelations } from './courtRelations';
 import { leaderBannerInk } from '../art/leaderBanners';
 import type { GameState } from '../sim/state';
 import { playerById } from '../sim/state';
@@ -1374,6 +1375,14 @@ export const COURT_WORDS = {
   pact: 'Friendship and alliances',
   dealsInForce: 'Deals in force',
   towns: 'Independent towns',
+  relations: 'Relations',
+  relationsHint: 'How the other empires stand with each other',
+  atWar: 'At war',
+  allies: 'Allies',
+  friends: 'Friends',
+  truces: 'Truce',
+  noTies: 'At peace with everyone you know, with no friends or allies.',
+  unmetAll: 'You have not met another empire yet.',
   returnToOffers: 'Return to offers',
   noDeals: 'No deal is in force.',
   turnsLeft: 'turns left',
@@ -1986,7 +1995,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
   /** A control to focus after the next draw, by its `data-focus` key. */
   let focusAfter: string | null = null;
   /** The panel open over the right of the table: the deals in force, the independent towns, or neither. */
-  let sidePanel: 'deals' | 'towns' | null = null;
+  let sidePanel: 'deals' | 'towns' | 'relations' | null = null;
   /** What was typed in each towns list's find field. */
   const find: Record<'give' | 'take', string> = { give: '', take: '' };
   /** Set by an agreement: the next draw sends the goods to each side. */
@@ -2046,6 +2055,17 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       draw();
     });
     slot.replaceChildren(door);
+    const relationsDoor = button(`dp-door${sidePanel === 'relations' ? ' is-on' : ''}`, COURT_WORDS.relations);
+    relationsDoor.dataset.focus = 'relations-door';
+    relationsDoor.title = COURT_WORDS.relationsHint;
+    relationsDoor.setAttribute('aria-expanded', String(sidePanel === 'relations'));
+    relationsDoor.setAttribute('aria-controls', 'diplomacy-relations');
+    relationsDoor.addEventListener('click', () => {
+      sidePanel = sidePanel === 'relations' ? null : 'relations';
+      focusAfter = sidePanel === null ? 'relations-door' : 'deals-return';
+      draw();
+    });
+    slot.prepend(relationsDoor);
     // A game with no independent towns, and a seat that has met none, has no second door.
     const towns = metTowns(state, seat).length;
     if (towns === 0) return;
@@ -2064,7 +2084,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
 
   /** Shuts the panel over the table and gives the keyboard back to its door. */
   function closePanel(): void {
-    focusAfter = sidePanel === 'towns' ? 'towns-door' : 'deals-door';
+    focusAfter = `${sidePanel ?? 'deals'}-door`;
     sidePanel = null;
     draw();
   }
@@ -3247,6 +3267,76 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     return panel;
   }
 
+  /** One line of a court's relations: the label, then each other empire as a shield and a name. */
+  function tieLine(state: GameState, seat: number, label: string, ties: readonly RelationTie[], kind: string): HTMLElement | null {
+    if (ties.length === 0) return null;
+    const line = element('span', 'dp-deed-line');
+    const list = element('span', 'dp-ties');
+    for (const tie of ties) {
+      const chip = element('span', `dp-tie is-${kind}`);
+      chip.append(
+        courtSeal(state, tie.playerId, 'small'),
+        element('b', '', tie.playerId === seat ? COURT_WORDS.you : shortName(seatName(state, tie.playerId))),
+      );
+      if (tie.note !== '') chip.append(element('span', 'dp-tie-note', tie.note));
+      list.append(chip);
+    }
+    line.append(element('em', '', label), list);
+    return line;
+  }
+
+  /**
+   * How the other empires stand with each other (`courtRelations`), one row for
+   * each court this seat has met. A press puts that court on the table.
+   */
+  function drawRelations(state: GameState, seat: number): HTMLElement {
+    const panel = element('aside', 'dp-deals');
+    panel.id = 'diplomacy-relations';
+    panel.setAttribute('role', 'region');
+    panel.setAttribute('aria-label', COURT_WORDS.relations);
+    panel.append(element('h3', 'dp-deals-h', COURT_WORDS.relations));
+    const list = element('div', 'dp-deals-list');
+    list.dataset.scroll = 'relations';
+    const rows = courtRelations(state, seat);
+    if (rows.length === 0) list.append(element('p', 'dp-deals-none', COURT_WORDS.unmetAll));
+    for (const row of rows) list.append(relationsRow(state, seat, row));
+    panel.append(list);
+    const foot = element('div', 'dp-deals-foot');
+    const back = button('dp-act is-send', COURT_WORDS.returnToOffers);
+    back.dataset.focus = 'deals-return';
+    back.addEventListener('click', closePanel);
+    foot.append(back);
+    panel.append(foot);
+    return panel;
+  }
+
+  function relationsRow(state: GameState, seat: number, row: CourtRelations): HTMLElement {
+    const node = button('dp-deed dp-relations-row', '');
+    node.dataset.focus = `relations:${row.playerId}`;
+    node.append(
+      courtFace(state, row.playerId),
+      element('span', 'dp-deed-name', `${shortName(seatName(state, row.playerId))} of the ${row.people}`),
+    );
+    const lines = [
+      tieLine(state, seat, COURT_WORDS.atWar, row.wars, 'war'),
+      tieLine(state, seat, COURT_WORDS.allies, row.allies, 'ally'),
+      tieLine(state, seat, COURT_WORDS.friends, row.friends, 'friend'),
+      tieLine(state, seat, COURT_WORDS.truces, row.truces, 'truce'),
+    ].filter((line) => line !== null);
+    const flow = element('span', 'dp-deed-flow');
+    if (lines.length === 0) flow.append(element('span', 'dp-tie-note', COURT_WORDS.noTies));
+    flow.append(...lines);
+    if (row.joins !== null) flow.append(element('span', 'dp-tie-joins', row.joins));
+    node.append(flow);
+    node.addEventListener('click', () => choose(row.playerId));
+    return node;
+  }
+
+  function drawSidePanel(state: GameState, seat: number, which: 'deals' | 'towns' | 'relations'): HTMLElement {
+    if (which === 'deals') return drawDeals(state, seat);
+    return which === 'towns' ? drawIndependents(state, seat) : drawRelations(state, seat);
+  }
+
   // --- drawing the whole sheet ----------------------------------------------------------
 
   function draw(): void {
@@ -3296,7 +3386,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
       empty.append(note);
       room.append(empty);
       body.append(room);
-      if (sidePanel !== null) body.append(sidePanel === 'deals' ? drawDeals(state, seat) : drawIndependents(state, seat));
+      if (sidePanel !== null) body.append(drawSidePanel(state, seat, sidePanel));
       restore(scrolls, focusKey);
       return;
     }
@@ -3355,7 +3445,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     them.append(drawSideFoot(chosen));
     room.append(you, drawTable(state, chosen, model, view, shown, mine === null ? offer : null, standing), them, drawRail(state, strip, chosen));
     body.append(room);
-    if (sidePanel !== null) body.append(sidePanel === 'deals' ? drawDeals(state, seat) : drawIndependents(state, seat));
+    if (sidePanel !== null) body.append(drawSidePanel(state, seat, sidePanel));
     restore(scrolls, focusKey);
     if (fly) {
       fly = false;

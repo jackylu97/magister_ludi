@@ -1709,7 +1709,59 @@
   grid-column: 1;
 }
 
-/* The rows of both side panels stand on the dark ground. */
+/* One court's relations with the others: its face, its name and a line of
+   shields for each kind of relation. A press opens that court. */
+.dp-relations-row {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dp-relations-row .dp-deed-line em {
+  min-width: 5.6em;
+}
+
+.dp-ties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(4 * var(--u)) calc(12 * var(--u));
+  min-width: 0;
+}
+
+.dp-tie {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  color: var(--fg);
+  font-size: var(--size-ui);
+}
+
+.dp-tie b {
+  font-weight: 600;
+}
+
+.dp-tie-note {
+  color: var(--fg2);
+  font-size: var(--size-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-tie.is-war b,
+.dp-tie-joins {
+  color: var(--vermilion-lit);
+}
+
+.dp-tie.is-ally b {
+  color: var(--y-gold-lit);
+}
+
+.dp-tie-joins {
+  font-size: var(--size-ui);
+}
+
+/* The rows of the side panels stand on the dark ground. */
 #diplomacy-overlay .dp-deals .dp-deed,
 #diplomacy-overlay .dp-deals .dp-deed :is(.dp-deed-name, .dp-town-line, .dp-chip-name, .dp-chip-n, small, em) {
   color: var(--fg);
@@ -1719,7 +1771,7 @@
   color: var(--y-gold-lit);
 }
 
-#diplomacy-overlay .dp-town-row:is(:hover, :focus-visible) {
+#diplomacy-overlay :is(.dp-town-row, .dp-relations-row):is(:hover, :focus-visible) {
   border-color: var(--y-gold-lit);
 }
 
