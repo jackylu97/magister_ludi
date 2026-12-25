@@ -28,6 +28,7 @@
   top: 4.8%;
   height: 12.3%;
   display: flex;
+  column-gap: 0.65cqw;
   align-items: stretch;
   left: 3.8%;
   right: 3.8%;
@@ -44,7 +45,8 @@
   justify-content: center;
 }
 .tally-keys button span {
-  max-width: 10cqw;
+  min-height: 2lh;
+  text-wrap: balance;
   background: currentColor var(--print);
   background-blend-mode: soft-light;
   background-clip: text;
@@ -125,7 +127,7 @@
 .tally-portrait {
   box-sizing: border-box;
   flex-shrink: 0;
-  width: min(4.8cqw, 7.1cqh);
+  width: min(4.8cqw, 7.1cqh, var(--row-height) * 0.69);
   aspect-ratio: 1;
   background-size: 175% auto;
   border-radius: 50%;
@@ -174,6 +176,21 @@
 .tally-numbers span {
   font-size: max(0.76em, 12px);
   color: var(--lit);
+}
+.dense .tally-name,
+.dense .tally-rank {
+  font-size: clamp(11px, min(1.52cqw, var(--row-height) * 0.42), 20px);
+}
+.dense .tally-rank {
+  width: 3.6cqw;
+}
+.dense .tally-name small {
+  display: inline;
+  margin-left: 0.4em;
+}
+#st-compare .dense .tally-numbers {
+  font-size: clamp(12px, var(--row-height) * 0.46, 22px);
+  gap: 0;
 }
 .tally-foot {
   top: 82.5%;
@@ -287,7 +304,7 @@
     text-align: left;
   }
   .tally-keys button span {
-    max-width: none;
+    min-height: 0;
     font-size: clamp(9px, 2.56cqw, 13px);
   }
   .tally-keys i {
@@ -298,6 +315,18 @@
     grid-template-columns: 27% 67%;
     grid-template-rows: 60% 40%;
     gap: 0;
+  }
+  #st-compare .dense .tally-leader {
+    display: flex;
+    gap: 1cqw;
+  }
+  .dense .tally-portrait,
+  .dense .tally-name small {
+    display: none;
+  }
+  .dense .tally-name {
+    align-self: center;
+    text-align: left;
   }
   .tally-name {
     grid-column: 1/-1;

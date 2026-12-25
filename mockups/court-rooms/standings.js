@@ -194,7 +194,7 @@ export function standings({ $, play, draw, live }) {
   pan.addEventListener('scroll', draw);
   return {
     ownsCanvas: true,
-    canvasLabel: 'Standings of the six empires',
+    canvasLabel: 'Standings of the empires',
     subtitle: '',
     async show() {
       if(live){
@@ -206,7 +206,6 @@ export function standings({ $, play, draw, live }) {
         resize();
         const state=live.state();
         const next=victoryPage(state,lastSeat);
-        const cast=next.columns.map(c=>state.players[c.playerId].leader).join('/');
         const stamp=loading={};
         await Promise.all(next.columns.map(async c=>{
           const p=state.players[c.playerId];
@@ -217,6 +216,11 @@ export function standings({ $, play, draw, live }) {
           Object.assign(c,{id,name:id?leaderDef(id).name:p.name,primary,secondary,arms,portrait,face:id?leaderPortraitFace(id):{x:.5,y:.5},score:c.total});
         }));
         if(loading!==stamp||root.hidden)return;
+        // The hall can move banners between ranks. Rebuild only when the
+        // identity or appearance of a banner changes, including the "You" seal.
+        const cast = JSON.stringify(next.columns
+          .map(c => [c.playerId, c.id, c.name, c.primary, c.secondary, state.players[c.playerId].charge, c.you])
+          .sort(([a], [b]) => a - b));
         if(rooms.cast!==cast){rooms.hall=null;rooms.cast=cast}
         data={at:()=>next};
         readTurn(next.turn);resize();

@@ -118,11 +118,11 @@ function enamel(color) {
   return new T.MeshBasicMaterial({ map });
 }
 
-export function scoreFrame(camera, legend, paint) {
+export function scoreFrame(camera, paint) {
   const g = anchor(camera);
   const wood = casework(g, paint);
   const finish = (part) => (paint ? paint.coat(part, 'PANEL') : sunlight(part, { afternoon: true }));
-  const bars = new Map(legend.map((c) => [c.key, enamel(c.color)]));
+  const bars = new Map();
   const block = new T.BoxGeometry(1, 1, 0.074);
   const track = anchor(g);
   const start = 0.285,
@@ -135,16 +135,35 @@ export function scoreFrame(camera, legend, paint) {
   }
   bake(active);
   let rows = [];
-  function tracks(layout) {
+  function tracks(layout, legend) {
     const { lanes } = layout;
-    // The six tracks move as a single piece when the name column changes width.
+    // The tracks move as a single piece when the name column changes width.
     // Keep their meshes and the inlays through a resize or a change of turn.
     const stretch = (layout.end - layout.start) / (end - start);
     track.scale.x = stretch;
     track.position.x = x(layout.start) - x(start) * stretch;
-    if (rows.length) return;
+    if (rows.length === lanes.length && bars.size === legend.length && legend.every(c => bars.has(c.key))) return;
+
+    // A new game can have different seats and score categories. Replace
+    // only the tracks, retaining the painted case and the shared bar mesh.
+    track.traverse(m => {
+      if (!m.isMesh || m.geometry === block) return;
+      m.geometry.dispose();
+      m.material.dispose();
+    });
+    track.clear();
+    for (const [key, material] of bars) {
+      if (legend.some(c => c.key === key)) continue;
+      material.map.dispose();
+      material.dispose();
+      bars.delete(key);
+    }
+    for (const c of legend) if (!bars.has(c.key)) bars.set(c.key, enamel(c.color));
+    // The highlighted row and its rules must stay inside a single lane.
+    active.scale.y = Math.min(1, 6 / lanes.length);
     rows = lanes.map((v) => {
       const lane = anchor(track, 0, y(v), 0);
+      lane.scale.y = active.scale.y;
       const mid = x((start + end) / 2),
         len = (end - start) * W;
       box(lane, mid, 0, 0.033, len + 0.082, 0.278, 0.028, '#895530', 0.014, 'METAL');

@@ -28,6 +28,8 @@ const inlay = {
   taken: ['#e66851', courtMarkDataUri('war')],
   age: ['#e8dbc1', newsMarkDataUri(AGE_MARK)],
   opus: ['#ed883e', orderFaceMarkUri('sun')],
+  defeats: ['#50bfa7', pantheonMarkDataUri('war')],
+  army: ['#ccaa74', meterMarkDataUri('authority')],
   cards: ['#ac97de', inPlayMarkDataUri('door')],
 };
 function sign(voice) {
@@ -141,7 +143,7 @@ export function comparison(root, camera, play, pick, draw, paint) {
       '%;--to:' +
       end * 100 +
       '%;';
-    frame?.tracks(layout);
+    frame?.tracks(layout, legend);
   }
   function selectSeat(id) {
     if (id !== selected) {
@@ -306,6 +308,8 @@ export function comparison(root, camera, play, pick, draw, paint) {
       );
       return { row, column, name, items, value };
     });
+    rulers.style.setProperty('--row-height', 62 / rows.length + 'cqh');
+    rulers.classList.toggle('dense', rows.length > 7);
     rulers.replaceChildren(...rows.map((r) => r.row));
     resize();
   }
@@ -369,15 +373,17 @@ export function comparison(root, camera, play, pick, draw, paint) {
       return true;
     },
     move(scene, open, dt, still) {
+      // The camera carries the board across visits, even when the hall
+      // has been replaced. Its meshes must belong to the scene being drawn.
+      if (camera.parent !== scene) scene.add(camera);
       if (!open) {
         if (frame?.visible) frame.hide();
         if (!root.hidden) root.hidden = true;
         return;
       }
       if (!frame) {
-        scene.add(camera);
-        frame = scoreFrame(camera, legend, paint);
-        frame.tracks(layout);
+        frame = scoreFrame(camera, paint);
+        frame.tracks(layout, legend);
       }
       if (root.hidden !== open < 0.75) root.hidden = open < 0.75;
       if (!root.hidden) {
