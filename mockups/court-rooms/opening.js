@@ -51,6 +51,8 @@ function config() {
     wagerSetup: defaultWagerSetup(),
     players: seatLeaders(rosterFor(seats, { hotSeat, persona: LEADER_PERSONA }), draft.leader, seed, true),
     barbarians: true,
+    // The same two switches as `currentConfig` in `src/main.ts`.
+    independents: true,
     ...tierConfig(tier),
     ...(small ? { smallDecks: true } : {}),
   };

@@ -709,7 +709,7 @@ describe("the research queue field", () => {
     // 288: a Reform opens the next tier, and the draft count no longer does.
     // 290: missions in towns. 291: independent towns. 292: friendship and alliances.
     // 293: the deck rework of Tiers 0 to II. 294: beliefs reach the second capital.
-    expect(SCHEMA_VERSION).toBe(296);
+    expect(SCHEMA_VERSION).toBe(297);
   });
 });
 

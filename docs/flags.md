@@ -5778,3 +5778,12 @@ The user, 2026-12-25: *"units that attack you and killed in the process should c
 - Built: Blood Brothers also rolls for a barbarian that dies attacking you. Before, it rolled only when you attacked. The text does not change. This is Claude's reading of that text.
 - Ruled: Commission: The First Trophies stays at three kills, and Commission: Clear the Frontier stays at two camps.
 - Built: the notice for an attack on your unit now says when the attacker died ("killed a warrior that attacked it") or joined you. Before, it only said that your unit was attacked.
+
+### An empire falls with its last city (2026-12-25)
+
+The user, 2026-12-25: *"once the last city is taken, eliminate the player. Their units become barbarians."*
+
+- Built: an empire that loses its last city, by capture, by razing or in a treaty, is out of the game at once. Before, it stayed in while it had a unit.
+- Built: its units join the barbarians where they stand, civilians included. Claude's readings: a trader leaves the board, because its route has no home, and in a game without barbarians all the units leave. An empire that has never held a city stays in while it has a unit, so nobody falls on turn one.
+- Built: every seat gets a notice when an empire falls. The fallen player sees the standings with a defeat line, and End Turn shows it again.
+- Fixed: a game started from the court setup screen asked for barbarians but not for independent towns, so it had none (`mockups/court-rooms/opening.js`). A test now compares it with `currentConfig` in `src/main.ts`.

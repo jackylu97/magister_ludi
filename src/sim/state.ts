@@ -838,7 +838,10 @@ import {
 // Blood Brothers counts as a kill and may also join after it attacks you (the
 // user, 2026-12-25). An earlier log replays differently. Start a new game.
 // Nothing is migrated.
-export const SCHEMA_VERSION = 296;
+// Version 297. An empire falls with its last city, and its units join the
+// barbarians (the user, 2026-12-25). Games started from the court setup now
+// have independent towns. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 297;
 
 /**
  * One effect that expires on a city or a unit

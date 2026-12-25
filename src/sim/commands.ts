@@ -104,6 +104,7 @@ import {
   applyCombat,
   fortifyError,
   fortifyUntilHealedError,
+  updateElimination,
 } from './combat';
 import { discoveryChoiceError, settleDiscovery } from './discoveries';
 import { type ExploreEndReport, aimExplorer, autoExploreError } from './explore';
@@ -200,6 +201,7 @@ import {
   buyWithGold,
   unitById,
   wakeUnit,
+  realPlayers,
 } from './state';
 import { seatPeople } from './leaderData';
 import { bumpEconomy, standingYieldRevision } from './slate';
@@ -2212,7 +2214,14 @@ function applyEndTurn(state: GameState, command: EndTurnCommand): CommandResult 
   // cannot be asked who hit whom, a city beaten to a wonder has already had its
   // basket turned into gold, and the renown a triumph paid may already have
   // dealt somebody a great person.
+  // An empire that never founded a city can lose its last unit here, to a debt
+  // or to a raider, with no fight to notice it. Only a seat that held something
+  // before the resolution is asked about.
+  const holds = (id: number): boolean =>
+    state.units.some((unit) => unit.ownerId === id) || state.cities.some((city) => city.ownerId === id);
+  const holders = realPlayers(state).filter((player) => !player.eliminated && holds(player.id));
   const report = runEndOfTurn(state);
+  if (holders.some((player) => !holds(player.id))) updateElimination(state);
   clearTurnEnded(state);
   state.turn += 1;
   // **The clock is a field the readings fold** (batch M3, `slate.ts`): a deal

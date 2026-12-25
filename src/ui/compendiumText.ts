@@ -72,7 +72,7 @@ export const INTRO_ENTRIES: readonly CompendiumEntry[] = [
     'how the game is won',
     '✶',
     [
-      'There are two ways to win. The first is the Bead Race: earn enough beads, then build the Magnum Opus. The empire that finishes the Magnum Opus wins. The second is conquest: you win if yours is the last empire left.',
+      'There are two ways to win. The first is the Bead Race: earn enough beads, then build the Magnum Opus. The empire that finishes the Magnum Opus wins. The second is conquest: you win if yours is the last empire left. An empire falls when it loses its last city, and its units become barbarians.',
       'Most of the game is about building a strong empire: more cities, bigger cities, better technology, more culture, wonders and great people. A strong empire can defend itself, earn beads and take cities from others.',
       'Details: beads are shown on the Abacus screen. A full rod of beads does not win the game. It lets you begin the Magnum Opus, and finishing that wins, however many beads any other empire holds. Barbarians are not an empire, so you do not have to clear the map of them. A game with only one player never declares a winner.',
     ],

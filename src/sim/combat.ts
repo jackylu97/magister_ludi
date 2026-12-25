@@ -383,6 +383,7 @@ import {
   breakFortify,
   capitalCityOf,
   captureUnit,
+  barbarianPlayer,
   isBarbarian,
   playerById,
   queueItemKey,
@@ -426,7 +427,7 @@ import { resourceCombatLines, unitHealthBonus } from './resourceEffects';
 import { greatPersonDef, isGreatPersonId } from './greatPeopleData';
 import { improvementDef } from './improvementData';
 import { awardOccasion } from './triumphs';
-import { fullMovement, hasStackingRoom, unitsOnTile } from './units';
+import { fullMovement, hasStackingRoom, stacksFreely, unitsOnTile } from './units';
 import { DIRECTION_COUNT, hasRiverEdge, neighborInDirection } from './water';
 import { bumpEconomy } from './slate';
 import { endUnrest, startUnrest } from './unrest';
@@ -3765,12 +3766,42 @@ function tallyFall(state: GameState, killerId: number | null, fallenId: number):
 // --- elimination and victory ------------------------------------------------
 
 /**
- * Marks every player who has nothing left, and names the winner when one seat is
- * all that remains.
+ * Has this empire fallen? It has when it holds no city and once held one (the
+ * user, 2026-12-25: "once the last city is taken, eliminate the player"). An
+ * empire that has never held a city, on turn one for example, is still in the
+ * game while it has a unit that may found one.
+ */
+function hasFallen(state: GameState, player: Player): boolean {
+  if (state.cities.some((city) => city.ownerId === player.id)) return false;
+  if (player.citiesFounded > 0 || player.citiesCaptured > 0) return true;
+  return !state.units.some((unit) => unit.ownerId === player.id);
+}
+
+/**
+ * The units of a fallen empire join the barbarians where they stand (the user,
+ * 2026-12-25). A trader leaves the board, because its route has no home. In a
+ * game without barbarians nobody can take the units, so all of them leave.
+ */
+function scatterUnits(state: GameState, playerId: number): void {
+  const wild = barbarianPlayer(state);
+  for (const unit of state.units.filter((one) => one.ownerId === playerId)) {
+    if (wild === undefined || unit.trade !== undefined || stacksFreely(unitDef(unit.type).category)) {
+      removeUnit(state, unit.id);
+      continue;
+    }
+    captureUnit(state, unit, wild.id);
+    // The fallen empire's cards may have raised this unit's maximum.
+    unit.hp = Math.min(unit.hp, unitMaxHp(unit, unitHealthBonus(state, wild.id)));
+  }
+}
+
+/**
+ * Marks every player who has fallen (`hasFallen`), hands their units to the
+ * barbarians, and names the winner when one seat is all that remains.
  *
- * Called from inside `applyCombat` and from nowhere else, which is both where
- * the loss happens and the only place it *can* happen in v1 — see the note in
- * `turn.ts` for why there is no elimination phase. Under simultaneous turns the
+ * Called where a city or a unit can be lost: after a fight, a razed town, a
+ * ceded town, and an End Turn that took an empire's last piece
+ * (`applyEndTurn`). Under simultaneous turns the
  * timing is load-bearing: a player whose last unit dies in the middle of a turn
  * window has not ended their turn, so a verdict that waited for the end of the
  * turn would leave the window waiting for a seat with nothing left to do.
@@ -3794,10 +3825,10 @@ export function updateElimination(state: GameState): void {
   const roster = realPlayers(state);
   for (const player of roster) {
     if (player.eliminated) continue;
-    if (state.units.some((unit) => unit.ownerId === player.id)) continue;
-    if (state.cities.some((city) => city.ownerId === player.id)) continue;
+    if (!hasFallen(state, player)) continue;
     player.eliminated = true;
     state.turnEnded[player.id] = true;
+    scatterUnits(state, player.id);
     endWarsByDestruction(state, player.id);
   }
 

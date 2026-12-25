@@ -174,7 +174,7 @@ describe('the shared news has one road into it', () => {
    * last for `scheduleHandOver`'s reason: the marvel that closed the age is
    * announced before the age closing.
    */
-  it('is the eight reporters the ruling named, in that order', () => {
+  it('is the nine reporters, in that order', () => {
     const body = braceBody(CONTROLS, 'function reportSharedNews(result: CommandResult): void');
     expect([...body.matchAll(/^\s{4}(report\w+)\(/gm)].map((m) => m[1])).toEqual([
       'reportRaids',
@@ -184,6 +184,7 @@ describe('the shared news has one road into it', () => {
       'reportWonders',
       'reportGrants',
       'reportDiplomacy',
+      'reportFallen',
       'reportVictory',
     ]);
   });

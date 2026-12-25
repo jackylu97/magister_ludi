@@ -4889,6 +4889,7 @@ async function boot(initial: Game | null): Promise<void> {
     // hit-point differences, so a figure that floats up is a figure the state
     // actually moved.
     onDamage: (events) => damageNumbers.show(events),
+    onDefeat: () => victory?.open(),
     onVictory: (playerId) => {
       const player = game.state.players[playerId];
       if (!player) return;

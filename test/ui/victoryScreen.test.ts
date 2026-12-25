@@ -66,6 +66,12 @@ function bench() {
 }
 
 describe('the standings page', () => {
+  it('tells a fallen empire that it has fallen', () => {
+    const state = bench();
+    state.players[0]!.eliminated = true;
+    expect(headText(victoryHead(state, 0))).toBe('Your last city is lost, and your empire has fallen. The others play on.');
+  });
+
   it('gives every row of every column one line of the reading', () => {
     const state = bench();
     const page = victoryPage(state, 0);

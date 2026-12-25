@@ -355,6 +355,8 @@ export function seatTitle(state: GameState, playerId: number): string {
 /**
  * The line under the title, for one reader.
  *
+ * - No winner, and this reader's empire has fallen: "Your last city is lost,
+ *   and your empire has fallen. The others play on."
  * - No winner: "No empire has finished The Magnum Opus yet. The table is the
  *   score so far."
  * - Won by the Opus: "Al-Ma’mun of the Abbasids finished The Magnum Opus in
@@ -371,6 +373,9 @@ export function seatTitle(state: GameState, playerId: number): string {
 export function victoryHead(state: GameState, playerId: number, verb: 'finished' | 'closed' = 'finished'): VictoryHead {
   const winnerId = state.winnerId;
   const work = opusName();
+  if (winnerId === null && playerById(state, playerId)?.eliminated === true) {
+    return { won: false, parts: [{ text: 'Your last city is lost, and your empire has fallen. The others play on.' }] };
+  }
   if (winnerId === null) {
     return {
       won: false,
@@ -688,6 +693,7 @@ export function createVictoryScreen(options: VictoryScreenOptions): VictoryScree
     const row = element('div', 'standings-doors');
     const stay = element('button', 'st-door');
     stay.type = 'button';
+    stay.dataset.door = 'stay';
     stay.textContent = 'Continue playing';
     // The shell's own close, so this button, the × and Escape are one door
     // (`modalShell.ts`).
@@ -721,6 +727,11 @@ export function createVictoryScreen(options: VictoryScreenOptions): VictoryScree
   /** The line under the title, the tier and the turn. */
   function drawHead(at: VictoryPage): void {
     chronicleDoor.hidden = !chronicleOffered(options.getState());
+    // A fallen empire can look at the board, but it has nothing left to play.
+    const reader = at.columns.find((column) => column.you);
+    const fallen = reader !== undefined && playerById(options.getState(), reader.playerId)?.eliminated === true;
+    const stay = doors.querySelector<HTMLElement>('[data-door="stay"]');
+    if (stay !== null) stay.textContent = fallen ? 'Look at the map' : 'Continue playing';
     resultLine.classList.toggle('is-won', at.head.won);
     resultLine.replaceChildren();
     for (const part of at.head.parts) {

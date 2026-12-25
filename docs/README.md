@@ -732,6 +732,11 @@ Reference: **`docs/units.md`** (the roster; generated) and
   from the build list, but a row already queued builds out.
 - **The wild never captures.** Barbarian roles derive per turn, never stored; a
   camp's mount follows the age's tier.
+- **An empire falls with its last city** (`updateElimination`, `combat.ts`; the
+  user, 2026-12-25). Its units join the barbarians where they stand, and its
+  traders leave the board. An empire that has never held a city stays in the
+  game while it has a unit. The other seats get a notice, and the fallen
+  player gets the standings with a defeat line.
 - A melee blow on a **laden trader plunders** (bounty to the nearest city), never
   captures.
 - **Each war keeps a record** (Dominion batch D6, `wars.ts`): the towns each

@@ -1926,6 +1926,8 @@ export interface GameControlsOptions {
    * A game already decided when this client attached announces nothing.
    */
   onVictory?: (playerId: number) => void;
+  /** This seat's empire has fallen, or its player pressed End Turn after that. */
+  onDefeat?: () => void;
 
   /**
    * The manual lenses, in the order the menu shows them — `main.ts`'s
@@ -2631,6 +2633,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     onBeadAgeOpened,
     onDamage,
     onVictory,
+    onDefeat,
     lensOrder,
   } = options;
 
@@ -3175,6 +3178,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     reportWonders(result);
     reportGrants(result);
     reportDiplomacy(result);
+    reportFallen();
     reportVictory();
   }
 
@@ -3928,6 +3932,27 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   }
 
   /**
+   * Tells this seat which empires have fallen since the last command, once
+   * each. It reads the state and not the result, for the reason `reportVictory`
+   * gives: a fight, a razed town, a treaty and a turn can all end an empire.
+   */
+  function reportFallen(): void {
+    const { state } = getGame();
+    for (const player of realPlayers(state)) {
+      if (!player.eliminated || fallenAnnounced.has(player.id)) continue;
+      fallenAnnounced.add(player.id);
+      if (player.id === localPlayerId) {
+        announce('☠ Your last city is lost. Your empire has fallen');
+        // A decided game raises its own sheet (`reportVictory`).
+        const decided = state.winnerId !== null;
+        if (!decided) onDefeat?.();
+      } else {
+        announce(`☠ The ${seatPeople(state, player.id)} have lost their last city and are out of the game`);
+      }
+    }
+  }
+
+  /**
    * **And the finish line was crossed.** The one victory check in this module,
    * and the last thing the shared register says.
    *
@@ -4040,6 +4065,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * client never saw decided, and there is nothing new to announce about it.
    */
   let victoryAnnounced = false;
+  /** The fallen empires this client has been told about (`reportFallen`). */
+  const fallenAnnounced = new Set<number>();
 
   /**
    * The win collected while a resolution is being applied, or `null` whenever
@@ -8078,6 +8105,11 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * command is unchanged and nobody else at the table is held to this.
    */
   function endTurn(force = false): void {
+    // A fallen empire has no turn to end, so the press shows the defeat again.
+    if (playerById(getGame().state, localPlayerId)?.eliminated === true) {
+      onDefeat?.();
+      return;
+    }
     // **Before the blockers**, and that ordering is the whole point: a puppet
     // with an empty queue raises the `cityProduction` blocker like any other
     // town, and its owner is not allowed to answer it (the city panel locks a
@@ -8860,6 +8892,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       // draft above, and for the same reason — this is the one seam a replaced
       // game arrives through (`GameControls.refresh`'s own contract).
       victoryAnnounced = getGame().state.winnerId !== null;
+      fallenAnnounced.clear();
+      for (const player of realPlayers(getGame().state)) if (player.eliminated) fallenAnnounced.add(player.id);
       // Deliberately **false** rather than "whatever this seat holds": a resumed
       // game with a name already waiting should say so once, which is exactly
       // what a rising edge against `false` does on the next commit.
