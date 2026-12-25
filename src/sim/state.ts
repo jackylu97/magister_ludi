@@ -834,7 +834,11 @@ import {
 // Version 295. Thirteen stronger Devotion and Commerce cards for Tiers 0 to II
 // (`docs/flags.md`, "Devotion and Commerce buffs"). An earlier log replays to
 // different yields. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 295;
+// Version 296. The Captured Arms pays double, and a barbarian that joins under
+// Blood Brothers counts as a kill and may also join after it attacks you (the
+// user, 2026-12-25). An earlier log replays differently. Start a new game.
+// Nothing is migrated.
+export const SCHEMA_VERSION = 296;
 
 /**
  * One effect that expires on a city or a unit

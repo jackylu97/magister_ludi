@@ -5767,3 +5767,14 @@ Result of the same 60 bot games to turn 65, before and after (total yield agains
 
 - Commerce's science at turn 35 went from −29% to about the average without leaders. The bots hold most of the changed cards more often.
 - The gap at turn 65 did not close. The bots hold 0.6 Devotion Doctrines and 0.7 Commerce Doctrines a seat, against 1.4 to 1.7 for Dominion, Expansionist and Magisterial.
+
+### The Captured Arms and Blood Brothers (2026-12-25)
+
+The user, 2026-12-25: *"units that attack you and killed in the process should count as 'killed' for the cards reading that number. The captured arms also probably needs a buff, +2 +2 for each unit killed"*, then *"Could you verify that captured arms also counts counter attack kills? the two commissions are fine as is"*.
+
+- Checked: a unit that attacks you and dies already counted as a kill, for a rival and for a barbarian, in the open and at a town. A test now holds this.
+- Built: The Captured Arms is "Starts at +2 science and +2 culture. Gains +2 of each for every unit you have killed this game, no cap." It was +1 and +1 for each kill, with no starting amount. The user, 2026-12-25: *"it should also start at +2 science and +2 culture"*.
+- Built: a barbarian that joins under Blood Brothers ("A barbarian unit you kill has a 50% chance to join your side.") counts as a kill for every kill card. Before, it did not.
+- Built: Blood Brothers also rolls for a barbarian that dies attacking you. Before, it rolled only when you attacked. The text does not change. This is Claude's reading of that text.
+- Ruled: Commission: The First Trophies stays at three kills, and Commission: Clear the Frontier stays at two camps.
+- Built: the notice for an attack on your unit now says when the attacker died ("killed a warrior that attacked it") or joined you. Before, it only said that your unit was attacked.

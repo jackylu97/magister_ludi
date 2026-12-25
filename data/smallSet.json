@@ -6344,15 +6344,21 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Every blade taken from the field is studied before it is melted down.",
-      "text": "+1 science and +1 culture for every unit you have killed this game, no cap.",
+      "text": "Starts at +2 science and +2 culture. Gains +2 of each for every unit you have killed this game, no cap.",
       "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "science": 2,
+          "culture": 2
+        },
         {
           "kind": "pays",
           "where": "empire",
           "basis": "count",
           "count": "enemiesKilled",
           "to": "science",
-          "amount": 1
+          "amount": 2
         },
         {
           "kind": "pays",
@@ -6360,7 +6366,7 @@
           "basis": "count",
           "count": "enemiesKilled",
           "to": "culture",
-          "amount": 1
+          "amount": 2
         }
       ]
     },

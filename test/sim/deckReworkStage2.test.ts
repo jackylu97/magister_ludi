@@ -18,6 +18,7 @@ import {
   refreshCityDerived,
   settleProductionWindfall,
 } from '../../src/sim/cities';
+import { applyCombat } from '../../src/sim/combat';
 import { applyCommand } from '../../src/sim/commands';
 import { commissionProgress, runCommissions } from '../../src/sim/commissions';
 import { claimDiscoveryAt } from '../../src/sim/discoveries';
@@ -47,6 +48,7 @@ import {
   describeCard,
   explainCardCityYields,
   stripRefs,
+  explainCardEmpireYields,
 } from '../../src/sim/statecraft';
 import { type OrderId, orderDef, orderIsDealt } from '../../src/sim/statecraftData';
 import { TECH_IDS, techColumn, techDef } from '../../src/sim/techData';
@@ -304,6 +306,55 @@ describe('Blood Brothers', () => {
     const joined = first.filter(Boolean).length;
     expect(joined).toBeGreaterThan(8);
     expect(joined).toBeLessThan(32);
+  });
+
+  it('counts every beaten barbarian as a kill, joined or not, whoever struck first', () => {
+    for (const defending of [false, true]) {
+      const joins: boolean[] = [];
+      for (let seed = 1; seed <= 16; seed += 1) {
+        const state = arena(seed, true);
+        foundCityAt(state, 0, state.map.tiles.find((tile) => tile.col === 2 && tile.row === 2)!);
+        slot(state, 'smallTheCapturedArms');
+        const wild = state.players.find((player) => player.id !== 0 && player.barbarian)!;
+        const mine = createUnit(state, 0, 'swordsman', 5, 5);
+        const foe = createUnit(state, wild.id, 'warrior', 6, 5);
+        foe.hp = 1;
+        bumpRevision(state);
+        const struck = defending
+          ? applyCombat(state, foe.id, { col: 5, row: 5 })
+          : applyCombat(state, mine.id, { col: 6, row: 5 });
+        expect(struck.ok).toBe(true);
+        joins.push(state.units.some((unit) => unit.id === foe.id && unit.ownerId === 0));
+        // The kill is on the record, and The Captured Arms pays for it, over its starting 2.
+        expect(playerById(state, 0)!.enemiesKilled).toBe(1);
+        const paid = explainCardEmpireYields(state, 0).filter((line) => line.card === 'smallTheCapturedArms');
+        expect(paid.reduce((sum, line) => sum + line.science, 0)).toBe(4);
+        expect(paid.reduce((sum, line) => sum + line.culture, 0)).toBe(4);
+      }
+      expect(joins).toContain(true);
+      expect(joins).toContain(false);
+    }
+  });
+
+  it('The Captured Arms counts a raider that dies attacking you in the barbarians’ own turn', () => {
+    const state = arena(5, false);
+    foundCityAt(state, 0, state.map.tiles.find((tile) => tile.col === 2 && tile.row === 2)!);
+    slot(state, 'smallTheCapturedArms');
+    const wild = state.players.find((player) => player.id !== 0 && player.barbarian)!;
+    // It pays before the first kill.
+    const before = explainCardEmpireYields(state, 0).filter((line) => line.card === 'smallTheCapturedArms');
+    expect(before.reduce((sum, line) => sum + line.science, 0)).toBe(2);
+    expect(before.reduce((sum, line) => sum + line.culture, 0)).toBe(2);
+    // A strong defender in the way of a line of weak raiders.
+    createUnit(state, 0, 'swordsman', 5, 5);
+    for (const row of [4, 5, 6]) createUnit(state, wild.id, 'warrior', 6, row).hp = 5;
+    bumpRevision(state);
+    const result = applyCommand(state, { type: 'endTurn', playerId: 0 });
+    expect(result.ok).toBe(true);
+    const kills = playerById(state, 0)!.enemiesKilled ?? 0;
+    expect(kills).toBeGreaterThan(0);
+    const paid = explainCardEmpireYields(state, 0).filter((line) => line.card === 'smallTheCapturedArms');
+    expect(paid.reduce((sum, line) => sum + line.science, 0)).toBe(2 + 2 * kills);
   });
 
   it('draws nothing from the seed when the card is not seated', () => {

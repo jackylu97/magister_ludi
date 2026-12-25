@@ -2918,9 +2918,10 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
         // the piece this empire's and nothing about the health is the wild's
         // any more.
         //
-        // It is a **capture and not a kill**, so no `killed` entry and no kill
-        // or death riders: nothing died, and a card paying culture per corpse
-        // must not pay for a man who is now standing in your line. `defenderDied`
+        // A barbarian that joins **counts as a kill** (the user, 2026-12-25):
+        // `payRecruitedKill` writes the tally and pays the kill cards, so Blood
+        // Brothers does not work against The Captured Arms. It adds no `killed`
+        // entry, because the piece is still on the board. `defenderDied`
         // is still true because it means "the hex stopped being defended", which
         // is what the counter's floor and the advance both ask — and the advance
         // then refuses itself on stacking, since the hex now holds a combatant of
@@ -2929,8 +2930,8 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
         // **The Turning of Swords** (Devotion batch DV8; the triage's reading
         // 30) is the same clause for an empire's soldier on the faith's
         // ground, once a turn for each card (`turningCardFor`). The disposal
-        // is the same capture, so it pays no kill or death riders and writes
-        // no kill or loss tallies either. The one record it does write is the
+        // is the same capture, but it pays no kill or death riders and writes
+        // no kill or loss tallies. The one record it does write is the
         // war's: an empire lost a soldier, so its war losses list it.
         //
         // One clause serves both rules, so `combat.ts` still holds one
@@ -2941,9 +2942,14 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
           (fromWild && barbarianJoins(state, attacker.ownerId)) ||
           turning !== null || shipJoinsVictor(state, attacker.ownerId, defender)
         ) {
+          // Read before the capture, which may change what the unit is worth.
+          const strength = fallenStrength(defender);
           takeDefeatedUnit(state, defender, attacker.ownerId);
           outcome.capturedUnitId = defender.id;
           defenderDied = true;
+          if (fromWild) {
+            payRecruitedKill(state, attacker.ownerId, fallenOwner, tile, strength, defender.type, attacker);
+          }
           if (turning !== null) stampSidesTurned(state, attacker.ownerId, turning);
           if (!fromWild) recordWarLoss(state, fallenOwner, attacker.ownerId, 'unit');
         } else {
@@ -3015,9 +3021,21 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
   // 3 & 4 — the attacker's own fate and bookkeeping. A dead attacker needs
   // neither, and must not be left holding a standing order it can never walk.
   const counterOwner = target.city?.ownerId ?? target.unit?.ownerId;
-  if (attacker.hp <= 0 && counterOwner !== undefined && shipJoinsVictor(state, counterOwner, attacker)) {
+  // A barbarian that dies attacking you may join you too (the user, 2026-12-25):
+  // Blood Brothers' text does not say who struck first.
+  const attackerWild = isBarbarian(state, attacker.ownerId);
+  if (
+    attacker.hp <= 0 &&
+    counterOwner !== undefined &&
+    ((attackerWild && barbarianJoins(state, counterOwner)) || shipJoinsVictor(state, counterOwner, attacker))
+  ) {
     const originalOwner = attacker.ownerId;
+    const strength = fallenStrength(attacker);
     takeDefeatedUnit(state, attacker, counterOwner);
+    if (attackerWild) {
+      if (target.unit) recoverAfterCounterKill(state, target.unit);
+      payRecruitedKill(state, counterOwner, originalOwner, tile, strength, attacker.type, target.unit ?? undefined);
+    }
     recordWarLoss(state, originalOwner, counterOwner, 'unit');
     outcome.attackerSurvived = false;
     outcome.capturedUnitId = attacker.id;
@@ -3645,6 +3663,31 @@ function takeDefeatedUnit(state: GameState, unit: Unit, victor: number): void {
 function barbarianJoins(state: GameState, victor: number): boolean {
   const chance = cardBarbarianJoinChance(state, victor);
   return chance > 0 && (chance >= 100 || nextFloat(state.rng) * 100 < chance);
+}
+
+/**
+ * A beaten barbarian that joins is still a kill for the empire that beat it
+ * (the user, 2026-12-25). This writes the same tally and pays the same kill
+ * cards as a barbarian that dies.
+ */
+function payRecruitedKill(
+  state: GameState,
+  victor: number,
+  wildId: number,
+  at: Tile,
+  strength: number,
+  fallen: Unit['type'],
+  victorUnit?: Unit,
+): void {
+  tallyFall(state, victor, wildId);
+  payBattleRiders(
+    state,
+    victor,
+    'kill',
+    at,
+    { vsBarbarians: true, rivalId: wildId, strength, fallen, ...(victorUnit ? { actor: victorUnit.type } : {}) },
+    victorUnit,
+  );
 }
 
 /** Draw only when a ship could change sides. Other fights keep their normal roll sequence. */

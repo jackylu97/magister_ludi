@@ -42,8 +42,11 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * After the deck rework of Tiers 0 to II (2026-12-24), seat 0 begins its
  * Projection on turn 109 and wins on turn 116, so the turn moved from 95 to 107
  * and the window is turns 107 to 111.
+ * After the Devotion, Commerce and Dominion buffs of 2026-12-25, seats 0 and 2
+ * begin a Projection on turn 117 and seat 0 wins on turn 124, so the turn moved
+ * from 107 to 115 and the window is turns 115 to 119.
  */
-export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 107 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 115 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

@@ -398,6 +398,7 @@ import {
   routeReading as routeReadingOf,
   routeSlotsLine as routeSlotsLineOf,
 } from './tradeLines';
+import { attackOutcomeWords } from './combatWords';
 import { type TurnBlocker, allBlockers, firstBlocker, firstUnitOffer } from './turnBlockers';
 import { prefersReducedMotion } from './motion';
 import { withArticle } from './dom';
@@ -4185,7 +4186,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
           ? ''
           : ` — ${unitHp(survivor, unitHealthBonus(state, survivor.ownerId))}/${unitMaxHp(survivor, unitHealthBonus(state, survivor.ownerId))}`;
       announce(
-        `⚔ Your ${combat.defenderName.toLowerCase()} was attacked by ${attacker}${left}`,
+        `⚔ Your ${combat.defenderName.toLowerCase()} ${attackOutcomeWords(combat, attacker)}${left}`,
         { cell },
       );
     }
