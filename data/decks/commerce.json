@@ -45,7 +45,6 @@
     },
     "travellersLetters": {
       "name": "Travellers' Letters",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1260,7 +1259,6 @@
     },
     "theGrainBanks": {
       "name": "The Grain Banks",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1714,7 +1712,6 @@
     },
     "theDyeWorks": {
       "name": "The Dye Works",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1806,7 +1803,6 @@
     },
     "theTeaHorseRoad": {
       "name": "The Tea Horse Road",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -2647,23 +2643,14 @@
       "band": 2,
       "line": "none",
       "flavor": "In every town on the road there is a cousin who keeps the books.",
-      "text": "Each town holding your trading post, at home or abroad, gives you +3 culture and +3 renown, favouring merchants.",
+      "text": "You also hold every luxury of a foreign town that holds your trading post. You cannot trade these copies.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "to": "culture",
-          "amount": 3,
-          "count": "allPostCities"
-        },
-        {
-          "kind": "renown",
-          "amount": 3,
-          "count": "allPostCities",
-          "family": "merchant"
+          "kind": "rule",
+          "rule": "postsHoldEveryLuxury"
         }
-      ]
+      ],
+      "note": "You hold one copy of each luxury the town has opened, for as long as your post stands there and pays. A copy gives you happiness and the luxury's bonus, and it adds nothing if you already hold that luxury. The town's owner loses nothing."
     },
     "theGrandCanal": {
       "name": "The Grand Canal",
@@ -2673,18 +2660,14 @@
       "band": 2,
       "line": "none",
       "flavor": "The south grows the rice, the north eats it, and the barges do the rest.",
-      "text": "Your domestic trade routes supply +1 food for every 2 hexes they travel.",
+      "text": "The first domestic trade route from each of your towns does not count toward your limit.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "route",
-          "crossing": "domestic",
-          "basis": "count",
-          "count": "routeLength",
-          "per": 2,
-          "food": 1
+          "kind": "rule",
+          "rule": "firstDomesticRouteFree"
         }
-      ]
+      ],
+      "note": "A domestic trade route runs between two of your own towns. The other routes from the same town count as usual."
     },
     "theColleganza": {
       "name": "The Colleganza",

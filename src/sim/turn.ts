@@ -132,6 +132,7 @@ import type { DisbandReport } from "./upkeep";
 import {
   openFaithLadder,
   pruneTimedEffects,
+  settleCompletedRites,
   settleKeptRites,
   spreadReligion,
 } from "./religion";
@@ -143,6 +144,7 @@ import {
   runPeriodicBoons,
   runStatecraft,
   payDuePayments,
+  settleCountedChairs,
 } from "./statecraft";
 // Straight from the evaluator: the drill phase (Dominion batch D1), and the
 // harvest that runs in it (Dominion batch D7).
@@ -570,6 +572,11 @@ function settleDiplomacy(state: GameState, report: TurnReport): void {
   // The friendships renew or end in the same beat (`settlePacts`).
   const parted = settlePacts(state);
   report.pactsEnded.push(...parted);
+  // An alliance that ended here may have held a chair open (The Heqin).
+  if (parted.length > 0) {
+    bumpEconomy(state);
+    settleCountedChairs(state);
+  }
   for (const ended of [...lapsed, ...parted]) {
     for (const seat of [ended.a, ended.b]) {
       for (const city of state.cities) {
@@ -670,6 +677,7 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     run: (state) => {
       spreadReligion(state);
       settleKeptRites(state);
+      settleCompletedRites(state);
     },
   },
   {

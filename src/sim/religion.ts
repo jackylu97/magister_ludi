@@ -202,6 +202,7 @@ import { type ImprovementId, workForFamily } from './improvementData';
 import { missionIsOpen, missionPressure } from './missions';
 import { improvementErrorAt } from './improvements';
 import { nextFloat } from './rng';
+import { buyingPower } from './purchaseDiscount';
 import { RULES } from './rulesData';
 import { awardOccasion } from './triumphs';
 import { unitDef, unitMaxHp } from './unitData';
@@ -1263,8 +1264,11 @@ export function riteTeachingCard(rite: RiteId): OrderId | null {
  * unknown seat pays the age I price.
  *
  * The cards that change the price apply here (batch DT8, The Capitulary of
- * Herstal; the Great Ziggurat in its own town). Their percentages add together
- * and apply once, floored once, so a price of 15 at half price is 7. This is the
+ * Herstal; the Great Ziggurat in its own town; The Octave). Each card that
+ * lowers the price adds the rites it lets the same faith buy, as the cards that
+ * lower a gold price do (`purchaseDiscount.ts`), so two cards that each buy
+ * twice the rites make three times the rites and never a free one. The price is
+ * floored once, so a price of 15 at half price is 7. This is the
  * one reader of the `riteCost` rule, so the button, the refusal, the charge, the
  * great rite's lines and the bots all read the same price.
  */
@@ -1280,10 +1284,22 @@ export function riteCostFor(state: GameState, playerId: number, city?: City): nu
 function riteCostExact(state: GameState, playerId: number, city?: City): number {
   const player = playerById(state, playerId);
   const price = riteCost(highestAge(player?.techsResearched ?? []));
-  let percent = 0;
-  for (const line of cardRulePercent(state, playerId, 'riteCost', city)) percent += line.percent;
-  if (percent === 0) return price;
-  return (price * Math.max(0, 100 + percent)) / 100;
+  let surcharge = 0;
+  let extra = 0;
+  let cheapest = 0;
+  for (const { percent } of cardRulePercent(state, playerId, 'riteCost', city)) {
+    if (percent <= -100) return 0;
+    if (percent > 0) surcharge += percent;
+    else if (percent < 0) {
+      extra += buyingPower(percent);
+      cheapest = Math.min(cheapest, percent);
+    }
+  }
+  const full = (price * (100 + surcharge)) / 100;
+  if (extra === 0) return full;
+  // One card alone is its own percentage, which keeps the arithmetic exact.
+  if (extra === buyingPower(cheapest)) return (full * (100 + cheapest)) / 100;
+  return Number((full / (1 + extra)).toFixed(6));
 }
 
 /**
@@ -2376,8 +2392,37 @@ export function settleKeptRites(state: GameState): void {
       const age = state.turn - entry.startedTurn;
       if (age <= 0 || age % RELIGION.rite.keptInterval !== 0) continue;
       credited.add(entry.card);
-      recordScalingOccasion(state, city.ownerId, 'riteStarted');
+      recordScalingOccasion(state, city.ownerId, 'riteStarted', 1, { keptRite: true });
       payRiteRiders(state, state.players[city.ownerId]!, city, false);
+    }
+  }
+}
+
+/**
+ * **Pays each rite that completes at the end of this turn** (The Rites of Zhou):
+ * the `riteCompleted` occasion, once for each town and each rite.
+ *
+ * A rite started on turn 5 for ten turns runs through turn 14. So this runs in
+ * the resolution of turn 14, where the rite is still live, and asks whether the
+ * turn that comes next is a whole number of ten turns after the start. A rite
+ * that runs longer completes again after ten turns more. A rite that another one
+ * replaced early is no longer in the list, so it never completes. A rite over the
+ * realm is in every town's own list, so each town counts it. Nothing is stored:
+ * each entry's start is an absolute turn, so one rite cannot be paid twice.
+ */
+export function settleCompletedRites(state: GameState): void {
+  for (const city of [...state.cities]) {
+    const player = playerById(state, city.ownerId);
+    if (!player || !city.timed?.length) continue;
+    const done: string[] = [];
+    for (const entry of city.timed) {
+      if (entry.startedTurn === undefined || !isKeptRiteEntry(state, entry) || done.includes(entry.card)) continue;
+      const age = state.turn + 1 - entry.startedTurn;
+      if (age <= 0 || age % RELIGION.rite.keptInterval !== 0) continue;
+      done.push(entry.card);
+    }
+    for (let index = 0; index < done.length; index++) {
+      payOccasionRiders(state, player, 'riteCompleted', city, { townId: city.id, population: city.population });
     }
   }
 }
@@ -4633,7 +4678,8 @@ function lumpTargets(
  * town has banked toward it, so `bankPressure` turns exactly that many and leaves
  * this religion's bank empty. It does not go through `templeShare`: the user's
  * ruling is that the town converts "however much pressure others held". A town that
- * already follows this religion is pressed nothing. An empty hex is no target.
+ * already follows this religion is pressed nothing. An empty hex is no target,
+ * and neither is a town whose owner's cards let no pressure of this religion in.
  */
 function majorityTarget(
   state: GameState,
@@ -4643,6 +4689,9 @@ function majorityTarget(
 ): LumpTarget[] {
   const city = cityAt(state, at.col, at.row);
   if (!city) return [];
+  // An owner whose cards stop every other religion's pressure (The Edict of
+  // Thessalonica) stops this lump too.
+  if (rivalShare(state, city, religion, 100) === 0) return [];
   const needed = Math.floor(city.population / 2) + 1 - followerCount(city, religion.id);
   const banked = city.pressureBank?.[religion.id] ?? 0;
   return [{ city, pressed: Math.max(0, perConvert * needed - banked) }];

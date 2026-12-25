@@ -35,6 +35,7 @@ import {
   capitalCityOf,
   citiesOf,
   cityReligion,
+  playerById,
   realPlayers,
   tileOwnerField,
 } from './state';
@@ -48,12 +49,14 @@ import {
   cardBehaviorRule,
   cityScopeAdmits,
   commissionFulfilledTurn,
+  garrisonedUnitIds,
   groundFactsFor,
   heldReligions,
   opusCityOf,
   payWindfallGrants,
   settleCultureWindfall,
   recordScalingOccasion,
+  revealedTileCount,
   slotTypesOf,
   tallyOf,
   tileConditionHolds,
@@ -210,6 +213,12 @@ export function commissionFigure(
       }
       return held;
     }
+    case 'empiresMet': {
+      // Commission: The First Embassy. `realPlayers`, so neither the wild nor
+      // an independent town is an empire met.
+      const met = playerById(state, playerId)?.metSeats ?? [];
+      return realPlayers(state).filter((other) => other.id !== playerId && met.includes(other.id)).length;
+    }
     case 'garrisonedTowns': {
       // Commission: Man the Walls (Dominion batch D11): the towns with a unit
       // standing in them, asked through the `garrisoned` scope so the goal and
@@ -220,6 +229,10 @@ export function commissionFigure(
       }
       return manned;
     }
+    case 'garrisonedUnits':
+      return garrisonedUnitIds(state, playerId).size;
+    case 'revealedTiles':
+      return revealedTileCount(state, playerId);
     case 'tendedTiles': {
       // Owned, not worked: Six Gardens asks for tended land the empire holds.
       // The map's tile list and the owner field share one index.

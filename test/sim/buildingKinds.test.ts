@@ -43,9 +43,10 @@ function town(state: GameState): City {
 }
 
 describe('the rows of two kinds', () => {
-  it('are the Shrine and the Gymnasium, each filed under its first kind', () => {
+  it('are the Shrine, the Gymnasium and the House of Measures, each filed under its first kind', () => {
     const twoKinds = BUILDING_IDS.filter((id) => buildingCategories(id).length > 1);
-    expect(twoKinds.sort()).toEqual(['gymnasium', 'shrine']);
+    expect(twoKinds.sort()).toEqual(['gymnasium', 'houseOfMeasures', 'shrine']);
+    expect(buildingCategories('houseOfMeasures')).toEqual(['gold', 'science']);
     expect(buildingCategories('shrine')).toEqual(['faith', 'science']);
     expect(buildingCategories('gymnasium')).toEqual(['science', 'military']);
     // The one place each row is filed is still its `category`.

@@ -86,6 +86,7 @@
 
 import { Group, Matrix4, Quaternion, Vector3 } from 'three';
 
+import { seatSeesEveryCamp } from '../sim/camps';
 import {
   DISCOVERY_KINDS,
   type DiscoveryKind,
@@ -213,8 +214,8 @@ export class SiteLayer {
     let instances = 0;
     let markers = 0;
 
-    const place = (col: number, row: number, kind: SiteKind): void => {
-      if (art?.props === false) return;
+    const place = (col: number, row: number, kind: SiteKind, always = false): void => {
+      if (art?.props === false && !always) return;
       const tile = map.tiles[tileIndex(map, col, row)];
       if (!tile) return;
       const spec = SITES.props[kind];
@@ -312,8 +313,17 @@ export class SiteLayer {
     // rule (see the module docblock — a camp is ground, by ruling). Written out
     // rather than folded into that loop because the two are walked over different
     // things: a discovery is a field on a tile, a camp is a row in `state.camps`.
+    //
+    // **The Scouts' Reports** shows a seat the camps on unexplored hexes too. The
+    // prop stands on the blank paper and the hex stays unknown. This layer draws
+    // it even when the painted layer draws the charted camps, because the painted
+    // materials turn into paper on an unexplored hex.
+    const everyCamp = seatSeesEveryCamp(state, seat);
     for (const camp of state.camps) {
-      if (levelAt(levels, map, camp.col, camp.row) === HIDDEN) continue;
+      if (levelAt(levels, map, camp.col, camp.row) === HIDDEN) {
+        if (everyCamp) place(camp.col, camp.row, 'camp', true);
+        continue;
+      }
       place(camp.col, camp.row, 'camp');
     }
 
@@ -403,6 +413,7 @@ export function signSites(state: GameState, seat: number | null = null): number 
   for (const kind of DISCOVERY_KINDS) {
     h = Math.imul(h ^ (seatSeesKind(state, seat, kind) ? 1 : 0), 16777619);
   }
+  h = Math.imul(h ^ (seatSeesEveryCamp(state, seat) ? 1 : 0), 16777619);
   for (let i = 0; i < tiles.length; i++) {
     const tile = tiles[i]!;
     if (tile.damagedImprovement) {

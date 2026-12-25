@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
 import { explainCardEffects } from '../../../src/ai/value';
@@ -18,8 +18,9 @@ import {
   slotTypesOf,
   windfallPayout,
 } from '../../../src/sim/statecraft';
-import { orderDef, orderType, slotLayout, type OrderId } from '../../../src/sim/statecraftData';
+import { orderDef, orderType, slotLayout, type CardEffect, type OrderId } from '../../../src/sim/statecraftData';
 import { at, bareState } from '../improvementHelpers';
+import { lendDoctrineEffects } from '../statecraftHelpers';
 
 const LODGE = 'theBuildersLodge';
 const PALACE = 'theSummerPalace';
@@ -54,6 +55,13 @@ function seat(state: GameState, ...cards: OrderId[]): number[] {
   });
 }
 
+/** Puts back the effects a test lent to a Doctrine. */
+let giveBack: (() => void) | undefined;
+afterEach(() => {
+  giveBack?.();
+  giveBack = undefined;
+});
+
 describe('The Builders’ Lodge', () => {
   it('raises Order payments from a named building or a count, and keeps the original yield stage', () => {
     const { state, capital, town, rival } = board();
@@ -62,6 +70,10 @@ describe('The Builders’ Lodge', () => {
       addBuilding(state, rival, id);
     }
     seat(state, 'dominionTheGeneralStaff', 'civicGranaries', 'theMillWheels', LODGE, 'thePalaceSchool');
+    // The line The Choregia held before the deck rework: a Doctrine that counts buildings.
+    giveBack = lendDoctrineEffects('theChoregia', [
+      { kind: 'pays', where: 'city', basis: 'count', count: 'buildingsOfCategory', category: 'culture', within: 'city', to: 'culture', amount: 3 },
+    ] as CardEffect[]);
     state.players[0]!.statecraft.doctrines.push('theChoregia');
     bumpRevision(state);
 

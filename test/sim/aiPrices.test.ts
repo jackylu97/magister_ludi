@@ -153,11 +153,12 @@ afterEach(() => {
 });
 
 describe('a line each town counts for itself is summed once', () => {
-  it('reads The Choregia’s town line at 3 culture for each Monument, not that times the towns', () => {
+  it('reads a town line for each culture building at 3 culture for each Monument, not that times the towns', () => {
     const { state, player, towns } = board([4, 4, 4]);
     for (const town of towns) give(state, town, 'monument');
     const ctx = valueContext(state, player);
-    const line = doctrineDef('theChoregia' as DoctrineId).effects[0] as CardPaysEffect;
+    // The line The Choregia held before the deck rework of 2026-12-24.
+    const line = { kind: 'pays', where: 'city', basis: 'count', count: 'buildingsOfCategory', category: 'culture', within: 'city', to: 'culture', amount: 3 } as CardPaysEffect;
     // The fold pays each town 3 culture for its one Monument. Three towns make 9 culture,
     // at culture's price. The old reading summed the Monuments and multiplied by the
     // towns again, which is 3 × 3 × 3 culture: the plan's 405 against 135.
@@ -654,7 +655,7 @@ describe('a levy’s regrowth', () => {
     return Number(/for the ([\d.]+) turns/.exec(line.label)![1]);
   }
 
-  it('reads food carried along a route under The Grand Canal', () => {
+  it('reads food carried along a route by a card', () => {
     const { state, towns } = board([2, 2]);
     const [farm, market] = towns as [City, City];
     state.wars = [];
@@ -678,6 +679,8 @@ describe('a levy’s regrowth', () => {
     expect(plain).toBeGreaterThan(0);
     const horizon = HORIZON;
     expect(regrowLabel(market, state)).toBeCloseTo(Math.min(horizon, levyHammers(market) / plain), 1);
+    // The line The Grand Canal held before the deck rework of 2026-12-24.
+    lent.push(lendDoctrineEffects('theGrandCanal' as DoctrineId, [{ kind: 'pays', where: 'route', crossing: 'domestic', basis: 'count', count: 'routeLength', per: 2, food: 1 }] as CardEffect[]));
     seat(state).statecraft.doctrines.push('theGrandCanal' as DoctrineId);
     bumpRevision(state);
     const fed = growthSurplus(state, market);

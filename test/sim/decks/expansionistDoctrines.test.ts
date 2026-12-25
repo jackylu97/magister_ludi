@@ -17,7 +17,7 @@ import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
  * texts are tested in `expansionistBuild.test.ts`.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
@@ -436,7 +436,14 @@ describe('The Commanderies', () => {
   });
 });
 
-describe('Synoecism', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('Synoecism, its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('synoecism' as DoctrineId, [
+      { kind: 'rulePercent', rule: 'growthSurplus', percent: 30, scope: { test: 'populationAtLeast', value: 6 } },
+    ] as CardEffect[]));
+  });
+
   it('grows towns of six or more 30% faster, and no smaller town', () => {
     const state = bareState(24, 10);
     const big = town(state, 3, 3, 6);

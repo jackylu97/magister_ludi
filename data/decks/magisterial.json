@@ -2,7 +2,6 @@
   "orders": {
     "magisterialTheHeralds": {
       "name": "The Heralds",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -140,7 +139,6 @@
     },
     "magisterialTheSpiritWay": {
       "name": "The Spirit Way",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -160,7 +158,6 @@
     },
     "magisterialTheFriendsofKhufu": {
       "name": "The Friends of Khufu",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -180,7 +177,6 @@
     },
     "magisterialTheTwelveTables": {
       "name": "The Twelve Tables",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -293,7 +289,6 @@
     },
     "theWorkingCourt": {
       "name": "The Working Court",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -427,7 +422,6 @@
     },
     "theHonouredDead": {
       "name": "The Honoured Dead",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -524,7 +518,6 @@
     },
     "thePrytaneion": {
       "name": "The Prytaneion",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -790,7 +783,6 @@
     },
     "theEncyclopedia": {
       "name": "The Encyclopedia",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -849,7 +841,6 @@
     },
     "theSymposium": {
       "name": "The Symposium",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1005,7 +996,6 @@
     },
     "magisterialTheEighthWonder": {
       "name": "Commission: The Eighth Wonder",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1046,7 +1036,6 @@
     },
     "magisterialTheRollOfTheSenate": {
       "name": "Commission: The Roll of the Senate",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1165,7 +1154,6 @@
     },
     "theAccessionsRegister": {
       "name": "The Accessions Register",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1192,7 +1180,6 @@
     },
     "theWanderingMuse": {
       "name": "The Wandering Muse",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -2027,7 +2014,8 @@
         }
       ],
       "text": "You have one more Wildcard chair for every three wonders you hold, at most two more.",
-      "flavor": "The carver left room at the foot of the stone for the names still to come."
+      "flavor": "The carver left room at the foot of the stone for the names still to come.",
+      "retired": true
     },
     "theArthashastra": {
       "name": "The Arthashastra",
@@ -2078,25 +2066,15 @@
       "band": 1,
       "line": "none",
       "flavor": "The rich man pays for the chorus, and the city remembers the name on the monument.",
-      "text": "Culture buildings give +3 culture and +2 renown each.",
+      "text": "Your towns may buy Festivals with gold.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "buildingsOfCategory",
-          "category": "culture",
-          "within": "city",
-          "to": "culture",
-          "amount": 3
-        },
-        {
-          "kind": "renown",
-          "amount": 2,
-          "per": "buildingOfCategory",
-          "category": "culture"
+          "kind": "rule",
+          "rule": "goldBuysProject",
+          "project": "festival"
         }
-      ]
+      ],
+      "note": "You must know the technology that opens the Festival. The town finishes the Festival at once. It pays its culture, its renown and its effect for ten turns, as one it built."
     },
     "thePericleanWorks": {
       "name": "The Periclean Works",
@@ -2106,15 +2084,31 @@
       "band": 1,
       "line": "none",
       "flavor": "The marble needs a mason, the mason needs a smith, and all of Athens is at work.",
-      "text": "Each wonder you hold gives +2 production in every town.",
+      "text": "Each wonder in your capital gives your capital +3 production and +3 culture.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
           "basis": "count",
           "count": "wonders",
+          "within": "city",
+          "scope": {
+            "test": "capital"
+          },
           "to": "production",
-          "amount": 2
+          "amount": 3
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "wonders",
+          "within": "city",
+          "scope": {
+            "test": "capital"
+          },
+          "to": "culture",
+          "amount": 3
         }
       ]
     },
@@ -2164,25 +2158,14 @@
       "band": 2,
       "line": "none",
       "flavor": "The monk walks out past the last farm, and the farms follow him.",
-      "text": "Great-person works give +1 food and +1 production to every hex beside them.",
+      "text": "Your great-person works count as wonders for your cards.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "hex",
-          "food": 1,
-          "production": 1,
-          "on": {
-            "test": "beside",
-            "of": {
-              "test": "greatWork"
-            }
-          },
-          "perNeighbour": {
-            "test": "greatWork"
-          }
+          "kind": "rule",
+          "rule": "worksAreWonders"
         }
       ],
-      "note": "A hex beside two works gains twice. A rival's work counts too, and only your own hexes gain. Two works laid before the next person still give one discount, and the next person spends it, however that person is called. A Holy Site counts as a work for the hexes beside it, but raising one gives no discount."
+      "note": "A work counts while it stands in your borders. Laying a work is not completing a wonder."
     },
     "theBarmakids": {
       "name": "The Barmakids",
@@ -2210,7 +2193,8 @@
           "to": "production",
           "amount": 1
         }
-      ]
+      ],
+      "retired": true
     },
     "theCouncilOfTen": {
       "name": "The Council of Ten",
@@ -2373,6 +2357,70 @@
           }
         }
       ]
+    },
+    "theAmphictyony": {
+      "name": "The Amphictyony",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "Twelve peoples swore an oath to guard one temple.",
+      "text": "Each quest you complete for an independent town gives your capital +3 culture and +3 production.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "questsCompleted",
+          "to": "culture",
+          "amount": 3
+        },
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "questsCompleted",
+          "to": "production",
+          "amount": 3
+        }
+      ],
+      "note": "The quests you completed before you took this Doctrine count too."
+    },
+    "theNewRome": {
+      "name": "The New Rome",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "He walked the line of the wall himself, and his friends asked how much farther he meant to go.",
+      "text": "Culture buildings in your capital count twice for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "capitalCultureBuildingsCountTwice"
+        }
+      ],
+      "note": "Each card that pays for a culture building pays twice for it in your capital. The building's own yields do not change."
+    },
+    "theHeqin": {
+      "name": "The Heqin",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "The princess took her musicians with her, and the border was quiet for a generation.",
+      "text": "You have one more Wildcard chair for each alliance you hold.",
+      "effects": [
+        {
+          "kind": "slotRider",
+          "slot": "wildcard",
+          "count": "alliances"
+        }
+      ],
+      "note": "The chair closes when the alliance ends. The card in it moves to a free chair that fits it, or returns to your collection."
     }
   }
 }

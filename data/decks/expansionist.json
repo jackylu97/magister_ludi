@@ -339,7 +339,6 @@
     },
     "theThermae": {
       "name": "The Thermae",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -466,7 +465,6 @@
     },
     "smallholdings": {
       "name": "Smallholdings",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -495,7 +493,6 @@
     },
     "expansionistGranaryLevies": {
       "name": "Granary Levies",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -560,7 +557,6 @@
     },
     "sweetWater": {
       "name": "Sweet Water",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -818,7 +814,6 @@
     },
     "theThreeSisters": {
       "name": "The Three Sisters",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -942,7 +937,6 @@
     },
     "theGrainCensus": {
       "name": "The Grain Census",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1286,7 +1280,6 @@
     },
     "veteranColonies": {
       "name": "Veteran Colonies",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1482,7 +1475,6 @@
     },
     "theColonists": {
       "name": "The Colonists",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2445,18 +2437,24 @@
       "band": 2,
       "line": "none",
       "flavor": "Many villages walked down the hill and woke as one city.",
-      "text": "Your towns of six or more citizens grow 30% faster.",
+      "text": "While you hold six or fewer towns, they grow twice as fast.",
       "effects": [
         {
-          "kind": "rulePercent",
-          "rule": "growthSurplus",
-          "percent": 30,
-          "scope": {
-            "test": "populationAtLeast",
+          "kind": "conditionRule",
+          "when": {
+            "test": "cityCountAtMost",
             "value": 6
-          }
+          },
+          "then": [
+            {
+              "kind": "rulePercent",
+              "rule": "growthSurplus",
+              "percent": 100
+            }
+          ]
         }
-      ]
+      ],
+      "note": "With seven or more towns the bonus stops. It returns if you hold six again."
     },
     "theCuratorOfWaters": {
       "name": "The Curator of Waters",

@@ -251,6 +251,30 @@
     "text": "the unit costs no upkeep"
    }
   ],
+  "theLegionWorkshops": [
+   {
+    "raw": "each unit stationed in a city gives that city production equal to a quarter of its strength, rounded down",
+    "text": "each unit stationed in a city gives that city production equal to a quarter of its strength, rounded down"
+   }
+  ],
+  "theCursusHonorum": [
+   {
+    "raw": "your Order hands hold a fourth card: a commission of your tier, if one is left",
+    "text": "your Order hands hold a fourth card: a commission of your tier, if one is left"
+   }
+  ],
+  "theMagistriMilitum": [
+   {
+    "raw": "completing a commission grants a great general to call",
+    "text": "completing a commission grants a great general to call"
+   }
+  ],
+  "theAkritai": [
+   {
+    "raw": "your units within one hex of your city count as its garrison for your cards",
+    "text": "your units within one hex of your city count as its garrison for your cards"
+   }
+  ],
   "boundToTheSoil": [
    {
     "raw": "newly created workers gain +1 charge",
@@ -305,8 +329,8 @@
   ],
   "synoecism": [
    {
-    "raw": "+30% food surplus stored toward growth, in every city of 6 or more citizens",
-    "text": "+30% food surplus stored toward growth, in every city of 6 or more citizens"
+    "raw": "while you hold at most 6 cities: +100% food surplus stored toward growth",
+    "text": "while you hold at most 6 cities: +100% food surplus stored toward growth"
    }
   ],
   "theCuratorOfWaters": [
@@ -511,18 +535,14 @@
   ],
   "theSogdianColonies": [
    {
-    "raw": "+3 culture per city holding your trading post",
-    "text": "+3 culture per city holding your trading post"
-   },
-   {
-    "raw": "+3 renown per turn per city holding your trading post, favouring merchants",
-    "text": "+3 renown per turn per city holding your trading post, favouring merchants"
+    "raw": "you also hold every luxury of a foreign city that holds your trading post; you cannot trade these copies",
+    "text": "you also hold every luxury of a foreign city that holds your trading post; you cannot trade these copies"
    }
   ],
   "theGrandCanal": [
    {
-    "raw": "+1 food per 2 hexes between the two cities, on trade routes between two of your own cities",
-    "text": "+1 food per 2 hexes between the two cities, on trade routes between two of your own cities"
+    "raw": "the first domestic trade route from each of your cities does not count toward your limit",
+    "text": "the first domestic trade route from each of your cities does not count toward your limit"
    }
   ],
   "theColleganza": [
@@ -623,14 +643,22 @@
   ],
   "theTemenos": [
    {
-    "raw": "+1 food, +1 faith on every hex beside one of your towns holding a Shrine",
-    "text": "+1 food, +1 faith on every hex beside one of your towns holding a Shrine"
+    "raw": "you may buy hexes with faith",
+    "text": "you may buy hexes with faith"
+   },
+   {
+    "raw": "+1 faith on every hex you bought with faith",
+    "text": "+1 faith on every hex you bought with faith"
    }
   ],
   "theRitesOfZhou": [
    {
-    "raw": "+2 food and +2 happiness in every city while it is keeping a rite",
-    "text": "+2 food and +2 happiness in every city while it is keeping a rite"
+    "raw": "your capital completing a rite grants 3 free rerolls",
+    "text": "your capital completing a rite grants 3 free rerolls"
+   },
+   {
+    "raw": "one of your cities completing a rite grants +10 renown",
+    "text": "one of your cities completing a rite grants +10 renown"
    }
   ],
   "theSerapeum": [
@@ -647,8 +675,8 @@
   ],
   "theCapitularyOfHerstal": [
    {
-    "raw": "rites cost half as much faith",
-    "text": "rites cost half as much faith"
+    "raw": "your faith buys 100% more rites",
+    "text": "your faith buys 100% more rites"
    }
   ],
   "thePatrimonyOfPeter": [
@@ -733,6 +761,32 @@
     "text": "the yields of every hex with a Holy Site are doubled, after every other change to the hex"
    }
   ],
+  "theEanna": [
+   {
+    "raw": "[[building:setProductionBuildings|production buildings]] other than wonders may be bought with faith in every city with a [[building:shrine|Shrine]]",
+    "text": "production buildings other than wonders may be bought with faith in every city with a Shrine"
+   },
+   {
+    "raw": "[[building:setGoldBuildings|gold buildings]] other than wonders may be bought with faith in every city with a [[building:shrine|Shrine]]",
+    "text": "gold buildings other than wonders may be bought with faith in every city with a Shrine"
+   }
+  ],
+  "theInexhaustibleTreasury": [
+   {
+    "raw": "spending faith grants gold equal to 50% of the faith spent",
+    "text": "spending faith grants gold equal to 50% of the faith spent"
+   }
+  ],
+  "theNestorianMissions": [
+   {
+    "raw": "one of your missions opening (in a foreign city) grants science equal to 15 times the city's population",
+    "text": "one of your missions opening (in a foreign city) grants science equal to 15 times the city's population"
+   },
+   {
+    "raw": "one of your missions opening (in a foreign city) grants culture equal to 15 times the city's population",
+    "text": "one of your missions opening (in a foreign city) grants culture equal to 15 times the city's population"
+   }
+  ],
   "theHippodamianPlan": [
    {
     "raw": "-30% happiness demanded per citizen, in every city of 10 or more citizens",
@@ -759,8 +813,8 @@
   ],
   "thePythagoreanBrotherhood": [
    {
-    "raw": "+2 science in every city, doubled in one with a [[building:shrine|Shrine]]",
-    "text": "+2 science in every city, doubled in one with a Shrine"
+    "raw": "completing a building (the first time you complete each kind) grants science equal to the building’s production cost",
+    "text": "completing a building (the first time you complete each kind) grants science equal to the building’s production cost"
    }
   ],
   "theRemovalToXianyang": [
@@ -785,12 +839,8 @@
   ],
   "thePeripateticSchool": [
    {
-    "raw": "+2 production, +2 science on every hex with an [[improvement:academy|Academy]]",
-    "text": "+2 production, +2 science on every hex with an Academy"
-   },
-   {
-    "raw": "[[building:setScienceBuildings|science buildings]] and wonders give +30% renown",
-    "text": "science buildings and wonders give +30% renown"
+    "raw": "your great artists, merchants, engineers and generals also hold a Symposium in every city when they act",
+    "text": "your great artists, merchants, engineers and generals also hold a Symposium in every city when they act"
    }
   ],
   "theJixianAcademy": [
@@ -801,12 +851,8 @@
   ],
   "theAcademyOfGondishapur": [
    {
-    "raw": "+15% science in every city holding an [[building:setEmpireBuildings|empire building]]",
-    "text": "+15% science in every city holding an empire building"
-   },
-   {
-    "raw": "+20% production toward [[building:setEmpireBuildings|empire buildings]], except buildings that grant beads",
-    "text": "+20% production toward empire buildings, except buildings that grant beads"
+    "raw": "completing a building (an [[building:setEmpireBuildings|empire building]], the first time you complete each kind) completes your current technology",
+    "text": "completing a building (an empire building, the first time you complete each kind) completes your current technology"
    }
   ],
   "thePandidakterion": [
@@ -873,6 +919,24 @@
     "text": "-25% food surplus stored toward growth, in every city but your capital"
    }
   ],
+  "thePinakes": [
+   {
+    "raw": "completing a charter technology deals you a free Order hand at once",
+    "text": "completing a charter technology deals you a free Order hand at once"
+   }
+  ],
+  "theGroveOfAcademus": [
+   {
+    "raw": "your cities hold Symposiums 100% faster",
+    "text": "your cities hold Symposiums 100% faster"
+   }
+  ],
+  "theGreekFire": [
+   {
+    "raw": "completing a technology grants one of each [[unit:setMilitaryUnits|military unit]] it unlocks in your capital",
+    "text": "completing a technology grants one of each military unit it unlocks in your capital"
+   }
+  ],
   "magisterialTheSteleofDeeds": [
    {
     "raw": "you have one more wildcard chair for every 3 wonders you hold, up to 2 more",
@@ -897,18 +961,14 @@
   ],
   "theChoregia": [
    {
-    "raw": "+3 culture in every city per [[building:setCultureBuildings|culture building]] there",
-    "text": "+3 culture in every city per culture building there"
-   },
-   {
-    "raw": "+2 renown per turn per [[building:setCultureBuildings|culture building]] you hold",
-    "text": "+2 renown per turn per culture building you hold"
+    "raw": "your cities may buy Festivals with gold",
+    "text": "your cities may buy Festivals with gold"
    }
   ],
   "thePericleanWorks": [
    {
-    "raw": "+2 production in every city per wonder you hold",
-    "text": "+2 production in every city per wonder you hold"
+    "raw": "+3 production and +3 culture in your capital per wonder standing there",
+    "text": "+3 production and +3 culture in your capital per wonder standing there"
    }
   ],
   "theMagnaura": [
@@ -925,8 +985,8 @@
   ],
   "thePeregrini": [
    {
-    "raw": "+1 food, +1 production on every hex beside a [[improvement:setGreatPersonWorks|great person's work]], once for every adjacent hex carrying a [[improvement:setGreatPersonWorks|great person's work]]",
-    "text": "+1 food, +1 production on every hex beside a great person's work, once for every adjacent hex carrying a great person's work"
+    "raw": "your [[improvement:setGreatPersonWorks|great-person works]] count as wonders for your cards",
+    "text": "your great-person works count as wonders for your cards"
    }
   ],
   "theBarmakids": [
@@ -985,6 +1045,24 @@
    {
     "raw": "completing a wonder grants a great person to call",
     "text": "completing a wonder grants a great person to call"
+   }
+  ],
+  "theAmphictyony": [
+   {
+    "raw": "+3 culture and +3 production in your capital per quest you have completed for an independent city",
+    "text": "+3 culture and +3 production in your capital per quest you have completed for an independent city"
+   }
+  ],
+  "theNewRome": [
+   {
+    "raw": "[[building:setCultureBuildings|culture buildings]] in your capital count twice for your cards",
+    "text": "culture buildings in your capital count twice for your cards"
+   }
+  ],
+  "theHeqin": [
+   {
+    "raw": "you have one more wildcard chair for each alliance you hold",
+    "text": "you have one more wildcard chair for each alliance you hold"
    }
   ]
  },
@@ -3785,12 +3863,8 @@
     "text": "opens Surveying for you to research"
    },
    {
-    "raw": "[[tech:surveying|Surveying]] lets you build the [[building:aqueduct|Aqueduct]] before [[tech:engineering|Engineering]]",
-    "text": "Surveying lets you build the Aqueduct before Engineering"
-   },
-   {
-    "raw": "[[tech:surveying|Surveying]] lets your workers build the [[improvement:qanat|Qanat]]: +2 food, +1 production; on flat land, beside a hill or mountain, one per city; all neighbouring hexes have fresh water",
-    "text": "Surveying lets your workers build the Qanat: +2 food, +1 production; on flat land, beside a hill or mountain, one per city; all neighbouring hexes have fresh water"
+    "raw": "[[tech:surveying|Surveying]] lets your workers build the [[improvement:qanat|Qanat]]: +2 food, +2 production; on flat land, beside a hill or mountain, one per city; all neighbouring hexes have fresh water",
+    "text": "Surveying lets your workers build the Qanat: +2 food, +2 production; on flat land, beside a hill or mountain, one per city; all neighbouring hexes have fresh water"
    }
   ],
   "theLibrariansCharter": [
@@ -3817,8 +3891,8 @@
     "text": "opens Papermaking for you to research"
    },
    {
-    "raw": "[[tech:papermaking|Papermaking]] lets you build the [[building:scriptorium|Scriptorium]]: +2 science; +10% science in every city with a [[building:scriptorium|Scriptorium]] with an [[improvement:academy|Academy]]; +2 renown per turn, favouring scholars",
-    "text": "Papermaking lets you build the Scriptorium: +2 science; +10% science in every city with a Scriptorium with an Academy; +2 renown per turn, favouring scholars"
+    "raw": "[[tech:papermaking|Papermaking]] lets you build the [[building:scriptorium|Scriptorium]]: +3 science; +4 science in every city with a [[building:scriptorium|Scriptorium]] with an [[improvement:academy|Academy]]; +2 renown per turn, favouring scholars",
+    "text": "Papermaking lets you build the Scriptorium: +3 science; +4 science in every city with a Scriptorium with an Academy; +2 renown per turn, favouring scholars"
    }
   ],
   "thePrintersCharter": [
@@ -3831,8 +3905,8 @@
     "text": "opens Printing for you to research"
    },
    {
-    "raw": "[[tech:printing|Printing]] lets you build the [[building:aldinePress|Aldine Press]]: +1 culture per technology you know",
-    "text": "Printing lets you build the Aldine Press: +1 culture per technology you know"
+    "raw": "[[tech:printing|Printing]] lets you build the [[building:aldinePress|Aldine Press]]: +1 culture per 2 technologies you know",
+    "text": "Printing lets you build the Aldine Press: +1 culture per 2 technologies you know"
    },
    {
     "raw": "with [[tech:printing|Printing]], +2 trade routes",
@@ -6574,8 +6648,8 @@
   ],
   "aldinePress": [
    {
-    "raw": "+1 culture per technology you know",
-    "text": "+1 culture per technology you know"
+    "raw": "+1 culture per 2 technologies you know",
+    "text": "+1 culture per 2 technologies you know"
    }
   ],
   "tophane": [
@@ -6591,11 +6665,12 @@
   "chapel": [],
   "scriptorium": [
    {
-    "raw": "+10% science in every city with a [[building:scriptorium|Scriptorium]] with an [[improvement:academy|Academy]]",
-    "text": "+10% science in every city with a Scriptorium with an Academy"
+    "raw": "+4 science in every city with a [[building:scriptorium|Scriptorium]] with an [[improvement:academy|Academy]]",
+    "text": "+4 science in every city with a Scriptorium with an Academy"
    }
   ],
   "assayHouse": [],
+  "houseOfMeasures": [],
   "cistern": [
    {
     "raw": "Cistern gives +1 renown per turn toward great engineers",
@@ -6762,6 +6837,18 @@
    {
     "raw": "+2 science per building in this city that [[concept:supplies|supplies]] faith, doubled while it is keeping a rite",
     "text": "+2 science per building in this city that supplies faith, doubled while it is keeping a rite"
+   }
+  ],
+  "palaestra": [
+   {
+    "raw": "+2 happiness",
+    "text": "+2 happiness"
+   }
+  ],
+  "bastion": [
+   {
+    "raw": "+3 combat strength inside the borders of a city with a [[building:bastion|Bastion]]",
+    "text": "+3 combat strength inside the borders of a city with a Bastion"
    }
   ],
   "greatSphinx": [

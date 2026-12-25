@@ -823,7 +823,12 @@ import {
 // Version 292. Friendship and alliances (`docs/plans/alliances-2026-12-23.md`):
 // `GameState.pacts` and `GameState.pactProposals`. Start a new game. Nothing is
 // migrated.
-export const SCHEMA_VERSION = 292;
+// Version 293. The deck rework of Tiers 0 to II
+// (`docs/plans/deck-rework-build-2026-12-24.md`). The pools and the Doctrines
+// changed, so an earlier log deals different hands. New fields:
+// `Player.questsCompleted`, `Unit.bought`, `Tile.boughtWithFaith` and
+// `IndependentTown.nextLevyTurn`. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 293;
 
 /**
  * One effect that expires on a city or a unit
@@ -1296,6 +1301,11 @@ export interface Player {
   goldSpent: number;
   /** City projects finished by this empire's towns. Absent before the first. An independent town's quest counts it. */
   projectsCompleted?: number;
+  /**
+   * Independent towns' quests completed in this game, over every town. Absent
+   * before the first. Written by `runQuest` alone, and nothing lowers it.
+   */
+  questsCompleted?: number;
   /** Purchases still count after their town changes hands. */
   buildingsBoughtWithGold?: number;
   buildingsBoughtWithFaith?: number;
@@ -2127,6 +2137,14 @@ export interface Unit {
    */
   levied?: LevyUse;
   /**
+   * This empire bought the unit, with gold or with faith. Written once by
+   * `createUnit`, kept through an upgrade, and cleared by `captureUnit`,
+   * because a captor bought nothing. The key is absent on every other unit.
+   * The Army Contractors reads it (`CardUnitStatEffect.bought`). Nothing about
+   * it is drawn, so it is not in the piece fingerprint.
+   */
+  bought?: true;
+  /**
    * The rest of a march this unit has been ordered on, or the key is **absent**
    * when it is standing where it was put. Presence is the state, like
    * `sleeping`'s and `fortified`'s.
@@ -2730,6 +2748,12 @@ export interface IndependentTown {
   age: number;
   /** The player who holds the town's bonus. Stored, because on a tie the present patron stays. */
   patron?: number;
+  /**
+   * The absolute turn this town next sends its patron a unit (The Client
+   * Levies). Absent while its patron holds no such card. Written by
+   * `sendClientLevy`, and cleared by `settlePatron` when the patron changes.
+   */
+  nextLevyTurn?: number;
   /** One entry for each player who has met the town, in seat order. */
   courts: IndependentCourt[];
 }
@@ -4830,6 +4854,7 @@ export function createUnit(
   // The levy that raised it, written last and only when there was one, for the
   // same reason (Expansionist batch E1). See `Unit.levied`.
   if (levied !== undefined) unit.levied = levied;
+  if (bought !== undefined) unit.bought = true;
   // The timed effects the law hung on it at birth, written only when there are
   // some, for the same reason (Commerce batch T6). See `Unit.timed`.
   if (hung.length > 0) unit.timed = hung;
@@ -5137,6 +5162,7 @@ export function captureUnit(
   // one place that knows a unit has changed owner, and a maintenance rule that
   // asked each *occasion* to remember would be a rule the fourth occasion forgets.
   unit.freeUpkeep = true;
+  delete unit.bought;
   if (before !== ownerId) recomputeVisibilityFor(state, [before, ownerId]);
 }
 

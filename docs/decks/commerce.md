@@ -89,8 +89,8 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | **The Forbidden Silks** | goods | You keep the happiness and the bonus of luxuries you trade away. |
 | **The Treasury of Persepolis** | bankers | Every town gains +1 production for every 150 gold in your treasury. |
 | **The Flying Money** | bankers | In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold. |
-| **The Sogdian Colonies** | far trade | Each town holding your trading post, at home or abroad, gives you +3 culture and +3 renown, favouring merchants. |
-| **The Grand Canal** | home market | Your domestic trade routes supply +1 food for every 2 hexes they travel. |
+| **The Sogdian Colonies** | trading posts | You also hold every luxury of a foreign town that holds your trading post. You cannot trade these copies. |
+| **The Grand Canal** | trading posts | The first domestic trade route from each of your towns does not count toward your limit. |
 
 **Orders:**
 
@@ -241,6 +241,7 @@ Gold and faith purchases use the same calculation. Add the applicable buying pow
 | Fatima al-Fihri | 42.86% | Purchases of buildings that supply science or faith |
 | Condottiere | 66.67% | The unit’s own gold price |
 | Assay House | 5.26% | Gold purchases in that town |
+| House of Measures | 30% | Gold purchases in that town |
 | The Spear Makers | 40% | Military units bought with gold |
 | The Land Hunger | 50% | Settlers bought with gold |
 | The City Architects | 30% | Gold purchases of buildings from your current research age |

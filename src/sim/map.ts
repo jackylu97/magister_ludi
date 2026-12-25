@@ -270,6 +270,16 @@ export interface Tile {
    * pays whoever works it.
    */
   marks?: HexMarkId[];
+  /**
+   * **This hex was bought with faith** (The Temenos, the deck rework of
+   * 2026-12-24), or the key is absent. The tenth field on a tile that changes
+   * during a game. Written by `markFaithBought` when a town buys the hex, and
+   * deleted by `clearFaithBought` when the hex leaves the empire that bought it:
+   * it is seized, its town changes hands, or its town is razed. A hex that moves
+   * between two towns of one empire keeps the mark. The card pays on the mark,
+   * so the mark alone does nothing.
+   */
+  boughtWithFaith?: true;
 }
 
 export interface GameMap {
@@ -437,6 +447,16 @@ export function markHex(tile: Tile, mark: HexMarkId): boolean {
   if (tile.marks === undefined) tile.marks = [];
   tile.marks.push(mark);
   return true;
+}
+
+/** The one writer of `Tile.boughtWithFaith`. See the field. */
+export function markFaithBought(tile: Tile): void {
+  tile.boughtWithFaith = true;
+}
+
+/** The one remover of `Tile.boughtWithFaith`: the hex has left the empire that bought it. */
+export function clearFaithBought(tile: Tile): void {
+  delete tile.boughtWithFaith;
 }
 
 /**

@@ -195,6 +195,10 @@ describe('the Doctrine data model', () => {
       COMBINED,
       SCOURGE,
       'theCitizenPhalanx',
+      'theLegionWorkshops',
+      'theCursusHonorum',
+      'theMagistriMilitum',
+      'theAkritai',
     ];
     expect(DECK_FILE_DOCTRINES.dominion).toEqual(dominion);
     expect(fromDecks).toEqual(expect.arrayContaining(dominion));
@@ -209,6 +213,13 @@ describe('the Doctrine data model', () => {
       'theContentedCity' as DoctrineId,
       'theCuratorOfWaters' as DoctrineId,
       'humanSacrifice' as DoctrineId,
+      // Retired by the deck rework of 2026-12-24.
+      'theHippodamianPlan' as DoctrineId,
+      'theCitizenPhalanx' as DoctrineId,
+      'centurions' as DoctrineId,
+      'theCapitularyOfHerstal' as DoctrineId,
+      'magisterialTheSteleofDeeds' as DoctrineId,
+      'theBarmakids' as DoctrineId,
     ];
     for (const id of fromDecks) {
       expect(STATECRAFT.doctrines[id], id).toBeDefined();
@@ -243,9 +254,9 @@ describe('the Doctrine data model', () => {
     ]);
   });
 
-  it('sits Dominion’s live rows at the tiers the user’s review left them (4, 4, 3, 3)', () => {
-    expect(TIER_ONE).toEqual([STEPPE, MARIAN, SHARE, 'theCitizenPhalanx']);
-    expect(TIER_TWO).toEqual([CONSULAR, SHANG, CENTURIONS, PLUNDER]);
+  it('sits Dominion’s live rows at the tiers the deck rework left them (5, 5, 3, 3)', () => {
+    expect(TIER_ONE).toEqual([STEPPE, MARIAN, SHARE, 'theLegionWorkshops', 'theCursusHonorum']);
+    expect(TIER_TWO).toEqual([CONSULAR, SHANG, PLUNDER, 'theMagistriMilitum', 'theAkritai']);
     expect(TIER_THREE).toEqual([MONARCHY, STRATEGOI, COMBINED]);
     expect(TIER_FOUR).toEqual([LANDSTURM, FORTRESS, SCOURGE]);
   });

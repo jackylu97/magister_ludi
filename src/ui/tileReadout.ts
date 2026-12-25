@@ -33,7 +33,7 @@ import {
 import {
   explainCentreYield,
 } from '../sim/yields/town';
-import { campAt } from '../sim/camps';
+import { campAt, seatSeesEveryCamp } from '../sim/camps';
 import {
   type DiscoveryKind,
   discoveryKindDef,
@@ -405,7 +405,8 @@ function siteName(kind: DiscoveryKind): string {
  *   camp       **currently visible only.** A camp is an *occupation*, not
  *              ground: a remembered one would be a banner a player sends a
  *              warrior at ten turns after it burnt out (the split in
- *              `sites3d.ts`).
+ *              `sites3d.ts`). A seat with The Scouts' Reports is told of
+ *              every camp, because its report is up to date.
  *   site       ground, and so it survives on remembered hexes — exactly what
  *              the board draws there. A site is unclaimed by construction
  *              (`Tile.discovery` can only ever be *removed*), and the row says
@@ -438,7 +439,7 @@ export function describeOccupant(
 
   if (
     campAt(state, tile.col, tile.row) !== null &&
-    (omniscient || isVisibleTo(state, playerId, tile.col, tile.row))
+    (omniscient || isVisibleTo(state, playerId, tile.col, tile.row) || seatSeesEveryCamp(state, playerId))
   ) {
     return 'Barbarian camp';
   }

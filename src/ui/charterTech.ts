@@ -45,7 +45,7 @@ import {
   isTechId,
   techDef,
 } from '../sim/techData';
-import { type OrderId, ORDER_IDS, orderDef } from '../sim/statecraftData';
+import { type OrderId, ORDER_IDS, SMALL_SET_ORDER_IDS, orderDef } from '../sim/statecraftData';
 import { openedStamp } from './cardStamp';
 import type { OfferOption } from './offerCard';
 import { BEAKER } from './researchProgress';
@@ -302,7 +302,8 @@ export function charterTechOf(id: OrderId): TechId | null {
  */
 export function charterOpening(tech: TechId, player: Player | undefined): OrderId | null {
   let first: OrderId | null = null;
-  for (const id of ORDER_IDS) {
+  // The full decks first, then the charters that only the small set deals.
+  for (const id of [...ORDER_IDS, ...SMALL_SET_ORDER_IDS]) {
     const def = orderDef(id);
     if (def.retired === true || def.charter?.unlocks.tech !== tech) continue;
     if (player?.statecraft.orders.includes(id)) return id;

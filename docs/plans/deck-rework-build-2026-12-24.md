@@ -1,5 +1,7 @@
 # Building the deck rework, Tiers 0 to II
 
+**Built on 2026-12-24** (save version 293): 229 Order rows and 30 Doctrine rows. Tiers III and IV wait for the user's playtest.
+
 The user approved this build on 2026-12-24: *"ok the rest of these seem very fun. Let's add these in and playtest!!"* They want to play Tiers I and II before they judge Tiers III and IV: *"I'd like to playtest the tier 1/2 changes first before making judgements on 3/4"*.
 
 - **The spec** is `docs/plans/deck-rework-2026-12-24.md`. `docs/plans/deck-rework-build-rows.json` holds the rows to build, copied from it. If the two disagree, the spec wins.
@@ -40,7 +42,7 @@ Claude's readings. The user can change any of them after the playtest.
 - *The Proxenoi*: the envoy that is first by order counts as two toward being patron, and for cards that count envoys.
 - *The Client Levies*: each unit is the best melee unit you can train, placed in your capital. It costs the usual upkeep. The count of 15 turns starts when the card takes its chair, or when you become the patron if that is later. Store absolute turns.
 - *The Scouts' Reports*: the camp's hex is shown even in the fog. It does not reveal the hexes around it. The rule changes only what the seat sees, so it must not change the turn for other players.
-- *The Caravan Escorts*: a caravan that an enemy unit attacks is not plundered, as `tradersUnplunderable` works today.
+- *The Caravan Escorts*: a caravan that an enemy unit attacks is not plundered, as `tradersUnplunderable` works today. The game measures trade range in turns of travel, so the text says "40% further", which is 4 of the 10 turns. The spec said "4 hexes further" until stage 1.
 - *The Field Surgeons*: every hex that is not yours counts, unowned ground too.
 - *The Edict of Thessalonica*: it stops pressure from every other religion on your towns, from every source. Your own religion is not changed. A seat with no religion gets the same protection.
 - *The Palisades*: +10 on the town's city strength line.
@@ -69,3 +71,18 @@ Claude's readings. The user can change any of them after the playtest.
 - *The Eanna*: "Towns with a Shrine" is the same test as The Gifts of the Faithful.
 - *The Amphictyony* counts every quest completed in this game, those before the Doctrine too.
 - *The Nestorian Missions*: the citizens at the turn the mission opens. Each mission pays once.
+
+## Readings taken during the build
+
+- **The Sogdian Colonies:** a copy is a loan. It gives the luxury's happiness and bonus only if you do not already hold that luxury. It cannot go in a deal, and "only you hold" does not count it. The copies stop in a war or a blockade.
+- **The Academy of Gondishapur:** if no technology is in research, the empire building uses up its first time and gives nothing.
+- **The Choregia:** a Festival bought with gold has no limit for each turn. The town still needs Code of Laws.
+- **The Client Levies:** the 15 turns start again if the card leaves its chair. With no capital or no room, that unit is missed.
+- **Pentecost:** it counts whole groups of 4 pressure.
+- **The Scouts' Reports:** the camp shows on an unexplored hex, and the hex stays blank. Nothing in the simulation changes.
+- **The Daughter Towns** does not pay the capital. **The Datini Ledgers** does not count rerolls. **The Bargain Tables** counts hired caravans.
+
+## Not done
+
+- The bots give no specific value to The Client Levies, The Proxenoi and The Scouts' Reports.
+- `CLAUDE.md` does not list `Tile.boughtWithFaith` as a mutable tile field yet.

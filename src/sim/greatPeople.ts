@@ -63,11 +63,12 @@ import {
   realiseItem,
   spawnTileFor,
   holdProject,
+  projectBurstHere,
   projectCost,
   type ProjectCompletionReport,
   takeTile,
 } from './cities';
-import { type ProjectId, type ProjectYield, projectBurstFor, projectDef } from './projectData';
+import { type ProjectId, type ProjectYield, projectDef } from './projectData';
 import {
   FAMILIES,
   type Family,
@@ -1111,10 +1112,26 @@ export function actHolding(state: GameState, player: Player, unit: Unit): ActHol
   }
   const cost = projectCost(state, player.id, project);
   const boost = cardAmplifier(state, player.id, 'greatPersonAct', family);
-  const printed = projectBurstFor(project, cost);
-  const burst =
-    printed === null ? null : { yield: printed.yield, amount: Math.floor((printed.amount * (100 + boost)) / 100) };
+  const burst = projectBurstHere(state, player.id, project, cost, boost);
   return { project, towns, cost, boost, burst };
+}
+
+/**
+ * **The Symposium a great artist, merchant, engineer or general holds beside the
+ * family's own act** (The Peripatetic School, `actsHoldScholarProject`): in every
+ * town, at the cost, the burst and the ten turns of a scholar's act. `null`
+ * without the rule, for a scholar, who holds it already, and with no town.
+ */
+export function alsoHeldByAct(state: GameState, player: Player, unit: Unit): ActHolding | null {
+  const family = familyOf(unit);
+  if (family === null || family === 'scholar') return null;
+  if (!cardActionRule(state, player.id, 'actsHoldScholarProject')) return null;
+  const towns = citiesOf(state, player.id);
+  if (towns.length === 0) return null;
+  const project = PEOPLE.scholarProject;
+  const cost = projectCost(state, player.id, project);
+  const boost = cardAmplifier(state, player.id, 'greatPersonAct', family);
+  return { project, towns, cost, boost, burst: projectBurstHere(state, player.id, project, cost, boost) };
 }
 
 /** What spending a great person on its family's boon did, for the announcement. */
@@ -1234,10 +1251,11 @@ export function greatPersonActAt(
   // town, so a burst that finishes a technology does not change the cost or
   // the towns the rest of the act pays (`actHolding`).
   const holding = actHolding(state, player, unit);
+  const symposium = alsoHeldByAct(state, player, unit);
   const learnt: string[] = [];
-  const hold = (city: City): void => {
-    if (holding === null) return;
-    const held = holdProject(state, city, holding.project, holding.cost, holding.boost);
+  const hold = (city: City, what: ActHolding | null = holding): void => {
+    if (what === null) return;
+    const held = holdProject(state, city, what.project, what.cost, what.boost);
     done.projects.push(held.report);
     if (held.report.expiresTurn !== null) done.expiresTurn = held.report.expiresTurn;
     learnt.push(...held.learnt);
@@ -1291,6 +1309,12 @@ export function greatPersonActAt(
       void unhandled;
       break;
     }
+  }
+
+  // The Peripatetic School: the Symposiums, after the family's own act.
+  if (symposium !== null) {
+    for (const city of symposium.towns) hold(city, symposium);
+    if (learnt.length > 0) done.research = learnt.join(', ');
   }
 
   // **The riders on the moment, after the act's own boon** — The Great Poets'

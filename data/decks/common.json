@@ -282,7 +282,6 @@
     },
     "fieldAcademies": {
       "name": "Field Academies",
-      "small": true,
       "decks": [
         "dominion",
         "scientific"
@@ -578,7 +577,6 @@
     },
     "theExchangeOfDiscoveries": {
       "name": "The Exchange of Discoveries",
-      "small": true,
       "decks": [
         "commerce",
         "scientific"
@@ -686,7 +684,6 @@
     },
     "illuminatedTreatises": {
       "name": "Illuminated Treatises",
-      "small": true,
       "decks": [
         "scientific",
         "magisterial"
@@ -893,7 +890,6 @@
     },
     "theRoyalHousehold": {
       "name": "The Royal Household",
-      "small": true,
       "decks": [],
       "band": 0,
       "line": "none",
@@ -1576,7 +1572,6 @@
     },
     "theBarbarianFrontier": {
       "name": "The Barbarian Frontier",
-      "small": true,
       "decks": [
         "dominion",
         "expansionist"
@@ -1767,7 +1762,6 @@
     },
     "theSwordOfState": {
       "name": "The Sword of State",
-      "small": true,
       "decks": [
         "dominion",
         "magisterial"
@@ -1863,7 +1857,6 @@
     },
     "scientificTheAssay": {
       "name": "The Assay",
-      "small": true,
       "decks": [
         "expansionist",
         "scientific"
@@ -1912,7 +1905,6 @@
     },
     "scientificTheSoldierScholars": {
       "name": "The Soldier-Scholars",
-      "small": true,
       "decks": [
         "dominion",
         "scientific"
@@ -2059,7 +2051,6 @@
     },
     "thePriestAstronomers": {
       "name": "The Priest-Astronomers",
-      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -2236,7 +2227,6 @@
     },
     "theBlessedForges": {
       "name": "The Blessed Forges",
-      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -2483,7 +2473,6 @@
     },
     "theSutlers": {
       "name": "The Sutlers",
-      "small": true,
       "decks": [
         "dominion",
         "commerce"
@@ -2511,7 +2500,6 @@
     },
     "theArmyContractors": {
       "name": "The Army Contractors",
-      "small": true,
       "decks": [
         "dominion",
         "commerce"
@@ -2558,7 +2546,6 @@
     },
     "theGrainMerchants": {
       "name": "The Grain Merchants",
-      "small": true,
       "decks": [
         "expansionist",
         "commerce"
@@ -2675,7 +2662,6 @@
     },
     "thePatronsQuarter": {
       "name": "The Patrons' Quarter",
-      "small": true,
       "decks": [
         "commerce",
         "magisterial"
@@ -2887,7 +2873,6 @@
     },
     "theUniversityRoads": {
       "name": "The University Roads",
-      "small": true,
       "decks": [
         "commerce",
         "scientific"

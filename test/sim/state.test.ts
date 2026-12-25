@@ -708,7 +708,8 @@ describe("the research queue field", () => {
     // renames, and no building needs another (the rulings of 2026-12-21).
     // 288: a Reform opens the next tier, and the draft count no longer does.
     // 290: missions in towns. 291: independent towns. 292: friendship and alliances.
-    expect(SCHEMA_VERSION).toBe(292);
+    // 293: the deck rework of Tiers 0 to II.
+    expect(SCHEMA_VERSION).toBe(293);
   });
 });
 

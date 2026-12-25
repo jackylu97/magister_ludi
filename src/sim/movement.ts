@@ -84,7 +84,13 @@ import type { GameState, Unit } from './state';
 // A **function-level edge**, the documented kind: nothing here is called at load
 // time, and the alternative — this file deciding what a landing is worth — would
 // be a second evaluator of a card.
-import { lawReadsTrenches, siegeProductionBlockInForce, upkeepAsksWhere } from './statecraft/evaluator';
+import {
+  cardBehaviorRule,
+  lawReadsTrenches,
+  siegeProductionBlockInForce,
+  townBesideUnit,
+  upkeepAsksWhere,
+} from './statecraft/evaluator';
 import { isWaterTerrain } from './terrainData';
 import { isCombatant, unitDef } from './unitData';
 import { type CityGateReadings, bumpCityGate, bumpEconomy, restoreAfterCityGate } from './slate';
@@ -171,6 +177,10 @@ interface AdvanceResult {
  *      can ask about the Opus before it reaches the front of a queue, so the test is
  *      the rule and not the queue.
  *
+ *   6. **A soldier steps in, beside or away from a town of its own, and its owner
+ *      holds The Akritai** (`garrisonFromBeside`), which counts the units beside a
+ *      town as its garrison (`townBesideUnit`).
+ *
  * What would make this wrong is a new reader of a piece's position under
  * `explainCity`, `explainEmpireLines` or the meters. `POSITION_READERS` in
  * `test/sim/slateRegister.test.ts` lists the readers and fails when a new one
@@ -191,6 +201,11 @@ function stepIsSeen(
   if (wasHome !== isHome && upkeepAsksWhere(state, unit, 'border')) return true;
   if (blockades(state, unit)) return true;
   if (soldier && siegeProductionBlockInForce(state)) return true;
+  if (soldier && cardBehaviorRule(state, unit.ownerId, 'garrisonFromBeside')) {
+    const owner = unit.ownerId;
+    if (townBesideUnit(state, { ownerId: owner, col: from.col, row: from.row })) return true;
+    if (townBesideUnit(state, { ownerId: owner, col: to.col, row: to.row })) return true;
+  }
   const town = left ?? entered;
   if (town && (soldier || def.greatWork === true || upkeepAsksWhere(state, unit, 'gate'))) {
     if (left && entered) return true;

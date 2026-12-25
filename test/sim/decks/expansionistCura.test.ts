@@ -330,6 +330,7 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
   'cardImpact.ts › boardWithoutPieces': { reads: 3, why: 'one of a kind: the towns that hold the wonders set aside, and those towns without them' },
   'cities.ts › planQueueItem': { reads: 1, why: 'built: the build list drops a row the town has built' },
   'cities.ts › payGrants': { reads: 1, why: 'built: a completion grant skips a building the town has built' },
+  'cities.ts › realiseItem': { reads: 1, why: 'built: whether another town of the seat already holds this kind' },
   'combat.ts › applyCombat': { reads: 2, why: 'one of a kind: the wonders a captured town holds' },
   'combat.ts › captureCity': { reads: 1, why: 'one of a kind: the wonders a capture counts' },
   // Bot batch BP7: a wonder whose holder has more chairs (The Forbidden City).
@@ -385,6 +386,7 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
     why: 'built: The New Exchange offers a second copy only of a building the town built',
   },
   'statecraft/evaluator.ts › townShelf': { reads: 1, why: 'reading' },
+  'statecraft/evaluator.ts › wondersForCards': { reads: 1, why: 'one of a kind: the wonders in one town, for the cards' },
   // The Colonial Charters (the Expansionist build of 2026-12-18) copy the public
   // works the capital built. A building a card grants the capital is no stone
   // to copy.
@@ -416,7 +418,9 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
  */
 const MOVED_READERS: Record<string, string> = {
   'religion.ts › riteDurationLines': 'duration bonuses from buildings the town holds',
+  'statecraft/evaluator.ts › heldKindCount': 'whether a town holds a kind, for The New Rome',
   'statecraft/evaluator.ts › groundFactsFor': 'the town beside this hex holds the specified building',
+  'statecraft/evaluator.ts › combatConditionHolds': 'whether the town that owns this hex holds the building (the Bastion)',
   'arrival.ts › arriveOnTile': 'the herds a town keeps (`buildingRestoresMovementOn`)',
   'cities.ts › explainGrowthPercent': 'the water (`cityIsWatered`)',
   'cities.ts › explainTilePurchase': 'the local gold buying power from the Assay House',

@@ -91,7 +91,7 @@
  * `test/ui/tilePriceTags.test.ts` pins its dress).
  */
 
-import { type TileOffer, purchasableTiles } from '../sim/cities';
+import { type TileCurrency, type TileOffer, purchasableTiles } from '../sim/cities';
 import type { Game } from '../sim/game';
 import type { City } from '../sim/state';
 import type { MapView } from './mapView';
@@ -194,6 +194,8 @@ interface TilePriceTagsOptions {
   getCity: () => City | null;
   /** Whether Buy Tiles mode is up. Nothing is drawn while it is not. */
   isActive: () => boolean;
+  /** The bank the mode spends. Absent means gold. */
+  getBank?: () => TileCurrency;
   /** Called when the player clicks an affordable tag. */
   onBuy: (cell: { col: number; row: number }) => void;
 }
@@ -359,9 +361,9 @@ export function createMapPlates(options: MapPlatesOptions): MapPlates {
  * `priceLook` from the tile gate's own answers, the refusal and the shortfall
  * (`tilePurchaseGate`), so "short" is never recognised by its words.
  */
-export function tilePlateLook(offer: TileOffer): PriceLook {
+export function tilePlateLook(offer: TileOffer, bank: TileCurrency = 'gold'): PriceLook {
   return priceLook({
-    bank: 'gold',
+    bank,
     price: offer.price,
     refusal: offer.error,
     shortfall: offer.shortfall,
@@ -384,19 +386,20 @@ export function createTilePriceTags(options: TilePriceTagsOptions): TilePriceTag
     getPlates: () => {
       const city = getCity();
       if (!isActive() || !city) return [];
-      return purchasableTiles(getGame().state, city).map((offer): MapPlate => {
-        const look = tilePlateLook(offer);
+      const bank = options.getBank?.() ?? 'gold';
+      return purchasableTiles(getGame().state, city, bank).map((offer): MapPlate => {
+        const look = tilePlateLook(offer, bank);
         // The coin then the figure. The mark leads here where the city panel's
         // price trails, because that cell sits in a column and this one is a
         // plate with nothing around it — leading with the coin is what says
         // "money" before it says "sixty". A hex refused for anything but the
         // treasury shows a dash, because its price would buy nothing.
-        const price = `${YIELD_GLYPH.gold} ${offer.price}`;
+        const price = `${YIELD_GLYPH[bank]} ${offer.price}`;
         return {
           col: offer.col,
           row: offer.row,
           text: look.look === 'none' ? '—' : price,
-          spoken: look.look === 'buy' ? `Buy this tile for ${offer.price} gold` : offer.error ?? '',
+          spoken: look.look === 'buy' ? `Buy this tile for ${offer.price} ${bank}` : offer.error ?? '',
           disabled: look.look !== 'buy',
           ...(look.look === 'short' ? { need: look.need } : {}),
         };

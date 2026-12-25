@@ -231,6 +231,13 @@ const RETIRED_DECK_DOCTRINES: readonly DoctrineId[] = [
   'theContentedCity' as DoctrineId,
   'theCuratorOfWaters' as DoctrineId,
   'humanSacrifice' as DoctrineId,
+  // Retired by the deck rework of 2026-12-24.
+  'theHippodamianPlan' as DoctrineId,
+  'theCitizenPhalanx' as DoctrineId,
+  'centurions' as DoctrineId,
+  'theCapitularyOfHerstal' as DoctrineId,
+  'magisterialTheSteleofDeeds' as DoctrineId,
+  'theBarmakids' as DoctrineId,
 ];
 
 describe('the schema, as landed', () => {

@@ -111,7 +111,7 @@ import type { Band } from '../sim/statecraftData';
 import { BAND_NUMERAL } from './deckBadges';
 import { availableTechs, researchPlan } from '../sim/tech';
 import { type TechId, UNIT_UNLOCK_TECH, techDef } from '../sim/techData';
-import { routeSlots, usedRouteSlots } from '../sim/trade';
+import { routeSlots, runningRoutes } from '../sim/trade';
 import { UNIT_TYPE_IDS, type UnitTypeId, caravanTypeId, unitDef } from '../sim/unitData';
 
 import { element, requireElement } from './dom';
@@ -508,7 +508,7 @@ export function faithDoorGate(state: GameState, playerId: number, reading?: Next
 export function routesDoorGate(state: GameState, playerId: number): DoorGate | null {
   const player = playerById(state, playerId);
   if (player === undefined) return null;
-  if (routeSlots(state, playerId) > 0 || usedRouteSlots(state, playerId) > 0) return null;
+  if (routeSlots(state, playerId) > 0 || runningRoutes(state, playerId) > 0) return null;
   const caravan = caravanTypeId();
   const tech = caravan === null ? undefined : UNIT_UNLOCK_TECH.get(caravan);
   if (tech === undefined || player.techsResearched.includes(tech)) return null;

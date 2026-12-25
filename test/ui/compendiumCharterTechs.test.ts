@@ -18,7 +18,7 @@
  *   - every building and improvement it opens, and its charter card, link to
  *     the page, and the describer marks the technology on the card;
  *   - the Mouseion prints its cost premium as its own line;
- *   - the Aqueduct names Surveying as its early way in;
+ *   - the Aqueduct names Engineering alone;
  *   - the Qanat says what its row field does (Niter Beds went in batch DS6).
  */
 
@@ -29,7 +29,7 @@ import { buildingProductionCost, explainBuildingCost } from '../../src/sim/citie
 import { IMPROVEMENT_IDS, improvementDef } from '../../src/sim/improvementData';
 import { playerById } from '../../src/sim/state';
 import { describeCard, describeTraitLines } from '../../src/sim/statecraft';
-import { ORDER_IDS, type OrderId, orderDef } from '../../src/sim/statecraftData';
+import { ORDER_IDS, type OrderId, SMALL_SET_ORDER_IDS, orderDef } from '../../src/sim/statecraftData';
 import { explainTechCost, foldTechCost } from '../../src/sim/tech';
 import { CHARTER_TECH_IDS, type TechId, techDef } from '../../src/sim/techData';
 import { techGifts } from '../../src/sim/techUnlocks';
@@ -59,18 +59,27 @@ function rowOf(entry: CompendiumEntry, label: string): string | undefined {
   return entry.rows.find((row) => row.label === label)?.figures;
 }
 
+/** Whether the book has a page for this card. */
+function hasPage(card: OrderId): boolean {
+  return ORDER_IDS.includes(card);
+}
+
 /** The one live charter that names this technology, read off the card rows. */
 function charterOf(tech: TechId): OrderId {
-  const found = ORDER_IDS.filter(
+  const found = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].filter(
     (id) => orderDef(id).retired !== true && orderDef(id).charter?.unlocks.tech === tech,
   );
   expect(found, tech).toHaveLength(1);
   return found[0]!;
 }
 
-/** `[[order:<id>|<name>]]`, the mark to a charter card's page. */
+/**
+ * `[[order:<id>|<name>]]`, the mark to a charter card's page. A card of the
+ * small set has no page in the book, so its name stands plain.
+ */
 function charterMark(tech: TechId): string {
   const charter = charterOf(tech);
+  if (!hasPage(charter)) return orderDef(charter).name;
   return `[[order:${charter}|${orderDef(charter).name}]]`;
 }
 
@@ -83,7 +92,7 @@ function openingOf(entry: CompendiumEntry): string {
 
 describe('a charter technology’s page', () => {
   it('exists for each charter technology, after the tree, under one heading', () => {
-    expect(CHARTER_TECH_IDS).toHaveLength(18);
+    expect(CHARTER_TECH_IDS).toHaveLength(22);
     for (const tech of CHARTER_TECH_IDS) {
       const def = techDef(tech);
       const entry = entryOf(compendiumId('tech', tech));
@@ -108,7 +117,7 @@ describe('a charter technology’s page', () => {
         `Opened by drafting ${charterMark(tech)}. Only an empire that holds that charter may research it.`,
       );
       expect(first.note, tech).toBeUndefined();
-      expect(ids.has(compendiumId('order', charterOf(tech))), tech).toBe(true);
+      expect(ids.has(compendiumId('order', charterOf(tech))), tech).toBe(hasPage(charterOf(tech)));
     }
   });
 
@@ -222,8 +231,8 @@ describe('the pages that name a charter technology link to it', () => {
         linked += 1;
       }
     }
-    // Ten city buildings and three improvements now open through a charter technology.
-    expect(linked).toBe(11);
+    // The Palaestra, the House of Measures and the Bastion joined on 2026-12-24.
+    expect(linked).toBe(14);
   });
 
   it('on its charter card, in the describer’s words, after the Charter keyword', () => {
@@ -236,17 +245,18 @@ describe('the pages that name a charter technology link to it', () => {
       // takes no chair, so the book's old charter note is gone.
       expect(describeCard(charter)[0]!.text, charter).toBe('[[concept:charter|Charter]]');
       expect(describeCard(charter)[1]!.text, charter).toBe(`opens ${mark} for you to research`);
+      // A small-set card has no page in the book.
+      if (!hasPage(charter)) continue;
       const entry = entryOf(compendiumId('order', charter));
       expect(entry.clauses.some((clause) => clause.text === `opens ${mark} for you to research`), charter).toBe(true);
       expect(entry.clauses.some((clause) => clause.text.startsWith('A charter:')), charter).toBe(false);
     }
   });
 
-  it('on the Aqueduct, as the early way in after Engineering', () => {
+  it('on the Aqueduct, by Engineering alone since Surveying lost it', () => {
     const entry = entryOf(compendiumId('building', 'aqueduct'));
     expect(openingOf(entry)).toBe(
-      'Unlocked by researching [[tech:engineering|Engineering]], or earlier by researching ' +
-        `[[tech:surveying|Surveying]], a charter technology that only an empire holding ${charterMark('surveying')} may research.`,
+      'Unlocked by researching [[tech:engineering|Engineering]].',
     );
     // A technology once known is never lost, so the page carries no sentence
     // about a card leaving its chair.

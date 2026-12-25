@@ -96,7 +96,7 @@ import { seatPeople } from './leaderData';
 // so a greyed row says what would ungrey it.
 import { ABILITY_TECH, techDef, techsGrant } from './techData';
 import { type Cell, canStopOn, moveProfile } from './pathfind';
-import { getTileAt, tileIndex, tileNeighbors } from './map';
+import { clearFaithBought, getTileAt, tileIndex, tileNeighbors } from './map';
 import type { Tile } from './map';
 import { type RouteEndReport, cancelRoutesAt, cancelRoutesBetween, routesBetween } from './trade';
 import { isCivilian, unitDef } from './unitData';
@@ -1445,6 +1445,8 @@ export function razeCityAt(
   for (let index = 0; index < state.tileOwner.length; index++) {
     if (state.tileOwner[index] !== city.id) continue;
     state.tileOwner[index] = null;
+    // Nobody holds it now, so it is no longer a hex an empire bought (The Temenos).
+    clearFaithBought(state.map.tiles[index]!);
     tilesReleased += 1;
   }
   const report: RazeReport = {

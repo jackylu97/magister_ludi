@@ -73,7 +73,6 @@
     },
     "bloodBrothers": {
       "name": "Blood Brothers",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -171,7 +170,6 @@
     },
     "theGrainTribute": {
       "name": "The Grain Tribute",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -192,7 +190,6 @@
     },
     "theBardsPraise": {
       "name": "The Bards' Praise",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -216,7 +213,6 @@
     },
     "theOutriders": {
       "name": "The Outriders",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -240,7 +236,6 @@
     },
     "theCapturedArms": {
       "name": "The Captured Arms",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -324,7 +319,6 @@
     },
     "dominionTheQuartermasters": {
       "name": "The Quartermasters",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -349,7 +343,6 @@
     },
     "theWarHallSchools": {
       "name": "Honours of the Legion",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -382,7 +375,6 @@
     },
     "thePacifiedMarches": {
       "name": "The Pacified Marches",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -686,7 +678,6 @@
     },
     "conqueredArchives": {
       "name": "Conquered Archives",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -905,7 +896,6 @@
     },
     "dominionTakeTheCity": {
       "name": "Commission: Take the City",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2209,7 +2199,6 @@
     },
     "dominionTheVerSacrum": {
       "name": "The Ver Sacrum",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2256,7 +2245,6 @@
     },
     "dominionTheFieldOfMars": {
       "name": "The Field of Mars",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2355,7 +2343,6 @@
     },
     "dominionTheFoederati": {
       "name": "The Foederati",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2582,7 +2569,6 @@
     },
     "theVictorsWorks": {
       "name": "The Victor's Works",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2943,7 +2929,8 @@
           "amount": 1,
           "rank": "elite"
         }
-      ]
+      ],
+      "retired": true
     },
     "thePlunderEconomy": {
       "name": "The Plunder Economy",
@@ -3103,7 +3090,84 @@
         }
       ],
       "text": "Towns of three or more citizens may spend a citizen to raise a melee unit. It costs no upkeep.",
-      "flavor": "The town kept a shield for each household."
+      "flavor": "The town kept a shield for each household.",
+      "retired": true
+    },
+    "theLegionWorkshops": {
+      "name": "The Legion Workshops",
+      "decks": [
+        "dominion"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "In winter the soldiers made tiles, and each tile carried the number of the legion.",
+      "text": "Each garrisoned unit gives its town production equal to a quarter of its strength.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "garrisonStrength",
+          "strengthShare": 4,
+          "to": "production",
+          "amount": 1
+        }
+      ],
+      "note": "The strength is the combat strength on the unit's own sheet, before any bonus."
+    },
+    "theCursusHonorum": {
+      "name": "The Cursus Honorum",
+      "decks": [
+        "dominion"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "First the treasury, then the courts, then the army, and no step may be missed.",
+      "text": "Your Order hands hold a fourth card: a commission of your tier, if one is left.",
+      "effects": [
+        {
+          "kind": "offerRider",
+          "rule": "additionalCommission"
+        }
+      ],
+      "note": "With no commission of your tier left, the hand holds its usual cards."
+    },
+    "theMagistriMilitum": {
+      "name": "The Magistri Militum",
+      "decks": [
+        "dominion"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "The emperor stayed in the palace, and two masters of soldiers divided the frontier.",
+      "text": "Fulfilling a commission lets you choose a great general.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "commissionMet",
+          "grant": {
+            "greatPerson": "general"
+          }
+        }
+      ],
+      "note": "If you are already choosing a great person, this choice waits until you have answered."
+    },
+    "theAkritai": {
+      "name": "The Akritai",
+      "decks": [
+        "dominion"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "They farmed the pass in summer and watched it from the rocks in autumn.",
+      "text": "Your units within one hex of your town count as its garrison for your cards.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "garrisonFromBeside"
+        }
+      ],
+      "note": "A unit counts for one town: the one it stands in, or the nearest within one hex. Combat and capture do not change."
     }
   }
 }

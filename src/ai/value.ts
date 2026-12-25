@@ -148,6 +148,7 @@ import {
   lendableCopies,
   otherCarryingRoutes,
   ownedTiles,
+  projectBurstHere,
   projectCost,
   resourceCopies,
   spawnTileFor,
@@ -441,7 +442,8 @@ import {
   scalerShape,
   onDraftUnitCount,
 } from '../sim/statecraftData';
-import { type ProjectId, projectBurstFor, projectDef, projectRenownFor } from '../sim/projectData';
+import { courtOf } from '../sim/independents';
+import { PROJECT_IDS, type ProjectId, isGreatWorkProject, projectBurstFor, projectDef, projectRenownFor } from '../sim/projectData';
 // `citiesOf` is the one town walk every evaluator uses (CLAUDE.md) and batch
 // X2's scope reading is asked over it, so the import is no longer type-only.
 import {
@@ -1662,7 +1664,7 @@ export function explainProjectRow(id: ProjectId, ctx: ValueContext, city?: City)
   if (projectDef(id).greatWork === true) return appraise([]);
   const cost = projectCost(ctx.state, ctx.playerId, id);
   const terms: ValueTerm[] = [];
-  const burst = projectBurstFor(id, cost);
+  const burst = projectBurstHere(ctx.state, ctx.playerId, id, cost);
   if (burst !== null && burst.amount !== 0) {
     terms.push(nest(`${burst.amount} ${burst.yield} at once`, explainLump({ [burst.yield]: burst.amount }, ctx)));
   }
@@ -2480,9 +2482,15 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       // holds off its chairs, or the card it expects to draft, read through
       // `extraChairsWorth`. A chair closed (Scutage) keeps the old stand-in; a
       // Doctrine's stamp already holds what the closing costs.
-      const groups = effect.count === 'wonders'
-        ? Math.min(effect.max ?? Infinity, Math.floor(countProbe(ctx, 'wonders') / (effect.per ?? 1)))
-        : 1;
+      // A chair counted by alliances (The Heqin) is read as one when none is held yet:
+      // a seat with a friend can make one.
+      const held = effect.count === undefined ? 1 : countProbe(ctx, effect.count);
+      const groups = effect.count === undefined
+        ? 1
+        : Math.min(
+            effect.max ?? Infinity,
+            Math.floor((effect.count === 'alliances' ? Math.max(1, held) : held) / (effect.per ?? 1)),
+          );
       const extra = (effect.extra ?? 1) * groups;
       if (extra <= 0) return ctx.ai.score.unknownEffect * ctx.ai.score.nominalCount * extra;
       const sc = statecraftOf(ctx.state, ctx.playerId);
@@ -2597,6 +2605,8 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
             if (effect.on !== 'building' && effect.on !== 'all' && effect.on !== 'everyPurchase') continue;
             if (effect.buildingCategory && !isBuildingOfCategory(item.id, effect.buildingCategory)) continue;
             if (effect.buildingFilter && !buildingMatchesAge(item.id, ctx.age, effect.buildingFilter)) continue;
+          } else if (item.kind === 'project') {
+            if (effect.on !== 'everyPurchase') continue;
           } else if (effect.on === 'building' || !unitMatches(item.id, effect.class)) continue;
           eligible += want.worth;
         }
@@ -2941,12 +2951,21 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     // --- Commerce batches T3 to T6 (knobs in `score.commerce`, batch T9) -----
     case 'homeRoutesPayOrigin': // The Return Leg
       return returnLegWorth(ctx);
+    // The Grand Canal: one more running route for each town, once the seat has two
+    // towns to join.
+    case 'firstDomesticRouteFree': {
+      if (ctx.cities < 2) return 0;
+      const slot = routeSlotTerm(ctx.cities, ctx);
+      return slot === null ? stand : slot.value;
+    }
     case 'postsWaiveRouteRange': // The Admiralty of Trade
       return postRangeWorth(ctx);
     // The Capitulations. An Order carrying it is read by the marginal reading
     // instead (`foldReadEngine`).
     case 'postsLendLuxuries':
       return postLoansWorth(ctx);
+    case 'postsHoldEveryLuxury': // The Sogdian Colonies
+      return postLoansWorth(ctx, true);
     case 'buysOnCredit': // Letters of Credit, The Trapezitai
       return creditWorth(creditOfRow(ctx.state, ctx.playerId, effect), ctx);
     case 'routesCarrySurplus': // batch DT18, The Grand Canal
@@ -3111,6 +3130,16 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'faithfulTownsCountAsConnected':
     case 'capturedCountAsFounded':
     case 'widerReach':
+    // The deck rework of 2026-12-24, not priced yet.
+    case 'firstEnvoyCountsTwice':
+    case 'patronTownsSendUnits':
+    case 'campsOnMap':
+    case 'worksAreWonders':
+    case 'actsHoldScholarProject':
+    case 'faithBuysHexes':
+    case 'goldBuysProject':
+    case 'capitalCultureBuildingsCountTwice':
+    case 'garrisonFromBeside':
     // The rules of the Expansionist build of 2026-12-18, not priced yet.
     case 'secondUniqueImprovements':
     case 'townsCountTwice':
@@ -3501,6 +3530,16 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       // Dominion batch D6. A war ends about as often as one is fought, so a
       // peace is read at the declaration's rate (bot batch BP4).
       return warIntent(ctx) / horizon;
+    case 'projectHeld':
+      return projectHeldRate(ctx);
+    case 'questCompleted': {
+      // **Quests finished over turns played**, and the quests open to the seat
+      // now, each read as one finished over the horizon.
+      const open = (ctx.state.independents ?? []).filter(
+        (town) => courtOf(town, ctx.playerId)?.quest !== undefined,
+      ).length;
+      return Math.max((player?.questsCompleted ?? 0) / turns, open / horizon);
+    }
     case 'commissionMet':
       // Dominion batch D11, The Ovation. The rate at which this seat meets
       // commissions: its own record, with a cautious default (batch D16).
@@ -3584,6 +3623,10 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       }, 0);
       return charges / Math.max(1, ctx.ai.priorities.horizonTurns);
     }
+    case 'riteCompleted':
+      // A rite that a town keeps completes once in its ten turns, so the rate is
+      // the one it is started at.
+      return seasonRate(ctx);
     case 'faithSpent':
       // **Faith spent** (batch R1, The Pilgrim Staff). Faith is spent in many
       // small lumps, so the moment is read as one a turn, and its measure as
@@ -3710,11 +3753,12 @@ function scoreWindfallRider(
   // fifth of those moments. Read off the roster rather than as a constant, so a
   // sixth family the day a great admiral lands moves the discount with it.
   if (effect.family !== undefined) rate /= Math.max(1, FAMILIES.length);
+  if (effect.occasion === 'projectHeld' && effect.project !== undefined) rate = projectHeldRate(ctx, effect.project);
   // **A rite in a town of a kind** (Devotion batch DV9, The Psalter's devout
   // towns): the seasons are the realm's, and the rider pays on the share of
   // them started in a town its `inTown` admits. Unit completions use the
   // same city share, so a city-only copy is not priced as an empire-wide one.
-  if (effect.occasion === 'rite' || effect.occasion === 'unitCompletion') {
+  if (effect.occasion === 'rite' || effect.occasion === 'riteCompleted' || effect.occasion === 'unitCompletion') {
     rate *= riteTownShare(ctx, effect.inTown);
   }
   // **A work laid by a great person** (Magisterial batch MG9, The Landmark
@@ -3833,7 +3877,9 @@ function finishedRowRate(
   if (effect.buildingCategory !== undefined) test.buildingCategory = effect.buildingCategory;
   if (effect.empireBuilding !== undefined) test.empireBuilding = effect.empireBuilding;
   const tests = effect.anyOf ?? [test];
-  if (effect.anyOf === undefined && Object.keys(test).length === 0) return null;
+  // A rider on every kind of building (The Pythagorean Brotherhood) is still read by
+  // its kinds: a kind pays once.
+  if (effect.anyOf === undefined && effect.oncePerBuildingKind !== true && Object.keys(test).length === 0) return null;
   const memo = onContext(FINISHED_ROW_MEMO, ctx, () => new Map());
   const held = memo.get(effect);
   if (held !== undefined) return held;
@@ -4756,10 +4802,18 @@ function scoreAmplifier(
       // (section 6 of the city projects plan). Until that ruling an act paid
       // turns of the empire's income, and this read the gold rate.
       const fair = actProjectOf('merchant');
-      const burst = fair === null ? null : projectBurstFor(fair, projectCost(ctx.state, ctx.playerId, fair));
+      const burst = fair === null ? null : projectBurstHere(ctx.state, ctx.playerId, fair, projectCost(ctx.state, ctx.playerId, fair));
       const gold = burst === null ? 0 : burst.amount * citiesOf(ctx.state, ctx.playerId).length;
       return share * (people / boonTurns(ctx) + occasionForecastRate('greatPersonGained', ctx)) *
         gold * voiceWeight(ctx, 'gold');
+    }
+    case 'projectBurst': {
+      // **The share of the bursts the seat's towns will bank** (the deck rework
+      // of 2026-12-24): one burst at the seat's cost, times the pace it holds
+      // that project, times the share.
+      const id = effect.project;
+      const printed = id === undefined ? null : projectBurstFor(id, projectCost(ctx.state, ctx.playerId, id));
+      return printed === null ? 0 : share * printed.amount * projectHeldRate(ctx, id) * voiceWeight(ctx, printed.yield);
     }
     case 'greatPersonAct':
     case 'riteDuration':
@@ -5599,7 +5653,7 @@ function foldReadEngine(effect: CardEffect): boolean {
       // T9). Each foreign town holding the seat's paying post lends it a
       // luxury at the loan's share, and the happiness meter and the luxury yields
       // carry the loan, so the books see exactly what the rule adds. It is the luxury fold, read with the card and without.
-      return effect.rule === 'postsLendLuxuries';
+      return effect.rule === 'postsLendLuxuries' || effect.rule === 'postsHoldEveryLuxury';
     default:
       return false;
   }
@@ -6238,6 +6292,7 @@ function amplifierSight(target: Extract<CardEffect, { kind: 'effectAmplifier' }>
       return 'own';
     case 'triumphRenown':
     case 'greatPersonUses':
+    case 'projectBurst':
     case 'greatPersonAct':
     case 'riteDuration':
     case 'luxuryMineCopies':
@@ -6289,6 +6344,10 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'secondCapital':
     case 'homeRoutesPayOrigin':
     case 'postsLendLuxuries':
+    case 'postsHoldEveryLuxury':
+    case 'worksAreWonders':
+    case 'capitalCultureBuildingsCountTwice':
+    case 'garrisonFromBeside':
     case 'followerBeliefsPayAbroad':
     case 'collectionPays':
     // The rules of the Expansionist build of 2026-12-18 that change what the
@@ -6395,6 +6454,16 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'workMountains':
     case 'widerWaterReach':
     case 'widerReach':
+    // An envoy's worth is a patronage the books see one turn later, a client's
+    // unit is not a yield, and a camp seen is not one either.
+    case 'firstEnvoyCountsTwice':
+    case 'patronTownsSendUnits':
+    case 'campsOnMap':
+    // Acts and purchases the seat has still to make.
+    case 'actsHoldScholarProject':
+    case 'firstDomesticRouteFree':
+    case 'faithBuysHexes':
+    case 'goldBuysProject':
     // A second work in a town, and hammers paid by a levy or an engineer, come
     // later and only when the seat acts. The books cannot see them.
     case 'secondUniqueImprovements':
@@ -7628,7 +7697,8 @@ function goalHasFloor(goal: CommissionGoal): boolean {
     goal.minPopulation !== undefined ||
     goal.minTownsTaken !== undefined ||
     goal.rank !== undefined ||
-    goal.work !== undefined
+    goal.work !== undefined ||
+    goal.building !== undefined
   );
 }
 
@@ -7650,6 +7720,21 @@ function smoothedRate(record: number | null, fallback: number, ctx: ValueContext
 }
 
 const BUILDING_COMPLETION_PACE = new WeakMap<ValueContext, number>();
+
+/**
+ * **How often the seat's towns hold a city project**, for each turn (the deck
+ * rework of 2026-12-24). The projects finished over the turns played, or one for
+ * each town over the length of a project's effect when the board says less: any
+ * town may build one at any time, so a card that pays for them gives the seat a
+ * reason to. A named project is an even share of that pace.
+ */
+function projectHeldRate(ctx: ValueContext, id?: ProjectId): number {
+  const done = (ctx.state.players[ctx.playerId]?.projectsCompleted ?? 0) / Math.max(1, ctx.state.turn);
+  const ready = ctx.cities / (2 * Math.max(1, RULES.production.projects.effectTurns));
+  const pace = Math.max(done, ready * ctx.ai.score.commission.priorShare);
+  const kinds = PROJECT_IDS.filter((project) => !isGreatWorkProject(project)).length;
+  return id === undefined ? pace : pace / Math.max(1, kinds);
+}
 
 /** Use recent ordinary buildings as an estimate. The board keeps no lifetime count. */
 function ordinaryBuildingPace(ctx: ValueContext): number {
@@ -7687,6 +7772,7 @@ function occasionForecastRate(occasion: TallyOccasion, ctx: ValueContext): numbe
   // The Wonder of the Age): no record, but the towns raising a wonder or the
   // Opus now are its pace. See `wonderHammerRate`.
   if (occasion === 'wonderProduction') return Math.max(wonderHammerRate(ctx), fallback);
+  if (occasion === 'projectHeld') return Math.max(projectHeldRate(ctx), fallback);
   return smoothedRate(occasionRecord(occasion, ctx), fallback, ctx);
 }
 
@@ -7767,6 +7853,10 @@ function occasionRecord(occasion: TallyOccasion, ctx: ValueContext): number | nu
       return player.techsResearched.filter((id) => isTechId(id) && techDef(id).charter === true)
         .length;
     case 'buildingCompleted': return null;
+    // The projects finished. A project an act held is not in the record.
+    case 'projectHeld': return player.projectsCompleted ?? 0;
+    // The board keeps no count of discoveries claimed.
+    case 'discoveryClaimed': return null;
     case 'citizenSpent': return player.citizensLevied ?? 0;
     case 'commissionMet': return player.statecraft.commissionsFulfilled?.length ?? 0;
     case 'pillageTrader': return null;
@@ -8869,6 +8959,12 @@ function scientificBonusShare(
   effect: Extract<CardEffect, { kind: 'productionBonus' }>,
   ctx: ValueContext,
 ): number {
+  // The Grove of Academus: only the turns a town spends on that project.
+  if (effect.category === 'project') {
+    const cost = effect.project === undefined ? 0 : projectCost(ctx.state, ctx.playerId, effect.project);
+    const made = Math.max(1, ratesOf(ctx).productionPerTurn ?? 0);
+    return Math.min(1, (projectHeldRate(ctx, effect.project) * cost) / made);
+  }
   let share = 1;
   if (effect.aheadOfMet === true) share *= ctx.ai.score.scientific.aheadOfMet;
   return share * countedBonusShare(effect, ctx) * buildingBonusReach(effect, ctx);
@@ -10052,6 +10148,11 @@ function occasionMeasureForecast(
     const built = citiesOf(ctx.state, ctx.playerId).flatMap(city => city.buildings);
     return built.length ? built.reduce((sum, id) => sum + buildingProductionCost(id, ctx.state, ctx.playerId), 0) / built.length : 0;
   }
+  // Every ordinary project costs the same in one age, so any row answers.
+  if (occasion === 'projectHeld' && measure === 'projectCost') {
+    const any = PROJECT_IDS.find((id) => !isGreatWorkProject(id));
+    return any === undefined ? 0 : projectCost(ctx.state, ctx.playerId, any);
+  }
   if (occasion === 'death' && measure === 'unitCost') {
     const troops = ctx.state.units.filter((unit) => unit.ownerId === ctx.playerId && isCombatant(unitDef(unit.type)));
     if (troops.length === 0) return 0;
@@ -10405,9 +10506,10 @@ function postRangeWorth(ctx: ValueContext): number {
  * paying post lends the first kind it has opened that the seat does not hold,
  * as `luxuryLoans` walks them; each kind is priced at the loan's share of a
  * luxury's happiness (`rules.trade.importedLuxuryPercent`). A kind's yields are
- * left out, so it reads low.
+ * left out, so it reads low. With `every` a town lends all its kinds (The
+ * Sogdian Colonies).
  */
-function postLoansWorth(ctx: ValueContext): number {
+function postLoansWorth(ctx: ValueContext, every = false): number {
   const held = controlledResources(ctx.state, ctx.playerId, 'luxury');
   const claimed: ResourceId[] = [];
   let kinds = 0;
@@ -10418,7 +10520,7 @@ function postLoansWorth(ctx: ValueContext): number {
       if (held.includes(id) || claimed.includes(id)) continue;
       claimed.push(id);
       kinds += 1;
-      break;
+      if (!every) break;
     }
   }
   const share = Math.max(0, RULES.trade.importedLuxuryPercent) / 100;
@@ -13497,6 +13599,15 @@ function offerRiderWorth(effect: Extract<CardEffect, { kind: 'offerRider' }>, ct
       return expectedBestOrder(wider, score, rare) - expectedBestOrder(plain, score, rare);
     });
   }
+  if (effect.rule === 'additionalCommission') {
+    return handRuleWorth('additionalCommission', ctx, (player, score) => {
+      const plain = expectedHandBags(ctx.state, player, undefined, undefined, false);
+      const wider = expectedHandBags(ctx.state, player, undefined, undefined, true);
+      if (wider.length === plain.length) return 0;
+      const rare = cardRareWeight(ctx.state, player.id);
+      return expectedBestOrder(wider, score, rare) - expectedBestOrder(plain, score, rare);
+    });
+  }
   if (effect.rule === 'doubleScoutDiscovery') {
     const scout = ctx.state.units.some(unit => unit.ownerId === ctx.playerId && unitMatches(unit.type, { explores: true }));
     return scout ? occasionRate('discovery', ctx) * ctx.ai.score.unknownEffect : 0;
@@ -14076,7 +14187,7 @@ function explainHeldProject(
   if (project === null || towns.length === 0) return appraise([]);
   const name = projectDef(project).name;
   const terms: ValueTerm[] = [];
-  const burst = projectBurstFor(project, projectCost(state, player.id, project));
+  const burst = projectBurstHere(state, player.id, project, projectCost(state, player.id, project));
   if (burst !== null && burst.amount !== 0) {
     const total = burst.amount * towns.length;
     terms.push(

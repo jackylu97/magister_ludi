@@ -12,7 +12,7 @@ import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
  * The Seven Councils, The House of Worship and The Apostolic Camera, the last three.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
@@ -125,7 +125,9 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theHouseOfWorship', 3],
   ['theApostolicCamera', 4],
   ['theSevenCouncils', 2],
-  ['theCapitularyOfHerstal', 2],
+  ['theEanna', 1],
+  ['theInexhaustibleTreasury', 2],
+  ['theNestorianMissions', 2],
   ['thePatrimonyOfPeter', 2],
   ['theRibats', 2],
   ['theImarets', 3],
@@ -256,7 +258,15 @@ describe('Devotion’s rows', () => {
   });
 });
 
-describe('The Rites of Zhou', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Rites of Zhou, its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('theRitesOfZhou' as DoctrineId, [
+      { kind: 'pays', where: 'city', food: 2, scope: { test: 'keepingRite' } },
+      { kind: 'happiness', amount: 2, per: 'city', scope: { test: 'keepingRite' } },
+    ] as CardEffect[]));
+  });
+
   it('gives a town keeping a rite +2 food and +2 happiness, and no other town', () => {
     const state = bareState(24, 10);
     const keeping = town(state, 5, 5);
@@ -1138,8 +1148,9 @@ describe('The Capitulary of Herstal (batch DT8)', () => {
         { name: 'Bors', color: '#00a', isHuman: true, decks: ['dominion', 'expansionist'] },
       ],
     });
-    expect(doctrineBagFor(g.state, seat(g.state), 2)).toContain(CARD);
-    expect(doctrineBagFor(g.state, seat(g.state, 1), 2)).not.toContain(CARD);
+    // The deck rework of 2026-12-24 retired the row, so no offer deals it.
+    expect(doctrineDef(CARD as DoctrineId).retired).toBe(true);
+    expect(doctrineBagFor(g.state, seat(g.state), 2)).not.toContain(CARD);
   });
 
   it('prices the faith a season saves, and nothing for a realm that knows no rite', () => {

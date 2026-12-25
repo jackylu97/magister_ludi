@@ -7,7 +7,7 @@
    "id": null,
    "tier": "I common",
    "type": "Military",
-   "text": "Your caravans cannot be plundered, and your trade routes reach 4 hexes further.",
+   "text": "Your caravans cannot be plundered, and your trade routes reach 40% further.",
    "build": "trading posts. A utility card",
    "shape": "existing"
   },

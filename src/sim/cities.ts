@@ -100,7 +100,9 @@ import {
   type GameMap,
   type Tile,
   getTileAt,
+  clearFaithBought,
   mapRange,
+  markFaithBought,
   markHex,
   neighborTiles,
   offsetToAxial,
@@ -210,7 +212,7 @@ import {
 // Dominion batch D8, from the evaluator for the same reason: the rule that
 // stops an empire founding cities (The Soldiers' Share), and the law's
 // percentages on a unit's cost (The Servian Reforms).
-import { cardBehaviorRule, cardLevyAftermaths, cardRangedRule, cardUnitCostLines, cityScopeAdmits, connectedTownsInRange } from './statecraft/evaluator';
+import { cardBehaviorRule, cardLevyAftermaths, cardProjectBurstPercent, cardRangedRule, cardUnitCostLines, cityScopeAdmits, connectedTownsInRange } from './statecraft/evaluator';
 import { lawIsCut } from './statecraft/evaluator';
 // The New Exchange: may this town raise a second copy of a building.
 import { secondBuildingCopyOpen } from './statecraft/evaluator';
@@ -253,6 +255,7 @@ import {
   reaimProduction,
   realPlayers,
   shrinkFollowers,
+  buyWithFaith,
   buyWithGold,
   tileOwnerField,
   unitById,
@@ -1799,6 +1802,8 @@ export function seizeTile(state: GameState, city: City, tile: Tile): City | null
   const from = cityById(state, holder);
   if (!from || from.ownerId === city.ownerId) return null;
   state.tileOwner[index] = city.id;
+  // The empire that bought it with faith no longer holds it (The Temenos).
+  clearFaithBought(tile);
   from.lockedTiles = from.lockedTiles.filter((cell) => cell.col !== tile.col || cell.row !== tile.row);
   // The ground moved (batch M3, `slate.ts`), as `claimTile` says for a claim.
   bumpEconomy(state);
@@ -5709,29 +5714,27 @@ interface WonderRefund {
  * `refreshCityDerived`'s docblock): the effect pays yields for each citizen,
  * and a grown town has a citizen to place.
  */
-function completeProject(state: GameState, city: City, id: ProjectId, cost: number): ProjectCompletionReport {
+export function completeProject(
+  state: GameState,
+  city: City,
+  id: ProjectId,
+  cost: number,
+  /** False for a project that was bought (The Choregia): no production settlement is running. */
+  settling = true,
+): ProjectCompletionReport {
   const def = projectDef(id);
   const expiresTurn = stampProjectEffect(state, city, id);
-  const burst = projectBurstFor(id, cost);
+  const burst = projectBurstHere(state, city.ownerId, id, cost);
   const renown = projectRenownFor(id, cost, RULES.production.projects.renownShare);
   const builder = playerById(state, city.ownerId);
   if (builder) builder.projectsCompleted = (builder.projectsCompleted ?? 0) + 1;
-  if (burst !== null) bankProjectBurst(state, city, burst, true);
+  if (burst !== null) bankProjectBurst(state, city, burst, settling);
   const player = playerById(state, city.ownerId);
   if (player && renown.amount !== 0) {
     settleRenownWindfall(state, player, [{ family: renown.family, amount: renown.amount }]);
   }
   refreshCityDerived(state, city);
-  // **The place a later build announces "a project completed".** Cards do not
-  // read projects yet (the build list of 2026-12-20). The Magisterial rework
-  // will add cards that read "completing a city project" and "a town holding a
-  // festival". The first is paid here, after the effect, the burst and the
-  // renown, as a new windfall occasion through `windfallPayout` and
-  // `payWindfallGrants` (`payCompletionRiders` is the pattern). The second
-  // reads the town's `City.timed` entries that name the project. No occasion
-  // is declared yet, because a declared shape that no card reads fails the
-  // register test. A project a great person's act holds (`holdProject`) is not
-  // a completion and does not pass here.
+  announceProjectHeld(state, city, id, cost, true);
   return {
     cityId: city.id,
     cityName: city.name,
@@ -5749,8 +5752,8 @@ function completeProject(state: GameState, city: City, id: ProjectId, cost: numb
  * **A great person's act holds a city project in one town** (section 6 of
  * `docs/plans/city-projects-2026-12-20.md`): the town gets the project's
  * burst and its ten-turn effect, and no renown. Not a completion: nothing
- * leaves a queue, and the place a later build announces a completion
- * (`completeProject`) is not reached.
+ * leaves a queue. The town has held the project, though, so the cards that
+ * read that moment are paid (`announceProjectHeld`).
  *
  * `cost` is the owner's cost by age, read once by the act before its first
  * town (`actHolding`), so a burst that finishes a technology does not change
@@ -5776,11 +5779,10 @@ export function holdProject(
 ): { report: ProjectCompletionReport; learnt: string[] } {
   const def = projectDef(id);
   const expiresTurn = stampProjectEffect(state, city, id);
-  const printed = projectBurstFor(id, cost);
-  const burst =
-    printed === null ? null : { yield: printed.yield, amount: Math.floor((printed.amount * (100 + boost)) / 100) };
+  const burst = projectBurstHere(state, city.ownerId, id, cost, boost);
   const learnt = burst === null ? [] : bankProjectBurst(state, city, burst, false);
   refreshCityDerived(state, city);
+  announceProjectHeld(state, city, id, cost, false);
   return {
     report: {
       cityId: city.id,
@@ -5795,6 +5797,62 @@ export function holdProject(
     },
     learnt,
   };
+}
+
+/**
+ * **What a city project's burst pays this empire**, with the cards that raise
+ * it folded in (`cardProjectBurstPercent`: The Disputations, The Chorus
+ * Trainers). `boost` is the share a card adds to a great person's act. The two
+ * shares are added and applied once, rounded down. The one figure the bank, the
+ * act's preview, the city panel and the bots read. The ten-turn effect is not
+ * part of it.
+ */
+export function projectBurstHere(
+  state: GameState,
+  playerId: number,
+  id: ProjectId,
+  cost: number,
+  boost = 0,
+): { yield: ProjectYield; amount: number } | null {
+  const printed = projectBurstFor(id, cost);
+  if (printed === null) return null;
+  const share = 100 + boost + cardProjectBurstPercent(state, playerId, id);
+  return share === 100 ? printed : { yield: printed.yield, amount: Math.floor((printed.amount * share) / 100) };
+}
+
+/**
+ * **A town has held a city project** (the deck rework of 2026-12-24): it
+ * finished one, or a great person's act held one there. The one announcement,
+ * so each town an act reaches is one moment.
+ *
+ * The tally comes first, so a card that grows on the moment has grown before a
+ * rider pays. Food a rider pays grows the town. Production waits for the next
+ * settlement when the project was finished by production, for
+ * `payCompletionRiders`' reason.
+ */
+function announceProjectHeld(
+  state: GameState,
+  city: City,
+  id: ProjectId,
+  cost: number,
+  insideProduction: boolean,
+): void {
+  const player = playerById(state, city.ownerId);
+  if (!player) return;
+  const at = { col: city.col, row: city.row };
+  recordScalingOccasion(state, player.id, 'projectHeld', 1, { project: id, cityId: city.id });
+  const payout = windfallPayout(state, player.id, 'projectHeld', 0, 0, {
+    project: id,
+    projectCost: cost,
+    population: city.population,
+    townId: city.id,
+    hex: at,
+  });
+  if (windfallPayoutIsEmpty(payout)) return;
+  for (const paid of payWindfallGrants(state, player, payout, at)) {
+    if (!settleGrowthWindfall(state, paid) && !insideProduction) settleProductionWindfall(state, paid);
+  }
+  settleCultureWindfall(state, player);
 }
 
 /**
@@ -6232,7 +6290,7 @@ export function realiseItem(
       added && (options.fromProduction || options.bought !== undefined) &&
       !isWonder(item.id) && buildingDef(item.id).endsTheGame !== true
     ) {
-      recordScalingOccasion(state, city.ownerId, 'buildingCompleted');
+      recordScalingOccasion(state, city.ownerId, 'buildingCompleted', 1, { building: item.id });
     }
     // **The law changed under this very call** (batch E3a). A wonder is the
     // fifth source of `liveEffects`, the stones go up before the grants below
@@ -6299,10 +6357,15 @@ export function realiseItem(
     if (markFirst(state, city.ownerId, 'buildingInCity', firstKey(city.id, item.id)) && built) {
       firsts.push('buildingInCity');
     }
-    const firstBuildingKind = markFirst(state, city.ownerId, 'buildingKind', item.id);
-    if (firstBuildingKind && built) {
+    const newKind = markFirst(state, city.ownerId, 'buildingKind', item.id);
+    if (newKind && built) {
       firsts.push('buildingKind');
     }
+    // "The first time you complete each different building" (The Pythagorean
+    // Brotherhood, The Academy of Gondishapur): not a kind another town already
+    // holds, because a captured building is not in the ledger.
+    const firstBuildingKind =
+      newKind && !citiesOf(state, city.ownerId).some((town) => town.id !== city.id && town.buildings.includes(item.id));
     // **A public work finished** (Expansionist batch E11, The Aediles; the
     // triage's reading 29). Here, beside the unit tallies below, so a public
     // work built, bought or granted counts the same. Asked of the row's own
@@ -7221,7 +7284,9 @@ export function payImmediateGrants(state: GameState, player: Player, id: CardId,
           ? (capital ? [capital] : [])
           : citiesOf(state, player.id).filter((town) => cityScopeAdmits(state, town, grant.toEveryTown, player.id));
         // Choose the type before the first unit claims any strategic resources.
-        const unit = grant.unit === 'bestMelee' ? bestMeleeFor(state, player.id) : grant.unit;
+        const unit = grant.unit === 'bestMelee' ? bestMeleeFor(state, player.id)
+          : grant.unit === 'bestRanged' ? bestOfClassFor(state, player.id, 'ranged')
+          : grant.unit;
         if (unit === null) break;
         const count = onDraftUnitCount(grant.count);
         for (const town of towns) {
@@ -8020,15 +8085,22 @@ export function tilePurchasePrice(
  * is deliberate where `bestExpansionTile` is not: culture creeps outward from
  * the town that made it, but a treasury is an empire's, and a hex wedged between
  * two of your towns is frontier by any honest reading of the map.
+ *
+ * `currency` is the bank that pays: gold, or faith under The Temenos
+ * (`faithBuysHexes`), at the same number. Every other clause is the same.
  */
 export function tilePurchaseError(
   state: GameState,
   playerId: number,
   cityId: number,
   cell: Cell,
+  currency: TileCurrency = 'gold',
 ): string | null {
-  return tilePurchaseGate(state, playerId, cityId, cell).refusal;
+  return tilePurchaseGate(state, playerId, cityId, cell, currency).refusal;
 }
+
+/** The banks a hex may be bought from. Faith needs The Temenos. */
+export type TileCurrency = 'gold' | 'faith';
 
 /** The tile purchase gate's two answers about one hex (`tilePurchaseGate`). */
 interface TilePurchaseGateAnswer {
@@ -8058,8 +8130,9 @@ export function tilePurchaseShortfall(
   playerId: number,
   cityId: number,
   cell: Cell,
+  currency: TileCurrency = 'gold',
 ): number | null {
-  return tilePurchaseGate(state, playerId, cityId, cell).shortfall;
+  return tilePurchaseGate(state, playerId, cityId, cell, currency).shortfall;
 }
 
 /**
@@ -8075,7 +8148,11 @@ export function tilePurchaseGate(
   playerId: number,
   cityId: number,
   cell: Cell,
+  currency: TileCurrency = 'gold',
 ): TilePurchaseGateAnswer {
+  if (currency === 'faith' && !cardActionRule(state, playerId, 'faithBuysHexes')) {
+    return { refusal: 'Hexes are bought with gold, not faith', shortfall: null };
+  }
   const town = tileTownClauses(state, playerId, cityId);
   if (typeof town === 'string') return { refusal: town, shortfall: null };
   const { player, city } = town;
@@ -8106,6 +8183,13 @@ export function tilePurchaseGate(
   if (frozen !== null) return { refusal: frozen, shortfall: null };
 
   const price = tilePurchasePrice(state, playerId, cityId, cell);
+  if (currency === 'faith') {
+    if (player.faithPool >= price) return { refusal: null, shortfall: null };
+    return {
+      refusal: `Costs ${price} faith; you have ${Math.floor(player.faithPool)}`,
+      shortfall: price - player.faithPool,
+    };
+  }
   // The treasury down to its floor, which Letters of Credit lowers (Commerce
   // batch T6, the triage's reading 25). `spendableGold` is the one helper the
   // three gold gates ask; without the card it is the treasury itself.
@@ -8211,7 +8295,7 @@ export interface TileOffer {
   shortfall: number | null;
 }
 
-export function purchasableTiles(state: GameState, city: City): TileOffer[] {
+export function purchasableTiles(state: GameState, city: City, currency: TileCurrency = 'gold'): TileOffer[] {
   const { map } = state;
   const owner = city.ownerId;
   const offers: TileOffer[] = [];
@@ -8230,7 +8314,7 @@ export function purchasableTiles(state: GameState, city: City): TileOffer[] {
     // Everything left is a real offer, so whatever the gate says is a reason
     // the *player* cannot take it today — an empty purse, or a frozen writ. One
     // pass gives the sentence and, for the purse, how much is missing.
-    const gate = tilePurchaseGate(state, owner, city.id, cell);
+    const gate = tilePurchaseGate(state, owner, city.id, cell, currency);
     offers.push({
       col: tile.col,
       row: tile.row,
@@ -8263,8 +8347,12 @@ export function purchasableTiles(state: GameState, city: City): TileOffer[] {
  * has just spent 95 gold on a wheat field should see the wheat in the panel
  * before the turn ends, not after it. `collectYields` re-assigns anyway and gets
  * the same answer.
+ *
+ * With faith (The Temenos) the hex also takes its mark (`Tile.boughtWithFaith`),
+ * which the card's own row pays on. The moments a purchase pays are the same, and
+ * each is told only the bank that paid.
  */
-export function purchaseTileAt(state: GameState, city: City, tile: Tile): void {
+export function purchaseTileAt(state: GameState, city: City, tile: Tile, currency: TileCurrency = 'gold'): void {
   const player = playerById(state, city.ownerId);
   if (!player) return;
   const price = tilePurchasePrice(state, player.id, city.id, { col: tile.col, row: tile.row });
@@ -8273,13 +8361,19 @@ export function purchaseTileAt(state: GameState, city: City, tile: Tile): void {
   // `spendGold` (`state.ts`) also announces the banks to the meters (batch M3).
   // A hex bought is a purchase with gold, so `buyWithGold` writes that moment
   // too (batch R1).
-  buyWithGold(state, player, price);
+  if (currency === 'faith') {
+    markFaithBought(tile);
+    buyWithFaith(state, player, price);
+  } else {
+    buyWithGold(state, player, price);
+  }
+  const paidWith = currency === 'faith' ? { faith: price } : { gold: price };
   player.tilesPurchased += 1;
   // The Wide Country's goal counts each hex bought while it is seated, with the
   // hexes outposts and cleared camps claim (Expansionist batch E4).
   recordScalingOccasion(state, player.id, 'hexClaimed');
   payClaimedHexes(state, city, 1, true);
-  payOccasionRiders(state, player, 'purchase', tile, { gold: price, hex: tile, townId: city.id });
+  payOccasionRiders(state, player, 'purchase', tile, { ...paidWith, hex: tile, townId: city.id });
   // Chartered Companies' survey. A rider on an occasion that has no figure of
   // its own, so the base is zero and only the grants are read.
   //
@@ -8287,7 +8381,7 @@ export function purchaseTileAt(state: GameState, city: City, tile: Tile): void {
   // carries the price that left the treasury and the hex that was bought, so
   // a rider can pay a share of the price and ask a tile test of the hex.
   const payout = windfallPayout(state, player.id, 'tilePurchase', 0, 0, {
-    gold: price,
+    ...paidWith,
     hex: { col: tile.col, row: tile.row },
   });
   // **A timed grant is a grant** (batch C4, Purchased Prosperity): the yield

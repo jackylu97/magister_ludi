@@ -1,8 +1,10 @@
-import { envoyEffects, patronages } from '../independents';
+import { envoyEffects, envoysIn, independentAt, patronages } from '../independents';
+import { missionIsOpen, missionsOf } from '../missions';
+import { alliancesHeld, pactsOf } from '../pacts';
 import { isIndependentId, independentDef } from '../independentData';
 import { addGreatWorkPoints } from '../greatWorkLedger';
 import { greatWorkOpen } from '../greatWorkGate';
-import { isProjectId, projectDef } from '../projectData';
+import { type ProjectId, isProjectId, projectDef } from '../projectData';
 import { isWorkBoonId, WORK_BOONS } from '../greatWorkData';
 import { wagerIncome } from '../wagerMilestoneData';
 /**
@@ -128,7 +130,7 @@ import {
 // `cityScopeAdmits` and nowhere at load time, and the alternative — a second
 // walk of `City.timed` here — would be two answers to one question, which is
 // exactly what the one-evaluator rule exists to prevent.
-import { type ChargeVerbName, cityRite } from '../religion';
+import { type ChargeVerbName, cityRite, explainPressure } from '../religion';
 // The same edge, one system over: `settleRenownWindfall` is the one place renown
 // is added, called from inside `payWindfallGrants` and never at load time.
 import { explainRenown, renownPerTurn, settleRenownWindfall } from '../renown';
@@ -1240,7 +1242,16 @@ function buildLiveEffects(state: GameState, playerId: number): LiveCardEffect[] 
   // **The independent towns** (`independents.ts`): what this seat's envoys pay,
   // then the bonus of each town it is patron of.
   if (state.independents !== undefined) {
-    list.push(...envoyEffects(state, playerId));
+    // The Proxenoi is read off the list built so far, because asking for the
+    // empire's rules here would build this list again.
+    const setAside = EFFECTS_SET_ASIDE.get(state)?.get(playerId);
+    const twice = list.some(
+      (entry) =>
+        entry.effect.kind === 'rule' &&
+        entry.effect.rule === 'firstEnvoyCountsTwice' &&
+        setAside?.(entry) !== true,
+    );
+    list.push(...envoyEffects(state, playerId, twice));
     for (const town of patronages(state, playerId)) {
       push(town.row, CLASS_WORD.patron, independentDef(town.row).effects);
     }
@@ -2685,8 +2696,11 @@ function buildingsOfCategoryIn(state: GameState, city: City, category: BuildingC
  *   doubling, so under The Arte di Calimala a route counts twice as well. The
  *   purchase rules do not see it (`atTheCounter`).
  * - `goldBuildingsCountTwice`: the gold count is doubled, after the pairing.
+ * - `capitalCultureBuildingsCountTwice` (The New Rome): the culture count is
+ *   doubled in the capital.
  */
 function countsAsBuildings(state: GameState, city: City, category: BuildingCategory | CityYieldKey, plain: number): number {
+  if (category === 'culture') return plain > 0 && cultureCountsTwiceIn(state, city) ? plain : 0;
   if (category !== 'gold' && category !== 'faith' && category !== 'science') return 0;
   const owner = city.ownerId;
   // A building that is already of the asked kind is in the plain count, so a
@@ -2708,6 +2722,24 @@ function countsAsBuildings(state: GameState, city: City, category: BuildingCateg
   }
   if (category === 'gold' && cardBehaviorRule(state, owner, 'goldBuildingsCountTwice')) extra += plain + extra;
   return extra;
+}
+
+/** **Does each culture building of this town count twice for its owner's cards?** The New Rome, in a capital. */
+function cultureCountsTwiceIn(state: GameState, city: City): boolean {
+  return (
+    cardBehaviorRule(state, city.ownerId, 'capitalCultureBuildingsCountTwice') &&
+    cardCapitalIds(state, city.ownerId).includes(city.id)
+  );
+}
+
+/**
+ * **How many of this named building a town counts for its owner's cards**: one
+ * if the town holds it, or two for a culture building in the capital under The
+ * New Rome. The `buildingsOfKind` count's reading.
+ */
+function heldKindCount(state: GameState, city: City, id: BuildingId): number {
+  if (!townHoldsBuilding(state, city, id)) return 0;
+  return isBuildingOfCategory(id, 'culture') && cultureCountsTwiceIn(state, city) ? 2 : 1;
 }
 
 /**
@@ -3013,7 +3045,11 @@ export function cityScopeAdmits(
       // `CountKind`'s `wonders` counts — so a card that counts a town's marvels
       // and a card that admits it for holding one read one shelf. A boolean, so
       // three marvels admit it once.
-      return city.buildings.some((id) => isWonder(id));
+      return (
+        city.buildings.some((id) => isWonder(id)) ||
+        // The Peregrini: a great person's work in the town's borders is a wonder for the cards.
+        (cardActionRule(state, city.ownerId, 'worksAreWonders') && realWorksHeld(state, city.ownerId, city) > 0)
+      );
     case 'hasEmpireBuilding': {
       // The marker and **not** `oneOfAKind`, which is that marker *or* a wonder:
       // the Opus declares itself an empire building and a marvel does not, and a
@@ -3079,6 +3115,10 @@ export function cityScopeAdmits(
       // The Fabricae (Dominion batch D2): the same sweep, and one of the units
       // in it holds the rank. An Elite holds Veteran too.
       return garrisonOf(state, city).some((unit) => holdsRank(unit, scope.rank));
+    case 'celebrating':
+      return townCelebrates(state, city, scope.project);
+    case 'patronTown':
+      return viewerId !== undefined && independentAt(state, city.id)?.patron === viewerId;
     case 'generalPresent':
       // The Bakufu (Dominion batch D4): a great general on the town's own hex.
       return generalPresent(state, city);
@@ -3390,6 +3430,10 @@ function scopeNote(scope?: CityScope): string | null {
       return 'a unit stationed there';
     case 'garrisonRank':
       return `${indefinite(rankName(scope.rank))} ${rankName(scope.rank)} or better stationed there`;
+    case 'celebrating':
+      return scope.project === undefined ? 'celebrating' : `celebrating ${projectDef(scope.project).name}`;
+    case 'patronTown':
+      return 'an independent town you are the patron of';
     case 'generalPresent':
       return 'a great general stationed there';
     case 'newest':
@@ -3853,11 +3897,11 @@ function rawCountOf(
       // a card that counts Aqueducts.
       const wanted = effect.building;
       if (wanted === undefined) return 0;
-      if (effect.within === 'city') return city && townHoldsBuilding(state, city, wanted) ? 1 : 0;
+      if (effect.within === 'city') return city ? heldKindCount(state, city, wanted) : 0;
       let total = 0;
       for (const town of state.cities) {
         if (town.ownerId !== playerId) continue;
-        if (townHoldsBuilding(state, town, wanted)) total += 1;
+        total += heldKindCount(state, town, wanted);
       }
       return total;
     }
@@ -3921,13 +3965,12 @@ function rawCountOf(
       // class the data already declares. `isWonder` is that class's one reading,
       // so the shelf a town is paid for and the shelf `wondersHeldBy` sweeps
       // cannot disagree.
+      // A building and a great person are not cards, so The Peregrini does not
+      // change what they count (the Pyramids count wonders alone).
+      const plainly = isBuildingId(card) || isGreatPersonId(card);
       if (effect.within === 'city') {
         if (!city) return 0;
-        let here = 0;
-        for (const id of city.buildings) {
-          if (isWonder(id)) here += 1;
-        }
-        return here;
+        return plainly ? city.buildings.filter(isWonder).length : wondersForCards(state, playerId, city);
       }
       // `wondersHeldBy` (`state.ts`) since batch H6 — `beadCount` asked the same
       // three loops for a feat and a count that disagreed with itself between a
@@ -3935,7 +3978,7 @@ function rawCountOf(
       // world, so the empire's own towns are the whole of the question, and a
       // captured wonder joins this count the turn the town changes hands (what a
       // wonder pays follows the stones).
-      return wondersHeldBy(state, playerId);
+      return plainly ? wondersHeldBy(state, playerId) : wondersForCards(state, playerId);
     }
     case 'revealedTiles': {
       // The seat's own monotone grid, counted whole. Anything above `HIDDEN`
@@ -3943,13 +3986,7 @@ function rawCountOf(
       // else in the game — the level is read as a number here rather than
       // through `isExploredBy` because the address is the index a sweep already
       // holds and there are four thousand of them.
-      const grid = state.visibility[playerId];
-      if (!grid) return 0;
-      let total = 0;
-      for (const level of grid) {
-        if (level > 0) total += 1;
-      }
-      return total;
+      return revealedTileCount(state, playerId);
     }
     case 'roadHexes': {
       // The **builder's** mark, read off the one field a road is written on
@@ -4144,6 +4181,12 @@ function rawCountOf(
         if (isFortification(id) || (effect.category !== undefined && isBuildingOfCategory(id, effect.category))) total += 1;
       }
       return total;
+    }
+    case 'mannedDefences': {
+      if (!city) return 0;
+      let walls = 0;
+      for (const id of townBuildings(state, city)) if (isFortification(id)) walls += 1;
+      return walls * garrisonOf(state, city).length;
     }
     case 'discoveredCamps': {
       // `visibleCamps`' sibling on the monotone grid: a camp on ground this seat
@@ -4662,10 +4705,51 @@ function rawCountOf(
       }
       return total;
     }
-    case 'townsInRange':
+    case 'townsInRange': {
       // The Daughter Towns. Each town counts as two under The Municipal Charters.
+      // `admits` narrows them (The Burghal Hidage: the garrisoned ones).
       if (!city) return 0;
-      return townsInRange(state, playerId, city, effect.range ?? 0).length * cardTownWeight(state, playerId);
+      const admits = effect.admits;
+      const near = townsInRange(state, playerId, city, effect.range ?? 0);
+      const counted = admits === undefined ? near : near.filter((town) => cityScopeAdmits(state, town, admits, playerId));
+      return counted.length * cardTownWeight(state, playerId);
+    }
+    case 'garrisonRanks': {
+      if (!city) return 0;
+      const counts = isOrderId(card) || isDoctrineId(card) || isGovernmentId(card);
+      return garrisonSum(state, city, (unit) =>
+        ranksHeld(unit) * (counts && cardBehaviorRuleFor(state, unit, 'doubleGarrisonBonus') ? 2 : 1));
+    }
+    case 'garrisonStrength': {
+      // The Legion Workshops: each unit's part is rounded down before the sum.
+      if (!city) return 0;
+      const share = Math.max(1, effect.strengthShare ?? 1);
+      const counts = isOrderId(card) || isDoctrineId(card) || isGovernmentId(card);
+      return garrisonSum(state, city, (unit) =>
+        Math.floor(unitDef(unit.type).combatStrength / share) *
+          (counts && cardBehaviorRuleFor(state, unit, 'doubleGarrisonBonus') ? 2 : 1));
+    }
+    case 'alliances':
+      return alliancesHeld(state, playerId);
+    case 'questsCompleted':
+      return Math.max(0, playerById(state, playerId)?.questsCompleted ?? 0);
+    case 'envoys': {
+      let total = 0;
+      for (const town of state.independents ?? []) total += envoysIn(state, town, playerId);
+      return total;
+    }
+    case 'friends':
+      return pactsOf(state, playerId).length;
+    case 'missionsAbroad': {
+      const towns: number[] = [];
+      for (const { city: town, mission } of missionsOf(state, playerId)) {
+        if (town.ownerId === playerId || !missionIsOpen(state, mission) || towns.includes(town.id)) continue;
+        towns.push(town.id);
+      }
+      return towns.length;
+    }
+    case 'pressureFelt':
+      return city ? pressureFelt(state, city, playerId) : 0;
     case 'buildingsInRange': {
       // The Ever-Normal Granaries: one for each other town in range that holds
       // the building, as `buildingsOfKind` counts one for each town.
@@ -4837,6 +4921,50 @@ function improvedResources(
   return total;
 }
 
+/**
+ * **Does this town hold the ten-turn effect of a city project?** The
+ * `celebrating` scope. The entries on `City.timed` name the project that hung
+ * them and carry an absolute end turn, so a finished project and one a great
+ * person's act held read the same.
+ */
+export function townCelebrates(state: GameState, city: City, project?: ProjectId): boolean {
+  return (city.timed ?? []).some(
+    (entry) =>
+      isProjectId(entry.card) &&
+      (project === undefined || entry.card === project) &&
+      state.turn < entry.expiresTurn,
+  );
+}
+
+/**
+ * **A figure of each unit in this town, added up**: its ranks for The
+ * Soldier-Scholars, and any other figure a later card asks of a garrison. One
+ * walk over the one garrison sweep.
+ */
+export function garrisonSum(state: GameState, city: City, figure: (unit: Unit) => number): number {
+  let total = 0;
+  for (const unit of garrisonOf(state, city)) total += figure(unit);
+  return total;
+}
+
+/**
+ * **The pressure this town feels this turn from the religions this empire
+ * holds** (Pentecost): the lines the tide itself banks (`explainPressure`),
+ * folded for those religions. Remembered on the economy clock, because the walk
+ * asks for every holy site and road and a town's yields are read often.
+ */
+function pressureFelt(state: GameState, city: City, playerId: number): number {
+  return slateMemo(state, 'economy', 'pressureFelt', `${city.id}:${city.ownerId}:${playerId}`, () => {
+    const held = heldReligions(state, playerId);
+    if (held.length === 0) return 0;
+    let total = 0;
+    for (const line of explainPressure(state, city)) {
+      if (held.some((religion) => religion.id === line.religion)) total += line.amount;
+    }
+    return Math.max(0, total);
+  });
+}
+
 /** The combat units standing in a city, in `state.units` order. */
 /**
  * Does a great general of this town's owner stand on the town's own hex? The
@@ -4866,6 +4994,18 @@ function generalPresent(state: GameState, city: City): boolean {
  * a town under a new owner. No caller may change the list; the return type says so.
  */
 function garrisonOf(state: GameState, city: City): readonly Unit[] {
+  // The Akritai's list has a bucket of its own: `bumpCityGate` carries the plain
+  // one over a step, and a step beside a town can change this one.
+  if (cardBehaviorRule(state, city.ownerId, 'garrisonFromBeside')) {
+    return slateMemo(state, 'economy', 'garrisonBeside', `${city.id}:${city.ownerId}`, () =>
+      state.units.filter(
+        (unit) =>
+          unit.ownerId === city.ownerId &&
+          isCombatant(unitDef(unit.type)) &&
+          townBesideUnit(state, unit)?.id === city.id,
+      ),
+    );
+  }
   return slateMemo(state, 'economy', 'garrison', `${city.id}:${city.ownerId}`, () => {
     const list: Unit[] = [];
     for (const unit of state.units) {
@@ -4876,6 +5016,23 @@ function garrisonOf(state: GameState, city: City): readonly Unit[] {
     }
     return list;
   });
+}
+
+/**
+ * **The town of its owner this unit stands in or beside**: the nearest within one
+ * hex, the first in founding order on a tie, or `undefined` (The Akritai). One
+ * town for each unit, so no unit is in two garrisons.
+ */
+export function townBesideUnit(state: GameState, unit: { ownerId: number; col: number; row: number }): City | undefined {
+  const here = offsetToAxial(unit.col, unit.row);
+  let beside: City | undefined;
+  for (const town of state.cities) {
+    if (town.ownerId !== unit.ownerId) continue;
+    const distance = wrappedDistance(state.map, here, offsetToAxial(town.col, town.row));
+    if (distance === 0) return town;
+    if (distance === 1) beside ??= town;
+  }
+  return beside;
 }
 
 /**
@@ -4979,6 +5136,7 @@ export const CITY_SCOPED_COUNTS: readonly CountKind[] = [
   'workedTilesInCity',
   'workedUnimprovedTiles',
   'defensiveBuildings',
+  'mannedDefences',
   // The three distinct-kind counts asked of a town's own ground and its own
   // roofs (D2b). Each is `workedTilesInCity`'s or `buildingsInCity`' walk with
   // the kinds kept, so each can only ever be answered by a caller holding a
@@ -4991,6 +5149,10 @@ export const CITY_SCOPED_COUNTS: readonly CountKind[] = [
   'frontRowTenths',
   // The Expansionist build of 2026-12-18: each is measured from one town (the
   // towns around it, the works it works, its distance from the capital).
+  // The deck rework of 2026-12-24.
+  'garrisonRanks',
+  'garrisonStrength',
+  'pressureFelt',
   'townsInRange',
   'buildingsInRange',
   'publicWorkKindsInRange',
@@ -5117,6 +5279,30 @@ export const VOICES: readonly CityYieldKey[] = [
 /** True when a line pays nothing at all. Such lines are never in a list. */
 function paysSomething(line: CardYieldLine): boolean {
   return VOICES.some((key) => line[key] !== 0);
+}
+
+/**
+ * **The great-person works in this empire's borders**, in one town or in all of
+ * them, and only the ones that stand on a hex. A wonder that counts as a work
+ * (`wondersAreWorks`) is not one, so it is never counted a second time as a
+ * wonder.
+ */
+function realWorksHeld(state: GameState, playerId: number, city?: City): number {
+  let works = countTilesInBorders(state, playerId, { test: 'greatWork' }, city);
+  for (const town of city === undefined ? citiesOf(state, playerId) : [city]) works -= ghostWorksInTown(state, town);
+  return works;
+}
+
+/**
+ * **The wonders this empire holds, as its cards count them**: in one town, or in
+ * all of them. Under The Peregrini (`worksAreWonders`) each great-person work in
+ * its borders counts as one too. Score and the census read `wondersHeldBy`, which
+ * counts wonders alone.
+ */
+export function wondersForCards(state: GameState, playerId: number, city?: City): number {
+  const wonders = city === undefined ? wondersHeldBy(state, playerId) : city.buildings.filter(isWonder).length;
+  if (!cardActionRule(state, playerId, 'worksAreWonders')) return wonders;
+  return wonders + realWorksHeld(state, playerId, city);
 }
 
 export function ghostWorksInTown(state: GameState, city: City): number {
@@ -6757,6 +6943,8 @@ export function tileConditionHolds(
       // (`resourceIsVisibleTo` in `yields/hex.ts`). A caller with no ground
       // facts answers from the tile alone, which is the omniscient reading.
       return tile.resource !== undefined && resourceSeen(tile.resource, ground);
+    case 'boughtWithFaith':
+      return tile.boughtWithFaith === true;
     case 'hills':
       return tile.hills;
     case 'feature':
@@ -8328,7 +8516,9 @@ export function buildingProductionBonusMatches(
   city: City,
   effect: Extract<CardEffect, { kind: 'productionBonus' }>,
   building: BuildingId | undefined,
+  project?: ProjectId,
 ): boolean {
+  if (effect.category === 'project') return effect.project !== undefined && effect.project === project;
   if (effect.building !== undefined && effect.building !== building) return false;
   if (building === undefined) {
     return effect.buildingCategory === undefined &&
@@ -8346,6 +8536,7 @@ export function buildingProductionBonusMatches(
   if (effect.buildingFilter === 'earlierAges' || effect.buildingFilter === 'newestAge') {
     return buildingMatchesAge(building, ownerAgeOf(state, city.ownerId), effect.buildingFilter);
   }
+  if (effect.buildingFilter === 'defensive') return isFortification(building);
   if (effect.buildingFilter === 'capitalHas') {
     const capital = capitalCityOf(state, city.ownerId);
     return capital !== undefined && capital.id !== city.id && townHoldsBuilding(state, capital, building);
@@ -8364,15 +8555,16 @@ export function buildingProductionBonusMatches(
 export function cardProduction(
   state: GameState,
   city: City,
-  category: ProductionCategory,
+  category: ProductionCategory | 'project',
   unitType?: UnitTypeId,
   building?: BuildingId,
+  project?: ProjectId,
 ): CardProductionLine[] {
   const list: CardProductionLine[] = [];
   const targeted = targetedYieldRises<CardProductionLine>(state, city.ownerId, scaleYieldPercent);
   for (const { source, card, effect } of cityEffectsOfKind(state, city, 'productionBonus')) {
     if (effect.category !== category) continue;
-    if (!buildingProductionBonusMatches(state, city, effect, building)) continue;
+    if (!buildingProductionBonusMatches(state, city, effect, building, project)) continue;
     // The Academy of Gondishapur (batch DT3): not the rows that grant a bead.
     // See `CardProductionBonusEffect.skipsBeadRows`.
     if (effect.skipsBeadRows === true && building !== undefined && grantsABead(building)) continue;
@@ -8588,7 +8780,10 @@ function rebateReaches(
     // reading of "standing in one of your cities", so a card that pays a
     // garrison and a card that fights in one cannot disagree about which
     // hexes those are. A town somebody else owns is not your garrison.
-    const town = cityAt(state, unit.col, unit.row);
+    // The Akritai: the hexes beside the town are the garrison's too.
+    const town = cardBehaviorRule(state, playerId, 'garrisonFromBeside')
+      ? townBesideUnit(state, unit)
+      : cityAt(state, unit.col, unit.row);
     if (!town || town.ownerId !== playerId) return 0;
   }
   return helpings;
@@ -9531,6 +9726,11 @@ function combatConditionHolds(
       const town = id === null ? undefined : cityById(state, id);
       return town?.ownerId === situation.unit.ownerId && town.captured;
     }
+    case 'bordersOfTownWith': {
+      const id = tileOwnerCityId(state, situation.tile.col, situation.tile.row);
+      const town = id === null ? undefined : cityById(state, id);
+      return town?.ownerId === situation.unit.ownerId && townHoldsBuilding(state, town, when.building);
+    }
     case 'capturedCity': {
       // `inCity` and one more question of the same town, asked of the same
       // field `CityScope`'s `captured` asks of it.
@@ -9858,7 +10058,15 @@ export function cardCombatLines(state: GameState, situation: CombatSituation): C
   const live = here
     ? [...liveUnitEffects(state, situation.unit), ...followerBeliefEffects(state, here)]
     : liveUnitEffects(state, situation.unit);
-  for (const { source, card, effect } of pickKind(live, 'combatLine')) {
+  // An ordinary building's effects belong to its town, so `liveUnitEffects` does
+  // not hold them. The Bastion strengthens units inside its own town's borders,
+  // so a fight also asks the buildings of the town that owns the hex.
+  const groundTown = tileOwnerCityId(state, situation.tile.col, situation.tile.row);
+  const ground = groundTown === null ? undefined : cityById(state, groundTown);
+  const lines = ground?.ownerId === situation.unit.ownerId
+    ? [...live, ...cityBuildingEffects(state, ground)]
+    : live;
+  for (const { source, card, effect } of pickKind(lines, 'combatLine')) {
     const amount = combatLineAmount(state, situation, effect);
     if (amount === null) continue;
     list.push({ card, source, amount });
@@ -10029,7 +10237,7 @@ function combatScaleCount(
     case 'wonders':
       // The Carroccio (batch DT6). The ledger count's own reading, asked of a
       // fight.
-      return wondersHeldBy(state, playerId);
+      return wondersForCards(state, playerId);
     case 'beliefsHeld':
       // The Paean (batch DT6). The ledger count's own reading, asked of a fight.
       return beliefsHeldBy(state, playerId);
@@ -10279,6 +10487,7 @@ export function cardUnitStat(
   for (const { effect, source } of effectsOfKind(state, unit.ownerId, 'unitStat')) {
     if (effect.enemyOccupant || effect.stat !== stat) continue;
     if (!unitMatches(unit.type, effect.class)) continue;
+    if (effect.bought === true && unit.bought !== true) continue;
     // The Keshik's Veterans and Elites (Dominion batch D2): a fact about the
     // piece in hand, so it is read here and in `cardCombatPercent`, and a row
     // naming a rank adds no charge at a birth (`cardExtraCharges`).
@@ -11160,6 +11369,9 @@ export interface WindfallOccasionFacts {
    */
   unitCost?: number;
   buildingCost?: number;
+  /** The city project a town just held, and what it costs there, on `projectHeld`. */
+  project?: ProjectId;
+  projectCost?: number;
   firstBuildingKind?: boolean;
   previousOwner?: number;
   /**
@@ -11328,7 +11540,16 @@ export function windfallPayout(
    */
   const rides = (effect: CardWindfallRiderEffect, card: CardId): boolean => {
     if (effect.occasion !== occasion) return false;
+    // The Crowned Poets: only the project the row names.
+    if (effect.project !== undefined && facts.project !== effect.project) return false;
     if (facts.warDefender && !effect.eitherSide) return false;
+    // The Pinakes: only a charter technology.
+    if (effect.charterTech === true && (facts.tech === undefined || !isCharterTech(facts.tech))) return false;
+    // The Nestorian Missions: only a town that is not this empire's.
+    if (effect.foreignTown === true) {
+      const town = facts.townId === undefined ? undefined : cityById(state, facts.townId);
+      if (town === undefined || town.ownerId === playerId) return false;
+    }
     // The occasion narrowed by who was on the other side of it. A rider that
     // asks for the wild and did not get it is simply not on this payout — the
     // same reading `combatLine`'s conditions take, one system over.
@@ -11783,7 +12004,9 @@ export function windfallPayout(
     // council multiply nothing here.
     if (grant.greatPerson !== undefined) {
       (payout.people ??= []).push({ card, source, family: grant.greatPerson,
-        ...(effect.oncePerBuildingKind ? { queueIfPending: true as const } : {}),
+        // The Magistri Militum's general waits its turn too, so a commission met
+        // while another offer is open still gives one.
+        ...(effect.oncePerBuildingKind || occasion === 'commissionMet' ? { queueIfPending: true as const } : {}),
       });
       payout.lines.push({
         card,
@@ -11800,9 +12023,11 @@ export function windfallPayout(
       // Multiplied by the era and by the council exactly as a yield grant is —
       // two independent facts about the payout, composing as a product — and
       // composed here so the announcement and the pool see one figure.
+      const base = grant.renown * renownMeasure;
       const multiplier =
-        grant.renown *
-        renownMeasure *
+        // `whole` rounds the share down, as it does for a yield (The Crowned
+        // Poets pays the same figure in both).
+        (grant.whole === true ? Math.floor(base) : base) *
         (effect.perAge === true ? era : 1) *
         (effect.perSlottedOrder === true ? slotted : 1) *
         boostFor(card);
@@ -12196,6 +12421,8 @@ function occasionMeasure(
     // Dominion batch D7: what a disbanded unit costs to build.
     case 'buildingCost':
       return facts.buildingCost;
+    case 'projectCost':
+      return facts.projectCost;
     case 'unitCost':
       return facts.unitCost;
     // Scientific batch S6: what the technology cost this empire.
@@ -12521,6 +12748,17 @@ function grantsOnlyPayout(grants: WindfallPayout['grants']): WindfallPayout {
     lines: [],
     claims: [],
   };
+}
+
+/** The hexes this empire has revealed since the game began. See `CountKind`'s `revealedTiles`. */
+export function revealedTileCount(state: GameState, playerId: number): number {
+  const grid = state.visibility[playerId];
+  if (!grid) return 0;
+  let total = 0;
+  for (const level of grid) {
+    if (level > 0) total += 1;
+  }
+  return total;
 }
 
 /**
@@ -13459,6 +13697,13 @@ function cardRuleHolds(
 }
 
 /** Does this empire hold a card declaring this action rule? */
+/** **May this empire's towns buy this city project with gold?** The Choregia's Festival (`goldBuysProject`). */
+export function cardBuysProject(state: GameState, playerId: number, project: ProjectId): boolean {
+  return effectsOfKind(state, playerId, 'rule').some(
+    ({ effect }) => effect.rule === 'goldBuysProject' && effect.project === project,
+  );
+}
+
 export function cardActionRule(state: GameState, playerId: number, rule: ActionRuleId): boolean {
   return cardRuleHolds(state, playerId, rule);
 }
@@ -14555,7 +14800,7 @@ export interface CardPurchaseLine {
 export function cardPurchaseRiders(
   state: GameState,
   playerId: number,
-  kind: 'unit' | 'building' | 'route' | 'tile' | 'greatPerson' | 'greatWork',
+  kind: 'unit' | 'building' | 'route' | 'tile' | 'greatPerson' | 'greatWork' | 'project',
   type?: UnitTypeId,
   /**
    * The town the price is being asked in — `applyRiders` (`purchase.ts`) always
@@ -15834,6 +16079,53 @@ export function cardAmplifier(
 }
 
 /**
+ * **What the cards add to one city project's one-time burst**, as a whole
+ * percent (the deck rework of 2026-12-24: The Disputations, The Chorus
+ * Trainers). Asked where a burst is composed (`projectBurstHere`,
+ * `cities.ts`), so the figure the city panel prints is the figure banked.
+ */
+export function cardProjectBurstPercent(state: GameState, playerId: number, project: ProjectId): number {
+  let percent = 0;
+  for (const { effect } of effectsOfKind(state, playerId, 'effectAmplifier')) {
+    if (effect.target !== 'projectBurst') continue;
+    if (effect.project !== undefined && effect.project !== project) continue;
+    percent += effect.percent ?? 0;
+  }
+  return percent;
+}
+
+/**
+ * **The chance, in percent, that a barbarian this empire kills joins it**
+ * (Blood Brothers). A row with no figure is certain. The most likely row
+ * counts, and nought means no card says it.
+ */
+export function cardBarbarianJoinChance(state: GameState, playerId: number): number {
+  let chance = 0;
+  for (const { effect } of effectsOfKind(state, playerId, 'rule')) {
+    if (effect.rule === 'barbarianKillsConvert') chance = Math.max(chance, effect.percent ?? 100);
+  }
+  return chance;
+}
+
+/**
+ * **How often the towns this empire is the patron of send it a unit, and of
+ * which kind** (The Client Levies), or `null`. The shortest wait counts.
+ */
+export function cardPatronLevy(
+  state: GameState,
+  playerId: number,
+): { card: CardId; source: string; turns: number; class: ModelClass } | null {
+  let best: { card: CardId; source: string; turns: number; class: ModelClass } | null = null;
+  for (const { card, source, effect } of effectsOfKind(state, playerId, 'rule')) {
+    if (effect.rule !== 'patronTownsSendUnits' || effect.turns === undefined) continue;
+    const kind = effect.class?.modelClass;
+    if (kind === undefined || (best !== null && best.turns <= effect.turns)) continue;
+    best = { card, source, turns: Math.max(1, effect.turns), class: kind };
+  }
+  return best;
+}
+
+/**
  * **The share an amplifier narrowed to a luxury's yields adds**, summed
  * (Commerce batch T5, The Casa da Índia; the triage's reading 23):
  * `cardAmplifier`'s rows that carry `yieldsOnly`, and only those.
@@ -15879,15 +16171,22 @@ export function countsWondersForChairs(state: GameState, playerId: number): bool
   return effectsOfKind(state, playerId, 'slotRider').some(({ effect }) => effect.count === 'wonders');
 }
 
+/** Does this empire's law open chairs for something it counts? `settleCountedChairs` asks. */
+export function countsForChairs(state: GameState, playerId: number): boolean {
+  return effectsOfKind(state, playerId, 'slotRider').some(({ effect }) => effect.count !== undefined);
+}
+
 export function cardExtraChairs(state: GameState, playerId: number, slot?: ChairType): number {
   let extra = 0;
   for (const { effect } of effectsOfKind(state, playerId, 'slotRider')) {
     // A rider with no figure opens the ordinary one chair, exactly as a route
     // rider with none grants the ordinary one road.
     if (slot !== undefined && slot !== (effect.slot ?? 'wildcard')) continue;
-    const groups = effect.count === 'wonders'
-      ? Math.min(effect.max ?? Infinity, Math.floor(wondersHeldBy(state, playerId) / Math.max(1, effect.per ?? 1)))
-      : 1;
+    const counted = effect.count === 'wonders' ? wondersForCards(state, playerId)
+      : effect.count === 'alliances' ? alliancesHeld(state, playerId) : null;
+    const groups = counted === null
+      ? 1
+      : Math.min(effect.max ?? Infinity, Math.floor(counted / Math.max(1, effect.per ?? 1)));
     extra += (effect.extra ?? 1) * groups;
   }
   return Math.floor(extra);

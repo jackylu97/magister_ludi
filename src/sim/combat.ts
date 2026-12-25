@@ -315,6 +315,7 @@ import { townShelf } from './statecraft/evaluator';
 import {
   assignCitizens,
   cityAt,
+  ownedTiles,
   settleProductionWindfall,
   settleRanksEarned,
   unitProductionCost,
@@ -323,6 +324,7 @@ import { blocksLineOfSight, hasLineOfSight } from './los';
 import {
   type GameMap,
   type Tile,
+  clearFaithBought,
   getTileAt,
   neighborTiles,
   tileHex,
@@ -344,6 +346,7 @@ import {
   type CombatSituation,
   type WindfallOccasionFacts,
   cardActionRule,
+  cardBarbarianJoinChance,
   cardBehaviorRule,
   cardCityStat,
   cardCombatLines,
@@ -2569,7 +2572,8 @@ export function previewCombatSample(
     : clampDamage(damageAtRoll(baseToDefender, roll), forecast.defenderHp, defenderFloor);
   const killed = forecast.plundersUnit || (target.unit !== null && dealt >= forecast.defenderHp);
   const defenderConverted = killed && target.unit !== null && !forecast.plundersUnit && (
-    (isBarbarian(state, target.unit.ownerId) && cardBehaviorRule(state, attacker.ownerId, 'barbarianKillsConvert')) ||
+    // A chance is not drawn here. It is projected when it is better than even.
+    (isBarbarian(state, target.unit.ownerId) && cardBarbarianJoinChance(state, attacker.ownerId) > 50) ||
     turningCardFor(state, attacker, target.unit, tile) !== null
   );
   const heal = killed && !defenderConverted && target.unit !== null
@@ -2933,7 +2937,8 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
         // `captureUnit` call (pinned in `combat.test.ts`).
         const turning = fromWild ? null : turningCardFor(state, attacker, defender, tile);
         if (
-          (fromWild && cardBehaviorRule(state, attacker.ownerId, 'barbarianKillsConvert')) ||
+          // Blood Brothers' `barbarianKillsConvert`, which may be a chance.
+          (fromWild && barbarianJoins(state, attacker.ownerId)) ||
           turning !== null || shipJoinsVictor(state, attacker.ownerId, defender)
         ) {
           takeDefeatedUnit(state, defender, attacker.ownerId);
@@ -3479,6 +3484,8 @@ export function handOverCity(state: GameState, city: City, ownerId: number, capt
   // in the one seam a city changes owner.
   bumpEconomy(state);
   if (wasCapital && loser !== ownerId) city.wasCapital = true;
+  // Its hexes left the empire that bought them with faith (The Temenos).
+  if (loser !== ownerId) for (const tile of ownedTiles(state, city)) clearFaithBought(tile);
   city.queue = [];
   city.hammerBasket = 0;
   // And every bucket parked behind the queue (schema 111). A town's committed
@@ -3628,6 +3635,16 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
 function takeDefeatedUnit(state: GameState, unit: Unit, victor: number): void {
   captureUnit(state, unit, victor);
   unit.hp = unitMaxHp(unit, unitHealthBonus(state, victor));
+}
+
+/**
+ * Does the barbarian this empire just killed join it? Blood Brothers' chance,
+ * drawn from the seeded roll only when a card gives a chance below certain, so
+ * every other game keeps its roll sequence.
+ */
+function barbarianJoins(state: GameState, victor: number): boolean {
+  const chance = cardBarbarianJoinChance(state, victor);
+  return chance > 0 && (chance >= 100 || nextFloat(state.rng) * 100 < chance);
 }
 
 /** Draw only when a ship could change sides. Other fights keep their normal roll sequence. */

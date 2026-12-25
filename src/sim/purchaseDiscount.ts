@@ -1,6 +1,6 @@
 /** Data stores the discount a source gives alone. Its reciprocal gives the
  * exact buying power even for bonuses such as one third or two thirds. */
-function buyingPower(pricePercent: number): number {
+export function buyingPower(pricePercent: number): number {
   return -pricePercent / (100 + pricePercent);
 }
 

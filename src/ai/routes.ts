@@ -79,6 +79,7 @@ import {
   type RouteMode,
   foreignRouteBan,
   routeModesAvailable,
+  routeSlotOpen,
   routeSlots,
   usedRouteSlots,
 } from '../sim/trade';
@@ -252,6 +253,9 @@ export function routeOutlook(state: GameState, player: Player, ctx: ValueContext
     outlook.next = outlook.open;
     return outlook;
   }
+  // The Grand Canal: a full empire may still start the first domestic route of a town.
+  const uncounted = pairs.filter((pair) => routeSlotOpen(state, player.id, pair.from, pair.to));
+  if (uncounted.length > 0) outlook.open = firstLegal(state, player.id, uncounted, probes, ctx, roads);
   const spare = withSpareSlot(state, player.id);
   outlook.next = spare === null ? null : firstLegal(spare, player.id, pairs, probes, ctx, roads);
   return outlook;

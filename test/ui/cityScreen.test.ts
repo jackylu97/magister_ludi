@@ -239,7 +239,7 @@ describe("the panel's controls", () => {
     expect(declaration('.city-board-caption', 'position')).toBe('static');
     const dock = fn('cityPanel.ts', 'renderBuyDock');
     expect(dock).toContain('const caption = renderBoardCaption(city);');
-    expect(dock).toContain('setBuyMode(!isBuyMode());');
+    expect(dock).toContain('setBuyMode(!on, bank);');
     expect(dock).toContain('tileBuyingError(state, localPlayerId(), city.id)');
     expect(dock).toContain('if (caption) drawer.append(caption);');
     expect(dock.indexOf('dock.append(drawer)')).toBeLessThan(dock.indexOf('dock.append(row)'));

@@ -7,6 +7,7 @@
 import { INDEPENDENT_RULES, independentDef } from '../sim/independentData';
 import { type EnvoySource, courtOf, envoysIn, explainEnvoys, independentAt } from '../sim/independents';
 import { type City, type GameState, type IndependentTown, realPlayers } from '../sim/state';
+import { cardBehaviorRule } from '../sim/statecraft/evaluator';
 import { atWar } from '../sim/wars';
 import { type ValueTerm, appraise, nest } from './decision';
 import { explainYields } from './prices';
@@ -21,13 +22,16 @@ export function envoyOutcome(
   state: GameState,
   playerId: number,
   city: City,
-  source: Exclude<EnvoySource, 'quests'>,
+  source: Exclude<EnvoySource, 'quests' | 'first'>,
 ): { town: IndependentTown; gain: number; patron: boolean } | null {
   const town = independentAt(state, city.id);
   if (!town || atWar(state, playerId, town.seat)) return null;
-  let gain = explainEnvoys(state, town, playerId).some((line) => line.source === source) ? 0 : 1;
+  const lines = explainEnvoys(state, town, playerId);
+  let gain = lines.some((line) => line.source === source) ? 0 : 1;
   if (source === 'post' && courtOf(town, playerId)?.quest?.kind === 'route') gain += 1;
   if (gain === 0) return null;
+  // The Proxenoi: the first envoy here counts as two.
+  if (lines.length === 0 && cardBehaviorRule(state, playerId, 'firstEnvoyCountsTwice')) gain += 1;
   const after = envoysIn(state, town, playerId) + gain;
   const patron =
     town.patron !== playerId &&

@@ -654,6 +654,7 @@ const POSITION_READERS = new Map<string, string>([
   ['evaluator.ts#rawCountOf', 'clause 1: the `fortifiedUnits` count, for the same reason'],
   ['evaluator.ts#generalPresent', 'clause 2: a town’s own hex'],
   ['evaluator.ts#garrisonOf', 'clause 2: a town’s own hex'],
+  ['evaluator.ts#townBesideUnit', 'clause 6: a soldier beside a town, for a seat that holds The Akritai'],
   ['evaluator.ts#rebateReaches', 'clauses 2 and 3: `where` asks the gate or the border'],
   ['evaluator.ts#combatUnitBeside', 'clause 5: a soldier while an empire holds `siegeProductionBlock`'],
   // Under no town's list, empire's lines or meters: the call graph does not reach

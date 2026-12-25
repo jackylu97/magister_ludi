@@ -588,7 +588,10 @@ function techRef(id: TechId): string {
  */
 function charterRef(tech: TechId): string | null {
   const charter = charterOpening(tech, undefined);
-  return charter === null ? null : ref('order', charter, orderDef(charter).name);
+  if (charter === null) return null;
+  // A small-set card has no page here, so its name is printed plain.
+  const name = orderDef(charter).name;
+  return ORDER_IDS.includes(charter) ? ref('order', charter, name) : name;
 }
 
 /**
@@ -665,8 +668,8 @@ const OPENING_CARD_CLASSES: readonly {
     noun: 'the leader',
     anchor: (id) => leaderAbilityHome(id as Parameters<typeof leaderAbilityHome>[0]),
   },
-  // **A technology that opens a row early** (Scientific batch S5: Surveying's
-  // `unlocksBuilding` opens the Aqueduct before Engineering). A technology is
+  // **A technology that opens a row early** (Scientific batch S5; no
+  // technology does this since Surveying lost the Aqueduct on 2026-12-24). A technology is
   // a card class too (`anyCardDef`), and it is walked last, so a card that
   // opens the same row is named first. `openedByCard` words this kind as
   // research, not as a card.

@@ -203,7 +203,7 @@ The four builds:
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
 | The Neutral Flag | III common | Military | Your trade routes continue during a war. | trading posts. A utility card | NEW SHAPE: a trade route in wartime |
-| The Caravan Escorts | I common | Military | Your caravans cannot be plundered, and your trade routes reach 4 hexes further. | trading posts. A utility card | existing |
+| The Caravan Escorts | I common | Military | Your caravans cannot be plundered, and your trade routes reach 40% further. | trading posts. A utility card | existing |
 | The Factors' Reports | II common | Economic | Each town holding your trading post gives you +3 science. | trading posts. Your comment: a new card | existing |
 | The Datini Ledgers | II rare | Economic | Gains +2 science and +2 culture in your capital each time you buy something with gold. | the purse. Your comment: a new card that grows with no cap | existing |
 | The Bargain Tables | 0 common | Civic | Buying a unit or a building grants 10 culture. | the purse | existing |

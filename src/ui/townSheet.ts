@@ -57,6 +57,7 @@ const SOURCE_WORDS: Record<EnvoySource, (count: number) => string> = {
   quests: (count) => `${count} from ${count === 1 ? 'a quest' : 'quests'}`,
   post: (count) => `${count} from your trading post`,
   religion: (count) => `${count} from your religion`,
+  first: (count) => `${count} more because your first envoy counts as two`,
 };
 
 /** Every way to an envoy, for a player who has none here yet. */

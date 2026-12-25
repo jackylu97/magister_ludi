@@ -206,6 +206,7 @@ import {
   agedActFactor,
   actCityFor,
   actHolding,
+  alsoHeldByAct,
   familyOf,
   greatPersonActError,
   greatPersonWorkError,
@@ -220,7 +221,7 @@ import {
   type SpecialistFamily,
   greatPersonDef,
 } from '../sim/greatPeopleData';
-import { type StarvationReport } from '../sim/cities';
+import { type StarvationReport, type TileCurrency } from '../sim/cities';
 import { projectDef } from '../sim/projectData';
 import type { UnrestReport } from '../sim/unrest';
 import {
@@ -2453,7 +2454,9 @@ export interface GameControls {
    * Arms or disarms buy mode. A no-op without an open city of the local seat's,
    * or after that seat has ended its turn.
    */
-  setBuyMode(on: boolean): void;
+  setBuyMode(on: boolean, bank?: TileCurrency): void;
+  /** The bank Buy Tiles spends. The price tags and the city panel read it. */
+  buyBank(): TileCurrency;
   /**
    * Buys one hex for the open city, or flashes the reducer's refusal.
    *
@@ -2686,6 +2689,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * `setOpenCity` puts it down — see there.
    */
   let buyMode = false;
+  /** Gold, or faith under The Temenos. Chosen by the button that arms the mode. */
+  let buyBank: TileCurrency = 'gold';
   /**
    * The lens the player chose. The lens actually on the board is
    * `effectiveLens`, which lets a selected settler override this without
@@ -4264,10 +4269,11 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * wants to see what the ground costs, and the tags grey themselves with the
    * reason (`purchasableTiles`).
    */
-  function setBuyMode(on: boolean): void {
+  function setBuyMode(on: boolean, bank: TileCurrency = 'gold'): void {
     const next = on && openCity() !== null && canOrder();
-    if (next === buyMode) return;
+    if (next === buyMode && (!next || bank === buyBank)) return;
     buyMode = next;
+    buyBank = bank;
     clearUnitHover();
     viewport.classList.toggle('is-buy-mode', buyMode);
     publishNotice();
@@ -4305,6 +4311,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       cityId: city.id,
       col,
       row,
+      // Left out for gold, so an ordinary purchase reads as it always has in a log.
+      ...(buyBank === 'faith' ? { currency: buyBank } : {}),
     };
     const result = commit(command);
     if (!result.ok) {
@@ -6465,6 +6473,13 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // (section 6 of the city projects plan). The same reading the act banks.
     const holding = player === undefined ? null : actHolding(state, player, unit);
     const turns = RULES.production.projects.effectTurns;
+    // The Peripatetic School's Symposium, after the act's own project.
+    const also = player === undefined ? null : alsoHeldByAct(state, player, unit);
+    const alsoWords =
+      also === null
+        ? ''
+        : `, and every city holds ${projectDef(also.project).name}` +
+          (also.burst === null ? '' : ` (${signedYield(also.burst.amount)}${YIELD_GLYPH[also.burst.yield]})`);
     const heldWords = (): string => {
       if (holding === null) return '';
       const name = projectDef(holding.project).name;
@@ -6477,18 +6492,18 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       case 'artist':
       case 'merchant': {
         const count = holding?.towns.length ?? 0;
-        return `${heldWords()} in each of your ${count} cit${count === 1 ? 'y' : 'ies'}`;
+        return `${heldWords()} in each of your ${count} cit${count === 1 ? 'y' : 'ies'}${alsoWords}`;
       }
       case 'engineer':
         // Aged like the act itself (`agedActFactor`) — the hint is the payout.
         return (
           `+${Math.floor(people.engineerHammers * era * agedActFactor(player!))}${HAMMER} to ${where} · ` +
-          `${heldWords()} there`
+          `${heldWords()} there${alsoWords}`
         );
       case 'general':
         return (
           `Every unit within ${people.generalRadius} hexes healed, ` +
-          `and +${people.generalCombat} combat strength for ${people.generalTurns} turns`
+          `and +${people.generalCombat} combat strength for ${people.generalTurns} turns${alsoWords}`
         );
       default:
         return 'Nothing — this piece serves no family';
@@ -8300,7 +8315,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       unit === null ? '-' : `${unit.id}@${unit.col},${unit.row}/${unit.movesLeft}`,
       effectiveLens().mode,
       moveMode ? 'm' : '',
-      buyMode ? 'b' : '',
+      buyMode ? `b${buyBank}` : '',
       isCitizenMode() ? 'c' : '',
       openCityId ?? '-',
     ].join('|');
@@ -8808,6 +8823,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     selectPiece,
     isMoveMode: () => moveMode,
     isBuyMode: () => buyMode,
+    buyBank: () => buyBank,
     localPlayerId: () => localPlayerId,
     announce,
     panTo: panToCell,

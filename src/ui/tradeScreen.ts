@@ -63,6 +63,7 @@ import {
   routeIsInternational,
   routeIsLive,
   cancelRouteError,
+  runningRoutes as countRunningRoutes,
   usedRouteSlots,
 } from '../sim/trade';
 import {
@@ -1593,7 +1594,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     if (row === undefined) return;
     const command = sendCommandFor(ctx, row, chosen.mode);
     if (command === null) return;
-    const before = usedRouteSlots(ctx.state, ctx.seat);
+    const before = countRunningRoutes(ctx.state, ctx.seat);
     if (command.kind === 'send') {
       options.startRoute(command.unitId, command.fromCityId, command.toCityId, command.mode);
     } else {
@@ -1602,7 +1603,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     // The screen stays open (the user, 2026-11-18: "oftentimes i want to
     // purchase multiple"); the camera goes to the origin for when it closes.
     options.panTo({ col: row.from.col, row: row.from.row });
-    const after = usedRouteSlots(options.getState(), options.getPlayerId());
+    const after = countRunningRoutes(options.getState(), options.getPlayerId());
     if (after > before) {
       said = {
         text: `Sent: ${row.from.name} to ${row.to.name}, ${command.kind === 'send' ? 'with the idle caravan' : 'with a hired caravan'}.`,
@@ -2016,7 +2017,12 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
       element(
         'p',
         'cv-none is-note',
-        free > 0 ? `${figure(free)} ${free === 1 ? 'route is' : 'routes are'} free.` : NO_ROUTE_CAPACITY,
+        free > 0
+          ? `${figure(free)} ${free === 1 ? 'route is' : 'routes are'} free.`
+          // The Grand Canal: every slot is taken, and a town may still start its first one.
+          : ctx.slotFree
+            ? 'Every counted route is running. A town with no domestic route may still start one.'
+            : NO_ROUTE_CAPACITY,
       ),
     );
     return box;

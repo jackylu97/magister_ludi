@@ -196,19 +196,21 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
   the user removed from the sheet: The Servian Reforms (Dominion batch D9), and Weight of
   Numbers and Total Mobilisation (batch DT1). Expansionist has five, retired by the build of
   2026-12-18: The Highland Clans, The Censors, The Contented City, The Curator of Waters and
-  Human Sacrifice.
+  Human Sacrifice. The deck rework of 2026-12-24 retired six more: The Hippodamian Plan, The
+  Citizen Phalanx, Centurions, The Capitulary of Herstal, The Stele of Deeds and The Barmakids.
 
 | Doctrine | Decks | Tier | Offered with | Effect |
 |---|---|---|---|---|
-| The Hippodamian Plan | Scientific | II | tier 2 | Your towns of ten or more citizens ask 30% less happiness. Towns you found cost 1 more authority. |
 | The Steppe Confederacy | Dominion | I | tier 1 | +50% production toward mounted units. Mounted units gain +3 strength when attacking a wounded unit. |
-| The Citizen Phalanx | Dominion | I | tier 1 | Towns of three or more citizens may spend a citizen to raise a melee unit. It costs no upkeep. |
 | The Marian Reforms | Dominion | I | tier 1 | Your military units cost no upkeep, but your towns build them 25% more slowly. Buying them is unaffected. |
 | The Soldiers' Share | Dominion | I | tier 1 | Melee units gain +1 movement and +3 strength. |
+| The Legion Workshops | Dominion | I | tier 1 | Each garrisoned unit gives its town production equal to a quarter of its strength. |
+| The Cursus Honorum | Dominion | I | tier 1 | Your Order hands hold a fourth card: a commission of your tier, if one is left. |
 | The Laws of Lord Shang | Dominion | II | tier 2 | While a town builds a military unit, its surplus food goes into the unit instead of into growth. |
-| Centurions | Dominion | II | tier 2 | Each Elite unit gives +3 strength to your units beside it, and costs 1 less upkeep. |
 | The Plunder Economy | Dominion | II | tier 2 | Pillaging a hex yields production equal to 50% of your unit's strength in every city. Your units lose 4 strength when attacking cities. |
 | The Consular Roads | Dominion | II | tier 2 | Cities connected to your capital by road and holding a garrison gain +5 science and +5 culture, and are pacified at once. |
+| The Magistri Militum | Dominion | II | tier 2 | Fulfilling a commission lets you choose a great general. |
+| The Akritai | Dominion | II | tier 2 | Your units within one hex of your town count as its garrison for your cards. |
 | The Universal Monarchy | Dominion | III | tier 3 | Towns you capture cost no authority, including those you already hold. Towns you found from now on cost twice as much authority. |
 | Combined Arms | Dominion | III | tier 3 | Your units gain +3 strength, doubled beside one of your siege units. Siege units beside one of your melee units cannot be attacked in melee. |
 | The Strategoi | Dominion | III | tier 3 | +30% renown. Citadel yields and your great generals' strength aura are doubled. |
@@ -220,7 +222,7 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Commanderies | Expansionist | I | tier 1 | Each of your towns costs 1 less authority, minimum one. Your borders grow 30% more slowly. |
 | The Ministry of Works | Expansionist | I | tier 1 | The first time you hold each kind of public work, gain 100 renown toward great engineers. Public works give twice their renown. |
 | The Georgics | Expansionist | II | tier 2 | Every improved tile gains +1 food and +1 gold. |
-| Synoecism | Expansionist | II | tier 2 | Your towns of six or more citizens grow 30% faster. |
+| Synoecism | Expansionist | II | tier 2 | While you hold six or fewer towns, they grow twice as fast. |
 | Empire Without End | Expansionist | II | tier 2 | Abilities that count towns within a range reach 3 hexes further. Towns within six hexes of your capital gain +3 production and +2 culture. |
 | The Royal Road | Expansionist | II | tier 2 | Connected towns gain +1 production for each public work in your capital. |
 | The Corvée | Expansionist | II | tier 2 | A levy in one town also pays every connected town within six hexes half as much. |
@@ -242,8 +244,8 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Forbidden Silks | Commerce | II | tier 2 | You keep the happiness and the bonus of luxuries you trade away. |
 | The Treasury of Persepolis | Commerce | II | tier 2 | Every town gains +1 production for every 150 gold in your treasury. |
 | The Flying Money | Commerce | II | tier 2 | In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold. |
-| The Sogdian Colonies | Commerce | II | tier 2 | Each town holding your trading post, at home or abroad, gives you +3 culture and +3 renown, favouring merchants. |
-| The Grand Canal | Commerce | II | tier 2 | Your domestic trade routes supply +1 food for every 2 hexes they travel. |
+| The Sogdian Colonies | Commerce | II | tier 2 | You also hold every luxury of a foreign town that holds your trading post. You cannot trade these copies. |
+| The Grand Canal | Commerce | II | tier 2 | The first domestic trade route from each of your towns does not count toward your limit. |
 | The Colleganza | Commerce | III | tier 3 | Each of your trade routes counts as a gold building of its origin town for your cards. |
 | The Muda | Commerce | III | tier 3 | Your trade routes to other empires pay +6 science and +6 culture, and cannot be plundered. |
 | The New Exchange | Commerce | III | tier 3 | Each of your towns may hold a second copy of each gold building. |
@@ -254,13 +256,16 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Haciendas | Commerce | IV | tier 4 | An improved luxury hex also gains the yields of the best hex beside it. |
 | The Sea Ban | Commerce | IV | tier 4 | Your domestic routes pay twice as much. You cannot send trade routes to other empires. |
 | The Opera del Duomo | Commerce | IV | tier 4 | Your gold buys 100% more Great Work points. |
-| The Pythagorean Brotherhood | Scientific | I | tier 1 | +2 science in every city, doubled in cities with a Shrine. |
+| The Pythagorean Brotherhood | Scientific | I | tier 1 | The first time you complete each different building, gain science equal to its production cost. |
 | The Removal to Xianyang | Scientific | I | tier 1 | Your towns grow 30% faster. Settlers cost twice as much. |
 | The Workshops of Syracuse | Scientific | I | tier 1 | Your military units gain +5 combat strength. They cost 50% more to build and to buy. |
-| The Peripatetic School | Scientific | II | tier 2 | Academies gain +2 science and +2 production. Science buildings and wonders give +30% renown. |
+| The Pinakes | Scientific | I | tier 1 | Completing a charter technology deals you a free Order hand. |
+| The Grove of Academus | Scientific | I | tier 1 | Towns hold Symposiums 100% faster. |
+| The Peripatetic School | Scientific | II | tier 2 | Your great artists, merchants, engineers and generals also hold a Symposium in every town when they act. |
 | The Jixian Academy | Scientific | II | tier 2 | Completing a technology grants culture equal to a fifth of its cost. |
-| The Academy of Gondishapur | Scientific | II | tier 2 | +15% science in every city holding an empire building. +20% production toward empire buildings, except buildings that grant beads. |
+| The Academy of Gondishapur | Scientific | II | tier 2 | The first time you complete each empire building, you also complete the technology you are researching. |
 | The Pandidakterion | Scientific | II | tier 2 | Hexes with an Academy have double yields, applied after every other change to the hex. |
+| The Greek Fire | Scientific | II | tier 2 | The first time you learn each technology that unlocks a military unit, gain that unit. It costs no upkeep. |
 | The Directorate of Arms | Scientific | III | tier 3 | While no empire you have met knows more technologies than you, your units gain +3 combat strength. |
 | The Universitas | Scientific | III | tier 3 | Science buildings in your towns of twelve or more citizens produce twice their yields. In your smaller towns they produce half. |
 | The Volley Fire | Scientific | III | tier 3 | Your archer line may attack twice a turn. These units lose 4 strength when defending against a melee attack. |
@@ -269,13 +274,14 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Two Capitals | Scientific | IV | tier 4 | Your largest town besides your capital also counts as your capital for your cards. Your other towns grow 25% more slowly. |
 | The Arthashastra | Magisterial | I | tier 1 | You have one more Wildcard chair. The card seated in it counts twice. |
 | The Hospitium | Magisterial | I | tier 1 | The third card in each of your Order hands comes from a deck you do not hold. |
-| The Choregia | Magisterial | I | tier 1 | Culture buildings give +3 culture and +2 renown each. |
-| The Periclean Works | Magisterial | I | tier 1 | Each wonder you hold gives +2 production in every town. |
+| The Choregia | Magisterial | I | tier 1 | Your towns may buy Festivals with gold. |
+| The Periclean Works | Magisterial | I | tier 1 | Each wonder in your capital gives your capital +3 production and +3 culture. |
+| The Amphictyony | Magisterial | I | tier 1 | Each quest you complete for an independent town gives your capital +3 culture and +3 production. |
 | The Magnaura | Magisterial | II | tier 2 | Each town gains +2 science for each Civic card you have seated. |
-| The Stele of Deeds | Magisterial | II | tier 2 | You have one more Wildcard chair for every three wonders you hold, at most two more. |
 | The Jinshi | Magisterial | II | tier 2 | You have two more Civic chairs. |
-| The Peregrini | Magisterial | II | tier 2 | Great-person works give +1 food and +1 production to every hex beside them. |
-| The Barmakids | Magisterial | II | tier 2 | Each great person you have gained gives every town +1 food and +1 production. |
+| The Peregrini | Magisterial | II | tier 2 | Your great-person works count as wonders for your cards. |
+| The New Rome | Magisterial | II | tier 2 | Culture buildings in your capital count twice for your cards. |
+| The Heqin | Magisterial | II | tier 2 | You have one more Wildcard chair for each alliance you hold. |
 | The Council of Ten | Magisterial | III | tier 3 | You have two more Wildcard chairs. |
 | Scutage | Magisterial | III | tier 3 | Orders you hold but have not seated pay half their yields. You have one fewer Wildcard chair. |
 | The Bourgs | Magisterial | III | tier 3 | Towns working a great-person work grow 50% faster. |
@@ -284,13 +290,14 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Kitabkhana | Magisterial | IV | tier 4 | Spending a great person grants 200 renown for each age you have reached. |
 | The Gobelins | Magisterial | IV | tier 4 | +10% to Great Work points sent by your towns per hex carrying a great person's work in your borders (at most +50%). |
 | The Escorial | Magisterial | IV | tier 4 | Completing a wonder gives you a free great-person draft. |
-| The Rites of Zhou | Devotion | I | tier 1 | Each town holding a rite gains +2 food and +2 happiness. |
+| The Rites of Zhou | Devotion | I | tier 1 | When your capital completes a rite, gain 3 free rerolls. Each time one of your towns completes a rite, gain 10 renown. |
 | The Serapeum | Devotion | I | tier 1 | Each of your gods gives twice its effects. |
 | The Paean | Devotion | I | tier 1 | Your military units gain +1 strength for every god and belief you hold. |
-| The Capitulary of Herstal | Devotion | II | tier 2 | Rites cost half as much. |
 | The Seven Councils | Devotion | II | tier 2 | Your religion may hold one more follower belief and one more enhancer belief. |
 | The Patrimony of Peter | Devotion | II | tier 2 | Your holy city's citizens demand no happiness. |
 | The Ribats | Devotion | II | tier 2 | Military units created in a town following your religion gain +3 strength for good. Conquering a town converts it to your religion. |
+| The Inexhaustible Treasury | Devotion | II | tier 2 | Spending faith grants gold equal to half of it. |
+| The Nestorian Missions | Devotion | II | tier 2 | When one of your missions opens in a foreign town, gain 15 science and 15 culture for each citizen of that town. |
 | The Imarets | Devotion | III | tier 3 | Your devout towns grow 25% faster. |
 | Canossa | Devotion | III | tier 3 | You and an empire whose capital follows your religion cannot declare war on each other. |
 | The Canons of the Holy Sepulchre | Devotion | III | tier 3 | In towns with a holy site, your faith buys 40% more. |
@@ -299,7 +306,8 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The House of Worship | Devotion | III | tier 3 | Your devout towns may hold all four faith houses: the Mosque, the Wat, the Gurdwara and the Dar-e Mehr. Each is bought with faith. Buildings that supply faith give +1 science and +1 culture. |
 | The Apostolic Camera | Devotion | IV | tier 4 | Your follower beliefs also pay you in every foreign town that follows your religion. |
 | The Two Sanctuaries | Devotion | IV | tier 4 | Hexes with a holy site have double yields, applied after every other change to the hex. |
-| The Temenos | Devotion | I | tier 1 | The hexes beside your towns with a Shrine gain +1 food and +1 faith. |
+| The Temenos | Devotion | I | tier 1 | You may buy hexes with faith. Each hex you buy with faith gains +1 faith. |
+| The Eanna | Devotion | I | tier 1 | Towns with a Shrine may buy production and gold buildings with faith. |
 | The Trace Italienne | Scientific | IV | tier 4 | Your towns gain +10 defence. Your units gain +4 strength inside your borders and lose 4 strength outside them. |
 | The Mustansiriya | Scientific | III | tier 3 | You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads. |
 
@@ -692,7 +700,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Secret Arts | 1 | ○ | P | Each town gains +1 production for each technology you know that no empire you have met knows, charter technologies included, at most +5. |
 | The Edge of the Sword | 1 | ● | S | Your units gain +3 strength against the units of an empire that knows fewer technologies than you. |
 | The Glassmakers' Charter | 1 | ◆ | S | Opens Glassmaking, which unlocks the Glasshouse: +3 food, and +1 science for each farm its town works. |
-| The Surveyors' Charter | 1 | ● | S | Opens Surveying: you may build the Aqueduct early, and workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +1 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. |
+| The Surveyors' Charter | 1 | ● | S | Opens Surveying: workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +2 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. |
 | The Librarians' Charter | 1 | ◆ | S | Opens Cataloguing, which unlocks the Mouseion: +4 scholar renown, and +2 culture for each empire building you hold. |
 | The Astronomical Diaries | 1 | ◆ | P | Gains +1 science and +1 culture in your capital each time one of your towns grows past eight citizens. |
 | The Scholars' Fame | 1 | ● | S | Completing a technology grants scholar renown equal to a twentieth of its cost. |
@@ -703,8 +711,8 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Sky Watchers | 1 | ● | S | Completing a technology grants faith equal to a tenth of its cost. |
 | The Mechanists' Charter | 2 | ◆ | S | Opens Mechanics: catapults gain +1 range, and your archer line may move after it shoots. |
 | The Translation Movement | 2 | ◆ | S | Technologies of an age before your newest cost you a third less research. |
-| The Paper-Makers' Charter | 2 | ● | S | Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy. |
-| The Printers' Charter | 2 | ◆ | S | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. |
+| The Paper-Makers' Charter | 2 | ● | S | Opens Papermaking, which unlocks the Scriptorium: +3 science and +2 scholar renown, and +4 science more if its town has an Academy. |
+| The Printers' Charter | 2 | ◆ | S | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for every two technologies you know. |
 | The Latin Quarter | 2 | ◆ | S | Hexes on or beside an Academy gain +2 science and +1 culture. |
 | The Charter Rolls | 1 | ◆ | S | Your drafts contain an additional charter if one is available. |
 | The Royal Charter Commission | 2 | ◆ | S | Goal: complete a charter technology. Reward: a great scholar and 100 culture. |

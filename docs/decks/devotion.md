@@ -1,6 +1,6 @@
 # Devotion
 
-The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
+The deck has 78 Orders of its own, 29 Orders shared with another deck, and 19 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
@@ -42,10 +42,11 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 
 | Doctrine | Build | Text |
 | --- | --- | --- |
-| **The Temenos** | holy ground | The hexes beside your towns with a Shrine gain +1 food and +1 faith. |
-| **The Rites of Zhou** | rites | Each town holding a rite gains +2 food and +2 happiness. |
+| **The Temenos** | faith as money | You may buy hexes with faith. Each hex you buy with faith gains +1 faith. |
+| **The Rites of Zhou** | rites | When your capital completes a rite, gain 3 free rerolls. Each time one of your towns completes a rite, gain 10 renown. |
 | **The Serapeum** | devout towns and beliefs | Each of your gods gives twice its effects. |
 | **The Paean** | the army | Your military units gain +1 strength for every god and belief you hold. |
+| **The Eanna** | faith as money | Towns with a Shrine may buy production and gold buildings with faith. |
 
 **Orders**
 
@@ -76,10 +77,11 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 17 Do
 
 | Doctrine | Build | Text |
 | --- | --- | --- |
-| **The Capitulary of Herstal** | rites | Rites cost half as much. |
 | **The Patrimony of Peter** | devout towns and beliefs | Your holy city's citizens demand no happiness. |
 | **The Ribats** | the army | Military units created in a town following your religion gain +3 strength for good. Conquering a town converts it to your religion. |
 | **The Seven Councils** | devout towns and beliefs | Your religion may hold one more follower belief and one more enhancer belief. |
+| **The Inexhaustible Treasury** | faith as money, rites | Spending faith grants gold equal to half of it. |
+| **The Nestorian Missions** | spreading by missions | When one of your missions opens in a foreign town, gain 15 science and 15 culture for each citizen of that town. |
 
 **Orders**
 

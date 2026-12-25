@@ -1954,7 +1954,8 @@ describe('the shape of the tree', () => {
     // them inside the lane budget.
     expect(TECH_IDS.length).toBe(56);
     // Charter technologies also include Naval Gunnery, kept for existing data.
-    expect(ALL_TECH_IDS.length).toBe(74);
+    // Four more charter technologies came with the small set on 2026-12-24.
+    expect(ALL_TECH_IDS.length).toBe(78);
   });
 
   it('draws Æra I as the user drew it — twelve nodes, two gates, four columns', () => {

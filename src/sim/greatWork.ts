@@ -8,7 +8,7 @@ import { purchaseDiscountLines, type PurchaseModifier } from './purchaseDiscount
 import { recordScalingOccasion } from './statecraft/draft';
 /** Great Work funding and choices. Commands validate before calling these writers. */
 import { type City, type GameState, type Player, type QueueItem, buyWithGold, buyWithFaith, capitalCityOf, cityById, playerById, realPlayers } from './state';
-import { type CityYields, bestMeleeFor, spawnTileFor, payImmediateGrants } from './cities';
+import { type CityYields, bestMeleeFor, bestOfClassFor, spawnTileFor, payImmediateGrants } from './cities';
 import type { Tile } from './map';
 import { awardBeadGrant, closeTheGreatWork } from './beads';
 import { projectDef } from './projectData';
@@ -177,7 +177,9 @@ export function greatWorkBoonError(state: GameState, playerId: number, element: 
   for (const grant of WORK_BOONS[boon].grants) {
     if (grant.grant !== 'unit') continue;
     const capital = capitalCityOf(state, playerId);
-    const type = grant.unit === 'bestMelee' ? bestMeleeFor(state, playerId) : grant.unit;
+    const type = grant.unit === 'bestMelee' ? bestMeleeFor(state, playerId)
+      : grant.unit === 'bestRanged' ? bestOfClassFor(state, playerId, 'ranged')
+      : grant.unit;
     if (!capital || !type) return 'This boon needs a capital and a buildable unit.';
     const reserved: Tile[] = [];
     for (let n = 0; n < (grant.count ?? 1); n++) {

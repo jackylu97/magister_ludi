@@ -50,7 +50,8 @@ describe('Commerce purchases', () => {
     const listed = new Map(Array.from(section.matchAll(/^\| ([^|]+?) \| ([\d.]+%) \|/gm), match => [match[1]!, match[2]!]));
     // 20 since the Commerce build list of 2026-12-16 rewrote The Apoikia and The
     // Laurion Leases and retired The Turnpike Trusts, which were three of the 23.
-    expect(discounts.size).toBe(20);
+    // 21 since the House of Measures (2026-12-24).
+    expect(discounts.size).toBe(21);
     expect(listed).toEqual(discounts);
   });
 

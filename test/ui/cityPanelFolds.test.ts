@@ -367,7 +367,7 @@ describe('every command the panel sent before is still sent by the same control'
       ['function dismissControl(', "type: 'dismissSpecialist',", 'Dismiss'],
       ['function renderFaithCard(', 'performRite(city.id, row.id);', 'a rite’s price'],
       // Buy tiles moved to the bottom centre by the user's ruling of 2026-11-20.
-      ['function renderBuyDock(', 'setBuyMode(!isBuyMode());', 'Buy tiles'],
+      ['function renderBuyDock(', 'setBuyMode(!on, bank);', 'Buy tiles'],
       ['function renderLeave(', "leave.addEventListener('click', onClose);", 'the ×'],
       ['function renderRoutes(', "all.addEventListener('click', () => onOpenTrade());", 'All routes'],
       ['function renderFaithCard(', "link.addEventListener('click', () => openRites(city.id));", 'the faith sheet link'],

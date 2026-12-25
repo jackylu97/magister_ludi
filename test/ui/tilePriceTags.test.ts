@@ -154,12 +154,12 @@ describe('the price plate', () => {
     // One printer for both modes' faces — a second `setYieldText` would be the
     // fork this layer exists to avoid.
     expect(module).toMatch(/setYieldText\(tag\.root, plate\.text\)/);
-    expect(module).toMatch(/const price = `\$\{YIELD_GLYPH\.gold\} \$\{offer\.price\}`;/);
+    expect(module).toMatch(/const price = `\$\{YIELD_GLYPH\[bank\]\} \$\{offer\.price\}`;/);
     expect(module).toContain("text: look.look === 'none' ? '—' : price,");
     // The spoken and hovered forms stay words: a screen reader given the glyph
     // reads its Unicode name before the number it decorates.
     expect(module).toMatch(/aria-label/);
-    expect(module).toMatch(/\$\{offer\.price\} gold/);
+    expect(module).toMatch(/\$\{offer\.price\} \$\{bank\}/);
   });
 
   /**

@@ -58,9 +58,11 @@ import {
   growthThreshold,
   canSpareAnyOf,
   isCoastalCity,
+  type TileCurrency,
   purchasableTiles,
   tileBuyingError,
   productionAwaitingRoom,
+  projectBurstHere,
   projectCost,
   queueItemCost,
   queueItemName,
@@ -103,6 +105,7 @@ import {
 } from '../sim/buildingData';
 import { bankedTowardItem, wonderClaim } from '../sim/state';
 import {
+  cardActionRule,
   cardBuildsEverywhere,
   cardCityStat,
   cityScopeAdmits,
@@ -124,7 +127,6 @@ import {
   type ProjectId,
   PROJECT_IDS,
   isGreatWorkProject,
-  projectBurstFor,
   projectDef,
 } from '../sim/projectData';
 import {
@@ -139,6 +141,7 @@ import {
 import { buildingCityStat, cityQueueFloor, queueFloorRefusal, rowTileLines } from '../sim/buildingEffects';
 import {
   type PurchasableItem,
+  type PurchasableProject,
   type PurchaseCurrency,
   bankOf,
   contributeError,
@@ -823,7 +826,7 @@ interface BuildingListRow {
   cells: BuildListCell[];
 }
 
-/** A city project. No bank sells one, so it has no price cells. */
+/** A city project. It has a price cell only while a card sells it (The Choregia's Festival). */
 interface ProjectListRow {
   kind: 'project';
   id: ProjectId;
@@ -991,7 +994,7 @@ export function buildListModel(
    * Magnificence (Magisterial batch MG11), so every other row gets no culture
    * cell.
    */
-  const priced = (item: PurchasableItem): BuildListCell[] => {
+  const priced = (item: PurchasableItem | PurchasableProject): BuildListCell[] => {
     const cells: BuildListCell[] = [];
     for (const bank of PRICE_BANKS) {
       const look = purchaseLook(state, seat, city.id, item, bank);
@@ -1171,15 +1174,18 @@ export function buildListModel(
     );
     const entries: Entry[] = [];
     for (const id of PROJECT_IDS) {
-      if (standing.has(id)) continue;
       if (!isUnlocked(state, city.ownerId, 'project', id)) continue;
+      // A project a card sells stays in the list while a copy is queued, so the
+      // town may still buy one.
+      const cells = priced({ kind: 'project', id });
+      if (standing.has(id) && cells.length === 0) continue;
       entries.push({
         row: {
           kind: 'project',
           id,
           name: projectDef(id).name,
-          enabled: !locked && buildError(state, city.ownerId, 'project', id, city) === null,
-          cells: [],
+          enabled: !locked && !standing.has(id) && buildError(state, city.ownerId, 'project', id, city) === null,
+          cells,
         },
         reason: null,
       });
@@ -1373,7 +1379,9 @@ interface CityPanelOptions {
    * without a board — the tests do this — is still a panel.
    */
   isBuyMode?: () => boolean;
-  setBuyMode?: (on: boolean) => void;
+  setBuyMode?: (on: boolean, bank?: TileCurrency) => void;
+  /** The bank Buy Tiles spends: gold, or faith under The Temenos. Absent means gold. */
+  buyBank?: () => TileCurrency;
   /**
    * Opens the Trade screen, from the Routes row. Optional for `setBuyMode`'s
    * reason exactly: a panel built without one is still a panel, and the row
@@ -2586,6 +2594,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
   const askConfirm =
     options.askConfirm ?? ((_request: ConfirmRequest, run: () => void): void => run());
   const setBuyMode = options.setBuyMode ?? ((): void => {});
+  const buyBank = options.buyBank ?? ((): TileCurrency => 'gold');
   /**
    * Which fold row is open (`renderFolds`). The panel's own state for this
    * sitting: never in the game, never in a command, and the same for every
@@ -2664,7 +2673,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
    * it was only pressable because `purchaseError` said the reducer would take
    * it (`purchaseLook`).
    */
-  function buy(city: City, item: PurchasableItem, currency: PurchaseCurrency): void {
+  function buy(city: City, item: PurchasableItem | PurchasableProject, currency: PurchaseCurrency): void {
     const command: Command = {
       type: 'purchaseItem',
       playerId: localPlayerId(),
@@ -3975,22 +3984,30 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
         row.append(element('span', 'assignment-guide', 'Click a tile to pin or release a citizen.'));
       }
     }
-    const buy = element('button', 'city-buy-tiles', active ? 'Done buying' : `${YIELD_GLYPH.gold} Buy tiles`);
-    buy.type = 'button';
-    buy.classList.toggle('is-active', active);
-    buy.setAttribute('aria-pressed', active ? 'true' : 'false');
     // The ended turn is the panel's own lock and is said at the foot of the work
     // rail; everything else is the tile gate's town-wide answer.
     const ended = hasEndedTurn(state, localPlayerId());
     const refusal = ended ? null : tileBuyingError(state, localPlayerId(), city.id);
     const blocker = ended ? `You have ended turn ${state.turn}` : refusal;
-    buy.disabled = blocker !== null;
-    noteOn(buy, blocker ?? (active ? 'Click a priced hex to buy it (Esc stops)' : 'Show what the ground around this city costs in gold'));
-    buy.addEventListener('click', () => {
-      setBuyMode(!isBuyMode());
-      onChanged();
-    });
-    row.append(buy);
+    // One button for each bank that buys hexes: gold, and faith under The
+    // Temenos. With both on show each names its bank.
+    const banks: TileCurrency[] = ['gold'];
+    if (cardActionRule(state, localPlayerId(), 'faithBuysHexes')) banks.push('faith');
+    for (const bank of banks) {
+      const on = active && buyBank() === bank;
+      const offer = banks.length === 1 ? 'Buy tiles' : `Buy tiles with ${bank}`;
+      const buy = element('button', 'city-buy-tiles', on ? 'Done buying' : `${YIELD_GLYPH[bank]} ${offer}`);
+      buy.type = 'button';
+      buy.classList.toggle('is-active', on);
+      buy.setAttribute('aria-pressed', on ? 'true' : 'false');
+      buy.disabled = blocker !== null;
+      noteOn(buy, blocker ?? (on ? 'Click a priced hex to buy it (Esc stops)' : `Show what the ground around this city costs in ${bank}`));
+      buy.addEventListener('click', () => {
+        setBuyMode(!on, bank);
+        onChanged();
+      });
+      row.append(buy);
+    }
     // Why it is greyed, on a line (never only a note).
     if (refusal !== null) drawer.append(refusalLineElement(refusal, 'row'));
     // The way out, at the foot again. Until the layout of 2026-11-20 a wide
@@ -4895,14 +4912,14 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
 
     /**
      * A city project's build button: its cost, and the burst it pays when it
-     * completes. No bank sells a project, so it has no price cell. The card
+     * completes. Its price cell, if a card sells it, stands beside it. The card
      * says the rest (the renown and the ten-turn effect).
      */
     const projectButton = (row: ProjectListRow): HTMLElement => {
       const { id } = row;
       const def = projectDef(id);
       const cost = projectCost(state, city.ownerId, id);
-      const burst = projectBurstFor(id, cost);
+      const burst = projectBurstHere(state, city.ownerId, id, cost);
       const button = element('button', 'city-buildable is-building');
       button.type = 'button';
       button.disabled = !row.enabled;
@@ -4971,15 +4988,15 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
 
     /** One price cell, wired to the purchase it stands for. */
     const priceCell = (row: BuildListRow, cell: BuildListCell): HTMLElement => {
-      const item: PurchasableItem | null =
+      const item: PurchasableItem | PurchasableProject =
         row.kind === 'building'
           ? { kind: 'building', id: row.id }
           : row.kind === 'project'
-            ? null
+            ? { kind: 'project', id: row.id }
             : { kind: 'unit', id: row.id };
       return priceCellElement(cell.look, {
         name: row.name,
-        ...(item === null ? {} : { onBuy: () => buy(city, item, cell.look.bank) }),
+        onBuy: () => buy(city, item, cell.look.bank),
         paused,
         mark: cell.place?.at === 'head' ? cell.place.mark : null,
         chip: true,
@@ -6132,20 +6149,21 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
   function renderBoardCaption(city: City): HTMLElement | null {
     const { state } = getGame();
     if (isBuyMode()) {
+      const payer = playerById(state, localPlayerId());
       const caption = element(
         'p',
         'city-board-caption',
         // Only the treasury a tag's price is checked against: in this one mode
         // the prices are on the board, not beside a bank. How the mode works
         // is the button's note.
-        `${figure(playerById(state, localPlayerId())?.gold ?? 0)}${YIELD_GLYPH.gold} on hand`,
+        `${figure((buyBank() === 'faith' ? payer?.faithPool : payer?.gold) ?? 0)}${YIELD_GLYPH[buyBank()]} on hand`,
       );
       // **Why a plate shows a dash** (batch UX7b). A plate the treasury is short
       // for says "need N" on the board itself; one refused for anything else is
       // a dash, and its reason is said here, once. The reasons are the tile
       // gate's own sentences, read off the same offers the plates are drawn from.
       const barred = new Set<string>();
-      for (const offer of purchasableTiles(state, city)) {
+      for (const offer of purchasableTiles(state, city, buyBank())) {
         if (offer.error !== null && offer.shortfall === null) barred.add(offer.error);
       }
       for (const reason of barred) {
@@ -6208,6 +6226,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       city === null
         ? null
         : panelRenderKey(drawing, city, localPlayerId(), isBuyMode(), isTutorialActive(), notice) + (isCitizenMode() ? '|citizens' : '') +
+          (isBuyMode() ? `|${buyBank()}` : '') +
           `|${options.adviceStamp?.() ?? ''}`;
     if (key !== null && drawing === drawnState && key === drawnKey) return;
     drawnState = drawing;

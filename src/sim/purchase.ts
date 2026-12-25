@@ -97,13 +97,17 @@ import { arriveOnTile, isEmptyArrival, type ArrivalReport } from './arrival';
 import {
   type CompletedItem,
   type ProductionCompletion,
+  type ProjectCompletionReport,
   type RealisedItem,
+  completeProject,
   type UnitCostLine,
   explainBuildingCost,
   explainUnitCost,
   foldUnitCost,
   mirrorRowFor,
+  payOccasionRiders,
   productionSettledBy,
+  projectCost,
   queueItemCost,
   queueItemName,
   realiseItem,
@@ -148,19 +152,21 @@ import {
 // of a queue, which The Hired Garrison asks.
 import {
   cardGoldContributionLines,
+  cardBuysProject,
   cardPurchaseScopeRefuses,
   isRaisingWonderOrOpus,
   secondBuildingCopyOpen,
   townBuildings,
   townShelf,
 } from './statecraft/evaluator';
+import { type ProjectId, isProjectId, projectDef } from './projectData';
 import { buildError, gatingTech, hasTech, isUnlocked, settleResearchWindfall } from './tech';
 import { techDef } from './techData';
 import { type UnitTypeId, isCivilian, isUnitTypeId, unitDef } from './unitData';
 import { caravanTypeFor } from './routes';
 // The count of routes running, for the hire price (batch TR2). `trade.ts` does
 // not import this module, so the edge makes no cycle.
-import { usedRouteSlots } from './trade';
+import { runningRoutes } from './trade';
 
 /**
  * The banks a thing may be priced in: gold, faith and, since Magisterial batch
@@ -226,7 +232,18 @@ interface PurchasableRoute {
  * the narrow type is what stops the delivery routine growing an arm it can
  * never reach.
  */
-export type PurchaseSubject = PurchasableItem | PurchasableRoute;
+export type PurchaseSubject = PurchasableItem | PurchasableRoute | PurchasableProject;
+
+/**
+ * A **city project** a card sells for gold (The Choregia's Festival, the
+ * `goldBuysProject` rule). Apart from `PurchasableItem` for the route's reason:
+ * `realiseItem` delivers a thing, and a project is finished by `completeProject`.
+ * `purchaseItem` may name one, and `purchaseProjectAt` delivers it.
+ */
+export interface PurchasableProject {
+  kind: 'project';
+  id: ProjectId;
+}
 
 /** What a purchase costs, and out of which bank. */
 export interface PurchasePrice {
@@ -240,6 +257,7 @@ export interface PurchasePrice {
 /** The display name of a thing for sale. */
 function purchasableName(item: PurchaseSubject): string {
   if (item.kind === 'route') return 'A trade route';
+  if (item.kind === 'project') return projectDef(item.id).name;
   return item.kind === 'unit' ? unitDef(item.id).name : buildingDef(item.id).name;
 }
 
@@ -313,7 +331,7 @@ function rosterBank(item: PurchaseSubject): PurchaseCurrency | undefined {
   // A route names no bank of its own — it is bought out of the treasury like
   // everything the roster leaves alone, and `explainRoutePrice` is where its
   // own conversion happens.
-  if (item.kind === 'route') return undefined;
+  if (item.kind === 'route' || item.kind === 'project') return undefined;
   return item.kind === 'unit'
     ? unitDef(item.id).purchase?.currency
     : buildingDef(item.id).purchase?.currency;
@@ -390,6 +408,18 @@ export function explainPurchaseCost(
     if (currency !== 'gold') return null;
     const lines = explainRoutePrice(state, playerId, cityId);
     return lines === null ? null : { currency: 'gold', lines, total: foldUnitCost(lines) };
+  }
+  // **A city project** (The Choregia): its cost by age at the ordinary gold rate.
+  if (item.kind === 'project') {
+    if (currency !== 'gold' || !cardBuysProject(state, playerId, item.id)) return null;
+    const cost = projectCost(state, playerId, item.id);
+    const rate = hammerRate('gold');
+    const lines: UnitCostLine[] = [
+      { source: projectDef(item.id).name, amount: cost },
+      { source: `×${rate} in gold`, amount: Math.floor(cost * rate) - cost },
+    ];
+    applyRiders(state, playerId, cityId, item, currency, lines);
+    return { currency, lines, total: foldUnitCost(lines) };
   }
   const bank = rosterBank(item);
   // **A row that names its own bank is sold out of that bank and no other** —
@@ -494,7 +524,7 @@ export function explainPurchaseCost(
  *
  *   1. the base, `rules.trade.routePriceBase`;
  *   2. `rules.trade.routePricePerRunningRoute` for each route this empire has
- *      running (`usedRouteSlots`: a caravan carrying a route). An idle cart is
+ *      running (`runningRoutes`: a caravan carrying a route). An idle cart is
  *      not a running route. The line is left out at nought, so an empire with
  *      no route running sees the base alone;
  *   3. the riders (`applyRiders`): a card that changes the hire price (The
@@ -530,7 +560,7 @@ export function explainRoutePrice(
   if (caravanTypeFor(state, playerId) === null) return null;
   const trade = RULES.trade;
   const lines: UnitCostLine[] = [{ source: 'Hire a trade route', amount: trade.routePriceBase }];
-  const running = usedRouteSlots(state, playerId);
+  const running = runningRoutes(state, playerId);
   const added = running * trade.routePricePerRunningRoute;
   if (added !== 0) {
     lines.push({
@@ -854,6 +884,13 @@ export function readPurchasableItem(raw: unknown): PurchasableItem | null {
   return null;
 }
 
+/** Reads a city project off whatever a client sent, or `null`. Whether it is for sale is the gate's question. */
+export function readPurchasableProject(raw: unknown): PurchasableProject | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { kind, id } = raw as { kind?: unknown; id?: unknown };
+  return kind === 'project' && typeof id === 'string' && isProjectId(id) ? { kind: 'project', id } : null;
+}
+
 /**
  * Is this the route subject? `readPurchasableItem`'s neighbour, and the reason
  * it is a separate reading rather than a third arm of it.
@@ -1094,6 +1131,21 @@ function clausesBeforeTheBank(
   // voice, and the city panel's lock is the same sentence said in the interface.
   if (city.puppet === true) {
     return `${city.name} is a puppet — a puppet spends nothing; annex it to invest`;
+  }
+
+  // **A city project a card sells** (The Choregia). A project no card sells falls
+  // through to the refusal below, which says it is not for sale. The unit limits,
+  // the queue's floor and The Flying Money's towns are about units and buildings,
+  // so none of them is asked.
+  const project = readPurchasableProject(item);
+  if (project !== null && cardBuysProject(state, playerId, project.id)) {
+    const name = purchasableName(project);
+    if (currency !== 'gold') return `${name} is bought with gold, not ${String(currency)}`;
+    const blocked = buildError(state, playerId, 'project', project.id, city);
+    if (blocked !== null) return blocked;
+    const price = explainPurchaseCost(state, playerId, cityId, project, 'gold');
+    if (!price) return `${name} is not for sale in gold`;
+    return { player, name, bank: 'gold', price: price.total };
   }
 
   const bought = readPurchasableItem(item);
@@ -1574,7 +1626,8 @@ export function purchaseItemAt(
     // Each rider reads only the bank that paid for this purchase.
     gold: price.currency === 'gold' ? price.total : 0,
     ...(price.currency === 'faith' ? { faith: price.total } : {}),
-    ...(item.kind === 'building' ? { building: item.id } : {}),
+    // The building or the unit bought, so a rider can ask which it was.
+    ...(item.kind === 'building' ? { building: item.id } : { actor: item.id }),
     firsts,
   });
   if (!windfallPayoutIsEmpty(bill)) {
@@ -1600,6 +1653,28 @@ export function purchaseItemAt(
   // Widening the return rather than adding a second out-parameter is
   // `RealisedItem`'s own discipline, read from the caller's end.
   return arrival && !isEmptyArrival(arrival) ? { ...born, arrival } : born;
+}
+
+/**
+ * **Buys one city project and finishes it on the spot** (The Choregia): the gold
+ * leaves the treasury, and `completeProject` pays what a built one pays, which is
+ * the burst, the renown and the ten turns. `purchaseItemAt`'s twin, and like it
+ * this validates nothing. The queue is left alone, so a copy already in it stays.
+ */
+export function purchaseProjectAt(
+  state: GameState,
+  player: Player,
+  city: City,
+  id: ProjectId,
+): ProjectCompletionReport {
+  const price = explainPurchaseCost(state, player.id, city.id, { kind: 'project', id }, 'gold')!;
+  const cost = projectCost(state, player.id, id);
+  buyWithGold(state, player, price.total);
+  recordScalingOccasion(state, player.id, 'goldSpent', price.total);
+  const report = completeProject(state, city, id, cost, false);
+  payOccasionRiders(state, player, 'purchase', city, { gold: price.total, townId: city.id });
+  refreshCityDerived(state, city);
+  return report;
 }
 
 // --- contributions ----------------------------------------------------------

@@ -369,7 +369,7 @@ describe('what each building does', () => {
     const far = town(state, 0, 12, 5);
     learn(state, 0, 'printing');
     raise(state, press, 'aldinePress');
-    expect(townLines(state, press, 'Aldine Press', 'culture')).toBe(state.players[0]!.techsResearched.length);
+    expect(townLines(state, press, 'Aldine Press', 'culture')).toBe(Math.floor(state.players[0]!.techsResearched.length / 2));
     const from = (origin: City, to: City) =>
       cardRouteYieldLines(state, origin, to).filter((line) => line.source.includes('Aldine Press'));
     expect(from(press, far)).toEqual([]);

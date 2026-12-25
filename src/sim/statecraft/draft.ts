@@ -770,6 +770,8 @@ function goalFloorMet(goal: Extract<CommissionGoal, { kind: 'counted' }>, facts:
   }
   // The great person must have laid this work.
   if (goal.work !== undefined && facts?.improvement !== goal.work) return false;
+  // The building finished must be this one (Commission: The Three Shrines).
+  if (goal.building !== undefined && facts?.building !== goal.building) return false;
   // The technology completed must be this one (Scientific batch S6, for S9's
   // The Great Instrument).
   if (goal.tech !== undefined && facts?.tech !== goal.tech) return false;
@@ -814,6 +816,8 @@ function orderWatches(id: OrderId, occasion: TallyOccasion, facts?: TallyFacts):
     if (effect.kind !== 'pays' || effect.basis !== 'count') continue;
     if (effect.count !== 'tally') continue;
     if (effect.excludeRerollPurchases && facts?.rerollPurchase) continue;
+    if (effect.excludeKeptRites && facts?.keptRite) continue;
+    if (effect.project !== undefined && facts?.project !== effect.project) continue;
     if (effect.tally !== occasion && !effect.alsoTallies?.includes(occasion)) continue;
     if (effect.minPopulation !== undefined && (facts?.population ?? 0) < effect.minPopulation) continue;
     return true;
@@ -1349,6 +1353,7 @@ export function expectedHandBags(
   player: Player,
   foreignThird: boolean = thirdCardIsForeign(state, player),
   additionalCharter = cardOfferRule(state, player.id, 'additionalCharter'),
+  additionalCommission = cardOfferRule(state, player.id, 'additionalCommission'),
 ): OrderId[][] {
   const eligible = eligibleFor(state, player);
   if (eligible.length === 0) return [];
@@ -1361,6 +1366,10 @@ export function expectedHandBags(
   if (bags.length < RULES.offers.max && additionalCharter) {
     const charters = eligible.filter(id => orderDef(id).charter !== undefined);
     if (charters.length > 0) bags.push(charters);
+  }
+  if (bags.length < RULES.offers.max && additionalCommission) {
+    const commissions = tierCommissions(player, eligible);
+    if (commissions.length > 0) bags.push(commissions);
   }
   return bags;
 }
@@ -1391,7 +1400,17 @@ export function drawOrderOffer(state: GameState, player: Player, reroll = false)
     const extra = drawRarityFirst(state, charters, rare, base);
     if (extra !== undefined) options.push(extra);
   }
+  if (options.length < RULES.offers.max && cardOfferRule(state, player.id, 'additionalCommission')) {
+    const commissions = tierCommissions(player, eligible).filter(id => !options.includes(id));
+    const extra = drawRarityFirst(state, commissions, rare, base);
+    if (extra !== undefined) options.push(extra);
+  }
   return { options };
+}
+
+/** The commissions of the seat's own tier left in its pool (The Cursus Honorum's fourth card). */
+function tierCommissions(player: Player, eligible: readonly OrderId[]): OrderId[] {
+  return eligible.filter(id => orderDef(id).commission !== undefined && orderDef(id).band === player.statecraft.tier);
 }
 
 /**

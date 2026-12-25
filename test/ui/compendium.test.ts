@@ -1525,7 +1525,8 @@ describe('what opens a thing', () => {
         early += 1;
       }
     }
-    expect(early).toBeGreaterThan(0);
+    // None does since Surveying lost the Aqueduct on 2026-12-24.
+    expect(early).toBe(0);
     // And a row that declares a card opens it always says so — by name where
     // the walk finds one, and as "a card" where it does not — never "from the
     // start", which is the trap `isUnlocked` closes for exactly these rows.

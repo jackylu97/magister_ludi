@@ -464,7 +464,15 @@ describe('The Delian League', () => {
   });
 });
 
-describe('The Sogdian Colonies', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Sogdian Colonies, its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('theSogdianColonies' as DoctrineId, [
+      { kind: 'pays', where: 'empire', basis: 'count', to: 'culture', amount: 3, count: 'allPostCities' },
+      { kind: 'renown', amount: 3, count: 'allPostCities', family: 'merchant' },
+    ] as CardEffect[]));
+  });
+
   /** Seat 0's two towns, the first holding its established post. */
   function posted(): { state: GameState; holding: City; plain: City } {
     const state = bareState(24, 9);

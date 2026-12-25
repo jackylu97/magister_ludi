@@ -82,7 +82,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | Doctrine | Build | Text |
 |---|---|---|
 | **The Georgics** | improvement | Every improved tile gains +1 food and +1 gold. |
-| **Synoecism** | tall | Your towns of six or more citizens grow 30% faster. |
+| **Synoecism** | great cities | While you hold six or fewer towns, they grow twice as fast. |
 | **Empire Without End** | wide | Abilities that count towns within a range reach 3 hexes further. Towns within six hexes of your capital gain +3 production and +2 culture. |
 | **The Royal Road** | wide: road network | Connected towns gain +1 production for each public work in your capital. |
 | **The Corvée** | wide: road network | A levy in one town also pays every connected town within six hexes half as much. |

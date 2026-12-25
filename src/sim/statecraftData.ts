@@ -656,6 +656,24 @@ export type CityScope =
    */
   | { test: 'garrisonRank'; rank: RankId }
   /**
+   * **A town that holds the ten-turn effect of a finished city project** (the
+   * deck rework of 2026-12-24: The Painted Porch, The Festival Grounds). The
+   * card text calls it a celebrating town. A great person's act that holds the
+   * project counts too, because it hangs the same effect. `project` narrows it
+   * to one project.
+   *
+   * Read off `City.timed`, whose entries carry an absolute end turn, so nothing
+   * new is stored.
+   */
+  | { test: 'celebrating'; project?: ProjectId }
+  /**
+   * **An independent town the reader is the patron of** (The Merchant
+   * Adventurers' far end). Read off `IndependentTown.patron`. The town belongs
+   * to the independent seat, so the question needs the reader's own seat: a
+   * caller that names none gets no.
+   */
+  | { test: 'patronTown' }
+  /**
    * **A great general of this town's owner stands on the town's own hex**: The
    * Bakufu (Dominion batch D4). A general beside the town does not count,
    * because the card says "standing in a town". Read through `generalPresent`
@@ -1502,6 +1520,13 @@ export type CombatCondition =
   | { test: 'capturedCity' }
   | { test: 'capturedTerritory' }
   /**
+   * The contested tile belongs to **a town of this player's that holds this
+   * building** (the Bastion, the deck rework of 2026-12-24). `ownTerritory`
+   * narrowed to the borders of the towns with the building, asked of the same
+   * hex.
+   */
+  | { test: 'bordersOfTownWith'; building: BuildingId }
+  /**
    * A city holding **this player's commercial post** stands on the contested
    * tile — Entrenched Interests, and the one card that reads a post without
    * reading its income (batch D2e).
@@ -1980,6 +2005,11 @@ export interface UnitFilter {
  * disagreeing about the same coastline.
  */
 export type TileCondition =
+  /**
+   * **A hex this empire bought with faith** (The Temenos): `Tile.boughtWithFaith`.
+   * The mark leaves the hex when another empire takes it.
+   */
+  | { test: 'boughtWithFaith' }
   | { test: 'hasResource' }
   | { test: 'hills' }
   | { test: 'feature'; feature: string }
@@ -2342,6 +2372,14 @@ export type CountKind =
    * user's ruling of 2026-11-23 made fortification flat.
    */
   | 'garrisonWatch'
+  /**
+   * **The defensive buildings of the town times the units in its garrison**
+   * (The Wall Wardens, the deck rework of 2026-12-24): "for each military unit
+   * in its town", paid by each defensive building. The two readings are
+   * `defensiveBuildings`' and `garrison`'s, so a town with walls and nobody in
+   * it counts nothing. City-scoped.
+   */
+  | 'mannedDefences'
   /**
    * **Fortified military units** of this empire inside its borders (Dominion
    * batch D7, The Fortress Empire). With `within: 'city'`, only those on hexes
@@ -3466,7 +3504,46 @@ export type CountKind =
    * the shortest distance on the map from centre to centre. Nought in the
    * capital and in an empire with no capital.
    */
-  | 'hexesFromCapital';
+  | 'hexesFromCapital'
+  /**
+   * **The ranks held by the units in this town**, added up (the deck rework of
+   * 2026-12-24: The Soldier-Scholars, Commission: The Winter Quarters). A new
+   * unit holds none, a Veteran one and an Elite two (`ranksHeld`). A town's
+   * question, through the one garrison sweep.
+   */
+  | 'garrisonRanks'
+  /**
+   * **A share of the strength of each unit in this town's garrison**, added up
+   * (The Legion Workshops). The row's `strengthShare` divides each unit's base
+   * strength, and each unit's part is rounded down.
+   */
+  | 'garrisonStrength'
+  /** **The alliances this empire holds** (`Pact.alliance`, The Heqin). */
+  | 'alliances'
+  /**
+   * **The quests this empire has completed for independent towns** in this game
+   * (`Player.questsCompleted`, The Amphictyony).
+   */
+  | 'questsCompleted'
+  /**
+   * **Every envoy this empire has**, over all the independent towns
+   * (`envoysIn`, The Resident Envoys). It counts what The Proxenoi adds.
+   */
+  | 'envoys'
+  /** **The empires this one is friends with** (`pactsOf`, The Guest-Friends). An ally is a friend too. */
+  | 'friends'
+  /**
+   * **The other empires' and independent towns that hold an open mission of
+   * this empire** (The Mission Gardens). A mission in a town of its own does
+   * not count, and neither does one that has not opened yet. Each town once.
+   */
+  | 'missionsAbroad'
+  /**
+   * **The religious pressure this town feels this turn from the religions this
+   * empire holds** (Pentecost), read off `explainPressure`, the list the tide
+   * is banked from. A town's question.
+   */
+  | 'pressureFelt';
 
 /**
  * **The ledgers of what an empire did first.** Each is one `GameState.firsts`
@@ -3799,6 +3876,19 @@ export type TallyOccasion =
   | 'goldPurchase'
   | 'faithPurchase'
   /**
+   * **A town of this empire held a city project** (the deck rework of
+   * 2026-12-24, The Proceedings): it finished one, or a great person's act held
+   * one there. An act that reaches five towns is five moments, one for each
+   * town. Written in `announceProjectHeld` (`cities.ts`). The moment carries
+   * the project (`TallyFacts.project`), which a row's `project` narrows.
+   */
+  | 'projectHeld'
+  /**
+   * This empire **claimed a discovery** (Commission: The Road to Punt).
+   * Written in `claimDiscoveryAt` (`discoveries.ts`), the one claim.
+   */
+  | 'discoveryClaimed'
+  /**
    * This empire **completed a world wonder** in one of its towns (Magisterial
    * batch MG4, Commission: The Eighth Wonder; the triage's readings 3 and 4).
    * Written in `claimWonderFor` (`cities.ts`) beside `wonderAnywhere`, for the
@@ -3857,6 +3947,8 @@ export const TALLY_OCCASIONS: readonly TallyOccasion[] = [
   'charterTechCompleted',
   'goldPurchase',
   'faithPurchase',
+  'projectHeld',
+  'discoveryClaimed',
   'wonderCompleted',
   'wonderProduction',
 ];
@@ -4781,7 +4873,40 @@ export type ActionRuleId =
    * prophet's holy site is a different verb that this rule does not touch. A
    * general's Academy claims no hexes, because the claim is the Citadel row's.
    */
-  | 'everyWorkIsAcademy';
+  | 'everyWorkIsAcademy'
+  // The Doctrines of the deck rework of 2026-12-24.
+  /**
+   * **This empire's great-person works count as wonders for its cards** (The
+   * Peregrini). Read in `wondersForCards` (`statecraft/evaluator.ts`), so a
+   * card that counts wonders counts the works in the empire's borders too, and
+   * in the `hasWonder` scope. Score, the census and the wonders themselves are
+   * not changed, and laying a work does not complete a wonder.
+   */
+  | 'worksAreWonders'
+  /**
+   * **A great artist's, merchant's, engineer's or general's act also holds the
+   * scholar's project in every town** (The Peripatetic School). Read in
+   * `alsoHeldByAct` (`greatPeople.ts`).
+   */
+  | 'actsHoldScholarProject'
+  /**
+   * **The first domestic route from each town is not counted against the
+   * limit** (The Grand Canal). Read in `usedRouteSlots` and `routeSlotOpen`
+   * (`trade.ts`). The hire price still counts every running route.
+   */
+  | 'firstDomesticRouteFree'
+  /**
+   * **A hex may be bought with faith** (The Temenos), at the figure it costs in
+   * gold. The hex is marked (`Tile.boughtWithFaith`). Read in
+   * `tilePurchaseGate` (`cities.ts`).
+   */
+  | 'faithBuysHexes'
+  /**
+   * **A town may buy the row's `project` with gold** (The Choregia), at the
+   * usual gold price of its production cost. Read in `projectForSale`
+   * (`purchase.ts`).
+   */
+  | 'goldBuysProject';
 
 /**
  * Something about the world that stops being true — or starts.
@@ -4813,6 +4938,19 @@ export type BehaviorRuleId =
    * buildings (`atTheCounter`).
    */
   | 'routesCountAsGoldBuildings'
+  /**
+   * **Each culture building in the capital counts twice** for this empire's
+   * cards (The New Rome): the counts by category, by kind and by voice. Read in
+   * `countsAsBuildings` and `heldKindCount`. The building's own yields stay as
+   * they are.
+   */
+  | 'capitalCultureBuildingsCountTwice'
+  /**
+   * **A unit within one hex of a town counts as its garrison** for this
+   * empire's cards (The Akritai). A unit counts for its nearest town, one town
+   * only. Read in `garrisonOf`, so combat, capture and unrest do not change.
+   */
+  | 'garrisonFromBeside'
   | 'treasuryCountsTwice'
   | 'faithfulTownsCountAsConnected'
   // The Expansionist build of 2026-12-18. The first three change what a card
@@ -4866,6 +5004,27 @@ export type BehaviorRuleId =
    */
   | 'townRangeReach'
   | 'capturedCountAsFounded'
+  /**
+   * **The first envoy in each independent town counts as two** (the deck
+   * rework of 2026-12-24, The Proxenoi). Read by `explainEnvoys`, so it counts
+   * toward being the patron, for what the envoys pay and for cards that count
+   * envoys.
+   */
+  | 'firstEnvoyCountsTwice'
+  /**
+   * **Each independent town this empire is the patron of sends a unit every
+   * `turns` turns** (The Client Levies). `class` names the kind of unit, and
+   * the best one the empire can train comes. Read by `cardPatronLevy`; the
+   * clock is `IndependentTown.nextLevyTurn`, an absolute turn.
+   */
+  | 'patronTownsSendUnits'
+  /**
+   * **This seat sees every barbarian camp** (The Scouts' Reports), on ground it
+   * has not explored too. It changes only what the seat is shown: the
+   * visibility grid, the counts and every other seat are left alone. Read by
+   * `campsShownTo` (`camps.ts`).
+   */
+  | 'campsOnMap'
   | 'convertCapturedTown'
   | 'empireBuildingCountsAsWonderCompletion'
   | 'doubleCapturedDestinationRoutes'
@@ -5088,6 +5247,13 @@ export type BehaviorRuleId =
    * this is the only loan left.
    */
   | 'postsLendLuxuries'
+  /**
+   * **This empire also holds every luxury of a foreign town that holds its
+   * trading post** (The Sogdian Colonies). The same walk as
+   * `postsLendLuxuries`, which takes one kind from each town. This takes them
+   * all. A copy cannot be put in a deal, and the town's owner loses nothing.
+   */
+  | 'postsHoldEveryLuxury'
   /**
    * **An attack does not break this empire's fortification** — The Marching
    * Camps (Dominion batch D2).
@@ -5611,6 +5777,15 @@ export type AmplifierTarget =
   | 'greatPersonAct'
   | 'greatPersonUses'
   /**
+   * What a **city project's one-time burst** pays (the deck rework of
+   * 2026-12-24: The Disputations, The Chorus Trainers). `project` on the row
+   * names the project. Read by `cardProjectBurstPercent` alone, both when a
+   * town finishes the project and when a great person's act holds it there. On
+   * an act it adds to the act's own share, and the sum is applied once. The
+   * ten-turn effect does not change.
+   */
+  | 'projectBurst'
+  /**
    * What **city connections** pay — Nanaivandak's road home, both halves of it.
    *
    * Read in `explainEmpireGold` (`empireGold.ts`), on the connection line's own
@@ -5689,7 +5864,15 @@ export type AmplifierTarget =
  * question. What is left is the shape this list was always for — a rule about
  * what happens when the offer is *answered*.
  */
-export type OfferRuleId = 'discoveryClaimAll' | 'doubleScoutDiscovery' | 'additionalCharter';
+export type OfferRuleId =
+  | 'discoveryClaimAll'
+  | 'doubleScoutDiscovery'
+  | 'additionalCharter'
+  /**
+   * **A fourth card in each Order hand: a commission of the seat's tier**, if
+   * its pool has one left (The Cursus Honorum). Read in `drawOrderOffer`.
+   */
+  | 'additionalCommission';
 
 /**
  * Which draft an `offerRider` widens.
@@ -5959,6 +6142,26 @@ export type WindfallOccasion =
    */
   | 'commissionMet'
   /**
+   * **A town of this empire completed a rite** (The Rites of Zhou): the rite ran
+   * for its ten turns, and again for each ten turns more. A rite that another
+   * takes the place of early is not complete. Paid by `settleCompletedRites`
+   * (`religion.ts`) at the end of the last of the ten turns, once for each town
+   * and each rite. It carries the town (`townId`) and its citizens.
+   */
+  | 'riteCompleted'
+  /**
+   * **A town of this empire held a city project** (the deck rework of
+   * 2026-12-24, The Crowned Poets). The tally moment of the same name says when.
+   * It carries the project, its cost in that town (`projectCost`) and the town.
+   */
+  | 'projectHeld'
+  /**
+   * This empire **completed an independent town's quest** (The Court Gifts,
+   * The Court of Petitions). Paid by `runQuest` (`independentTurns.ts`). It
+   * carries no facts, and its food and production land in the capital.
+   */
+  | 'questCompleted'
+  /**
    * **A town grew past the most citizens it has ever had** (Expansionist batch
    * E2): The Freedom of the City. Paid by `settleSizeRecord` (`cities.ts`)
    * once for each new size, in rising order, with that size as `population`.
@@ -6138,6 +6341,8 @@ export type WindfallOccasion =
  */
 export type OccasionMeasure =
   | 'buildingCost'
+  /** What the city project just held costs in its town, on `projectHeld`. */
+  | 'projectCost'
   /**
    * The **combat strength** of the piece the occasion is about — The Art of
    * War's sword, Songs of the Fallen's dead. Read off
@@ -6296,7 +6501,8 @@ export interface WindfallGrantSpec {
    * T5, Land Speculation: culture equal to half the gold paid, rounded down;
    * the triage's reading 24). Read only with `fromOccasion`, after the
    * ceiling and before the era and the council multiply the figure. Absent,
-   * the figure is exact, as Civic Receipts' share is.
+   * the figure is exact, as Civic Receipts' share is. A renown share reads it
+   * too (The Crowned Poets, 2026-12-24).
    */
   whole?: true;
   /**
@@ -7075,6 +7281,12 @@ export interface CardPaysEffect extends CardYieldBag {
    */
   admits?: CityScope;
   /**
+   * **What part of a unit's strength a `garrisonStrength` count takes**: 4 is a
+   * quarter (The Legion Workshops). Each unit's part is rounded down. Absent
+   * takes the whole strength. Every other count ignores it.
+   */
+  strengthShare?: number;
+  /**
    * **How far, in hexes, a count of other towns reaches** (the Expansionist
    * build of 2026-12-18): `townsInRange`, `buildingsInRange` and
    * `publicWorkKindsInRange`. Measured from town centre to town centre, and
@@ -7106,7 +7318,15 @@ export interface CardPaysEffect extends CardYieldBag {
    */
   tally?: TallyOccasion;
   alsoTallies?: TallyOccasion[];
+  /** A `projectHeld` tally that counts only this city project (The Proceedings). */
+  project?: ProjectId;
   excludeRerollPurchases?: true;
+  /**
+   * A `riteStarted` tally that counts **only a rite as it starts**, and not the
+   * credit a kept rite gives every ten turns (The Rogations, the deck rework of
+   * 2026-12-24). The credit carries `TallyFacts.keptRite`.
+   */
+  excludeKeptRites?: true;
   /**
    * A `tally` row that **counts each Order once**: The Changing Council's "each
    * different Order you seat" (the user's ruling of 2026-12-03). The moment must
@@ -7417,10 +7637,19 @@ interface CardProductionBonusEffect {
   supplies?: CityYieldKey;
   /** Count this category in the producing city, independent of the target. */
   countCategory?: BuildingCategory;
+  /**
+   * Only this city project (The Grove of Academus). A `category: 'project'` row
+   * must name one, because no bonus reaches every project.
+   */
+  project?: ProjectId;
   kind: 'productionBonus';
-  category: ProductionCategory;
-  /** Limits the bonus to older buildings or buildings already in the true capital. */
-  buildingFilter?: 'earlierAges' | 'newestAge' | 'capitalHas';
+  category: ProductionCategory | 'project';
+  /**
+   * Limits the bonus to older buildings, to buildings already in the true
+   * capital, or to defensive buildings (The City Engineers), which are the
+   * buildings `isFortification` names.
+   */
+  buildingFilter?: 'earlierAges' | 'newestAge' | 'capitalHas' | 'defensive';
   percent: number;
   /**
    * **The empire stage** (Dominion batch D7, The Marian Reforms' "your towns
@@ -7776,6 +8005,12 @@ export interface CardCombatLineEffect {
 
 /** A stat on a class of unit. Each stat has exactly one evaluator downstream. */
 interface CardUnitStatEffect {
+  /**
+   * Only a unit this empire **bought** (`Unit.bought`, The Army Contractors).
+   * The mark lasts for the unit's life, and the row reads it only while its
+   * card is seated.
+   */
+  bought?: true;
   enemyOccupant?: boolean;
   kind: 'unitStat';
   stat: 'movement' | 'sight' | 'heal' | 'charges' | 'range';
@@ -8110,6 +8345,12 @@ export type CityRuleId =
 
 /** A rider on a windfall. See `WindfallOccasion` for what "rider" means. */
 export interface CardWindfallRiderEffect {
+  /** Only a charter technology, on `tech` (The Pinakes). */
+  charterTech?: true;
+  /** Only in a town of another empire or an independent town, on an occasion that names a town (The Nestorian Missions). */
+  foreignTown?: true;
+  /** Only this city project, on `projectHeld` (The Crowned Poets' Symposium). */
+  project?: ProjectId;
   oncePerBuildingKind?: true;
   /** Pay this declaration rider to the defending empire as well. */
   eitherSide?: true;
@@ -8764,7 +9005,8 @@ interface CardRouteRiderEffect {
 interface CardSlotRiderEffect {
   kind: 'slotRider';
   slot?: ChairType;
-  count?: 'wonders';
+  /** One group of chairs for each `per` of these. `alliances` is The Heqin's. */
+  count?: 'wonders' | 'alliances';
   per?: number;
   max?: number;
   /**
@@ -8794,6 +9036,8 @@ interface CardSlotRiderEffect {
  * ignores `amount`, which is a fact about that target rather than a rule here.
  */
 interface CardEffectAmplifierEffect {
+  /** Which city project a `projectBurst` row raises. Absent, every project. */
+  project?: ProjectId;
   /** A route yield bonus can apply only to routes that travel by this mode. */
   mode?: RouteMode;
   kind: 'effectAmplifier';
@@ -9051,6 +9295,8 @@ interface CardRuleEffect {
    * nothing. Meaningless on every other member.
    */
   range?: number;
+  /** **Which city project the rule is about**. Read only by `goldBuysProject` (The Choregia's Festival). */
+  project?: ProjectId;
   /**
    * **Which work the rule is about** (Scientific batch S5, The Studium
    * Generale's Academy). Read only by `worksCountAs`, through
@@ -9081,7 +9327,9 @@ interface CardRuleEffect {
    *   - `collectionPays` (Scutage): the part of its yields an Order off its chair
    *     pays, so 50 is half;
    *   - `workCheapensPerson` (The Peregrini): how much cheaper the next great
-   *     person is after a work is laid, so 20 is a fifth off.
+   *     person is after a work is laid, so 20 is a fifth off;
+   *   - `barbarianKillsConvert` (Blood Brothers): the chance that the unit
+   *     joins, so 50 is one kill in two. Absent, every one joins.
    *
    * A row of one of these rules with no figure changes nothing. Meaningless
    * on every other member.
@@ -9089,7 +9337,8 @@ interface CardRuleEffect {
   percent?: number;
   /**
    * **How many turns the rule lasts once it fires** (Scientific batch S9, The
-   * Closed Book). Read only by `closedBook`, when the record is written.
+   * Closed Book). Read by `closedBook`, when the record is written, and by
+   * `patronTownsSendUnits` as the turns between two units.
    * Meaningless on every other member.
    */
   turns?: number;
@@ -10710,7 +10959,13 @@ export type OnDraftGrant =
   | Extract<CompletionGrant, { grant: 'freeRerolls' }>
   | Extract<CompletionGrant, { grant: 'tech' }>
   | { grant: 'citizensInEveryTown'; amount: number }
-  | (Extract<CompletionGrant, { grant: 'unit' }> & { count?: number; toEveryTown?: CityScope })
+  | {
+      grant: 'unit';
+      /** `'bestRanged'` is the best ranged unit the empire can build (The Sword of State since 2026-12-24). */
+      unit: Extract<CompletionGrant, { grant: 'unit' }>['unit'] | 'bestRanged';
+      count?: number;
+      toEveryTown?: CityScope;
+    }
   | { grant: 'experience'; amount: number }
   | Extract<CompletionGrant, { grant: 'greatPerson' }>
   | OnDraftWindfall
@@ -10843,7 +11098,23 @@ export type CommissionFigure =
    * combat unit of its owner stands on its hex, a ship included: the
    * `garrisoned` town scope, asked of each town.
    */
+  /** The other empires this one has met. An independent town is not an empire. */
+  | 'empiresMet'
   | 'garrisonedTowns'
+  /**
+   * **This empire's units standing in its own towns** (Commission: The Border
+   * Watch, the deck rework of 2026-12-24): every fighting unit of every
+   * garrison, a ship included (`garrisonedUnitIds`), so a town with a soldier
+   * and a ship counts two.
+   */
+  | 'garrisonedUnits'
+  /**
+   * **The hexes this empire has revealed** since the game began (Commission:
+   * The Long Patrol, the deck rework of 2026-12-24): the `revealedTiles`
+   * count's walk (`revealedTileCount`). A revealed hex stays revealed, so the
+   * figure never falls.
+   */
+  | 'revealedTiles'
   /** Hexes inside this empire's borders that carry a tended work. Six Gardens. */
   | 'tendedTiles'
   /**
@@ -10982,7 +11253,10 @@ export const COMMISSION_FIGURES: readonly CommissionFigure[] = [
   'improvedOnlyTilesWorked',
   'oneTownWorkedHexes',
   'originalCapitalsHeld',
+  'empiresMet',
   'garrisonedTowns',
+  'garrisonedUnits',
+  'revealedTiles',
   'tendedTiles',
   'goldIncome',
   'authoritySurplus',
@@ -11102,6 +11376,12 @@ interface GoalFloor {
    */
   work?: ImprovementId;
   /**
+   * Only this building counts: Commission: The Three Shrines' "build three
+   * Shrines" (the deck rework of 2026-12-24). Read off `TallyFacts.building`,
+   * which `realiseItem` writes on the `buildingCompleted` moment.
+   */
+  building?: BuildingId;
+  /**
    * Only the completion of this technology counts (Scientific batch S6, for
    * S9's The Great Instrument: "complete Alchemy"). Read off `TallyFacts.tech`,
    * which `settleResearch` writes on the `techCompleted` and
@@ -11121,7 +11401,13 @@ interface GoalFloor {
  * (`OrderTally`).
  */
 export interface TallyFacts {
+  /** The city project a town just held. */
+  project?: ProjectId;
   rerollPurchase?: true;
+  /** A `riteStarted` moment that is the ten-turn credit of a kept rite, and not a start. */
+  keptRite?: true;
+  /** The building just finished, on `buildingCompleted`. Read by a goal's `building` floor. */
+  building?: BuildingId;
   /** The town the moment is about. */
   cityId?: number;
   /** That town's citizens. */
@@ -12109,6 +12395,9 @@ export function orderIsDealt(id: OrderId): boolean {
  */
 export function smallSetOrdersForDecks(decks: readonly DeckId[]): OrderId[] {
   return SMALL_SET_ORDER_IDS.filter((id) => {
+    // A small-set card that was cut keeps its row, marked retired, so a save
+    // that holds it still loads. It is not dealt.
+    if (!orderIsDealt(id)) return false;
     const home = orderDef(id).decks;
     return home.length === 0 || home.some((deck) => decks.includes(deck));
   });
@@ -12139,7 +12428,8 @@ export function ordersForDecks(decks: readonly DeckId[]): OrderId[] {
  */
 export function charteredTechIds(): TechId[] {
   const techs: TechId[] = [];
-  for (const id of ORDER_IDS) {
+  // A charter that only the small set deals names its technology too.
+  for (const id of [...ORDER_IDS, ...SMALL_SET_ORDER_IDS]) {
     if (orderDef(id).retired === true) continue;
     const tech = orderDef(id).charter?.unlocks.tech;
     if (tech !== undefined && !techs.includes(tech)) techs.push(tech);

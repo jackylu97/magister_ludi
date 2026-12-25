@@ -357,13 +357,15 @@ describe("the card table", () => {
       "theSteppeConfederacy",
       "theMarianReforms",
       "theSoldiersShare",
-      "theCitizenPhalanx",
+      "theLegionWorkshops",
+      "theCursusHonorum",
     ]);
     expect(dominionPool(GOVERNMENT_TIERS[1]!)).toEqual([
       "theConsularRoads",
       "theLawsOfLordShang",
-      "centurions",
       "thePlunderEconomy",
+      "theMagistriMilitum",
+      "theAkritai",
     ]);
     expect(dominionPool(GOVERNMENT_TIERS[2]!)).toEqual([
       "theUniversalMonarchy",

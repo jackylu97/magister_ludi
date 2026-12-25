@@ -4,10 +4,11 @@ import { InstancedMesh, MeshBasicMaterial, Quaternion } from 'three';
 import type { TileIcons } from '../../src/render3d/badges3d';
 import { BoardGeometry, SITE_KINDS, SITE_PROPS } from '../../src/render3d/board3d';
 import { VIEW3D } from '../../src/render3d/lookData';
+import { signDrawnSites } from '../../src/render3d/renderer3d';
 import { SiteLayer, signSites } from '../../src/render3d/sites3d';
 import { MaterialLibrary } from '../../src/render3d/toon';
 import { type Tile, createMap, getTileAt, tileIndex } from '../../src/sim/map';
-import { type GameState } from '../../src/sim/state';
+import { type GameState, bumpRevision } from '../../src/sim/state';
 import { TECH_IDS } from '../../src/sim/techData';
 import { DISCOVERY_KINDS, discoveryKindTech } from '../../src/sim/discoveryData';
 import { computeFreshwater } from '../../src/sim/water';
@@ -198,6 +199,33 @@ describe('drawing sites', () => {
 
     layer.build(state, geometry, materials(), false, levels(state, HIDDEN));
     expect(layer.instances).toBe(0);
+    layer.dispose();
+  });
+
+  it("draws a camp on unexplored ground for a seat with The Scouts' Reports, and for no other viewer", () => {
+    const state = flatState();
+    state.camps.push({ col: 7, row: 5, foundedTurn: 1 });
+    at(state, 3, 3).discovery = 'ruins';
+    bumpRevision(state);
+    const layer = new SiteLayer();
+    const geometry = new BoardGeometry();
+    const hidden = levels(state, HIDDEN);
+    const draw = (seat: number | null, painted = false) => {
+      layer.build(state, geometry, materials(), false, hidden, undefined, undefined, seat, painted ? { props: false } : undefined);
+      return layer.instances;
+    };
+    const before = signSites(state, 0);
+    const drawnBefore = signDrawnSites(state, hidden, 0, [], false);
+    expect(draw(0)).toBe(0);
+    state.players[0]!.statecraft.slots.push({ card: 'theScoutsReports' as never, sealedUntil: 1 });
+    bumpRevision(state);
+    // The camp alone: the ruin beside it stays unknown.
+    expect(draw(0)).toBe(1);
+    // The painted board draws charted camps itself, and leaves this one here.
+    expect(draw(0, true)).toBe(1);
+    expect(draw(null)).toBe(0);
+    expect(signSites(state, 0)).not.toBe(before);
+    expect(signDrawnSites(state, hidden, 0, [], false)).not.toBe(drawnBefore);
     layer.dispose();
   });
 

@@ -68,7 +68,8 @@ describe('the small set file', () => {
       expect(live.has(id), id).toBe(false);
       expect(isOrderId(id), id).toBe(true);
       expect(def.small, id).toBe(true);
-      expect(def.retired, id).not.toBe(true);
+      // A retired row is a card that was cut. It stays so an old save can load.
+      if (def.retired === true) continue;
       expect(def.name.length, id).toBeGreaterThan(0);
       expect(def.text?.length ?? 0, id).toBeGreaterThan(0);
       expect(def.text, id).not.toContain('—');
@@ -127,8 +128,8 @@ describe('small set cards pay what they say', () => {
     addBuilding(state, city, 'library');
     refreshCityDerived(state, city);
     bumpRevision(state);
-    expect(townPays(state, city, 'theGuildHalls', 'production') - none).toBe(4);
-    expect(townPays(state, city, 'theGuildHalls', 'culture') - none).toBe(4);
+    expect(townPays(state, city, 'theGuildHalls', 'production') - none).toBe(2);
+    expect(townPays(state, city, 'theGuildHalls', 'culture')).toBe(0);
   });
 
   it('The Rialto pays +25% gold only in a town with three gold buildings', () => {
@@ -175,17 +176,17 @@ describe('the rule cards of the small set', () => {
     slot(state, 0, 'theGuildHalls');
     const before = townPays(state, city, 'theGuildHalls', 'production');
     slot(state, 0, 'theMilitaryTreatises');
-    expect(townPays(state, city, 'theGuildHalls', 'production') - before).toBe(2);
+    expect(townPays(state, city, 'theGuildHalls', 'production') - before).toBe(1);
   });
 
   it('The Gold Florin doubles what a treasury card reads', () => {
     const state = bareState();
     const city = town(state, 5, 5, 4);
     playerById(state, 0)!.gold = 80;
-    slot(state, 0, 'smallTheNestEgg');
-    expect(townPays(state, city, 'smallTheNestEgg', 'culture')).toBe(2);
+    slot(state, 0, 'theRoyalTreasury');
+    expect(townPays(state, city, 'theRoyalTreasury', 'science')).toBe(3);
     slot(state, 0, 'theGoldFlorin');
-    expect(townPays(state, city, 'smallTheNestEgg', 'culture')).toBe(4);
+    expect(townPays(state, city, 'theRoyalTreasury', 'science')).toBe(6);
   });
 
   it('The Twice-Told Charter reads the lasting reward of a fulfilled commission twice', () => {
@@ -315,7 +316,7 @@ describe('the trade route cards and flat cards of 2026-12-14', () => {
   it('The Salt Road pays the origin, and only in the origin reading', () => {
     const { state, from, to } = routeWorld();
     slot(state, 0, 'theSaltRoad');
-    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land', 'origin'), 'theSaltRoad')).toMatchObject({ food: 3, production: 2 });
+    expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land', 'origin'), 'theSaltRoad')).toMatchObject({ food: 2, production: 2 });
     expect(routeAdds(cardRouteYieldLines(state, from, to, undefined, 'land'), 'theSaltRoad')).toMatchObject({ food: 0, production: 0 });
   });
 
@@ -388,7 +389,8 @@ describe('the trade route cards and flat cards of 2026-12-14', () => {
     const city = town(state, 3, 4, 9);
     slot(state, 0, 'theTaxRolls');
     slot(state, 0, 'theCopyists');
-    expect(townPays(state, city, 'theTaxRolls', 'gold')).toBe(3);
+    // Two gold for every three citizens, and the town has nine.
+    expect(townPays(state, city, 'theTaxRolls', 'gold')).toBe(6);
     expect(townPays(state, city, 'theCopyists', 'culture')).toBe(0);
     addBuilding(state, city, 'library');
     bumpRevision(state);
@@ -506,7 +508,7 @@ describe('the Commerce notes of 2026-12-16', () => {
     expect(total).toBeGreaterThan(0);
     expect(commissionFigure(state, 0, 'routeYieldTotal')).toBe(total);
     const def = orderDef('commissionTheChampagneFairs' as OrderId);
-    expect(def.commission?.goals).toEqual([{ kind: 'reached', figure: 'routeYieldTotal', count: 80 }]);
+    expect(def.commission?.goals).toEqual([{ kind: 'reached', figure: 'routeYieldTotal', count: 100 }]);
     expect(def.commission?.reward).toEqual([{ lasting: [{ kind: 'routeRider', extra: 3 }] }]);
   });
 

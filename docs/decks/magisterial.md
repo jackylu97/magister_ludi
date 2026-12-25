@@ -27,7 +27,7 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
   - **(was …)** names the data row that a renamed card takes over.
 - **Type:** the last column says which chair the card fits: **Military**, **Economic**, **Civic** or **Wildcard** (`docs/plans/doctrines-governments-chairs.md`, section 4). Since batch MG1 the types are in the data. A Magisterial card fits only a chair of its own type or a Wildcard chair, except while The Mixed Constitution is seated: then every card you hold fits every chair (batch MG12). A card in a Wildcard chair still counts as its own type. The sync test checks this column for every row in the data, the shared table's included.
 - **Charters:** The Senate Charter opens the Assembly Hall when you draft it. It takes no chair.
-- **Doctrines:** 17 (four at Tier I, five at Tier II, four at Tier III and four at Tier IV), all dealt, after your comments of 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). A Doctrine is held for the whole game and takes no chair. Each tier's Doctrine table sits above its Orders, and the Build column names the theme that each is written for. `docs/plans/doctrines-build-triage.md` gives the batch that built each one. The reasons and pairs are in `docs/plans/magisterial-doctrines.md`.
+- **Doctrines:** 18 (five at Tier I, five at Tier II, four at Tier III and four at Tier IV), all dealt, after your comments of 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). A Doctrine is held for the whole game and takes no chair. Each tier's Doctrine table sits above its Orders, and the Build column names the theme that each is written for. `docs/plans/doctrines-build-triage.md` gives the batch that built each one. The reasons and pairs are in `docs/plans/magisterial-doctrines.md`.
 - **The old sheet** (61 cards, in the old format, last reviewed 2026-10-07) is in git history: `git show 7d4064dc:docs/decks/magisterial.md`.
 
 | Tier | Implemented | Modify | Add | All |
@@ -78,8 +78,9 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 |---|---|---|
 | **The Arthashastra** | council | You have one more Wildcard chair. The card seated in it counts twice. |
 | **The Hospitium** | engine | The third card in each of your Order hands comes from a deck you do not hold. |
-| **The Choregia** | patrons | Culture buildings give +3 culture and +2 renown each. |
-| **The Periclean Works** | monuments | Each wonder you hold gives +2 production in every town. |
+| **The Choregia** | great artists | Your towns may buy Festivals with gold. |
+| **The Periclean Works** | the great capital | Each wonder in your capital gives your capital +3 production and +3 culture. |
+| **The Amphictyony** | the court | Each quest you complete for an independent town gives your capital +3 culture and +3 production. |
 
 **Orders:**
 
@@ -110,9 +111,9 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 |---|---|---|
 | **The Magnaura** | council | Each town gains +2 science for each Civic card you have seated. |
 | **The Jinshi** | council | You have two more Civic chairs. |
-| **The Barmakids** | patrons | Each great person you have gained gives every town +1 food and +1 production. |
-| **The Peregrini** | landscape | Great-person works give +1 food and +1 production to every hex beside them. |
-| **The Stele of Deeds** | monuments | You have one more Wildcard chair for every three wonders you hold, at most two more. |
+| **The Peregrini** | great artists | Your great-person works count as wonders for your cards. |
+| **The New Rome** | the great capital | Culture buildings in your capital count twice for your cards. |
+| **The Heqin** | the court, the council | You have one more Wildcard chair for each alliance you hold. |
 
 **Orders:**
 

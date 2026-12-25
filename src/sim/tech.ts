@@ -778,9 +778,7 @@ function unlockedFor(
     // (2026-09-04): should a row ever be named by a node *and* handed over by a
     // card, the card is a way in **early** and the node still opens it in its
     // own age, so unslotting the card leaves the ordinary gate exactly where it
-    // was. Two rows read this arm since the Scientific deck: Surveying opens the
-    // Aqueduct before Engineering (batch S5), and The Forward Plans opens the
-    // University before Scholarship in a town whose Library is old (batch S8).
+    // was. No row stands in both places today.
     // A row no node names at all — the Gilded Hall, the charters' eleven — has
     // nothing to fall through to and is shut, the clause as originally written.
     if (gatingTech(kind, id) === null) return false;

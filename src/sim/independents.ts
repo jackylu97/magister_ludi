@@ -27,7 +27,7 @@ import {
   playerById,
   realPlayers,
 } from './state';
-import { type LiveCardEffect, religionFounder } from './statecraft/evaluator';
+import { type LiveCardEffect, cardBehaviorRule, religionFounder } from './statecraft/evaluator';
 import type { CardEffect } from './statecraftData';
 import { warBetween } from './wars';
 
@@ -47,7 +47,7 @@ export function courtOf(town: IndependentTown, playerId: number): IndependentCou
   return town.courts.find((court) => court.by === playerId);
 }
 
-export type EnvoySource = 'quests' | 'post' | 'religion';
+export type EnvoySource = 'quests' | 'post' | 'religion' | 'first';
 
 export interface EnvoyLine {
   source: EnvoySource;
@@ -57,8 +57,18 @@ export interface EnvoyLine {
 /**
  * This player's envoys in one town, one line for each source. Empty while the
  * two are at war: a declaration ends every envoy there.
+ *
+ * Under The Proxenoi the first envoy counts as two, as a line of its own
+ * (`first`). `twice` is that card's answer. The evaluator passes it in, because
+ * it reads the envoys while it builds the list the card is in; every other
+ * caller leaves it out.
  */
-export function explainEnvoys(state: GameState, town: IndependentTown, playerId: number): EnvoyLine[] {
+export function explainEnvoys(
+  state: GameState,
+  town: IndependentTown,
+  playerId: number,
+  twice?: boolean,
+): EnvoyLine[] {
   const city = cityById(state, town.cityId);
   if (!city || warBetween(state, playerId, town.seat) !== undefined) return [];
   const lines: EnvoyLine[] = [];
@@ -68,13 +78,16 @@ export function explainEnvoys(state: GameState, town: IndependentTown, playerId:
   const faith = cityReligion(city);
   const religion = faith === null ? undefined : state.religions.find((one) => one.id === faith);
   if (religion && religionFounder(state, religion) === playerId) lines.push({ source: 'religion', count: 1 });
+  if (lines.length > 0 && (twice ?? cardBehaviorRule(state, playerId, 'firstEnvoyCountsTwice'))) {
+    lines.push({ source: 'first', count: 1 });
+  }
   return lines;
 }
 
 /** The fold of `explainEnvoys`. */
-export function envoysIn(state: GameState, town: IndependentTown, playerId: number): number {
+export function envoysIn(state: GameState, town: IndependentTown, playerId: number, twice?: boolean): number {
   let total = 0;
-  for (const line of explainEnvoys(state, town, playerId)) total += line.count;
+  for (const line of explainEnvoys(state, town, playerId, twice)) total += line.count;
   return total;
 }
 
@@ -87,10 +100,10 @@ export function patronages(state: GameState, playerId: number): IndependentTown[
  * What this player's envoys pay: one line for each town, paid to the capital.
  * `liveEffects` reads it, and pushes the bonus of each patronage beside it.
  */
-export function envoyEffects(state: GameState, playerId: number): LiveCardEffect[] {
+export function envoyEffects(state: GameState, playerId: number, twice = false): LiveCardEffect[] {
   const out: LiveCardEffect[] = [];
   for (const town of state.independents ?? []) {
-    const envoys = envoysIn(state, town, playerId);
+    const envoys = envoysIn(state, town, playerId, twice);
     if (envoys === 0) continue;
     const def = independentDef(town.row);
     out.push({
@@ -188,5 +201,7 @@ export function settlePatron(state: GameState, town: IndependentTown): void {
   if (next === present) return;
   if (next === undefined) delete town.patron;
   else town.patron = next;
+  // A new patron's count of turns to its next unit starts afresh.
+  delete town.nextLevyTurn;
   bumpEconomy(state);
 }

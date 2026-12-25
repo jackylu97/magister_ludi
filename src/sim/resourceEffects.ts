@@ -569,8 +569,9 @@ interface LuxuryLoan {
  * seated between two reads of one revision.
  */
 function loansKey(state: GameState, playerId: number): string | null {
-  if (!cardBehaviorRule(state, playerId, 'postsLendLuxuries')) return null;
-  return `${playerId}:${economyStamp(state)}:p`;
+  const every = cardBehaviorRule(state, playerId, 'postsHoldEveryLuxury');
+  if (!every && !cardBehaviorRule(state, playerId, 'postsLendLuxuries')) return null;
+  return `${playerId}:${economyStamp(state)}:${every ? 'every' : 'p'}`;
 }
 
 /**
@@ -585,6 +586,10 @@ function loansKey(state: GameState, playerId: number): string | null {
 export function luxuryLoans(state: GameState, playerId: number): readonly LuxuryLoan[] {
   const key = loansKey(state, playerId);
   if (key === null) return [];
+  // The Sogdian Colonies: every kind the town has open, not only the first. A copy
+  // is still a loan: it is not one of `controlledResources`, so it cannot be lent on
+  // in a deal, no "only you hold" reading counts it, and the town's owner keeps its own.
+  const every = cardBehaviorRule(state, playerId, 'postsHoldEveryLuxury');
   return slateMemo(state, 'revision', 'luxuryLoans', key, () => {
     const held = new Set<ResourceId>(controlledResources(state, playerId, 'luxury'));
     const claimed = new Set<ResourceId>();
@@ -597,7 +602,7 @@ export function luxuryLoans(state: GameState, playerId: number): readonly Luxury
         claimed.add(id);
         list.push({ id });
         // **One luxury per post**: a house abroad sends one good home.
-        break;
+        if (!every) break;
       }
     }
     return list;

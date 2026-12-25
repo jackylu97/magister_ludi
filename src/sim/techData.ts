@@ -376,7 +376,13 @@ export type TechId =
   | 'gunfounding'
   | 'chemistry'
   | 'sapping'
-  | 'instrumentMaking';
+  | 'instrumentMaking'
+  // The charters of the deck rework of 2026-12-24, dealt by the small set only.
+  | 'physicalTraining'
+  | 'improvedTools'
+  | 'weightsAndMeasures'
+  // `fortification` is the id of a technology the tree re-cut deleted.
+  | 'fortificationWorks';
 
 // Cut by tree revision 4 (2026-09-02, the user's redraw), and named here rather
 // than silently absent: `ancestorRites`, `chivalry` and `fortification`. The
@@ -384,7 +390,9 @@ export type TechId =
 // that named it, and their rows were re-homed rather than lost (the great-person
 // gate to The High Temple; the knight and the Alhambra to Militant Orders; the
 // Great Wall to Satrapies; the bastion to nothing, `awaitsTech`, an Æra V
-// candidate). `calendar` is still the only id this union has ever handed back.
+// candidate). `calendar` was the only id this union had handed back until
+// 2026-12-24, when `fortification` returned as a charter technology that opens
+// the Bastion.
 
 /**
  * Omens, Heroes, Empire, Cathedrals. The fifth age (Magister) arrives with its
@@ -910,10 +918,10 @@ export const PROJECT_UNLOCK_TECH: ReadonlyMap<ProjectId, TechId> = invert(
  * catalog edits, so the tree does not advertise an unavailable item.
  *
  * **A building or unit that the node's own rules open early comes last on the
- * list** (batch TT3, `docs/flags.md` item (kkkkkkk)). Surveying opens the
- * Aqueduct before Engineering through an `unlocksBuilding` effect, because the
- * tree's unlock lists give each building one node and Engineering already has
- * it. To a player it is still a building the node unlocks, so the face, the
+ * list** (batch TT3, `docs/flags.md` item (kkkkkkk)). Such a node uses an
+ * `unlocksBuilding` effect, because the tree's unlock lists give each building
+ * one node. No node does this today: Surveying opened the Aqueduct this way
+ * until 2026-12-24. To a player it is still a building the node unlocks, so the face, the
  * hover card and the Compendium print it as one, at its price, and not as a
  * rule. `techUnlockEffects` says which effects count.
  */

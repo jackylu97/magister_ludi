@@ -638,7 +638,7 @@ interface TradeRules {
   routePriceBase: number;
   /**
    * The gold each **running** route adds to the hire price: a caravan of this
-   * seat that carries a route (`usedRouteSlots`). An idle cart is not a running
+   * seat that carries a route (`runningRoutes`). An idle cart is not a running
    * route. A line of `explainRoutePrice` beside `routePriceBase`.
    */
   routePricePerRunningRoute: number;

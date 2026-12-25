@@ -10,7 +10,7 @@
  * checked in `commerce.test.ts`.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   countedLuxuryCopies,
@@ -389,7 +389,14 @@ describe('The Treasury of Persepolis', () => {
   });
 });
 
-describe('The Grand Canal', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Grand Canal, its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('theGrandCanal' as DoctrineId, [
+      { kind: 'pays', where: 'route', crossing: 'domestic', basis: 'count', count: 'routeLength', per: 2, food: 1 },
+    ] as CardEffect[]));
+  });
+
   it('supplies a domestic route +1 food for every 2 hexes between its towns', () => {
     const state = bareState(30, 9);
     state.wars = [];

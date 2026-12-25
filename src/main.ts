@@ -44,6 +44,7 @@ import './field.css';
 import './ui/boardControls.css';
 import './ui/objectHover.css';
 import './ui/ivoryControls.css';
+import { campAt, seatSeesEveryCamp } from './sim/camps';
 import { getMapSize } from './sim/mapgen';
 import { NEW_WORLD } from './sim/mapgenData';
 import { type Game, dispatch } from './sim/game';
@@ -3113,6 +3114,11 @@ async function boot(initial: Game | null): Promise<void> {
     if (hover && !isExploredBy(game.state, controls.localPlayerId(), hover.tile.col, hover.tile.row)) {
       setInfoRow(infoTerrain, 'Terra Incognita');
       clearInfoRows();
+      // The one exception: a seat with The Scouts' Reports is shown every camp,
+      // so the card names the camp and still says nothing about the ground.
+      if (seatSeesEveryCamp(game.state, controls.localPlayerId()) && campAt(game.state, hover.tile.col, hover.tile.row)) {
+        setInfoRow(infoOccupant, describeOccupant(game.state, controls.localPlayerId(), hover.tile));
+      }
       showCombatForecast(controls.combatForecast());
       contextEl.classList.add('is-shown');
       // The one early return, so the faith card is taken down here too — a card
@@ -6120,6 +6126,7 @@ async function boot(initial: Game | null): Promise<void> {
     getGame: () => game,
     getCity: () => controls.openCity(),
     isActive: () => controls.isBuyMode(),
+    getBank: () => controls.buyBank(),
     onBuy: (cell) => {
       controls.purchaseTileAt(cell.col, cell.row);
       updatePanel(null, renderer.getHover());
@@ -6306,7 +6313,8 @@ async function boot(initial: Game | null): Promise<void> {
     onCommitted: (command, result) => controls.reportCommand(command, result),
     isCitizenMode: () => controls.isCitizenMode(),
     isBuyMode: () => controls.isBuyMode(),
-    setBuyMode: (on) => controls.setBuyMode(on),
+    setBuyMode: (on, bank) => controls.setBuyMode(on, bank),
+    buyBank: () => controls.buyBank(),
     onOpenTrade: () => trade?.open(),
     // The ‹ › arrows beside the town's name open the previous or next town the
     // same way a banner click does (batch UX6); without this they are not drawn.

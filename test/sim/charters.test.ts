@@ -143,21 +143,20 @@ describe('what each charter building does', () => {
     expect(seat.culturePool).toBe(0);
   });
 
-  it('Scriptorium — flat beakers always, the share only with an academy in the borders', () => {
+  it('Scriptorium — flat science always, and four more only with an Academy in the borders', () => {
     const state = bench();
     const city = capitalOf(state);
     raise(state, city, 'scriptorium');
-    expect(buildingDef('scriptorium').science).toBe(2);
+    expect(buildingDef('scriptorium').science).toBe(3);
     // No academy anywhere: the clause is written and lands nowhere.
-    const dry = explainCardPercentYields(state, city).filter((line) => line.source.includes('Scriptorium'));
+    const dry = explainCardCityYields(state, city).filter((line) => line.source.includes('Scriptorium'));
     expect(dry).toEqual([]);
     // One inside the borders, and it lands. `hasImprovement` sweeps `ownedTiles`,
     // so this is the town's own ground and not its neighbour's.
     at(state, 4, 5).improvement = 'academy';
     refreshCityDerived(state, city);
-    const line = explainCardPercentYields(state, city).find((entry) => entry.source.includes('Scriptorium'));
-    expect(line?.yield).toBe('science');
-    expect(line?.percent).toBe(10);
+    const line = explainCardCityYields(state, city).find((entry) => entry.source.includes('Scriptorium'));
+    expect(line?.science).toBe(4);
   });
 
   it('Assay House — the town’s purchases cost less, in the price’s own lines', () => {

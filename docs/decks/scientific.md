@@ -1,6 +1,6 @@
 # The Scientific deck
 
-The deck connects research, charter works, scholars and army upgrades. The approved roster has 69 Scientific Orders, 24 shared Orders and 16 Doctrines. Fourteen Scientific Orders and three shared Orders open charter technologies.
+The deck connects research, charter works, scholars and army upgrades. The approved roster has 69 Scientific Orders, 24 shared Orders and 18 Doctrines. Fourteen Scientific Orders and three shared Orders open charter technologies.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 |---|---|---|---|---|---|
@@ -45,9 +45,11 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **The Pythagorean Brotherhood** | engine | +2 science in every city, doubled in cities with a Shrine. |
+| **The Pythagorean Brotherhood** | buildings and wonders | The first time you complete each different building, gain science equal to its production cost. |
 | **The Removal to Xianyang** | great cities | Your towns grow 30% faster. Settlers cost twice as much. |
 | **The Workshops of Syracuse** | elite army | Your military units gain +5 combat strength. They cost 50% more to build and to buy. |
+| **The Pinakes** | charters | Completing a charter technology deals you a free Order hand. |
+| **The Grove of Academus** | scholars and academies | Towns hold Symposiums 100% faster. |
 
 **Orders:**
 
@@ -62,7 +64,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Scholars' Fame** | common | implemented | Completing a technology grants scholar renown equal to a twentieth of its cost. | Civic |
 | **The Scribes' Hall** | common | implemented | Libraries give +3 science. | Civic |
 | **The Sky Watchers** | common | implemented | Completing a technology grants faith equal to a tenth of its cost. | Civic |
-| **The Surveyors' Charter** | common | implemented | Opens Surveying: you may build the Aqueduct early, and workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +1 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. | Economic |
+| **The Surveyors' Charter** | common | implemented | Opens Surveying: workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +2 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water. | Economic |
 | **Commission: The Old Learning** | uncommon | implemented | Goal: know every technology of the first age. Reward: choose a great scholar. | Wildcard |
 | **The Astronomical Diaries** | uncommon | implemented | Gains +1 science and +1 culture in your capital each time one of your towns grows past eight citizens. | Civic |
 | **The Charter Rolls** | uncommon | implemented | Your drafts contain an additional charter if one is available. | Civic |
@@ -79,11 +81,11 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **The Peripatetic School** | learned land | Academies gain +2 science and +2 production. Science buildings and wonders give +30% renown. |
+| **The Peripatetic School** | scholars and academies | Your great artists, merchants, engineers and generals also hold a Symposium in every town when they act. |
 | **The Jixian Academy** | engine | Completing a technology grants culture equal to a fifth of its cost. |
-| **The Academy of Gondishapur** | institutions | +15% science in every city holding an empire building. +20% production toward empire buildings, except buildings that grant beads. |
-| **The Hippodamian Plan** | great cities | Your towns of ten or more citizens ask 30% less happiness. Towns you found cost 1 more authority. |
+| **The Academy of Gondishapur** | buildings and wonders | The first time you complete each empire building, you also complete the technology you are researching. |
 | **The Pandidakterion** | learned land | Hexes with an Academy have double yields, applied after every other change to the hex. |
+| **The Greek Fire** | the arsenal | The first time you learn each technology that unlocks a military unit, gain that unit. It costs no upkeep. |
 
 **Orders:**
 
@@ -95,7 +97,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The City Architects** | common | implemented | +30% production towards buildings and wonders of your current age. Your gold buys 30% more buildings of your current age. | Economic |
 | **The Old Academy** | common | implemented | Academies gain +3 food and +3 production. | Economic |
 | **The Palace Schools** | common | implemented | Units gained in a town with an empire building start with +4 strength. | Military |
-| **The Paper-Makers' Charter** | common | implemented | Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy. | Civic |
+| **The Paper-Makers' Charter** | common | implemented | Opens Papermaking, which unlocks the Scriptorium: +3 science and +2 scholar renown, and +4 science more if its town has an Academy. | Civic |
 | **The Roll of Scholars** | common | implemented | +4% production and culture for each great scholar you have gained this game, at most +28%. | Civic |
 | **The Strategikon** | common | implemented | Your units gain +4 strength within two hexes of an Academy. | Military |
 | **The Archivists' Charter** | uncommon | implemented | Opens Record-Keeping, which unlocks the Great Archive, one in your empire: +5 science for each charter you hold. | Civic |
@@ -103,7 +105,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Lecture Halls** | uncommon | implemented | An Academy gains +2 science for each science building in its town. | Civic |
 | **The Mechanists' Charter** | uncommon | implemented | Opens Mechanics: catapults gain +1 range, and your archer line may move after it shoots. | Military |
 | **The Ordinance Companies** | uncommon | implemented | Entering a new age grants a melee unit, a ranged unit and a siege unit in your capital. They cost no upkeep. | Military |
-| **The Printers' Charter** | uncommon | implemented | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | Civic |
+| **The Printers' Charter** | uncommon | implemented | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for every two technologies you know. | Civic |
 | **The Round City** | uncommon | implemented | +1% production and culture for every two citizens in your capital. | Civic |
 | **The Royal Charter Commission** | uncommon | implemented | Goal: complete a charter technology. Reward: a great scholar and 100 culture. | Wildcard |
 | **The Translation Movement** | uncommon | implemented | Technologies of an age before your newest cost you a third less research. | Civic |

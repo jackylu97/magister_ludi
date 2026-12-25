@@ -92,6 +92,7 @@
  * yields and reveal its location.
  */
 
+import { seatSeesEveryCamp } from '../sim/camps';
 import { type BufferGeometry, Group, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
 
 import {
@@ -934,8 +935,9 @@ export class LensLayer {
 
     // Walked over `state.camps`, the list the site layer draws from, so the two
     // cannot disagree about which camps exist.
+    const everyCamp = seatSeesEveryCamp(state, viewerId);
     for (const camp of state.camps) {
-      if (!knowsCell(levels, state.map, camp.col, camp.row)) continue;
+      if (!everyCamp && !knowsCell(levels, state.map, camp.col, camp.row)) continue;
       const tile = getTileAt(state.map, camp.col, camp.row);
       // The camp's mark has the weight of the ruin's: a stronger tint and the heavy ticks, in the hostile colour, and no light.
       if (tile) mark(tile, LENS.campColor, ADVICE.campTintOpacity, { best: true, color: ADVICE.campTickColor });

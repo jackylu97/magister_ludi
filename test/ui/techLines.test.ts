@@ -160,25 +160,22 @@ describe('the spec table’s rows', () => {
 });
 
 describe('Surveying', () => {
-  it('prints the Aqueduct as an ordinary building unlock, with no rule line', () => {
+  it('opens no building, and prints no rule line', () => {
     expect(techHeadlines('surveying')).toEqual([]);
     expect(techRuleClauses('surveying')).toEqual([]);
     expect(techRuleEffects('surveying')).toEqual([]);
-    expect(liveUnlocks('surveying').buildings).toEqual(['aqueduct']);
+    expect(liveUnlocks('surveying').buildings ?? []).toEqual([]);
     const gifts = techGifts('surveying').map((gift) => `${gift.kind}:${gift.id}`);
-    expect(gifts).toContain('building:aqueduct');
+    expect(gifts).not.toContain('building:aqueduct');
     expect(gifts.some((gift) => gift.startsWith('techEffect:'))).toBe(false);
     const book = bookLines('surveying');
-    expect(book.some((line) => /^New building: Aqueduct — \d+⚙$/.test(line))).toBe(true);
-    expect(book.some((line) => line.includes('unlocks the Aqueduct'))).toBe(false);
+    expect(book.some((line) => line.includes('Aqueduct'))).toBe(false);
   });
 
   it('keeps its Qanat and leaves the Aqueduct on Engineering for everyone', () => {
     expect(techGifts('surveying').map((gift) => `${gift.kind}:${gift.id}`)).toContain('improvement:qanat');
     expect(BUILDING_UNLOCK_TECH.get('aqueduct')).toBe('engineering');
     expect(liveUnlocks('engineering').buildings).toContain('aqueduct');
-    // The rule itself still opens it early: the evaluator reads every effect.
-    expect(techDef('surveying').effects).toEqual([{ kind: 'unlocksBuilding', building: 'aqueduct' }]);
   });
 });
 

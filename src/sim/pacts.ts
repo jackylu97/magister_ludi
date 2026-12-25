@@ -84,6 +84,11 @@ export function pactsOf(state: GameState, playerId: number): Pact[] {
   return state.pacts.filter((pact) => pact.a === playerId || pact.b === playerId);
 }
 
+/** How many alliances this empire holds (The Heqin). A friendship without one does not count. */
+export function alliancesHeld(state: GameState, playerId: number): number {
+  return pactsOf(state, playerId).filter((pact) => pact.alliance !== undefined).length;
+}
+
 /** The empire this one holds this type of alliance with, or `undefined`. A seat holds one of each type. */
 export function allyBy(state: GameState, playerId: number, type: AllianceType): number | undefined {
   const pact = state.pacts.find((one) => one.alliance === type && (one.a === playerId || one.b === playerId));

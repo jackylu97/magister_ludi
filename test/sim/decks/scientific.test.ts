@@ -483,10 +483,10 @@ const TAKEN = new Set(ORDER_IDS.map((id) => orderDef(id).name));
 describe('the Scientific deck: the sheet', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
     // What each row does is checked in `scientificDoctrines.test.ts`.
-    expect(sheetDoctrines('scientific').length).toBe(16);
+    expect(sheetDoctrines('scientific').length).toBe(18);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('scientific').filter((row) => row.band === band).length),
-    ).toEqual([3, 5, 5, 3]);
+    ).toEqual([5, 5, 5, 3]);
     expectSheetDoctrinesMatchData('scientific');
   });
 
@@ -689,8 +689,10 @@ describe('the research charters', () => {
     const techs = CHARTERS.map((id) => orderDef(id).charter!.unlocks.tech);
     // The fourteenth charter technology, Scholasticism, belongs to the shared
     // The Schoolmen's Charter in the shared file (Devotion batch DV2).
-    const own = CHARTER_TECH_IDS.filter((tech) => !['scholasticism', 'herbals', 'astronomy', 'navalGunnery', 'liturgy', 'medicine', 'militaryArchitecture'].includes(tech));
-    expect(CHARTER_TECH_IDS).toHaveLength(18);
+    const own = CHARTER_TECH_IDS.filter((tech) => !['scholasticism', 'herbals', 'astronomy', 'navalGunnery', 'liturgy', 'medicine', 'militaryArchitecture',
+      // The four charters of the small set (2026-12-24).
+      'physicalTraining', 'improvedTools', 'weightsAndMeasures', 'fortificationWorks'].includes(tech));
+    expect(CHARTER_TECH_IDS).toHaveLength(22);
     expect(new Set(techs)).toEqual(new Set(own));
     expect(techs).toHaveLength(own.length);
     for (const id of CHARTERS) {

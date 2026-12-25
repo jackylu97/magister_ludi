@@ -139,7 +139,9 @@ import { lendDoctrineEffects } from '../statecraftHelpers';
 
 /** The rows built so far in this deck, each with the band its table gives it. */
 const ROWS: readonly (readonly [string, number])[] = [
-  ['magisterialTheSteleofDeeds', 2],
+  ['theAmphictyony', 1],
+  ['theNewRome', 2],
+  ['theHeqin', 2],
   ['theArthashastra', 1],
   ['theHospitium', 1],
   ['theJinshi', 2],
@@ -149,7 +151,6 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theChoregia', 1],
   ['thePericleanWorks', 1],
   ['theMagnaura', 2],
-  ['theBarmakids', 2],
   ['thePeregrini', 2],
   ['theBourgs', 3],
   ['theCarroccio', 3],
@@ -246,7 +247,7 @@ describe('batch DT4: Magisterial’s rows', () => {
       expect(def.retired, id).toBeUndefined();
       expect(poolDoctrines(def.tier), id).toContain(id);
     }
-    expect([...DECK_FILE_DOCTRINES.magisterial].sort()).toEqual(ROWS.map(([id]) => id).sort());
+    expect(DECK_FILE_DOCTRINES.magisterial.filter((id) => !doctrineDef(id).retired).sort()).toEqual(ROWS.map(([id]) => id).sort());
   });
 
   it('offers a Magisterial seat its rows when it adopts a tier-4 government', () => {
@@ -290,7 +291,15 @@ describe('batch DT4: Magisterial’s rows', () => {
   });
 });
 
-describe('The Choregia', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Choregia, its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('theChoregia' as DoctrineId, [
+      { kind: 'pays', where: 'city', basis: 'count', count: 'buildingsOfCategory', category: 'culture', within: 'city', to: 'culture', amount: 3 },
+      { kind: 'renown', amount: 2, per: 'buildingOfCategory', category: 'culture' },
+    ] as CardEffect[]));
+  });
+
   it('pays +3 culture in a town for each culture building in that town', () => {
     const state = bareState(24, 10);
     const rich = town(state, 5, 5);
@@ -370,7 +379,14 @@ describe('The Choregia', () => {
   });
 });
 
-describe('The Periclean Works', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Periclean Works, its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('thePericleanWorks' as DoctrineId, [
+      { kind: 'pays', where: 'city', basis: 'count', count: 'wonders', to: 'production', amount: 2 },
+    ] as CardEffect[]));
+  });
+
   it('pays +2 production in every town for each wonder the seat holds', () => {
     const state = bareState(24, 10);
     const stones = town(state, 5, 5);
@@ -2320,7 +2336,14 @@ describe('Scutage (batch DT11)', () => {
   });
 });
 
-describe('The Peregrini (batch DT16)', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Peregrini (batch DT16), its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('thePeregrini' as DoctrineId, [
+      { kind: 'pays', where: 'hex', food: 1, production: 1, on: { test: 'beside', of: { test: 'greatWork' } }, perNeighbour: { test: 'greatWork' } },
+    ] as CardEffect[]));
+  });
+
   const ID = 'thePeregrini';
   /** The hex between two towns: the first town's (6, 5) and the second town's (7, 5). */
   const WORK_HEX = { col: 6, row: 5 };

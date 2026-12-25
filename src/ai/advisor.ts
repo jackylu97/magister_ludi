@@ -147,6 +147,10 @@ export function readSeatRanking(state: GameState, playerId: number, key: string)
     .map((want, index) => ({ want, index }))
     .filter(({ want }) => want.buy !== undefined && !want.outOfReach && want.holding === undefined)
     .sort((a, b) => worthPerCoin(b.want) - worthPerCoin(a.want) || a.index - b.index)
-    .map(({ want }) => ({ cityId: want.buy!.cityId, item: { ...want.buy!.item }, perCoin: worthPerCoin(want) }));
+    .flatMap(({ want }) => {
+      const { cityId, item } = want.buy!;
+      // A city project a card sells (The Choregia) is not on the advice sheet.
+      return item.kind === 'project' ? [] : [{ cityId, item: { ...item }, perCoin: worthPerCoin(want) }];
+    });
   return { key, turn: state.turn, seat: playerId, techs, towns, buys };
 }

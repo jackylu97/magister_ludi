@@ -278,6 +278,7 @@ import {
   type BankCurrency,
   type Want,
   type WantInputs,
+  holdsProject,
   meterPrices,
   purseOf,
   // Bot batch BP8: the route row, read again after a hire (`nextRouteOffer`).
@@ -441,7 +442,7 @@ import {
   routeIsInternational,
   routeStartable,
   startRouteError,
-  usedRouteSlots,
+  runningRoutes,
 } from '../sim/trade';
 import {
   type UnitTypeId,
@@ -1064,7 +1065,7 @@ export function seatContext(state: GameState, player: Player, sitting?: BotSitti
     sitting.ctx = valueContext(state, player, seatBooks(state, player, sitting), { seat: player.id });
     // The routes the book was read at, so the spend arm can tell a route hired
     // since (batch BP8, `nextRouteOffer`).
-    sitting.ctxRoutes = usedRouteSlots(state, player.id);
+    sitting.ctxRoutes = runningRoutes(state, player.id);
   }
   return sitting.ctx;
 }
@@ -5145,7 +5146,7 @@ function nextRouteOffer(
 ): Want | null {
   const own = sitting !== undefined && sitting.playerId === player.id ? sitting : null;
   if (own === null || own.ctx === null) return null;
-  const running = usedRouteSlots(state, player.id);
+  const running = runningRoutes(state, player.id);
   if (running === own.ctxRoutes) return null;
   if (own.routeOffer !== null && own.routeOffer.running === running) return own.routeOffer.want;
   const want = routeWant(state, player, { ...ctx, routes: routeOutlook(state, player, ctx) });
@@ -5187,7 +5188,7 @@ function nextRouteOffer(
  *   · the purse in this bank (`purseOf`);
  *   · the gold reserve (`goldReserveFor`; nought in the other banks);
  *   · the next route after a hire (`nextRouteOffer`), which is a function of
- *     the seat's running routes (`usedRouteSlots`) and the sitting's own
+ *     the seat's running routes (`runningRoutes`) and the sitting's own
  *     `routeOffer` record.
  *
  * So the answer is kept under those (the purse, the reserve, the running
@@ -5212,7 +5213,7 @@ function bankSpend(
   // nothing in this arm writes to the board.
   const purse = purseOf(state, player, currency);
   if (own === null) return readBankSpend(state, player, ctx, currency, sitting, reserve, purse).decision;
-  const key = `${purse}|${reserve}|${currency === 'gold' ? usedRouteSlots(state, player.id) : 0}`;
+  const key = `${purse}|${reserve}|${currency === 'gold' ? runningRoutes(state, player.id) : 0}`;
   const kept = own.spendQuiet[currency];
   const hit = kept !== null && kept.key === key && kept.routeOffer === own.routeOffer;
   decisionMemoTally.spendAsked += 1;
@@ -5337,7 +5338,7 @@ function readBankSpend(
       const refusal = tilePurchaseError(state, player.id, ground.cityId, {
         col: ground.col,
         row: ground.row,
-      });
+      }, currency === 'faith' ? 'faith' : 'gold');
       if (refusal !== null) {
         best.candidate.rejected = refusal;
         continue;
@@ -5385,6 +5386,12 @@ function readBankSpend(
       return sent(routeDecision(state, player, best.want, bar, candidates));
     }
     const bought = best.want.buy!;
+    // **A project the town now holds** (The Choregia): the gate would sell it a
+    // second time, and the book was priced before the first one was bought.
+    if (bought.item.kind === 'project' && holdsProject(state, cityById(state, bought.cityId)!, bought.item.id)) {
+      best.candidate.rejected = 'this city already holds it';
+      continue;
+    }
     const refusal = purchaseError(state, player.id, bought.cityId, bought.item, currency);
     if (refusal !== null) {
       // **"Move it first", done** (item (hhhh)). A bought unit stands on the
@@ -5401,7 +5408,9 @@ function readBankSpend(
       // for every refusal that is not this one, for a blocker that is not this
       // seat's, for one that has already marched, and for a town with nowhere
       // to put it — and in each of those the row is struck as it always was.
-      const step = stepAsideFor(state, player, cityById(state, bought.cityId)!, bought.item, currency);
+      const step = bought.item.kind === 'project'
+        ? null
+        : stepAsideFor(state, player, cityById(state, bought.cityId)!, bought.item, currency);
       if (step !== null) return sent(stepAsideDecision(state, player, best.want, step, candidates));
       best.candidate.rejected = refusal;
       continue;
@@ -5409,7 +5418,7 @@ function readBankSpend(
     // **A settler is bought only for a site no other settler of the seat is
     // for** (bot batch BP10), asked of the live board: the book was priced when
     // the seat sat down, and a town may have queued a settler since.
-    const site = settlerSiteRefusal(state, ctx, bought.cityId, bought.item);
+    const site = bought.item.kind === 'project' ? null : settlerSiteRefusal(state, ctx, bought.cityId, bought.item);
     if (site !== null) {
       best.candidate.rejected = site;
       continue;
@@ -5445,10 +5454,11 @@ function tileDecision(
       cityId: ground.cityId,
       col: ground.col,
       row: ground.row,
+      ...(best.currency === 'faith' ? { currency: 'faith' as const } : {}),
     },
     subject: city.name,
     summary:
-      `Buys the hex at (${ground.col},${ground.row}) for ${city.name} at ${best.price} gold — ` +
+      `Buys the hex at (${ground.col},${ground.row}) for ${city.name} at ${best.price} ${best.currency} — ` +
       `${round1(worthPerCoin(best))} a coin, ` +
       (bar === null
         ? 'and this empire has nothing it would rather hold for.'

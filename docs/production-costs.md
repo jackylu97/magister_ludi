@@ -112,7 +112,8 @@ column 6 with them.
 
 A building a **charter technology** opens (Scientific batch S4: the
 Specularium, the Mouseion, the Aldine Press, the Tophane, the Scriptorium and
-the Bastion; batch R2c: Scholasticism's Cathedral School) is a
+the Bastion; batch R2c: Scholasticism's Cathedral School; the small set of 2026-12-24:
+Physical Training's Palaestra, Weights and Measures' House of Measures) is a
 row the tree names, so it takes that technology's column like any other. Only the charter's holder can research the
 technology, so only the holder can build the row.
 
@@ -242,6 +243,9 @@ reading for a once-per-empire row.
 | `museion` | The Museion | small | 5 | 88 |
 | `funduq` | The Funduq | large | 8 | 397 |
 | `cathedralSchool` | Cathedral School | medium | 5 | 117 |
+| `palaestra` | Palaestra | medium | 4 | 89 |
+| `houseOfMeasures` | House of Measures | large | 4 | 134 |
+| `bastion` | Bastion | medium | 6 | 154 |
 | `schoolOfMieza` | The School of Mieza | small | 2 | 39 |
 | `hallOfWorthies` | The Hall of Worthies | medium | 5 | 117 |
 | `basilica` | The Basilica | medium | 5 | 117 |

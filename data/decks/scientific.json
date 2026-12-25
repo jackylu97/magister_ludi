@@ -519,7 +519,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Chain, rod and level, and the land agrees to be measured.",
-      "text": "Opens Surveying: you may build the Aqueduct early, and workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +1 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water.",
+      "text": "Opens Surveying: workers may dig one qanat in each town, on flat land beside a hill or a mountain: +2 food and +2 production, and +1 food more for each hill or mountain beside it. The hexes within one hex of a qanat have fresh water.",
       "charter": {
         "unlocks": {
           "tech": "surveying"
@@ -557,7 +557,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "The mill by the river turns rags into records.",
-      "text": "Opens Papermaking, which unlocks the Scriptorium: +2 science, and +10% science beside an Academy.",
+      "text": "Opens Papermaking, which unlocks the Scriptorium: +3 science and +2 scholar renown, and +4 science more if its town has an Academy.",
       "charter": {
         "unlocks": {
           "tech": "papermaking"
@@ -576,7 +576,7 @@
       "rarity": "uncommon",
       "type": "civic",
       "flavor": "Small books, carried in a merchant's pocket.",
-      "text": "Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know.",
+      "text": "Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for every two technologies you know.",
       "charter": {
         "unlocks": {
           "tech": "printing"
@@ -650,7 +650,6 @@
     },
     "theTranslationMovement": {
       "name": "The Translation Movement",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -790,7 +789,6 @@
     },
     "theRoyalWorkshops": {
       "name": "The Royal Workshops",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -814,7 +812,6 @@
     },
     "theSkyWatchers": {
       "name": "The Sky Watchers",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -838,7 +835,6 @@
     },
     "theAstronomicalDiaries": {
       "name": "The Astronomical Diaries",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -919,7 +915,6 @@
     },
     "theCharterRolls": {
       "name": "The Charter Rolls",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -938,7 +933,6 @@
     },
     "theRoyalCharterCommission": {
       "name": "The Royal Charter Commission",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1629,7 +1623,6 @@
     },
     "theScribes": {
       "name": "The Scribes",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1797,7 +1790,8 @@
             "test": "notCaptured"
           }
         }
-      ]
+      ],
+      "retired": true
     },
     "theTraceItalienne": {
       "name": "The Trace Italienne",
@@ -1840,23 +1834,21 @@
       "band": 1,
       "line": "none",
       "flavor": "All is number, and the numbers are kept inside the temple walls.",
-      "text": "+2 science in every city, doubled in cities with a Shrine.",
+      "text": "The first time you complete each different building, gain science equal to its production cost.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "science": 2
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "science": 2,
-          "scope": {
-            "test": "hasBuilding",
-            "building": "shrine"
+          "kind": "windfallRider",
+          "occasion": "buildingCompletion",
+          "exceptWonders": true,
+          "oncePerBuildingKind": true,
+          "grant": {
+            "yield": "science",
+            "amount": 1,
+            "fromOccasion": "buildingCost"
           }
         }
-      ]
+      ],
+      "note": "A building you buy counts. A wonder does not. A kind of building that you have completed before, or that one of your towns already holds, gives nothing."
     },
     "theRemovalToXianyang": {
       "name": "The Removal to Xianyang",
@@ -1919,27 +1911,14 @@
       "band": 2,
       "line": "none",
       "flavor": "The master walked, the pupils followed, and the argument never sat down.",
-      "text": "Academies gain +2 science and +2 production. Science buildings and wonders give +30% renown.",
+      "text": "Your great artists, merchants, engineers and generals also hold a Symposium in every town when they act.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "hex",
-          "science": 2,
-          "production": 2,
-          "on": {
-            "test": "improvement",
-            "improvement": "academy"
-          }
-        },
-        {
-          "kind": "cityRenownPercent",
-          "percent": 30,
-          "of": {
-            "category": "science",
-            "wonder": true
-          }
+          "kind": "rule",
+          "rule": "actsHoldScholarProject"
         }
-      ]
+      ],
+      "note": "The Symposium pays what a great scholar's act pays: its science in every town, and its effect for ten turns."
     },
     "theJixianAcademy": {
       "name": "The Jixian Academy",
@@ -1970,24 +1949,19 @@
       "band": 2,
       "line": "none",
       "flavor": "Athens closed its schools, and Persia opened its doors.",
-      "text": "+15% science in every city holding an empire building. +20% production toward empire buildings, except buildings that grant beads.",
+      "text": "The first time you complete each empire building, you also complete the technology you are researching.",
       "effects": [
         {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 15,
-          "scope": {
-            "test": "hasEmpireBuilding"
-          }
-        },
-        {
-          "kind": "productionBonus",
-          "category": "building",
+          "kind": "windfallRider",
+          "occasion": "buildingCompletion",
           "empireBuilding": true,
-          "percent": 20,
-          "skipsBeadRows": true
+          "oncePerBuildingKind": true,
+          "grant": {
+            "completeResearch": true
+          }
         }
-      ]
+      ],
+      "note": "With no technology in research you gain nothing. An empire building that you have completed before gives nothing."
     },
     "thePandidakterion": {
       "name": "The Pandidakterion",
@@ -2197,6 +2171,66 @@
         }
       ],
       "note": "Only your Orders and Doctrines count the second town. Wonders, governments, beliefs, leaders, great people, luxuries and building sites still mean your true capital. The largest town is read again each time, so another town can take its place, and the older town keeps a tie. Neither capital grows more slowly. A one-time gift still lands in your true capital. The palace and authority do not change."
+    },
+    "thePinakes": {
+      "name": "The Pinakes",
+      "decks": [
+        "scientific"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "The catalogue took a hundred and twenty scrolls, and the first line of each one named another book.",
+      "text": "Completing a charter technology deals you a free Order hand.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "tech",
+          "charterTech": true,
+          "grant": {
+            "freeDraft": true
+          }
+        }
+      ],
+      "note": "No hand is dealt while an Order hand or a Doctrine offer is waiting for your answer. The free hand does not raise the price of your next hand."
+    },
+    "theGroveOfAcademus": {
+      "name": "The Grove of Academus",
+      "decks": [
+        "scientific"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "The olive trees gave shade, and nobody went home until the question was settled.",
+      "text": "Towns hold Symposiums 100% faster.",
+      "effects": [
+        {
+          "kind": "productionBonus",
+          "category": "project",
+          "project": "symposium",
+          "percent": 100
+        }
+      ]
+    },
+    "theGreekFire": {
+      "name": "The Greek Fire",
+      "decks": [
+        "scientific"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "The ship at the front carried a pump, a cauldron and one very careful man.",
+      "text": "The first time you learn each technology that unlocks a military unit, gain that unit. It costs no upkeep.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "tech",
+          "grant": {
+            "unit": "unlockedByTech",
+            "toCapital": true
+          }
+        }
+      ],
+      "note": "The unit appears in your capital and costs no upkeep. A technology that you already know gives nothing. A technology that unlocks two units gives you both."
     }
   }
 }

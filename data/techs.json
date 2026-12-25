@@ -1223,12 +1223,6 @@
       ],
       "unlocks": {},
       "charter": true,
-      "effects": [
-        {
-          "kind": "unlocksBuilding",
-          "building": "aqueduct"
-        }
-      ],
       "flavor": "Measure the fall of the land, and the water follows the line."
     },
     "cataloguing": {
@@ -1281,6 +1275,86 @@
       },
       "charter": true,
       "flavor": "Faith asks a question, and reason is allowed to answer it."
+    },
+    "physicalTraining": {
+      "name": "Physical Training",
+      "glyph": "\ud83e\udd38",
+      "age": 2,
+      "row": 2,
+      "cost": 100,
+      "prereqs": [
+        "letters"
+      ],
+      "unlocks": {
+        "buildings": [
+          "palaestra"
+        ]
+      },
+      "charter": true,
+      "flavor": "Run, wrestle, throw, and then sit down to the lesson."
+    },
+    "improvedTools": {
+      "name": "Improved Tools",
+      "glyph": "\ud83e\ude93",
+      "age": 2,
+      "row": 3,
+      "cost": 100,
+      "prereqs": [
+        "theWheel"
+      ],
+      "unlocks": {},
+      "charter": true,
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "hex",
+          "on": {
+            "test": "anyImprovement",
+            "improvements": [
+              "farm",
+              "mine",
+              "quarry"
+            ]
+          },
+          "food": 1,
+          "production": 1
+        }
+      ],
+      "flavor": "An iron share, a longer handle, and the same field by noon."
+    },
+    "weightsAndMeasures": {
+      "name": "Weights and Measures",
+      "glyph": "\u2696",
+      "age": 2,
+      "row": 4,
+      "cost": 100,
+      "prereqs": [
+        "letters"
+      ],
+      "unlocks": {
+        "buildings": [
+          "houseOfMeasures"
+        ]
+      },
+      "charter": true,
+      "flavor": "The same cubit at the quarry and at the wall."
+    },
+    "fortificationWorks": {
+      "name": "Fortification",
+      "glyph": "\ud83c\udfef",
+      "age": 3,
+      "row": 4,
+      "cost": 360,
+      "prereqs": [
+        "siegecraft"
+      ],
+      "unlocks": {
+        "buildings": [
+          "bastion"
+        ]
+      },
+      "charter": true,
+      "flavor": "Draw the angles first, and leave the enemy nowhere to stand."
     },
     "papermaking": {
       "name": "Papermaking",

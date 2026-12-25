@@ -129,7 +129,9 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theJixianAcademy', 2],
   ['theAcademyOfGondishapur', 2],
   ['thePandidakterion', 2],
-  ['theHippodamianPlan', 2],
+  ['thePinakes', 1],
+  ['theGroveOfAcademus', 1],
+  ['theGreekFire', 2],
   ['theDirectorateOfArms', 3],
   ['theUniversitas', 3],
   ['theVolleyFire', 3],
@@ -272,7 +274,15 @@ describe('batch DT3: Scientific’s rows', () => {
   });
 });
 
-describe('The Pythagorean Brotherhood', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Pythagorean Brotherhood, its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('thePythagoreanBrotherhood' as DoctrineId, [
+      { kind: 'pays', where: 'city', science: 2 },
+      { kind: 'pays', where: 'city', science: 2, scope: { test: 'hasBuilding', building: 'shrine' } },
+    ] as CardEffect[]));
+  });
+
   it('pays +2 science in a town, and +4 in a town with a Shrine', () => {
     const state = bareState(24, 10);
     const plain = town(state, 3, 3, 3);
@@ -731,7 +741,15 @@ describe('the bots read a hex line’s whole share (batch DT3)', () => {
   });
 });
 
-describe('The Peripatetic School (batch DT6)', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Peripatetic School (batch DT6), its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('thePeripateticSchool' as DoctrineId, [
+      { kind: 'pays', where: 'hex', science: 2, production: 2, on: { test: 'improvement', improvement: 'academy' } },
+      { kind: 'cityRenownPercent', percent: 30, of: { category: 'science', wonder: true } },
+    ] as CardEffect[]));
+  });
+
   /** The renown lines this card adds to seat 0, each with its figure. */
   function schoolLines(state: GameState) {
     return explainRenown(state, 0).filter((entry) => entry.source.includes('The Peripatetic School'));
@@ -1290,7 +1308,11 @@ describe('The Platonic Academy (batch DT16)', () => {
     expect(gold(true)).toBe(gold(false));
   });
 
-  it('pays The Peripatetic School’s line on a general’s Academy', () => {
+  it('pays The Peripatetic School’s old line on a general’s Academy', () => {
+    lend('thePeripateticSchool', [
+      { kind: 'pays', where: 'hex', science: 2, production: 2, on: { test: 'improvement', improvement: 'academy' } },
+      { kind: 'cityRenownPercent', percent: 30, of: { category: 'science', wonder: true } },
+    ] as CardEffect[]);
     const { state, player, city, site } = board();
     const general = person(state, site, 'general');
     greatPersonWorkAt(state, player, general, at(state, site.col, site.row));
@@ -2174,7 +2196,15 @@ describe('The Two Capitals (batch DT17)', () => {
 });
 
 
-describe('The Academy of Gondishapur', () => {
+// The deck rework of 2026-12-24 gave this row a new rule (`deckReworkStage3.test.ts`).
+describe('The Academy of Gondishapur, its old row lent', () => {
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects('theAcademyOfGondishapur' as DoctrineId, [
+      { kind: 'percentYields', yield: 'science', percent: 15, scope: { test: 'hasEmpireBuilding' } },
+      { kind: 'productionBonus', category: 'building', empireBuilding: true, percent: 20, skipsBeadRows: true },
+    ] as CardEffect[]));
+  });
+
   const BEAD_ROWS = BUILDING_IDS.filter(grantsABead);
 
   it('finds the Magnum Opus, The Navy Royal and The Brazen Head by their bead grant', () => {
@@ -2216,10 +2246,7 @@ describe('The Academy of Gondishapur', () => {
     for (const id of BEAD_ROWS) {
       expect(buildPercent(state, city, id, 'theAcademyOfGondishapur'), id).toBe(0);
     }
-    // The card says so, in its text and its clause (the user's answer of 2026-11-06).
-    expect(doctrineDef('theAcademyOfGondishapur' as DoctrineId).text).toContain(
-      '+20% production toward empire buildings, except buildings that grant beads.',
-    );
+    // The clause says so (the user's answer of 2026-11-06).
     // Read with the marks taken out: "empire buildings" is a link to the page of that kind since 2026-11-22.
     expect(describeCard('theAcademyOfGondishapur' as DoctrineId).map((clause) => stripRefs(clause.text))).toContain(
       '+20% production toward empire buildings, except buildings that grant beads',

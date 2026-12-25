@@ -303,7 +303,6 @@ describe('the Orrery and the "doubled" phrase (the later ruling of 2026-12-03)',
     ]);
     // The other rows the rule reaches today, each shorter than its two lines were.
     expect(said('theScribes')).toEqual(['+1 science in every city, doubled in your capital']);
-    expect(said('thePythagoreanBrotherhood')).toContain('+2 science in every city, doubled in one with a Shrine');
     expect(said('cathedralSchool')).toContain(
       '+2 science per building in this city that supplies faith, doubled while it is keeping a rite',
     );

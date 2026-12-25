@@ -62,6 +62,7 @@ import { type GameMap, getTileAt, offsetToAxial, tileIndex } from '../sim/map';
 // has to be that one rather than a look-alike in `view3d.json`.
 import { RULES } from '../sim/rulesData';
 import type { GameState, Unit } from '../sim/state';
+import { seatSeesEveryCamp } from '../sim/camps';
 import { HIDDEN, isVisibleTo } from '../sim/visibility';
 // A piece's rank (batch WC3), for the boss the walking copy's badge carries.
 import { rankOf } from '../sim/ranks';
@@ -249,6 +250,11 @@ export function signDrawnSites(
       const cell = tileIndex(state.map, camp.col, camp.row);
       if (charted(cell)) hash = hashText(Math.imul(hash ^ cell, 16777619), 'camp');
     }
+  }
+  // The camps a seat is shown on unexplored ground (The Scouts' Reports).
+  if (seatSeesEveryCamp(state, seat)) for (const camp of state.camps) {
+    const cell = tileIndex(state.map, camp.col, camp.row);
+    if (!charted(cell)) hash = hashText(Math.imul(hash ^ cell, 16777619), 'camp');
   }
   hash = Math.imul(hash ^ (markers ? 1 : 0), 16777619);
   if (markers) state.map.tiles.forEach((tile, cell) => {

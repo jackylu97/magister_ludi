@@ -9,7 +9,7 @@
  */
 
 import { BUILDING_IDS, type BuildingId, buildingDef, isWonder } from './buildingData';
-import { controlledResources } from './cities';
+import { bestOfClassFor, controlledResources, payOccasionRiders, realiseItem, spawnTileFor } from './cities';
 import { hasMetSeat } from './diplomacy';
 import { greatPersonPool } from './greatPeople';
 import { INDEPENDENT_RULES, independentAge } from './independentData';
@@ -20,6 +20,7 @@ import { type ResourceId, resourceDef } from './resourceData';
 import { nextInt } from './rng';
 import { routeIsLive } from './routes';
 import { bumpEconomy } from './slate';
+import { cardPatronLevy } from './statecraft/evaluator';
 import {
   type City,
   type GameState,
@@ -62,7 +63,39 @@ export function runIndependents(state: GameState): void {
       runQuest(state, town, city, player, court);
     }
     settlePatron(state, town);
+    sendClientLevy(state, town);
   }
+}
+
+/**
+ * **The unit an independent town sends its patron** (The Client Levies). The
+ * count of turns starts when the empire is the patron and its card is seated,
+ * whichever came later, and it is one absolute turn on the town. This is the
+ * field's one writer beside `settlePatron`, which clears it when the patron
+ * changes. A card taken out of its chair clears it too.
+ *
+ * The unit is the best of its kind the empire can train. It appears in the
+ * capital and costs the usual upkeep. An empire with no capital, with nothing of
+ * the kind to train, or with no room round its capital misses that unit and
+ * waits for the next one.
+ */
+function sendClientLevy(state: GameState, town: IndependentTown): void {
+  const levy = town.patron === undefined ? null : cardPatronLevy(state, town.patron);
+  if (levy === null) {
+    delete town.nextLevyTurn;
+    return;
+  }
+  if (town.nextLevyTurn === undefined) {
+    town.nextLevyTurn = state.turn + levy.turns;
+    return;
+  }
+  if (state.turn < town.nextLevyTurn) return;
+  town.nextLevyTurn = state.turn + levy.turns;
+  const capital = capitalCityOf(state, town.patron!);
+  const type = bestOfClassFor(state, town.patron!, levy.class);
+  if (!capital || type === null) return;
+  const tile = spawnTileFor(state, capital, type);
+  if (tile) realiseItem(state, capital, { kind: 'unit', id: type, tile }, { untrained: true });
 }
 
 /** The mean of the players' own ages, rounded down. */
@@ -103,7 +136,11 @@ function runQuest(state: GameState, town: IndependentTown, city: City, player: P
     if (standing === 'met') {
       court.quests += 1;
       court.nextQuestTurn = state.turn + INDEPENDENT_RULES.questGapTurns;
+      // One count for the whole game. A war forgets the town's own count, but
+      // never this one.
+      player.questsCompleted = (player.questsCompleted ?? 0) + 1;
       bumpEconomy(state);
+      payOccasionRiders(state, player, 'questCompleted');
       return;
     }
   }

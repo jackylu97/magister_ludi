@@ -7,7 +7,7 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
   - `modify`: in the data, but needs work. The word after the colon says why: `revised` (your revision), `replaced` (a new card takes over the row), `reworked` (ruling 6 of 2026-10-15, or a rework in the themes pass of 2026-10-21), `wording` (the text changes, the effect does not), `deferred` (not dealt, because it needs a new shape), or `as built` (the game does something slightly different from the text). The ability shown is the target.
   - `add`: not in the data yet. `add: reworked` is one of your ideas reworked for ruling 6; `add: rule-breaker` is one of the rule-breaking cards added for ruling 4.
   - **(was …)** names the data row a renamed card takes over, or your earlier name for a reworked idea.
-- **Doctrines:** tiers I to IV each list Dominion's Doctrines for one government tier. A Doctrine is held for the whole game and takes no chair. Adopting a government offers Doctrines of that government's tier, drawn from both of the seat's decks (ruled 2026-10-15, `docs/flags.md` (vvvvvv)). Since 2026-10-16 that offer is all a new government brings: it no longer comes with a hand of rare cards. Tier I's Doctrines come with the tier-1 governments, Tier II's with tier 2, Tier III's with tier 3 and Tier IV's with tier 4. The tier-38 governments were meant for a fifth age and are left unimplemented (ruled 2026-10-16, and the pairing confirmed the same day). Fourteen are live and dealt (4, 4, 3 and 3 across Tiers I to IV). You removed The Servian Reforms on 2026-10-21, and Weight of Numbers and Total Mobilisation on 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). Their data rows are retired. Their tables have three columns, and the sync test skips rows with fewer than four cells, so it reads only the card tables.
+- **Doctrines:** tiers I to IV each list Dominion's Doctrines for one government tier. A Doctrine is held for the whole game and takes no chair. Adopting a government offers Doctrines of that government's tier, drawn from both of the seat's decks (ruled 2026-10-15, `docs/flags.md` (vvvvvv)). Since 2026-10-16 that offer is all a new government brings: it no longer comes with a hand of rare cards. Tier I's Doctrines come with the tier-1 governments, Tier II's with tier 2, Tier III's with tier 3 and Tier IV's with tier 4. The tier-38 governments were meant for a fifth age and are left unimplemented (ruled 2026-10-16, and the pairing confirmed the same day). Sixteen are live and dealt (5, 5, 3 and 3 across Tiers I to IV). You removed The Servian Reforms on 2026-10-21, and Weight of Numbers and Total Mobilisation on 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). Their data rows are retired. The deck rework of 2026-12-24 retired The Citizen Phalanx and Centurions, and added The Legion Workshops, The Cursus Honorum, The Magistri Militum and The Akritai. Their tables have three columns, and the sync test skips rows with fewer than four cells, so it reads only the card tables.
 - **Type:** the last column of each card table says which chair the card fits: **Military**, **Economic**, **Civic** or **Wildcard**. A card fits a chair of its own type or a Wildcard chair, and a Wildcard card fits only a Wildcard chair. The sorting rules and every government's chairs are in `docs/plans/doctrines-governments-chairs.md`, section 4. The sync test checks this column against each card's `type` in the data, the shared table's cards included.
 - **Why each card is here:** `docs/plans/dominion-themes.md`: the themes pass of 2026-10-21, with the four themes (the garrison state, the marches, the provinces and the captains), the engine of soldiers and commissions, and your rulings in section 11. Each card's theme and role are in `docs/plans/dominion-list-proposed.md`, and the build plan is `docs/plans/dominion-themes-triage.md`. The earlier pass, with the four builds and the rulings of 2026-10-15, is `docs/plans/dominion-builds.md`.
 - **The long form** (the old notes, the "built as" details, the synergy section): `docs/decks/reference/dominion-2026-10-15.md`. Ideas not on the sheet: `docs/plans/dominion-ideas.md`.
@@ -17,11 +17,11 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier | Implemented | Modify | Add | All | Doctrines |
 |---|---|---|---|---|---|
 | Tier 0 | 10 | 0 | 0 | 10 | none |
-| Tier I | 20 | 0 | 0 | 20 | 4 |
-| Tier II | 26 | 0 | 0 | 26 | 4 |
+| Tier I | 20 | 0 | 0 | 20 | 5 |
+| Tier II | 26 | 0 | 0 | 26 | 5 |
 | Tier III | 19 | 0 | 0 | 19 | 3 |
 | Tier IV | 13 | 0 | 0 | 13 | 3 |
-| **All** | **88** | **0** | **0** | **88** | **14** |
+| **All** | **88** | **0** | **0** | **88** | **16** |
 | Shared | 27 | 0 | 0 | 27 |  |
 
 **By type** (the chair a card fits):
@@ -60,7 +60,8 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **The Marian Reforms** | drilled legions | Your military units cost no upkeep, but your towns build them 25% more slowly. Buying them is unaffected. |
 | **The Steppe Confederacy** | steppe raiders | +50% production toward mounted units. Mounted units gain +3 strength when attacking a wounded unit. |
 | **The Soldiers' Share** | conqueror | Melee units gain +1 movement and +3 strength. |
-| **The Citizen Phalanx** | garrison state | Towns of three or more citizens may spend a citizen to raise a melee unit. It costs no upkeep. |
+| **The Legion Workshops** | the garrison state | Each garrisoned unit gives its town production equal to a quarter of its strength. |
+| **The Cursus Honorum** | campaigns and generals | Your Order hands hold a fourth card: a commission of your tier, if one is left. |
 
 **Orders:**
 
@@ -95,10 +96,11 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **Centurions** | drilled legions | Each Elite unit gives +3 strength to your units beside it, and costs 1 less upkeep. |
 | **The Plunder Economy** | steppe raiders | Pillaging a hex yields production equal to 50% of your unit's strength in every city. Your units lose 4 strength when attacking cities. |
 | **The Laws of Lord Shang** | endless host | While a town builds a military unit, its surplus food goes into the unit instead of into growth. |
 | **The Consular Roads** | conqueror | Cities connected to your capital by road and holding a garrison gain +5 science and +5 culture, and are pacified at once. |
+| **The Magistri Militum** | campaigns and generals | Fulfilling a commission lets you choose a great general. |
+| **The Akritai** | the garrison state | Your units within one hex of your town count as its garrison for your cards. |
 
 **Orders:**
 

@@ -47,6 +47,7 @@ import {
 import { getTileAt, mapRange, tileHex, wrappedDistance } from './map';
 import {
   cardActionRule,
+  cardBehaviorRule,
   payWindfallGrants,
   windfallPayout,
   type WindfallPayout,
@@ -56,7 +57,7 @@ import type { Cell } from './pathfind';
 import { RULES } from './rulesData';
 import { type BarbarianCamp, type City, type GameState, playerById } from './state';
 import type { UnitTypeId } from './unitData';
-import { bumpEconomy } from './slate';
+import { bumpEconomy, slateMemo } from './slate';
 import { recomputeVisibility } from './visibility';
 
 const BARB = RULES.barbarians;
@@ -67,6 +68,21 @@ export function campAt(state: GameState, col: number, row: number): BarbarianCam
     if (camp.col === col && camp.row === row) return camp;
   }
   return null;
+}
+
+/**
+ * **Is this seat shown every camp on the map?** The Scouts' Reports.
+ *
+ * It answers for the board, the explorer lens and the tile card, and for nothing
+ * in the simulation: the visibility grid, the counts of camps and what a unit
+ * may do are not changed, so no other seat's game moves. The hexes round a camp
+ * stay as they were. Remembered on the economy clock, because the renderer asks
+ * every frame. `null` is a viewer with no seat, who has no cards.
+ */
+export function seatSeesEveryCamp(state: GameState, seat: number | null): boolean {
+  if (seat === null) return false;
+  return slateMemo(state, 'economy', 'seesEveryCamp', String(seat), () =>
+    cardBehaviorRule(state, seat, 'campsOnMap'));
 }
 
 /** Is there a camp here? The question most callers actually have. */

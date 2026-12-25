@@ -33,6 +33,7 @@ import {
   isCharter,
   orderDef,
   orderIsDealt,
+  SMALL_SET_ORDER_IDS,
 } from '../../src/sim/statecraftData';
 import {
   availableTechs,
@@ -91,6 +92,11 @@ const PLACEMENT: readonly [TechId, number, TechId, number][] = [
   ['chemistry', 4, 'prospecting', 10],
   ['sapping', 4, 'machinery', 10],
   ['instrumentMaking', 3, 'mathematics', 8],
+  // The four charters of the small set (2026-12-24).
+  ['physicalTraining', 2, 'letters', 4],
+  ['improvedTools', 2, 'theWheel', 4],
+  ['weightsAndMeasures', 2, 'letters', 4],
+  ['fortificationWorks', 3, 'siegecraft', 6],
 ];
 
 /** The charter card that names each technology, by the triage's names. */
@@ -113,6 +119,10 @@ const CHARTER_OF: Record<string, OrderId> = {
   chemistry: 'theAlchemistsCharter',
   sapping: 'theBreachingBatteries',
   instrumentMaking: 'stargazersCharter',
+  physicalTraining: 'theTrainersCharter',
+  improvedTools: 'theToolmakersCharter',
+  weightsAndMeasures: 'theMeasurersCharter',
+  fortificationWorks: 'theWallBuildersCharter',
 };
 
 /** What a technology costs seat 0. */
@@ -129,7 +139,7 @@ beforeAll(() => {
 
 describe('the register', () => {
   it('marks exactly the technologies the charter cards name', () => {
-    expect(CHARTER_TECH_IDS).toHaveLength(18);
+    expect(CHARTER_TECH_IDS).toHaveLength(22);
     expect(new Set(CHARTER_TECH_IDS)).toEqual(new Set(charteredTechIds()));
     expect(charteredTechIds()).toHaveLength(CHARTER_TECH_IDS.length);
     expect(new Set(CHARTER_TECH_IDS)).toEqual(new Set(PLACEMENT.map(([id]) => id)));
@@ -138,15 +148,16 @@ describe('the register', () => {
   it('keeps the sky its forty-nine rows, and every row in the full list', () => {
     // Forty-nine since batch TT2 removed Divine Right.
     expect(TECH_IDS).toHaveLength(56);
-    expect(ALL_TECH_IDS).toHaveLength(74);
+    expect(ALL_TECH_IDS).toHaveLength(78);
     for (const id of CHARTER_TECH_IDS) expect(TECH_IDS, id).not.toContain(id);
     expect(new Set([...TECH_IDS, ...CHARTER_TECH_IDS])).toEqual(new Set(ALL_TECH_IDS));
   });
 
   it('gives every charter technology one charter card a Scientific seat draws, deferred until its gift is built', () => {
     // The Scientific file's charters, and the shared The Schoolmen's Charter
-    // (Devotion batch DV2), which lives in the shared file.
-    const deck = [...DECK_FILE_ORDERS.scientific, ...DECK_FILE_ORDERS.devotion, ...DECK_FILE_ORDERS.common];
+    // (Devotion batch DV2), which lives in the shared file. The small set
+    // brings four charters of its own.
+    const deck = [...SMALL_SET_ORDER_IDS, ...DECK_FILE_ORDERS.scientific, ...DECK_FILE_ORDERS.devotion, ...DECK_FILE_ORDERS.common];
     // Batch S1 built the line traits, batch S4 the buildings and the Physic
     // Garden, and batch S5 the Qanat and Niter Beds, so all thirteen
     // charters' whole gifts exist and they are dealt. Batch DS6 removed Niter
@@ -166,6 +177,10 @@ describe('the register', () => {
       'theSchoolmensCharter',
       'theBreachingBatteries',
       'stargazersCharter',
+      'theTrainersCharter',
+      'theToolmakersCharter',
+      'theMeasurersCharter',
+      'theWallBuildersCharter',
     ]);
     for (const tech of CHARTER_TECH_IDS) {
       const card = CHARTER_OF[tech]!;

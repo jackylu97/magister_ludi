@@ -314,7 +314,6 @@
         }
       ],
       "name": "The Fetials",
-      "small": true,
       "text": "Military units you gain in a town keeping a rite start as Veterans.",
       "rarity": "uncommon",
       "type": "military",
@@ -523,7 +522,6 @@
     },
     "theFoundingVows": {
       "name": "The Founding Vows",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -583,7 +581,6 @@
     },
     "theWaysideShrines": {
       "name": "The Temple Workshops",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -656,7 +653,6 @@
     },
     "devotionTheQuietHours": {
       "name": "The Octave",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -733,7 +729,6 @@
     },
     "theMission": {
       "name": "The Mission",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -795,7 +790,6 @@
     },
     "theCreed": {
       "name": "The Creed",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -936,7 +930,6 @@
     },
     "theVotiveGifts": {
       "name": "The Votive Gifts",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1575,7 +1568,6 @@
     },
     "theOfferingChests": {
       "name": "The Offering Chests",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1598,7 +1590,6 @@
     },
     "theRogations": {
       "name": "The Rogations",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1781,7 +1772,6 @@
     },
     "pentecost": {
       "name": "Pentecost",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -2004,7 +1994,6 @@
     },
     "theHouseholdGods": {
       "name": "The Household Gods",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -2165,22 +2154,22 @@
       "band": 1,
       "line": "none",
       "flavor": "A low wall marked the edge of the shrine grounds.",
-      "text": "The hexes beside your towns with a Shrine gain +1 food and +1 faith.",
+      "text": "You may buy hexes with faith. Each hex you buy with faith gains +1 faith.",
       "effects": [
+        {
+          "kind": "rule",
+          "rule": "faithBuysHexes"
+        },
         {
           "kind": "pays",
           "where": "hex",
           "on": {
-            "test": "beside",
-            "of": {
-              "test": "townCentre",
-              "building": "shrine"
-            }
+            "test": "boughtWithFaith"
           },
-          "food": 1,
           "faith": 1
         }
-      ]
+      ],
+      "note": "A hex costs as much faith as it costs gold. It keeps the bonus when another of your towns works it, and loses it when another empire takes it."
     },
     "theRitesOfZhou": {
       "name": "The Rites of Zhou",
@@ -2190,25 +2179,27 @@
       "band": 1,
       "line": "none",
       "flavor": "Ritual holds a realm together better than punishment does.",
-      "text": "Each town holding a rite gains +2 food and +2 happiness.",
+      "text": "When your capital completes a rite, gain 3 free rerolls. Each time one of your towns completes a rite, gain 10 renown.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "food": 2,
-          "scope": {
-            "test": "keepingRite"
+          "kind": "windfallRider",
+          "occasion": "riteCompleted",
+          "inTown": {
+            "test": "capital"
+          },
+          "grant": {
+            "freeRerolls": 3
           }
         },
         {
-          "kind": "happiness",
-          "amount": 2,
-          "per": "city",
-          "scope": {
-            "test": "keepingRite"
+          "kind": "windfallRider",
+          "occasion": "riteCompleted",
+          "grant": {
+            "renown": 10
           }
         }
-      ]
+      ],
+      "note": "A rite completes when its ten turns end, and again after each ten turns more. A rite you replace early does not complete. An empire-wide rite counts for each town that keeps it. Your capital's own rite gives both."
     },
     "theSerapeum": {
       "name": "The Serapeum",
@@ -2270,7 +2261,8 @@
           "rule": "riteCost",
           "percent": -50
         }
-      ]
+      ],
+      "retired": true
     },
     "thePatrimonyOfPeter": {
       "name": "The Patrimony of Peter",
@@ -2561,6 +2553,92 @@
           "appliedLast": true
         }
       ]
+    },
+    "theEanna": {
+      "name": "The Eanna",
+      "decks": [
+        "devotion"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "The temple counted the sheep, weighed the wool and paid the weavers in barley.",
+      "text": "Towns with a Shrine may buy production and gold buildings with faith.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "faithBuysBuildings",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "shrine"
+          },
+          "buildingCategory": "production"
+        },
+        {
+          "kind": "rule",
+          "rule": "faithBuysBuildings",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "shrine"
+          },
+          "buildingCategory": "gold"
+        }
+      ],
+      "note": "A town must already have a Shrine before it can buy either kind of building."
+    },
+    "theInexhaustibleTreasury": {
+      "name": "The Inexhaustible Treasury",
+      "decks": [
+        "devotion"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "The monks lent out the offerings, and the offerings came back larger.",
+      "text": "Spending faith grants gold equal to half of it.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "faithSpent",
+          "grant": {
+            "yield": "gold",
+            "amount": 0.5,
+            "fromOccasion": "faith"
+          }
+        }
+      ],
+      "note": "Faith paid for a reroll counts. A free reroll spends no faith."
+    },
+    "theNestorianMissions": {
+      "name": "The Nestorian Missions",
+      "decks": [
+        "devotion"
+      ],
+      "band": 2,
+      "line": "none",
+      "flavor": "The stone at the city gate told the story in two scripts.",
+      "text": "When one of your missions opens in a foreign town, gain 15 science and 15 culture for each citizen of that town.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "missionOpened",
+          "foreignTown": true,
+          "grant": {
+            "yield": "science",
+            "amount": 15,
+            "fromOccasion": "population"
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "missionOpened",
+          "foreignTown": true,
+          "grant": {
+            "yield": "culture",
+            "amount": 15,
+            "fromOccasion": "population"
+          }
+        }
+      ],
+      "note": "The citizens are counted on the turn the mission opens. Each mission pays once."
     }
   }
 }

@@ -34,7 +34,6 @@ import { buildingDef } from '../../../src/sim/buildingData';
 import {
   claimTile,
   controlledResources,
-  explainBuildingCost,
   foundCityAt,
   hasResource,
   resourceCopies,
@@ -170,7 +169,8 @@ describe('the register', () => {
       // the keyword off it: the card face prints it.
       expect(def.text, charter).toMatch(new RegExp(`^Opens ${techDef(tech).name}: `));
     }
-    expect(techDef('surveying').effects).toEqual([{ kind: 'unlocksBuilding', building: 'aqueduct' }]);
+    // Surveying opened the Aqueduct early until 2026-12-24.
+    expect(techDef('surveying').effects ?? []).toEqual([]);
     expect(improvementDef('qanat').requiresTech).toBe('surveying');
     expect(improvementDef('qanat').watersBeside).toBe(true);
   });
@@ -205,22 +205,17 @@ describe('the register', () => {
 
 // --- the Aqueduct, early -----------------------------------------------------------
 
-describe('the Aqueduct before Engineering (reading 29)', () => {
-  it('opens with Surveying or with Engineering, and costs Engineering’s price either way', () => {
+describe('the Aqueduct', () => {
+  it('opens with Engineering, and Surveying does not open it', () => {
     const state = bench();
     town(state, 0, 4, 5);
     expect(gatingTech('building', 'aqueduct')).toBe('engineering');
-    expect(buildingDef('aqueduct').unlockedByCard).toBe(true);
+    expect(buildingDef('aqueduct').unlockedByCard).toBeUndefined();
     expect(isUnlocked(state, 0, 'building', 'aqueduct')).toBe(false);
     learn(state, 0, 'surveying');
+    expect(isUnlocked(state, 0, 'building', 'aqueduct')).toBe(false);
+    learn(state, 0, 'engineering');
     expect(isUnlocked(state, 0, 'building', 'aqueduct')).toBe(true);
-    const early = explainBuildingCost('aqueduct', state, 0);
-    // Engineering alone opens it for everyone else, at the same price.
-    const other = bench();
-    town(other, 0, 4, 5);
-    learn(other, 0, 'engineering');
-    expect(isUnlocked(other, 0, 'building', 'aqueduct')).toBe(true);
-    expect(explainBuildingCost('aqueduct', other, 0)).toEqual(early);
   });
 });
 
@@ -481,8 +476,7 @@ describe('the words', () => {
       [
         "Charter",
         "opens Surveying for you to research",
-        "Surveying lets you build the Aqueduct before Engineering",
-        "Surveying lets your workers build the Qanat: +2 food, +1 production; on flat land, beside a hill or mountain, one per city; all neighbouring hexes have fresh water",
+        "Surveying lets your workers build the Qanat: +2 food, +2 production; on flat land, beside a hill or mountain, one per city; all neighbouring hexes have fresh water",
       ]
     `);
     // Batch DS6: the Niter Beds clause went, and the Grenadier is one scaled line.

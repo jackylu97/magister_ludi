@@ -441,7 +441,7 @@ function routeWhose(effect: {
   // as the destination clause swaps it.
   if (effect.eitherEnd !== undefined) {
     const where = effect.eitherEnd.test === 'follows' ? 'a town that follows your religion' : cityScopeWords(effect.eitherEnd);
-    const one = where.startsWith('every ') ? `a ${where.slice(6)}` : where;
+    const one = where.startsWith('every ') ? `${indefinite(where.slice(6))} ${where.slice(6)}` : where;
     parts.push(`with either end in ${one}`);
   }
   // **Which way the road runs** (batch C7, The Harbour Chain). A fact about the
@@ -487,7 +487,7 @@ function routeWhose(effect: {
     // phrase carries one; a scope that names a single town ("your capital")
     // already reads right and is left alone.
     const where = cityScopeWords(effect.destination);
-    parts.push(`that ends in ${where.startsWith('every ') ? `a ${where.slice(6)}` : where}`);
+    parts.push(`that ends in ${where.startsWith('every ') ? `${indefinite(where.slice(6))} ${where.slice(6)}` : where}`);
   }
   if (parts.length === 0) return 'every trade route you send';
   return `every trade route ${parts.join(' and ')}`;
@@ -1709,6 +1709,9 @@ function scalerMomentWords(line: CardPaysEffect): string {
   const once = line.eachOrderOnce === true ? ' it has not yet counted' : '';
   const moment = tally === 'sizeRecord' && line.minPopulation !== undefined
     ? `one of your towns grows past ${line.minPopulation - 1} citizens`
+    // The Proceedings: the project by name, and how an act counts.
+    : tally === 'projectHeld' && line.project !== undefined
+      ? `one of your cities holds ${projectWords(line.project)} (a great person's act counts once for each city)`
     : SCALER_MOMENT_WORDS[tally] === null ? null : `${SCALER_MOMENT_WORDS[tally]}${once}`;
   if (moment === null || per > 1) return `for every ${countWords(per, TALLY_WORDS[tally])}`;
   return `each time ${moment}`;
@@ -1754,6 +1757,8 @@ const SCALER_MOMENT_WORDS: Readonly<Record<TallyOccasion, string | null>> = {
   citizenSpent: 'one of your towns spends a citizen',
   pillageTrader: 'you plunder a trader',
   goldPurchase: 'you buy something with gold',
+  projectHeld: 'one of your cities holds a city project',
+  discoveryClaimed: 'you claim a discovery',
   faithPurchase: 'you buy something with faith',
   orderSeated: 'you seat an Order',
   draftRerolled: 'you reroll a draft',
@@ -2137,6 +2142,20 @@ export function effectLine(effect: CardEffect, who?: string): string | null {
       if (effect.where === 'route' && onlyFields(effect, ['where', ...VOICES])) {
         const bag = bagWords(Object.fromEntries(VOICES.map((key) => [key, effect[key] ?? 0])));
         return bag === '' ? null : `Trade routes ${bag}`;
+      }
+      // Improved Tools: "Farm, Mine and Quarry +1 food, +1 production", a flat
+      // bag on every hex with one of the named improvements.
+      const on = effect.on;
+      if (
+        effect.where === 'hex' &&
+        on?.test === 'anyImprovement' &&
+        onlyFields(effect, ['where', 'on', ...VOICES]) &&
+        onlyFields(on, ['test', 'improvements'])
+      ) {
+        const names = on.improvements.map((id) => ref('improvement', id, improvementDef(id).name));
+        const bag = bagWords(Object.fromEntries(VOICES.map((key) => [key, effect[key] ?? 0])));
+        const list = names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]!}`;
+        return bag === '' ? null : `${list} ${bag}`;
       }
       // Herbals: "+2 happiness per hex with a Physic Garden in your borders"
       // reads as the improvement line does, "Physic Garden +2 happiness".
@@ -2642,6 +2661,13 @@ function describePays(
   // A counted hex row prints in the hex arm below: its helpings multiply the bag,
   // so it has no `to` for `payoutWords` to read (batch DT13).
   if (basis === 'count' && effect.where !== 'hex') {
+    if (effect.count === 'garrisonStrength' && effect.to !== undefined && (effect.amount ?? 1) === 1) {
+      // The Legion Workshops: a share of each unit's strength, said whole.
+      const parts = Math.max(1, effect.strengthShare ?? 1);
+      const share = parts === 1 ? 'its strength' : `${SHARE_WORDS[parts] ?? `1/${parts}`} of its strength, rounded down`;
+      out.push({ text: `each unit stationed in a city gives that city ${effect.to} equal to ${share}` });
+      return;
+    }
     if (effect.onCountedBuilding && effect.count === 'buildingsSupplying' && effect.voice) {
       out.push({ text: `Each building that supplies ${effect.voice} gains ${payoutWords(effect, 1, voice)}` });
       return;
@@ -2692,7 +2718,7 @@ function describePays(
       // the clause is about each road, as its destination clause is.
       if (effect.origin !== undefined) {
         const where = cityScopeWords(effect.origin);
-        roads.push(`sent from ${where.startsWith('every ') ? `a ${where.slice(6)}` : where}`);
+        roads.push(`sent from ${where.startsWith('every ') ? `${indefinite(where.slice(6))} ${where.slice(6)}` : where}`);
       }
       if (effect.mode !== undefined) roads.push(effect.mode === 'sea' ? 'run by sea' : 'run overland');
       if (effect.crossing !== undefined) {
@@ -3027,6 +3053,13 @@ function describeEffect(
       return;
     }
     case 'productionBonus': {
+      if (effect.category === 'project') {
+        // The Grove of Academus: a project is held, so the line says so.
+        const what = effect.project === undefined ? 'city projects' : projectPlural(effect.project);
+        const where = effect.scope === undefined ? 'your cities hold' : `${cityScopeWords(effect.scope)} holds`;
+        out.push({ text: `${where} ${what} ${effect.percent}% faster` });
+        return;
+      }
       if (effect.buildingFilter === 'capitalHas') {
         // The Apoikia (the Commerce Doctrines of 2026-12-16) names a shelf, and
         // says the percentage as production, as its card does.
@@ -3040,6 +3073,10 @@ function describeEffect(
       }
       if (effect.buildingFilter === 'newestAge') {
         out.push({ text: `+${effect.percent}% production toward ${effect.category === 'wonder' ? 'wonders' : 'buildings'} of your current age` });
+        return;
+      }
+      if (effect.buildingFilter === 'defensive') {
+        out.push({ text: `Towns build fortifications ${effect.percent}% faster` });
         return;
       }
       if (effect.buildingFilter === 'earlierAges') {
@@ -3254,7 +3291,8 @@ function describeEffect(
       // A rank narrows the pieces too (The Keshik, Dominion batch D2): "mounted
       // units that are a Veteran or better".
       const who =
-        (effect.class ? filterWords(effect.class) : 'all units') +
+        (effect.class ? filterWords(effect.class) : effect.bought === true ? 'units' : 'all units') +
+        (effect.bought === true ? ' you have bought' : '') +
         (effect.rank === undefined ? '' : ` that are ${rankOrBetter(effect.rank)}`);
       if (effect.enemyOccupant) {
         out.push({ text: `enemy units in your territory have ${signed(effect.amount)} movement, to a minimum of one` });
@@ -3491,8 +3529,12 @@ function describeEffect(
       // A rider that asks for a rank says the class inside the noun instead
       // (Veteran Colonies, the ruling of 2026-12-03): "disbanding a military
       // unit with a rank", which is shorter and reads as one rule.
+      // A purchase rider with an empty filter pays for any unit at all (The
+      // Bargain Tables), which is the noun of the occasion's own phrase.
+      const anyUnitBought =
+        effect.occasion === 'purchase' && effect.class !== undefined && Object.keys(effect.class).length === 0;
       const only =
-        effect.class === undefined || effect.ranked === true ? '' : `for ${filterWords(effect.class)} alone, `;
+        effect.class === undefined || effect.ranked === true || anyUnitBought ? '' : `for ${filterWords(effect.class)} alone, `;
       // **The four narrowings D2c added, in a parenthesis after the occasion.**
       //
       // A parenthesis and not a trailing clause, which is the whole of what
@@ -3519,6 +3561,7 @@ function describeEffect(
       // completed the occasion's own phrase already says it, because a wonder
       // is not a building in the card's words, so the aside is for any other
       // occasion a row might name.
+      if (effect.foreignTown === true) narrowings.push('in a foreign city');
       if (effect.exceptWonders === true && effect.occasion !== 'buildingCompletion') {
         narrowings.push('not a wonder or the Magnum Opus');
       }
@@ -3571,6 +3614,9 @@ function describeEffect(
         (effect.occasion === 'buildingCompletion' && effect.grant?.freeRerolls
           ? 'finishing or buying a building' : undefined) ??
         (effect.eitherSide && effect.occasion === 'declareWar' ? 'entering a war' : undefined) ??
+        (effect.occasion === 'tech' && effect.charterTech === true ? 'completing a charter technology' : undefined) ??
+        (effect.occasion === 'projectHeld' && effect.project !== undefined
+          ? `one of your cities holding ${projectWords(effect.project)}` : undefined) ??
         firstSaid ??
         paidSaid ??
         occasionWords(
@@ -3684,13 +3730,16 @@ function describeEffect(
       const placed =
         effect.inTown === undefined
           ? onHex
+          : effect.occasion === 'riteCompleted' && effect.inTown !== true
+            ? onHex.replace('one of your cities completing', `${inTownWords(effect.inTown)} completing`)
           : effect.occasion === 'growth' && effect.inTown !== true
             ? onHex.replace('a city growing', `${inTownWords(effect.inTown)} growing`)
             : `${onHex} in ${effect.inTown === true ? 'one of your cities' : inTownWords(effect.inTown)}`;
       if (effect.buildingSupplies) narrowings.push(`buildings that supply ${effect.buildingSupplies}`);
       const occasion =
         only +
-        (effect.anyBuilding === true ? placed.replace('anything', 'a building') : placed) +
+        (effect.anyBuilding === true ? placed.replace('anything', 'a building')
+          : anyUnitBought ? placed.replace('anything', 'a unit') : placed) +
         (narrowings.length > 0 ? ` (${narrowings.join(', ')})` : '');
       // The **grant first**, then the riders on it. Rites of Blood pays fifteen
       // faith and the age multiplies it; leading with the multiplier said the
@@ -4266,6 +4315,16 @@ function describeEffect(
       // **The School of Mines names its work** (Scientific batch S5): the
       // sentence is about the work standing on the deposit, so it is said
       // whole here with the work's name.
+      if (effect.target === 'projectBurst' && effect.project !== undefined) {
+        const burst = projectDef(effect.project).burst;
+        const what = burst === undefined ? 'yield' : burst.yield;
+        const percent = effect.percent ?? 0;
+        out.push({
+          text:
+            `${projectWords(effect.project)} pays ${percent === 100 ? 'twice its' : `${signed(percent)}%`} one-time ${what}`,
+        });
+        return;
+      }
       if (effect.target === 'routeYields' && effect.mode !== undefined) {
         out.push({ text: `your trade routes by ${effect.mode} pay ${signed(effect.percent ?? 0)}%` });
         return;
@@ -4327,6 +4386,10 @@ function describeEffect(
       const count = size === 1 ? 'one' : size === 2 ? 'two' : String(size);
       const change = extra < 0 ? 'fewer' : 'more';
       const slot = effect.slot ?? 'wildcard';
+      if (effect.count === 'alliances') {
+        out.push({ text: `you have ${count} ${change} ${slot} ${size === 1 ? 'chair' : 'chairs'} for each alliance you hold` });
+        return;
+      }
       const counted = effect.count === 'wonders' ? ` for every ${effect.per ?? 1} wonders you hold, up to ${effect.max} more` : '';
       out.push({ text: `you have ${count} ${change} ${slot} ${size === 1 ? 'chair' : 'chairs'}${counted}` });
       return;
@@ -5321,9 +5384,9 @@ function grantedClassWords(unitClass: 'melee' | 'ranged' | 'siege', plural = fal
 }
 
 /** Named units link to their own entry. Class grants link to the selection rule. */
-function grantedUnitWords(unit: Extract<CompletionGrant, { grant: 'unit' }>['unit']): string {
-  return unit === 'bestMelee'
-    ? grantedClassWords('melee')
+function grantedUnitWords(unit: Extract<OnDraftGrant, { grant: 'unit' }>['unit']): string {
+  return unit === 'bestMelee' || unit === 'bestRanged'
+    ? grantedClassWords(unit === 'bestMelee' ? 'melee' : 'ranged')
     : `${indefinite(unitDef(unit).name)} ${ref('unit', unit, unitDef(unit).name)}`;
 }
 
@@ -5451,8 +5514,8 @@ function onDraftClauses(grants: readonly OnDraftGrant[], lead: string): string[]
         if (count === 1) {
           out.push(`${lead}${grantedUnitWords(grant.unit)} joins you in your capital`);
         } else {
-          const units = grant.unit === 'bestMelee'
-            ? grantedClassWords('melee', true)
+          const units = grant.unit === 'bestMelee' || grant.unit === 'bestRanged'
+            ? grantedClassWords(grant.unit === 'bestMelee' ? 'melee' : 'ranged', true)
             : `${ref('unit', grant.unit, unitDef(grant.unit).name)} units`;
           out.push(`${lead}your capital raises up to ${count} ${units}. They cost no upkeep`);
         }
@@ -5647,6 +5710,10 @@ function baseCountNoun(effect: CardPaysEffect, place: string): PluralWords {
   // Empire Without End's reach is a clause of its own card.
   if (effect.count === 'townsInRange' || effect.count === 'buildingsInRange' || effect.count === 'publicWorkKindsInRange') {
     const within = `within ${effect.range ?? 0} hexes`;
+    if (effect.count === 'townsInRange' && effect.admits !== undefined) {
+      const one = eachWords(effect.admits).replace(/^(city|town)/, 'other city of yours');
+      return { one: `${one} ${within}`, many: `${one.replace('other city', 'other cities')} ${within}` };
+    }
     if (effect.count === 'townsInRange') {
       return { one: `other city of yours ${within}`, many: `other cities of yours ${within}` };
     }
@@ -5864,6 +5931,10 @@ const TOWN_COUNT_WORDS: Partial<Record<CountKind, (at: string) => PluralWords>> 
   garrison: (at) => ({
     one: `combat unit standing ${at}`,
     many: `combat units standing ${at}`,
+  }),
+  mannedDefences: (at) => ({
+    one: `fortification ${at}, for each military unit stationed there`,
+    many: `fortifications ${at}, for each military unit stationed there`,
   }),
   garrisonWatch: (at) => ({
     one: `fortified unit ${at}`,
@@ -6339,6 +6410,19 @@ function scopePhrase(scope: CityScope, into: ScopePhrase): void {
     case 'publicWorksAtLeast':
       // The Water Tribunal (the Expansionist build of 2026-12-18).
       into.qualifiers.push(`with ${scope.atLeast} or more public works`);
+      return;
+    case 'celebrating':
+      // The player's word is explained by where it comes from: the ten turns
+      // that follow a finished project.
+      into.adjectives.push('celebrating');
+      into.qualifiers.push(
+        `(in the ${RULES.production.projects.effectTurns} turns after ` +
+          `${scope.project === undefined ? 'a city project' : projectWords(scope.project)} there)`,
+      );
+      return;
+    case 'patronTown':
+      into.adjectives.push('independent');
+      into.qualifiers.push('you are the patron of');
       return;
     case 'nearCapital':
       // Empire Without End. The range printed is the row's own; the reach the
@@ -7218,6 +7302,10 @@ function tilePhrase(on: TileCondition, into: TilePhrase): void {
       }
       return;
     }
+    case 'boughtWithFaith':
+      // The Temenos.
+      into.qualifiers.push('you bought with faith');
+      return;
     case 'fortifiedUnit':
       // The Farming Garrisons and The Castra (Dominion batch D7).
       into.qualifiers.push('with a fortified military unit of yours');
@@ -7392,12 +7480,13 @@ const RULE_WORDS: Record<CardRule, (percent: number, effect: RulePercentEffect) 
     effect.earlierAge && percent === -100 / 3 ? 'technologies from earlier ages cost a third less research' : percent < 0
       ? `${techPriceSubject(effect)} cost you ${-percent}% less research`
       : `${techPriceSubject(effect)} cost you ${percent}% more research`,
-  // The Capitulary of Herstal (batch DT8). A price, said as the saving.
+  // The Capitulary of Herstal (batch DT8) and The Octave. Half the price is said
+  // as the rites the faith buys.
   riteCost: (percent) =>
     percent <= -100
       ? 'rites cost no faith'
       : percent === -50
-        ? 'rites cost half as much faith'
+        ? `your faith buys ${buyingPowerWords(percent)} more rites`
         : percent < 0
           ? `rites cost ${-percent}% less faith`
           : `rites cost ${percent}% more faith`,
@@ -7466,6 +7555,8 @@ const COMBAT_WORDS: Record<CombatCondition['test'], string> = {
   inCity: 'while standing in one of your cities',
   capturedCity: 'in a city you captured',
   capturedTerritory: 'inside the borders of a city you captured',
+  // The building is printed by `combatWhenWords`.
+  bordersOfTownWith: 'inside the borders of a city with',
   // Whose city is deliberately not said, because the card's own sentence is
   // "including foreign cities" — the post is the whole of the test.
   inCityWithPost: 'while standing in a city holding your trading post',
@@ -7546,6 +7637,10 @@ export function combatWhenWords(when: CombatCondition): string {
           ? 'one of your cities'
           : cityScopeWords(when.scope).replace(/^every /, 'your '))
       );
+    case 'bordersOfTownWith': {
+      const name = buildingDef(when.building).name;
+      return `${COMBAT_WORDS.bordersOfTownWith} ${indefinite(name)} ${ref('building', when.building, name)}`;
+    }
     case 'followingTerritory':
       return when.foreign === true ? FOREIGN_FOLLOWING_WORDS : COMBAT_WORDS.followingTerritory;
     case 'beside':
@@ -7747,6 +7842,9 @@ const OCCASION_WORDS: Record<WindfallOccasion, string> = {
   peace: 'making peace',
   // Dominion batch D11, The Ovation.
   commissionMet: 'completing a commission',
+  // The deck rework of 2026-12-24.
+  projectHeld: 'one of your cities holding a city project',
+  questCompleted: "completing an independent city's quest",
   // Expansionist batch E2: The Freedom of the City, The Tax Rolls and The
   // Opening of the Roads.
   sizeRecord: 'a city growing past its largest size',
@@ -7767,6 +7865,7 @@ const OCCASION_WORDS: Record<WindfallOccasion, string> = {
   levy: 'a levy',
   missionOpened: 'one of your missions opening',
   faithSpent: 'spending faith',
+  riteCompleted: 'one of your cities completing a rite',
 };
 
 /**
@@ -7799,6 +7898,7 @@ const OCCASION_MEASURE_WORDS: Partial<
   // The Fondaci (Commerce batch T3): "its" after "a trading post" would name
   // the post, and the figure is the town's.
   postEstablished: { population: 'the population of its city' },
+  missionOpened: { population: "the city's population" },
 };
 
 /** The founding shares with a common name (The Great Colonies' "a third"). */
@@ -7973,6 +8073,10 @@ const COUNT_WORDS: Record<CountKind, PluralWords> = {
   },
   // `garrisonOf` keeps only combatants, and the words say so.
   garrison: { one: 'combat unit standing in the city', many: 'combat units standing in the city' },
+  mannedDefences: {
+    one: 'fortification there, for each military unit stationed there',
+    many: 'fortifications there, for each military unit stationed there',
+  },
   garrisonWatch: {
     one: 'fortified unit in the city',
     many: 'fortified units in the city',
@@ -8092,6 +8196,25 @@ const COUNT_WORDS: Record<CountKind, PluralWords> = {
   // "Met", the register's own word, and "other empire" because the count never
   // includes your own seat.
   empiresMet: { one: 'other empire you have met', many: 'other empires you have met' },
+  // The deck rework of 2026-12-24. An open mission, because one that has not
+  // opened yet pays nothing.
+  garrisonStrength: { one: 'point of strength of the units stationed', many: 'points of strength of the units stationed' },
+  alliances: { one: 'alliance you hold', many: 'alliances you hold' },
+  questsCompleted: {
+    one: 'quest you have completed for an independent city',
+    many: 'quests you have completed for independent cities',
+  },
+  garrisonRanks: { one: 'rank held by a unit stationed', many: 'ranks held by the units stationed' },
+  envoys: { one: 'envoy you have', many: 'envoys you have' },
+  friends: { one: 'empire you are friends with', many: 'empires you are friends with' },
+  missionsAbroad: {
+    one: 'city abroad that holds your open mission',
+    many: 'cities abroad that hold your open mission',
+  },
+  pressureFelt: {
+    one: 'point of religious pressure from your religion felt',
+    many: 'points of religious pressure from your religion felt',
+  },
   // The rule in the words: you hold it, and nobody else holds any.
   monopolyLuxuries: {
     one: 'luxury that only you hold',
@@ -8424,6 +8547,8 @@ const TALLY_WORDS: Record<TallyOccasion, PluralWords> = {
   citizenSpent: { one: 'citizen spent by your towns', many: 'citizens spent by your towns' },
   pillageTrader: { one: 'trader you have plundered', many: 'traders you have plundered' },
   goldPurchase: { one: 'purchase you have made with gold', many: 'purchases you have made with gold' },
+  projectHeld: { one: 'city project your cities have held', many: 'city projects your cities have held' },
+  discoveryClaimed: { one: 'discovery you have claimed', many: 'discoveries you have claimed' },
   // Magisterial batch MG4. No growing card counts these; the two commissions
   // do, and the table is total.
   orderSeated: { one: 'Order you have seated', many: 'Orders you have seated' },
@@ -8459,6 +8584,7 @@ const MEASURE_WORDS: Record<OccasionMeasure, string | { each: string }> = {
   hexesPillaged: { each: "of that empire's hexes you pillaged in that war" },
   // Dominion batch D7, The Legions' Labour.
   buildingCost: 'the building’s production cost',
+  projectCost: 'its production cost',
   unitCost: 'its production cost',
   // Scientific batch S6, The Scholars' Fame: the price this empire paid.
   techCost: 'the science it cost you',
@@ -8517,6 +8643,7 @@ const RATE_WORDS: Record<RateSource, PluralWords> = {
 
 const OFFER_WORDS: Record<OfferRuleId, string> = {
   additionalCharter: 'your Order drafts include an extra charter if one is available',
+  additionalCommission: 'your Order hands hold a fourth card: a commission of your tier, if one is left',
   doubleScoutDiscovery: 'scouts receive double rewards from discoveries',
   discoveryClaimAll: 'a ruin you claim pays every option instead of one',
 };
@@ -8585,6 +8712,7 @@ const AMPLIFIER_WORDS: Record<AmplifierTarget, (percent: number) => string> = {
   routeYields: (percent) => `trade routes pay ${signed(percent)}%`,
   greatPersonUses: (percent) => `great people may act or build a work ${1 + Math.floor(percent / 100)} times`,
   greatPersonAct: (percent) => `a great person's act pays ${signed(percent)}%`,
+  projectBurst: (percent) => `the one-time yield of a city project is ${signed(percent)}%`,
   connectionYields: (percent) => `city connections pay ${signed(percent)}%`,
   // The figure leads, for `cityRenownPercent`'s reason: "pays +100% renown"
   // reads as the whole payout rather than as the share added to it.
@@ -8648,6 +8776,7 @@ const AMPLIFIER_FLAT_WORDS: Record<AmplifierTarget, (amount: number) => string> 
   routeYields: (amount) => `each trade route pays ${signed(amount)} more`,
   greatPersonUses: (amount) => `great people gain ${amount} additional uses`,
   greatPersonAct: (amount) => `a great person's act pays ${signed(amount)} more`,
+  projectBurst: (amount) => `the one-time yield of a city project is ${signed(amount)}`,
   connectionYields: (amount) => `each connected city pays ${signed(amount)} gold`,
   triumphRenown: (amount) => `every Triumph pays ${signed(amount)} more renown`,
   // A whole-ledger figure, so this reads as the table's docblock says such an
@@ -8754,6 +8883,16 @@ const METER_RULE_SWITCHES: readonly MeterRuleId[] = [
 const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // Verbs whose behaviour a card changes. `ActionRuleId`.
   freeChop: 'clearing a forest or jungle costs no worker charge',
+  // The Doctrines of the deck rework of 2026-12-24.
+  worksAreWonders: 'your great-person works count as wonders for your cards',
+  actsHoldScholarProject: `your great artists, merchants, engineers and generals also hold ${projectWords(RULES.greatPeople.scholarProject)} in every city when they act`,
+  firstDomesticRouteFree: 'the first domestic trade route from each of your cities does not count toward your limit',
+  faithBuysHexes: 'you may buy hexes with faith',
+  goldBuysProject: 'your cities may buy city projects with gold',
+  capitalCultureBuildingsCountTwice: 'culture buildings in your capital count twice for your cards',
+  garrisonFromBeside: 'your units within one hex of your city count as its garrison for your cards',
+  postsHoldEveryLuxury:
+    'you also hold every luxury of a foreign city that holds your trading post; you cannot trade these copies',
   // Pax Romana (Dominion batch D4).
   pacifyOnCapture: 'a city you capture is pacified at once',
   // Rally to the Standard (Dominion batch D12). The rule arm says the range
@@ -8860,6 +8999,9 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   treasuryCountsTwice: 'your cards count your treasury as twice its size',
   faithfulTownsCountAsConnected: `your cards count your towns that follow your religion as ${connectedWord()}`,
   capturedCountAsFounded: 'your cards count towns you captured as towns you founded',
+  firstEnvoyCountsTwice: 'your first envoy in each independent city counts as two',
+  patronTownsSendUnits: 'each independent city you are the patron of sends you units',
+  campsOnMap: 'you see every barbarian camp on the map, on unexplored ground too',
   doubleCapturedDestinationRoutes: 'your trade routes to a town you captured pay twice their normal yields',
   homeRoutesPayOrigin:
     'your trade routes between your own cities also pay the city they leave everything they pay the city they reach',
@@ -9060,6 +9202,17 @@ const CHARGE_PRICE_WORDS: Record<ChargeVerbName, string> = {
  * ends the game (`BuildingDef.endsTheGame`, `worldUnlockTech`), so no card
  * names Alchemy and no code does either.
  */
+/** A city project's name with its article: "a Symposium". A project has no keyword mark. */
+function projectWords(id: ProjectId): string {
+  const name = projectDef(id).name.replace(/^the\s+/i, '');
+  return `${indefinite(name)} ${name}`;
+}
+
+/** More than one of a city project: "Symposiums". */
+function projectPlural(id: ProjectId): string {
+  return `${projectDef(id).name.replace(/^the\s+/i, '')}s`;
+}
+
 function figureRuleWords(effect: Extract<CardEffect, { kind: 'rule' }>): string | null {
   const opus = BUILDING_IDS.find((id) => buildingDef(id).endsTheGame === true);
   const world = opus === undefined ? undefined : buildingDef(opus).worldUnlockTech;
@@ -9075,6 +9228,17 @@ function figureRuleWords(effect: Extract<CardEffect, { kind: 'rule' }>): string 
       if (effect.percent === undefined) return null;
       const who = effect.class === undefined ? 'your units' : `your ${filterWords(effect.class)}`;
       return `each hit ${who} land on a city funding the Great Work removes ${effect.percent}% of its owner's unfinished stage`;
+    }
+    case 'barbarianKillsConvert':
+      if (effect.percent === undefined) return null;
+      return `a barbarian you kill has a ${effect.percent}% chance to join you at full health instead of dying`;
+    case 'patronTownsSendUnits': {
+      if (effect.turns === undefined) return null;
+      const kind = effect.class === undefined ? 'unit' : filterWords(effect.class).replace(/s$/, '');
+      return (
+        `every ${effect.turns} turns, each independent city you are the patron of sends you ` +
+        `the best ${kind} you can build; it appears in your capital`
+      );
     }
     case 'closedBook':
       if (effect.turns === undefined) return null;
@@ -9121,6 +9285,11 @@ function figureRuleWords(effect: Extract<CardEffect, { kind: 'rule' }>): string 
       // The Longitude Prize: the price is a rate on the science still needed.
       if (effect.value === undefined || effect.value <= 0) return null;
       return `you may pay gold to finish the technology you are researching, at ${effect.value} gold per science still needed`;
+    }
+    case 'goldBuysProject': {
+      // The Choregia names the project its towns buy.
+      if (effect.project === undefined) return null;
+      return `your cities may buy ${projectPlural(effect.project)} with gold`;
     }
     case 'chargePrice': {
       // The Anchorites (Devotion batch DV7): the act and its price. A price on
@@ -9491,6 +9660,8 @@ const COMMISSION_COUNTED_WORDS: Record<
   citizenSpent: { verb: 'spend', one: 'citizen in your towns', many: 'citizens in your towns', counter: 'citizens spent' },
   pillageTrader: { verb: 'plunder', one: 'trader', many: 'traders', counter: 'traders plundered' },
   goldPurchase: { verb: 'make', one: 'purchase with gold', many: 'purchases with gold', counter: 'purchases with gold' },
+  projectHeld: { verb: 'hold', one: 'city project', many: 'city projects', counter: 'city projects held' },
+  discoveryClaimed: { verb: 'claim', one: 'discovery', many: 'discoveries', counter: 'discoveries claimed' },
   // Magisterial batch MG4: Commission: The Eighth Wonder and Commission: The
   // Wonder of the Age.
   orderSeated: { verb: 'seat', one: 'Order', many: 'Orders', counter: 'Orders seated' },
@@ -9583,10 +9754,26 @@ const COMMISSION_FIGURE_WORDS: Record<
     noun: 'the original capitals you hold',
   },
   // Dominion batch D11, Commission: Man the Walls. The scope's own words.
+  empiresMet: {
+    goal: (count) => (count === 1 ? 'meet another empire' : `meet ${count} other empires`),
+    counter: 'empires met',
+    noun: 'the other empires you have met',
+  },
   garrisonedTowns: {
     goal: (count) => `have a unit standing in each of ${count} of your cities at the same time`,
     counter: 'cities with a unit standing in them',
     noun: 'your cities with a unit standing in them',
+  },
+  // The deck rework of 2026-12-24: The Border Watch and The Long Patrol.
+  garrisonedUnits: {
+    goal: (count) => `have ${count} units standing in your cities at the same time`,
+    counter: 'units standing in your cities',
+    noun: 'your units standing in your cities',
+  },
+  revealedTiles: {
+    goal: (count) => `reveal ${count} hexes`,
+    counter: 'hexes revealed',
+    noun: 'the hexes you have revealed',
   },
   tendedTiles: {
     goal: (count) => `have ${count} tended tiles inside your borders`,
@@ -9749,6 +9936,13 @@ export function commissionGoalWords(goal: CommissionGoal): string {
       const rank =
         goal.rank === RANK_IDS[RANK_IDS.length - 1] ? rankName(goal.rank) : `${rankName(goal.rank)} or better`;
       return `have ${goal.count} of your units become ${rank}`;
+    }
+    // A building floor (Commission: The Three Shrines): "build 3 Shrines".
+    if (goal.building !== undefined) {
+      const name = buildingDef(goal.building).name;
+      return goal.count === 1
+        ? `build ${indefinite(name)} ${ref('building', goal.building, name)}`
+        : `build ${goal.count} ${ref('building', goal.building, buildingPlural(name, 2))}`;
     }
     // A technology floor (Scientific batch S6, for S9's The Great Instrument)
     // names the technology, which is the whole goal: "complete Alchemy".

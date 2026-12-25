@@ -934,10 +934,10 @@ function checkAgainstRow(card: SheetCard, id: OrderId): void {
 describe('the Devotion deck: the sheet of record', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
     // What each row does is checked in `devotionDoctrines.test.ts`.
-    expect(sheetDoctrines('devotion').length).toBe(16);
+    expect(sheetDoctrines('devotion').length).toBe(18);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('devotion').filter((row) => row.band === band).length),
-    ).toEqual([4, 4, 5, 3]);
+    ).toEqual([5, 5, 5, 3]);
     expectSheetDoctrinesMatchData('devotion');
   });
 

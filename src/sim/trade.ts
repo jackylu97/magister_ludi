@@ -299,7 +299,8 @@ export function idleTraders(state: GameState, playerId: number): Unit[] {
  * own sentence.
  */
 export function hasSendablePair(state: GameState, playerId: number): boolean {
-  if (usedRouteSlots(state, playerId) >= routeSlots(state, playerId)) return false;
+  const free = usedRouteSlots(state, playerId) < routeSlots(state, playerId);
+  if (!free && !cardActionRule(state, playerId, 'firstDomesticRouteFree')) return false;
   // The routes already running, keyed by the ordered pair — the gate's third
   // clause, taken once rather than per pair (a caravan runs A→B; B→A is its own
   // route, ruled 2026-09-03).
@@ -321,6 +322,7 @@ export function hasSendablePair(state: GameState, playerId: number): boolean {
         if (atWar(state, playerId, to.ownerId)) continue;
         if (!hasMetSeat(state, playerId, to.ownerId)) continue;
       }
+      if (!free && !routeSlotOpen(state, playerId, from, to)) continue;
       if (!running.has(`${from.id}:${to.id}`)) return true;
     }
   }
@@ -815,18 +817,66 @@ export function routeSlots(state: GameState, playerId: number): number {
 }
 
 /**
- * How many of this empire's route slots are spoken for — and how many routes it
- * has **running**, which is the same count.
+ * How many routes this empire has **running**: a count of caravans carrying a
+ * route. An idle cart carries none and is not counted.
  *
- * A **count of caravans carrying a route**. An idle cart carries none and is
- * not counted. The slot comes back when the route ends: a cancel, a war, a lost
- * town, a ban, or a plunder.
- *
- * The hire price reads this count too (`explainRoutePrice`, `purchase.ts`,
- * batch TR2): each running route adds `rules.trade.routePricePerRunningRoute`.
+ * The hire price reads this count (`explainRoutePrice`, `purchase.ts`, batch
+ * TR2): each running route adds `rules.trade.routePricePerRunningRoute`, whether
+ * or not it takes a slot.
+ */
+export function runningRoutes(state: GameState, playerId: number): number {
+  return tradersOf(state, playerId).length;
+}
+
+/**
+ * How many of this empire's route slots are spoken for: the routes running, less
+ * the ones The Grand Canal leaves out (`firstDomesticRouteFree`), which is one
+ * for each town that is the start of a route to another town of the empire. The
+ * slot comes back when the route ends: a cancel, a war, a lost town, a ban, or a
+ * plunder.
  */
 export function usedRouteSlots(state: GameState, playerId: number): number {
-  return tradersOf(state, playerId).length;
+  const running = runningRoutes(state, playerId);
+  if (running === 0 || !cardActionRule(state, playerId, 'firstDomesticRouteFree')) return running;
+  return running - domesticOrigins(state, playerId).size;
+}
+
+/** The towns of this empire that are the start of a route between two of its towns. */
+function domesticOrigins(state: GameState, playerId: number): Set<number> {
+  const origins = new Set<number>();
+  for (const trader of tradersOf(state, playerId)) {
+    const from = cityById(state, trader.trade!.from);
+    const to = cityById(state, trader.trade!.to);
+    if (from?.ownerId === playerId && to?.ownerId === playerId) origins.add(from.id);
+  }
+  return origins;
+}
+
+/**
+ * **May this empire run one more route between these two towns?** Yes while a slot
+ * is free. Under The Grand Canal the first domestic route of a town needs none.
+ * Both route gates ask here, and so does every screen that says "no free slot".
+ */
+export function routeSlotOpen(state: GameState, playerId: number, from: City, to: City): boolean {
+  if (usedRouteSlots(state, playerId) < routeSlots(state, playerId)) return true;
+  return (
+    from.ownerId === playerId &&
+    to.ownerId === playerId &&
+    cardActionRule(state, playerId, 'firstDomesticRouteFree') &&
+    !domesticOrigins(state, playerId).has(from.id)
+  );
+}
+
+/**
+ * **Can this empire start any route at all?** Yes while a slot is free, or while a
+ * town may still start the domestic route The Grand Canal does not count. The
+ * screens ask this before they say that every route is running.
+ */
+export function anyRouteSlotOpen(state: GameState, playerId: number): boolean {
+  if (usedRouteSlots(state, playerId) < routeSlots(state, playerId)) return true;
+  const own = state.cities.filter((city) => city.ownerId === playerId);
+  return own.length > 1 && own.some((from) =>
+    routeSlotOpen(state, playerId, from, from === own[0] ? own[1]! : own[0]!));
 }
 
 // --- starting a route -------------------------------------------------------
@@ -1516,9 +1566,8 @@ function gatePair(
     if (!hasMetSeat(state, playerId, to.ownerId)) return `You have not met ${name}`;
   }
 
-  const held = usedRouteSlots(state, playerId);
-  const slots = routeSlots(state, playerId);
-  if (held >= slots) {
+  if (!routeSlotOpen(state, playerId, from, to)) {
+    const slots = routeSlots(state, playerId);
     return slots === 0
       ? 'You have no trade routes — build a market'
       : `All ${slots} of your trade routes are running`;

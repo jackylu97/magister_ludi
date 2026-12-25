@@ -34,6 +34,7 @@
 
 import {
   type PurchasableItem,
+  type PurchasableProject,
   type PurchaseCurrency,
   explainPurchaseCost,
   purchaseError,
@@ -110,7 +111,7 @@ export function purchaseLook(
   state: GameState,
   playerId: number,
   cityId: number,
-  item: PurchasableItem,
+  item: PurchasableItem | PurchasableProject,
   bank: PriceBank,
 ): PriceLook | null {
   const price = explainPurchaseCost(state, playerId, cityId, item, bank);

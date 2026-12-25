@@ -183,10 +183,9 @@ describe('Dominion D8 — the eight rows', () => {
       const def = doctrineDef(id as DoctrineId);
       expect(def.band, id).toBe(band);
       expect(def.decks, id).toEqual(['dominion']);
-      // Dominion batch D9 retired The Servian Reforms, and batch DT1 retired
-      // Weight of Numbers. Each keeps its row and effects for a save that holds
-      // it, and no offer deals it.
-      if (id === 'theServianReforms' || id === 'weightOfNumbers') expect(def.retired, id).toBe(true);
+      // The deck rework of 2026-12-24 retired Centurions. It keeps its row and
+      // effects for a save that holds it, and no offer deals it.
+      if (id === 'centurions') expect(def.retired, id).toBe(true);
       else expect(def.retired, id).toBeUndefined();
       expect(def.deferred, id).toBeUndefined();
       expect(def.effects.length, id).toBeGreaterThan(0);
@@ -789,8 +788,8 @@ describe('batch DT1: the offer’s tiers', () => {
     expect(dominion(3)).toContain('theStrategoi');
   });
 
-  it('holds fourteen live rows across the four tiers', () => {
-    expect([1, 2, 3, 4].map((tier) => dominion(tier).length)).toEqual([4, 4, 3, 3]);
+  it('holds sixteen live rows across the four tiers', () => {
+    expect([1, 2, 3, 4].map((tier) => dominion(tier).length)).toEqual([5, 5, 3, 3]);
   });
 });
 

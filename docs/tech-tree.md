@@ -386,10 +386,14 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 | Smelting | I | 2 | 24 | Mining | The Smelters' Charter | — | — | workers may build Smelter |
 | Herbals | I | 2 | 24 | Pottery | The Herbalists' Charter | — | — | workers may build Physic Garden |
 | Casting | I | 3 | 50 | Bronzeworking | The Bronze-Founders' Charter | — | — | — |
-| Surveying | II | 4 | 100 | The Wheel | The Surveyors' Charter | — | Aqueduct | workers may build Qanat |
+| Surveying | II | 4 | 100 | The Wheel | The Surveyors' Charter | — | — | workers may build Qanat |
 | Cataloguing | II | 4 | 100 | Writing | The Librarians' Charter | — | Mouseion ‡ | — |
 | Glassmaking | II | 5 | 190 | Chronology | The Glassmakers' Charter | — | Glasshouse | — |
 | Scholasticism | II | 5 | 190 | Epic Poetry | The Schoolmen's Charter | — | Cathedral School | — |
+| Physical Training | II | 4 | 100 | Writing | The Trainers' Charter | — | Palaestra | — |
+| Improved Tools | II | 4 | 100 | The Wheel | The Toolmakers' Charter | — | — | — |
+| Weights and Measures | II | 4 | 100 | Writing | The Measurers' Charter | — | House of Measures ‡ | — |
+| Fortification | III | 6 | 360 | Siegecraft | The Wall-Builders' Charter | — | Bastion | — |
 | Papermaking | III | 7 | 650 | Rhetoric | The Paper-Makers' Charter | — | Scriptorium | — |
 | Printing | III | 7 | 650 | Rhetoric | The Printers' Charter | — | Aldine Press ‡ | — |
 | Mechanics | III | 8 | 1150 | Mathematics | The Mechanists' Charter | — | — | — |
@@ -403,6 +407,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 - **Herbals** — Physic Garden +2 happiness
 - **Casting** — Hoplite: Spearman to Pikeman +2 combat strength
 - **Casting** — Maryannu: War Chariot to Knight +2 combat strength
+- **Improved Tools** — Farm, Mine and Quarry +1 food, +1 production
 - **Printing** — Trade routes +2
 - **Mechanics** — Onager: Catapult to Basilisk +1 range
 - **Mechanics** — Repeating Crossbow: Slinger to Crossbowman move after attacking

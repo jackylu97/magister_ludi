@@ -61,6 +61,8 @@ export {
   spendableGold,
   ownerAgeOf,
   cardGarrisonSeats,
+  garrisonedUnitIds,
+  revealedTileCount,
   // Dominion batch D14: The Longships' raid and Circumvallation's besieger.
   cardShoreRaids,
   cardOpusSiegeBy,
@@ -393,6 +395,7 @@ export {
   orderFitsSlotFor,
   orderOpensChairs,
   refitSlots,
+  settleCountedChairs,
   reseatCouncil,
   reseatOrders,
   sealRemaining,

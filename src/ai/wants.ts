@@ -108,6 +108,7 @@ import {
   type ValueContext,
   explainBeliefChoice,
   explainBuildingRow,
+  explainProjectRow,
   explainEffects,
   explainRite,
   explainGreatRite,
@@ -139,6 +140,7 @@ import {
 import { BUILDING_IDS, type BuildingId, buildingDef, isWonder } from '../sim/buildingData';
 import {
   type CityYields,
+  type TileCurrency,
   bestExpansionTile,
   borderGrowth,
   buildingProductionCost,
@@ -173,6 +175,7 @@ import type { GameMap, Tile } from '../sim/map';
 import { type TileYield, isWaterTerrain } from '../sim/terrainData';
 import {
   type PurchasableItem,
+  type PurchasableProject,
   type PurchaseSubject,
   bankOf,
   explainPurchaseCost,
@@ -214,6 +217,7 @@ import type { City, GameState, Player, Unit } from '../sim/state';
 import { isExploredBy } from '../sim/visibility';
 import {
   anyCardDef,
+  cardActionRule,
   cardPressureRule,
   cardRareWeight,
   expectedHandBags,
@@ -221,7 +225,9 @@ import {
   spendableGold,
   buildingRelicOffer,
 } from '../sim/statecraft';
+import { cardBuysProject, effectsOfKind } from '../sim/statecraft/evaluator';
 import { type OrderId } from '../sim/statecraftData';
+import { PROJECT_IDS, type ProjectId, projectDef } from '../sim/projectData';
 import { authorityOf } from '../sim/meters';
 import { techDef } from '../sim/techData';
 import {
@@ -299,7 +305,7 @@ export interface Want {
    * one. Absent on a want the purse cannot reach and on every hold row — those
    * are opinions about coins, not commands.
    */
-  buy?: { cityId: number; item: PurchasableItem };
+  buy?: { cityId: number; item: PurchasableItem | PurchasableProject };
   /**
    * **The hex the spend arm could buy this turn** — the tile want's `buy`
    * (batch 8). A second field rather than a union on the one above, because a
@@ -573,6 +579,24 @@ function purchasingPlan(
     }
   }
 
+  // **A city project a card sells** (The Choregia's Festival), at what one
+  // completion pays. A town that still holds its effect is passed over, so one
+  // town is not bought the same ten turns again and again.
+  for (const id of PROJECT_IDS) {
+    if (!cardBuysProject(state, player.id, id)) continue;
+    for (const city of towns) {
+      if (holdsProject(state, city, id)) continue;
+      const item: PurchasableProject = { kind: 'project', id };
+      const reach = reachOf(state, player, city, item, 'gold');
+      if (reach === null) continue;
+      wants.push(
+        want(`${projectDef(id).name} at ${city.name}`, 'gold', reach, city, item, [
+          nest('what one completion of it pays', explainProjectRow(id, ctx, city)),
+        ]),
+      );
+    }
+  }
+
   // **The ground at the frontier** (batch 8): every hex a town of this empire
   // could buy today, priced by the sim's own ladder and appraised by what it
   // would pay the town that bought it. See `tileWants`.
@@ -704,7 +728,15 @@ export function routeWant(state: GameState, player: Player, ctx: ValueContext): 
  * the bounded walk and the unbounded one cannot fold a hex differently: they
  * choose which hexes are quoted and nothing else.
  */
-function tileWants(state: GameState, ctx: ValueContext, city: City, standing: CityYields): Want[] {
+function tileWants(
+  state: GameState,
+  ctx: ValueContext,
+  city: City,
+  standing: CityYields,
+  /** The bank: gold, or faith under The Temenos, whose hexes also pay their faith. */
+  currency: TileCurrency = 'gold',
+): Want[] {
+  const marked = currency === 'faith' ? faithHexYield(state, city.ownerId) : 0;
   // **The town's own reading, hoisted** (batch 9): a context is a fact about the
   // town — its shelves, its rites, its scoped cards, the faith it follows — and
   // it was being rebuilt for every worked hex and again for every hex on offer.
@@ -746,6 +778,7 @@ function tileWants(state: GameState, ctx: ValueContext, city: City, standing: Ci
 
   const quote = (tile: Tile, price: number | null): Appraisal | null => {
     const yields = foldTileLines(explainTileYield(tile, here));
+    if (marked !== 0) yields.faith = (yields.faith ?? 0) + marked;
     const terms: ValueTerm[] = [];
     const beats = poorest === null || yieldScore(yields, sheet) > poorest.score;
     if (beats) {
@@ -806,10 +839,10 @@ function tileWants(state: GameState, ctx: ValueContext, city: City, standing: Ci
   };
 
   const wants: Want[] = [];
-  for (const offer of pricedOffers(state, ctx, city, quote)) {
+  for (const offer of pricedOffers(state, ctx, city, quote, currency)) {
     wants.push({
       label: `the hex at (${offer.col},${offer.row}) for ${city.name}`,
-      currency: 'gold',
+      currency,
       price: offer.price,
       worth: offer.worth.total,
       delay: 0,
@@ -819,6 +852,20 @@ function tileWants(state: GameState, ctx: ValueContext, city: City, standing: Ci
     });
   }
   return wants;
+}
+
+/** Is this project's ten-turn effect on this town now? */
+export function holdsProject(state: GameState, city: City, id: ProjectId): boolean {
+  return city.timed?.some((entry) => entry.card === id && entry.expiresTurn > state.turn) === true;
+}
+
+/** What The Temenos pays on a hex bought with faith, off its own row. */
+function faithHexYield(state: GameState, playerId: number): number {
+  let faith = 0;
+  for (const { effect } of effectsOfKind(state, playerId, 'pays')) {
+    if (effect.where === 'hex' && effect.on?.test === 'boughtWithFaith') faith += effect.faith ?? 0;
+  }
+  return faith;
 }
 
 /** A hex this town may buy, with the ladder's price and the arm's appraisal. */
@@ -887,6 +934,7 @@ function pricedOffers(
   ctx: ValueContext,
   city: City,
   quote: (tile: Tile, price: number | null) => Appraisal | null,
+  currency: TileCurrency = 'gold',
 ): PricedHex[] {
   const owner = city.ownerId;
   // Whether a card of this seat pays on a hex bought (Commerce batch T9).
@@ -899,7 +947,7 @@ function pricedOffers(
   // What the seat may spend on a hex, credit included (`purseOf`, Commerce
   // batch T9), which is what `tilePurchaseError` asks.
   const seat = playerById(state, owner);
-  const purse = seat === undefined ? 0 : purseOf(state, seat, 'gold');
+  const purse = seat === undefined ? 0 : purseOf(state, seat, currency);
   const asked: (PricedHex & { index: number; rank: number })[] = [];
   // The town's own reach (`workRadiusOf`, The Common Domain since Expansionist
   // batch E3), the same one the purchase gate asks.
@@ -939,7 +987,7 @@ function pricedOffers(
   const kept: (PricedHex & { index: number })[] = [];
   for (const offer of asked.slice(0, cap)) {
     const cell = { col: offer.col, row: offer.row };
-    if (tilePurchaseError(state, owner, city.id, cell) !== null) continue;
+    if (tilePurchaseError(state, owner, city.id, cell, currency) !== null) continue;
     kept.push(offer);
   }
   // Back into the board's order before they are pushed, so the book's rows sit
@@ -1231,6 +1279,13 @@ function faithPlan(
       const completion = ordinaryBuildingPullTerm(ctx, id);
       if (completion !== null) terms.push(completion);
       wants.push(want(`${buildingDef(id).name} at ${city.name}`, 'faith', reach, city, item, terms));
+    }
+  }
+
+  // **The hexes faith may buy** (The Temenos), as the gold book prices them.
+  if (cardActionRule(state, player.id, 'faithBuysHexes')) {
+    for (const [index, city] of towns.entries()) {
+      if (!city.puppet) wants.push(...tileWants(state, ctx, city, folds.standing(index), 'faith'));
     }
   }
 
@@ -2785,7 +2840,7 @@ function want(
   currency: WantCurrency,
   reach: { price: number; outOfReach: boolean },
   city: City,
-  item: PurchasableItem,
+  item: PurchasableItem | PurchasableProject,
   terms: ValueTerm[],
 ): Want {
   const folded = appraise(terms);

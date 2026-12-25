@@ -845,6 +845,13 @@ export function productionModifiers(
   hypothetical: readonly BuildingId[] = [],
 ): ProductionModifier[] {
   if (!toward) return [];
+  // **A project** has no category, so no building, luxury or ordinary card bonus
+  // reaches it. A card that names the project does (The Grove of Academus).
+  if (toward.kind === 'project') {
+    return cardProduction(state, city, 'project', undefined, undefined, toward.id)
+      .filter((line) => line.percent !== 0)
+      .map((line) => ({ source: line.source, card: line.card, percent: line.percent, stage: line.stage }));
+  }
   const category = queueCategory(toward);
   if (category === null) return [];
   const list: ProductionModifier[] = [];

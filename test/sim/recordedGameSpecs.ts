@@ -39,8 +39,11 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * After an empire could answer a friendship from one it had not met (the same
  * day), seat 2 wins on turn 105. A Projection takes seven turns, so it begins on
  * turn 98, the turn moved from 111 to 95 and the window is turns 95 to 99.
+ * After the deck rework of Tiers 0 to II (2026-12-24), seat 0 begins its
+ * Projection on turn 109 and wins on turn 116, so the turn moved from 95 to 107
+ * and the window is turns 107 to 111.
  */
-export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 95 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 107 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

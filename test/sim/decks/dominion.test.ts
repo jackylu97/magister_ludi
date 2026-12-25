@@ -514,8 +514,9 @@ describe('the Dominion deck — its Doctrines', () => {
     for (const deck of SORTED_DECKS) expectSheetDoctrinesMatchData(deck);
   });
 
+  // 109 since the deck rework of 2026-12-24 retired six and added thirteen.
   // 102 since the Expansionist build of 2026-12-18 retired five and added four (103 before).
-  it('lists exactly the live rows on all six sheets, 102 in all', () => {
+  it('lists exactly the live rows on all six sheets, 109 in all', () => {
     let all = 0;
     for (const deck of SORTED_DECKS) {
       const live = DECK_FILE_DOCTRINES[deck].filter((id) => doctrineDef(id).retired !== true);
@@ -523,7 +524,7 @@ describe('the Dominion deck — its Doctrines', () => {
       expect(names, deck).toEqual(live.map((id) => doctrineDef(id).name).sort());
       all += names.length;
     }
-    expect(all).toBe(102);
+    expect(all).toBe(109);
   });
 
   it('builds the whole table: every sheet row has a data row, and the counts match', () => {
@@ -536,8 +537,8 @@ describe('the Dominion deck — its Doctrines', () => {
       expect(counted(word), word).toBe(String(SHEET.filter((row) => row.band === band).length));
     }
     expect(counted('\\*\\*All\\*\\*')).toBe(String(SHEET.length));
-    // The user's review of 2026-11-05 leaves these.
-    expect([1, 2, 3, 4].map((band) => SHEET.filter((row) => row.band === band).length)).toEqual([4, 4, 3, 3]);
+    // The deck rework of 2026-12-24 leaves these.
+    expect([1, 2, 3, 4].map((band) => SHEET.filter((row) => row.band === band).length)).toEqual([5, 5, 3, 3]);
   });
 
 

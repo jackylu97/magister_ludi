@@ -83,6 +83,7 @@ import {
   foundCityAt,
   foundingError,
   payOccasionRiders,
+  type TileCurrency,
   purchaseTileAt,
   refreshCityDerived,
   realiseItem,
@@ -170,6 +171,9 @@ import {
   isRouteItem,
   purchaseError,
   purchaseItemAt,
+  type PurchasableProject,
+  purchaseProjectAt,
+  readPurchasableProject,
   purchaseGate,
   routePrice,
 } from './purchase';
@@ -216,6 +220,7 @@ import {
   orderOpensChairs,
   recordScalingOccasion,
   refitSlots,
+  settleCountedChairs,
   settleDoctrineChoice,
   settleDoctrineSkip,
   settleOrderChoice,
@@ -863,6 +868,8 @@ interface PurchaseTileCommand extends PlayerCommand {
   cityId: number;
   col: number;
   row: number;
+  /** The bank that pays. Absent is gold; faith needs The Temenos. */
+  currency?: TileCurrency;
 }
 
 /**
@@ -1142,8 +1149,8 @@ interface SkipDoctrineOfferCommand extends PlayerCommand {
 interface PurchaseItemCommand extends PlayerCommand {
   type: 'purchaseItem';
   cityId: number;
-  /** A unit or a building. A project is not a thing that can be delivered. */
-  item: PurchasableItem;
+  /** A unit or a building, or a city project a card sells (The Choregia's Festival). */
+  item: PurchasableItem | PurchasableProject;
   /**
    * Which bank pays. Refused when it is not the one the row is priced in.
    * Culture is a bank since Magisterial batch MG11, and `purchaseError` opens
@@ -3412,14 +3419,19 @@ function applyPurchaseTile(state: GameState, command: PurchaseTileCommand): Comm
   }
 
   const cell: Cell = { col: command.col, row: command.row };
-  const problem = tilePurchaseError(state, actor.id, command.cityId, cell);
+  // A client may send anything, so an unknown bank is refused by name.
+  const currency = command.currency ?? 'gold';
+  if (currency !== 'gold' && currency !== 'faith') {
+    return fail(`Hexes cannot be bought with ${String(currency)}`);
+  }
+  const problem = tilePurchaseError(state, actor.id, command.cityId, cell, currency);
   if (problem) return fail(problem);
 
   // Validation is done — `tilePurchaseError` has already established that the
   // city is this player's and that the tile is real, land and free.
   const city = cityById(state, command.cityId)!;
   const tile = getTileAt(state.map, cell.col, cell.row)!;
-  purchaseTileAt(state, city, tile);
+  purchaseTileAt(state, city, tile, currency);
   return ok();
 }
 
@@ -3817,6 +3829,14 @@ function applyPurchaseItem(state: GameState, command: PurchaseItemCommand): Comm
   const gate = purchaseGate(state, actor.id, command.cityId, command.item, command.currency);
   if (gate.refusal !== null) return fail(gate.refusal);
   const city = cityById(state, command.cityId)!;
+  // A city project is delivered as a finished one, so its report leaves by the
+  // same field (The Choregia's Festival).
+  const project = readPurchasableProject(command.item);
+  if (project !== null) {
+    const done = ok();
+    if (done.ok) done.projects = [purchaseProjectAt(state, actor, city, project.id)];
+    return done;
+  }
   // Routes have their own command. Every other accepted purchase has a delivery.
   const born = purchaseItemAt(state, actor, city, gate.delivery!, command.currency);
   // **A bought wonder is news to the whole world** (tidy batch Z1), as a
@@ -5158,6 +5178,8 @@ export function applyCommand(state: GameState, command: Command): CommandResult 
   const opusWasOpen = opusOpen(state);
   const result = runCommand(state, command);
   if (!result.ok) return result;
+  // The chairs a card opens for each alliance or wonder (The Heqin).
+  settleCountedChairs(state);
   const workEvents = greatWorkEventsSince(state, workMark);
   if (workEvents.length > 0) {
     result.greatWorkEvents = workEvents;

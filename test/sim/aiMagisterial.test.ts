@@ -440,8 +440,7 @@ describe('the moments', () => {
 
     it('prices the hex line by the worked hexes beside a work, and at nothing with no work', () => {
       const { state, player, towns } = board([6]);
-      const line = doctrineDef('thePeregrini' as never).effects.filter((row) => row.kind === 'pays');
-      expect(line.length).toBe(1);
+      const line = ([{ kind: 'pays', where: 'hex', food: 1, production: 1, on: { test: 'beside', of: { test: 'greatWork' } }, perNeighbour: { test: 'greatWork' } }] as CardEffect[]);
       expect(scoreEffects(line, valueContext(state, player))).toBe(0);
       const city = towns[0]!;
       const worked = getTileAt(state.map, city.workedTiles[0]!.col, city.workedTiles[0]!.row)!;

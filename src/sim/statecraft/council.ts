@@ -41,7 +41,7 @@ import {
 import { bumpEconomy } from '../slate';
 // Both of these files import this one back. Each name below is used only inside
 // a function, so neither edge is read while the modules load.
-import { cardActionRule, cardExtraChairs, sealTurnsFor } from './evaluator';
+import { cardActionRule, cardExtraChairs, countsForChairs, sealTurnsFor } from './evaluator';
 import {
   type PlayerStatecraft,
   type SlottedOrder,
@@ -817,6 +817,22 @@ function reseatClosedChairs(state: GameState, player: Player, want: number): Ord
 }
 
 /**
+ * **Fits each council to the chairs its law counts now** (The Heqin: one Wildcard
+ * chair for each alliance held). An alliance can start or end in several ways, and
+ * a counted work can be laid, burned or lost in more. So this asks the count again
+ * in two places instead: at the end of each accepted command (`applyCommand`), and
+ * in the resolution as soon as the pacts are settled (`turn.ts`). A council whose
+ * count did not change is not touched. A chair that closes is a loss the seat did
+ * not choose, so its cards are seated again as an adoption seats them.
+ */
+export function settleCountedChairs(state: GameState): void {
+  for (const player of state.players) {
+    if (player.barbarian === true || !countsForChairs(state, player.id)) continue;
+    refitSlots(state, player, 'reseat');
+  }
+}
+
+/**
  * **Does this building open or close chairs for whoever holds it?** True for a
  * row that the empire's walk reads (a wonder or a great house, `oneOfAKind`) and
  * whose effects carry a `slotRider` (The Forbidden City, bot batch BP7). The
@@ -860,7 +876,9 @@ export function ghostCouncilUnderDoctrine(
   const sc = player.statecraft;
   let extra = 0;
   for (const effect of doctrineDef(id).effects) {
-    if (effect.kind === 'slotRider') extra += effect.extra ?? 1;
+    // A counted chair (The Heqin) is left out: the count needs the whole board, and a
+    // ghost that promised a chair with no alliance would be wrong more often.
+    if (effect.kind === 'slotRider' && effect.count === undefined) extra += effect.extra ?? 1;
   }
   if (extra === 0) return { slots: sc.slots };
   const want = Math.max(typedChairsOf(sc.government), sc.slots.length + (taking ? extra : -extra));

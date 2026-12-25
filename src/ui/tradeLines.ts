@@ -41,6 +41,7 @@ import {
   routeCities,
   routeIsInternational,
   routeSlots,
+  anyRouteSlotOpen,
   usedRouteSlots,
 } from '../sim/trade';
 import { cityDisplayName } from './cityDisplay';
@@ -163,9 +164,12 @@ export function routeSlotsLine(state: GameState, playerId: number): string {
  * disagreeing the first time one of them is reworded. The two counts are the
  * sim's own and the question is the sim's own clause; only the sentence below
  * is ours, and it is ours because the user wrote it.
+ *
+ * Under The Grand Canal a full empire may still start a domestic route from a town
+ * that has none, so the question is the simulation's `anyRouteSlotOpen`.
  */
 export function hasFreeRouteSlot(state: GameState, playerId: number): boolean {
-  return usedRouteSlots(state, playerId) < routeSlots(state, playerId);
+  return anyRouteSlotOpen(state, playerId);
 }
 
 /**

@@ -535,7 +535,6 @@
       "culture": 0,
       "sciencePerPop": 0,
       "waters": true,
-      "unlockedByCard": true,
       "effects": [
         {
           "kind": "rulePercent",
@@ -2412,6 +2411,7 @@
           "basis": "count",
           "count": "techsKnown",
           "amount": 1,
+          "per": 2,
           "to": "culture",
           "scope": {
             "test": "hasBuilding",
@@ -2480,7 +2480,7 @@
       "food": 0,
       "production": 0,
       "gold": 0,
-      "science": 2,
+      "science": 3,
       "culture": 0,
       "sciencePerPop": 0,
       "renown": {
@@ -2489,9 +2489,9 @@
       },
       "effects": [
         {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 10,
+          "kind": "pays",
+          "where": "city",
+          "science": 4,
           "scope": {
             "test": "all",
             "of": [
@@ -2525,6 +2525,21 @@
         "family": "merchant",
         "perTurn": 1
       }
+    },
+    "houseOfMeasures": {
+      "name": "House of Measures",
+      "category": "gold",
+      "alsoCategory": "science",
+      "size": "large",
+      "food": 0,
+      "production": 0,
+      "gold": 5,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "oncePerEmpire": true,
+      "empireBuilding": true,
+      "purchaseDiscount": -23.076923076923077
     },
     "cistern": {
       "name": "Cistern",
@@ -3354,6 +3369,49 @@
                 "test": "keepingRite"
               }
             ]
+          }
+        }
+      ]
+    },
+    "palaestra": {
+      "name": "Palaestra",
+      "category": "science",
+      "size": "medium",
+      "publicWork": true,
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 2,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "happiness": 2,
+      "renown": {
+        "family": "scholar",
+        "perTurn": 2
+      }
+    },
+    "bastion": {
+      "name": "Bastion",
+      "category": "military",
+      "size": "medium",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 2,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "cityStat": {
+        "stat": "defense",
+        "amount": 8
+      },
+      "effects": [
+        {
+          "kind": "combatLine",
+          "amount": 3,
+          "side": "both",
+          "when": {
+            "test": "bordersOfTownWith",
+            "building": "bastion"
           }
         }
       ]

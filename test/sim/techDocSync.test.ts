@@ -31,7 +31,7 @@ import { describe, expect, it } from 'vitest';
 import { buildingDef, isWonder } from '../../src/sim/buildingData';
 import { improvementDef } from '../../src/sim/improvementData';
 import { projectDef } from '../../src/sim/projectData';
-import { ORDER_IDS, orderDef } from '../../src/sim/statecraftData';
+import { ORDER_IDS, SMALL_SET_ORDER_IDS, orderDef } from '../../src/sim/statecraftData';
 import { type CardClause, describeTraitLines, stripRefs } from '../../src/sim/statecraft';
 import {
   ABILITY_IDS,
@@ -283,7 +283,7 @@ function charterSection(): string {
   ];
   for (const id of CHARTER_TECH_IDS) {
     const def = techDef(id);
-    const charter = ORDER_IDS.find(
+    const charter = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].find(
       (card) => orderDef(card).retired !== true && orderDef(card).charter?.unlocks.tech === id,
     );
     const units: string[] = [];

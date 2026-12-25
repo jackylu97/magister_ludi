@@ -75,7 +75,7 @@ import { isPassable } from './pathfind';
 import type { CityYieldKey } from './resourceData';
 import { nextFloat } from './rng';
 import { cardOfferRule, payWindfallGrants, windfallPayout } from './statecraft/evaluator';
-import { draftCost, draftSettledBy, offerSize, settleCultureWindfall } from './statecraft/draft';
+import { draftCost, draftSettledBy, offerSize, recordScalingOccasion, settleCultureWindfall } from './statecraft/draft';
 import { riteCost } from './religionData';
 import { RULES } from './rulesData';
 import { firstTechCostOfAge, highestAge } from './techData';
@@ -240,6 +240,7 @@ export function claimDiscoveryAt(state: GameState, unit: Unit, tile: Tile): Disc
   // that opens is a *second* decision this empire now owes the game — one that
   // must not be dealt into a half-written claim.
   awardOccasion(state, player.id, 'discoveryClaimed');
+  recordScalingOccasion(state, player.id, 'discoveryClaimed');
   return offer;
 }
 

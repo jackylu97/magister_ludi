@@ -374,7 +374,7 @@ describe('techGifts', () => {
     // Scientific batch S4 they open buildings and the Physic Garden, and a gift
     // a charter technology hands over is still a gift some node must announce.
     const seen = ALL_TECH_IDS.flatMap((id) => techGifts(id).map((gift) => `${gift.kind}:${gift.id}`));
-    // A row a node's own rule opens early (batch TT3: Surveying's Aqueduct) is
+    // A row a node's own rule opens early (batch TT3) is
     // listed on that node too, as an ordinary unlock, beside the node that opens
     // it for everyone. So the one-home claim is asked of the other gifts, and
     // the early ones are held to being on their node.
@@ -383,7 +383,8 @@ describe('techGifts', () => {
         effect.kind === 'unlocksBuilding' ? `${id}>building:${effect.building}` : `${id}>unit:${effect.unit}`,
       ),
     );
-    expect(early).toContain('surveying>building:aqueduct');
+    // Surveying lost the Aqueduct on 2026-12-24, so no node opens a row early today.
+    expect(early).toEqual([]);
     const buildables = ALL_TECH_IDS.flatMap((id) =>
       techGifts(id)
         .map((gift) => `${gift.kind}:${gift.id}`)

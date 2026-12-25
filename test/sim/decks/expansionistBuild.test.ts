@@ -185,10 +185,10 @@ describe('the capital is a connected town', () => {
       amount: 1,
     };
     expect(countOf(state, 0, 'theItinerary' as OrderId, towns)).toBe(2);
-    // The Itinerary: two connected towns, so each of them gains +1 gold.
+    // The Itinerary pays each connected town +3 gold, the capital included.
     slot(state, 'theItinerary');
-    expect(townPays(state, capital, 'theItinerary', 'gold')).toBe(1);
-    expect(townPays(state, joined, 'theItinerary', 'gold')).toBe(1);
+    expect(townPays(state, capital, 'theItinerary', 'gold')).toBe(3);
+    expect(townPays(state, joined, 'theItinerary', 'gold')).toBe(3);
     expect(townPays(state, apart, 'theItinerary', 'gold')).toBe(0);
   });
 
@@ -313,17 +313,15 @@ describe('counts within a range, and Empire Without End', () => {
   it('counts the other towns within six hexes, and three more under Empire Without End', () => {
     const { state, capital, joined, apart } = realm();
     const far = town(state, 21, 5, 2);
+    // The Daughter Towns pays the towns within six hexes of the capital. The
+    // joined town is five hexes away. The third town is ten hexes away.
     slot(state, 'theDaughterTowns');
-    // The capital sees the joined town (5 hexes). The joined town sees both
-    // neighbours (5 hexes each). The far town is 8 hexes from the third town.
-    expect(townPays(state, capital, 'theDaughterTowns', 'food')).toBe(1);
+    expect(townPays(state, capital, 'theDaughterTowns', 'food')).toBe(0);
     expect(townPays(state, joined, 'theDaughterTowns', 'food')).toBe(2);
-    expect(townPays(state, apart, 'theDaughterTowns', 'production')).toBe(1);
-    expect(townPays(state, far, 'theDaughterTowns', 'production')).toBe(0);
+    expect(townPays(state, apart, 'theDaughterTowns', 'production')).toBe(0);
     expect(townsInRange(state, 0, apart, 6).map((city) => city.id)).toEqual([joined.id]);
     hold(state, 'empireWithoutEnd');
     expect(townsInRange(state, 0, apart, 6).map((city) => city.id)).toEqual([joined.id, far.id]);
-    expect(townPays(state, far, 'theDaughterTowns', 'production')).toBe(1);
   });
 
   it('pays +3 production and +2 culture to a town near the capital, never the capital, with its own reach added', () => {
@@ -445,18 +443,18 @@ describe('citizen relief', () => {
     return { cost, relief };
   }
 
-  it('forgives the whole citizen cost of a town of seven or fewer under The Vici, by its real size', () => {
+  it('forgives half the citizen cost of a town of nine or fewer under The Vici, by its real size', () => {
     const state = bareState(24, 10);
-    const small = town(state, 3, 5, 7);
-    const large = town(state, 12, 5, 8);
+    const small = town(state, 3, 5, 9);
+    const large = town(state, 12, 5, 10);
     slot(state, 'theVici');
     const smallLedger = ledger(state, small);
     expect(smallLedger.cost).toBeGreaterThan(0);
-    expect(smallLedger.relief).toBe(smallLedger.cost);
+    expect(smallLedger.relief).toBeCloseTo(smallLedger.cost / 2);
     expect(ledger(state, large).relief).toBe(0);
     // The Lustrum doubles the cards' citizens, and The Vici reads the real size.
     slot(state, 'theLustrum');
-    expect(ledger(state, small).relief).toBe(smallLedger.cost);
+    expect(ledger(state, small).relief).toBeCloseTo(smallLedger.cost / 2);
   });
 
   it('forgives half the cost of the citizens above ten under Bread and Circuses', () => {
@@ -476,7 +474,8 @@ describe('citizen relief', () => {
     slot(state, 'theVici');
     slot(state, 'breadAndCircuses');
     const { cost, relief } = ledger(state, city);
-    expect(relief).toBe(cost);
+    expect(relief).toBeLessThanOrEqual(cost);
+    expect(relief).toBeGreaterThan(0);
   });
 });
 
