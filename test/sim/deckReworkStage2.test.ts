@@ -542,7 +542,7 @@ describe('friends, met empires and discoveries', () => {
     expect(player.gold - gold).toBe(150);
   });
 
-  it('The Road to Punt counts three discoveries claimed, then adds a trade route', () => {
+  it('The Road to Punt counts two discoveries claimed, then adds a trade route', () => {
     const state = bareState(24, 12);
     town(state, 5, 5);
     const card = 'commissionTheRoadToPunt' as OrderId;
@@ -550,7 +550,7 @@ describe('friends, met empires and discoveries', () => {
     const scout = createUnit(state, 0, 'scout', 8, 8);
     bumpRevision(state);
     const slots = routeSlots(state, 0);
-    for (let claimed = 1; claimed <= 3; claimed++) {
+    for (let claimed = 1; claimed <= 2; claimed++) {
       expect(runCommissions(state)).toEqual([]);
       const tile = at(state, 8, 8);
       tile.discovery = 'ruins';
@@ -560,7 +560,7 @@ describe('friends, met empires and discoveries', () => {
     expect(runCommissions(state)).toHaveLength(1);
     bumpRevision(state);
     expect(routeSlots(state, 0)).toBe(slots + 1);
-    expect(said(card)[1]).toBe('Goal: claim 3 discoveries. Reward: +1 trade route');
+    expect(said(card)[1]).toBe('Goal: claim 2 discoveries. Reward: +1 trade route');
   });
 });
 

@@ -237,12 +237,12 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The High Towns | Expansionist | IV | tier 4 | Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it. |
 | The Mandarinate | Expansionist | IV | tier 4 | Each point of spare authority gives +1% science and culture. |
 | The Inward Roads | Expansionist | IV | tier 4 | Connected towns gain +20% science and culture. |
-| The Karum of Kanesh | Commerce | I | tier 1 | For every three trading posts you hold, you may run one more trade route. |
+| The Karum of Kanesh | Commerce | I | tier 1 | For every two trading posts you hold, you may run one more trade route. |
 | The Apoikia | Commerce | I | tier 1 | Your other towns gain +100% production toward gold buildings your capital holds. |
 | The Trapezitai | Commerce | I | tier 1 | You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first. |
 | The Laurion Leases | Commerce | I | tier 1 | Improved luxury hexes gain +1 gold, and every bonus your cards give to Markets or gold buildings. |
 | The Forbidden Silks | Commerce | II | tier 2 | You keep the happiness and the bonus of luxuries you trade away. |
-| The Treasury of Persepolis | Commerce | II | tier 2 | Every town gains +1 production for every 150 gold in your treasury. |
+| The Treasury of Persepolis | Commerce | II | tier 2 | Every town gains +1 production for every 100 gold in your treasury. |
 | The Flying Money | Commerce | II | tier 2 | In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold. |
 | The Sogdian Colonies | Commerce | II | tier 2 | You also hold every luxury of a foreign town that holds your trading post. You cannot trade these copies. |
 | The Grand Canal | Commerce | II | tier 2 | The first domestic trade route from each of your towns does not count toward your limit. |

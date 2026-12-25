@@ -770,7 +770,7 @@ function goalFloorMet(goal: Extract<CommissionGoal, { kind: 'counted' }>, facts:
   }
   // The great person must have laid this work.
   if (goal.work !== undefined && facts?.improvement !== goal.work) return false;
-  // The building finished must be this one (Commission: The Three Shrines).
+  // The building finished must be this one (Commission: The Twin Shrines).
   if (goal.building !== undefined && facts?.building !== goal.building) return false;
   // The technology completed must be this one (Scientific batch S6, for S9's
   // The Great Instrument).

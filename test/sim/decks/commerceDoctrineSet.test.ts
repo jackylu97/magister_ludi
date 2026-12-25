@@ -145,16 +145,16 @@ function words(id: string): string[] {
 // --- Tier I -----------------------------------------------------------------
 
 describe('The Karum of Kanesh', () => {
-  it('opens one more trade route for every three trading posts that pay', () => {
+  it('opens one more trade route for every two trading posts that pay', () => {
     const state = bareState(30, 9);
     state.wars = [];
     const towns = [town(state, 2, 4), town(state, 8, 4), town(state, 14, 4), town(state, 20, 4)];
     const before = routeSlots(state, 0);
     hold(state, 'theKarumOfKanesh');
     expect(routeSlots(state, 0)).toBe(before);
-    for (const city of towns.slice(0, 2)) post(state, city);
+    post(state, towns[0]!);
     expect(routeSlots(state, 0)).toBe(before);
-    post(state, towns[2]!);
+    post(state, towns[1]!);
     expect(routeSlots(state, 0)).toBe(before + 1);
     expect(explainRouteSlots(state, 0).some((line) => line.source.includes('The Karum of Kanesh'))).toBe(true);
   });
@@ -362,25 +362,25 @@ describe('The Treasury of Persepolis', () => {
       .filter((line) => line.card === 'theTreasuryOfPersepolis')
       .reduce((sum, line) => sum + line.production, 0);
 
-  it('gives every town +1 production for every 150 gold in the treasury', () => {
+  it('gives every town +1 production for every 100 gold in the treasury', () => {
     const state = bareState(24, 9);
     const one = town(state, 3, 4, 3);
     const two = town(state, 12, 4, 3);
     hold(state, 'theTreasuryOfPersepolis');
-    seat(state).gold = 449;
+    seat(state).gold = 299;
     bumpRevision(state);
     expect(persepolis(state, one)).toBe(2);
     expect(persepolis(state, two)).toBe(2);
-    seat(state).gold = 450;
+    seat(state).gold = 300;
     bumpRevision(state);
     expect(persepolis(state, one)).toBe(3);
   });
 
-  it('pays nothing below 150 gold, or on a debt', () => {
+  it('pays nothing below 100 gold, or on a debt', () => {
     const state = bareState(12, 9);
     const one = town(state, 5, 4, 3);
     hold(state, 'theTreasuryOfPersepolis');
-    seat(state).gold = 149;
+    seat(state).gold = 99;
     bumpRevision(state);
     expect(persepolis(state, one)).toBe(0);
     seat(state).gold = -500;

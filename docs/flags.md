@@ -5733,3 +5733,37 @@ The user, 2026-12-25: *"lets make the card include beliefs too"*
 
 - Ruled: The League of Cities pays the second-largest town for beliefs as well as Orders and Doctrines. Its text is now "Orders, Doctrines and beliefs that pay your capital also pay your second-largest town."
 - Claude's reading: The Two Capitals uses the same rule, so it counts beliefs too. Wonders, governments, leaders, great people and luxuries still pay the true capital alone, and a one-time gift still lands there.
+
+### Devotion and Commerce buffs (2026-12-25)
+
+The user, 2026-12-25, on fourteen proposed changes after the bot games to turn 65: *"all devotion changes look good to me except the temple labourers change. Commerce looks good."*
+
+- Not taken: The Temple Labourers ("Your towns may buy workers with faith."). The Roadside Altars stays as it is ("Claiming a discovery grants 15 faith and 15 gold.").
+- Not answered, so not changed: The Dedication Games ("Completing a wonder grants culture equal to five turns of your culture.").
+- Approved and built, for the small set and the live Doctrines:
+
+| Card | Tier | Before | Now |
+|---|---|---|---|
+| The Household Gods | 0 | +1 faith in every town. | +1 faith and +1 production in every town. |
+| The Thank-Offerings | 0 | When a town grows, gain 8 faith. | When a town grows, gain 8 faith and 8 science. |
+| Commission: The Twin Shrines (was The Three Shrines) | 0 | Goal: build three Shrines. | Goal: build two Shrines. The reward is the same. |
+| The Hearth Cults | I | Each town gains +1 faith for every two citizens. | Each town gains +1 faith and +1 science for every three citizens. |
+| The Rogations | I | Gains +2 faith each time a town starts a rite. | Gains +1 faith and +1 culture each time a town starts a rite. |
+| The Stall Rents | 0 | Finishing a building grants 10 gold. | Finishing a building grants 10 gold and 10 science. |
+| Market Day | 0 | Your capital gains +1 gold for every citizen. | Your capital gains +1 gold and +1 science for every two citizens. |
+| The Clearing of the Groves | 0 | Improving a luxury hex grants 25 gold and 10 culture. | Improving a luxury hex grants 25 gold and 20 culture. |
+| Commission: The Road to Punt | 0 | Goal: claim three discoveries. | Goal: claim two discoveries. The reward is the same. |
+| The Livery Halls | I | Gold buildings provide +2 culture. | Gold buildings provide +2 culture and +2 production. |
+| The Karum of Kanesh (Doctrine) | I | For every three trading posts you hold, you may run one more trade route. | For every two trading posts you hold, you may run one more trade route. |
+| The Treasury of Persepolis (Doctrine) | II | Every town gains +1 production for every 150 gold in your treasury. | Every town gains +1 production for every 100 gold in your treasury. |
+| Commission: The Hanse Towns | II | Goal: hold a Market in six towns. | Goal: hold a Market in four towns. The reward is the same. |
+
+Result of the same 60 bot games to turn 65, before and after (total yield against the average seat, the runaway game left out, margin about 7 to 10 points):
+
+| Deck | No leaders, before | No leaders, now | With leaders, before | With leaders, now |
+|---|---|---|---|---|
+| Commerce | −21% | −19% | −6% | −2% |
+| Devotion | −15% | −16% | −10% | −16% |
+
+- Commerce's science at turn 35 went from −29% to about the average without leaders. The bots hold most of the changed cards more often.
+- The gap at turn 65 did not close. The bots hold 0.6 Devotion Doctrines and 0.7 Commerce Doctrines a seat, against 1.4 to 1.7 for Dominion, Expansionist and Magisterial.

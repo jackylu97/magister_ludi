@@ -1234,15 +1234,15 @@
       "line": "none",
       "rarity": "uncommon",
       "type": "economic",
-      "flavor": "Six towns sealed the letter, and more asked to join.",
-      "text": "Goal: hold a Market in six towns. Reward: a great merchant, and each Market gives +2 culture.",
+      "flavor": "Four towns sealed the letter, and more asked to join.",
+      "text": "Goal: hold a Market in four towns. Reward: a great merchant, and each Market gives +2 culture.",
       "effects": [],
       "commission": {
         "goals": [
           {
             "kind": "reached",
             "figure": "citiesAdmitted",
-            "count": 6,
+            "count": 4,
             "admits": {
               "test": "hasBuilding",
               "building": "market"
@@ -2770,7 +2770,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Every house kept its own small fire.",
-      "text": "Each town gains +1 faith for every two citizens.",
+      "text": "Each town gains +1 faith and +1 science for every three citizens.",
       "effects": [
         {
           "kind": "pays",
@@ -2780,7 +2780,17 @@
           "to": "faith",
           "amount": 1,
           "within": "city",
-          "per": 2
+          "per": 3
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "population",
+          "to": "science",
+          "amount": 1,
+          "within": "city",
+          "per": 3
         }
       ]
     },
@@ -3374,13 +3384,21 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "A child was carried to the altar on its naming day.",
-      "text": "When a town grows, gain 8 faith.",
+      "text": "When a town grows, gain 8 faith and 8 science.",
       "effects": [
         {
           "kind": "windfallRider",
           "occasion": "growth",
           "grant": {
             "yield": "faith",
+            "amount": 8
+          }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "growth",
+          "grant": {
+            "yield": "science",
             "amount": 8
           }
         }
@@ -4717,13 +4735,23 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Each company kept its own hall, its own plate and its own feast days.",
-      "text": "Gold buildings provide +2 culture.",
+      "text": "Gold buildings provide +2 culture and +2 production.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
           "basis": "count",
           "to": "culture",
+          "amount": 2,
+          "count": "buildingsOfCategory",
+          "category": "gold",
+          "within": "city"
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "to": "production",
           "amount": 2,
           "count": "buildingsOfCategory",
           "category": "gold",
@@ -6579,7 +6607,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "In spring the parish walks its fields behind a cross and asks for rain.",
-      "text": "Gains +2 faith each time a town starts a rite.",
+      "text": "Gains +1 faith and +1 culture each time a town starts a rite.",
       "effects": [
         {
           "kind": "pays",
@@ -6587,7 +6615,17 @@
           "basis": "count",
           "count": "tally",
           "to": "faith",
-          "amount": 2,
+          "amount": 1,
+          "tally": "riteStarted",
+          "excludeKeptRites": true
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "tally",
+          "to": "culture",
+          "amount": 1,
           "tally": "riteStarted",
           "excludeKeptRites": true
         }
@@ -6688,12 +6726,13 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "Every hearth keeps a small god, and every god keeps a hearth.",
-      "text": "+1 faith in every town.",
+      "text": "+1 faith and +1 production in every town.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
-          "faith": 1
+          "faith": 1,
+          "production": 1
         }
       ]
     },
@@ -7486,7 +7525,7 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "A new wall is a new place to lean a stall.",
-      "text": "Finishing a building grants 10 gold.",
+      "text": "Finishing a building grants 10 gold and 10 science.",
       "effects": [
         {
           "kind": "windfallRider",
@@ -7495,6 +7534,48 @@
             "yield": "gold",
             "amount": 10
           }
+        },
+        {
+          "kind": "windfallRider",
+          "occasion": "buildingCompletion",
+          "grant": {
+            "yield": "science",
+            "amount": 10
+          }
+        }
+      ]
+    },
+    "smallMarketDay": {
+      "name": "Market Day",
+      "replaces": "marketDay",
+      "small": true,
+      "decks": [
+        "commerce"
+      ],
+      "band": 0,
+      "line": "none",
+      "rarity": "common",
+      "type": "economic",
+      "flavor": "Once a week the square is full, and every stall pays its fee.",
+      "text": "Your capital gains +1 gold and +1 science for every two citizens.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "capitalPopulation",
+          "to": "gold",
+          "amount": 1,
+          "per": 2
+        },
+        {
+          "kind": "pays",
+          "where": "capital",
+          "basis": "count",
+          "count": "capitalPopulation",
+          "to": "science",
+          "amount": 1,
+          "per": 2
         }
       ]
     },
@@ -7509,7 +7590,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "They left the oldest tree standing and planted the rest in rows.",
-      "text": "Improving a luxury hex grants 25 gold and 10 culture.",
+      "text": "Improving a luxury hex grants 25 gold and 20 culture.",
       "effects": [
         {
           "kind": "windfallRider",
@@ -7532,7 +7613,7 @@
           },
           "grant": {
             "yield": "culture",
-            "amount": 10
+            "amount": 20
           }
         }
       ]
@@ -8394,8 +8475,8 @@
         }
       ]
     },
-    "commissionTheThreeShrines": {
-      "name": "Commission: The Three Shrines",
+    "commissionTheTwinShrines": {
+      "name": "Commission: The Twin Shrines",
       "small": true,
       "decks": [
         "devotion"
@@ -8404,15 +8485,15 @@
       "line": "none",
       "rarity": "common",
       "type": "wildcard",
-      "flavor": "One at the spring, one at the gate and one on the hill.",
-      "text": "Goal: build three Shrines. Reward: faith buildings give +1 food and +1 production.",
+      "flavor": "One at the spring and one at the gate.",
+      "text": "Goal: build two Shrines. Reward: faith buildings give +1 food and +1 production.",
       "effects": [],
       "commission": {
         "goals": [
           {
             "kind": "counted",
             "occasion": "buildingCompleted",
-            "count": 3,
+            "count": 2,
             "building": "shrine"
           }
         ],
@@ -8733,14 +8814,14 @@
       "rarity": "common",
       "type": "wildcard",
       "flavor": "Down the river, across the sand, and home with incense.",
-      "text": "Goal: claim three discoveries. Reward: you may run one more trade route.",
+      "text": "Goal: claim two discoveries. Reward: you may run one more trade route.",
       "effects": [],
       "commission": {
         "goals": [
           {
             "kind": "counted",
             "occasion": "discoveryClaimed",
-            "count": 3
+            "count": 2
           }
         ],
         "reward": [

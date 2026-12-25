@@ -71,7 +71,7 @@ describe('the age plate, as data', () => {
     const plate = agePlateReading(state, 0, 2);
     expect(plate.best.map((card) => card.name)).toEqual(['The Thank-Offerings', 'The Ransoms', 'Illuminated Treatises']);
     expect(plate.best[0]!.figures).toEqual([{ voice: 'faith', amount: 90 }]);
-    expect(plate.best[0]!.text).toBe('When a town grows, gain 8 faith.');
+    expect(plate.best[0]!.text).toBe('When a town grows, gain 8 faith and 8 science.');
     // The opening plate has no age behind it.
     expect(agePlateReading(state, 0, 1).best).toEqual([]);
   });

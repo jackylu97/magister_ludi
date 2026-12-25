@@ -479,8 +479,8 @@
   ],
   "theKarumOfKanesh": [
    {
-    "raw": "+1 trade route per 3 cities holding your trading post",
-    "text": "+1 trade route per 3 cities holding your trading post"
+    "raw": "+1 trade route per 2 cities holding your trading post",
+    "text": "+1 trade route per 2 cities holding your trading post"
    }
   ],
   "theApoikia": [
@@ -519,8 +519,8 @@
   ],
   "theTreasuryOfPersepolis": [
    {
-    "raw": "+1 production in every city per 150 gold in the treasury",
-    "text": "+1 production in every city per 150 gold in the treasury"
+    "raw": "+1 production in every city per 100 gold in the treasury",
+    "text": "+1 production in every city per 100 gold in the treasury"
    }
   ],
   "theFlyingMoney": [

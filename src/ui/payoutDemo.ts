@@ -185,13 +185,13 @@ export function mountPayoutDemo(options: PayoutDemoOptions): PayoutDemo {
 
   button('Scaler: a step card, not yet', () => {
     atTown(options.towns()[0], (origin) => {
-      show.tick([{ name: 'The Karum of Kanesh', from: '+1 route', to: '+1 route', progress: { have: 2, need: 3 } }], origin);
+      show.tick([{ name: 'The Karum of Kanesh', from: '+1 route', to: '+1 route', progress: { have: 1, need: 2 } }], origin);
     });
   });
 
   button('Scaler: a step card, reached', () => {
     atTown(options.towns()[0], (origin) => {
-      show.tick([{ name: 'The Karum of Kanesh', from: '+1 route', to: '+2 routes', progress: { have: 3, need: 3 } }], origin);
+      show.tick([{ name: 'The Karum of Kanesh', from: '+1 route', to: '+2 routes', progress: { have: 2, need: 2 } }], origin);
     });
   });
 

@@ -11376,7 +11376,7 @@ interface GoalFloor {
    */
   work?: ImprovementId;
   /**
-   * Only this building counts: Commission: The Three Shrines' "build three
+   * Only this building counts: Commission: The Twin Shrines' "build two
    * Shrines" (the deck rework of 2026-12-24). Read off `TallyFacts.building`,
    * which `realiseItem` writes on the `buildingCompleted` moment.
    */

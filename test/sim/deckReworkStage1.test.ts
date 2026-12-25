@@ -214,11 +214,11 @@ describe('defensive buildings and garrisons', () => {
 });
 
 describe('the goals', () => {
-  it('The Three Shrines counts Shrines and no other building', () => {
+  it('The Twin Shrines counts Shrines and no other building', () => {
     const state = bareState();
     const city = town(state, 5, 5);
-    slot(state, 'commissionTheThreeShrines');
-    const have = () => commissionProgress(state, 0, 'commissionTheThreeShrines' as OrderId)[0]!.have;
+    slot(state, 'commissionTheTwinShrines');
+    const have = () => commissionProgress(state, 0, 'commissionTheTwinShrines' as OrderId)[0]!.have;
     realiseItem(state, city, { kind: 'building', id: 'monument' }, { fromProduction: true });
     expect(have()).toBe(0);
     realiseItem(state, city, { kind: 'building', id: 'shrine' }, { fromProduction: true });
@@ -314,13 +314,14 @@ describe('faith', () => {
     expect(empirePays(state, 'smallTheRogations', 'faith')).toBe(0);
     performRiteAt(state, playerById(state, 0)!, city, RITE);
     bumpRevision(state);
-    expect(empirePays(state, 'smallTheRogations', 'faith')).toBe(2);
+    expect(empirePays(state, 'smallTheRogations', 'faith')).toBe(1);
+    expect(empirePays(state, 'smallTheRogations', 'culture')).toBe(1);
     for (let turn = 0; turn < 12; turn += 1) {
       state.turn += 1;
       settleKeptRites(state);
     }
     bumpRevision(state);
-    expect(empirePays(state, 'smallTheRogations', 'faith')).toBe(2);
+    expect(empirePays(state, 'smallTheRogations', 'faith')).toBe(1);
   });
 
   it('The Edict of Thessalonica stops the pressure of another religion on your towns', () => {

@@ -1204,7 +1204,6 @@
     },
     "marketDay": {
       "name": "Market Day",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -2463,12 +2462,12 @@
       "band": 1,
       "line": "none",
       "flavor": "The Assyrian houses at Kanesh kept their own court, their own seals and their own donkeys.",
-      "text": "For every three trading posts you hold, you may run one more trade route.",
+      "text": "For every two trading posts you hold, you may run one more trade route.",
       "effects": [
         {
           "kind": "routeRider",
           "count": "allPostCities",
-          "per": 3
+          "per": 2
         }
       ]
     },
@@ -2589,14 +2588,14 @@
       "band": 2,
       "line": "none",
       "flavor": "Alexander needed twenty thousand mules and five thousand camels to carry it away.",
-      "text": "Every town gains +1 production for every 150 gold in your treasury.",
+      "text": "Every town gains +1 production for every 100 gold in your treasury.",
       "effects": [
         {
           "kind": "pays",
           "where": "city",
           "basis": "count",
           "count": "bankedGold",
-          "per": 150,
+          "per": 100,
           "to": "production",
           "amount": 1
         }

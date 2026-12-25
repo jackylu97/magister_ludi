@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { foundCityAt, ownedTiles, refreshCityDerived, tileContextAt } from '../../src/sim/cities';
+import { foundCityAt, ownedTiles, realiseItem, refreshCityDerived, settleGrowthWindfall, tileContextAt } from '../../src/sim/cities';
 import { improvementGroundError } from '../../src/sim/improvements';
 import { routeWalk } from '../../src/sim/routes';
 import { explainRouteOwnerYieldBetween, explainRouteYieldBetween, foldRouteYield } from '../../src/sim/routeYields';
@@ -47,7 +47,7 @@ function town(state: GameState, col: number, row: number, population: number): C
   return city;
 }
 
-function townPays(state: GameState, city: City, card: string, voice: 'food' | 'production' | 'gold' | 'science' | 'culture'): number {
+function townPays(state: GameState, city: City, card: string, voice: 'food' | 'production' | 'gold' | 'science' | 'culture' | 'faith'): number {
   return explainCardCityYields(state, city)
     .filter((line) => line.card === card)
     .reduce((sum, line) => sum + line[voice], 0);
@@ -556,7 +556,7 @@ describe('the Commerce notes of 2026-12-16', () => {
     expect(ownedTiles(state, town(state, 5, 5, 1)).length).toBe(base + 3);
   });
 
-  it('The Livery Halls pays +2 culture for each gold building in a town', () => {
+  it('The Livery Halls pays +2 culture and +2 production for each gold building in a town', () => {
     const state = bareState();
     const city = town(state, 5, 5, 4);
     slot(state, 0, 'theLiveryHalls' as OrderId);
@@ -564,6 +564,30 @@ describe('the Commerce notes of 2026-12-16', () => {
     addBuilding(state, city, 'market');
     refreshCityDerived(state, city);
     expect(townPays(state, city, 'theLiveryHalls', 'culture')).toBe(2);
+    expect(townPays(state, city, 'theLiveryHalls', 'production')).toBe(2);
+  });
+
+  it('The Devotion and Commerce buffs of 2026-12-25 pay both of their yields', () => {
+    const state = bareState();
+    const city = town(state, 5, 5, 7);
+    for (const card of ['theHearthCults', 'smallMarketDay', 'smallTheHouseholdGods']) slot(state, 0, card as OrderId);
+    // Seven citizens: two full threes, and three full pairs.
+    expect(townPays(state, city, 'theHearthCults', 'faith')).toBe(2);
+    expect(townPays(state, city, 'theHearthCults', 'science')).toBe(2);
+    expect(townPays(state, city, 'smallMarketDay', 'gold')).toBe(3);
+    expect(townPays(state, city, 'smallMarketDay', 'science')).toBe(3);
+    expect(townPays(state, city, 'smallTheHouseholdGods', 'faith')).toBe(1);
+    expect(townPays(state, city, 'smallTheHouseholdGods', 'production')).toBe(1);
+
+    slot(state, 0, 'theStallRents' as OrderId);
+    slot(state, 0, 'theThankOfferings' as OrderId);
+    const granted = (card: string) =>
+      playerById(state, 0)!.statecraft.grantTallies?.find((row) => row.card === card)?.paid;
+    realiseItem(state, city, { kind: 'building', id: 'monument' }, { fromProduction: true });
+    expect(granted('theStallRents')).toMatchObject({ gold: 10, science: 10 });
+    city.foodBasket += 100000;
+    expect(settleGrowthWindfall(state, city)).not.toBeNull();
+    expect(granted('theThankOfferings')).toMatchObject({ faith: 8, science: 8 });
   });
 
   it('The Bills of Exchange returns 30% of the gold paid five turns later, and The Double Entry doubles it', () => {

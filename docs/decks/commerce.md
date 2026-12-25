@@ -51,7 +51,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
-| **The Karum of Kanesh** | far trade | For every three trading posts you hold, you may run one more trade route. |
+| **The Karum of Kanesh** | far trade | For every two trading posts you hold, you may run one more trade route. |
 | **The Apoikia** | bankers | Your other towns gain +100% production toward gold buildings your capital holds. |
 | **The Trapezitai** | bankers | You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first. |
 | **The Laurion Leases** | goods | Improved luxury hexes gain +1 gold, and every bonus your cards give to Markets or gold buildings. |
@@ -87,7 +87,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | Doctrine | Build | Ability |
 | --- | --- | --- |
 | **The Forbidden Silks** | goods | You keep the happiness and the bonus of luxuries you trade away. |
-| **The Treasury of Persepolis** | bankers | Every town gains +1 production for every 150 gold in your treasury. |
+| **The Treasury of Persepolis** | bankers | Every town gains +1 production for every 100 gold in your treasury. |
 | **The Flying Money** | bankers | In towns with a gold building, your gold buys 40% more when buying units and buildings. Your other towns cannot buy them with gold. |
 | **The Sogdian Colonies** | trading posts | You also hold every luxury of a foreign town that holds your trading post. You cannot trade these copies. |
 | **The Grand Canal** | trading posts | The first domestic trade route from each of your towns does not count toward your limit. |
