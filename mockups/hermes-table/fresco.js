@@ -75,10 +75,10 @@ vec2 pigment(sampler2D sheet, float scale){
   #endif
 }
 #ifdef PAVING
-  uniform vec3 bases[6];
+  uniform vec3 bases[BANNER_COUNT];
   float shadeOnStone(float d){
     float mask=0.;
-    for(int j=0;j<6;j++){
+    for(int j=0;j<BANNER_COUNT;j++){
       vec2 q=P.xz-bases[j].xy;
       float foot=length(vec2(q.x+.67*q.y-.29,1.14*q.y));
       float base=1.-smoothstep(.74,.83,foot+.046*d);
@@ -435,6 +435,7 @@ export function frescoPaint() {
         defines.SILK;
       if (paper.paperMap && textured) defines.PAPER = 1;
       defines[kind] = 1;
+      if (kind === 'PAVING') defines.BANNER_COUNT = extras.bases.value.length;
       let paint = solids.get(old);
       if (!paint) {
         const uniforms = { ...paper, ...extras };

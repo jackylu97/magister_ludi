@@ -255,6 +255,8 @@ tiles, shorten long yield breakdowns and use place names or plain words
 instead of grid coordinates. Keep the Controls panel to actions and keys.
 Research labels use the chart's drawings. Standings banners stay still on
 hover and use dark enamel plaques. Keep the gold medal for first place.
+Keep the score board and its bars together when ranks change. Fit one row
+per empire and give Units defeated and Army strength their own marks.
 
 **A1. Finish the approved flourish set.** Corner stars on panels, card-back weave on
 face-down cards, gold double-frames on the announcement surfaces (turn card, age plate,
