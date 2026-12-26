@@ -220,6 +220,7 @@ import {
   cardActionRule,
   cardPressureRule,
   cardRareWeight,
+  deckUpgradeOf,
   expectedHandBags,
   nextDraftCost,
   spendableGold,
@@ -2243,7 +2244,11 @@ export function draftPlan(
   // draft that charges nothing and deals nothing, so culture is worth its floor.
   const bags = expectedHandBags(state, player);
   if (bags.length === 0) return [];
-  const cost = nextDraftCost(state, player);
+  // A seat that pays for its next tier fills toward that price. The hand of the
+  // present tier stands for its worth, which leaves out the government and so
+  // reads low.
+  const upgrade = deckUpgradeOf(state, player);
+  const cost = upgrade?.cost ?? nextDraftCost(state, player);
   const size = bags.length;
   const shelf = new Set<OrderId>();
   for (const bag of bags) for (const id of bag) shelf.add(id);
@@ -2272,7 +2277,10 @@ export function draftPlan(
   const folded = appraise(terms);
   return [
     {
-      label: `the next draft (hand ${sc.tierPicks + 1} of tier ${sc.tier})`,
+      label:
+        upgrade !== null
+          ? `the upgrade to tier ${upgrade.tier}`
+          : `the next draft (hand ${sc.tierPicks + 1} of tier ${sc.tier})`,
       currency: 'culture',
       price: cost,
       worth: folded.total,

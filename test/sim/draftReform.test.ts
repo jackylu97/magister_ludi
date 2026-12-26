@@ -16,7 +16,11 @@ import { dispatch, loadGame, restoreState, saveGame, snapshotState } from '../..
 import { type Player, bumpRevision } from '../../src/sim/state';
 import {
   draftCost,
+  deckUpgradeOf,
+  deckUpgradePrice,
   draftCostAfterReform,
+  draftExhausted,
+  draftSettledBy,
   eligibleFor,
   nextDraftCost,
   nextTierOf,
@@ -109,6 +113,7 @@ describe('what a Reform does', () => {
   it('opens Tier V from Tier IV with no government and the same price', () => {
     const { g, player, sc } = withHand(4, 2);
     knowAge(g, 4);
+    player.culturePool = deckUpgradePrice(5);
     const price = nextDraftCost(g.state, player);
     expect(draftCostAfterReform(g.state, player)).toBe(price);
     expect(dispatch(g, REFORM).ok).toBe(true);
@@ -116,6 +121,64 @@ describe('what a Reform does', () => {
     expect(sc.pendingGovernment).toBeUndefined();
     expect(nextDraftCost(g.state, player)).toBe(price);
     expect(nextTierOf(g.state, player)).toBeNull();
+  });
+});
+
+describe('a tier with a price', () => {
+  it('takes the seat’s culture and deals no hand until the price is met', () => {
+    const { g, player, sc } = withHand(2, 4);
+    knowAge(g, 2);
+    const price = deckUpgradePrice(3);
+    expect(price).toBeGreaterThan(draftCost(2, 5));
+    expect(dispatch(g, REFORM).ok).toBe(true);
+    // The hand is gone and the old tier stands while the seat pays.
+    expect([sc.tier, sc.upgrading, sc.pendingOrder]).toEqual([2, true, undefined]);
+    expect(deckUpgradeOf(g.state, player)).toEqual({ tier: 3, cost: price });
+    player.culturePool = price - 1;
+    expect(settleDraft(g.state, player)).toBeNull();
+    expect([sc.tier, sc.pendingOrder, player.culturePool]).toEqual([2, undefined, price - 1]);
+    expect(draftExhausted(g.state, player)).toBe(false);
+    expect(draftSettledBy(g.state, player, 1)).toBe('your upgrade to Tier III');
+    refused(g, 'already paying to open Tier III');
+    // Paid: the tier opens with its governments, and the rest stays in the pool.
+    player.culturePool = price + 7;
+    settleDraft(g.state, player);
+    expect([sc.tier, sc.tierPicks, sc.upgrading, player.culturePool]).toEqual([3, 0, undefined, 7]);
+    expect(sc.pendingGovernment).toEqual({ tier: 3, options: governmentsAtTier(3) });
+  });
+
+  it('opens at once for a seat that already holds the culture', () => {
+    const { g, player, sc } = withHand(3);
+    knowAge(g, 3);
+    player.culturePool = deckUpgradePrice(4) + 3;
+    expect(dispatch(g, REFORM).ok).toBe(true);
+    expect([sc.tier, sc.upgrading, player.culturePool]).toEqual([4, undefined, 3]);
+  });
+
+  it('still deals a free hand from the old tier, and opens the new tier after its answer', () => {
+    const { g, player, sc } = withHand(2);
+    knowAge(g, 2);
+    sc.waitingOrderOffers = 1;
+    expect(dispatch(g, REFORM).ok).toBe(true);
+    expect(sc.pendingOrder).toBeDefined();
+    player.culturePool = deckUpgradePrice(3);
+    settleDraft(g.state, player);
+    expect(sc.tier).toBe(2);
+    expect(dispatch(g, { type: 'chooseOrder', playerId: 0, optionIndex: 0 }).ok).toBe(true);
+    settleDraft(g.state, player);
+    expect(sc.tier).toBe(3);
+  });
+
+  it('keeps the culture when the last age opens before Tier V is paid for', () => {
+    const { g, player, sc } = withHand(4);
+    knowAge(g, 4);
+    expect(dispatch(g, REFORM).ok).toBe(true);
+    expect(sc.upgrading).toBe(true);
+    g.state.players[1]!.techsResearched.push('alchemy');
+    player.culturePool = 100;
+    bumpRevision(g.state);
+    settleDraft(g.state, player);
+    expect([sc.tier, sc.upgrading, player.culturePool]).toEqual([4, undefined, 100]);
   });
 });
 

@@ -320,6 +320,8 @@ import {
   doctrineBagFor,
   draftCost,
   draftCostFor,
+  deckUpgradeOf,
+  deckUpgradePrice,
   expectedHandBags,
   foreignCardBag,
   isRainbowSeat,
@@ -13002,15 +13004,28 @@ function draftsAhead(ctx: ValueContext): DraftPace {
         let budget = Math.max(0, player.culturePool) + income * horizon;
         let drafts = 0;
         // Walked as this bot plays it (`reformDecision`): so many cards, then a
-        // Reform, which costs a buy and gives no card.
+        // Reform, which costs a buy and the tier's own price, and gives no card.
         let { tier, tierPicks: picks } = player.statecraft;
         const reforms: DraftPace['reforms'] = [];
+        // A tier under way is paid for before the next hand.
+        const underWay = deckUpgradeOf(ctx.state, player);
+        if (underWay !== null) {
+          budget -= underWay.cost;
+          if (budget >= 0) {
+            tier = underWay.tier;
+            picks = 0;
+            if (GOVERNMENT_TIERS.includes(tier)) reforms.push({ tier, at: 1 });
+          }
+        }
         for (let buys = 1; buys <= horizon; buys++) {
           const price = draftCostFor(ctx.state, player, tier, picks);
           if (price > budget) break;
           budget -= Math.max(0, price);
           if (picks >= ctx.ai.reform.cardsPerTier && GOVERNMENT_TIERS.includes(tier + 1)) {
-            tier = (tier + 1) as Band;
+            const next = (tier + 1) as Band;
+            budget -= deckUpgradePrice(next);
+            if (budget < 0) break;
+            tier = next;
             picks = 0;
             reforms.push({ tier, at: buys });
           } else {

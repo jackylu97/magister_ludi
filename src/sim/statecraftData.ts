@@ -11776,6 +11776,12 @@ interface StatecraftMeterConfig {
    * 2026-12-26). At 1, a seat in Age II may Reform to Tier III and no further.
    */
   tiersAboveAge: number;
+  /**
+   * What it costs to open each tier, in culture, by the tier's number (the user,
+   * 2026-12-26). No hand is dealt for culture while a seat pays. A tier at 0
+   * opens at once, for the hand the seat gave up.
+   */
+  upgradePrice: readonly number[];
 }
 
 /**

@@ -852,7 +852,11 @@ import {
 // Version 300. A Reform may open a tier at most one above the seat's research
 // age (the user, 2026-12-26). An earlier log can hold a Reform that is now
 // refused. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 300;
+// Version 301. Tiers III, IV and V have a price in culture
+// (`meter.upgradePrice`), and a seat that pays it is dealt no hand for culture
+// (the user, 2026-12-26). New field: `PlayerStatecraft.upgrading`. An earlier log
+// replays differently. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 301;
 
 /**
  * One effect that expires on a city or a unit

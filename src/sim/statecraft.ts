@@ -310,6 +310,8 @@ export {
   doctrineSkipError,
   draftCost,
   // Magisterial batch MG5: a draft's price, discounts included.
+  deckUpgradeOf,
+  deckUpgradePrice,
   draftCostAfterReform,
   draftCostFor,
   draftExhausted,

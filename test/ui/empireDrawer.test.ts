@@ -357,15 +357,35 @@ describe('the draft meter', () => {
     const glance = draftGlance(state, player);
     expect(glance.tier).toBe(1);
     expect(glance.afterReform).toBe(draftCost(2, 0));
-    expect(tierWords(glance)).toBe('Tier I · 240 after a Reform');
+    expect(tierWords(glance)).toBe('Tier I · 240 after an upgrade');
     // The open line prints the price on a line of its own.
-    expect(reformPriceWords(glance)).toBe('240 after a Reform');
-    // Leaving Tier IV changes no price, so there is nothing more to name.
+    expect(reformPriceWords(glance)).toBe('240 after an upgrade');
+    // A tier with a price of its own names that price.
+    player.statecraft.tier = 2;
+    expect(tierWords(draftGlance(state, player))).toBe('Tier II · 1.2k to open Tier III');
+    // Tier V keeps the price of a hand and has a price of its own.
     player.statecraft.tier = 4;
     const late = draftGlance(state, player);
     expect(late.afterReform).toBeNull();
-    expect(tierWords(late)).toBe('Tier IV');
-    expect(reformPriceWords(late)).toBe('');
+    expect(tierWords(late)).toBe('Tier IV · 12k to open Tier V');
+    player.statecraft.tier = 5;
+    expect(tierWords(draftGlance(state, player))).toBe('Tier V');
+  });
+
+  it('turns into the deck upgrade while the seat pays for a tier', () => {
+    const state = bench();
+    const player = seatOf(state);
+    town(state, 4, 4);
+    player.statecraft.tier = 2;
+    player.statecraft.upgrading = true;
+    player.culturePool = 300;
+    bumpRevision(state);
+    const glance = draftGlance(state, player);
+    expect(glance.upgrading).toBe(3);
+    expect(draftFigures(glance)).toBe('300/1.2k');
+    expect(glance.fraction).toBeCloseTo(0.25);
+    expect(tierWords(glance)).toBe('Tier II to Tier III');
+    expect(draftTitle(glance)).toMatch(/deck upgrade to Tier III in \d+ turns?|no culture/);
   });
 
   it('titles the line with the board’s tooltip: Statecraft, the next draft and the key', () => {

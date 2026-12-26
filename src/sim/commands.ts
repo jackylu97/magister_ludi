@@ -3578,7 +3578,7 @@ function applyReform(state: GameState, command: ReformCommand): CommandResult {
   const actor = resolveActor(state, command.playerId);
   if (typeof actor === 'string') return fail(actor);
   if (hasEndedTurn(state, actor.id)) {
-    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot Reform`);
+    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot upgrade its decks`);
   }
 
   const problem = reformError(state, actor.id);

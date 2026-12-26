@@ -275,6 +275,8 @@ const ANNOUNCING = new Set([
   'religion.ts#settleReroll',
   'empire.ts#collectYields',
   'draft.ts#settleDraft',
+  // A paid deck upgrade opens its tier (2026-12-26).
+  'draft.ts#settleDeckUpgrade',
   'draft.ts#reformAt',
   // Magisterial batch MG12: a council re-seated where it stands once the card
   // that let every card fit every chair has left.

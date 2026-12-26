@@ -112,7 +112,7 @@ import {
   signedFigure,
   signedMeterFigure,
 } from './figures';
-import { nextDraftCost, statecraftBlocker } from '../sim/statecraft';
+import { deckUpgradeOf, nextDraftCost, statecraftBlocker } from '../sim/statecraft';
 import { BAND_NUMERAL } from './deckBadges';
 import { greatPersonBlocker } from '../sim/greatPeople';
 import { explainNextRung, nextRungWords } from '../sim/religion';
@@ -200,6 +200,13 @@ const LADDERS: Partial<
   culture: (state, playerId) => {
     const player = playerById(state, playerId);
     if (!player) return null;
+    const upgrade = deckUpgradeOf(state, player);
+    if (upgrade !== null) {
+      return {
+        source: `Upgrading decks to Tier ${BAND_NUMERAL[upgrade.tier]}`,
+        value: `${Math.max(0, Math.floor(player.culturePool))}/${upgrade.cost}`,
+      };
+    }
     return {
       source: `Tier ${BAND_NUMERAL[player.statecraft.tier]} · next draft`,
       // The seat's own price, discounts included (Magisterial batch MG5).

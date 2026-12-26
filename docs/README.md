@@ -909,6 +909,9 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   left out. Tier V has no government and keeps the Tier IV price. If the tier has no cards
   left, the seat Reforms from the Council's draft pile for the price of a draft.
   A tier may be at most one above the seat's research age (`meter.tiersAboveAge`).
+  Tiers III, IV and V have a price in culture (`meter.upgradePrice`). While a seat pays it
+  (`PlayerStatecraft.upgrading`, `settleDeckUpgrade`), its culture buys no hand. The
+  interface calls a Reform a deck upgrade.
   `reformError` holds every refusal. The bots Reform after `reform.cardsPerTier` hands
   (`data/ai.json`). Chairs by tier are the doc's Governments table, sync-tested: 3, 5, 6, 8
   and 11.

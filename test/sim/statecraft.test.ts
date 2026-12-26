@@ -100,6 +100,7 @@ import {
   describeEffects,
   markBuildingKinds,
   keywordMark,
+  deckUpgradePrice,
   draftCost,
   drawOrderOffer,
   filledOrderSlots,
@@ -711,13 +712,13 @@ describe("the meter", () => {
     // A tier may be at most one above the research age.
     if (tier > 2) player.techsResearched.push(TECH_IDS.find((id) => techDef(id).age === tier - 1)!);
     bumpRevision(g.state);
-    player.culturePool = draftCost(tier - 1, 0) + draftCost(tier, 0);
+    player.culturePool = draftCost(tier - 1, 0) + deckUpgradePrice(tier as Band) + draftCost(tier, 0);
     settleCultureWindfall(g.state, player);
     expect(sc.pendingOrder).toBeDefined();
     const seed = g.state.rng.state;
     expect(dispatch(g, { type: "reform", playerId: 0 }).ok).toBe(true);
     expect(sc.pendingGovernment?.tier).toBe(tier);
-    // The Reform rolls nothing and costs nothing past the hand it gave up.
+    // The Reform rolls nothing and costs the hand it gave up and the tier's own price.
     expect(g.state.rng.state).toBe(seed);
     expect(sc.tier).toBe(tier);
     expect(player.culturePool).toBe(draftCost(tier, 0));
@@ -4127,7 +4128,7 @@ describe("the cadence and the chairs, as ruled on the third pass", () => {
     // (`12 + 5n + n^2.2` last). Now it rises a little inside a tier and four times
     // at a Reform (`docs/plans/draft-reform-2026-12-23.md`). The seal is RULED
     // untouched: a card slotted in and out is skill expression (2026-09-05).
-    expect(STATECRAFT.meter).toEqual({ start: 15, step: 4, growthPercent: 10, sealTurns: 5, tiersAboveAge: 1 });
+    expect(STATECRAFT.meter).toEqual({ start: 15, step: 4, growthPercent: 10, sealTurns: 5, tiersAboveAge: 1, upgradePrice: [0, 0, 0, 1200, 4800, 12000] });
   });
 
   it("lays every live government's chairs out of its ruled mix, and each mix fills its rung (C2)", () => {

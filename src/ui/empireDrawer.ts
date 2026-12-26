@@ -106,7 +106,7 @@ import {
   foundedReligion,
   playerById,
 } from '../sim/state';
-import { draftCostAfterReform, hasStatecraftOffer, nextDraftCost, ref, stripRefs } from '../sim/statecraft';
+import { deckUpgradeOf, deckUpgradePrice, draftCostAfterReform, hasStatecraftOffer, nextDraftCost, nextTierOf, ref, stripRefs } from '../sim/statecraft';
 import type { Band } from '../sim/statecraftData';
 import { BAND_NUMERAL } from './deckBadges';
 import { availableTechs, researchPlan } from '../sim/tech';
@@ -203,7 +203,7 @@ interface ResearchGlance {
 interface DraftGlance {
   /** Culture banked toward the next draft, as a whole number. */
   banked: number;
-  /** What the next draft costs, discounts included (`nextDraftCost`). */
+  /** What the next draft costs, discounts included (`nextDraftCost`), or the tier being paid for. */
   cost: number;
   /** `banked` against `cost`, 0 to 1. */
   fraction: number;
@@ -211,7 +211,13 @@ interface DraftGlance {
   turns: number | null;
   /** The tier the seat's hands are dealt from. */
   tier: Band;
-  /** What the next draft would cost after a Reform, or `null` when a Reform would not change it. */
+  /** The tier the seat's culture is paying to open, or `null` when it fills toward a hand. */
+  upgrading: Band | null;
+  /** The tier a deck upgrade would open, or `null` when there is none, or one is under way. */
+  nextTier: Band | null;
+  /** What that tier costs, in culture. 0 for a tier that opens at once. */
+  upgradePrice: number;
+  /** What the next draft would cost after an upgrade, or `null` when it would not change. */
   afterReform: number | null;
   /** What Statecraft is waiting on: a charter first, else any card. */
   owed: 'card' | 'charter' | null;
@@ -321,7 +327,9 @@ export function researchGlance(state: GameState, player: Player): ResearchGlance
  * empire's culture rate (the top bar's own figure, `readEmpire`).
  */
 export function draftGlance(state: GameState, player: Player): DraftGlance {
-  const cost = nextDraftCost(state, player);
+  const upgrade = deckUpgradeOf(state, player);
+  const next = upgrade === null ? nextTierOf(state, player) : null;
+  const cost = upgrade?.cost ?? nextDraftCost(state, player);
   const pool = Math.max(0, player.culturePool);
   const after = draftCostAfterReform(state, player);
   const charter = player.statecraft.pendingGovernment !== undefined;
@@ -331,7 +339,10 @@ export function draftGlance(state: GameState, player: Player): DraftGlance {
     fraction: cost <= 0 ? 1 : Math.min(1, pool / cost),
     turns: turnsToFill(cost - pool, readEmpire(state, player.id).totals.culture),
     tier: player.statecraft.tier,
-    afterReform: after === cost ? null : after,
+    upgrading: upgrade?.tier ?? null,
+    nextTier: next,
+    upgradePrice: next === null ? 0 : deckUpgradePrice(next),
+    afterReform: upgrade !== null || after === cost ? null : after,
     owed: charter ? 'charter' : statecraftOwed(player) ? 'card' : null,
   };
 }
@@ -580,8 +591,9 @@ function researchWords(research: ResearchGlance): string {
 /** The draft half of the banner's accessible name. */
 function draftWords(draft: DraftGlance): string {
   if (draft.turns === null) return 'no culture being made';
-  if (draft.turns === 0) return 'next draft this turn';
-  return `next draft in ${turnsPhrase(draft.turns, '')}`;
+  const what = draft.upgrading === null ? 'next draft' : `deck upgrade to Tier ${BAND_NUMERAL[draft.upgrading]}`;
+  if (draft.turns === 0) return `${what} this turn`;
+  return `${what} in ${turnsPhrase(draft.turns, '')}`;
 }
 
 /**
@@ -594,10 +606,11 @@ export function panelLabel(glance: EmpireGlance): string {
   return `${head}. Waiting on you: ${glance.owed.map((cause) => OWED_WORDS[cause]).join(', ')}`;
 }
 
-/** "Tier II · 960 after a Reform", or the tier alone when a Reform changes no price. */
+/** "Tier II · 1.2k to open Tier III", or the tier alone when there is no upgrade to price. */
 export function tierWords(draft: DraftGlance): string {
   const tier = draftTierWords(draft);
-  return draft.afterReform === null ? tier : `${tier} · ${reformPriceWords(draft)}`;
+  const price = reformPriceWords(draft);
+  return price === '' ? tier : `${tier} · ${price}`;
 }
 
 /** The draft line's red line, or `null` when nothing is owed. */
@@ -618,14 +631,22 @@ export function draftFigures(draft: DraftGlance): string {
   return `${figure(draft.banked)}/${figure(draft.cost)}`;
 }
 
-/** "Tier II": the tier the seat's hands are dealt from, after the draft line's figures. */
+/** "Tier II", the tier the seat's hands are dealt from, or "Tier II to Tier III" during an upgrade. */
 export function draftTierWords(draft: DraftGlance): string {
+  if (draft.upgrading !== null) return `Tier ${BAND_NUMERAL[draft.tier]} to Tier ${BAND_NUMERAL[draft.upgrading]}`;
   return `Tier ${BAND_NUMERAL[draft.tier]}`;
 }
 
-/** "960 after a Reform": the price a Reform would move the next draft to, or nothing. */
+/**
+ * What a deck upgrade costs: "1.2k to open Tier III", or "240 after an upgrade" for a
+ * tier that opens at once and only makes the next draft dearer. Nothing when there
+ * is no tier to open.
+ */
 export function reformPriceWords(draft: DraftGlance): string {
-  return draft.afterReform === null ? '' : `${figure(draft.afterReform)} after a Reform`;
+  if (draft.nextTier !== null && draft.upgradePrice > 0) {
+    return `${figure(draft.upgradePrice)} to open Tier ${BAND_NUMERAL[draft.nextTier]}`;
+  }
+  return draft.afterReform === null ? '' : `${figure(draft.afterReform)} after an upgrade`;
 }
 
 /** The draft line's title, the board's tooltip: "Statecraft: next draft in 7 turns (C)". */
@@ -1041,7 +1062,8 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
     researchRate.textContent = researchRateWords(research);
     researchNext.textContent = researchNextWords(research);
     draftFill.style.width = `${(draft.fraction * 100).toFixed(1)}%`;
-    draftTurns.textContent = draft.turns === null ? 'Draft —' : draft.turns === 0 ? 'Draft now' : 'Draft in ' + turnsLabel(draft.turns);
+    const filling = draft.upgrading === null ? 'Draft' : 'Deck upgrade';
+    draftTurns.textContent = draft.turns === null ? `${filling} —` : draft.turns === 0 ? `${filling} now` : `${filling} in ${turnsLabel(draft.turns)}`;
     panel.setAttribute('aria-label', panelLabel(glance));
 
     // The draft line's detail, shown while the card is open.
@@ -1055,7 +1077,7 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
     draftLine.title = draftTitle(draft);
     draftLine.setAttribute(
       'aria-label',
-      `Statecraft: next draft ${draft.banked} of ${draft.cost}, ${turnsPhrase(draft.turns, 'no culture being made')}; ` +
+      `Statecraft: ${draft.upgrading === null ? 'next draft' : 'deck upgrade'} ${draft.banked} of ${draft.cost}, ${turnsPhrase(draft.turns, 'no culture being made')}; ` +
         `${tierWords(draft)}${owedLine === null ? '' : `; ${owedLine}`}. Opens Statecraft (C).`,
     );
   }

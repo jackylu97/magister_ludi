@@ -711,7 +711,8 @@ describe("the research queue field", () => {
     // 293: the deck rework of Tiers 0 to II. 294: beliefs reach the second capital.
     // 299: a connected town is a town with your trading post.
     // 300: a Reform opens a tier at most one above the research age.
-    expect(SCHEMA_VERSION).toBe(300);
+    // 301: Tiers III to V have a price in culture.
+    expect(SCHEMA_VERSION).toBe(301);
   });
 });
 

@@ -7733,7 +7733,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
           const owed = statecraftBlocker(seat);
           if (owed !== null) announce(`The meter is full: ${owed}.`, { mark: 'culture' });
           else if (seat.statecraft.pendingGovernment !== undefined) {
-            announce('A new charter is ready to be sworn.', { mark: 'culture' });
+            announce('A new tier is open. Choose your government.', { mark: 'culture' });
           }
         }
         // Last, so it wins the notice line: a meter going under is rarer than a

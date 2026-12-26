@@ -6,7 +6,8 @@
 import { AI } from '../../src/ai/aiConfig';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
 import type { GameState, Player } from '../../src/sim/state';
-import { draftCostFor } from '../../src/sim/statecraft';
+import type { Band } from '../../src/sim/statecraftData';
+import { deckUpgradeOf, deckUpgradePrice, draftCostFor } from '../../src/sim/statecraft';
 
 export interface PaceAhead {
   /** Hands the seat takes a card from. */
@@ -24,12 +25,23 @@ export function paceAheadOf(state: GameState, player: Player): PaceAhead {
   let tier: number = player.statecraft.tier;
   let picks = player.statecraft.tierPicks;
   const pace: PaceAhead = { drafts: 0, tiers: [], buys: 0 };
+  const underWay = deckUpgradeOf(state, player);
+  if (underWay !== null) {
+    budget -= underWay.cost;
+    if (budget >= 0) {
+      tier = underWay.tier;
+      picks = 0;
+      if (tier <= 4) pace.tiers.push(tier);
+    }
+  }
   while (pace.buys < horizon) {
     const price = draftCostFor(state, player, tier, picks);
     if (price > budget) break;
     budget -= price;
     pace.buys += 1;
     if (picks >= AI.reform.cardsPerTier && tier < 4) {
+      budget -= deckUpgradePrice((tier + 1) as Band);
+      if (budget < 0) break;
       tier += 1;
       picks = 0;
       pace.tiers.push(tier);

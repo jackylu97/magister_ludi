@@ -4,6 +4,10 @@ The spec of record for the build. The user's words are in `docs/flags.md`,
 "Fewer drafts, and Reform (2026-12-23)". If this file and the user's words
 disagree, the user's words win.
 
+The interface calls a Reform a **deck upgrade** (the user, 2026-12-26: *"Could we use a
+different word than reform, that more obviously means upgrading your card pool?"*). The
+code and this file keep "Reform".
+
 ## 1. The rules
 
 - When a seat's culture covers the price, the game deals an Order hand, as before.
@@ -16,6 +20,13 @@ disagree, the user's words win.
   - adopting that government opens a Doctrine offer, as before;
   - the next hand comes from the new tier, and the old tier is not dealt again;
   - the price of a draft moves to the new tier's starting price.
+- **Tiers III, IV and V have a price of their own** (`meter.upgradePrice`, the user,
+  2026-12-26): 1,200, 4,800 and 12,000 culture. After the seat presses Reform, its
+  culture pool fills toward that price and buys no hand (`PlayerStatecraft.upgrading`).
+  When the pool covers the price, the tier opens. The seat cannot stop an upgrade.
+  A discount on drafts does not lower the price. A free hand from a card is still
+  dealt, from the old tier. If the last age opens before Tier V is paid for, the seat
+  stops paying and keeps its culture.
 - There is no minimum number of cards before a Reform. The price is the brake.
 - A seat's tier may be at most one above its research age (`meter.tiersAboveAge`,
   the user, 2026-12-26). In Age II a seat can Reform to Tier III, but not to Tier IV.

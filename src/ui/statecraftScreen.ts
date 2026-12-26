@@ -349,10 +349,11 @@ export const ORDERS_WORDS = {
     'A new government is ready to be chosen. Adopting lays out new chairs, keeps your Orders in the chairs they still fit, and lifts every seal.',
   exhausted: 'decks exhausted',
   exhaustedTitle:
-    'The culture meter is full, but you already hold every card your decks can offer in your tier. No draft is charged. The culture stays banked until you Reform or there is a card to deal.',
+    'The culture meter is full, but you already hold every card your decks can offer in your tier. No draft is charged. The culture stays banked until you upgrade your decks or there is a card to deal.',
   tier: (tier: Band) => `Tier ${BAND_NUMERAL[tier]}`,
-  tierTitle: 'Your hands are dealt from this tier. Reform when you answer an Order hand to open the next one.',
-  reform: (tier: Band) => `Reform to Tier ${BAND_NUMERAL[tier]}`,
+  tierTitle: 'Your hands are dealt from this tier. When you answer an Order hand, you can upgrade your decks to open the next one.',
+  reform: (tier: Band) => `Upgrade decks to Tier ${BAND_NUMERAL[tier]}`,
+  upgrading: (tier: Band) => `Upgrading to Tier ${BAND_NUMERAL[tier]}`,
   pile: 'Draft pile',
   pileTitle: 'Every Order you hold, in the binder. D opens it too.',
   hand: 'Your hand',
@@ -1467,7 +1468,8 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
     } else {
       const glance = draftGlance(state, player);
       const line = element('span', 'council-pile-line');
-      line.append(`${ORDERS_WORDS.nextDraft} ${glance.turns !== null ? `${glance.turns}t` : ''}`);
+      const filling = glance.upgrading === null ? ORDERS_WORDS.nextDraft : ORDERS_WORDS.upgrading(glance.upgrading);
+      line.append(`${filling} ${glance.turns !== null ? `${glance.turns}t` : ''}`);
       const bar = element('span', 'orders-bar');
       const fill = element('i');
       fill.style.width = `${Math.round(glance.fraction * 100)}%`;
@@ -1475,7 +1477,7 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       line.append(bar);
       // Rounded at the eye (batch X): the pool is exact, the meter reads whole.
       const banked = Math.max(0, roundYield(player.culturePool));
-      line.title = `${ORDERS_WORDS.nextDraft}: ${banked}/${glance.cost} culture`;
+      line.title = `${filling}: ${banked}/${glance.cost} culture`;
       pile.append(line);
     }
     const deck = element('span', 'council-pile-line orders-hand-deck', `${ORDERS_WORDS.deckCount(sc.orders.length)} `);

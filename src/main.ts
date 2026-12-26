@@ -246,6 +246,8 @@ import {
   type OfferKind,
   chairLayoutUnder,
   describeCard,
+  deckUpgradeOf,
+  deckUpgradePrice,
   draftCostAfterReform,
   explainOfferSize,
   nextDraftCost,
@@ -3716,15 +3718,18 @@ async function boot(initial: Game | null): Promise<void> {
    */
   function reformControl(seat: number, player: Player): Pick<Offer, 'reform'> {
     const next = nextTierOf(game.state, player);
-    if (next === null) return {};
+    // A free hand can open while the seat already pays for its next tier.
+    if (next === null || deckUpgradeOf(game.state, player) !== null) return {};
+    const cost = deckUpgradePrice(next);
     const blocked = reformError(game.state, seat);
     const after = draftCostAfterReform(game.state, player);
     const now = nextDraftCost(game.state, player);
     return {
       reform: {
-        label: `Reform to Tier ${BAND_NUMERAL[next]}`,
+        label: `Upgrade decks to Tier ${BAND_NUMERAL[next]}`,
         note: blocked ?? reformNote(next, governmentsAtTier(next).length > 0),
-        ...(after === now ? {} : { price: { after: String(after), now: String(now) } }),
+        ...(cost > 0 ? { cost: cost.toLocaleString('en-US') } : {}),
+        ...(after === now ? {} : { price: { after: after.toLocaleString('en-US'), now: now.toLocaleString('en-US') } }),
         ...(blocked === null ? {} : { disabled: true }),
       },
     };

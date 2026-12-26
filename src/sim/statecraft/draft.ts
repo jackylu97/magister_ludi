@@ -106,8 +106,8 @@ const LAST_GOVERNMENT_TIER = GOVERNMENT_TIERS[GOVERNMENT_TIERS.length - 1] ?? 0;
  *
  * Two curves (the user, 2026-12-23, `docs/plans/draft-reform-2026-12-23.md`):
  * the price rises slowly inside a tier, and each Reform multiplies it. So a seat
- * that Reforms too early cannot afford the next hand, and nothing else needs to
- * stop it.
+ * that Reforms too early cannot afford the next hand. Tiers III and later also
+ * have a price of their own (`deckUpgradePrice`).
  *
  * Tier V keeps the Tier IV price, because the last Reform is the culture route
  * into the last age and brings no chairs.
@@ -434,6 +434,12 @@ export interface PlayerStatecraft {
   tier: Band;
   /** Hands bought with culture in this tier. Each one raises the price. A Reform sets it to 0. */
   tierPicks: number;
+  /**
+   * **The seat is paying for its next tier** (`deckUpgradeOf`). Its culture pool
+   * fills toward that price and not toward a hand. Presence is the state: the
+   * field is written by `reformAt` and removed when the tier opens.
+   */
+  upgrading?: true;
   government: GovernmentId;
   /** Every Order held, in the order they were drafted. Each is held once. */
   orders: OrderId[];
@@ -1539,6 +1545,8 @@ export function planDraft(
   player: Player,
   culture = player.culturePool,
 ): DraftPlan | null {
+  // A seat that pays for its next tier buys no hand.
+  if (deckUpgradeOf(state, player) !== null) return null;
   const cost = nextDraftCost(state, player);
   return culture < cost ? null : { cost, overflow: culture - cost };
 }
@@ -1562,10 +1570,14 @@ export interface DraftCompletion {
  *
  * **The hand is bought here**, so the price rises here (`tierPicks`), whether
  * the seat then takes a card or Reforms.
+ *
+ * A seat that is paying for its next tier spends the pool on that instead
+ * (`settleDeckUpgrade`), and is dealt no hand in the same settlement.
  */
 export function settleDraft(state: GameState, player: Player): DraftCompletion | null {
   const sc = player.statecraft;
   if (sc.pendingOrder !== undefined || sc.pendingDoctrine !== undefined) return null;
+  if (settleDeckUpgrade(state, player)) return null;
   const plan = planDraft(state, player);
   if (!plan) return null;
   // **An exhausted pool charges nothing** (the design doc's rule 7). Asked before
@@ -1603,6 +1615,48 @@ export function nextTierOf(state: GameState, player: Player): Band | null {
 }
 
 /**
+ * **What opening this tier costs, in culture**, past the hand the seat gives up
+ * (`METER.upgradePrice`). The user, 2026-12-26: Tiers III and later need a large
+ * investment. Discounts on a draft do not lower it.
+ */
+export function deckUpgradePrice(tier: Band): number {
+  return METER.upgradePrice[tier] ?? 0;
+}
+
+/** The tier this seat is paying for and its price, or `null` when it pays for none. */
+export function deckUpgradeOf(state: GameState, player: Player): { tier: Band; cost: number } | null {
+  if (player.statecraft.upgrading !== true) return null;
+  // Tier V is free to everybody once the last age opens, so a seat stops paying.
+  const tier = nextTierOf(state, player);
+  return tier === null ? null : { tier, cost: deckUpgradePrice(tier) };
+}
+
+/**
+ * Opens the tier this seat is paying for, when its pool covers the price. The
+ * rest of the culture stays in the pool. Returns whether a tier opened.
+ */
+function settleDeckUpgrade(state: GameState, player: Player): boolean {
+  if (player.statecraft.upgrading !== true) return false;
+  const upgrade = deckUpgradeOf(state, player);
+  if (upgrade === null) {
+    delete player.statecraft.upgrading;
+    return false;
+  }
+  if (player.culturePool < upgrade.cost) return false;
+  const sc = player.statecraft;
+  player.culturePool -= upgrade.cost;
+  delete sc.upgrading;
+  // The old tier is not dealt again, and the price of a hand starts from the new
+  // tier's first step. Tier V keeps the Tier IV price, count included (`draftCost`).
+  sc.tier = upgrade.tier;
+  if (upgrade.tier <= LAST_GOVERNMENT_TIER) sc.tierPicks = 0;
+  bumpEconomy(state);
+  const options = governmentsAtTier(upgrade.tier);
+  if (options.length > 0) sc.pendingGovernment = { tier: upgrade.tier, options };
+  return true;
+}
+
+/**
  * What a seat's first draft would cost after a Reform, discounts included. The
  * offer sheet prints it on the Reform button, so the player sees the jump before
  * the choice.
@@ -1629,41 +1683,39 @@ export function reformError(state: GameState, playerId: number): string | null {
   if (player.barbarian) return `${player.name} has no government to reform`;
   const next = nextTierOf(state, player);
   if (next === null) return 'There is no higher tier to open.';
+  if (player.statecraft.upgrading === true) return `Your culture is already paying to open Tier ${TIER_NUMERAL[next]}.`;
   // A seat's tier may stand only so far above its research age (the user, 2026-12-26).
   const needs = next - METER.tiersAboveAge;
   if (researchAgeOf(player) < needs) {
     return `Tier ${TIER_NUMERAL[next]} opens when you know a technology of Age ${TIER_NUMERAL[needs]}.`;
   }
   // Two banked governments would leave the first one, and its Doctrine, unclaimed.
-  if (player.statecraft.pendingGovernment !== undefined) return 'Choose your waiting government before you Reform again.';
+  if (player.statecraft.pendingGovernment !== undefined) return 'Choose your waiting government before you upgrade your decks again.';
   if (player.statecraft.pendingOrder === undefined && !draftExhausted(state, player)) {
-    return 'You can Reform when you have an Order hand to answer.';
+    return 'You can upgrade your decks when you have an Order hand to answer.';
   }
   return null;
 }
 
 /**
- * **Reforms**: the seat gives up its hand and moves to the next tier
- * (`docs/plans/draft-reform-2026-12-23.md`). The new tier's governments are
- * offered, the old tier is not dealt again, and the price starts from the new
- * tier's first step.
+ * **Reforms**: the seat gives up its hand to open the next tier
+ * (`docs/plans/draft-reform-2026-12-23.md`). The interface calls this a deck
+ * upgrade (the user, 2026-12-26); the code keeps the first name.
+ *
+ * A tier with no price opens at once. For the others the seat starts to pay
+ * (`upgrading`), and the tier opens when its culture covers the price, which can
+ * also be at once.
  *
  * Validates nothing: the rule is `reformError`'s.
  */
-export function reformAt(state: GameState, player: Player): GovernmentOffer | null {
+export function reformAt(state: GameState, player: Player): void {
   const sc = player.statecraft;
-  const next = nextTierOf(state, player);
-  if (next === null) return null;
+  if (nextTierOf(state, player) === null) return;
   if (sc.pendingOrder !== undefined) delete sc.pendingOrder;
   else player.culturePool -= nextDraftCost(state, player);
-  sc.tier = next;
-  // Tier V keeps the Tier IV price, count included (`draftCost`).
-  if (next <= LAST_GOVERNMENT_TIER) sc.tierPicks = 0;
+  sc.upgrading = true;
   bumpEconomy(state);
-  const options = governmentsAtTier(next);
-  if (options.length === 0) return null;
-  sc.pendingGovernment = { tier: next, options };
-  return sc.pendingGovernment;
+  settleDeckUpgrade(state, player);
 }
 
 /**
@@ -1687,6 +1739,10 @@ export function settleCultureWindfall(state: GameState, player: Player): DraftCo
 
 /** What a lump of culture would complete, in words, or `null`. The card's preview. */
 export function draftSettledBy(state: GameState, player: Player, grant: number): string | null {
+  const upgrade = deckUpgradeOf(state, player);
+  if (upgrade !== null) {
+    return player.culturePool + grant < upgrade.cost ? null : `your upgrade to Tier ${TIER_NUMERAL[upgrade.tier]}`;
+  }
   const plan = planDraft(state, player, player.culturePool + grant);
   return plan === null ? null : 'an Order draft';
 }
