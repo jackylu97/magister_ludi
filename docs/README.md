@@ -335,6 +335,14 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     completion as a list. Each completion is reported.
   - The Common Purse doubles the remainder of the first completion of a
     settlement only.
+- **A card's payout fills its bar on the trigger** (ruled 2026-12-25). After
+  each accepted command and each end-of-turn phase, `settleFreshPayouts`
+  (`freshPayouts.ts`) settles every bar that a card paid into and the trigger
+  did not check: food, production, science and culture. Food from a one-time
+  grant adds as many citizens as it pays for (`settleGrowthChain`). A town's
+  own harvest still adds at most one citizen a turn. The function relies on
+  `CardPayout.fresh`, so a new place that pays a card must pay through
+  `payWindfallGrants` or call `logCardPayout`.
 - **A lost wonder race** pays back, as gold, what each losing town banked
   toward the wonder, at any position of its queue (`refundBeatenWonders`).
   Since Magisterial batch MG9 a town whose owner holds `wonderHammersMoveOn`

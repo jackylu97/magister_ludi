@@ -122,6 +122,7 @@ import {
 import { collectYields } from "./yields/empire";
 import { recordDeckTally } from "./ledgerFold";
 import { pruneCardPayouts } from "./cardPayouts";
+import { settleFreshPayouts } from "./freshPayouts";
 import {
   type CombatOutcome,
   type SiegeReport,
@@ -1571,6 +1572,9 @@ export function runEndOfTurn(state: GameState): TurnReport {
     setSlatePhase(phase.name);
     try {
       phase.run(state, report);
+      // A bar a card filled in this phase is spent before the next phase
+      // (`freshPayouts.ts`).
+      settleFreshPayouts(state);
     } finally {
       setSlatePhase("");
     }

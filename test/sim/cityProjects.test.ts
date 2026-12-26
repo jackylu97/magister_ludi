@@ -331,9 +331,13 @@ describe('each project pays its burst once, into its own bucket', () => {
     const threshold = growthThreshold(city.population);
     expect(cost).toBeGreaterThanOrEqual(threshold);
     settleProductionWindfall(state, city);
-    // At most one citizen for each settlement, the growth path's own rule.
-    expect(city.population).toBe(population + 1);
-    expect(city.foodBasket).toBe(cost - threshold);
+    // As many citizens as the food pays for (the user's ruling of 2026-12-25).
+    let left = cost;
+    let size = population;
+    while (left >= growthThreshold(size)) left -= growthThreshold(size++);
+    expect(size).toBeGreaterThan(population + 1);
+    expect(city.population).toBe(size);
+    expect(city.foodBasket).toBe(left);
   });
 
   it('is not changed by a percentage: it is the cost times the multiple', () => {

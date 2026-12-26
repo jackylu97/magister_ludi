@@ -4752,12 +4752,13 @@ function planGrowth(
   state: GameState,
   city: City,
   food: number = city.foodBasket,
+  size: number = city.population,
 ): GrowthPlan | null {
-  const threshold = growthThreshold(city.population);
+  const threshold = growthThreshold(size);
   if (food < threshold) return null;
   return {
     cost: threshold - growthCarryover(state, city, threshold),
-    population: city.population + 1,
+    population: size + 1,
   };
 }
 
@@ -4780,8 +4781,8 @@ interface GrowthCompletion {
  *
  * Overflow is "whatever the basket keeps", exactly as production's is: the cost
  * is subtracted and nothing is zeroed, so a windfall behaves like a very good
- * harvest. **At most one point per call**, which is the phase's own rule — a city
- * handed sixty food grows once and starts the next citizen with the rest.
+ * harvest. **At most one point per call**, which is the phase's own rule. A
+ * one-time grant of food goes through `settleGrowthChain` instead.
  */
 export function settleGrowth(state: GameState, city: City): GrowthCompletion | null {
   const plan = planGrowth(state, city);
@@ -4860,6 +4861,32 @@ function settleSizeRecord(state: GameState, city: City, before: number): void {
 }
 
 /**
+ * How many citizens one grant of food may add. Each citizen raises the next
+ * threshold, so an ordinary grant never comes near it. It stops the loop if a
+ * growth card ever pays more food than the next citizen costs.
+ */
+const GROWTH_CHAIN_LIMIT = 50;
+
+/**
+ * **Grows this city as far as its basket pays** (the user's ruling of
+ * 2026-12-25, `docs/flags.md`): the loop around `settleGrowth` for food that
+ * arrived as a one-time grant, as `settleProductionQueue` is for production.
+ * The end-of-turn phase does not use it: a town's own harvest still adds at
+ * most one citizen a turn.
+ *
+ * Returns the last completion, whose population is what the town reached.
+ */
+function settleGrowthChain(state: GameState, city: City): GrowthCompletion | null {
+  let last: GrowthCompletion | null = null;
+  for (let step = 0; step < GROWTH_CHAIN_LIMIT; step++) {
+    const done = settleGrowth(state, city);
+    if (done === null) break;
+    last = done;
+  }
+  return last;
+}
+
+/**
  * The mid-turn entry point: grow, then refresh what the open panel reads.
  *
  * `settleProductionWindfall`'s twin, and it owes the interface strictly more than
@@ -4875,7 +4902,7 @@ export function settleGrowthWindfall(
   state: GameState,
   city: City,
 ): GrowthCompletion | null {
-  const done = settleGrowth(state, city);
+  const done = settleGrowthChain(state, city);
   // The food a card paid into this town has been settled (`cardPayouts.ts`).
   const owner = playerById(state, city.ownerId);
   if (owner) settleCardPayouts(owner, 'food', city.id, done ? { kind: 'citizen' } : null);
@@ -4958,8 +4985,17 @@ export function growthSettledBy(
   city: City,
   grant: number,
 ): number | null {
-  const plan = planGrowth(state, city, city.foodBasket + grant);
-  return plan === null ? null : plan.population;
+  // The same chain `settleGrowthChain` walks, without the growth riders, which
+  // a preview does not predict.
+  let food = city.foodBasket + grant;
+  let population = city.population;
+  for (let step = 0; step < GROWTH_CHAIN_LIMIT; step++) {
+    const plan = planGrowth(state, city, food, population);
+    if (plan === null) break;
+    food -= plan.cost;
+    population = plan.population;
+  }
+  return population === city.population ? null : population;
 }
 
 /**
@@ -5861,7 +5897,7 @@ function announceProjectHeld(
  * (`completeProject`) and an act that holds one (`holdProject`).
  *
  *   - **food** into this town's basket, through the growth path. Inside a
- *     production settlement (`insideProduction`) it calls `settleGrowth`, not
+ *     production settlement (`insideProduction`) it calls `settleGrowthChain`, not
  *     `settleGrowthWindfall`: the windfall wrapper would start a second
  *     settlement of the same queue inside the first, and what that inner
  *     settlement finished would be missing from the outer one's report.
@@ -5886,7 +5922,7 @@ function bankProjectBurst(
   switch (burst.yield) {
     case 'food':
       city.foodBasket += burst.amount;
-      if (insideProduction) settleGrowth(state, city);
+      if (insideProduction) settleGrowthChain(state, city);
       else settleGrowthWindfall(state, city);
       break;
     case 'gold':
@@ -7493,8 +7529,8 @@ function payCompletionRiders(
     // because this is a completion: the chain in `settleProductionQueue` is
     // settling this town's queue, and its next step spends hammers a rider put
     // in this town's basket. A settlement started here would run one chain
-    // inside another. Hammers paid into another town wait for that town's next
-    // settlement.
+    // inside another. Hammers paid into another town are settled at the end of
+    // the command or the phase (`settleFreshPayouts`).
     for (const paid of payWindfallGrants(state, player, payout, at)) {
       settleGrowthWindfall(state, paid);
     }

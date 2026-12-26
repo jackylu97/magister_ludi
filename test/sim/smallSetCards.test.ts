@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { foundCityAt, ownedTiles, realiseItem, refreshCityDerived, settleGrowthWindfall, tileContextAt } from '../../src/sim/cities';
+import { foundCityAt, growthThreshold, ownedTiles, realiseItem, refreshCityDerived, settleGrowthWindfall, tileContextAt } from '../../src/sim/cities';
 import { improvementGroundError } from '../../src/sim/improvements';
 import { routeWalk } from '../../src/sim/routes';
 import { explainRouteOwnerYieldBetween, explainRouteYieldBetween, foldRouteYield } from '../../src/sim/routeYields';
@@ -585,7 +585,8 @@ describe('the Commerce notes of 2026-12-16', () => {
       playerById(state, 0)!.statecraft.grantTallies?.find((row) => row.card === card)?.paid;
     realiseItem(state, city, { kind: 'building', id: 'monument' }, { fromProduction: true });
     expect(granted('theStallRents')).toMatchObject({ gold: 10, science: 10 });
-    city.foodBasket += 100000;
+    // Exactly one citizen's worth: the card pays for each citizen that arrives.
+    city.foodBasket = growthThreshold(city.population);
     expect(settleGrowthWindfall(state, city)).not.toBeNull();
     expect(granted('theThankOfferings')).toMatchObject({ faith: 8, science: 8 });
   });

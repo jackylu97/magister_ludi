@@ -5787,3 +5787,20 @@ The user, 2026-12-25: *"once the last city is taken, eliminate the player. Their
 - Built: its units join the barbarians where they stand, civilians included. Claude's readings: a trader leaves the board, because its route has no home, and in a game without barbarians all the units leave. An empire that has never held a city stays in while it has a unit, so nobody falls on turn one.
 - Built: every seat gets a notice when an empire falls. The fallen player sees the standings with a defeat line, and End Turn shows it again.
 - Fixed: a game started from the court setup screen asked for barbarians but not for independent towns, so it had none (`mockups/court-rooms/opening.js`). A test now compares it with `currentConfig` in `src/main.ts`.
+
+### A card's payout fills its bar at once (2026-12-25)
+
+The user, 2026-12-25: *"could we make it so that if a card triggers during a turn, it applies to the city on trigger (i.e. a boon of food should increase the population if it completes the bar, it creates the unit if the city receives production, it triggers the technology or draft completion when those bars fill)."*
+
+- Built: after each order and each step of the end of the turn, every bar that a card paid into is settled at once. Before, some triggers checked only some of the bars. A commission's production and science, and the science a bought unit paid, waited for the end of the turn or for the next turn.
+- Built: food that a card pays adds as many citizens as it covers. Before, it added one and the rest waited. A town's own harvest still adds at most one citizen a turn. This is Claude's reading of the ruling.
+- Not changed: if a bar is already full when you pick a new build or technology, it completes at the end of the turn, so a wrong choice can be undone.
+
+### Bots and diplomacy (2026-12-25)
+
+The user agreed to two of Claude's proposals ("#2 yes. #3 yes."), and added: *"all bots should be capable of starting wars, those bots just have a higher bar to declare. Lets talk more about the bot behavior for diplomacy after this iteration."*
+
+- Ruled: each bot has an opinion of each empire, and the player can see it.
+- Ruled: every bot can start a war. Tall and zealot bots have a higher bar.
+- Not built. The details wait for the talk with the user.
+- The mark for a celebrating town goes to Astra, who is doing a design pass in the same style.

@@ -841,7 +841,11 @@ import {
 // Version 297. An empire falls with its last city, and its units join the
 // barbarians (the user, 2026-12-25). Games started from the court setup now
 // have independent towns. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 297;
+// Version 298. A card's one-time payout fills its bar on the trigger (the user,
+// 2026-12-25): every bar is settled after each command and each phase, and food
+// adds as many citizens as it pays for. An earlier log replays differently.
+// Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 298;
 
 /**
  * One effect that expires on a city or a unit

@@ -179,6 +179,7 @@ import {
   routePrice,
 } from './purchase';
 import type { RiteId } from './religionData';
+import { settleFreshPayouts } from './freshPayouts';
 import { planRecruitment, renownThreshold, settleRenownWindfall } from './renown';
 import { type CitizenFocus, RULES, isCitizenFocus } from './rulesData';
 import {
@@ -5187,6 +5188,9 @@ export function applyCommand(state: GameState, command: Command): CommandResult 
   const opusWasOpen = opusOpen(state);
   const result = runCommand(state, command);
   if (!result.ok) return result;
+  // Any bar a card filled and its trigger did not check (`freshPayouts.ts`).
+  // Before the diffs below, so what it completes is reported with the command.
+  settleFreshPayouts(state);
   // The chairs a card opens for each alliance or wonder (The Heqin).
   settleCountedChairs(state);
   const workEvents = greatWorkEventsSince(state, workMark);
