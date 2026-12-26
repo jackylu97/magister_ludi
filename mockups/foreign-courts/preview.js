@@ -27,6 +27,7 @@ document.body.prepend(...source.body.children);
 by('landing').hidden = true;
 
 const q = new URLSearchParams(location.search);
+document.body.toggleAttribute('data-flat-courts', q.has('flat'));
 const leaders = [...new Set([...courtLeaders, ...LEADER_IDS])];
 const players = rosterFor(q.has('crowded') ? 12 : 6).map((p, i) => {
   const leader = leaders[i];
@@ -71,6 +72,12 @@ for (const [i, town] of towns.entries()) {
   const other = (i % 5) + 1;
   (courtOf(town, other) ?? openCourt(town, other)).quests = [1, 3, 0, 2, 1, 2][i % 6];
   settlePatron(state, town);
+}
+// A first contact and a partially filled cabinet, without changing the roster.
+if (q.has('known')) {
+  const count = Math.max(0, Number(q.get('known')));
+  const seats = new Set(towns.slice(0, count).map((town) => town.seat));
+  state.players[0].metSeats = state.players[0].metSeats.filter((id) => !state.players[id].independent || seats.has(id));
 }
 if (q.has('empty')) {
   state.players[0].metSeats = [];

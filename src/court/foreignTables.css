@@ -1,0 +1,262 @@
+/* The painted objects sit behind real buttons. The unenhanced chart and
+   register remain usable before the renderer loads and at narrow widths. */
+.fc-mode,
+.fc-counts .fc-mark,
+.fc-shelves,
+.fc-total > .fc-mark {
+  display: none;
+}
+.fc-models .fc-spread {
+  background: none;
+  gap: max(30px, 2.6vw);
+  & .fc-detail {
+    border: 1px solid #e6ac5d;
+    background:
+      var(--grain) center/340px,
+      #281a29;
+    background-blend-mode: soft-light;
+    box-shadow: none;
+  }
+  & .fc-chart {
+    background: none;
+    box-shadow: none;
+    border: none;
+    overflow: visible;
+  }
+  &.fc-relations:has(.fc-ledger:empty) {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 114vh);
+    margin-inline: auto;
+    & .fc-detail {
+      display: none;
+    }
+    & .fc-key {
+      padding: 0.5em 1.3em;
+    }
+  }
+  & .fc-key {
+    position: relative;
+    z-index: 2;
+    padding: 0.18em 0.28em;
+    align-self: center;
+    background: #201428f2;
+    box-shadow: 0 3px 6px #14091a88;
+    border: 1px solid #cb8a4f;
+    border-radius: 4px;
+  }
+  & .fc-map {
+    margin: 3.8vh 1vw 1vh;
+  }
+  & .fc-map > svg {
+    visibility: hidden;
+  }
+  & .fc-pin.has-portrait .fc-face {
+    opacity: 0;
+  }
+  & .fc-pin .fc-tag {
+    box-shadow: 0 3px 3px #070b2399;
+    top: 97%;
+  }
+  & .fc-chart .fc-caption {
+    padding: 0.46em 1.15em;
+    background: #211527df;
+    border-block: 1px solid #e4ac648a;
+    color: var(--fc-text);
+    align-self: center;
+  }
+  & .fc-register {
+    box-shadow: none;
+  }
+  & .fc-mode {
+    display: block;
+    min-height: 0;
+    padding: 0.43em 0.85em;
+    font-size: var(--fc-normal);
+  }
+  & .fc-counts {
+    padding: 1.44vh 1.4vw;
+    gap: 1.17vw;
+  }
+  & .fc-counts .fc-mark {
+    display: inline-block;
+    margin-right: 0.21em;
+    font-size: 0.82em;
+    vertical-align: -0.04em;
+    color: var(--fc-gold);
+  }
+  & .fc-counts h3 {
+    font-size: clamp(21px, 2vw, 34px);
+  }
+  & .fc-register .fc-caption {
+    padding: 1.32vh 1.3vw;
+    line-height: 1.25;
+  }
+}
+.fc-models .fc-spread.fc-towns:not(.is-list) {
+  & .fc-columns.fc-eyebrow {
+    display: none;
+  }
+  & .fc-register {
+    background: none;
+  }
+  & .fc-counts,
+  & .fc-register .fc-caption {
+    background: #231727;
+    flex: none;
+  }
+  & .fc-entries {
+    display: flex;
+    flex-flow: row wrap;
+    align-content: flex-start;
+    justify-content: center;
+    overflow: auto;
+  }
+  & .fc-town {
+    flex: 0 0 calc(100% / 3);
+    height: max(50%, 222px);
+    min-width: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto minmax(3.24em, max-content);
+    gap: 0;
+    position: relative;
+    isolation: isolate;
+    border-bottom: 2px solid #ca894d;
+    --plaque: #251827;
+    --rim: #b47c49;
+  }
+  & .fc-town::after {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--rim);
+  }
+  & .fc-town[aria-pressed='true'] {
+    --plaque: #7a3026;
+    --rim: #ffce72;
+  }
+  & .fc-town:hover:not([aria-pressed='true']) {
+    --plaque: #35496c;
+    --rim: #ffce72;
+  }
+  & .fc-town:is([aria-pressed='true'], :hover)::after {
+    z-index: 1;
+    box-shadow: inset 0 0 0 2px var(--rim);
+  }
+  & .fc-town-name {
+    display: contents;
+  }
+  & .fc-town-art {
+    grid-row: 1;
+    grid-column: 1/-1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    aspect-ratio: auto;
+    border: 0;
+  }
+  & .fc-person,
+  & .fc-total,
+  & .fc-job {
+    background: var(--plaque);
+    align-self: stretch;
+  }
+  & .fc-person {
+    padding: 0.54em 0 0.25em 0.93vw;
+    color: #ffdfa4;
+    font-size: clamp(17px, 1.56vw, 28px);
+  }
+  & .fc-person small {
+    margin-top: 0.17em;
+    color: #eed9c1;
+  }
+  & .fc-total {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0.44em 1vw 0.17em 0.15em;
+    color: #fff0ca;
+    white-space: nowrap;
+  }
+  & .fc-total > .fc-mark {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.2em;
+    vertical-align: 0;
+    color: var(--fc-gold);
+  }
+  & .fc-job {
+    grid-column: 1/-1;
+    padding: 0.29em 0.93vw 0.5em;
+    line-height: 1.22;
+    text-wrap: pretty;
+    font-size: clamp(13px, 1.1vw, 18px);
+  }
+  & .is-waiting {
+    color: var(--fc-dim);
+  }
+  /* Balance a short last shelf, including the 3 + 3 + 2 + 2 layout. */
+  @media (min-width: 1051px) {
+    & .fc-entries:has(> .fc-town:last-child:nth-child(3n + 4)) > :nth-last-child(-n + 4),
+    & .fc-entries:has(> .fc-town:last-child:nth-child(3n + 2)) > :nth-last-child(-n + 2) {
+      flex-basis: 50%;
+    }
+    & .fc-entries:not(:has(> .fc-town:nth-child(4))) .fc-town {
+      height: 100%;
+    }
+  }
+  & .fc-entries:not(:has(> .fc-town:nth-child(3))) .fc-town {
+    height: 100%;
+  }
+  & .fc-entries .fc-town:only-child {
+    flex-basis: 100%;
+  }
+  & .fc-shelves {
+    align-items: center;
+    justify-content: center;
+    padding: 0.46em 0.8em;
+    gap: 1em;
+    background: #211625;
+    color: var(--fc-dim);
+  }
+  & .fc-shelves .fc-action {
+    padding: 0.37em 0.72em;
+  }
+  & .fc-shelves span {
+    min-width: 10em;
+    text-align: center;
+  }
+  & .fc-entries:has(> .fc-town:nth-child(7)) ~ .fc-shelves {
+    display: flex;
+  }
+  & .fc-entries:has(> .fc-town:nth-child(7)) ~ .fc-caption {
+    display: none;
+  }
+
+  @media (max-width: 1050px) {
+    & .fc-town {
+      flex-basis: 50%;
+    }
+    & .fc-entries > .fc-town:last-child:nth-child(odd) {
+      flex-basis: 100%;
+    }
+    & .fc-entries:has(> .fc-town:nth-child(5)) ~ .fc-shelves {
+      display: flex;
+    }
+    & .fc-entries:has(> .fc-town:nth-child(5)) ~ .fc-caption {
+      display: none;
+    }
+    & .fc-counts {
+      gap: 0.75vw;
+    }
+    & .fc-counts b {
+      margin-right: 0.23em;
+    }
+  }
+}

@@ -1986,6 +1986,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
   let focusCourt = options.getPlayerId();
   let filter: Relation | null = null;
   let cityId: number | null = null;
+  let listTowns = false;
   let editingPact = false;
   let alliance: AllianceType | null = null;
   let reply: string | null = null;
@@ -3296,9 +3297,12 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
           id => { page = 'trade'; choose(id); })
         : townsPage(state, seat, cityId, id => { cityId = id; update('town-' + id); },
           options.declareTownWar,
+          listTowns, () => { listTowns = !listTowns; update('presentation'); },
           options.locateTown));
       if (sidePanel !== null) body.append(drawDeals(state, seat));
       restore(scrolls, focusKey);
+      if (focusKey === 'presentation')
+        body.querySelector('.fc-town[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
       return;
     }
 

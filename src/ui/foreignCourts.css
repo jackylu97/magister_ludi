@@ -41,6 +41,9 @@
       border-radius: 0;
     }
   }
+  & .dp-sheet:has(.fc-spread) .dp-head {
+    margin-bottom: 0;
+  }
   & .dp-sheet:has(.fc-spread) .dp-vista {
     visibility: hidden;
   }

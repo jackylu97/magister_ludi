@@ -168,6 +168,10 @@ export function relationsPage(
     b.prepend(el('i', 'fc-thread'));
     controls.append(b);
   }
+  if (ids.length === 1) {
+    controls.removeAttribute('aria-label');
+    controls.replaceChildren(el('span', 'fc-eyebrow', seatName(state, seat) + ' · No foreign contacts yet'));
+  }
   const map = el('div', 'fc-map');
   const lines = svg('svg', {
     viewBox: '0 0 1000 1000',
@@ -322,6 +326,7 @@ export function townRecords(state: GameState, seat: number) {
               ' for a clear lead among known courts.';
     return {
       ...view,
+      model: town.row,
       war,
       race,
       reward,
@@ -353,10 +358,13 @@ export function townsPage(
   selected: number | null,
   pick: (id: number) => void,
   declare: ((other: number, name: string) => void) | undefined,
+  listMode: boolean,
+  changeMode: () => void,
   locate?: (id: number) => void,
 ) {
   const rows = townRecords(state, seat);
   const page = el('section', 'fc-spread fc-towns');
+  page.classList.toggle('is-list', listMode);
   const town = rows.find((r) => r.cityId === selected) ?? rows[0];
   if (!town) {
     const card = el('div', 'fc-no-towns');
@@ -382,15 +390,19 @@ export function townsPage(
     [rows.filter((r) => r.patron === seat).length, 'Patronages'],
   ] as const) {
     const count = el('span', '');
-    count.append(el('b', '', String(n)), what);
+    const amount = el('b', '', String(n));
+    if (what === 'Envoys') amount.prepend(mark(meterMarkDataUri('authority')));
+    count.append(amount, what);
     top.append(count);
   }
+  top.append(action(listMode ? 'Miniatures' : 'List', 'presentation', changeMode, 'fc-action fc-mode'));
   const heads = el('div', 'fc-columns fc-eyebrow');
   heads.append(el('span', '', 'Town & patron'), el('span', '', 'Your quest'), el('span', '', 'Your envoys'));
   const entries = group('Independent towns', 'fc-entries');
   entries.dataset.scroll = 'towns';
   for (const item of rows) {
     const row = action('', 'town-' + item.cityId, () => pick(item.cityId), 'fc-town fc-columns');
+    row.dataset.model = item.model;
     row.setAttribute('aria-pressed', String(item === town));
     const name = el('span', 'fc-town-name');
     const art = el('span', 'fc-town-art');
@@ -405,6 +417,8 @@ export function townsPage(
     name.append(art, text);
     const task = el('span', 'fc-job' + (item.active ? '' : ' is-waiting'), item.job);
     const envoys = el('b', 'fc-total', String(item.envoys));
+    envoys.prepend(mark(meterMarkDataUri('authority')));
+    envoys.setAttribute('aria-label', item.envoys + (item.envoys === 1 ? ' envoy' : ' envoys'));
     const reward = el('span', 'fc-pay is-' + item.yield);
     if (item.envoys > 0)
       reward.append('+' + item.envoys * INDEPENDENT_RULES.envoyYield, mark(yieldMarkDataUri(item.yield)));
@@ -419,6 +433,19 @@ export function townsPage(
     'Earn an envoy from a quest, a trading post or your religion. Each envoy pays your capital every turn.',
   );
   ledger.append(note);
+  if (rows.length > 4 && !listMode) {
+    const shelves = group('Town shelves', 'fc-shelves');
+    const prev = action('‹', 'previous-shelf', () => scrollShelf(-1));
+    const next = action('›', 'next-shelf', () => scrollShelf(1));
+    prev.setAttribute('aria-label', 'Previous shelf');
+    next.setAttribute('aria-label', 'Next shelf');
+    shelves.append(prev, el('span', '', rows.length + ' towns'), next);
+    ledger.append(shelves);
+    function scrollShelf(direction: number) {
+      const step = entries.firstElementChild!.getBoundingClientRect().height;
+      entries.scrollTop = (Math.round(entries.scrollTop / step) + direction) * step;
+    }
+  }
 
   const detail = el('section', 'fc-detail');
   detail.setAttribute('aria-live', 'polite');

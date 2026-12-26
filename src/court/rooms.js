@@ -11,6 +11,8 @@ import { sanctuary } from '../../mockups/court-rooms/sanctuary';
 import { faithMap } from '../../mockups/court-rooms/faithMap';
 import { riteEmblem } from '../ui/riteEmblems';
 import { yieldMarkNode } from '../ui/yieldMark';
+import { foreignTables } from './foreignTables';
+import './foreignTables.css';
 import { audienceHall } from '../../mockups/court-rooms/audienceHall';
 import { courtSeal } from '../ui/diplomacyScreen';
 import { seatPeople } from '../sim/leaderData';
@@ -220,6 +222,7 @@ function diplomacy(root, { draw, game, $ }) {
   const wood = pattern(1024, 512, ['#532223', '#953e29', '#5c2024', '#2d1622'], true);
   root.style.setProperty('--dp-wood', 'url(' + wood.image.toDataURL('image/jpeg', 0.93) + ')');
   const hall = audienceHall($('.dp-vista'), wood, draw);
+  let exhibit, showing;
   function dressTable(body, state) {
     const rail = body.querySelector('.dp-rail-list');
     const current = rail?.querySelector('[aria-selected=true]');
@@ -258,6 +261,14 @@ function diplomacy(root, { draw, game, $ }) {
   function update() {
     if (root.hidden || !game()) return;
     const state = game().state();
+    const page = body.querySelector('.fc-spread');
+    showing = !!page && !document.body.hasAttribute('data-flat-courts');
+    if (showing) {
+      exhibit ??= foreignTables(body, wood, draw);
+      exhibit.sync(page, state);
+      draw();
+      return;
+    }
     dressTable(body, state);
     hall.sync(
       body,
@@ -269,6 +280,7 @@ function diplomacy(root, { draw, game, $ }) {
   return {
     show: update,
     render(r, t, look, dt) {
+      if (showing && exhibit.render(r, look, dt)) return;
       hall.update(t, dt);
       hall.paint(r, 'portrait', false);
     },
