@@ -100,7 +100,7 @@ The user commented on Tier III of all six decks. All of these comments are in th
 - **Replaced by Claude, as asked:** The Prorogation takes the place of The Dardanelles Guns. The Free Imperial Cities and The Stational Masses have new rules.
 - **Rarities by Claude:** The Limitanei and The Divan are rares, because they double. The Congress of Princes and The Rites Commonwealth are uncommons.
 - **One change that the user did not ask for:** The Great Commission (Tier IV) pays +6 and +6, not +3 and +3, because The Mass Baptisms now pays +3 and +3 in Tier III.
-- **Ruled after the review, 2026-12-26:** The Décapole pays +2 production and +4 gold. The Book of Hours keeps +3 and +3, and an empire-wide rite counts once for each town. The Universal Genius keeps one legacy. The Free Imperial Cities pays half the spare food. The Stational Masses pays when a rite starts. The Prorogation is agreed. The word "Opens" stays on the charter cards.
+- **Ruled after the review, 2026-12-26:** The Décapole pays +2 production and +4 gold. The Book of Hours keeps +3 and +3, and an empire-wide rite counts once for each town. The Universal Genius keeps one legacy. The Free Imperial Cities pays half the spare food. The Stational Masses pays when a rite starts. The Prorogation is agreed. The word "Opens" stays on the charter cards. Swapping a rite early still counts as starting a rite, for The Stational Masses and The Book of Hours. Claude had asked to exclude it, and the user said "rite swapping is fine".
 
 "Opens Liturgy" on The Call to Prayer means that the card adds a technology, Liturgy, to your tree. Only a player who holds the card can research it.
 
