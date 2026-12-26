@@ -5802,5 +5802,7 @@ The user agreed to two of Claude's proposals ("#2 yes. #3 yes."), and added: *"a
 
 - Ruled: each bot has an opinion of each empire, and the player can see it.
 - Ruled: every bot can start a war. Tall and zealot bots have a higher bar.
+- Ruled 2026-12-26 (the user, on Claude's two recommendations: *"I agree with your two suggestions"*): a bot shows that it is hostile, and why, 5 to 10 turns before it declares war. The player does not see the exact turn.
+- Ruled 2026-12-26, the same answer: when an empire is attacked, only its friends and allies think less of the attacker. Other empires do not react.
 - Not built. The details wait for the talk with the user.
 - The mark for a celebrating town goes to Astra, who is doing a design pass in the same style.
