@@ -5818,6 +5818,7 @@ The user, 2026-12-26: *"should it show an icon if the city _is_ connected or _is
 - Ruled: a post at home takes the same 10 turns as a post abroad. The connection stays for good once the post is established. A captured town that already holds your established post is connected at once.
 - Ruled: The Road Home reads "Each town you found is joined to your nearest town by road and gains a trading post." Before: "Each town you found or capture is joined to your nearest town by road." The post is established at once (Claude's reading).
 - Ruled: the town label shows an icon when the town is connected, not when it is not. The icon is a placeholder until Astra draws it. A ring fills around it while the post is being established.
+- Ruled again 2026-12-26: the icon stays on the town label. The user: *"Trading post icons are fine i think, its nice to see them at a glance"*.
 - The words: "trading post" is the thing you have in a town, at home or abroad. "Connected" means one of your own towns that has one. The Posts tab on the Caravans screen lists your connected towns first and your posts abroad second.
 - The Pilgrim Roads still makes towns that follow your religion count as connected, for cards only.
 - Card texts that say "joined to your capital by road" say "connected" now.
