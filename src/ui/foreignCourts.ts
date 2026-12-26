@@ -20,6 +20,7 @@ import { yieldTextNodes } from './yieldMark';
 import './foreignCourts.css';
 
 export type CourtPage = 'trade' | 'relations' | 'towns';
+export type CourtFilter = Relation | 'all';
 export type Relation = 'war' | 'friends' | 'alliance' | 'truce' | 'peace';
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 const turns = (n: number) => n + (n === 1 ? ' turn' : ' turns');
@@ -121,38 +122,67 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
-// A brass dial sits behind the threads. Positions are relative to the same
-// rectangle as the portrait buttons so the ends stay fixed at every size.
-function dial() {
-  const art = svg('svg', { viewBox: '0 0 600 600', 'aria-hidden': 'true', class: 'fc-compass' });
-  for (const r of [65, 83, 176, 258, 265, 283]) art.append(svg('circle', { cx: 300, cy: 300, r }));
-  let ticks = '';
-  for (let i = 0; i < 120; i++) {
-    const a = (i * Math.PI) / 60;
-    const len = i % 10 === 0 ? 19 : i % 5 === 0 ? 10 : 5;
-    const xy = (r: number) => (300 + Math.cos(a) * r).toFixed(2) + ' ' + (300 + Math.sin(a) * r).toFixed(2);
-    ticks += 'M' + xy(281) + 'L' + xy(281 - len);
-  }
-  art.append(svg('path', { d: ticks }));
-  for (let i = 0; i < 16; i++) {
-    const length = i % 4 === 0 ? 142 : i % 2 === 0 ? 91 : 58;
-    const tip = 300 - length;
-    art.append(
-      svg('path', {
-        transform: 'rotate(' + i * 22.5 + ' 300 300)',
-        d: 'M300 ' + tip + ' L311 280 L300 267 L289 280 Z M300 ' + tip + ' V267',
-      }),
-    );
-  }
-  return art;
+// Place the leader being read in the middle. The others sit far enough
+// apart that even the back row's strings have room beside the centrepiece.
+function tablePositions(ids: number[], focus: number, overview: boolean) {
+  const count = overview ? ids.length : ids.length - 1;
+  const many = ids.length > 7;
+  const circle = Array.from({ length: count }, (_, i) => {
+    const angle = ((i + (count % 2 === 0 ? 0.5 : 0.25)) * 2 * Math.PI) / count - Math.PI / 2;
+    return {
+      x: 500 + Math.cos(angle) * (many ? 406 : 396),
+      y: 460 + Math.sin(angle) * (many ? 368 : 355),
+    };
+  });
+  if (overview) return circle;
+  // With an odd number of outer players, put one on the right rather
+  // than directly behind the centre piece.
+  const layouts: Record<number, number[][]> = {
+    1: [[748, 460]],
+    2: [
+      [145, 460],
+      [855, 460],
+    ],
+    3: [
+      [190, 145],
+      [830, 460],
+      [190, 775],
+    ],
+    4: [
+      [180, 150],
+      [820, 150],
+      [820, 765],
+      [180, 765],
+    ],
+    5: [
+      [204, 151],
+      [695, 151],
+      [853, 460],
+      [695, 769],
+      [204, 769],
+    ],
+    6: [
+      [211, 134],
+      [789, 134],
+      [876, 460],
+      [789, 786],
+      [211, 786],
+      [124, 460],
+    ],
+  };
+  const outer = layouts[count]?.map(([x, y]) => ({ x, y })) ?? circle;
+  const center = { x: count === 1 ? 252 : count === 5 || count === 3 ? 448 : 500, y: 453 };
+  // Swap seats with the player so the other leaders keep their places.
+  return ids.map((id, i) => (id === focus ? center : outer[(i || ids.indexOf(focus)) - 1]!));
 }
+
 export function relationsPage(
   state: GameState,
   seat: number,
   selected: number,
-  filter: Relation | null,
+  filter: CourtFilter | null,
   pick: (id: number) => void,
-  toggle: (key: Relation) => void,
+  toggle: (key: CourtFilter) => void,
   visit: (id: number) => void,
 ) {
   const courts = courtRelations(state, seat);
@@ -161,6 +191,9 @@ export function relationsPage(
   const page = el('section', 'fc-spread fc-relations');
   const chart = el('section', 'fc-chart');
   const controls = group('Highlight relationships', 'fc-key');
+  const all = action('All ties', 'key-all', () => toggle('all'), 'fc-key-item fc-overview');
+  all.setAttribute('aria-pressed', String(filter === 'all'));
+  controls.append(all);
   for (const kind of ['alliance', 'friends', 'war', 'truce'] as const) {
     const b = action(legend[kind], 'key-' + kind, () => toggle(kind), 'fc-key-item');
     b.dataset.kind = kind;
@@ -179,19 +212,11 @@ export function relationsPage(
     class: 'fc-lines',
     'aria-hidden': 'true',
   });
-  map.append(dial(), lines);
-  // For full games, put a gap rather than a portrait at the top and
-  // bottom of the dial. This leaves the long nameplates room on the sides.
-  const many = ids.length > 8;
-  const offset = many && ids.length % 2 === 0 ? 0.5 : 0;
-  const pos = ids.map((_, i) => {
-    const angle = (2 * Math.PI * (i + offset)) / ids.length - (ids.length === 2 ? 0 : Math.PI / 2);
-    return {
-      x: ids.length === 1 ? 500 : 500 + Math.cos(angle) * (ids.length === 2 ? 260 : many ? 399 : 370),
-      y: ids.length === 1 ? 450 : 460 + Math.sin(angle) * (many ? 376 : 345),
-    };
-  });
+  map.append(lines);
+  const many = ids.length > 7;
   chart.classList.toggle('is-many', many);
+  chart.classList.toggle('is-focused', !filter);
+  const pos = tablePositions(ids, focus, !!filter);
   const threads: { a: number; b: number; line: SVGLineElement }[] = [];
   function highlight(id: number) {
     for (const { a, b, line } of threads) line.classList.toggle('is-near', a === id || b === id);
@@ -202,13 +227,15 @@ export function relationsPage(
       const peer = ids[j];
       const { kind } = relation(state, courts, id, peer);
       if (kind === 'peace') continue;
+      if (filter ? filter !== 'all' && filter !== kind : id !== focus && peer !== focus) continue;
       const line = svg('line', {
         x1: p.x,
         y1: p.y,
         x2: pos[j].x,
         y2: pos[j].y,
         'data-kind': kind,
-        class: filter && filter !== kind ? 'is-muted' : '',
+        'data-from': i,
+        'data-to': j,
         'vector-effect': 'non-scaling-stroke',
       });
       lines.append(line);
@@ -218,14 +245,17 @@ export function relationsPage(
     const name = id === seat ? 'You' : seatName(state, id);
     pin.setAttribute('aria-label', name);
     pin.setAttribute('aria-pressed', String(focus === id));
+    pin.classList.toggle('is-far', p.y < 385);
     pin.style.left = p.x / 10 + '%';
     pin.style.top = p.y / 10 + '%';
     pin.append(imageOf(state, id, 'fc-face'), el('span', 'fc-tag', ids.length > 6 ? shortName(name) : name));
     pin.addEventListener('pointerenter', () => highlight(id));
-    pin.addEventListener('pointerleave', () => highlight(focus));
+    pin.addEventListener('pointerleave', () => highlight(filter ? -1 : focus));
+    pin.addEventListener('focus', () => highlight(id));
+    pin.addEventListener('blur', () => highlight(filter ? -1 : focus));
     map.append(pin);
   });
-  highlight(focus);
+  highlight(filter ? -1 : focus);
   chart.append(
     controls,
     map,
@@ -234,9 +264,11 @@ export function relationsPage(
       'fc-caption',
       ids.length === 1
         ? 'Explore to meet other civilizations.'
-        : filter && !threads.some((t) => t.line.dataset.kind === filter)
-          ? 'No matching relationships among known courts.'
-          : 'Select a leader to inspect their relations. Courts at peace have no line.',
+        : filter && !threads.length
+          ? 'No matching ties among the courts you know.'
+          : filter
+            ? 'Select a leader to see just their ties.'
+            : 'Select a leader to see their ties. No string means peace.',
     ),
   );
   const side = el('section', 'fc-detail');
@@ -433,7 +465,7 @@ export function townsPage(
     'Earn an envoy from a quest, a trading post or your religion. Each envoy pays your capital every turn.',
   );
   ledger.append(note);
-  if (rows.length > 4 && !listMode) {
+  if (!listMode && rows.length > 1) {
     const shelves = group('Town shelves', 'fc-shelves');
     const prev = action('‹', 'previous-shelf', () => scrollShelf(-1));
     const next = action('›', 'next-shelf', () => scrollShelf(1));
@@ -443,7 +475,9 @@ export function townsPage(
     ledger.append(shelves);
     function scrollShelf(direction: number) {
       const step = entries.firstElementChild!.getBoundingClientRect().height;
-      entries.scrollTop = (Math.round(entries.scrollTop / step) + direction) * step;
+      const fraction = entries.scrollTop / step;
+      const current = direction > 0 ? Math.floor(fraction + 0.01) : Math.ceil(fraction - 0.01);
+      entries.scrollTop = (current + direction) * step;
     }
   }
 

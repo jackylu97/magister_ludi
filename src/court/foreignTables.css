@@ -35,34 +35,99 @@
     }
   }
   & .fc-key {
-    position: relative;
     z-index: 2;
-    padding: 0.18em 0.28em;
+    padding: 0;
     align-self: center;
-    background: #201428f2;
-    box-shadow: 0 3px 6px #14091a88;
-    border: 1px solid #cb8a4f;
-    border-radius: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.22vw;
+  }
+  & .fc-key-item {
+    gap: 0.43em;
+    padding: 0.55em 0.7em;
+    color: #eee8dd;
+    font-size: clamp(13px, 1.1vw, 17px);
+    border: 0;
+  }
+  & .fc-key-item:is(:hover, [aria-pressed='true']) {
+    background: #090e22a8;
+    color: var(--thread, #ffe49d);
+  }
+  & .fc-overview {
+    color: var(--fc-gold);
   }
   & .fc-map {
-    margin: 3.8vh 1vw 1vh;
+    margin: max(25px, 3.7vh) 0.9vw 1.35vh;
   }
   & .fc-map > svg {
     visibility: hidden;
+  }
+  & .fc-pin .fc-face {
+    width: clamp(52px, min(8.6vw, 13vh), 163px);
+    height: auto;
+    aspect-ratio: 0.85;
+  }
+  & .is-focused .fc-pin[aria-pressed='true'] .fc-face {
+    width: clamp(64px, min(10.3vw, 15.3vh), 187px);
+  }
+  & .is-many .fc-pin .fc-face {
+    width: min(5.8vw, 7.8vh);
+  }
+  & .is-many.is-focused .fc-pin[aria-pressed='true'] .fc-face {
+    width: min(8.9vw, 12.35vh);
   }
   & .fc-pin.has-portrait .fc-face {
     opacity: 0;
   }
   & .fc-pin .fc-tag {
-    box-shadow: 0 3px 3px #070b2399;
-    top: 97%;
+    top: 101%;
+    color: #fff1d5;
+    font: 600 clamp(14px, 1.27vw, 22px)/1.12 var(--face-name);
+    background: none;
+    text-shadow:
+      0 1px 3px #0a0c21,
+      0 1px 7px #080d1d;
+    border: 0;
+    padding: 0.19em 0.32em;
+    white-space: nowrap;
+    max-width: none;
+  }
+  /* Keep names outside the web of strings on the far side. */
+  & .fc-pin.is-far .fc-tag {
+    top: auto;
+    bottom: 100%;
+  }
+  & .fc-pin:is(:hover, [aria-pressed='true'], :focus-visible) .fc-tag {
+    color: #ffdc86;
+    background: none;
+  }
+  & .is-focused .fc-pin[aria-pressed='true'] .fc-tag {
+    text-shadow:
+      0 1px 2px #0a0c21,
+      0 0 4px #0a0c21,
+      0 0 7px #0a0c21;
+    background: radial-gradient(ellipse closest-side, #121a2bdf 65%, transparent 100%);
+    padding-inline: 1.15em;
   }
   & .fc-chart .fc-caption {
-    padding: 0.46em 1.15em;
-    background: #211527df;
-    border-block: 1px solid #e4ac648a;
-    color: var(--fc-text);
+    padding: 0.4em 0.6em;
+    color: #dfd6c8;
     align-self: center;
+  }
+  @media (max-width: 1100px) {
+    & .fc-key-item {
+      padding: 0.5em 0.45em;
+    }
+    & .fc-key .fc-thread {
+      width: 1.25em;
+    }
+    & .fc-pin .fc-tag {
+      font-size: 13px;
+    }
+    & .fc-chart .fc-caption {
+      font-size: 13px;
+    }
   }
   & .fc-register {
     box-shadow: none;
@@ -106,6 +171,9 @@
   }
   & .fc-entries {
     display: flex;
+    container: shelves / size;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
     flex-flow: row wrap;
     align-content: flex-start;
     justify-content: center;
@@ -113,7 +181,8 @@
   }
   & .fc-town {
     flex: 0 0 calc(100% / 3);
-    height: max(50%, 222px);
+    height: 50%;
+    scroll-snap-align: start;
     min-width: 0;
     background: none;
     border: none;
@@ -127,6 +196,12 @@
     border-bottom: 2px solid #ca894d;
     --plaque: #251827;
     --rim: #b47c49;
+  }
+  /* Never leave the second shelf's quests below the fold. */
+  @container shelves (height < 440px) {
+    & .fc-town {
+      height: 100%;
+    }
   }
   & .fc-town::after {
     content: '';
@@ -217,10 +292,20 @@
   & .fc-entries .fc-town:only-child {
     flex-basis: 100%;
   }
-  & .fc-shelves {
+  /* The note and pager occupy exactly the same space. Showing the pager
+     must not change the available height and hence the shelf count. */
+  & .fc-register :is(.fc-caption, .fc-shelves) {
+    flex: none;
+    font-size: var(--fc-normal);
+    height: max(44px, 3.1em);
+    padding: 0 1vw;
     align-items: center;
     justify-content: center;
-    padding: 0.46em 0.8em;
+  }
+  & .fc-register .fc-caption {
+    display: flex;
+  }
+  & .fc-shelves {
     gap: 1em;
     background: #211625;
     color: var(--fc-dim);
@@ -232,10 +317,10 @@
     min-width: 10em;
     text-align: center;
   }
-  & .fc-entries:has(> .fc-town:nth-child(7)) ~ .fc-shelves {
+  & .fc-shelves:not([hidden]) {
     display: flex;
   }
-  & .fc-entries:has(> .fc-town:nth-child(7)) ~ .fc-caption {
+  & .fc-register .fc-caption:has(+ .fc-shelves:not([hidden])) {
     display: none;
   }
 
@@ -245,12 +330,6 @@
     }
     & .fc-entries > .fc-town:last-child:nth-child(odd) {
       flex-basis: 100%;
-    }
-    & .fc-entries:has(> .fc-town:nth-child(5)) ~ .fc-shelves {
-      display: flex;
-    }
-    & .fc-entries:has(> .fc-town:nth-child(5)) ~ .fc-caption {
-      display: none;
     }
     & .fc-counts {
       gap: 0.75vw;

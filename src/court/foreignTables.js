@@ -1,30 +1,16 @@
 // The diplomacy room shares one renderer with the rest of the courts. The
 // controls own layout, selections and keyboard focus. Their rectangles also
 // locate the corresponding objects on the desk, including after scrolling.
-import {
-  T,
-  tau,
-  anchor,
-  bake,
-  ball,
-  box,
-  canvas,
-  glow,
-  pin,
-  ring,
-  shape,
-  star,
-} from '../../mockups/court-of-seven/studio';
+import { T, tau, anchor, bake, ball, box, canvas, glow, shape } from '../../mockups/court-of-seven/studio';
 import { interior } from '../../mockups/court-rooms/interior';
 import { writingKit } from '../../mockups/court-rooms/desk';
 import { candle } from '../../mockups/court-rooms/cabinet';
-import { leaderPortraitFace, leaderPortraitUrl } from '../ui/leaderPortraits';
+import { baize, leaderPiece, arrangePiece, cord } from './treatyTable';
 import { townModel } from './townModels';
 
 const brass = '#d98734',
   gold = '#ffca66',
-  walnut = '#873223',
-  ink = '#16152b';
+  walnut = '#873223';
 function bounds(el) {
   const b = el.getBoundingClientRect();
   return { x: (b.left + b.right - innerWidth) / 2, y: (innerHeight - b.top - b.bottom) / 2, w: b.width, h: b.height };
@@ -34,170 +20,9 @@ function print(g, geo, map, z, ground = 'CHART') {
   mesh.userData.ground = ground;
   return mesh;
 }
-function disk(g, z, r, h, color, kind = 'METAL') {
-  pin(g, 0, 0, z, r, h, color, kind, 80).rotation.x = Math.PI / 2;
-}
 function finish(g, width = 3.3, fill = 0.45) {
   interior(bake(g), [0.68, 0.89, 0, 0.8], width, fill);
   return g;
-}
-
-// The wind rose and the fine graduations are printed on the dial.
-// The concentric bezels, bosses, axle and cords stand proud of that surface.
-function windRose() {
-  return canvas(1536, 1536, (p, w, h) => {
-    p.fillStyle = '#142555';
-    p.fillRect(0, 0, w, h);
-    p.translate(w / 2, h / 2);
-    for (const [r, c] of [
-      [725, '#254580'],
-      [688, '#1b3470'],
-      [524, '#172958'],
-      [484, '#233f7d'],
-      [308, '#182f63'],
-    ]) {
-      p.fillStyle = c;
-      p.beginPath();
-      p.arc(0, 0, r, 0, tau);
-      p.fill();
-    }
-    p.strokeStyle = '#ebb565';
-    for (const r of [760, 743, 698, 691, 525, 490, 484, 309, 302, 255, 122]) {
-      p.lineWidth = r === 691 || r === 484 ? 4 : 1.6;
-      p.beginPath();
-      p.arc(0, 0, r, 0, tau);
-      p.stroke();
-    }
-    for (let i = 0; i < 192; i++) {
-      p.rotate(tau / 192);
-      const major = i % 12 === 0;
-      p.fillStyle = '#ffcf80';
-      p.fillRect(-1.5, 702, major ? 5 : 2.6, major ? 35 : i % 3 === 0 ? 25 : 13);
-      p.fillRect(-1.5, 499, 3, major ? 19 : 5);
-      if (!major) continue;
-      p.fillStyle = '#dba75e69';
-      p.fillRect(-1.5, 260, 3, 418);
-      const height = i % 4 === 0 ? 389 : i % 2 === 0 ? 308 : 221;
-      for (const side of [-1, 1]) {
-        p.fillStyle = side === 1 ? '#505478' : '#988473';
-        p.beginPath();
-        p.moveTo(0, 0);
-        p.lineTo(0, height);
-        p.lineTo(30 * side, 97);
-        p.fill();
-      }
-      p.fillStyle = '#f4c475';
-      p.beginPath();
-      p.moveTo(0, 578);
-      p.lineTo(9, 608);
-      p.lineTo(0, 637);
-      p.lineTo(-9, 608);
-      p.fill();
-    }
-    for (let i = 1; i < 480; i++) {
-      const a = i * 2.39996,
-        r = 670 * Math.sqrt(i / 480),
-        s = i % 13 ? 1.8 : 3.6;
-      p.fillStyle = '#ffdf9a94';
-      p.fillRect(Math.sin(a) * r, Math.cos(a) * r, s, s);
-    }
-  });
-}
-function treatyWheel(parent) {
-  const wheel = anchor(parent),
-    g = anchor(wheel);
-  glow(wheel, 0.05, -0.13, -0.52, 3, 2.94, '#170921', 0.99, false);
-  g.rotation.x = -0.42;
-  disk(g, -0.086, 1.015, 0.125, '#56202a', 'WOOD');
-  disk(g, -0.064, 1.023, 0.028, brass);
-  disk(g, -0.022, 1.014, 0.027, walnut, 'WOOD');
-  disk(g, -0.003, 1.001, 0.02, brass);
-  print(g, new T.CircleGeometry(0.978, 128), windRose(), 0.009, 'CHART');
-  ring(g, 0, 0, 0.013, 0.988, 0.017, gold, 'METAL', 128);
-  ring(g, 0, 0, 0.016, 0.91, 0.0055, brass, 'METAL', 128);
-  for (let i = 0; i < 32; i++) {
-    const a = (i * tau) / 32,
-      x = Math.sin(a),
-      y = Math.cos(a);
-    if (i % 4 === 0) {
-      const lug = anchor(g, 0.987 * x, 0.987 * y, 0.02);
-      lug.rotation.z = -a;
-      box(lug, 0, 0, 0, 0.084, 0.111, 0.024, brass, 0.009, 'METAL');
-      star(lug, 0, 0, 0.016, 0.041, gold);
-      ball(lug, 0, 0, 0.027, 0.018, 0.018, 0.016, i % 8 ? '#ab3227' : '#078487');
-    } else ball(g, 0.988 * x, 0.988 * y, 0.031, 0.009, 0.009, 0.009, gold, 'METAL', 10);
-  }
-  disk(g, 0.024, 0.135, 0.031, brass);
-  disk(g, 0.044, 0.12, 0.014, '#191536', 'MATTE');
-  star(g, 0, 0, 0.056, 0.105, gold, 8, 0.43);
-  ball(g, 0, 0, 0.071, 0.042, 0.042, 0.028, '#ef5627');
-  finish(g, 2.45, 0.27);
-  return wheel;
-}
-
-function portraitSeal(parent, player, draw) {
-  const root = anchor(parent),
-    seal = anchor(root),
-    trim = anchor(seal),
-    g = anchor(seal);
-  glow(root, 0.18, -0.25, -0.6, 3.9, 3.5, '#0c0526', 0.98, false);
-  shape(
-    root,
-    new T.CircleGeometry(1.12, 56),
-    new T.MeshBasicMaterial({ color: '#080d28', transparent: true, opacity: 0.59 }),
-    0.104,
-    -0.17,
-    -0.48,
-  );
-  disk(g, -0.14, 1.1, 0.24, '#813722', 'WOOD');
-  disk(g, -0.19, 1.12, 0.06, brass);
-  disk(g, -0.03, 1.1, 0.075, gold);
-  disk(g, 0.032, 1.036, 0.08, player.color, 'MATTE');
-  ring(g, 0, 0, 0.046, 1.055, 0.029, gold);
-  ring(g, 0, 0, 0.078, 0.916, 0.028, gold);
-  const url = leaderPortraitUrl(player.leader);
-  if (url) {
-    const face = leaderPortraitFace(player.leader);
-    const tex = new T.TextureLoader().load(url, draw);
-    tex.colorSpace = T.SRGBColorSpace;
-    const circle = new T.CircleGeometry(0.904, 72);
-    const uv = circle.attributes.uv;
-    const u = T.MathUtils.clamp(face.x, 0.4, 0.6),
-      v = T.MathUtils.clamp(1 - face.y, 0.3, 0.7);
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, u + 0.8 * (uv.getX(i) - 0.5), v + 0.6 * (uv.getY(i) - 0.5));
-    print(g, circle, tex, 0.082);
-  }
-  // A sunburst marks the court being read, independent of hover.
-  for (let i = 0; i < 32; i++) {
-    const a = (tau * i) / 32;
-    const ray = anchor(trim, Math.sin(a) * 1.11, Math.cos(a) * 1.11, -0.1);
-    ray.rotation.z = -a;
-    star(ray, 0, 0, 0, i % 4 ? 0.156 : 0.274, gold, 4, 0.41);
-  }
-  ring(trim, 0, 0, 0, 1.12, 0.045, gold);
-  finish(trim, 8);
-  finish(g, 4, 0.83);
-  return { root, seal, trim, url };
-}
-
-const threads = { war: '#ff6447', alliance: '#ffcc58', friends: '#59ffcb', truce: '#d8abff' };
-function cord(parent, kind) {
-  const root = anchor(parent);
-  const color = new T.MeshBasicMaterial({ color: threads[kind], transparent: true });
-  const shade = new T.MeshBasicMaterial({ color: '#0b0924', transparent: true, opacity: 0.69 });
-  const count = kind === 'truce' ? 24 : 1;
-  const edges = kind === 'war' ? [-0.84, 0.84] : [0];
-  // Shared transforms run from the centre of one seal to the next.
-  const groups = new T.Group();
-  for (let i = 0; i < count; i++) {
-    const y = (i + 0.5) / count - 0.5;
-    const length = count === 1 ? 1 : 0.59 / count;
-    for (const x of edges) box(groups, x, y, 0, edges.length === 2 ? 1 : 2, length, 0.4, gold);
-  }
-  const geometry = bake(groups).children[0].geometry;
-  shape(root, geometry, shade, 0, -0.003, -0.6).scale.x = 1.65;
-  shape(root, geometry, color, 0, 0, 0);
-  return { root, color, shade, kind };
 }
 
 // A pair of stepped walnut frames, with the clerk's register bound on
@@ -304,7 +129,7 @@ function furniture(parent, wood) {
   print(surface, new T.PlaneGeometry(1, 1), wood, 0, 'WOOD');
   finish(surface, 2, 0.36);
   const graph = anchor(parent),
-    wheel = treatyWheel(graph);
+    cloth = baize(graph);
   const quill = anchor(parent);
   writingKit(quill, 0, 0, 1);
   finish(quill);
@@ -342,15 +167,18 @@ function furniture(parent, wood) {
         quill.scale.setScalar(size);
       }
       if (!map) return;
-      quill.rotation.z = 1.43;
-      const { x, y, w, h } = map;
-      wheel.position.set(x, y + h * 0.04, -355);
-      wheel.scale.set(w * 0.483, h * 0.523, Math.min(w, h) * 0.53);
+      const { w, h } = map;
+      const rail = page.querySelector('.fc-detail').getBoundingClientRect();
+      const width = rail.width ? rail.left - 19 : innerWidth;
+      cloth.position.set((width - innerWidth) / 2, 0, -548);
+      cloth.scale.set(width, innerHeight, 1);
       const size = Math.min(w, h);
-      quill.position.set(x - w * 0.479, y - h * 0.422, -250);
-      quill.scale.setScalar(size * 0.115);
-      lamp.position.set(x - w * 0.462, y + h * 0.379, -260);
-      lamp.scale.setScalar(size * 0.135);
+      quill.rotation.z = 0.29;
+      quill.position.set(-innerWidth / 2 + size * 0.056, -innerHeight / 2 + size * 0.073, -220);
+      quill.scale.setScalar(size * 0.094);
+      const candleSize = Math.min(w * 0.065, h * 0.099);
+      lamp.position.set(-innerWidth / 2 + candleSize * 0.68, map.y + h / 2 + candleSize * 0.08, -195);
+      lamp.scale.setScalar(candleSize);
     },
   };
 }
@@ -376,7 +204,7 @@ export function foreignTables(body, wood, draw) {
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 90);
   camera.position.z = 40;
   const room = furniture(desk.root, wood);
-  const seals = new Map(),
+  const pieces = new Map(),
     miniatures = new Map(),
     cords = [],
     niches = [];
@@ -396,7 +224,7 @@ export function foreignTables(body, wood, draw) {
     chart = page.querySelector('.fc-map');
     shelves = page.querySelector('.fc-shelves');
     entries = page.querySelector('.fc-towns:not(.is-list) .fc-entries');
-    for (const seal of seals.values()) seal.root.visible = false;
+    for (const piece of pieces.values()) piece.root.visible = false;
     for (const cord of cords) cord.root.visible = false;
     for (const model of miniatures.values()) model.visible = false;
     niches.forEach((niche) => {
@@ -405,10 +233,10 @@ export function foreignTables(body, wood, draw) {
     people = Array.from(page.querySelectorAll('.fc-pin'), (node) => {
       const player = state.players[Number(node.dataset.focus.slice(4))];
       const key = player.id + '-' + player.leader + '-' + player.color;
-      if (!seals.has(key)) seals.set(key, portraitSeal(room.graph, player, draw));
-      const model = seals.get(key);
+      if (!pieces.has(key)) pieces.set(key, leaderPiece(room.graph, player, draw));
+      const model = pieces.get(key);
       model.root.visible = true;
-      node.classList.toggle('has-portrait', !!model.url);
+      node.classList.toggle('has-portrait', model.hasPortrait);
       return { node, model, face: node.querySelector('.fc-face') };
     });
     lines = Array.from(page.querySelectorAll('.fc-lines line'), (node) => {
@@ -419,13 +247,14 @@ export function foreignTables(body, wood, draw) {
         cords.push(thread);
       }
       thread.root.visible = true;
-      return { thread, node };
+      return { thread, node, from: Number(node.dataset.from), to: Number(node.dataset.to) };
     });
     towns = Array.from(entries?.querySelectorAll('.fc-town') ?? [], (node, i) => {
       skies ??= [vault(false), vault(true)];
       const id = node.dataset.model;
-      if (!miniatures.has(id)) miniatures.set(id, townModel(shelf.root, id));
-      const model = miniatures.get(id);
+      const key = node.dataset.focus + '-' + id;
+      if (!miniatures.has(key)) miniatures.set(key, townModel(shelf.root, id));
+      const model = miniatures.get(key);
       // Reuse one pair of backdrops per occupied bay across selections.
       const slot = 2 * i + Number(selected(node));
       const niche = (niches[slot] ??= alcove(shelf.root, skies[Number(selected(node))]));
@@ -433,35 +262,24 @@ export function foreignTables(body, wood, draw) {
     });
   }
 
-  function wheelLayout(map, look, dt) {
-    const filtering = !!page.querySelector('.fc-key-item[aria-pressed=true]');
-    for (const { thread, node } of lines) {
-      const { root, color, shade } = thread;
-      const near = filtering || node.classList.contains('is-near');
-      const muted = node.classList.contains('is-muted');
-      const dx = ((node.x2.baseVal.value - node.x1.baseVal.value) * map.w) / 1000;
-      const dy = ((node.y1.baseVal.value - node.y2.baseVal.value) * map.h) / 1000;
-      root.position.set(
-        map.x + (node.x1.baseVal.value / 1000 - 0.5) * map.w + dx / 2,
-        map.y + (0.5 - node.y1.baseVal.value / 1000) * map.h + dy / 2,
-        near ? -76 : -83,
-      );
-      root.rotation.z = Math.atan2(dy, dx) - Math.PI / 2;
-      root.scale.set((near ? 2.55 : 1.65) * Math.max(1, map.w / 830), Math.hypot(dx, dy), 2);
-      color.opacity = muted ? 0.04 : near ? 1 : 0.69;
-      shade.opacity = muted ? 0.04 : 0.62;
-    }
-    for (const { model, node, face } of people) {
-      const { root, seal, trim } = model;
-      const { x, y, w } = bounds(face);
-      const hot = approach(root, node.matches(':hover,:focus-visible'), dt);
-      root.position.set(x, y + hot * 5, 0);
-      root.scale.setScalar(w * (selected(node) ? 0.557 : 0.515) + hot * 3);
-      seal.rotation.set(-0.295 + look.y * 0.08, look.x * 0.18, -hot * 0.039);
-      trim.visible = selected(node);
+  function displayRelations(map, look, dt) {
+    const anchors = people.map(({ model, node, face }) => {
+      const hot = approach(model.root, node.matches(':hover,:focus-visible'), dt);
+      return arrangePiece(model, bounds(face), map.x, selected(node), hot, look);
+    });
+    const highlight = lines.some(({ node }) => node.classList.contains('is-near'));
+    for (const { thread, node, from, to } of lines) {
+      const near = node.classList.contains('is-near');
+      thread.place(anchors[from], anchors[to], near, highlight && !near);
     }
   }
   function displayTowns(r, look, dt) {
+    // Measure actual overflow. A short screen can need paging with only
+    // four towns, and additional shelves remain reachable at any count.
+    if (shelves) {
+      const clipped = entries.scrollHeight > entries.clientHeight + 1;
+      if (shelves.hidden === clipped) shelves.hidden = !clipped;
+    }
     const clip = entries.getBoundingClientRect();
     let first = 0,
       last = 0;
@@ -483,7 +301,7 @@ export function foreignTables(body, wood, draw) {
       model.position.set(x, y - h * 0.453 + size * 0.52 + hot * 2, 0);
       model.rotation.set(0.342 + 0.035 * look.y, -0.21 + 0.16 * look.x + hot * 0.53, 0);
     }
-    if (shelves) {
+    if (shelves && !shelves.hidden) {
       const label = shelves.querySelector('span');
       const text = 'Towns ' + first + '–' + last + ' of ' + towns.length;
       if (label.textContent !== text) label.textContent = text;
@@ -513,7 +331,7 @@ export function foreignTables(body, wood, draw) {
     camera.updateProjectionMatrix();
     const map = chart && bounds(chart);
     room.layout(page, map);
-    if (map) wheelLayout(map, look, dt);
+    if (map) displayRelations(map, look, dt);
     r.setScissorTest(false);
     r.autoClear = true;
     r.render(desk.scene, camera);

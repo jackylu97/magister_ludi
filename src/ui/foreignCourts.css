@@ -41,6 +41,11 @@
       border-radius: 0;
     }
   }
+  /* The desk needs space for the paper. The other views scroll within
+     their own panels so the controls stay in the window. */
+  & .dp-sheet:has(.fc-spread) {
+    min-height: 0;
+  }
   & .dp-sheet:has(.fc-spread) .dp-head {
     margin-bottom: 0;
   }
@@ -364,7 +369,7 @@
   & .fc-chart {
     background:
       var(--grain) center/400px,
-      radial-gradient(ellipse, #20498b, #101936 92%);
+      radial-gradient(ellipse, #273e46, #171c32 92%);
     background-blend-mode: soft-light;
     box-shadow:
       inset 0 0 0 5px #101730,
@@ -374,6 +379,7 @@
   }
   & .fc-key {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     padding: 1.65vh 0.5vw 0;
     gap: 0.3vw;
@@ -392,7 +398,7 @@
   }
   & .fc-key-item:hover,
   & .fc-key-item[aria-pressed='true'] {
-    color: var(--thread);
+    color: var(--thread, var(--fc-gold));
     border-color: currentColor;
     background: #11162e90;
   }
@@ -416,18 +422,6 @@
     flex: 1;
     margin: 2vh 2.1vw 0.5vh;
   }
-  & .fc-compass {
-    position: absolute;
-    top: 46%;
-    left: 50%;
-    height: 102%;
-    width: 100%;
-    transform: translate(-50%, -50%);
-    stroke: #ffc978;
-    opacity: 0.34;
-    fill: none;
-    pointer-events: none;
-  }
   & .fc-lines {
     position: absolute;
     inset: 0;
@@ -447,9 +441,7 @@
     opacity: 1;
     stroke-width: 4;
   }
-  & .fc-lines .is-muted {
-    opacity: 0.08;
-  }
+
   & .fc-pin {
     position: absolute;
     transform: translate(-50%, -50%);

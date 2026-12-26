@@ -57,7 +57,7 @@ import { type AllianceType, pactBetween, pactProposal } from '../sim/pacts';
 import { type PactActions, pactStatus } from './pactCard';
 import { metTowns } from './townSheet';
 import { defenderOf } from './courtRelations';
-import { type CourtPage, type Relation, shortName, relationsPage, townsPage, pactTable } from './foreignCourts';
+import { type CourtPage, type CourtFilter, shortName, relationsPage, townsPage, pactTable } from './foreignCourts';
 import { leaderBannerInk } from '../art/leaderBanners';
 import type { GameState } from '../sim/state';
 import { playerById } from '../sim/state';
@@ -1984,7 +1984,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
   let sidePanel: 'deals' | null = null;
   let page: CourtPage = 'trade';
   let focusCourt = options.getPlayerId();
-  let filter: Relation | null = null;
+  let filter: CourtFilter | null = null;
   let cityId: number | null = null;
   let listTowns = false;
   let editingPact = false;
@@ -3292,7 +3292,7 @@ export function createDiplomacyScreen(options: DiplomacyScreenOptions): Diplomac
     if (page !== 'trade') {
       body.append(page === 'relations'
         ? relationsPage(state, seat, focusCourt, filter,
-          id => { focusCourt = id; update('pin-' + id); },
+          id => { focusCourt = id; filter = null; update('pin-' + id); },
           kind => { filter = filter === kind ? null : kind; update('key-' + kind); },
           id => { page = 'trade'; choose(id); })
         : townsPage(state, seat, cityId, id => { cityId = id; update('town-' + id); },
