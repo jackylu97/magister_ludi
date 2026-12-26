@@ -78,6 +78,7 @@ The older questions are closed. The common faith and the first Scientific placeh
 ### What changed on 2026-12-26
 
 - **The Laurels** ("Gaining a great person grants culture equal to five turns of your culture.") and **The Dedication Games** ("Completing a wonder grants culture equal to five turns of your culture.") both pay two turns. They are Tier II cards that are already in the game, so the build must change the live rows. In the user's game, Cyrus took 18,300 culture from five great people with The Laurels.
+- **The Doctorate** (Tier III, "Gaining a great scholar grants culture equal to eight turns of your culture.") pays four turns. The last version said six. In the user's game, seven scholars paid about 65,000 culture with it and The Curia.
 
 ### Page comments of 2026-12-25
 
@@ -409,7 +410,7 @@ The four builds:
 | The Collected Works <!-- id:theCollectedWorks --> | III rare → IV rare | Your great scholars may act twice. | The same text. | It moves up a tier. In Tier III it sat beside two other scholar rares. |
 | The Maragha Observatory <!-- id:theMaraghaObservatory --> | IV rare | Your Academies pay twice their yields. | An Academy beside another Academy pays three times its yields. | A doubler for every Academy becomes a reward for where you place them. NEW SHAPE: a multiplier with a limit. |
 | The Printers' Charter <!-- id:thePrintersCharter --> | II uncommon | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for every two technologies you know. | Lower number. It keeps its job: charters. |
-| The Doctorate <!-- id:theDoctorate --> | III common | Gaining a great scholar grants culture equal to eight turns of your culture. | Gaining a great scholar grants culture equal to six turns of your culture. | Lower number. It keeps its job: scholars and academies. |
+| The Doctorate <!-- id:theDoctorate --> | III common | Gaining a great scholar grants culture equal to eight turns of your culture. | Gaining a great scholar grants culture equal to four turns of your culture. | Lower number. It keeps its job: scholars and academies. Your ruling, 2026-12-26: four turns. It was six in the last version. |
 
 ### Cuts (12)
 
