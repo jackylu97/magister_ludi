@@ -5806,3 +5806,16 @@ The user agreed to two of Claude's proposals ("#2 yes. #3 yes."), and added: *"a
 - Ruled 2026-12-26, the same answer: when an empire is attacked, only its friends and allies think less of the attacker. Other empires do not react.
 - Not built. The details wait for the talk with the user.
 - The mark for a celebrating town goes to Astra, who is doing a design pass in the same style.
+
+### A connected town is a town with your trading post (2026-12-26)
+
+The user, 2026-12-26: *"should it show an icon if the city _is_ connected or _is not_ connected. I think connected icons give the benefit of giving the player confidence that their cities are actually connected. We need to add logic for coastal cities: what if we just simplified the logic, cities with a trading post are connected? Maybe we can also re-use the post screen and some specific word choice to make these two game concepts equate?"* Then, on Claude's plan: *"I think the road home should keep today's effect - so maybe it should read: each town you found (not capture) is joined to your nearest town by road and gains a trading post. you can make placeholder label icon for now so i can see how it reads."*
+
+- Ruled: a connected town is one of your towns that holds your established trading post. Your capital always counts. Roads do not decide it any more, so a sea route connects a town too.
+- Ruled: a post at home takes the same 10 turns as a post abroad. The connection stays for good once the post is established. A captured town that already holds your established post is connected at once.
+- Ruled: The Road Home reads "Each town you found is joined to your nearest town by road and gains a trading post." Before: "Each town you found or capture is joined to your nearest town by road." The post is established at once (Claude's reading).
+- Ruled: the town label shows an icon when the town is connected, not when it is not. The icon is a placeholder until Astra draws it. A ring fills around it while the post is being established.
+- The words: "trading post" is the thing you have in a town, at home or abroad. "Connected" means one of your own towns that has one. The Posts tab on the Caravans screen lists your connected towns first and your posts abroad second.
+- The Pilgrim Roads still makes towns that follow your religion count as connected, for cards only.
+- Card texts that say "joined to your capital by road" say "connected" now.
+- Claude's readings: a war or a blockade stops the gold of a post, as before, but does not disconnect a town. The connection gold and the gold of a post at home are one line in the treasury, with the same total.
