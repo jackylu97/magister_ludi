@@ -130,7 +130,7 @@ describe('the words', () => {
     expect(ROUTE_KINDS.map((kind) => kind.label)).toEqual([
       'Richest',
       'Feeds a town',
-      'Paves a road',
+      'Connects a town',
       'Science and culture',
       'Foreign partners',
       'New posts',

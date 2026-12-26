@@ -925,23 +925,16 @@ export type CityScope =
    */
   | { test: 'ownersFaith'; keeps: boolean }
   /**
-   * The town is **joined to its empire's capital by road** — Empire-Building's
-   * contented provinces, and Movable Type's second helping of the same.
+   * The town is **connected**: it holds its owner's established trading post
+   * (the user's ruling of 2026-12-26). It is the list the gold ledger pays by
+   * (`connectedCities`, `routes.ts`), so the cards and the treasury agree. A
+   * route by land or by sea opens the post. Roads do not decide it.
    *
-   * The one scope in the union whose answer is a fact about the *board between*
-   * two towns rather than about a town, and it is answered by the fill the gold
-   * ledger already runs (`connectedCities`, `roads.ts`): a city centre is a
-   * junction, the fill crosses this empire's ground or nobody's, and the capital
-   * is what the others are joined *to*. So for a town other than the capital,
-   * "connected" means here exactly what it means in the treasury line, and a
-   * road cut by a rival's border stops paying both at once.
-   *
-   * **The capital always admits**, with or without a road (the user's ruling
-   * of 2026-12-19: "The capital should count as a connected town"). So a card
-   * that pays connected towns pays the capital, and a card that counts them
-   * counts it. The treasury line does not change: `connectedCities` still
-   * leaves the capital out, because the capital pays no connection gold. The
-   * capital is the true capital (`capitalCityOf`), never a second capital.
+   * **The capital always admits** (the user's ruling of 2026-12-19: "The capital
+   * should count as a connected town"). So a card that pays connected towns pays
+   * the capital, and a card that counts them counts it. `connectedCities` leaves
+   * the capital out, because the capital pays no connection gold. The capital is
+   * the true capital (`capitalCityOf`), never a second capital.
    */
   | { test: 'connected' }
   /**
@@ -959,13 +952,13 @@ export type CityScope =
    */
   | { test: 'publicWorksAtLeast'; atLeast: number }
   /**
-   * **A town that is not joined to its capital by road** (batch DT6, All Roads
-   * Lead to Rome). The capital is not admitted. A charge written on this scope
+   * **A town that is not connected** (batch DT6, All Roads Lead to Rome): it
+   * does not hold its owner's established trading post. The capital is not admitted. A charge written on this scope
    * must not reach a capital that costs nothing (reading 7 of
    * `docs/plans/doctrines-build-triage.md`). This is still not the plain
-   * opposite of `connected`: it asks the roads only, so a town The Pilgrim
-   * Roads counts as connected can be admitted here too. A seat with no capital
-   * has nothing to be joined to, so every town it holds is admitted.
+   * opposite of `connected`: it asks the trading posts only, so a town The
+   * Pilgrim Roads counts as connected can be admitted here too. A seat with no
+   * capital has no connected town, so every town it holds is admitted.
    */
   | { test: 'notConnected' }
   /**
@@ -2842,7 +2835,7 @@ export type CountKind =
   /**
    * **Towns this empire holds that a town scope admits**: The Land's Great
    * Work (towns of at least eight citizens), The Great Aqueducts (towns with an
-   * Aqueduct) and The Imperial Highways (towns joined to the capital by road),
+   * Aqueduct) and The Imperial Highways (connected towns),
    * Expansionist batch E2.
    *
    * The scope is the count's argument, `CardPaysEffect.admits`, and it is the
@@ -5801,11 +5794,8 @@ export type AmplifierTarget =
    * "+10% gold from those connections" are one card's two dials on one figure,
    * and Nanaivandak carries both on one row.
    *
-   * It is an amplifier rather than a `CountKind` for a discipline reason worth
-   * stating: `trade.ts` reads *this* module and may not be read back, so a count
-   * that asked `connectedCities` would have had to grow a second flood fill in
-   * `statecraft.ts` — and two answers to "which of my towns are joined" is
-   * exactly the drift rule 5 exists to prevent.
+   * It reaches the connection gold only. The gold of a trading post is on the
+   * same treasury line since 2026-12-26 and is not raised.
    */
   | 'connectionYields'
   /**
@@ -6180,12 +6170,11 @@ export type WindfallOccasion =
    */
   | 'census'
   /**
-   * **A town was joined to its owner's capital by road for the first time**
-   * (Expansionist batch E2): The Opening of the Roads. Paid by the
+   * **A town became connected for the first time** (Expansionist batch E2): The Opening of the Roads. Paid by the
    * `roadJoinings` phase (`roadJoinings.ts`) with the town's `population`. The
    * town keeps a list of the empires it has paid this for
    * (`City.joinedBy`), so each owner is paid once for each town, and a town
-   * that loses its road and is joined again pays nothing more. Food and
+   * that is lost and taken back pays nothing more. Food and
    * production land in the town.
    */
   | 'joinedToCapital'
@@ -6443,8 +6432,6 @@ export type OccasionMeasure =
 
 /** What a rider adds on top of the occasion's own payout. */
 export interface WindfallGrantSpec {
-  /** Reuse the founding road when another town joins the empire. */
-  roads?: true;
   experienceAllMilitary?: number;
   /** Retirement retains the value of ranks earned by the unit. */
   lastingTownYieldsPerRank?: Partial<Record<CityYieldKey, number>>;
@@ -8325,7 +8312,7 @@ export type CityRuleId =
   /**
    * **A town the rule's scope admits holds the rule's building, for what the
    * building does** (Expansionist batch E12, The Cura Aquarum: an Aqueduct in
-   * every town joined to the capital by road). The row names the building
+   * every connected town). The row names the building
    * (`CardRuleEffect.building`) and the towns (`CardRuleEffect.scope`).
    *
    * Read in one place, `cardHeldBuildings` (`statecraft/evaluator.ts`), which
@@ -8752,6 +8739,14 @@ interface CardFoundingRiderEffect {
    * the same field.
    */
   roads?: boolean;
+  /**
+   * **The new town starts with your trading post, already established** (The Road
+   * Home, the user's ruling of 2026-12-26). So the town is connected from the turn
+   * it is founded, whether or not a road could be laid. `foundCityAt` writes it
+   * through `writeEstablishedPost` (`posts.ts`), which pays the moment a post is
+   * established.
+   */
+  tradingPost?: true;
   /**
    * Only the first N cities. Absent means all of them.
    *

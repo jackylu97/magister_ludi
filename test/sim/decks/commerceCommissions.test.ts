@@ -203,7 +203,8 @@ describe('the third post writer', () => {
     expect(writeEstablishedPost(state, bors, 0)).toBe(true);
     expect(bors.posts).toEqual([
       { by: 2, since: state.turn },
-      { by: 0, since: state.turn - TERM },
+      // One turn older than the term, so the end of this turn does not pay it again.
+      { by: 0, since: state.turn - TERM - 1 },
     ]);
   });
 

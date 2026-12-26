@@ -13,13 +13,17 @@ import { tileIndex } from '../../src/sim/map';
 import { VISIBLE } from '../../src/sim/visibility';
 import { chartTowns } from '../../src/ui/caravanChart';
 import { createPostWatcher, postEstablishedText } from '../../src/ui/notifications';
-import { postReading } from '../../src/ui/tradeLines';
+import { explainEmpireGold } from '../../src/sim/empireGold';
+import { connectionReading, connectionWords, postReading } from '../../src/ui/tradeLines';
 import {
   ROUTE_KINDS,
   candidatePostWords,
   chartScene,
+  connectedGoldAtSize,
+  connectedTownRows,
   postGoldAtSize,
   postRows,
+  postsTally,
   routeCandidates,
   runningPostWords,
   tradeContext,
@@ -105,10 +109,23 @@ describe('the sentence about posts under a route', () => {
   });
 });
 
+describe('a route that connects one of the seat’s own towns', () => {
+  it('says so in place of the post, and never for the capital', () => {
+    const { state, home, near, abroad } = world();
+    const term = `${RULES.trade.postEstablishTurns} turns`;
+    expect(candidatePostWords(state, 0, home, near)).toBe(
+      `Connects ${near.name} in ${term}. Opens a post in ${home.name}, established in ${term}.`,
+    );
+    near.posts = [{ by: 0, since: established(state) + 3 }];
+    abroad.posts = [{ by: 0, since: established(state) }];
+    expect(candidatePostWords(state, 0, near, abroad)).toBe(`${near.name} is connected in 3 turns.`);
+  });
+});
+
 describe('the New posts list', () => {
   it('is the sixth kind, and lists only routes to a town with no post of the seat', () => {
     const { state, home, near, abroad } = world();
-    expect(ROUTE_KINDS.map((kind) => kind.id)).toEqual(['richest', 'feeds', 'paves', 'learning', 'partners', 'posts']);
+    expect(ROUTE_KINDS.map((kind) => kind.id)).toEqual(['richest', 'feeds', 'connects', 'learning', 'partners', 'posts']);
     const before = routeCandidates(tradeContext(state, 0), 'posts', home.id);
     expect(before.map((entry) => entry.row.to.id).sort()).toEqual([near.id, abroad.id].sort());
     // The larger town's post pays more, so it leads.
@@ -123,16 +140,58 @@ describe('the New posts list', () => {
 });
 
 describe('the Posts tab and the chart mark', () => {
-  it('lists every town with a post: established first, then the soonest to come', () => {
+  it('lists the posts abroad, with none of the seat’s own towns', () => {
     const { state, home, near, abroad } = world();
+    const other = foundCityAt(state, 1, at(state, 20, 4));
     near.posts = [{ by: 0, since: established(state) + 7 }];
-    home.posts = [{ by: 0, since: established(state) + 2 }];
-    abroad.posts = [{ by: 0, since: established(state) }, { by: 1, since: established(state) }];
+    home.posts = [{ by: 0, since: established(state) }];
+    other.posts = [{ by: 0, since: established(state) + 2 }];
+    abroad.posts = [{ by: 1, since: established(state) }, { by: 0, since: established(state) }];
     const rows = postRows(state, 0);
-    expect(rows.map((row) => row.city.id)).toEqual([abroad.id, home.id, near.id]);
-    expect(rows[0]!.mine).toBe(false);
+    expect(rows.map((row) => row.city.id)).toEqual([abroad.id, other.id]);
     expect(rows[0]!.goldTitle).toContain('Trading post +1 gold');
     expect(rows[1]!.goldTitle).toBeNull();
+  });
+
+  it('lists the seat’s own towns: the capital, connected, being connected, not connected', () => {
+    const { state, home, near } = world();
+    const third = foundCityAt(state, 0, at(state, 3, 9));
+    const fourth = foundCityAt(state, 0, at(state, 9, 9));
+    near.population = 4;
+    third.posts = [{ by: 0, since: established(state) + 7 }];
+    fourth.posts = [{ by: 0, since: established(state) }];
+    const read = () => connectedTownRows(state, 0).map((row) => [row.city.id, row.status]);
+    expect(read()).toEqual([
+      [home.id, 'connected'],
+      [fourth.id, 'connected'],
+      [third.id, 'connecting'],
+      [near.id, 'apart'],
+    ]);
+    // A capital with no trading post is connected and pays nothing.
+    expect(connectedTownRows(state, 0)[0]).toMatchObject({ capital: true, post: null, gold: 0 });
+    // A town that is not connected says what it would pay.
+    expect(connectedTownRows(state, 0)[3]!.gold).toBe(connectedGoldAtSize(near));
+    // The figures of the connected towns are the treasury's own line.
+    const line = explainEmpireGold(state, 0).find((one) => one.source.startsWith('Connected towns'))!;
+    const paid = connectedTownRows(state, 0).filter((row) => row.status === 'connected');
+    expect(paid.reduce((sum, row) => sum + row.gold, 0)).toBe(line.gold);
+    expect(postsTally(state, 0, explainEmpireGold(state, 0))).toEqual({
+      connected: 2, connecting: 1, abroad: 0, gold: line.gold,
+    });
+  });
+
+  it('says how one of the seat’s own towns stands, and nothing about another seat’s', () => {
+    const { state, home, near, abroad } = world();
+    const words = (city: City) => connectionWords(connectionReading(state, city, 0)!);
+    expect(connectionReading(state, abroad, 0)).toBeNull();
+    expect(words(home)).toBe('Connected');
+    expect(words(near)).toBe('Not connected');
+    near.posts = [{ by: 0, since: established(state) + 4 }];
+    expect(words(near)).toBe('Connected in 4 turns');
+    near.posts = [{ by: 0, since: established(state) + 1 }];
+    expect(words(near)).toBe('Connected in 1 turn');
+    near.posts = [{ by: 0, since: established(state) }];
+    expect(words(near)).toBe('Connected');
   });
 
   it('marks a town on the chart with its post, and says so in its name', () => {
@@ -161,10 +220,23 @@ describe('the notice of an established post', () => {
 
     state.turn += 1;
     const news = watcher.poll(state, 0);
-    expect(news).toEqual([{ cityId: abroad.id, town: abroad.name, gold: postGoldAtSize(abroad) }]);
+    expect(news).toEqual([{ cityId: abroad.id, town: abroad.name, gold: postGoldAtSize(abroad), connects: false }]);
     expect(watcher.poll(state, 0)).toEqual([]);
     expect(postEstablishedText(news[0]!.town, news[0]!.gold)).toBe(
       `Your trading post in ${abroad.name} is established. It pays +${postGoldAtSize(abroad)} gold a turn. You can move its caravan and keep the post.`,
+    );
+  });
+
+  it('says that one of the seat’s own towns is connected', () => {
+    const { state, near } = world();
+    const watcher = createPostWatcher();
+    near.posts = [{ by: 0, since: established(state) + 1 }];
+    watcher.baseline(state, 0);
+    state.turn += 1;
+    const [news] = watcher.poll(state, 0);
+    expect(news!.connects).toBe(true);
+    expect(postEstablishedText(news!.town, news!.gold, news!.connects)).toMatch(
+      new RegExp(`^${near.name} is connected: your trading post there is established\\.`),
     );
   });
 });

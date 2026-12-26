@@ -58,7 +58,7 @@ import {
   valueOfYields,
   voiceWeight,
 } from '../../src/ai/prices';
-import { explainRoutePay } from '../../src/ai/routes';
+import { explainRoutePay, routeOutlook } from '../../src/ai/routes';
 import { type Want, purseOf } from '../../src/ai/wants';
 import aiJson from '../../data/ai.json';
 
@@ -68,7 +68,7 @@ import { applyCommand } from '../../src/sim/commands';
 import { openDeal } from '../../src/sim/deals';
 import { type GameMap, type Tile, createMap, getTileAt, tileIndex } from '../../src/sim/map';
 import { explainRouteSenderYield, explainRouteYield, foldRouteYield } from '../../src/sim/routeYields';
-import { startRouteAt } from '../../src/sim/trade';
+import { routeStartable, startRouteAt } from '../../src/sim/trade';
 import { RULES } from '../../src/sim/rulesData';
 import {
   type City,
@@ -1076,5 +1076,34 @@ describe('The Grand Canal (batch DT18)', () => {
     seat(state, 0).statecraft.doctrines.push('theLawsOfLordShang' as never);
     bumpRevision(state);
     expect(scoreEffects(CANAL, quiet(state, player))).toBe(0);
+  });
+});
+
+describe('a route that connects a town', () => {
+  const offerOf = (state: GameState) => {
+    const player = state.players[0]!;
+    return routeOutlook(state, player, valueContext(state, player)).open!;
+  };
+  const said = (state: GameState): string => JSON.stringify(offerOf(state).pay);
+
+  it('is credited with the connection, by land or by sea, until the post is opened', () => {
+    for (const mode of ['land', 'sea'] as const) {
+      const { state, towns } = board([4, 6]);
+      if (mode === 'sea') {
+        state.players[0]!.techsResearched.push('sailing');
+        for (const tile of state.map.tiles) {
+          if (!towns.some((city) => city.col === tile.col && city.row === tile.row)) tile.terrain = 'coast';
+        }
+      }
+      towns[0]!.buildings.push('market');
+      bumpRevision(state);
+      expect(routeStartable(state, 0, towns[0]!.id, towns[1]!.id, mode)).toBeNull();
+      expect(offerOf(state).mode, mode).toBe(mode);
+      expect(said(state), mode).toContain(`its trading post would connect ${towns[1]!.name}`);
+      // A route that is opening the post already has the credit.
+      towns[1]!.posts = [{ by: 0, since: state.turn }];
+      bumpRevision(state);
+      expect(said(state), mode).not.toContain('would connect');
+    }
   });
 });

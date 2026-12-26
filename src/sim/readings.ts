@@ -161,6 +161,7 @@
  */
 
 import type { City, GameState } from './state';
+import { connectedCities, connectingCities } from './routes';
 import { type BuildingId, buildingDef } from './buildingData';
 import {
   emptyCityYields,
@@ -170,7 +171,6 @@ import {
 } from './cities';
 import { getTileAt, tileIndex } from './map';
 import { type Cell, withFieldsHeld } from './pathfind';
-import { connectedCities } from './roads';
 import { type MeterId, type MeterStanding, explainAuthority, explainHappiness, meterStanding } from './meters';
 import { explainRoutePrice } from './purchase';
 import { RULES } from './rulesData';
@@ -635,10 +635,13 @@ export interface RouteNetwork {
    * membership only, so its order never decides anything.
    */
   paving: ReadonlySet<number>;
-  /** The towns joined to the capital by road today, in `state.cities` order. */
-  joined: readonly number[];
-  /** The towns joined once every running land route has laid its road. Includes `joined`. */
-  joinedWhenLaid: readonly number[];
+  /** The connected towns, less the capital, in `state.cities` order (`connectedCities`). */
+  connected: readonly number[];
+  /**
+   * The towns a running route is connecting: the trading post there is not
+   * established yet (`connectingCities`). None of them is in `connected`.
+   */
+  connecting: readonly number[];
 }
 
 /**
@@ -650,18 +653,14 @@ export interface RouteNetwork {
  * recommendation for 'paves a road' doesn't recommend a road that will be
  * paved by an existing route."* This reading is the half of that rule the
  * screen cannot work out alone: the hexes each running land route has still to
- * pave (`paving`), and which towns will reach the capital once those hexes are
- * roads (`joinedWhenLaid`). The rule itself is a reading too. No road is laid
- * and no outcome changes.
+ * pave (`paving`). The same thought covers the connected towns: a town whose
+ * trading post a running route is establishing needs no second route
+ * (`connecting`). No road is laid and no outcome changes.
  *
  * A running route keeps no path of its own between legs, so each one is walked
  * again here: `routeLegPath` from the origin's gates with the roster's caravan
  * (`caravanProbeFor`), the same search the send and the shuttle use. That is
  * one search for each running route, at most one for each route slot.
- *
- * `joinedWhenLaid` is `connectedCities` with the paving hexes counted as road,
- * so the fill's own rules hold: never through another seat's ground, a town
- * is a junction.
  */
 export function readRouteNetwork(state: GameState, playerId: number): RouteNetwork {
   return slateMemo(state, 'revision', 'routeNetwork', String(playerId), () =>
@@ -697,8 +696,8 @@ function routeNetwork(state: GameState, playerId: number): RouteNetwork {
   return {
     legs,
     paving,
-    joined: connectedCities(state, playerId).map((entry) => entry.city.id),
-    joinedWhenLaid: connectedCities(state, playerId, paving).map((entry) => entry.city.id),
+    connected: connectedCities(state, playerId).map((entry) => entry.city.id),
+    connecting: connectingCities(state, playerId).map((city) => city.id),
   };
 }
 

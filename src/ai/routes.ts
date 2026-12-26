@@ -45,14 +45,13 @@
  * the richest few is legal, and a bound on compute otherwise — the audit's one
  * honest kind of cap.
  *
- * **The road is the half `routeYields.ts` does not answer.** A caravan paves
- * every hex it rests on (`layRoadUnder`, `roads.ts`), so a land leg to a town
- * the capital's roads do not yet reach very likely joins it — and a joined town
- * pays its empire gold every turn for ever through `explainEmpireGold`'s
- * connections line. That is a standing income the flat weight was partly
- * standing in for, and an offer's `pay` carries it as a term of its own
- * (`roadTerm`). Without it the honest price stopped this bot sending caravans
- * at all; see the batch's measurement.
+ * **The connection is the half `routeYields.ts` does not answer.** A route, by
+ * land or by sea, opens this empire's trading post at each of its ends, and a
+ * town that holds that post is connected (the ruling of 2026-12-26). A connected
+ * town pays its empire gold every turn for ever through `explainEmpireGold`. That
+ * is a standing income the flat weight was partly standing in for, and an
+ * offer's `pay` carries it as a term of its own (`connectionTerm`). Without it the
+ * honest price stopped this bot sending caravans at all; see the batch's measurement.
  *
  * Hoisted once per sitting onto `ValueContext.routes` (the batch-6 bargain): a
  * per-candidate reading would be an empire sweep and a pathfind for every row of
@@ -68,12 +67,12 @@ import {
 import { explainYields } from './prices';
 
 import { BUILDING_IDS, buildingDef } from '../sim/buildingData';
-import { connectedCities } from '../sim/roads';
 import {
   explainRouteOwnerYieldBetween,
   foldRouteYield,
   routeIsInternational,
 } from '../sim/routeYields';
+import { postSince } from '../sim/routes';
 import { type City, type GameState, type Player, capitalCityOf } from '../sim/state';
 import {
   type RouteMode,
@@ -245,9 +244,9 @@ export function routeOutlook(state: GameState, player: Player, ctx: ValueContext
   if (pairs.length === 0) return outlook;
 
   const probes = Math.max(1, ctx.ai.search.routeGateProbes);
-  const roads = roadReading(state, player);
+  const unposted = unpostedTowns(state, player);
   if (!bound) {
-    outlook.open = firstLegal(state, player.id, pairs, probes, ctx, roads);
+    outlook.open = firstLegal(state, player.id, pairs, probes, ctx, unposted);
     // While a slot is free the two readings are the same board asked the same
     // question, so the hypothetical is not built at all.
     outlook.next = outlook.open;
@@ -255,9 +254,9 @@ export function routeOutlook(state: GameState, player: Player, ctx: ValueContext
   }
   // The Grand Canal: a full empire may still start the first domestic route of a town.
   const uncounted = pairs.filter((pair) => routeSlotOpen(state, player.id, pair.from, pair.to));
-  if (uncounted.length > 0) outlook.open = firstLegal(state, player.id, uncounted, probes, ctx, roads);
+  if (uncounted.length > 0) outlook.open = firstLegal(state, player.id, uncounted, probes, ctx, unposted);
   const spare = withSpareSlot(state, player.id);
-  outlook.next = spare === null ? null : firstLegal(spare, player.id, pairs, probes, ctx, roads);
+  outlook.next = spare === null ? null : firstLegal(spare, player.id, pairs, probes, ctx, unposted);
   return outlook;
 }
 
@@ -308,7 +307,7 @@ function firstLegal(
   pairs: readonly { from: City; to: City; pay: Appraisal }[],
   probes: number,
   ctx: ValueContext,
-  roads: RoadReading,
+  unposted: ReadonlySet<number>,
 ): RouteOffer | null {
   let asked = 0;
   for (const pair of pairs) {
@@ -323,9 +322,9 @@ function firstLegal(
     // offer must say so, or the want book ranks a route by a figure the
     // simulation would not bank.
     const paid = mode === 'land' ? pair.pay : explainRoutePay(state, pair.from, pair.to, ctx, mode);
-    const road = roadTerm(pair.to, mode, ctx, roads);
+    const connection = connectionTerm([pair.from, pair.to], ctx, unposted);
     const envoy = mode === 'land' || pair.to.ownerId === playerId ? null : envoyTerm(state, ctx, pair.to);
-    const more = [road, envoy].filter((term): term is ValueTerm => term !== null);
+    const more = [connection, envoy].filter((term): term is ValueTerm => term !== null);
     const pay = more.length === 0 ? paid : appraise([nest('what it pays', paid), ...more]);
     return { from: pair.from, to: pair.to, mode, pay };
   }
@@ -333,50 +332,46 @@ function firstLegal(
 }
 
 /**
- * **The road a land route wears into the ground**, as a term — the half of a
- * caravan's worth `routeYields.ts` does not answer, because it is not what the
- * route *pays*, it is what the road under it does.
+ * **The towns a route would connect**, as a term: the half of a caravan's worth
+ * `routeYields.ts` does not answer, because it is not what the route *pays*.
  *
- * A caravan paves every hex it rests on (`layRoadUnder`, `roads.ts`), so a land
- * leg to a town of this empire's that the capital's road network does not yet
- * reach is very likely to **join** it — and a joined town pays its empire
- * `floor(pop ÷ connectionPerPop)` gold a turn for ever, through
- * `explainEmpireGold`'s connections line. That is a standing income the flat
- * `weights.trader` guess was, in part, standing in for.
+ * A route opens this empire's trading post at both of its ends, by land or by
+ * sea. A town of this empire's that holds the post is connected, and pays
+ * `floor(pop ÷ connectionPerPop)` gold a turn for ever through
+ * `explainEmpireGold`. So each end that would get its first post is credited with
+ * that gold.
  *
- * Two stated crudenesses, both conservative: only the **destination** is
- * credited (a leg may join the origin too), and the join is assumed rather than
- * pathfound (the leg may end a hex short of a link, and a road already half-laid
- * may join the town before the caravan ever sets out).
+ * Two stated simplifications: the turns until the post is established are not
+ * discounted, and the gold the post itself pays is left out.
  */
-function roadTerm(
-  to: City,
-  mode: RouteMode,
+function connectionTerm(
+  ends: readonly City[],
   ctx: ValueContext,
-  roads: RoadReading,
+  unposted: ReadonlySet<number>,
 ): ValueTerm | null {
-  if (mode !== 'land') return null;
-  if (to.ownerId !== ctx.playerId) return null;
-  if (roads.capital === to.id || roads.joined.has(to.id)) return null;
-  const gold = Math.floor(to.population / Math.max(1, TRADE.connectionPerPop));
+  const towns = ends.filter((city) => unposted.has(city.id));
+  let gold = 0;
+  for (const city of towns) gold += Math.floor(city.population / Math.max(1, TRADE.connectionPerPop));
   if (gold <= 0) return null;
   return nest(
-    `the road it wears would join ${to.name} to the capital — ${gold} gold a turn`,
+    `its trading post would connect ${towns.map((city) => city.name).join(' and ')}: ${gold} gold a turn`,
     explainYields({ gold }, ctx),
   );
 }
 
-/** Which towns the capital's roads already reach, read once per sitting. */
-interface RoadReading {
-  capital: number | null;
-  joined: Set<number>;
-}
-
-function roadReading(state: GameState, player: Player): RoadReading {
+/**
+ * This empire's towns, less the capital, with no trading post of its own, read
+ * once per sitting. A town whose post a running route is already opening has a
+ * record (`postSince`), so it is not in the set.
+ */
+function unpostedTowns(state: GameState, player: Player): ReadonlySet<number> {
   const capital = capitalCityOf(state, player.id);
-  const joined = new Set<number>();
-  for (const entry of connectedCities(state, player.id)) joined.add(entry.city.id);
-  return { capital: capital?.id ?? null, joined };
+  const ids = new Set<number>();
+  for (const city of state.cities) {
+    if (city.ownerId !== player.id || city.id === capital?.id) continue;
+    if (postSince(city, player.id) === undefined) ids.add(city.id);
+  }
+  return ids;
 }
 
 /**

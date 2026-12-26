@@ -50,7 +50,7 @@ import type { Family } from './greatPeopleData';
 import { tileIndex } from './map';
 import type { Occasion } from './occasions';
 import { landRegions } from './resources';
-import { connectedCities } from './roads';
+import { connectedCities } from './routes';
 import type { RenownGrant } from './renown';
 import { settleRenownWindfall } from './renown';
 import { cardAmplifier } from './statecraft/evaluator';
@@ -264,11 +264,10 @@ function standingHolds(state: GameState, playerId: number, id: TriumphId): boole
     case 'cityCount':
       return citiesOf(state, playerId).length >= when.count;
     case 'citiesConnected':
-      // The treasury's own reading of the roads (`connectedCities`), so the
-      // town that pays a connection's coin and the town that earns The Long
-      // Road are one answer. The capital is what the others are joined *to* and
-      // is never in the list, which is why "two cities joined" is a count of
-      // one — see the reading's own docblock.
+      // The treasury's own list (`connectedCities`), so the town that pays
+      // connection gold and the town that earns The Long Road are one answer.
+      // The capital is always connected and is never in the list, so the count
+      // is of the other towns.
       return connectedCities(state, playerId).length >= when.count;
     case 'luxuriesImproved': {
       // *Improved*, not merely held: a luxury a city stands on pays the empire

@@ -1959,8 +1959,8 @@
     "text": "new cities are joined to your nearest city by road"
    },
    {
-    "raw": "capturing a city connects that town to your nearest other town by road",
-    "text": "capturing a city connects that town to your nearest other town by road"
+    "raw": "new cities start with your trading post, so they are [[concept:connected|connected]] at once",
+    "text": "new cities start with your trading post, so they are connected at once"
    }
   ],
   "theWoodlandBands": [

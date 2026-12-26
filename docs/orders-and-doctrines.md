@@ -208,7 +208,7 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Cursus Honorum | Dominion | I | tier 1 | Your Order hands hold a fourth card: a commission of your tier, if one is left. |
 | The Laws of Lord Shang | Dominion | II | tier 2 | While a town builds a military unit, its surplus food goes into the unit instead of into growth. |
 | The Plunder Economy | Dominion | II | tier 2 | Pillaging a hex yields production equal to 50% of your unit's strength in every city. Your units lose 4 strength when attacking cities. |
-| The Consular Roads | Dominion | II | tier 2 | Cities connected to your capital by road and holding a garrison gain +5 science and +5 culture, and are pacified at once. |
+| The Consular Roads | Dominion | II | tier 2 | Connected cities holding a garrison gain +5 science and +5 culture, and are pacified at once. |
 | The Magistri Militum | Dominion | II | tier 2 | Fulfilling a commission lets you choose a great general. |
 | The Akritai | Dominion | II | tier 2 | Your units within one hex of your town count as its garrison for your cards. |
 | The Universal Monarchy | Dominion | III | tier 3 | Towns you capture cost no authority, including those you already hold. Towns you found from now on cost twice as much authority. |
@@ -433,7 +433,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Sweet Water | 0 | ● | S | Tiles beside a river or lake gain +1 food. |
 | The Seed Grain | 0 | ◆ | S | Towns you found start with one extra citizen. |
 | The Rope Stretchers | 0 | ● | P | Each town gains +1 science for every three improved tiles in its borders. |
-| The Road Home | 0 | ● | S | Each town you found or capture is joined to your nearest town by road. |
+| The Road Home | 0 | ● | S | Each town you found is joined to your nearest town by road and gains a trading post. |
 | The Woodland Bands | 0 | ● | S | Your units ignore the movement cost of forest, jungle and hills. |
 | The Founding Furrow | 0 | ● | S | Founding or capturing a town grants culture equal to five times the number of towns you hold. |
 | The Horrea | 0 | ◆ | P | Each Granary you hold gives +1 authority. |
@@ -464,7 +464,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Watercourses | 2 | ◆ | S | Irrigated farms gain +2 production. |
 | The Highlands | 2 | ● | S | Mines and quarries on hills gain +2 science and +1 production. |
 | The Coast | 2 | ● | S | Worked fishing boats gain +3 food and +3 culture. |
-| Provincial Councils | 2 | ● | S | Towns joined to your capital by road cost 1 less authority. |
+| Provincial Councils | 2 | ● | S | Connected towns cost 1 less authority. |
 | The Grain Dole | 2 | ● | S | Towns of 10 or more citizens gain +4 happiness. |
 | The Waterworks | 2 | ● | S | Aqueducts give +3 happiness. |
 | The Breadbasket | 2 | ◆ | S | A town told to stop growing adds its food surplus to its production. |
@@ -493,7 +493,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Age of Improvement | 4 | ○ | E | The bonuses your cards give to improved tiles are doubled. This includes Doctrines, wonders and great people. |
 | The Mountain Terraces | 3 | ◆ | S | Your towns may work the mountains in their borders. A worked mountain yields 4 science and 2 production. |
 | The Sovereign Writ | 3 | ○ | S | Spare authority's bonus has no ceiling. |
-| The Imperial Roads | 3 | ○ | S | Towns joined to your capital by road cost no authority. |
+| The Imperial Roads | 3 | ○ | S | Connected towns cost no authority. |
 | The Capitolia | 3 | ● | P | Each empire building you hold gives each of your towns +1 culture. |
 | The General Levy | 3 | ◆ | S | Your towns may spend a citizen to raise a melee unit. At war, they may do it every 2 turns. |
 | The Thousand Villages | 3 | ● | P | +1 culture for every two citizens in your empire. |

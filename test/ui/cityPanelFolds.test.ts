@@ -229,7 +229,7 @@ describe('the summary each shut row prints', () => {
     expect(rowsOf(g.state, city).find((row) => row.id === 'faith')?.summary).toBe('needs faith');
   });
 
-  it('says a trading post, and draws no row for the levy, which can wait without hiding', () => {
+  it('says that the town is connected, and draws no row for the levy, which can wait without hiding', () => {
     const { g, city } = bench();
     city.population = 6;
     city.tradingPost = true;
@@ -237,7 +237,7 @@ describe('the summary each shut row prints', () => {
     seat(g, 'levyOfTheLand');
     const said = (): Record<string, string> =>
       Object.fromEntries(rowsOf(g.state, city).map((row) => [row.id, row.summary]));
-    expect(said()).toEqual({ routes: 'trading post' });
+    expect(said()).toEqual({ routes: 'connected' });
     // The levy's buttons read the model: one line open now, and after a levy
     // the town waits, and every button stays with its reason.
     expect(levyMenuModel(g.state, 0, city)!.lines.map((line) => line.blocked)).toEqual([null]);
@@ -251,7 +251,7 @@ describe('the summary each shut row prints', () => {
     const after = levyMenuModel(g.state, 0, city)!;
     expect(after.disabled).toBe(true);
     expect(after.lines[0]!.blocked).not.toBeNull();
-    expect(said()).toEqual({ routes: 'trading post' });
+    expect(said()).toEqual({ routes: 'connected' });
   });
 
   it('opens the Faith row on the rite kept, and folds rites that cannot be started behind one line', () => {
@@ -266,7 +266,7 @@ describe('the summary each shut row prints', () => {
   });
 
   it('writes no number inside a sentence: a summary is a figure, or a figure and a word or two', () => {
-    for (const summary of ['1', 'a rite, 9 turns', '2 ready', 'waiting', 'needs faith', 'trading post']) {
+    for (const summary of ['1', 'a rite, 9 turns', '2 ready', 'waiting', 'needs faith', 'connected', 'not connected', 'connected in 4 turns']) {
       expect(summary.split(' ').length).toBeLessThanOrEqual(4);
     }
     // The figures are drawn in the tabular mono, the words in the row's face.
@@ -563,10 +563,10 @@ describe('the third step: the user’s comments on the second step', () => {
     expect(confirm).toContain('if (line.rites === undefined) {');
   });
 
-  it('lays the Trade routes row out as a table: the post, the count and All routes on one line, a row a route', () => {
+  it('lays the Trade routes row out as a table: the connection, the count and All routes on one line, a row a route', () => {
     // "this formatting is awkward 'trading post'" and "lets fix the formatting here".
     const routes = braceBody(PANEL, 'function renderRoutes(');
-    expect(routes).toContain("const post = itemChip('Trading post', 'is-post');");
+    expect(routes).toContain('const chip = itemChip(connectionWords(reading), `is-post is-${reading.status}`);');
     expect(routes).toContain(
       "head.append(element('span', 'city-routes-count', routeSlotsLineOf(state, localPlayerId())));",
     );

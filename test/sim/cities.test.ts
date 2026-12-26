@@ -121,7 +121,7 @@ import { UNIT_TYPE_IDS, unitDef } from '../../src/sim/unitData';
 import { resetVisibility } from '../../src/sim/visibility';
 import { roundYield } from '../../src/sim/yieldFormat';
 import { readCity, readEmpire } from '../../src/sim/readings';
-import { connectedCityIds } from '../../src/sim/roads';
+import { connectedCityIds } from '../../src/sim/routes';
 import { slateMemo } from '../../src/sim/slate';
 import { garrisonedUnitIds } from '../../src/sim/statecraft/evaluator';
 import { createGame, newGame } from './newGameHelpers';
@@ -4270,7 +4270,7 @@ describe('the empire stage', () => {
         head === 'Building maintenance' ||
         head.startsWith('Tribute');
       if (bill) expect(line.kind, line.source).toBe('bill');
-      else if (head === 'City connections') expect(line.kind, line.source).toBe('income');
+      else if (head === 'Connected towns' || head === 'Trading posts abroad') expect(line.kind, line.source).toBe('income');
     }
   });
 

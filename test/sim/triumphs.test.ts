@@ -19,6 +19,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { writeEstablishedPost } from '../../src/sim/posts';
 import { foundCityAt, realiseItem } from '../../src/sim/cities';
 import { applyCommand } from '../../src/sim/commands';
 import { claimDiscoveryAt } from '../../src/sim/discoveries';
@@ -108,7 +109,7 @@ describe('the table', () => {
     expect(TRIUMPH_IDS).toHaveLength(18);
     const deferred = TRIUMPH_IDS.filter((id) => triumphDef(id).deferred !== undefined);
     // **One** waits now (batch E4a): The First Keel is announced at
-    // `realiseItem` and The Long Road is a standing count of the roads the
+    // `realiseItem` and The Long Road is a standing count of the towns the
     // treasury's ledger already reads, so all that is left is the verse for a
     // fallen soldier — which waits on combat remembering the exchange, Epic
     // Poetry's own deferred half.
@@ -281,12 +282,12 @@ describe('the standing counts', () => {
     expect(count(g.state, 0, 'greatCity')).toBe(1);
   });
 
-  it('claims The Long Road the turn two towns are joined, and never again', () => {
+  it('claims The Long Road the turn a second town is connected, and never again', () => {
     // Written as an occasion and swept as a count since batch E4a: a connection
-    // is a fact about the board — roads laid, borders moved, a town changing
-    // hands — and `connectedCities` is the very reading the treasury's ledger
-    // counts its coin from, so the road that pays gold and the road that earns
-    // this are one answer.
+    // is a fact about dates: a town holds this empire's established trading post.
+    // `connectedCities` is the reading the treasury's ledger counts its gold
+    // from, so the town that pays gold and the town that earns this are one
+    // answer.
     const g = game();
     const first = found(g.state, 0);
     keepTheRites(g.state);
@@ -294,14 +295,19 @@ describe('the standing counts', () => {
     expect(second).toBeDefined();
     awardCountTriumphs(g.state, 0);
     expect(count(g.state, 0, 'longRoad')).toBe(0);
-    // Pave every hex between them, both ends included, and the two are joined.
+    // A road between them does not connect the town.
     for (let col = first.col; col <= second.col; col++) {
       getTileAt(g.state.map, col, first.row)!.road = 0;
     }
     bumpRevision(g.state);
     awardCountTriumphs(g.state, 0);
+    expect(count(g.state, 0, 'longRoad')).toBe(0);
+    // The trading post does.
+    writeEstablishedPost(g.state, second, 0);
+    bumpRevision(g.state);
+    awardCountTriumphs(g.state, 0);
     expect(count(g.state, 0, 'longRoad')).toBe(1);
-    // `once`, so a third town joined pays nothing more.
+    // `once`, so a third connected town pays nothing more.
     awardCountTriumphs(g.state, 0);
     expect(count(g.state, 0, 'longRoad')).toBe(1);
   });

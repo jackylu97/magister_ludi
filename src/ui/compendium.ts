@@ -3245,7 +3245,7 @@ function tradeEntries(): CompendiumEntry[] {
           text: `Each food, culture or science building in the origin city is worth a point of ${YIELD_GLYPH.food}. Each production, military or gold building there is worth a point of ${YIELD_GLYPH.production}. The gold is counted differently: a point of ${YIELD_GLYPH.gold} for every ${figure(trade.goldPerCombinedPop)} citizens across the two cities together.`,
         },
         {
-          text: 'Distance is measured in turns of a trader’s own travel between the two cities, so a road puts more cities in reach and a mountain range puts fewer — it is a fact about the pair, not about where your trader happens to be standing. Both ends of a route become trading posts, permanently.',
+          text: 'Distance is measured in turns of a trader’s own travel between the two cities, so a road puts more cities in reach and a mountain range puts fewer — it is a fact about the pair, not about where your trader happens to be standing. A city that has been an end of a route extends how far later routes can go, permanently.',
         },
         {
           text: 'Only one route may run between any pair of your cities, in either direction. The route belongs to the trader carrying it, so an enemy that kills a loaded trader takes its cargo and ends the route.',
@@ -3259,8 +3259,8 @@ function tradeEntries(): CompendiumEntry[] {
     {
       id: compendiumId('trade', 'connections'),
       section: 'trade',
-      name: 'City connections',
-      eyebrow: 'gold from a road to the capital',
+      name: 'Connected towns',
+      eyebrow: 'gold from your connected towns',
       mark: { kind: 'glyph', glyph: YIELD_GLYPH.gold },
       rows: [
         {
@@ -3274,10 +3274,10 @@ function tradeEntries(): CompendiumEntry[] {
       ],
       clauses: [
         {
-          text: `Any city other than your capital that is joined to the capital by road pays you a point of ${YIELD_GLYPH.gold} for every ${figure(trade.connectionPerPop)} of its citizens, every turn. This is separate from trade routes and needs no trader standing anywhere.`,
+          text: `A connected town is one of your cities that holds your established trading post. Each one except your capital pays you a point of ${YIELD_GLYPH.gold} for every ${figure(trade.connectionPerPop)} of its citizens, every turn. The trading post pays its own gold as well. Your capital is always connected.`,
         },
         {
-          text: 'The road may cross your own territory or land nobody owns, but never a rival’s. A city centre counts as a piece of road, so the road only has to reach the city.',
+          text: `A trade route to or from a city, by land or by sea, opens your trading post there. The post is established after ${figure(trade.postEstablishTurns)} turns, and the city then stays connected when the caravan leaves. If the route ends before that, the post is lost. Roads do not connect cities, and a broken road does not disconnect one.`,
         },
         {
           text: `Roads are not free: you pay a point of ${YIELD_GLYPH.gold} of upkeep for every ${figure(trade.roadsPerMaintenance)} hexes of road your own traders laid.`,

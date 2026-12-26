@@ -27,7 +27,7 @@ import { describe, expect, it } from 'vitest';
 import { foundCityAt } from '../../src/sim/cities';
 import { applyCommand } from '../../src/sim/commands';
 import { purchaseError, routePrice } from '../../src/sim/purchase';
-import { postGold } from '../../src/sim/routes';
+import { connectedCities, postGold } from '../../src/sim/routes';
 import { type GameState, unitById, bumpRevision } from '../../src/sim/state';
 import { explainEmpireGold } from '../../src/sim/trade';
 import { runEndOfTurn } from '../../src/sim/turn';
@@ -155,8 +155,9 @@ describe('a caravan, from the treasury to the ledger', () => {
     expect(unitById(state, trader.id)).toBeDefined();
     expect(state.map.tiles.some((tile) => tile.road === 0)).toBe(true);
 
-    // Removing the roads changes connection income and maintenance. The
-    // empire stage adjusts the income, while the maintenance bill stays whole.
+    // Removing the roads takes away the maintenance and leaves the connection.
+    // Removing the trading posts takes away the income, which the empire stage
+    // adjusts.
     const ledger = () => ({
       treasury: explainEmpireGold(state, 0).reduce((sum, line) => sum + line.gold, 0),
       stage: explainEmpireLines(state, 0)
@@ -164,17 +165,19 @@ describe('a caravan, from the treasury to the ledger', () => {
         .reduce((sum, line) => sum + line.gold, 0),
     });
     const empire = explainEmpireGold(state, 0);
-    const posts = { source: 'Trading posts · 2 posts', gold: postGold(state, home, 0) + postGold(state, partner, 0) };
+    const posts = {
+      source: 'Connected towns · 2 towns',
+      gold: postGold(state, home, 0) + postGold(state, partner, 0) + connectedCities(state, 0)[0]!.gold,
+    };
     expect(posts.gold).toBeGreaterThan(0);
     expect(empire).toContainEqual(expect.objectContaining(posts));
     expect(empire.length).toBeLessThanOrEqual(5);
     for (const line of empire) {
       expect(line.source).toMatch(
-        /^(City connections|Trading posts|Road maintenance|Unit maintenance|Building maintenance) · /,
+        /^(Connected towns|Trading posts abroad|Road maintenance|Unit maintenance|Building maintenance) · /,
       );
     }
     const before = ledger();
-    const shown = readEmpire(state, 0).totals.gold;
     for (const tile of state.map.tiles) delete tile.road;
     // A hand mutation with no command behind it: the readings are memoised on
     // the state's revision (batch E2), so the bench announces the change the
@@ -182,10 +185,18 @@ describe('a caravan, from the treasury to the ledger', () => {
     bumpRevision(state);
     const after = ledger();
     expect(explainEmpireGold(state, 0)).toContainEqual(expect.objectContaining(posts));
-    const treasuryLoss = before.treasury - after.treasury;
-    const stageChange = before.stage - after.stage;
-    expect(treasuryLoss).toBeGreaterThan(0);
+    expect(after.treasury).toBeGreaterThan(before.treasury);
+    expect(after.stage).toBeCloseTo(before.stage, 10);
+
+    const paid = readEmpire(state, 0).totals.gold;
+    delete home.posts;
+    delete partner.posts;
+    bumpRevision(state);
+    const bare = ledger();
+    const treasuryLoss = after.treasury - bare.treasury;
+    const stageChange = after.stage - bare.stage;
+    expect(treasuryLoss).toBeCloseTo(posts.gold, 10);
     expect(stageChange).toBeLessThan(0);
-    expect(shown - readEmpire(state, 0).totals.gold).toBeCloseTo(treasuryLoss + stageChange, 10);
+    expect(paid - readEmpire(state, 0).totals.gold).toBeCloseTo(treasuryLoss + stageChange, 10);
   });
 });

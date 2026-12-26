@@ -355,6 +355,7 @@ import { totalSpecialists } from './specialists';
 // caravan both moved out of `trade.ts` so that this file's *founding* verb — The
 // Founders' Road — reaches them without crossing the cycle it once documented.
 import { layRoad } from './roads';
+import { writeEstablishedPost } from './posts';
 import { cityBlockaded } from './blockade';
 import { caravanTypeFor, countRoutesAt, liveRouteCities, routeIsInternational } from './routes';
 import { awardFoundingTriumphs, awardOccasion } from './triumphs';
@@ -2058,6 +2059,11 @@ export function foundCityAt(state: GameState, ownerId: number, tile: Tile): City
     }
     settleCultureWindfall(state, founder);
   }
+  // **The town's trading post** (The Road Home, the user's ruling of 2026-12-26).
+  // Written after the town is finished, because a post that is established pays
+  // cards (The Fondaci), and what they pay lands in the nearest town. The town is
+  // connected from here on, so its citizens are placed once more.
+  if (rider.tradingPost && writeEstablishedPost(state, city, ownerId)) refreshCityDerived(state, city);
   // **The escort's rank** — The Armed Colony's "that unit becomes a Veteran"
   // (Dominion batch D1). Raised last, after the founding bounty and for the same
   // reason: a rank earned here pays the cards that pay when a unit earns one,
@@ -2156,14 +2162,14 @@ function takeOutpostLand(state: GameState, city: City, tile: Tile, heldBy: numbe
  * away, and a caravan that later walks a decreed hex never adds one.
  *
  * **No path ⇒ no road.** Nothing is laid at all, which is the ruling's fourth
- * sentence, and "the city is not considered connected" needs no code: with no
- * road on the ground `connectedCities`' fill simply never reaches it.
+ * sentence. Whether the town is connected is a separate question since the
+ * ruling of 2026-12-26: a trading post decides it, not a road.
  *
  * The first city of a realm has nowhere to be joined to and is left alone.
  * Writing through `layRoad` (`roads.ts`) is still the point: one writer for
  * `Tile.road`, so a decreed highway and a worn one are the same mark.
  */
-export function layFoundingRoad(state: GameState, city: City): void {
+function layFoundingRoad(state: GameState, city: City): void {
   const type = caravanTypeFor(state, city.ownerId);
   if (!type) return;
   const start = getTileAt(state.map, city.col, city.row);

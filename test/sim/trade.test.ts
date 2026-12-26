@@ -2,6 +2,8 @@ import { useFixtures } from './tradeFixtures';
 useFixtures();
 import { describe, expect, it } from 'vitest';
 
+import { writeEstablishedPost } from '../../src/sim/posts';
+import { connectedCities, connectingCities, postGold, postTermTurns } from '../../src/sim/routes';
 import {
   foundCityAt,
   growthThreshold,
@@ -63,7 +65,6 @@ import {
   ROUTE_MODES,
   bestRouteMode,
   cityRouteYields,
-  connectedCities,
   explainRouteSenderYield,
   explainRouteSenderYieldBetween,
   explainRouteGates,
@@ -1780,29 +1781,47 @@ describe('route slots', () => {
 // --- the city connection ----------------------------------------------------
 
 describe('the city connection', () => {
-  it('pays one line for the total, and charges the roads that carried it', () => {
+  it('pays one line for a connected town and its trading post, and charges the roads', () => {
     const { state, partner } = tradeWorld();
     partner.population = 7;
     pave(state, 4, 3, 10);
+    writeEstablishedPost(state, partner, 0);
+    bumpRevision(state);
 
     expect(connectedCities(state, 0)).toEqual([{ city: partner, gold: 3 }]);
+    expect(postGold(state, partner, 0)).toBe(2.5);
     expect(roadsBuiltBy(state, 0)).toBe(6);
-    // Four lines since the maintenance ruling (2026-08-28), and the fixture's
-    // capital holds a market — an age-two institution, so 2💰 a turn. The
-    // caravan pays no maintenance at all (`trades`), which is why there is no
-    // unit line here even though the world holds one.
-    // Every line says which half of the treasury it is since batch H19
-    // (`TradeGoldKind`): the connections are an **income** and take the empire
-    // stage with the rest of the empire's additive lines, the two maintenance
-    // lines are **bills** and are charged flat.
+    // The fixture's capital holds a market, which costs 2 gold a turn. The
+    // caravan pays no maintenance (`trades`), so there is no unit line.
+    // Every line says which half of the treasury it is (`TradeGoldKind`): the
+    // connected towns are an **income** and the maintenance lines are **bills**.
     expect(explainEmpireGold(state, 0)).toEqual([
-      { source: 'City connections · 1 city', gold: 3, kind: 'income' },
+      { source: 'Connected towns · 1 town', gold: 5.5, kind: 'income' },
       { source: 'Road maintenance · 6 hexes', gold: -1, kind: 'bill' },
       { source: 'Building maintenance · 1 building', gold: -2, kind: 'bill' },
     ]);
   });
 
-  it('needs a road: an unpaved town is not connected', () => {
+  it('pays the same total as the two separate figures, at home and abroad', () => {
+    const { state, home, partner } = tradeWorld();
+    state.wars = [];
+    home.population = 6;
+    partner.population = 9;
+    const abroad = foundCityAt(state, 1, at(state, 7, 0));
+    abroad.population = 8;
+    for (const city of [home, partner, abroad]) writeEstablishedPost(state, city, 0);
+    bumpRevision(state);
+    const per = RULES.trade.connectionPerPop;
+    const post = (city: City) =>
+      RULES.trade.postGold + (Math.floor(city.population / per) * RULES.trade.postConnectionPercent) / 100;
+    const lines = explainEmpireGold(state, 0).filter((line) => line.kind === 'income');
+    // The capital pays no connection gold, and its post pays in the same line.
+    expect(lines.map((line) => line.source)).toEqual(['Connected towns · 2 towns', 'Trading posts abroad · 1 post']);
+    expect(lines[0]!.gold).toBe(Math.floor(partner.population / per) + post(home) + post(partner));
+    expect(lines[1]!.gold).toBe(post(abroad));
+  });
+
+  it('needs a trading post: a town with a whole road and no post is not connected', () => {
     const { state, home } = tradeWorld();
     // Strip the market so the ledger is about the connection alone; with it the
     // list would still carry the maintenance line, which is `upkeep.test.ts`'s
@@ -1811,40 +1830,95 @@ describe('the city connection', () => {
     bumpRevision(state);
     expect(connectedCities(state, 0)).toEqual([]);
     expect(explainEmpireGold(state, 0)).toEqual([]);
+    pave(state, 4, 3, 10);
+    expect(connectedCities(state, 0)).toEqual([]);
   });
 
-  it('never fills through another empire’s ground', () => {
+  it('stays when the road between the towns is pillaged', () => {
     const { state, partner } = tradeWorld();
     pave(state, 4, 3, 10);
-    // A rival town in the middle of the road: the highway crosses ground this
-    // empire does not control, and a road you do not control is not a
-    // connection.
-    foundCityAt(state, 1, at(state, 7, 4));
-    expect(connectedCities(state, 0)).toEqual([]);
-    expect(partner.tradingPost).toBeUndefined();
+    writeEstablishedPost(state, partner, 0);
+    const raider = createUnit(state, 1, 'warrior', 6, 4);
+    bumpRevision(state);
+    const raid = applyCommand(state, { type: 'pillage', playerId: 1, unitId: raider.id });
+    expect(raid.ok, raid.ok ? '' : raid.error).toBe(true);
+    expect(at(state, 6, 4).road).toBeUndefined();
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([partner.id]);
   });
 
-  it('moves its root when the capital is taken', () => {
+  it('is opened by a sea route as by a land route, after the term of the post', () => {
+    const { state, home, partner, trader } = seaWorld(false);
+    const sent = applyCommand(state, send(0, trader.id, home.id, partner.id, 'sea'));
+    expect(sent.ok, sent.ok ? '' : sent.error).toBe(true);
+    expect(connectedCities(state, 0)).toEqual([]);
+    expect(connectingCities(state, 0).map((city) => city.id)).toEqual([partner.id]);
+    state.turn += postTermTurns();
+    bumpRevision(state);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([partner.id]);
+    expect(connectingCities(state, 0)).toEqual([]);
+    expect(state.map.tiles.some((tile) => tile.road !== undefined)).toBe(false);
+  });
+
+  it('is noticed on the turn the term ends, though nothing writes to the post', () => {
+    const { state, partner } = tradeWorld();
+    partner.posts = [{ by: 0, since: state.turn - postTermTurns() + 1 }];
+    bumpRevision(state);
+    // Read first, so the answer is remembered before the date passes.
+    expect(connectedCities(state, 0)).toEqual([]);
+    for (const player of state.players) {
+      expect(applyCommand(state, { type: 'endTurn', playerId: player.id }).ok).toBe(true);
+    }
+    expect(partner.posts).toEqual([{ by: 0, since: state.turn - postTermTurns() }]);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([partner.id]);
+  });
+
+  it('connects a captured town at once when it already holds your established post', () => {
+    const { state } = tradeWorld();
+    const theirs = foundCityAt(state, 1, at(state, 7, 0));
+    writeEstablishedPost(state, theirs, 0);
+    bumpRevision(state);
+    expect(connectedCities(state, 0)).toEqual([]);
+    theirs.ownerId = 0;
+    theirs.captured = true;
+    bumpRevision(state);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([theirs.id]);
+  });
+
+  it('stays through a blockade, which stops only the gold of the post', () => {
+    const { state, partner } = seaWorld();
+    partner.population = 8;
+    writeEstablishedPost(state, partner, 0);
+    bumpRevision(state);
+    const line = () => explainEmpireGold(state, 0).find((entry) => entry.source.startsWith('Connected towns'));
+    const connection = connectedCities(state, 0)[0]!.gold;
+    expect(line()!.gold).toBe(connection + postGold(state, partner, 0));
+    createUnit(state, 1, 'warGalley', 11, 4);
+    bumpRevision(state);
+    expect(postGold(state, partner, 0)).toBe(0);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([partner.id]);
+    expect(line()).toMatchObject({ source: 'Connected towns · 1 town', gold: connection });
+  });
+
+  it('follows the capital: the new capital leaves the list and the old one needs a post', () => {
     const { state, home, partner } = tradeWorld();
     const third = foundCityAt(state, 0, at(state, 3, 0));
-    partner.population = 4;
-    third.population = 4;
-    pave(state, 4, 3, 10);
-    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([partner.id]);
+    writeEstablishedPost(state, partner, 0);
+    writeEstablishedPost(state, third, 0);
+    bumpRevision(state);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([partner.id, third.id]);
 
     // `capitalCityOf` is the oldest city the empire *founded*: mark the palace
-    // captured and the graph re-roots on the next town, which is the far end of
-    // the same road.
+    // captured and the next town is the capital. The capital pays no connection
+    // gold, and the old capital holds no trading post.
     home.captured = true;
-    // The palace is now the far end of the same road, and the town it reaches is
-    // the one it used to *be*. The third city is on no road and never was.
-    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([home.id]);
-    expect(third.population).toBe(4);
+    bumpRevision(state);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([third.id]);
   });
 
   it('is banked once per player by the yield phase', () => {
     const { state, partner } = tradeWorld();
     partner.population = 8;
+    writeEstablishedPost(state, partner, 0);
     pave(state, 4, 3, 10);
     // Nine citizens stand three points under the palace's happiness, and below
     // zero each point now takes a share of the empire's gold (the ruling of
@@ -2129,8 +2203,9 @@ describe("Rule input 1", () => {
     }
     expect(at(state, capital.col, capital.row).roadFree).toBe(true);
 
-    // The road is a road: the fill crosses it and the town is connected.
-    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([town.id]);
+    // The road does not connect the town: this row gives no trading post.
+    expect(connectedCities(state, 0)).toEqual([]);
+    expect(town.posts).toBeUndefined();
   });
 
   it('lays nothing across a strait, and the town is simply not connected', () => {
@@ -2403,7 +2478,7 @@ describe('The Imperial Post', () => {
     expect(techDef('theImperialPost').deferred).toBeUndefined();
   });
 
-  it('pays no further coin for a city joined to the capital (batch TT1)', () => {
+  it('pays no further coin for a connected city (batch TT1)', () => {
     // Satrapies' coin for each joined town was cut (`docs/flags.md` (iiiiiii)).
     // The connection line itself still pays, and holding the node moves it by
     // nothing.
@@ -2411,9 +2486,11 @@ describe('The Imperial Post', () => {
     applyCommand(state, send(0, trader.id, home.id, partner.id));
     runUntil(state, () => trader.col === partner.col && trader.row === partner.row);
     runUntil(state, () => trader.col === home.col && trader.row === home.row);
+    writeEstablishedPost(state, partner, 0);
     partner.population = 6;
+    bumpRevision(state);
     const line = (): number =>
-      explainEmpireGold(state, 0).find((entry) => /City connections/.test(entry.source))?.gold ?? 0;
+      explainEmpireGold(state, 0).find((entry) => /Connected towns/.test(entry.source))?.gold ?? 0;
     const before = line();
     expect(before).toBeGreaterThan(0);
     learn(state, 0, 'theImperialPost');

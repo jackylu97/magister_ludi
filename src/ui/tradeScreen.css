@@ -1446,23 +1446,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.cv-rd-v.is-pos {
-  color: var(--y-gold);
-}
-
 .cv-rd-v.is-neg {
   color: var(--rubric);
-}
-
-.cv-rd-v.is-names {
-  overflow: hidden;
-  font-family: var(--face-name);
-  font-weight: 500;
-  text-overflow: ellipsis;
-}
-
-.cv-rd.is-grow {
-  flex: 1 1 0;
 }
 
 /* --- less motion ------------------------------------------------------------------------ */
@@ -1566,6 +1551,43 @@
 }
 
 /* The Posts tab. */
+.cv-posts-h {
+  margin: 0;
+  padding: 10px 10px 4px;
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-name);
+  font-weight: 600;
+}
+
+.cv-posts-send {
+  display: block;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 3px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--size-body);
+  cursor: pointer;
+}
+
+.cv-posts-send:hover:not(:disabled) {
+  border-color: var(--rubric);
+  color: var(--rubric);
+}
+
+.cv-posts-send:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.cv-posts-send:disabled {
+  opacity: 0.5;
+  cursor: help;
+}
+
 .cv-posts {
   width: 100%;
   border-collapse: collapse;

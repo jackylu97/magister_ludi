@@ -1,31 +1,32 @@
 /**
- * **Towns joined to their capital by road for the first time** (Expansionist
- * batch E2): The Opening of the Roads.
+ * **Towns connected for the first time** (Expansionist batch E2): The Opening
+ * of the Roads. The file and the phase keep the name `roadJoinings` from the time
+ * when roads decided this.
  *
  * One end-of-turn phase, `roadJoinings` (`turn.ts`), asks each real empire
- * still in the game, in seat order, which of its towns the road reaches from
- * its capital. The answer is `connectedCities` (`roads.ts`), the same fill the
- * gold ledger's connection line and the `connected` town scope read. A town
- * whose list of joinings (`City.joinedBy`) does not hold its owner yet gains
- * the owner's id, and the `joinedToCapital` windfall occasion pays the owner's
- * cards with the town's population.
+ * still in the game, in seat order, which of its towns are connected. The answer
+ * is `connectedCities` (`routes.ts`), the list the gold ledger and the
+ * `connected` town scope read: the towns that hold the empire's established
+ * trading post (the user's ruling of 2026-12-26). A town whose list of joinings
+ * (`City.joinedBy`) does not hold its owner yet gains the owner's id, and the
+ * `joinedToCapital` windfall occasion pays the owner's cards with the town's
+ * population.
  *
- * Why a phase, and not a hook where a road is laid: a town becomes joined in
- * several ways. A caravan wears a road, a town is founded with a road home, a
- * border that cut the road moves away, or a town is taken. The fill is the one
- * answer to all of them. Asked once a turn, it pays a town on the first turn
- * the fill reaches it while its owner holds it (the triage's reading 18). A
- * town founded with a road home (The Road Home) is paid at the end of the turn
- * it was founded.
+ * Why a phase, and not a hook where a post is written: a town becomes connected
+ * in several ways. A post reaches the end of its term, a town is founded with a
+ * post, or a town is captured that already holds one. Asked once a turn, the
+ * phase pays a town on the first turn it is connected while its owner holds it
+ * (the triage's reading 18). A town founded with a post (The Road Home) is paid
+ * at the end of the turn it was founded.
  *
  * The id is written whether or not the owner holds a card that pays. So a card
- * seated later pays only for towns joined after it, and nothing is paid for
- * the past. A town that loses its road and is joined again pays nothing more,
- * and a town that changes hands can pay its new owner once.
+ * seated later pays only for towns connected after it, and nothing is paid for
+ * the past. A town that is lost and taken back pays nothing more, and a town
+ * that changes hands can pay its new owner once.
  */
 
 import { settleGrowthWindfall, settleProductionWindfall } from './cities';
-import { connectedCities } from './roads';
+import { connectedCities } from './routes';
 import { type GameState, realPlayers } from './state';
 // Straight from the two statecraft modules rather than through the index, as
 // `cities.ts` takes `windfallPayoutIsEmpty`: the index re-exports across a
@@ -37,11 +38,10 @@ import { settleResearchWindfall } from './tech';
 /**
  * The `roadJoinings` phase. See the module's docblock.
  *
- * Food and production a rider pays land in the joined town, and each town
+ * Food and production a rider pays land in the connected town, and each town
  * touched is settled at once, as `endUnrest` (`unrest.ts`) settles its towns.
- * Culture and science settle at once, as every windfall's do. The fill is
- * asked once for each empire, before any payment, and nothing a payment does
- * can move a road or a border.
+ * Culture and science settle at once, as every windfall's do. The list is
+ * read once for each empire, before any payment.
  */
 export function runRoadJoinings(state: GameState): void {
   for (const player of realPlayers(state)) {

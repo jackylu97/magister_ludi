@@ -30,7 +30,7 @@ import { cityHoldsPost, cityPostPays, postGold, postSince, postTurnsLeft, routeA
 import { atWar } from '../sim/wars';
 import { seatPeople } from '../sim/leaderData';
 import { signedYield } from '../sim/yieldFormat';
-import type { City, GameState, Unit } from '../sim/state';
+import { type City, type GameState, type Unit, capitalCityOf } from '../sim/state';
 import {
   type RouteEndReport,
   type RouteYieldLine,
@@ -468,4 +468,34 @@ export function postReading(state: GameState, city: City, seat: number): PostRea
     ? `at war with the ${seatPeople(state, city.ownerId)}`
     : 'the town is blockaded';
   return { status: 'paused', turnsLeft: 0, pausedBy, gold: 0 };
+}
+
+/** How one of the seat's own towns stands: always connected, connected, being connected, or not. */
+export interface ConnectionReading {
+  status: 'capital' | 'connected' | 'connecting' | 'apart';
+  /** Turns until the trading post here is established. Zero unless `connecting`. */
+  turnsLeft: number;
+}
+
+/**
+ * Is this town of the seat's connected (the ruling of 2026-12-26: a connected
+ * town is a town with your established trading post)? `null` for a town of
+ * another seat's, which is never "connected": it holds your trading post or not.
+ *
+ * It reads only the post's date. The map label asks it for every town, and
+ * whether a post pays now would ask about blockades too.
+ */
+export function connectionReading(state: GameState, city: City, seat: number): ConnectionReading | null {
+  if (city.ownerId !== seat) return null;
+  if (capitalCityOf(state, seat)?.id === city.id) return { status: 'capital', turnsLeft: 0 };
+  const turnsLeft = postTurnsLeft(state, city, seat);
+  if (turnsLeft === undefined) return { status: 'apart', turnsLeft: 0 };
+  return turnsLeft > 0 ? { status: 'connecting', turnsLeft } : { status: 'connected', turnsLeft: 0 };
+}
+
+/** "Connected", "Connected in 4 turns", "Not connected". The same words on every surface. */
+export function connectionWords(reading: ConnectionReading): string {
+  if (reading.status === 'apart') return 'Not connected';
+  if (reading.status !== 'connecting') return 'Connected';
+  return `Connected in ${reading.turnsLeft} ${reading.turnsLeft === 1 ? 'turn' : 'turns'}`;
 }

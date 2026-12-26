@@ -33,14 +33,16 @@ import {
 } from '../../../src/sim/cities';
 import { isPublicWork, buildingDef } from '../../../src/sim/buildingData';
 import { applyCommand, type Command } from '../../../src/sim/commands';
+import { applyCombat } from '../../../src/sim/combat';
 import { explainEmpireGold } from '../../../src/sim/empireGold';
 import { improvementDef } from '../../../src/sim/improvementData';
 import { improvementErrorAt } from '../../../src/sim/improvements';
 import { type Tile, raiseImprovement } from '../../../src/sim/map';
 import { explainAuthority, explainHappiness } from '../../../src/sim/meters';
 import { explainRenown } from '../../../src/sim/renown';
-import { connectedCities, layRoad } from '../../../src/sim/roads';
-import { type City, type GameState, type Player, addBuilding, bumpRevision, playerById } from '../../../src/sim/state';
+import { writeEstablishedPost } from '../../../src/sim/posts';
+import { connectedCities, postGold } from '../../../src/sim/routes';
+import { type City, type GameState, type Player, addBuilding, bumpRevision, createUnit, playerById } from '../../../src/sim/state';
 import {
   cardTownSize,
   cardTownWeight,
@@ -117,9 +119,9 @@ function town(state: GameState, col: number, row: number, population = 1, player
   return city;
 }
 
-/** Paves the hexes of one row from `from` to `to`, both ends included. */
-function pave(state: GameState, row: number, from: number, to: number): void {
-  for (let col = from; col <= to; col++) layRoad(at(state, col, row), 0);
+/** Connects a town: puts down seat 0's established trading post there. */
+function connect(state: GameState, city: City): void {
+  writeEstablishedPost(state, city, 0);
   bumpRevision(state);
 }
 
@@ -138,8 +140,8 @@ function engineerPerTurn(state: GameState): number {
 }
 
 /**
- * A capital at (3, 5), a town joined to it by road at (8, 5), and a third town
- * with no road at (13, 5). The map is wide enough that no distance wraps. The second town is five hexes from each of the
+ * A capital at (3, 5), a connected town at (8, 5), and a third town with no
+ * trading post at (13, 5). The map is wide enough that no distance wraps. The second town is five hexes from each of the
  * others, and the third is eleven hexes from the capital.
  */
 function realm(): { state: GameState; capital: City; joined: City; apart: City } {
@@ -147,13 +149,13 @@ function realm(): { state: GameState; capital: City; joined: City; apart: City }
   const capital = town(state, 3, 5, 4);
   const joined = town(state, 8, 5, 3);
   const apart = town(state, 13, 5, 3);
-  pave(state, 5, 4, 7);
+  connect(state, joined);
   expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([joined.id]);
   return { state, capital, joined, apart };
 }
 
 describe('the capital is a connected town', () => {
-  it('admits the capital to the connected scope with no road at all', () => {
+  it('admits the capital to the connected scope with no trading post at all', () => {
     const state = bareState(24, 10);
     const capital = town(state, 3, 5, 4);
     const other = town(state, 12, 5, 3);
@@ -198,9 +200,50 @@ describe('the capital is a connected town', () => {
     capital.population = 8;
     bumpRevision(state);
     expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([joined.id]);
-    const line = explainEmpireGold(state, 0).find((entry) => entry.source.startsWith('City connections'));
-    expect(line?.source).toBe('City connections · 1 city');
-    expect(line?.gold).toBe(connectedCities(state, 0)[0]!.gold);
+    const line = explainEmpireGold(state, 0).find((entry) => entry.source.startsWith('Connected towns'));
+    expect(line?.source).toBe('Connected towns · 1 town');
+    expect(line?.gold).toBe(connectedCities(state, 0)[0]!.gold + postGold(state, joined, 0));
+  });
+});
+
+describe('The Road Home', () => {
+  const roads = (state: GameState): number => state.map.tiles.filter((tile) => tile.road !== undefined).length;
+
+  it('gives a founded town a road and an established trading post, so it is connected at once', () => {
+    const state = bareState(24, 10);
+    town(state, 3, 5, 4);
+    const before = foundCityAt(state, 0, at(state, 3, 8));
+    slot(state, 'theRoadHome');
+    const founded = foundCityAt(state, 0, at(state, 9, 5));
+    expect(roads(state)).toBeGreaterThan(0);
+    // The town founded before the card has no trading post.
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([founded.id]);
+    expect(cityScopeAdmits(state, founded, { test: 'connected' })).toBe(true);
+    expect(before.posts).toBeUndefined();
+  });
+
+  it('gives a captured town nothing, unless the town already holds your established post', () => {
+    const capture = (post: boolean): { state: GameState; taken: City } => {
+      const state = bareState(24, 10);
+      town(state, 3, 5, 4);
+      const taken = town(state, 9, 5, 4, 1);
+      town(state, 18, 5, 1, 1);
+      if (post) writeEstablishedPost(state, taken, 0);
+      taken.hp = 1;
+      slot(state, 'theRoadHome');
+      const raider = createUnit(state, 0, 'warrior', 8, 5);
+      bumpRevision(state);
+      expect(applyCombat(state, raider.id, { col: 9, row: 5 }).ok).toBe(true);
+      expect(taken.ownerId).toBe(0);
+      bumpRevision(state);
+      return { state, taken };
+    };
+    const plain = capture(false);
+    expect(roads(plain.state)).toBe(0);
+    expect(plain.taken.posts ?? []).toEqual([]);
+    expect(connectedCities(plain.state, 0)).toEqual([]);
+    const held = capture(true);
+    expect(connectedCities(held.state, 0).map((entry) => entry.city.id)).toEqual([held.taken.id]);
   });
 });
 
@@ -382,7 +425,7 @@ describe('The Municipal Charters', () => {
         .filter((line) => line.source.includes(needle))
         .reduce((total, line) => total + line.value, 0);
     slot(state, 'theRoyalPost');
-    // The capital and the joined town are connected; the town with no road is not.
+    // The capital and the joined town are connected; the third town is not.
     const once = sum('The Royal Post');
     expect(once).toBe(2);
     lent.push(lendDoctrineEffects('boundToTheSoil' as DoctrineId, [{ kind: 'happiness', amount: -1, per: 'city' }]));

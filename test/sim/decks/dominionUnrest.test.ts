@@ -23,6 +23,7 @@ useFixtures();
 
 import { describe, expect, it } from 'vitest';
 
+import { writeEstablishedPost } from '../../../src/sim/posts';
 import { valueContext } from '../../../src/ai/bot';
 import { scoreEffects } from '../../../src/ai/value';
 import { settleCampBounty } from '../../../src/sim/camps';
@@ -281,14 +282,14 @@ describe('Dominion D4: pacification', () => {
     expect(townWrit(roman.state, roman.city)).toBe(townWrit(plain.state, plain.city));
   });
 
-  it('The Consular Roads: a town joined to the capital by road and garrisoned pays +5 and is pacified at once', () => {
+  it('The Consular Roads: a connected and garrisoned town pays +5 and is pacified at once', () => {
     const state = flat();
     const capital = foundCityAt(state, 0, at(state, 2, 2))!;
     const town = foundCityAt(state, 0, at(state, 6, 2))!;
     hold(state, 0, 'theConsularRoads');
-    for (const col of [3, 4, 5]) at(state, col, 2).road = 0;
+    writeEstablishedPost(state, town, 0);
     touch(state);
-    // Joined but not garrisoned: nothing yet.
+    // Connected but not garrisoned: nothing yet.
     const science = (): number =>
       explainCardCityYields(state, town).reduce((sum, line) => sum + line.science, 0);
     expect(science()).toBe(0);

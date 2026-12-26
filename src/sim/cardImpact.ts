@@ -235,7 +235,7 @@ type CardImpactKind = 'city' | 'empire' | 'meter' | 'renown' | 'knockOn' | 'occa
  * surfaces come to disagree about what a line is.
  */
 export interface CardImpactLine {
-  /** Display label: "The Ballad-Weavers", "Happiness", "City connections". */
+  /** Display label: "The Ballad-Weavers", "Happiness", "Connected towns". */
   source: string;
   kind: CardImpactKind;
   food: number;

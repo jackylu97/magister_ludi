@@ -209,9 +209,6 @@
 :where(body:not(.atlas)) #trade .cv-kind {
   padding-inline: 7px;
 }
-#trade .cv-rd.is-grow {
-  min-width: 155px;
-}
 #trade .cv-roads {
   overflow: auto;
 }

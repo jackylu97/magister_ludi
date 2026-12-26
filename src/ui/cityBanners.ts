@@ -141,6 +141,17 @@
  * the wound's rule and its reason. The pieces that close a ring are pieces on
  * the board, and the board already draws every one of them this seat can see.
  *
+ * The trading post mark
+ * ---------------------
+ * The user, 2026-12-26: *"connected icons give the benefit of giving the player
+ * confidence that their cities are actually connected."* A small market stall
+ * after the siege and celebration marks says that a town of yours is connected.
+ * Your capital always has it. While your trading post is being established the
+ * mark is faint and a ring fills round it. A town that is not connected has no
+ * mark. On another empire's town the mark says that your established trading
+ * post is there. The mark is only ever about this seat's own posts, so it shows
+ * nothing about another seat's, and it stays when the town is out of sight.
+ *
  * The panel keeps its sentence. A glance and a sentence are not a duplication:
  * the mark says *this town is cut off*, and the panel says what it is costing.
  * The 3D piece is untouched — a town's flag flies its seat and its faith, and a
@@ -287,6 +298,8 @@ import { unitHealthBonus } from '../sim/resourceEffects';
 import { isVisibleTo, townKnownTo } from '../sim/visibility';
 import { cityDisplayName } from './cityDisplay';
 import { CITY_BANNER_MASK, cityMarkDataUri } from '../art/cityMarks';
+import { cityHoldsPost, postTermTurns } from '../sim/routes';
+import { connectionReading, connectionWords } from './tradeLines';
 import { element } from './dom';
 // A piece's rank and its chevrons (batch WC3), for the corner chip on a
 // garrison roundel.
@@ -402,6 +415,8 @@ interface Banner {
   siege: HTMLElement;
   celebration: HTMLElement;
   conditions: HTMLElement;
+  /** This seat's trading post here. See "The trading post mark". */
+  post: HTMLElement;
   /**
    * The torch beside the name, drawn iff this town is in unrest (batch WC1).
    * The yoke's lifecycle exactly. See `buildUnrestMark`.
@@ -490,6 +505,8 @@ interface BannerFacts {
   besieged: boolean;
   /** Project timers belong to the owner, like the production estimate. */
   celebrations: { project: ProjectId; turns: number }[];
+  /** This seat's trading post here, or `null` for no mark. See "The trading post mark". */
+  post: PostMark | null;
   /**
    * The town is in unrest — taken by force and not yet pacified (`City.unrest`,
    * batch WC1). The DOM half of the torch the board flies under the banner's
@@ -893,6 +910,7 @@ function townFacts(
     // in sight, so a town out of sight builds no field.
     besieged: inSight && besieged(),
     celebrations: [],
+    post: postMark(state, city, seat),
     // Presence of the record is the state. See `BannerFacts.unrest`.
     unrest: city.unrest !== undefined,
     mine,
@@ -1198,6 +1216,45 @@ function placeConditions(root: HTMLElement, tip: HTMLElement, container: HTMLEle
   tip.classList.toggle('is-below', top - bounds.top < (tip.offsetHeight + 40) * scale);
 }
 
+// --- the trading post mark --------------------------------------------------
+
+/** What the trading post mark says. See "The trading post mark". */
+export interface PostMark {
+  /** How much of the term has passed, from 0 to 1. At 1 the post is established and there is no ring. */
+  filled: number;
+  words: string;
+}
+
+/** The mark for this seat on this town, or `null` for none. */
+export function postMark(state: GameState, city: City, seat: number): PostMark | null {
+  const reading = connectionReading(state, city, seat);
+  if (reading === null) return cityHoldsPost(state, city, seat) ? { filled: 1, words: 'Your trading post' } : null;
+  switch (reading.status) {
+    case 'capital':
+      return { filled: 1, words: 'Your capital is always connected' };
+    case 'connected':
+      return { filled: 1, words: 'Connected: your trading post is established' };
+    case 'connecting':
+      return { filled: 1 - reading.turnsLeft / postTermTurns(), words: connectionWords(reading) };
+    case 'apart':
+      return null;
+  }
+}
+
+/** The mark as an element, hidden until the town has one. Exported for `flair.html`. */
+export function buildPostMark(): HTMLElement {
+  return conditionMark('post', '');
+}
+
+export function paintPostMark(mark: HTMLElement, post: PostMark | null): void {
+  mark.hidden = post === null;
+  if (post === null) return;
+  mark.classList.toggle('is-growing', post.filled < 1);
+  mark.style.setProperty('--post-filled', post.filled.toFixed(3));
+  mark.title = post.words;
+  mark.setAttribute('aria-label', post.words);
+}
+
 // --- the unrest mark --------------------------------------------------------
 
 /**
@@ -1501,6 +1558,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
     // siege mark".
     const siege = buildSiegeMark();
     const celebration = buildCelebrationMark();
+    const post = buildPostMark();
     const conditions = element('span', 'city-banner-conditions');
     conditions.id = `city-conditions-${cityId}`;
     conditions.setAttribute('role', 'tooltip');
@@ -1527,7 +1585,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
     // it is what the eye lands on over a town somebody is holding.
     const garrison = buildGarrisonRow();
 
-    root.append(canton, size, name, yoke, unrest, siege, celebration, production, health.root, conditions, garrison);
+    root.append(canton, size, name, yoke, unrest, siege, celebration, post, production, health.root, conditions, garrison);
     // The banner sits inside the viewport, and the viewport turns a pointer
     // press into a pan or a move order. Without this, clicking a banner would
     // also send the selected unit to whichever tile happened to be under the
@@ -1557,6 +1615,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
       siege,
       celebration,
       conditions,
+      post,
       unrest,
       health,
       garrison,
@@ -1674,7 +1733,8 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
         facts.name
       }|${facts.production}|${facts.puppet ? 1 : 0}|${
         facts.besieged ? 1 : 0
-      }|${facts.unrest ? 1 : 0}|${facts.celebrations.map(row => `${row.project}:${row.turns}`).join(',')}`;
+      }|${facts.unrest ? 1 : 0}|${facts.celebrations.map(row => `${row.project}:${row.turns}`).join(',')}|${
+        facts.post === null ? '' : `${facts.post.filled.toFixed(3)}/${facts.post.words}`}`;
       if (signature !== banner.signature) {
         banner.signature = signature;
         // A signature term for the reason every other one is: annexing a town
@@ -1683,6 +1743,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
         banner.yoke.hidden = !facts.puppet;
         paintSiegeMark(banner.siege, facts.besieged);
         paintConditions(banner, facts);
+        paintPostMark(banner.post, facts.post);
         paintUnrestMark(banner.unrest, facts.unrest);
         banner.pop.textContent = facts.pop;
         banner.pop.hidden = facts.pop === '';

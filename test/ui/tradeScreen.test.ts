@@ -10,15 +10,16 @@
  *      kind claims, from one origin or from every town.
  *   2. **An end that gets nothing is not printed** (the user: "gets nothing
  *      should just be omitted").
- *   3. **The paving rule**: a road a running route will lay counts as laid, so
- *      "Paves a road" never recommends it (the user, the first mock-ups).
+ *   3. **What is under way counts as done**: a road a running route will lay
+ *      counts as laid, and "Connects a town" never recommends a town whose
+ *      trading post a running route is opening.
  *   4. **Send** re-uses an idle caravan before it hires one, and a hire is one
  *      command whose price is on the button only.
  *   5. **An origin lights the towns it can reach** on the chart, and the rest
  *      fade, with a note of how many are out of reach.
  *   6. **What the user took out stays out**: no Deals in force, no route totals
  *      in the head, no price line beside the button.
- *   7. The roads strip reads `explainEmpireGold`'s own lines.
+ *   7. The roads strip reads `explainEmpireGold`'s own line.
  *   8. The screen asks one reading a revision, builds on the modal shell, and
  *      leaves no raw keyword ref and no listener behind.
  */
@@ -55,6 +56,7 @@ import {
   buyCommandFor,
   chartFocus,
   chooseRoute,
+  connectedGoldAtSize,
   chartScene,
   homeCells,
   freshHexes,
@@ -141,7 +143,7 @@ describe('the five kinds of route', () => {
     expect(ROUTE_KINDS.map((kind) => kind.label)).toEqual([
       'Richest',
       'Feeds a town',
-      'Paves a road',
+      'Connects a town',
       'Science and culture',
       'Foreign partners',
       // The sixth, added on 2026-12-14 with the trading post displays.
@@ -182,10 +184,9 @@ describe('the five kinds of route', () => {
     for (const entry of routeCandidates(ctx, 'learning', null)) expect(entry.row.to.ownerId).not.toBe(0);
     for (const entry of routeCandidates(ctx, 'partners', null)) expect(entry.row.to.ownerId).not.toBe(0);
     for (const entry of routeCandidates(ctx, 'feeds', null)) expect(entry.row.to.ownerId).toBe(0);
-    for (const entry of routeCandidates(ctx, 'paves', mine[0]!.id)) {
+    for (const entry of routeCandidates(ctx, 'connects', mine[0]!.id)) {
       expect(entry.row.to.ownerId).toBe(0);
-      expect(entry.mode).toBe('land');
-      expect(entry.fact).toMatch(/^paves \d+ hex/);
+      expect(entry.fact).toMatch(/^connects .+ gold a turn$/);
     }
   });
 
@@ -255,18 +256,23 @@ function foldOf(lines: readonly { food: number; production: number; gold: number
 
 // --- 3. the paving rule ----------------------------------------------------------
 
-describe('the paving rule: a running route’s road counts as laid', () => {
-  it('never recommends a road a running route will lay', () => {
+describe('what a running route is doing counts as done', () => {
+  it('never recommends connecting a town that a running route is connecting', () => {
     const { state, home, near, far } = tradeWorld();
-    // Before: nothing is joined, so a route from the capital paves a road that
-    // joins a town, and the fact names the towns it joins.
+    // Before: no town holds a trading post, so a route from the capital connects
+    // the town it goes to, and the fact names it.
     const before = tradeContext(state, 0);
-    const paves = routeCandidates(before, 'paves', home.id);
-    expect(paves.map((entry) => entry.row.to.id)).toEqual([far.id, near.id]);
-    expect(paves[0]!.fact).toContain(`joins ${near.name} and ${far.name}`);
-    // From the middle town, the road to the capital joins it; the road on to
-    // the far town joins nothing, since neither end reaches the capital.
-    expect(routeCandidates(before, 'paves', near.id).map((entry) => entry.row.to.id)).toEqual([home.id]);
+    const offered = routeCandidates(before, 'connects', home.id);
+    expect(offered.map((entry) => entry.row.to.id).sort()).toEqual([near.id, far.id].sort());
+    expect(offered.find((entry) => entry.row.to.id === near.id)!.fact).toBe(
+      `connects ${near.name}, +${connectedGoldAtSize(near)} gold a turn`,
+    );
+    // From the middle town, a route to the capital connects the middle town
+    // itself, and a route to the far town connects both.
+    const middle = routeCandidates(before, 'connects', near.id);
+    expect(middle[0]!.row.to.id).toBe(far.id);
+    expect(middle[0]!.connects).toBe(`${near.name} and ${far.name}`);
+    expect(middle[1]!.connects).toBe(near.name);
 
     // A caravan runs home → far along the row; its road passes near and is not
     // laid yet, so every hex of it is still to pave.
@@ -282,26 +288,35 @@ describe('the paving rule: a running route’s road counts as laid', () => {
     expect(network.legs).toHaveLength(1);
     expect(network.legs[0]!.unpaved).toBeGreaterThan(0);
     expect(network.paving.size).toBe(network.legs[0]!.unpaved);
-    expect(network.joined).not.toContain(far.id);
-    expect(network.joinedWhenLaid).toContain(far.id);
-    expect(network.joinedWhenLaid).toContain(near.id);
+    expect(network.connected).toEqual([]);
+    expect(network.connecting).toEqual([far.id]);
 
     const after = tradeContext(state, 0);
-    // The far town and the middle one are being joined by the running route:
-    // "Paves a road" has nothing left to recommend, from any origin.
+    // The far town is being connected by the running route, so the list has only
+    // the middle town left, though the running route's road passes through it.
     for (const origin of [home.id, near.id, far.id, null]) {
-      expect(routeCandidates(after, 'paves', origin)).toEqual([]);
+      for (const entry of routeCandidates(after, 'connects', origin)) expect(entry.connects).toBe(near.name);
     }
+    expect(routeCandidates(after, 'connects', home.id).map((entry) => entry.row.to.id)).toEqual([near.id]);
     // And the near → far road is on the running route, so it paves nothing new.
     const row = rowFor(after, near, far);
     const leg = legOf(row, 'land')!;
     expect(row.roadHexes).toBeGreaterThan(0);
     expect(freshHexes(after, leg.path)).toBe(0);
     expect(roadSentence(after, row, 'land')).toEqual(['A running route already paves this road.']);
-    // The roads strip names them under "Being joined by a route".
-    const strip = roadsStrip(after, explainEmpireGold(state, 0));
-    expect(strip.joining).toEqual([near.name, far.name]);
-    expect(strip.notJoined).toEqual([]);
+  });
+
+  it('offers a sea route that connects a town, where no land route can', () => {
+    const { state, home, near, far } = tradeWorld();
+    // Three islands: every hex is water but the towns' own.
+    for (const tile of state.map.tiles) {
+      if (![home, near, far].some((city) => city.col === tile.col && city.row === tile.row)) tile.terrain = 'coast';
+    }
+    bumpRevision(state);
+    const list = routeCandidates(tradeContext(state, 0), 'connects', null);
+    const sea = list.filter((entry) => entry.mode === 'sea');
+    expect(sea.length).toBeGreaterThan(0);
+    for (const entry of sea) expect(entry.connects).toBeDefined();
   });
 
   it('counts only the hexes no road and no running route will cover', () => {
@@ -325,8 +340,7 @@ describe('the paving rule: a running route’s road counts as laid', () => {
   it('is a reading, not a rule: no road is laid and no command is sent', () => {
     const screen = uiSource('tradeScreen.ts');
     expect(screen).not.toContain('layRoad');
-    const readings = source('readings.ts');
-    expect(readings).toContain('connectedCities(state, playerId, paving)');
+    expect(source('readings.ts')).not.toContain('layRoad(');
   });
 });
 
@@ -587,23 +601,19 @@ describe('what the second pass took out', () => {
 // --- 7. the roads strip ------------------------------------------------------------
 
 describe('the roads strip', () => {
-  it('reads the connections and the road bill off `explainEmpireGold`', () => {
+  it('reads the road bill off `explainEmpireGold`, and says nothing about connected towns', () => {
     const { state, home, near, far } = tradeWorld();
     for (let col = home.col + 1; col < near.col; col += 1) layRoad(at(state, col, 4), 0);
     for (let col = near.col + 1; col < far.col; col += 1) layRoad(at(state, col, 4), 0);
     bumpRevision(state);
-    const ctx = tradeContext(state, 0);
     const empire = explainEmpireGold(state, 0);
-    const strip = roadsStrip(ctx, empire);
-    expect(strip.laid).toBe(10);
-    expect(strip.towns).toBe(2);
-    let income = 0;
-    for (const line of empire) if (line.kind === 'income') income += line.gold;
-    expect(strip.income).toBe(income);
-    const road = empire.find((line) => line.source.startsWith('Road maintenance'));
-    expect(strip.upkeep).toBe(road?.gold ?? 0);
-    expect(strip.joining).toEqual([]);
-    expect(strip.notJoined).toEqual([]);
+    const road = empire.find((line) => line.source.startsWith('Road maintenance'))!;
+    expect(road.gold).toBeLessThan(0);
+    expect(roadsStrip(tradeContext(state, 0), empire)).toEqual({
+      laid: 10,
+      upkeep: road.gold,
+      upkeepSource: road.source,
+    });
   });
 
   it('prints no "Roads each turn": it was only the connections less the bill (the user, 2026-11-26)', () => {

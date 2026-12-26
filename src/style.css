@@ -5226,6 +5226,43 @@ body.has-diplomatic-offers .end-turn-list {
 #banners[data-style="arc"] .city-banner-siege { background: #bd3824 }
 #banners[data-style="arc"] .city-banner-celebration { background: #ac6208 }
 
+/* The trading post mark (a placeholder drawing): after the siege and the
+   celebration, in the plate's own ink, so the two louder marks keep their
+   place. While the post is being established the stall is faint and smaller,
+   and the ring round it fills. */
+.city-banner-post {
+  position: relative;
+  flex: none;
+  width: var(--siege-size, 13px);
+  height: var(--siege-size, 13px);
+  opacity: 0.85;
+  pointer-events: auto;
+}
+.city-banner-post::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: var(--condition-mark) center / contain no-repeat;
+  mask: var(--condition-mark) center / contain no-repeat;
+}
+.city-banner-post.is-growing::before {
+  inset: 25%;
+  opacity: 0.55;
+}
+.city-banner-post.is-growing::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(
+    currentColor calc(var(--post-filled, 0) * 1turn),
+    color-mix(in srgb, currentColor 28%, transparent) 0
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+}
+
 /* The torch, beside the name, on a town in unrest (`cityBanners.ts`,
    `buildUnrestMark`; batch WC1). The yoke's rule in the plate's own ink, at full
    strength rather than the yoke's whisper: unrest is a standing condition, but
@@ -5266,7 +5303,7 @@ body.has-diplomatic-offers .end-turn-list {
 .city-banner:is(:hover, :focus-within) .city-banner-conditions:not([hidden]) { display: grid }
 /* The population and garrison have their own hover details. */
 .city-banner:has(.city-banner-size:hover, .city-banner-piece:hover, .city-banner-unrest:hover,
-                 .city-banner-yoke:hover) .city-banner-conditions { visibility: hidden }
+                 .city-banner-yoke:hover, .city-banner-post:hover) .city-banner-conditions { visibility: hidden }
 .city-banner:has(.city-banner-piece) .city-banner-conditions { bottom: calc(100% + 35px) }
 .city-banner-conditions::after {
   position: absolute;

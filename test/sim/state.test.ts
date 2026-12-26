@@ -472,7 +472,7 @@ describe("end-of-turn pipeline", () => {
       // Expansionist batch E1), before `collectYields`, so a returned citizen
       // works this turn's yields. See `returnLeviedCitizens`.
       "levyReturns",
-      // A town joined to its capital by road for the first time pays the
+      // A town connected for the first time pays the
       // moment (The Opening of the Roads, Expansionist batch E2), before
       // `collectYields`. See `runRoadJoinings`.
       "roadJoinings",
@@ -709,7 +709,8 @@ describe("the research queue field", () => {
     // 288: a Reform opens the next tier, and the draft count no longer does.
     // 290: missions in towns. 291: independent towns. 292: friendship and alliances.
     // 293: the deck rework of Tiers 0 to II. 294: beliefs reach the second capital.
-    expect(SCHEMA_VERSION).toBe(298);
+    // 299: a connected town is a town with your trading post.
+    expect(SCHEMA_VERSION).toBe(299);
   });
 });
 

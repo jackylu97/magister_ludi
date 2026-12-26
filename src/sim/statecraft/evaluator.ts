@@ -35,7 +35,6 @@ import {
   cityResources,
   markHexesBeside,
   markTownLand,
-  layFoundingRoad,
   claimUnownedBeside,
   cityTile,
   controlledResources,
@@ -148,7 +147,6 @@ import {
 } from '../resourceData';
 import { type Rng, nextFloat } from '../rng';
 import { economyStamp, slateMemo, slateShadow } from '../slate';
-import { connectedCityIds } from '../roads';
 import { logCardPayout } from '../cardPayouts';
 // Commerce batch T5, feature D: the deal register is a leaf
 // (`deals.ts`), so its two readings come straight from it with no cycle.
@@ -160,6 +158,7 @@ import { activeDealCount, dealPartnerSeats, lentCopyCount } from '../deals';
 import {
   type RouteMode,
   cityHoldsPost,
+  connectedCityIds,
   cityPostPays,
   countRoutesAt,
   foreignPostCities,
@@ -2847,7 +2846,7 @@ export function secondCapitalCity(state: GameState, playerId: number): City | un
  *     no Order or Doctrine reads today (the same test pins this);
  *   - a one-time `toCapital` grant, because one grant has one place to land;
  *   - a `periodicMuster`;
- *   - the `notConnected` scope, because the roads still run to the true capital;
+ *   - the `notConnected` scope, because only the true capital is always connected;
  *   - the palace, `explainAuthority`'s ladder and every reader outside the cards.
  */
 export function cardCapitalIds(state: GameState, playerId: number): number[] {
@@ -3124,12 +3123,12 @@ export function cityScopeAdmits(
       // The Bakufu (Dominion batch D4): a great general on the town's own hex.
       return generalPresent(state, city);
     case 'connected': {
-      // The capital is a connected town, with or without a road (the user's
-      // ruling of 2026-12-19). The gold ledger's list leaves it out, because
-      // the capital pays no connection gold, so it is asked first here.
+      // The capital is always a connected town (the user's ruling of
+      // 2026-12-19). The gold ledger's list leaves it out, because the capital
+      // pays no connection gold, so it is asked first here.
       if (capitalCityOf(state, city.ownerId)?.id === city.id) return true;
-      // The other towns: the gold ledger's own fill, asked of the same board
-      // (`roads.ts`, the leaf both readers can see).
+      // The other towns: those that hold their owner's established trading post,
+      // the list the gold ledger pays by (`connectedCities`, `routes.ts`).
       if (connectedCityIds(state, city.ownerId).includes(city.id)) return true;
       // The Pilgrim Roads (small set): a town that follows its owner's religion
       // counts as connected, for cards only.
@@ -3147,8 +3146,8 @@ export function cityScopeAdmits(
     }
     case 'notConnected':
       // All Roads Lead to Rome (batch DT6). The capital is a connected town and
-      // is never charged (reading 7), so it does not admit. The roads only: The
-      // Pilgrim Roads does not reach this scope.
+      // is never charged (reading 7), so it does not admit. The trading posts
+      // only: The Pilgrim Roads does not reach this scope.
       return (
         capitalCityOf(state, city.ownerId)?.id !== city.id &&
         !connectedCityIds(state, city.ownerId).includes(city.id)
@@ -10936,7 +10935,6 @@ export function foldCityStat(list: readonly CardCityStatLine[]): number {
  * reading under which two +100% riders are worth +200% rather than ×4.
  */
 export interface WindfallPayout {
-  roads?: true;
   experienceAllMilitary?: number;
   /** The occasion's own figure with every percentage rider folded in. */
   amount: number;
@@ -11434,7 +11432,7 @@ export function windfallPayoutIsEmpty(payout: WindfallPayout): boolean {
     (payout.techGrants ?? []).length === 0 &&
     !payout.orderDrafts && !payout.completeResearch && payout.capturedTechnology === undefined &&
     payout.freeDraft !== true &&
-    !payout.freeRerolls && !payout.roads && !payout.experienceAllMilitary &&
+    !payout.freeRerolls && !payout.experienceAllMilitary &&
     !payout.nearbyHealing?.length &&
     (payout.healWithin ?? 0) <= 0 &&
     (payout.rankWithin ?? 0) <= 0 &&
@@ -11827,10 +11825,6 @@ export function windfallPayout(
     }
     const grant = effect.grant;
     if (!grant) continue;
-    if (grant.roads) {
-      payout.roads = true;
-      payout.lines.push({ card, source, note: 'connects the town by road' });
-    }
     if (grant.experienceAllMilitary) {
       const amount = grant.experienceAllMilitary * boostFor(card);
       payout.experienceAllMilitary = (payout.experienceAllMilitary ?? 0) + amount;
@@ -13435,10 +13429,6 @@ export function payWindfallGrants(
   // no town to feed has still cost the card its turn. See `WindfallPayout.
   // claims`, and `stampRiderClaims`, the one writer of the stamps.
   stampRiderClaims(state, player.id, payout.claims);
-  if (payout.roads && at) {
-    const town = cityAt(state, at.col, at.row);
-    if (town?.ownerId === player.id) layFoundingRoad(state, town);
-  }
   if (payout.experienceAllMilitary) {
     for (const unit of [...state.units]) {
       if (unit.ownerId !== player.id || !isCombatant(unitDef(unit.type))) continue;
@@ -13854,8 +13844,7 @@ let heldDepth = 0;
  *     `connected`, which admits the capital since the ruling of 2026-12-19.
  *
  * In the order of the owner's live list, so the answer is a fact about the
- * state. Not remembered: the `connected` scope reads the roads, and a road is
- * not announced on the slate. A seat that holds no such row pays one walk of
+ * state. Not remembered, because a scope may read anything on the board. A seat that holds no such row pays one walk of
  * its memoised rules.
  */
 export function cardHeldBuildings(state: GameState, city: City): HeldBuilding[] {
@@ -16333,6 +16322,8 @@ export interface FoundingRider {
   buildings: BuildingId[];
   /** True when the new town is joined to the realm by road. See the shape. */
   roads: boolean;
+  /** True when the new town starts with its owner's established trading post. */
+  tradingPost: boolean;
   /** Extra hexes claimed at once beyond the first ring. See the shape's `claims`. */
   claims: number;
   /**
@@ -16380,7 +16371,7 @@ export function cardFoundingRider(
   playerId: number,
   at?: { col: number; row: number },
 ): FoundingRider {
-  const rider: FoundingRider = { population: 0, buildings: [], roads: false, claims: 0, ranks: [] };
+  const rider: FoundingRider = { population: 0, buildings: [], roads: false, tradingPost: false, claims: 0, ranks: [] };
   const held = cityCount(state, playerId);
   for (const { effect } of effectsOfKind(state, playerId, 'foundingRider')) {
     if (effect.maxCities !== undefined && held >= effect.maxCities) continue;
@@ -16395,6 +16386,7 @@ export function cardFoundingRider(
       rider.buildings.push(effect.building);
     }
     if (effect.roads === true) rider.roads = true;
+    if (effect.tradingPost === true) rider.tradingPost = true;
     if (effect.claims !== undefined) rider.claims += effect.claims;
     if (effect.claimRadius !== undefined) {
       rider.claimRadius = Math.max(rider.claimRadius ?? 0, Math.floor(effect.claimRadius));

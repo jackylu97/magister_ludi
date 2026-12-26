@@ -57,7 +57,8 @@ import {
   tileIndex,
 } from '../../src/sim/map';
 import { RULES } from '../../src/sim/rulesData';
-import { layRoad } from '../../src/sim/roads';
+import { writeEstablishedPost } from '../../src/sim/posts';
+import { connectedCities, postGold } from '../../src/sim/routes';
 import {
   type City,
   type GameState,
@@ -724,16 +725,19 @@ function foreignTown(state: GameState, col: number, population: number): City {
   return town;
 }
 
-describe('a share of the roads’ gold under The Contented City', () => {
-  it('keeps the roads’ gold separate from the penalty on town gold', () => {
-    const { state, player } = board([6, 6]);
-    for (let col = 3; col <= 10; col++) layRoad(at(state.map, col, 5), 0);
+describe('a share of the connection gold under The Contented City', () => {
+  it('keeps the connection gold separate from the penalty on town gold', () => {
+    const { state, player, towns } = board([6, 6]);
+    writeEstablishedPost(state, towns[1]!, 0);
     bumpRevision(state);
     const row = { kind: 'effectAmplifier', target: 'connectionYields', percent: 100 } as CardEffect;
     const whole = valueContext(state, player);
-    const roads = explainEmpireGold(state, 0).find((line) => line.source.startsWith('City connections'))!.gold;
+    // The line holds the post's own gold too, and the row does not raise that.
+    const line = explainEmpireGold(state, 0).find((entry) => entry.source.startsWith('Connected towns'))!;
+    const roads = line.gold - postGold(state, towns[1]!, 0);
+    expect(roads).toBe(connectedCities(state, 0)[0]!.gold);
     expect(roads).toBeGreaterThan(0);
-    // The row doubles the roads' gold, so it adds their whole figure.
+    // The row doubles the connection gold, so it adds their whole figure.
     expect(ownPrice(row, whole)).toBeCloseTo(roads * voiceWeight(whole, 'gold'), 6);
     player.statecraft.doctrines.push('theContentedCity' as DoctrineId);
     bumpRevision(state);

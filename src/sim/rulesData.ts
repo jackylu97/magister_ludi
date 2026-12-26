@@ -599,10 +599,8 @@ interface TradeRules {
   buildingsPerProduction: number;
   /**
    * Population per 💰 a **connected** non-capital city pays its empire every
-   * turn: `floor(pop / connectionPerPop)`.
-   *
-   * Civ V's city connection with the capital term dropped — see
-   * `connectedCities` (`empireGold.ts`), which is where the flood fill lives.
+   * turn: `floor(pop / connectionPerPop)`. A connected city holds its owner's
+   * established trading post (`connectedCities`, `routes.ts`).
    */
   connectionPerPop: number;
   /**

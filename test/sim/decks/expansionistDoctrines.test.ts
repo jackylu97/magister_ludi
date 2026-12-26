@@ -61,7 +61,8 @@ import {
   explainHappiness,
   happinessOf,
 } from '../../../src/sim/meters';
-import { connectedCities, layRoad } from '../../../src/sim/roads';
+import { writeEstablishedPost } from '../../../src/sim/posts';
+import { connectedCities } from '../../../src/sim/routes';
 import {
   type City,
   type GameState,
@@ -626,7 +627,7 @@ describe('The Contented City', () => {
   });
 
   /**
-   * Batch DT19c: the empire's own income. A capital joined by road to a second town,
+   * Batch DT19c: the empire's own income. A capital and a connected second town,
    * a caravan to a rival's town, and a soldier and a Monument to pay for.
    */
   function realm(): { state: GameState; capital: City; second: City; abroad: City } {
@@ -634,7 +635,7 @@ describe('The Contented City', () => {
     state.wars = [];
     const capital = town(state, 4, 4, 6);
     const second = town(state, 10, 4, 6);
-    for (let col = 4; col <= 10; col++) layRoad(at(state, col, 4), 0);
+    writeEstablishedPost(state, second, 0);
     const abroad = town(state, 22, 4, 6, 1);
     addBuilding(state, capital, 'market');
     addBuilding(state, capital, 'monument');
@@ -660,7 +661,7 @@ describe('The Contented City', () => {
     const { state } = realm();
     const before = explainEmpireLines(state, 0);
     const named = (lines: typeof before, head: string) => lines.find((line) => line.source.startsWith(head));
-    const roads = named(before, 'City connections')!.gold;
+    const roads = named(before, 'Connected towns')!.gold;
     const caravan = before
       .filter((line) => line.origin === 'route')
       .reduce((sum, line) => sum + line.gold, 0);
@@ -670,8 +671,8 @@ describe('The Contented City', () => {
     expect(bills.some((line) => line.source.startsWith('Unit maintenance'))).toBe(true);
     const income = foldEmpireIncome(before).gold;
     expect(income).toBeCloseTo(roads + caravan, 6);
-    // Stated for this board: the roads and the caravan earn 6 gold.
-    expect(income).toBeCloseTo(6, 6);
+    // Stated for this board: the connection and its trading post, and the caravan.
+    expect(income).toBeCloseTo(8.5, 6);
 
     hold(state, 'theContentedCity');
     const after = explainEmpireLines(state, 0);
@@ -1183,13 +1184,13 @@ describe('The Curator of Waters (batch DT6)', () => {
 });
 
 describe('All Roads Lead to Rome (batch DT6)', () => {
-  /** A capital, a town joined to it by road, and a town with no road. */
+  /** A capital, a connected town, and a town with no trading post. */
   function roads(): { state: GameState; capital: City; joined: City; apart: City } {
     const state = bareState(24, 10);
     const capital = town(state, 3, 5, 4);
     const joined = town(state, 9, 5, 3);
     const apart = town(state, 15, 5, 3);
-    for (let col = 4; col <= 8; col++) layRoad(at(state, col, 5), 0);
+    writeEstablishedPost(state, joined, 0);
     bumpRevision(state);
     expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([joined.id]);
     return { state, capital, joined, apart };
@@ -1212,17 +1213,17 @@ describe('All Roads Lead to Rome (batch DT6)', () => {
     expect(capitalShares(state, capital)).toEqual({ production: 6, gold: 6 });
     expect(capitalShares(state, joined)).toEqual({});
     expect(capitalShares(state, apart)).toEqual({});
-    for (let col = 10; col <= 14; col++) layRoad(at(state, col, 5), 0);
+    writeEstablishedPost(state, apart, 0);
     bumpRevision(state);
     expect(capitalShares(state, capital)).toEqual({ production: 9, gold: 9 });
   });
 
-  it('stops at +45%, however many towns the roads reach (the row before 2026-12-18)', () => {
+  it('stops at +45%, however many towns are connected (the row before 2026-12-18)', () => {
     asBefore('allRoadsLeadToRome');
     const state = bareState(90, 6);
     const capital = town(state, 2, 3, 4);
     for (let col = 7; col <= 82; col += 5) town(state, col, 3, 1);
-    for (let col = 3; col <= 81; col++) layRoad(at(state, col, 3), 0);
+    for (const city of state.cities) if (city !== capital) writeEstablishedPost(state, city, 0);
     bumpRevision(state);
     expect(connectedCities(state, 0)).toHaveLength(16);
     hold(state, 'allRoadsLeadToRome');
@@ -1248,12 +1249,12 @@ describe('All Roads Lead to Rome (batch DT6)', () => {
     expect(townWrit(state, capital)).toBe(0);
   });
 
-  it('lifts the charge the turn the road reaches the town (the row before 2026-12-18)', () => {
+  it('lifts the charge the turn the town is connected (the row before 2026-12-18)', () => {
     asBefore('allRoadsLeadToRome');
     const { state, apart } = roads();
     hold(state, 'allRoadsLeadToRome');
     const charged = townWrit(state, apart);
-    for (let col = 10; col <= 14; col++) layRoad(at(state, col, 5), 0);
+    writeEstablishedPost(state, apart, 0);
     bumpRevision(state);
     expect(townWrit(state, apart)).toBe(charged - 2);
   });
@@ -1267,7 +1268,7 @@ describe('All Roads Lead to Rome (batch DT6)', () => {
 });
 
 describe('The Inward Roads (batch DT7)', () => {
-  /** A capital, a town joined to it by road, a town not joined, and a rival's town. */
+  /** A capital, a connected town, a town not connected, and a rival's town. */
   function board(): { state: GameState; capital: City; joined: City; apart: City; abroad: City } {
     const state = bareState(40, 10);
     state.wars = [];
@@ -1275,7 +1276,7 @@ describe('The Inward Roads (batch DT7)', () => {
     const joined = town(state, 8, 4, 6);
     const apart = town(state, 20, 4, 6);
     const abroad = town(state, 30, 4, 6, 1);
-    for (let col = capital.col; col <= joined.col; col++) layRoad(at(state, col, 4), 0);
+    writeEstablishedPost(state, joined, 0);
     capital.buildings.push('market', 'market');
     seat(state).metSeats.push(1);
     bumpRevision(state);

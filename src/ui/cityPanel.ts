@@ -183,7 +183,7 @@ import { cityGuildInflow, dismissSpecialistError, guildIdleLine } from '../sim/g
 import type { SpecialistFamily } from '../sim/greatPeopleData';
 // The town's one reading — see `renderCity`, and `readings.ts` for the model.
 import { foldOnRevision, readCity, readCurrentTown } from '../sim/readings';
-import { cityRouteCount, cityRouteRows, postReading, routeSlotsLine as routeSlotsLineOf } from './tradeLines';
+import { cityRouteCount, cityRouteRows, connectionReading, connectionWords, postReading, routeSlotsLine as routeSlotsLineOf } from './tradeLines';
 import { requirementNodes } from './resourceCopies';
 import { setYieldText, yieldMarkNode } from './yieldMark';
 import { roundYield } from '../sim/yieldFormat';
@@ -2530,8 +2530,9 @@ function faithFold(
  * - **Specialists**: the town has someone in a trade (`specialistRow`). The
  *   figure is the count.
  * - **Faith**: see `faithFold`.
- * - **Trade routes**: the town is an end of a route, or holds a trading post.
- *   The figure is the count of routes.
+ * - **Trade routes**: the town is an end of a route, or holds a trading post,
+ *   or is not the capital. The figure is the count of routes. With no route it
+ *   says if the town is connected: a town that is not has something to do.
  *
  * The levy is not a row since 2026-11-20 (the user: "lets move the levies to
  * the top ... so it doesn't disappear with the rest of the menus"): it stands
@@ -2559,8 +2560,11 @@ export function cityFoldRows(
   if (faith !== null) summaries.set('faith', faith);
   if (city.ownerId === seat) {
     const runs = cityRouteCount(state, city);
+    const reading = connectionReading(state, city, seat);
     if (runs > 0) summaries.set('routes', { summary: figure(runs), ink: null });
-    else if (city.tradingPost === true) summaries.set('routes', { summary: 'trading post', ink: null });
+    else if (reading !== null && (reading.status !== 'capital' || city.tradingPost === true)) {
+      summaries.set('routes', { summary: connectionWords(reading).toLowerCase(), ink: null });
+    }
   }
   const rows: CityFoldRow[] = [];
   for (const id of CITY_FOLD_ORDER) {
@@ -5700,16 +5704,14 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
    * caravan brings home is counted off its partner's buildings. A player
    * reading downward meets "Market · Uruk" and then the caravan it paid for.
    *
-   * The **trading post** is a chip rather than a row. It is not a building — it
-   * is the *history* of having been an end of a route, written permanently by
-   * `startRouteAt` and never cleared — and all it does is let later caravans
-   * reach further, which is a fact about this town rather than a thing it makes.
-   * So it stands at the start of the body's head line and says so on hover.
+   * The chip at the start of the head line says if the town is **connected**: a
+   * town of yours that holds your established trading post, or your capital
+   * (the ruling of 2026-12-26). Its hover gives the reason, what the trading
+   * post pays, and how the town extends the reach of later caravans.
    *
    * The body of the Trade routes row since the simpler city screen. That row is
-   * drawn only for a town that is an end of a route or holds a trading post
-   * (`cityFoldRows`), so the "no caravan runs here" line below is now said only
-   * by a trading post whose routes have all ended.
+   * drawn for every town except a capital that no caravan has reached
+   * (`cityFoldRows`).
    *
    * A tidy table since 2026-11-20 (the user: "lets fix the formatting here"):
    * the head line has the post, the empire's route count and "All routes"; under
@@ -5723,34 +5725,27 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     const rows = cityRouteRows(state, city);
     const box = element('div', 'city-routes');
     const head = element('div', 'city-routes-head');
-    // The chip says how your trading post here stands. A town that was an end
-    // of a route and holds no post record keeps the older chip, which is only
-    // about range.
-    const yourPost = postReading(state, city, localPlayerId());
-    const range = 'A town that has been an end of a trade route extends how far later caravans may be sent from or to it.';
-    if (yourPost !== null) {
-      const label =
-        yourPost.status === 'established'
-          ? 'Your trading post'
-          : yourPost.status === 'paused'
-            ? 'Your post, paused'
-            : `Your post in ${yourPost.turnsLeft} ${yourPost.turnsLeft === 1 ? 'turn' : 'turns'}`;
-      const post = itemChip(label, `is-post is-${yourPost.status}`);
-      noteOn(
-        post,
-        (yourPost.status === 'established'
-          ? `Your trading post here is established and pays +${yourPost.gold} gold a turn. It stays when its caravan leaves. `
-          : yourPost.status === 'paused'
-            ? `Your trading post here pays nothing now: ${yourPost.pausedBy}. `
-            : 'A trade route is opening your trading post here. If the route ends before then, the post is lost. ') +
-          range,
-      );
-      head.append(post);
-    } else if (city.tradingPost === true) {
-      const post = itemChip('Trading post', 'is-post');
-      noteOn(post, range);
-      head.append(post);
+    const seat = localPlayerId();
+    const yourPost = postReading(state, city, seat);
+    const reading = connectionReading(state, city, seat)!;
+    const chip = itemChip(connectionWords(reading), `is-post is-${reading.status}`);
+    const why: string[] = [];
+    if (reading.status === 'capital') why.push('Your capital is always connected.');
+    else if (reading.status === 'connecting') {
+      why.push('A trade route is opening your trading post here. If the route ends before then, the post is lost.');
+    } else if (reading.status === 'apart') {
+      why.push('Send a trade route to or from this town, by land or by sea. It opens your trading post here, which connects the town.');
     }
+    if (yourPost?.status === 'established') {
+      why.push(`Your trading post here is established and pays +${yourPost.gold} gold a turn. It stays when its caravan leaves.`);
+    } else if (yourPost?.status === 'paused') {
+      why.push(`Your trading post here is established, but it pays nothing now: ${yourPost.pausedBy}.`);
+    }
+    if (city.tradingPost === true) {
+      why.push('A town that has been an end of a trade route extends how far later caravans may be sent from or to it.');
+    }
+    noteOn(chip, why.join(' '));
+    head.append(chip);
     head.append(element('span', 'city-routes-count', routeSlotsLineOf(state, localPlayerId())));
     // A door to the Trade screen, and the one a player reaches from a *town*
     // rather than from a piece: this row already answers "why can I not start

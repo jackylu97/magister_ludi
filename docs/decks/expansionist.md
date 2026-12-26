@@ -29,7 +29,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Road Home** | common | implemented | Each town you found or capture is joined to your nearest town by road. | Economic |
+| **The Road Home** | common | implemented | Each town you found is joined to your nearest town by road and gains a trading post. | Economic |
 | **Smallholdings** | common | implemented | Worked farms and pastures gain +1 food and +1 gold. | Economic |
 | **Granary Levies** | common | implemented | When a city grows in population, gain 15 production | Economic |
 | **The Patient Harvest** | rare | implemented | Towns keep 30% of their food when they grow. | Economic |
@@ -94,7 +94,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Watercourses** | uncommon | implemented | Irrigated farms gain +2 production. | Economic |
 | **The Highlands** | common | implemented | Mines and quarries on hills gain +2 science and +1 production. | Civic |
 | **The Coast** | common | implemented | Worked fishing boats gain +3 food and +3 culture. | Civic |
-| **Provincial Councils** | common | implemented | Towns joined to your capital by road cost 1 less authority. | Civic |
+| **Provincial Councils** | common | implemented | Connected towns cost 1 less authority. | Civic |
 | **The Grain Dole** | common | implemented | Towns of 10 or more citizens gain +4 happiness. | Civic |
 | **The Waterworks** | common | implemented | Aqueducts give +3 happiness. | Civic |
 | **The Breadbasket** | uncommon | implemented | A town told to stop growing adds its food surplus to its production. | Economic |
@@ -145,7 +145,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Quitrents** | common | implemented | +1 gold for every two hexes you own. | Economic |
 | **The Mountain Terraces** | uncommon | implemented | Your towns may work the mountains in their borders. A worked mountain yields 4 science and 2 production. | Civic |
 | **The Sovereign Writ** | rare | implemented | Spare authority's bonus has no ceiling. | Civic |
-| **The Imperial Roads** | rare | implemented | Towns joined to your capital by road cost no authority. | Civic |
+| **The Imperial Roads** | rare | implemented | Connected towns cost no authority. | Civic |
 | **The Capitolia** | common | implemented | Each empire building you hold gives each of your towns +1 culture. | Civic |
 | **Commission: The Engineers' Yards** | common | implemented | Goal: hold two manufactories. Reward: improvements beside a manufactory gain +3 production. | Economic |
 | **The General Levy** | uncommon | implemented | Your towns may spend a citizen to raise a melee unit. At war, they may do it every 2 turns. | Military |

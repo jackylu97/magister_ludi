@@ -4,7 +4,7 @@ import { valueContext } from '../../../src/ai/bot';
 import { explainCardEffects } from '../../../src/ai/value';
 import { foundCityAt } from '../../../src/sim/cities';
 import { applyCommand } from '../../../src/sim/commands';
-import { layRoad } from '../../../src/sim/roads';
+import { writeEstablishedPost } from '../../../src/sim/posts';
 import { addBuilding, bumpRevision, type GameState } from '../../../src/sim/state';
 import {
   cardCityRenownShares,
@@ -144,7 +144,7 @@ describe('The Summer Palace', () => {
       (line) => [line.yield, line.percent, line.stage],
     )).toEqual([]);
 
-    for (let col = 4; col < 9; col++) layRoad(at(state, col, capital.row), 0);
+    writeEstablishedPost(state, town, 0);
     state.players[0]!.statecraft.doctrines.push('theTwoCapitals', 'allRoadsLeadToRome');
     bumpRevision(state);
     for (const city of [capital, town]) {

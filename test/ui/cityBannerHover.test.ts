@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createCityBanners } from '../../src/ui/cityBanners';
+import { createCityBanners, visibleCityBanners } from '../../src/ui/cityBanners';
 import type { MapView } from '../../src/ui/mapView';
 import { foundCityAt, stampProjectEffect } from '../../src/sim/cities';
 import { createGame } from '../sim/newGameHelpers';
 import { createMap, getTileAt, neighborTiles, tileHex } from '../../src/sim/map';
 import { bumpRevision, createUnit } from '../../src/sim/state';
+import { postTermTurns } from '../../src/sim/routes';
 import { VISIBLE, resetVisibility } from '../../src/sim/visibility';
 
 // Use the roundel's real no-canvas fallback. The core suite shares modules,
@@ -116,6 +117,32 @@ it('updates project turns and removes the spark without clearing an active siege
   banners.refresh();
   expect(gate.hidden).toBe(true);
   expect(tip.hidden).toBe(true);
+  banners.dispose();
+});
+
+it('marks a connected town after the siege and the celebration, with a ring while the post is coming', () => {
+  const { state, city, other, banner, banners } = fixture();
+  const kids = banner.children.map(child => child.className);
+  expect(kids.indexOf('city-banner-post')).toBeGreaterThan(kids.indexOf('city-banner-celebration'));
+  expect(kids.indexOf('city-banner-celebration')).toBeGreaterThan(kids.indexOf('city-banner-siege'));
+  const mark = (id: number) => visibleCityBanners(state, 0, null).find(row => row.cityId === id)!.post;
+  // The capital always has the mark, and a town with no post has none.
+  expect(banner.find('city-banner-post').hidden).toBe(false);
+  expect(mark(city.id)).toEqual({ filled: 1, words: 'Your capital is always connected' });
+  expect(mark(other.id)).toBeNull();
+  const term = postTermTurns();
+  other.posts = [{ by: 0, since: state.turn - term + 4 }];
+  expect(mark(other.id)).toEqual({ filled: 1 - 4 / term, words: 'Connected in 4 turns' });
+  other.posts = [{ by: 0, since: state.turn - term }];
+  expect(mark(other.id)).toEqual({ filled: 1, words: 'Connected: your trading post is established' });
+  // On another empire's town: this seat's established post, and nobody else's.
+  other.ownerId = 1;
+  bumpRevision(state);
+  expect(mark(other.id)).toEqual({ filled: 1, words: 'Your trading post' });
+  other.posts = [{ by: 1, since: 0 }];
+  expect(mark(other.id)).toBeNull();
+  other.posts = [{ by: 0, since: state.turn }];
+  expect(mark(other.id)).toBeNull();
   banners.dispose();
 });
 

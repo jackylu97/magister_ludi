@@ -79,15 +79,11 @@ type TriumphTrigger =
    */
   | { kind: 'navalUnitBuilt' }
   /**
-   * At least `count` of this empire's cities are joined to its capital by road.
-   * A **standing count**, swept by the renown phase.
-   *
-   * It was written as an occasion and is one no longer, and the reason is the
-   * union's own docblock: a connection is a *fact about the board* — roads are
-   * laid, borders move, a town changes hands — rather than a moment anybody
-   * announces. `connectedCities` (`roads.ts`) is the reading, the same one the
-   * treasury's ledger counts its coin from, so the road that pays gold and the
-   * road that earns a Triumph are one answer.
+   * At least `count` of this empire's towns besides the capital are connected:
+   * they hold its established trading post. A **standing count**, swept by the
+   * renown phase, because a post becomes established by date alone and nothing
+   * announces it. `connectedCities` (`routes.ts`) is the reading, the same one
+   * the treasury counts its gold from.
    */
   | { kind: 'citiesConnected'; count: number }
   /**

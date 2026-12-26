@@ -1827,7 +1827,7 @@ export interface AiConfig {
       /**
        * **The Cura Aquarum** (`holdsBuilding`): the share of this seat's other
        * towns that the rule's scope does not admit today (towns not yet
-       * joined to the capital by road) that are expected to be admitted over
+       * connected) that are expected to be admitted over
        * the horizon.
        */
       heldLater: number;

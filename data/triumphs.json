@@ -138,7 +138,7 @@
     "longRoad": {
       "name": "The Long Road",
       "epigram": "Two towns and a week between them, now three days.",
-      "text": "You join two of your cities by road.",
+      "text": "You connect a city other than your capital.",
       "when": {
         "kind": "citiesConnected",
         "count": 1

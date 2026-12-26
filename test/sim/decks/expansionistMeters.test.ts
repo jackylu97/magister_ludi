@@ -4,7 +4,7 @@
  * rows against the sheet; this file checks what the cards do:
  *
  *   · The Sovereign Writ: the writ's bonus with no top rung (reading 39);
- *   · The Imperial Roads: towns joined to the capital by road cost no
+ *   · The Imperial Roads: connected towns cost no
  *     authority (D4's scoped `cityCost`);
  *   · The Heartland: a goal one town meets, a mark on that town, and effects
  *     for the rest of the game (reading 40);
@@ -36,7 +36,7 @@ import {
 } from '../../../src/sim/commissions';
 import { raiseImprovement } from '../../../src/sim/map';
 import { authorityOf, explainAuthority, meterEffects, uncappedTierPercent } from '../../../src/sim/meters';
-import { layRoad } from '../../../src/sim/roads';
+import { writeEstablishedPost } from '../../../src/sim/posts';
 import { type City, type GameState, bumpRevision, playerById } from '../../../src/sim/state';
 import {
   describeCard,
@@ -142,11 +142,11 @@ describe('the Expansionist batch E5: The Sovereign Writ', () => {
 });
 
 describe('the Expansionist batch E5: The Imperial Roads', () => {
-  it('makes a town joined to the capital by road cost no authority', () => {
+  it('makes a connected town cost no authority', () => {
     const state = bareState(16, 10);
     town(state, 0, 2, 5, 3);
     const joined = town(state, 0, 7, 5, 3);
-    for (let col = 3; col <= 6; col++) layRoad(at(state, col, 5), 0);
+    writeEstablishedPost(state, joined, 0);
     bumpRevision(state);
     expect(costOf(state, joined)).toBeLessThan(0);
     slot(state, 0, 'theImperialRoads');

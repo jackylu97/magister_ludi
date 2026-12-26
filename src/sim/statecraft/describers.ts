@@ -356,8 +356,8 @@ function suppliesWord(one: boolean): string {
 
 /**
  * **"Connected", marked as the game term it is** (the Expansionist build of
- * 2026-12-18, `docs/flags.md` "Connected towns"). A connected town is a town
- * joined to your capital by road (the `connected` scope). Every clause that
+ * 2026-12-18). A connected town is your capital, or a town of yours that holds
+ * your established trading post (the `connected` scope; the ruling of 2026-12-26). Every clause that
  * means that scope prints the word through here, so it links to the Concepts
  * page that says so.
  */
@@ -3201,11 +3201,11 @@ function describeEffect(
         //
         // **And a scope on a one-town line says so too** (the user's tree pass
         // of 2026-09-10): the Public Bath is worth its contentment only in a
-        // town the road from the capital has reached, and the evaluator has
+        // connected town, and the evaluator has
         // always asked (`cityLocalHappiness`) — it was the words that were
         // silent, so the row printed a promise it kept conditionally. A town's
-        // own line says it as a **condition** rather than as "in every city
-        // joined to your capital", which on a building that stands in one place
+        // own line says it as a **condition** rather than as "in every
+        // connected city", which on a building that stands in one place
         // would be a sentence about the realm.
         text:
           effect.building !== undefined
@@ -3225,9 +3225,8 @@ function describeEffect(
         text:
           `${signed(effect.amount)} authority capacity` +
           // **The scope replaces the noun rather than trailing after it**: "per
-          // city joined to your capital by road" is the sentence, and "per city,
-          // in every city joined to your capital by road" is that sentence said
-          // twice. Built off `cityScopeWords` — the one sentence-builder — with
+          // connected city" is the sentence, and "per city, in every connected
+          // city" is that sentence said twice. Built off `cityScopeWords` — the one sentence-builder — with
           // its leading promise taken off, so an adjective still sits before the
           // noun ("per puppet city") and a qualifier after it.
           (effect.per === 'city' ? ` per ${eachWords(effect.scope)}` : '') +
@@ -4067,7 +4066,6 @@ function describeEffect(
             `equal to ${grant.towardFallenTech}% of its cost`,
         });
       }
-      if (grant?.roads) out.push({ text: `${occasion} connects that town to your nearest other town by road` });
       if (grant?.experienceAllMilitary) out.push({ text: `${occasion} gives each of your military units ${grant.experienceAllMilitary} experience` });
       if (grant?.lastingTownYieldsPerRank) out.push({
         text: `${occasion} permanently gives that town ${bagWords(grant.lastingTownYieldsPerRank)} per turn for each rank the unit holds`,
@@ -4164,6 +4162,9 @@ function describeEffect(
       }
       if (effect.roads === true) {
         out.push({ text: `new cities are joined to your nearest city by road${limit}` });
+      }
+      if (effect.tradingPost === true) {
+        out.push({ text: `new cities start with your trading post, so they are ${connectedWord()} at once${limit}` });
       }
       if (effect.claims !== undefined && effect.claims > 0) {
         const hexes = effect.claims === 1 ? 'hex' : 'hexes';
@@ -5854,8 +5855,8 @@ function baseCountNoun(effect: CardPaysEffect, place: string): PluralWords {
       : { one: `${shelf}building ${bank}`, many: `${shelf}buildings ${bank}` };
   }
   // **The towns a scope admits, said in the scope's own words** (Expansionist
-  // batch E2): "city of 8 or more citizens", "city with an Aqueduct", "city
-  // joined to your capital by road". `eachWords` is the scope's one
+  // batch E2): "city of 8 or more citizens", "city with an Aqueduct",
+  // "connected city". `eachWords` is the scope's one
   // sentence-builder with the leading "every" taken off.
   if (effect.count === 'citiesAdmitted' && effect.admits !== undefined) {
     const one = eachWords(effect.admits);
@@ -6149,7 +6150,7 @@ function scopePhrase(scope: CityScope, into: ScopePhrase): void {
       return;
     case 'connected':
       // "Connected" is a game term since the Expansionist build of 2026-12-18:
-      // a town joined to your capital by road. The word links to its Concepts
+      // a town that holds your trading post. The word links to its Concepts
       // page (`connectedWord`).
       into.adjectives.push(connectedWord());
       return;
@@ -6894,7 +6895,7 @@ export function cityScopeWords(scope?: CityScope): string {
 }
 
 /**
- * A scope said as a **condition on one town** — "joined to your capital by road",
+ * A scope said as a **condition on one town** — "connected",
  * "on fresh water" — rather than as a promise about the realm.
  *
  * `cityScopeWords`' one transform, and it is a transform rather than a second
@@ -6907,8 +6908,8 @@ export function cityScopeWords(scope?: CityScope): string {
  * capital", "your newest city"), so they are handed back as they are.
  */
 /**
- * A scope said as **one town of the class** — "city", "puppet city", "city
- * joined to your capital by road" — for a clause quoted *per* town.
+ * A scope said as **one town of the class** — "city", "puppet city",
+ * "connected city" — for a clause quoted *per* town.
  *
  * `scopeCondition`'s sibling and the second of `cityScopeWords`' transforms,
  * kept a transform for that function's own reason: there is one sentence-builder
@@ -6960,7 +6961,7 @@ function scopeCondition(scope: CityScope): string {
   if (!said.startsWith('every ')) return said;
   const rest = said.slice('every '.length);
   // An adjective sits *before* the noun ("every coastal city") and a qualifier
-  // after it ("every city joined to your capital by road"); both read as a
+  // after it ("every city with a Temple"); both read as a
   // condition once the noun is taken out, which is the whole of the transform.
   return rest
     .replace(/\bcity\b/, '')
@@ -7623,8 +7624,8 @@ export function combatWhenWords(when: CombatCondition): string {
       return `${COMBAT_WORDS.onFeature} ${when.feature}`;
     case 'withinOfCity':
       // A distance of zero is the town's own hex, so the words say it the way
-      // `inCity` does: "while standing in a city joined to your capital by
-      // road" (The Stationes), and not "within 0 hexes of".
+      // `inCity` does: "while standing in a connected city" (The
+      // Stationes), and not "within 0 hexes of".
       if (when.hexes <= 0) {
         return when.scope === undefined
           ? COMBAT_WORDS.inCity
@@ -7760,8 +7761,7 @@ const WHERE_WORDS: Record<
   // the open country is the ground a horse runs on.
   grassOrPlains: ' on grassland and plains',
   // The Relay Stations (Dominion batch D14). "Start their turn" because the
-  // allowance is refilled where the unit stands when the turn begins, and
-  // "joined to your capital" is the `connected` scope's own phrase.
+  // allowance is refilled where the unit stands when the turn begins.
   ownTown: ' in one of your towns',
   ownTownKeepingRite: ' in one of your towns keeping a rite',
   connectedTown: ` when they start their turn in one of your ${connectedWord()} cities`,

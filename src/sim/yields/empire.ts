@@ -472,7 +472,7 @@ type EmpireLineOrigin = 'resource' | 'route' | 'mission' | 'alliance' | 'gold' |
  * that cannot pay in a voice simply carry nought there.
  */
 export interface EmpireYieldLine extends CityYields {
-  /** The evaluator's own label — "Silk · empire", "City connections · 4 cities". */
+  /** The evaluator's own label — "Silk · empire", "Connected towns · 4 towns". */
   source: string;
   origin: EmpireLineOrigin;
   cardPayments?: TradeGoldLine['cardPayments'];

@@ -16,24 +16,18 @@
  * of. `trade.ts` re-exports these names, so a screen that reads the ledger and
  * the routes together still has one import site.
  *
- * The flood fill (`connectedCities`) is the connection line's whole basis — a
- * road is only worth coin when it reaches the capital — and it lived here until
- * the tree re-cut of 2026-09-02 gave Empire-Building a *contentment* for a
- * joined city as well as a coin. That put a second reader in `statecraft.ts`,
- * which this module imports, so the fill moved down to the leaf both of us can
- * see (`roads.ts` — the road is what it is asking about) and is re-exported from
- * here. One implementation, one import site, no cycle.
+ * Which towns are connected is `connectedCities` (`routes.ts`): the towns that
+ * hold this empire's established trading post (the user's ruling of 2026-12-26).
+ * It lives in that leaf because the card evaluator asks it too, and this module
+ * imports the evaluator. It is re-exported from here.
  */
 
 import { type Tile, getTileAt, neighborTiles, tileHex, tileIndex } from './map';
 import { RULES } from './rulesData';
-import type { GameState } from './state';
-// The connection fill lives in `roads.ts` — a leaf — because `statecraft.ts`
-// needs it too (Empire-Building's contented cities) and this module reads
-// `statecraft.ts`. Re-exported below, so a screen that reads the ledger and the
-// connections together still has one import site.
-import { type ConnectedCity, connectedCities } from './roads';
-import { postGold } from './routes';
+import { type GameState, capitalCityOf } from './state';
+// The connected towns are re-exported below, so a screen that reads the ledger and
+// the connections together still has one import site.
+import { type ConnectedCity, connectedCities, postGold } from './routes';
 // The treaty side of the ledger (schema 57): a tribute is a recurring line, so
 // it joins this fold rather than opening a second one (CLAUDE.md's rule for
 // exactly this). `deals.ts` is a leaf, like `roads.ts` beside it.
@@ -67,8 +61,7 @@ const TRADE = RULES.trade;
  * `explainEmpireGold`, because the ledger's road line prints the number it is
  * charging on ("Road maintenance · 12 hexes") and a count that included hexes
  * nobody is billed for would be a line whose own figure did not explain it.
- * Free hexes are roads in every other respect — `stepCost` prices them, and
- * `connectedCities` fills across them — which is the point of the doctrine.
+ * Free hexes are roads in every other respect: `stepCost` prices them the same.
  *
  * An **index sweep** over `map.tiles` rather than a walk of anything with
  * coordinates, for `tileOwnerField`'s stated reason: this runs once per empire
@@ -165,7 +158,7 @@ export interface TradeGoldLine {
   /** The named payments inside a road or payroll line keep its Ledger class. */
   cardPayments?: { card: CardId; gold: number }[];
   resource?: ResourceId;
-  /** "City connections · 4 cities", "Unit maintenance · 7 units". */
+  /** "Connected towns · 4 towns", "Unit maintenance · 7 units". */
   source: string;
   card?: CardId;
   /** Signed: connections pay, maintenance costs. */
@@ -179,14 +172,17 @@ export interface TradeGoldLine {
  * cities bank**, as the ordered list the figure is the fold of (rule 5).
  *
  * **Four** lines since the maintenance ruling (the user, 2026-08-28), and a
- * fifth, **Trading posts**, since 2026-12-14: one income line after the
- * connections for the gold every established post pays (`postGold`,
+ * fifth, **Trading posts abroad**, since 2026-12-14: one income line after the
+ * connected towns for the gold the posts in foreign towns pay (`postGold`,
  * `routes.ts`). The shape of each of the four is a ruling of its own:
  *
- *   · **City connections**, as *one* line for the total rather than one per city
- *     ("City connections · 4 cities +11💰"). The per-city figures are still
- *     `connectedCities`' answer, for a hover that wants them — the fold is a
- *     presentation decision and the list is the truth. A luxury that takes a
+ *   · **Connected towns**, as *one* line for the total rather than one per town
+ *     ("Connected towns · 4 towns +11💰"). It holds two things since the user's
+ *     ruling of 2026-12-26: the connection gold, and the gold of this empire's
+ *     posts in its own towns, the capital's included. The per-city figures are
+ *     still `connectedCities`' answer, for a hover that wants them. A card or a
+ *     luxury that raises connection gold raises that part only, never the gold of
+ *     a post. A luxury that takes a
  *     share of it (spices' Æra III, `connectionPercent`) adds its own positive
  *     line **after** it, the way the payroll's rebates do;
  *   · **Road maintenance**, one negative line, charged only on the roads this
@@ -250,17 +246,37 @@ export function explainEmpireGold(state: GameState, playerId: number): TradeGold
     if (line.card !== undefined) payments.push({ card: line.card, gold: connectionGold * line.percent / 100 });
   }
   if (share !== 0) connectionGold = (connectionGold * (100 + share)) / 100;
-  if (connectionGold !== 0) {
-    const count = connected.length;
+  // **The posts**, split by whose town they stand in. A post at home joins the line
+  // of the connected towns. A post abroad has its own line below. A post that a
+  // war or a blockade has paused adds nothing here (`postGold`), and its town
+  // stays in the count, because it is still connected.
+  const capital = capitalCityOf(state, playerId);
+  let homeGold = 0;
+  let towns = connected.length;
+  let posts = 0;
+  let postsGold = 0;
+  for (const city of state.cities) {
+    const gold = postGold(state, city, playerId);
+    if (gold === 0) continue;
+    if (city.ownerId === playerId) {
+      homeGold += gold;
+      if (city.id === capital?.id) towns += 1;
+    } else {
+      posts += 1;
+      postsGold += gold;
+    }
+  }
+  if (connectionGold + homeGold !== 0) {
     lines.push({
-      source: `City connections · ${count} ${count === 1 ? 'city' : 'cities'}`,
-      gold: connectionGold,
+      source: `Connected towns · ${towns} ${towns === 1 ? 'town' : 'towns'}`,
+      gold: connectionGold + homeGold,
       ...(payments.length > 0 ? { cardPayments: payments } : {}),
-      // What the roads *make*, so the empire stage reaches it (ruling oo).
+      // An income, so the empire stage reaches it (ruling oo).
       kind: 'income',
     });
-    // **A luxury's share of the roads' own coin** — spices' Æra III, and the one
-    // shape in the luxury vocabulary whose consumer is this ledger.
+    // **A luxury's share of the connection gold** (never of a post's gold):
+    // spices' Æra III, and the one shape in the luxury vocabulary whose consumer
+    // is this ledger.
     //
     // Its **own line, after the charge it rides on**, exactly as the payroll's
     // rebate lines sit after the payroll: a player reads what the roads are
@@ -291,20 +307,12 @@ export function explainEmpireGold(state: GameState, playerId: number): TradeGold
     }
   }
 
-  // **Trading posts.** One line for the total, in the connections line's
-  // shape: each established post that pays today gives `postGold` (`routes.ts`).
-  // Income, so the empire stage reaches it as it reaches the connections.
-  let posts = 0;
-  let postsGold = 0;
-  for (const city of state.cities) {
-    const gold = postGold(state, city, playerId);
-    if (gold === 0) continue;
-    posts += 1;
-    postsGold += gold;
-  }
+  // **Trading posts abroad.** One line for the total: each established post in a
+  // foreign town that pays today gives `postGold` (`routes.ts`). Income, so the
+  // empire stage reaches it as it reaches the connected towns.
   if (postsGold !== 0) {
     lines.push({
-      source: `Trading posts · ${posts} ${posts === 1 ? 'post' : 'posts'}`,
+      source: `Trading posts abroad · ${posts} ${posts === 1 ? 'post' : 'posts'}`,
       gold: postsGold,
       kind: 'income',
     });

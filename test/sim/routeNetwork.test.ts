@@ -6,8 +6,7 @@
  *     gate's own survey it used to drop. Every route, mode, figure, refusal and
  *     count it returned before is returned the same.
  *   · `readRouteNetwork` walks each running route's way out and lists the hexes
- *     it still has to pave, and the towns that will reach the capital once they
- *     are laid (`connectedCities` with those hexes counted as road).
+ *     it still has to pave, and the towns whose trading post it is opening.
  *   · `explainRouteHomeShareBetween` is the tail `explainRouteOwnerYieldBetween`
  *     already added, split out so the screen can print each end of a route.
  */
@@ -17,7 +16,8 @@ import { describe, expect, it } from 'vitest';
 import { foundCityAt } from '../../src/sim/cities';
 import { tileIndex } from '../../src/sim/map';
 import { readRouteNetwork, readRoutes } from '../../src/sim/readings';
-import { connectedCities, layRoad } from '../../src/sim/roads';
+import { layRoad } from '../../src/sim/roads';
+import { connectedCities, connectingCities, postTermTurns } from '../../src/sim/routes';
 import { type City, type GameState, bumpRevision, createUnit } from '../../src/sim/state';
 import {
   caravanProbeFor,
@@ -131,9 +131,9 @@ describe('readRouteNetwork', () => {
     expect(leg.unpaved).toBe(leg.path!.length - 1);
     expect(network.paving.size).toBe(leg.unpaved);
     expect(network.paving.has(tileIndex(state.map, mine[3]!.col, mine[3]!.row))).toBe(false);
-    // The far town joins the capital once the road is laid, not before.
-    expect(network.joined).not.toContain(mine[3]!.id);
-    expect(network.joinedWhenLaid).toContain(mine[3]!.id);
+    // The far town is connected when its trading post is established, not before.
+    expect(network.connected).not.toContain(mine[3]!.id);
+    expect(network.connecting).toEqual([mine[3]!.id]);
   });
 
   it('counts a laid hex as laid, and a sea route as paving nothing', () => {
@@ -158,33 +158,19 @@ describe('readRouteNetwork', () => {
   });
 });
 
-describe('connectedCities with roads assumed', () => {
-  it('answers exactly as before when nothing is assumed, and joins through the assumed hexes', () => {
-    const state = bareState(30, 6);
-    const home = foundCityAt(state, 0, at(state, 3, 3));
-    const far = foundCityAt(state, 0, at(state, 9, 3));
-    bumpRevision(state);
+describe('connectedCities and connectingCities', () => {
+  it('list a town by its trading post’s date, the capital in neither', () => {
+    const { state, mine, theirs } = world();
+    expect(connectingCities(state, 0).map((city) => city.id)).toEqual([mine[3]!.id]);
     expect(connectedCities(state, 0)).toEqual([]);
-    const between = new Set<number>();
-    for (let col = home.col + 1; col < far.col; col += 1) between.add(tileIndex(state.map, col, 3));
-    expect(connectedCities(state, 0, between).map((entry) => entry.city.id)).toEqual([far.id]);
-    // Nothing was written: the board still has no road.
-    for (const index of between) expect(state.map.tiles[index]!.road).toBeUndefined();
-    expect(connectedCities(state, 0)).toEqual([]);
-  });
-
-  it('never fills through another seat’s ground, assumed or not', () => {
-    const state = bareState(30, 6);
-    state.wars = [];
-    const home = foundCityAt(state, 0, at(state, 3, 3));
-    const far = foundCityAt(state, 0, at(state, 13, 3));
-    const theirs = foundCityAt(state, 1, at(state, 8, 1));
+    state.turn += postTermTurns();
     bumpRevision(state);
-    const between = new Set<number>();
-    for (let col = home.col + 1; col < far.col; col += 1) between.add(tileIndex(state.map, col, 3));
-    const blocked = [...between].some((index) => state.tileOwner[index] === theirs.id);
-    const joined = connectedCities(state, 0, between).map((entry) => entry.city.id);
-    expect(joined.includes(far.id)).toBe(!blocked);
+    expect(connectingCities(state, 0)).toEqual([]);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([mine[3]!.id]);
+    // A post abroad connects nothing.
+    theirs[0]!.posts = [{ by: 0, since: 0 }];
+    bumpRevision(state);
+    expect(connectedCities(state, 0).map((entry) => entry.city.id)).toEqual([mine[3]!.id]);
   });
 });
 

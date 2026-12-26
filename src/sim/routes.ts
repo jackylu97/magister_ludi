@@ -21,12 +21,14 @@
 import { cityBlockaded } from './blockade';
 import { offsetToAxial, tileIndex, wrappedDistance } from './map';
 import { RULES } from './rulesData';
+import { slateMemo } from './slate';
 import {
   type City,
   type CommercialPost,
   type GameState,
   type TradeRoute,
   type Unit,
+  capitalCityOf,
   cityById,
 } from './state';
 // The war register, and the only thing this leaf asks about diplomacy.
@@ -354,12 +356,7 @@ export function routeAge(state: GameState, route: TradeRoute): number | undefine
 
 /**
  * How long an empire must trade with a town before its post is established —
- * `rules.trade.postEstablishTurns`, twenty.
- *
- * The design's own words are *"completes a normal twenty-turn term"*. Until
- * batch TR2 this read the route's term, which was also twenty. A route has no
- * term now, so the post keeps its twenty turns under a knob of its own and the
- * rule does not change.
+ * `rules.trade.postEstablishTurns`. The same at home and abroad.
  */
 export function postTermTurns(): number {
   return Math.max(1, Math.floor(RULES.trade.postEstablishTurns));
@@ -479,4 +476,80 @@ export function foreignPostCities(state: GameState, playerId: number): number {
     if (cityPostPays(state, city, playerId)) total += 1;
   }
   return total;
+}
+
+// --- connected towns ----------------------------------------------------------
+
+/** What one connected town pays its empire. See `connectedCities`. */
+export interface ConnectedCity {
+  city: City;
+  /** `floor(pop / rules.trade.connectionPerPop)`. */
+  gold: number;
+}
+
+/**
+ * Every town of this empire that is connected, except its capital, with the
+ * connection gold each pays.
+ *
+ * **A connected town is a town that holds its owner's established trading post**
+ * (the user's ruling of 2026-12-26). Until then a flood fill followed the roads
+ * from the capital. Now roads do not decide it, so a route by sea connects a town
+ * too. The rules:
+ *
+ *   · the test is `cityHoldsPost`, not `cityPostPays`. A blockade stops the post's
+ *     own gold and does not disconnect the town;
+ *   · an established post is permanent, so a town stays connected. A town that is
+ *     captured while it holds the new owner's post is connected at once;
+ *   · the capital (`capitalCityOf`) is always a connected town, but it is not in
+ *     this list, because it pays no connection gold. The `connected` scope admits
+ *     it before it asks this list (the user's ruling of 2026-12-19).
+ *
+ * The towns come back in `state.cities` order.
+ */
+export function connectedCities(state: GameState, playerId: number): ConnectedCity[] {
+  const capital = capitalCityOf(state, playerId);
+  if (!capital) return [];
+  const per = Math.max(1, Math.floor(RULES.trade.connectionPerPop));
+  const list: ConnectedCity[] = [];
+  for (const city of state.cities) {
+    if (city.ownerId !== playerId || city.id === capital.id) continue;
+    if (!cityHoldsPost(state, city, playerId)) continue;
+    list.push({ city, gold: Math.floor(city.population / per) });
+  }
+  return list;
+}
+
+/**
+ * The ids of the towns `connectedCities` lists, for a card's `connected` and
+ * `notConnected` scopes, which ask about one town at a time and many times over.
+ *
+ * Remembered on the ground clock. A post becomes established by date alone, and
+ * nothing is written to the town on that turn. The clock still moves, because
+ * `applyEndTurn` announces the new turn number (`bumpEconomy`). The other writes
+ * this reads announce themselves too: a post written by a reward
+ * (`writeEstablishedPost`), a town founded and a town that changes hands.
+ */
+export function connectedCityIds(state: GameState, playerId: number): readonly number[] {
+  return slateMemo(state, 'ground', 'connectedCityIds', String(playerId), () =>
+    connectedCities(state, playerId).map((entry) => entry.city.id),
+  );
+}
+
+/**
+ * The towns of this empire that a running route is connecting: its post there has
+ * a record and is not established yet. The capital is left out, because it is
+ * always connected. `state.cities` order.
+ *
+ * A record that is not established is dropped when the empire's last route to the
+ * town ends (`closePost`, `trade.ts`), so a record is proof of a route.
+ */
+export function connectingCities(state: GameState, playerId: number): City[] {
+  const capital = capitalCityOf(state, playerId);
+  return state.cities.filter(
+    (city) =>
+      city.ownerId === playerId &&
+      city.id !== capital?.id &&
+      postSince(city, playerId) !== undefined &&
+      !cityHoldsPost(state, city, playerId),
+  );
 }

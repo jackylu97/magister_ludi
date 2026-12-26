@@ -32,7 +32,7 @@
  */
 
 import { type DiscoveryKind, discoveryKindTech } from '../sim/discoveryData';
-import { type GameState, type ReligionId, cityReligion, playerById } from '../sim/state';
+import { capitalCityOf, type GameState, type ReligionId, cityReligion, playerById } from '../sim/state';
 import { hasTech } from '../sim/tech';
 import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/visibility';
 import { beliefDef, isBeliefId } from '../sim/religionData';
@@ -598,8 +598,9 @@ export function createReligionWatcher(): ReligionWatcher {
  * caravan leaves, which is the reason to tell the player: the route may now be
  * sent somewhere else. A press opens the Caravans screen (`openTrade`).
  */
-export function postEstablishedText(town: string, gold: number): string {
+export function postEstablishedText(town: string, gold: number, connects = false): string {
   const pays = gold > 0 ? ` It pays +${gold} gold a turn.` : '';
+  if (connects) return `${town} is connected: your trading post there is established.${pays} You can move its caravan and keep the post.`;
   return `Your trading post in ${town} is established.${pays} You can move its caravan and keep the post.`;
 }
 
@@ -608,6 +609,8 @@ export interface PostNews {
   cityId: number;
   town: string;
   gold: number;
+  /** The town is the seat's own and not its capital, so the post connects it. */
+  connects: boolean;
 }
 
 /**
@@ -646,7 +649,8 @@ export function createPostWatcher(): PostWatcher {
         if (told.includes(id)) continue;
         const city = state.cities.find((one) => one.id === id);
         if (city === undefined) continue;
-        news.push({ cityId: id, town: city.name, gold: postGold(state, city, seatId) });
+        news.push({ cityId: id, town: city.name, gold: postGold(state, city, seatId),
+          connects: city.ownerId === seatId && capitalCityOf(state, seatId)?.id !== id });
       }
       return news;
     },

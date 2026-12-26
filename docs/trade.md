@@ -1,8 +1,9 @@
 # Trade — caravans, roads, connections — reference
 
 Shipped (Entry XXXV + later rulings). Sources of truth: `data/rules.json`
-(`rules.trade`, `rules.movement`), `src/sim/roads.ts` (leaf — `layRoad`,
-`connectedCities`), `src/sim/routeYields.ts` (leaf — the route fold),
+(`rules.trade`, `rules.movement`), `src/sim/roads.ts` (leaf — `layRoad`),
+`src/sim/routes.ts` (`connectedCities`, the dates and pay of trading posts),
+`src/sim/posts.ts` (a post established at once), `src/sim/routeYields.ts` (leaf — the route fold),
 `src/sim/empireGold.ts` (connections + maintenance fold), `src/sim/trade.ts`.
 History and the original proposal: `docs/history/design-history.md`.
 
@@ -269,9 +270,10 @@ gold/economy'"*); the tab rule is ink alone, with no gilt hairline under it.
   down; the pairs of empires this seat has not met are dropped there (a screen
   reading, not a rule — the gate refuses them in words either way).
 - **Recommended** (default): purpose groups in the ruling's priority — *Richest*
-  (every voice of the fold summed, in the mode that pays most) · *Paves a road*
-  (a land cart with hexes left to pave toward a town of this seat's that
-  `connectedCities` cannot reach, ranked by what the connection would pay) ·
+  (every voice of the fold summed, in the mode that pays most) · *Connects a
+  town* (a cart by land or by sea with an end in a town of this seat's, not the
+  capital, that holds no trading post of this seat's, ranked by what the
+  connected town would pay) ·
   *Feeds a town* (ranked by the turns the cart takes off the next citizen, so no
   "small" threshold is invented — `growthThreshold` climbs and the biggest saving
   lands on the smallest town by the simulation's own arithmetic) · *Most science
@@ -279,9 +281,9 @@ gold/economy'"*); the tab rule is ink alone, with no gilt hairline under it.
   shadow and a hedera. **An empty group is not built at all.** A pair may appear
   in two groups; the ruling says the overlap out loud.
 - **A card's facts, and where each is read from** (`routeFacts`' own table):
-  paves N hexes (land) ← `RouteReadingRow.roadHexes` · connects ⟨town⟩ turn T ←
-  `turns` added to `state.turn` · connection +G gold/t ← `connectedCities`' own
-  step, the town's people over `trade.connectionPerPop` · host keeps G gold/t ←
+  paves N hexes (land) ← `RouteReadingRow.roadHexes` · connects ⟨town⟩ ←
+  `postReading` and `trade.postEstablishTurns` · connection +G gold/t ← the
+  town's people over `trade.connectionPerPop`, plus `postGold` · host keeps G gold/t ←
   `trade.international.hostGold` · ⟨town⟩ size S · F food/t ← `readCity` +
   `growthSurplus` · next citizen N turns (was M) ← `growthThreshold` against the
   basket through `turnsToFill`, with the cart's food and without · blockaded ←
@@ -484,13 +486,24 @@ gold/economy'"*); the tab rule is ink alone, with no gilt hairline under it.
   a foreign town through `where: 'city'` with that payee (The Foreign Factor, a
   retired row).
 
-## City connections
+## Connected towns
 
-- Connected = road path from centre to capital through own/unowned hexes
-  (flood fill in `roads.ts`, once per sweep). Pays per connected non-capital
-  city — one labelled line per city in `explainEmpireGold`'s connections
-  total; spices' `connectionPercent` and card amplifiers fold there, floored
-  once.
+- A connected town is one of your towns that holds your established trading post
+  (the user's ruling of 2026-12-26, `connectedCities` in `routes.ts`). A land
+  route and a sea route connect a town in the same way.
+- Your capital is always connected, with or without a post. It pays no
+  connection gold.
+- Roads do not connect a town, and a pillaged road does not disconnect one. A war
+  or a blockade stops the gold of the post, and the town stays connected.
+- A captured town that already holds your established post is connected at once.
+  A town founded under The Road Home gets an established post at once.
+- `connectingCities` lists the towns whose post is not established yet. Only the
+  date changes on the turn a post is established, so both lists are remembered on
+  the `ground` clock, which the end of a turn moves.
+- Each connected town except the capital pays one gold for every
+  `trade.connectionPerPop` citizens. This gold and the gold of the posts at home
+  are one line of `explainEmpireGold`, "Connected towns". Spices'
+  `connectionPercent` and the card amplifiers raise only the connection gold.
 
 ## Trading posts
 
@@ -500,11 +513,11 @@ gold/economy'"*); the tab rule is ink alone, with no gilt hairline under it.
   dropped when the empire's last route to that town ends.
 - An established post pays its empire `postGold` (1) gold a turn plus
   `postConnectionPercent` (50) percent of the city connection gold of its
-  town (`postGold`, `routes.ts`). One income line of `explainEmpireGold`,
-  "Trading posts", after the connections. A war with the host or a blockade
-  stops the pay.
+  town (`postGold`, `routes.ts`). A post at home pays in the "Connected towns"
+  line of `explainEmpireGold`, and the posts abroad have one income line after
+  it, "Trading posts abroad". A war with the host or a blockade stops the pay.
 - The Caravans screen, a toast and the city panel show posts. `docs/README.md`
-  lists the six displays.
+  lists the displays.
 
 ## Extension rules
 

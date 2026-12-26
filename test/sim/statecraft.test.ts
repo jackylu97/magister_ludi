@@ -13,6 +13,7 @@ import { useEngineEffectFixtures } from './statecraftEffectFixtures';
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { writeEstablishedPost } from "../../src/sim/posts";
 import { dispatch, restoreState, snapshotState } from "../../src/sim/game";
 import type { Command } from "../../src/sim/commands";
 import {
@@ -1669,6 +1670,7 @@ describe("every hook family, end to end", () => {
       population: 1,
       buildings: [],
       roads: false,
+      tradingPost: false,
       claims: 0,
       ranks: [],
     });
@@ -2669,11 +2671,9 @@ describe("the governments’ deferred halves, built", () => {
  */
 describe("the balance pass of 2026-08-31", () => {
 
-  it("connected — the road home is what a Public Bath makes a town content about", () => {
-    // The re-cut of 2026-09-02's one new `CityScope`, and the one whose answer
-    // is a fact about the *board between* two towns. It is the gold ledger's own
-    // fill (`connectedCities`), so a road that stops paying coin stops paying
-    // contentment in the same instant.
+  it("connected — a town with this empire’s established trading post, and the capital", () => {
+    // The gold ledger's own list (`connectedCities`): a town that holds this
+    // empire's established trading post (the ruling of 2026-12-26).
     const g = game(931);
     const capital = found(g.state, 0);
     const second = foundCityAt(
@@ -2682,18 +2682,20 @@ describe("the balance pass of 2026-08-31", () => {
       getTileAt(g.state.map, capital.col + 4, capital.row)!,
     );
     const scope = { test: "connected" } as const;
-    // The capital is always a connected town, with or without a road (the
+    // The capital is always a connected town, with or without a post (the
     // user's ruling of 2026-12-19). `connectedCities` still leaves it out of
     // its own list, because the capital pays no connection gold.
     expect(cityScopeAdmits(g.state, capital, scope)).toBe(true);
     expect(cityScopeAdmits(g.state, second, scope)).toBe(false);
 
-    // Pave the whole line between them and the fill reaches.
+    // A whole road between them does not connect the town.
     for (let step = 1; step < 4; step++) {
       getTileAt(g.state.map, capital.col + step, capital.row)!.road = 0;
     }
-    // A test that writes the board by hand announces it, as the game's writers do:
-    // the scope's fill is remembered on the economy clock.
+    bumpRevision(g.state);
+    expect(cityScopeAdmits(g.state, second, scope)).toBe(false);
+    // The trading post does.
+    writeEstablishedPost(g.state, second, 0);
     bumpRevision(g.state);
     expect(cityScopeAdmits(g.state, second, scope)).toBe(true);
     expect(cityScopeAdmits(g.state, capital, scope)).toBe(true);

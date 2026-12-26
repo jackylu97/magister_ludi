@@ -633,18 +633,12 @@
       "rarity": "common",
       "type": "economic",
       "flavor": "Every new town is one road away from the old ones.",
-      "text": "Each town you found or capture is joined to your nearest town by road.",
+      "text": "Each town you found is joined to your nearest town by road and gains a trading post.",
       "effects": [
         {
           "kind": "foundingRider",
-          "roads": true
-        },
-        {
-          "kind": "windfallRider",
-          "occasion": "capture",
-          "grant": {
-            "roads": true
-          }
+          "roads": true,
+          "tradingPost": true
         }
       ],
       "lastBand": 1
@@ -1199,7 +1193,7 @@
       "rarity": "common",
       "type": "civic",
       "flavor": "The province speaks, and is not always wrong.",
-      "text": "Towns joined to your capital by road cost 1 less authority.",
+      "text": "Connected towns cost 1 less authority.",
       "effects": [
         {
           "kind": "meterRule",
@@ -1914,7 +1908,7 @@
       "rarity": "rare",
       "type": "civic",
       "flavor": "Where the road goes, the governor need not.",
-      "text": "Towns joined to your capital by road cost no authority.",
+      "text": "Connected towns cost no authority.",
       "effects": [
         {
           "kind": "meterRule",

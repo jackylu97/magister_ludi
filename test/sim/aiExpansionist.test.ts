@@ -54,7 +54,7 @@ import { BUILDING_IDS, buildingDef, isPublicWork } from '../../src/sim/buildingD
 import { buildingProductionCost, foodUpkeep, foundCityAt, ownedTiles, refreshCityDerived } from '../../src/sim/cities';
 import { explainGuildInflow, foldGuildInflow } from '../../src/sim/guilds';
 import { type GameMap, type Tile, createMap, getTileAt, raiseImprovement } from '../../src/sim/map';
-import { layRoad } from '../../src/sim/roads';
+import { writeEstablishedPost } from '../../src/sim/posts';
 import { happinessOf } from '../../src/sim/meters';
 import { RULES } from '../../src/sim/rulesData';
 import {
@@ -253,8 +253,8 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     // The Aqueduct pays a share of each town's food surplus (bot batch BP5), so
     // the citizens are seated on their hexes and the towns have one.
     surplusTowns(state, cities);
-    // A road joins the second town to the capital; the third is not joined.
-    for (let col = 4; col <= 8; col++) layRoad(at(state.map, col, 5), 0);
+    // The second town holds a trading post and the third does not.
+    writeEstablishedPost(state, cities[1]!, 0);
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const each = explainBuildingRow('aqueduct', ctx, undefined).total;
@@ -428,7 +428,7 @@ describe('a town that holds the Aqueduct through Rule input 3 (E13)', () => {
   it('gains nothing from building a real one', () => {
     const { state, player, cities } = board(2, 20);
     surplusTowns(state, cities);
-    for (let col = 4; col <= 8; col++) layRoad(at(state.map, col, 5), 0);
+    writeEstablishedPost(state, cities[1]!, 0);
     bumpRevision(state);
     const joined = cities[1]!;
     const before = explainBuildingRow('aqueduct', valueContext(state, player), joined);

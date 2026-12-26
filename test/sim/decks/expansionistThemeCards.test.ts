@@ -43,7 +43,7 @@ import { foundCityAt, ownedTiles, refreshCityDerived } from '../../../src/sim/ci
 import { runCommissions } from '../../../src/sim/commissions';
 import { type Tile, mapRange, raiseImprovement, tileHex, tileIndex } from '../../../src/sim/map';
 import { authorityOf, explainAuthority } from '../../../src/sim/meters';
-import { layRoad } from '../../../src/sim/roads';
+import { writeEstablishedPost } from '../../../src/sim/posts';
 import {
   type City,
   type GameState,
@@ -155,9 +155,9 @@ describe('the Expansionist batch E7: the counts that changed their pay', () => {
     const third = town(state, 14, 5, 7);
     slot(state, 0, 'theMotherCity');
     // The capital is a connected town (the ruling of 2026-12-19), so its own
-    // three citizens count before any road is laid.
+    // three citizens count before any other town is connected.
     expect(townPays(state, capital, 'theMotherCity', 'production')).toBe(3);
-    for (let col = 3; col < 8; col++) layRoad(at(state, col, 5), 0);
+    writeEstablishedPost(state, second, 0);
     bumpRevision(state);
     for (const voice of ['culture', 'production'] as const) {
       expect(townPays(state, capital, 'theMotherCity', voice)).toBe(6);

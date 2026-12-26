@@ -1,5 +1,5 @@
 /**
- * The road, the two occasions that write one, and **what the roads join**.
+ * The road, and the two occasions that write one.
  *
  * A **leaf**, and that is the whole reason the module exists (2026-08-28). A
  * road is one mark on one field of one tile — `Tile.road`, and its companion
@@ -16,31 +16,16 @@
  * now. Both occasions come through it, the refusal to repave is still one
  * comparison, and a third way to lay a road calls this function.
  *
- * The **connection fill** (`connectedCities`) moved down here on 2026-09-02 for
- * the same layering reason, one scale up. It answers "which of this empire's
- * towns does the road reach", which was `empireGold.ts`' question alone until
- * the tree re-cut gave Empire-Building a contentment for a joined city — and
- * that put the second reader in `statecraft.ts`, which `empireGold.ts` imports.
- * A helper two modules both need lives in a leaf; this is the leaf, and the
- * question is about roads. `empireGold.ts` re-exports it, so nothing that read
- * it there had to move.
+ * Which towns are connected is not a question about roads (the user's ruling of
+ * 2026-12-26). A connected town is a town that holds its owner's trading post:
+ * see `connectedCities` in `routes.ts`.
  */
 
-import {
-  type GameMap,
-  type Tile,
-  NEIGHBOUR_SLOTS,
-  getTileAt,
-  neighbourTable,
-  tileIndex,
-} from './map';
-import { RULES } from './rulesData';
-import { slateMemo } from './slate';
-import { type City, type GameState, type Unit, capitalCityOf, tileOwnerField } from './state';
+import type { Tile } from './map';
+import type { Unit } from './state';
 import { isWaterTerrain } from './terrainData';
 import { trades, unitDef } from './unitData';
 
-const TRADE = RULES.trade;
 
 /**
  * Writes `Tile.road`, and is the **only** thing that does.
@@ -118,129 +103,4 @@ export function layRoadUnder(unit: Unit, tile: Tile): boolean {
   if (unit.trade === undefined) return false;
   if (unit.trade.sea === true) return false;
   return layRoad(tile, unit.ownerId);
-}
-
-/** May the connection fill cross this hex? */
-function fillAdmits(
-  map: GameMap,
-  owner: { at(index: number): number | null },
-  cityCells: ReadonlySet<number>,
-  playerId: number,
-  tile: Tile,
-  assumeRoad: ReadonlySet<number> | undefined,
-): boolean {
-  const index = tileIndex(map, tile.col, tile.row);
-  // Never through another seat's ground. Your own, or nobody's.
-  const holder = owner.at(index);
-  if (holder !== null && holder !== playerId) return false;
-  // A town is a junction: the fill crosses a city centre whether or not a
-  // caravan has happened to wear a road across it. That is the honest reading of
-  // "connected by road" — the road ends *at* the gates — and it is what stops a
-  // route's own two endpoints reading as unconnected until a caravan comes home.
-  if (cityCells.has(index)) return true;
-  return tile.road !== undefined || assumeRoad?.has(index) === true;
-}
-
-/** What one connected city pays its empire. See `connectedCities`. */
-export interface ConnectedCity {
-  city: City;
-  /** `floor(pop / rules.trade.connectionPerPop)`. */
-  gold: number;
-}
-
-/**
- * Every non-capital city of this empire joined to its capital by road, with what
- * each pays.
- *
- * A **flood fill**, hoisted for one sweep and never stored — `tileOwnerField`'s
- * bargain, and for its reason: a stored connection graph would be a second thing
- * to keep in step with every road laid, every city founded and every border that
- * moved. It is a pure function of the board, so it is asked when it is wanted.
- *
- * The rules, and each is a decision:
- *
- *   · the root is `capitalCityOf` — the oldest city the empire *founded* — so a
- *     captured capital moves the graph's root with no code at all, which is the
- *     Civ rule;
- *   · the fill crosses hexes that are **this empire's or nobody's**, never
- *     another seat's: a highway through a rival's territory is a road you do not
- *     control;
- *   · a **city centre is a junction** (see `fillAdmits`), so the road has only to
- *     reach the gates;
- *   · the capital itself pays nothing — it is what the others are connected *to*.
- *
- * Neighbours come from `mapNeighbors`, so a connection may cross the east–west
- * seam exactly as a march may. Cities come back in `state.cities` order, which
- * is founding order, so the list is a fact about the state.
- *
- * `assumeRoad` is for a reading only. It names tile indices the fill treats as
- * road although no road is laid there yet. The Caravans screen passes the hexes
- * the running routes still have to pave (`readRouteNetwork`), to ask which towns
- * those routes will join. Every rule above still holds for those hexes. The
- * game's own callers pass nothing, so what a town is paid never changes.
- */
-export function connectedCities(
-  state: GameState,
-  playerId: number,
-  assumeRoad?: ReadonlySet<number>,
-): ConnectedCity[] {
-  const capital = capitalCityOf(state, playerId);
-  if (!capital) return [];
-  const { map } = state;
-
-  const cityCells = new Set<number>();
-  for (const city of state.cities) {
-    if (city.ownerId !== playerId) continue;
-    cityCells.add(tileIndex(map, city.col, city.row));
-  }
-  const owner = tileOwnerField(state);
-
-  const start = getTileAt(map, capital.col, capital.row);
-  if (!start) return [];
-  const seen = new Uint8Array(map.tiles.length);
-  const frontier: Tile[] = [start];
-  seen[tileIndex(map, start.col, start.row)] = 1;
-  const table = neighbourTable(map);
-  while (frontier.length > 0) {
-    const tile = frontier.pop()!;
-    const first = tileIndex(map, tile.col, tile.row) * NEIGHBOUR_SLOTS;
-    for (let slot = first; slot < first + NEIGHBOUR_SLOTS; slot++) {
-      const index = table[slot]!;
-      if (index < 0) break;
-      if (seen[index] === 1) continue;
-      const next = map.tiles[index];
-      if (!next) continue;
-      if (!fillAdmits(map, owner, cityCells, playerId, next, assumeRoad)) continue;
-      seen[index] = 1;
-      frontier.push(next);
-    }
-  }
-
-  const per = Math.max(1, Math.floor(TRADE.connectionPerPop));
-  const list: ConnectedCity[] = [];
-  for (const city of state.cities) {
-    if (city.ownerId !== playerId) continue;
-    if (city.id === capital.id) continue;
-    if (seen[tileIndex(map, city.col, city.row)] !== 1) continue;
-    list.push({ city, gold: Math.floor(city.population / per) });
-  }
-  return list;
-}
-
-/**
- * The ids of the towns `connectedCities` lists, for a card's `connected` and
- * `notConnected` scopes, which ask about one town at a time and many times over.
- * The capital is not in the list, because it pays no connection gold. The
- * `connected` scope admits the capital before it asks this list (the user's
- * ruling of 2026-12-19).
- *
- * Remembered on the economy clock. The fill reads the roads, the owner array, the
- * towns and who holds them, and each of those is a row of the register of announced
- * writes (`test/sim/slateRegister.test.ts`). `connectedCities` itself has no memo,
- * because its other callers ask it once for a whole phase or a whole fold.
- */
-export function connectedCityIds(state: GameState, playerId: number): readonly number[] {
-  return slateMemo(state, 'ground', 'connectedCityIds', String(playerId), () =>
-    connectedCities(state, playerId).map((entry) => entry.city.id),
-  );
 }

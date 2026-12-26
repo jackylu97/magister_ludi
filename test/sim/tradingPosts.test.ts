@@ -53,9 +53,14 @@ describe('the gold a trading post pays', () => {
     // The other empire holds no post there, so it is paid nothing.
     expect(postGold(state, abroad, 1)).toBe(0);
 
-    const line = explainEmpireGold(state, 0).find((one) => one.source.startsWith('Trading posts'));
-    expect(line?.source).toBe('Trading posts · 2 posts');
-    expect(line?.gold).toBe(expected(12) + expected(5));
+    const lines = explainEmpireGold(state, 0);
+    const line = lines.find((one) => one.source.startsWith('Trading posts abroad'));
+    expect(line?.source).toBe('Trading posts abroad · 1 post');
+    expect(line?.gold).toBe(expected(12));
+    // The capital's own post is in the line of the connected towns.
+    const own = lines.find((one) => one.source.startsWith('Connected towns'));
+    expect(own?.source).toBe('Connected towns · 1 town');
+    expect(own?.gold).toBe(expected(5));
     expect(line?.kind).toBe('income');
   });
 

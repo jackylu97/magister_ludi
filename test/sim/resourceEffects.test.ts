@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { writeEstablishedPost } from '../../src/sim/posts';
+import { postGold } from '../../src/sim/routes';
 import { bumpEconomy } from '../../src/sim/slate';
 
 import { foldStageSums } from '../../src/sim/yields/stages';
@@ -1359,8 +1361,8 @@ describe('unitUpkeepRebate: a shilling off each soldier', () => {
   });
 });
 
-describe('connectionPercent: a share of what the roads pay', () => {
-  it('rides the connections line of the empire ledger, exactly once', () => {
+describe('connectionPercent: a share of what connected towns pay', () => {
+  it('rides the connected towns line of the empire ledger, exactly once', () => {
     const row = plantableWith('connectionPercent');
     expect(row).toBeDefined();
     const { id, effect } = row!;
@@ -1372,11 +1374,13 @@ describe('connectionPercent: a share of what the roads pay', () => {
     // share is floored **once**, so a small connection legitimately rounds it
     // away and this test would be asserting the flooring rather than the share.
     second.population = 24;
-    // A road all the way home, so the flood fill reaches the second town.
-    for (let col = 6; col <= 20; col++) at(state.map, col, 5).road = 0;
+    // The second town holds this empire's trading post, so it is connected. The
+    // share is of the connection gold, never of the post's own gold.
+    writeEstablishedPost(state, second, 0);
+    bumpRevision(state);
 
     const connections = (list: ReturnType<typeof explainEmpireGold>): number =>
-      list.find((line) => line.source.startsWith('City connections'))?.gold ?? 0;
+      list.find((line) => line.source.startsWith('Connected towns'))?.gold ?? 0;
     const before = explainEmpireGold(state, 0);
     expect(connections(before)).toBeGreaterThan(0);
     expect(before.some((line) => line.source.includes(resourceDef(id).name))).toBe(false);
@@ -1389,7 +1393,7 @@ describe('connectionPercent: a share of what the roads pay', () => {
     expect(connections(after)).toBe(connections(before));
     const share = after.find((line) => line.source.includes(resourceDef(id).name));
     expect(share).toBeDefined();
-    expect(share!.gold).toBe((connections(before) * effect.percent) / 100);
+    expect(share!.gold).toBeCloseTo(((connections(before) - postGold(state, second, 0)) * effect.percent) / 100, 9);
     expect(share!.gold).toBeGreaterThan(0);
     // Rule 5: the treasury's figure is the fold of the list, with the share in it.
     expect(empireGold(state, 0)).toBe(after.reduce((sum, line) => sum + line.gold, 0));

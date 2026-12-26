@@ -551,7 +551,7 @@
         {
           "id": "qhapaqNan",
           "name": "The Qhapaq Ñan",
-          "text": "Every city joined to your capital by road pays +1 happiness and +1 production.",
+          "text": "Every connected city pays +1 happiness and +1 production.",
           "effects": [
             {
               "kind": "happiness",
@@ -902,7 +902,7 @@
         {
           "id": "cyrusCylinder",
           "name": "The Cyrus Cylinder",
-          "text": "Cities joined to your capital by road gain +1 happiness and +1 culture per Order in a Civic or Wildcard chair.",
+          "text": "Connected cities gain +1 happiness and +1 culture per Order in a Civic or Wildcard chair.",
           "effects": [
             {
               "kind": "happiness",

@@ -6,8 +6,8 @@ useFixtures();
  * file checks the shape the batch added:
  *
  *   · the `holdsBuilding` city rule: a town its scope admits holds its
- *     building. Rule input 1's scope is `connected`, so a town joined to
- *     the capital by road holds an Aqueduct, and so does the capital, which
+ *     building. Rule input 1's scope is `connected`, so a
+ *     connected town holds an Aqueduct, and so does the capital, which
  *     is a connected town since the ruling of 2026-12-19;
  *   · `townBuildings` and `townHoldsBuilding`, the one reading of what a town
  *     holds. The town gains what an Aqueduct does (its water, its growth) and
@@ -27,7 +27,7 @@ import { explainGrowthPercent, foundCityAt, refreshCityDerived } from '../../../
 import { explainHappiness } from '../../../src/sim/meters';
 import { readCity } from '../../../src/sim/readings';
 import { purchaseError } from '../../../src/sim/purchase';
-import { layRoad } from '../../../src/sim/roads';
+import { writeEstablishedPost } from '../../../src/sim/posts';
 import { type City, type GameState, addBuilding, bumpRevision, playerById } from '../../../src/sim/state';
 import {
   cityScopeAdmits,
@@ -74,15 +74,15 @@ function town(state: GameState, col: number, row: number, population: number, ow
 }
 
 /**
- * Three towns in a row on dry grassland: the capital, a town joined to it by
- * road, and a town with no road.
+ * Three towns in a row on dry grassland: the capital, a connected town,
+ * and a town with no trading post.
  */
 function board(): { state: GameState; capital: City; joined: City; apart: City } {
   const state = bareState(20, 10);
   const capital = town(state, 2, 4, 8);
   const joined = town(state, 8, 4, 8);
   const apart = town(state, 14, 4, 8);
-  for (let col = 3; col <= 7; col++) layRoad(at(state, col, 4), 0);
+  writeEstablishedPost(state, joined, 0);
   bumpRevision(state);
   return { state, capital, joined, apart };
 }
@@ -100,7 +100,7 @@ const OF_KIND: CardPaysEffect = {
 };
 
 describe('the Expansionist batch E12: what a town holds', () => {
-  it('gives an Aqueduct to a town joined to the capital by road and to the capital, and to no other town', () => {
+  it('gives an Aqueduct to a connected town and to the capital, and to no other town', () => {
     const { state, capital, joined, apart } = board();
     const aqueductLine = () => readCity(state, joined).lines.find((line) => line.step === 8 && line.building === 'aqueduct');
     // With no such card, a town holds what it built, and the list is its own.
@@ -112,7 +112,7 @@ describe('the Expansionist batch E12: what a town holds', () => {
     expect(townHoldsBuilding(state, joined, 'aqueduct')).toBe(true);
     expect(townBuildings(state, joined)).toEqual([...joined.buildings, 'aqueduct']);
     expect(aqueductLine()).toBeDefined();
-    // The capital is a connected town; the town with no road is not.
+    // The capital is a connected town; the third town is not.
     expect(townHoldsBuilding(state, capital, 'aqueduct')).toBe(true);
     expect(townHoldsBuilding(state, apart, 'aqueduct')).toBe(false);
     // Nothing is written: the town's own list is what it built.
@@ -121,8 +121,8 @@ describe('the Expansionist batch E12: what a town holds', () => {
       { building: 'aqueduct', card: CURA, source: `Order · ${orderDef(CURA as OrderId).name}` },
     ]);
 
-    // The road is cut, and the town no longer holds one.
-    delete at(state, 5, 4).road;
+    // Without the trading post the town no longer holds one.
+    delete joined.posts;
     bumpRevision(state);
     expect(townHoldsBuilding(state, joined, 'aqueduct')).toBe(false);
     expect(aqueductLine()).toBeUndefined();

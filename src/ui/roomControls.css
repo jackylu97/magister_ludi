@@ -297,7 +297,7 @@
   box-shadow: var(--iv-shadow);
 }
 .atlas #trade #trade-overlay .cv-cand:not([aria-selected='true']) .cv-no { color: var(--iv-muted); }
-.atlas #trade #trade-overlay .is-established .cv-posts-state b { color: #8dd9be; }
+.atlas #trade #trade-overlay :is(.is-established, .is-connected) .cv-posts-state b { color: #8dd9be; }
 .atlas #trade #trade-overlay .cv-seg button { box-shadow: none; }
 .atlas #trade #trade-overlay .cv-seg button[aria-pressed='true']::after { border-color: currentColor; }
 .atlas #trade #trade-overlay :is(.cc-note, .cc-key-toggle, .cc-key, .cc-zooms) {

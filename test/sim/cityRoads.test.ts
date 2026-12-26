@@ -5,7 +5,8 @@ import { applyCommand } from '../../src/sim/commands';
 import { roadsBuiltBy } from '../../src/sim/empireGold';
 import { advanceAlongPath } from '../../src/sim/movement';
 import { canTransit, findPath, moveProfile, pathTurns, reachableTiles, roadStepCost, snapMovement, stepCost, zocField } from '../../src/sim/pathfind';
-import { connectedCities, layRoad } from '../../src/sim/roads';
+import { layRoad } from '../../src/sim/roads';
+import { connectedCities } from '../../src/sim/routes';
 import { RULES } from '../../src/sim/rulesData';
 import { bumpRevision, createUnit } from '../../src/sim/state';
 import { techDef } from '../../src/sim/techData';
@@ -55,7 +56,7 @@ describe('city centers as road junctions', () => {
     }
   });
 
-  it('joins adjacent cities and still bars entry into another owner\'s city', () => {
+  it('prices a step between adjacent cities as a road step and still bars entry into another owner\'s city', () => {
     const state = bareState(24, 12);
     foundCityAt(state, 0, at(state, 5, 5));
     const second = foundCityAt(state, 0, at(state, 6, 5));
@@ -63,7 +64,8 @@ describe('city centers as road junctions', () => {
     const firstTile = at(state, 5, 5);
     const secondTile = at(state, 6, 5);
     expect(stepCost(state.map, firstTile, secondTile, moveProfile(state, unit), zocField(state, 0))?.cost).toBe(roadStepCost);
-    expect(connectedCities(state, 0).map(row => row.city.id)).toContain(second.id);
+    // The step is a road step, and it does not connect the towns.
+    expect(connectedCities(state, 0)).toEqual([]);
     expect(roadsBuiltBy(state, 0)).toBe(0);
     second.ownerId = 1;
     bumpRevision(state);
@@ -108,7 +110,8 @@ describe('city centers as road junctions', () => {
     for (let col = 5; col <= 10; col++) layRoad(at(state, col, 5), 0);
     bumpRevision(state);
     expect(roadsBuiltBy(state, 0)).toBe(4);
-    expect(connectedCities(state, 0).map(row => row.city.id)).toContain(to.id);
+    // A finished road does not connect the towns: only a trading post does.
+    expect(connectedCities(state, 0)).toEqual([]);
     const trader = createUnit(state, 0, 'trader', 5, 5);
     const profile = routeProfile(state, trader, 'land', from, to);
     expect(stepCost(state.map, at(state, 5, 5), at(state, 6, 5), profile, zocField(state, 0))?.cost).toBe(roadStepCost);

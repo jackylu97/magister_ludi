@@ -3,7 +3,8 @@ import { prepareSheetOnOpen } from '../ui/modalShell';
 import { caravanDesk, pattern } from '../../mockups/court-rooms/desk';
 import { reliefChart } from '../../mockups/court-rooms/chart';
 import { navalBadgeId, unitBadgeUri } from '../art/unitBadges';
-import { runningRoutes, postRows } from '../ui/tradeScreen';
+import { runningRoutes, postsTally } from '../ui/tradeScreen';
+import { explainEmpireGold } from '../sim/empireGold';
 import { councilTable } from '../../mockups/court-rooms/councilTable';
 import { cardStudy } from '../../mockups/court-rooms/cardStudy';
 import { strengthStudy } from '../../mockups/court-rooms/strength';
@@ -85,15 +86,13 @@ function trade(root, { draw, game, $ }) {
       const label = document.createElement('span');
       let gold;
       if (posts) {
-        const rows = postRows(game().state(), game().seat());
-        const paid = rows.filter((row) => row.post.status === 'established');
-        const paused = rows.filter((row) => row.post.status === 'paused').length;
+        const tally = postsTally(game().state(), game().seat(), explainEmpireGold(game().state(), game().seat()));
         label.textContent = [
-          paid.length + ' established',
-          rows.length - paid.length - paused + ' pending',
-          ...(paused ? [paused + ' paused'] : []),
+          tally.connected + ' connected',
+          ...(tally.connecting ? [tally.connecting + ' being connected'] : []),
+          tally.abroad + ' abroad',
         ].join(' · ');
-        gold = paid.reduce((sum, row) => sum + row.post.gold, 0);
+        gold = tally.gold;
       } else {
         const routes = runningRoutes(game().state(), game().seat());
         const sea = routes.filter((route) => route.mode === 'sea').length;

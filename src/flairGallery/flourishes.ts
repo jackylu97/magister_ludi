@@ -33,6 +33,7 @@ import {
   buildGarrisonRow,
   buildHealthBar,
   buildCelebrationMark,
+  buildPostMark,
   buildSiegeMark,
   buildUnrestMark,
   cityHealthBar,
@@ -40,6 +41,7 @@ import {
   garrisonRow,
   paintGarrisonRow,
   paintHealthBar,
+  paintPostMark,
   paintSiegeMark,
   paintUnrestMark,
 } from '../ui/cityBanners';
@@ -386,8 +388,8 @@ function cityBannerStall(into: HTMLElement): void {
 function siegeMarkStall(into: HTMLElement): void {
   const root = block(
     into,
-    'Sieges and celebrations',
-    'The red gate marks a siege. The gold spark marks one or more active projects. A siege can start while a town is celebrating.',
+    'Sieges, celebrations and trading posts',
+    'The red gate marks a siege. The gold spark marks one or more active projects. A siege can start while a town is celebrating. The stall marks a connected town, and the ring round it fills while the trading post is being established. The stall is a placeholder drawing.',
   );
   const grid = stallGrid(root);
   const cell = stall(grid, 'City banner conditions');
@@ -410,7 +412,7 @@ function siegeMarkStall(into: HTMLElement): void {
   beaten.hp = Math.max(1, Math.round(cityMaxHp(beaten) / 5));
 
   const marks: HTMLElement[] = [];
-  const pill = (name: string, caption: string, besieged: boolean, hurt: boolean, celebrating = false): void => {
+  const pill = (name: string, caption: string, besieged: boolean, hurt: boolean, celebrating = false, post: number | null = null): void => {
     const slot = element('div', 'banner-slot');
     const banner = element('div', 'city-banner is-mine');
     banner.style.setProperty('--banner-color', '#b3402f');
@@ -419,12 +421,15 @@ function siegeMarkStall(into: HTMLElement): void {
     const mark = buildSiegeMark();
     const spark = buildCelebrationMark();
     spark.hidden = !celebrating;
+    const stand = buildPostMark();
+    paintPostMark(stand, post === null ? null : { filled: post, words: post < 1 ? 'Being connected' : 'Connected' });
     const bar = buildHealthBar();
     banner.append(
       size,
       element('span', 'city-banner-name', name),
       mark,
       spark,
+      stand,
       element('span', 'city-banner-production', 'Palisade · 3t'),
       bar.root,
     );
@@ -435,13 +440,16 @@ function siegeMarkStall(into: HTMLElement): void {
     paintHealthBar(bar, hurt ? cityHealthBar(beaten) : null);
     slot.append(banner, element('span', 'banner-caption', caption));
     ground.append(slot);
-    marks.push(mark, spark);
+    marks.push(mark, spark, stand);
   };
 
   pill('Eridu', 'quiet', false, false);
   pill('Isin', 'celebrating', false, false, true);
   pill('Uruk', 'under siege', true, false);
   pill('Lagash', 'under siege and celebrating', true, true, true);
+  pill('Kish', 'connected', false, false, false, 1);
+  pill('Nippur', 'being connected', false, false, false, 0.6);
+  pill('Umma', 'connected, under siege and celebrating', true, true, true, 1);
   cell.append(ground);
 
   const knobs = controls(root);

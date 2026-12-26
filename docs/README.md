@@ -218,11 +218,11 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
 - **The Expansionist build of 2026-12-18** (`docs/plans/expansionist-build-2026-12-18.md`)
   added these rules. The cards are in the small set (`data/smallSet.json`).
   - **Connected** is one keyword (`connectedWord()` in `describers.ts`, the
-    Compendium's `concept:connected` entry): a town joined to your capital by
-    road, and the capital itself (the user's ruling of 2026-12-19). The
-    `connected` scope admits the capital first, with or without a road. The
-    gold ledger (`connectedCities`, the "City connections" line) still leaves
-    the capital out, and the `notConnected` scope still does not admit it.
+    Compendium's `concept:connected` entry): one of your towns that holds your
+    established trading post (the user's ruling of 2026-12-26), and the capital
+    itself (2026-12-19). Roads do not decide it. The `connected` scope admits the
+    capital first, with or without a post. `connectedCities` (`routes.ts`) leaves
+    the capital out, because it pays no connection gold, and the `notConnected` scope still does not admit it.
   - **Counts in range.** A city count may carry `range` (`CardPaysEffect.range`):
     `townsInRange`, `buildingsInRange` and `publicWorkKindsInRange` count the
     town's own and the towns within that many hexes. The `townRangeReach`
@@ -246,7 +246,7 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     and the same production as a great engineer's rush
     (`engineerRushPaysConnectedNeighbours`, The Builder Kings). It is entry 38
     of the `refreshCityDerived` register.
-  - **Public works shared by road** (`publicWorksPayConnectedNeighbours`, The
+  - **Public works shared between connected towns** (`publicWorksPayConnectedNeighbours`, The
     Same Track): a connected town is paid the row yields of the public-work
     buildings of each other town within the range (`sharedWorkLines`, called
     from `explainCardCityYields`).
@@ -531,7 +531,7 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     pays the `sizeRecord` windfall occasion with that size (The Freedom of the
     City).
   - The `roadJoinings` phase (`roadJoinings.ts`, before `collectYields`)
-    records the first time an owner's capital reaches a town by road
+    records the first time a town is connected for its owner
     (`City.joinedBy`, written with or without a card) and pays the
     `joinedToCapital` occasion (The Opening of the Roads).
   - The census pays the `census` occasion to every empire still in the game,
@@ -1620,17 +1620,22 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   gold a turn, plus `postConnectionPercent` (50) percent of what a city
   connection to a town of that size pays (`postGold`, `routes.ts`). Every post
   pays, in a town of the empire's own or abroad. A war with the host or a
-  blockade of the town stops the pay and not the post (`cityPostPays`). The
-  gold is one income line of `explainEmpireGold`, "Trading posts", after the
-  city connections.
+  blockade of the town stops the pay and not the post (`cityPostPays`). A post at
+  home pays in the "Connected towns" line of `explainEmpireGold`, with the
+  town's connection gold. The posts abroad are the line after it, "Trading posts
+  abroad".
 - **Where a player sees posts.** The Caravans screen: a lozenge beside the town
   on the chart (gold when established, hollow with the turns left, struck
   when paused), a sentence under each running route and each route on offer, a
-  sixth list "New posts", and a third tab "Posts" (town, state, yields, and
-  the seated cards that read posts). A toast says when a post is established
+  sixth list "New posts", and a third tab "Posts": your own towns first
+  (connected, being connected, or not connected with a button that chooses the
+  best route), then the posts abroad. A toast says when a post is established
   (`createPostWatcher`, `notifications.ts`), and a press on it opens the
-  screen. The city panel's chip says "Your trading post", "Your post in N
-  turns" or "Your post, paused".
+  screen. The city panel's chip says "Connected", "Connected in N
+  turns" or "Not connected". The town label on the map has a small stall when
+  the town is connected, or when it is another empire's town with your
+  established post. A ring fills round it while the post is being established
+  (`postMark`, `cityBanners.ts`; the drawing is a placeholder).
 - A route is **entirely land or entirely sea**, never mixed; the mode narrows the
   survey. A sea route pays a premium and lays no road.
 - What a route pays is read off the **origin's** buildings and paid to the
@@ -1670,8 +1675,8 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
     `secondBuildingCopyOpen` is the one gate the queue, the purchase counter,
     the build list and `settleProduction` ask.
 - **Roads**: `Tile.road = builderId`, written only by `layRoad`. Maintenance is
-  charged only on roads this empire's traders laid, excluding city centers. City connections are a road
-  path from centre to capital.
+  charged only on roads this empire's traders laid, excluding city centers. Roads do not connect
+  towns: a trading post does.
 - **The Caravans and Roads screen** (`tradeScreen.ts`, `caravanChart.ts`,
   `tradeScreen.css`; layout C, chosen by the user on 2026-11-26) is a chart of
   towns beside a route book, with a roads strip at the foot:
@@ -1698,7 +1703,7 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
     lit, the rest fade, and a note counts both. Press a lit town, or a line of
     the book, to choose that route;
   - the book has two tabs. "Send a caravan" ranks five kinds (Richest, Feeds a
-    town, Paves a road, Science and culture, Foreign partners), several
+    town, Connects a town, Science and culture, Foreign partners), several
     candidates each, for the chosen origin only (or for the kind on show from
     every town). A chosen route shows what each end gets, with an end that gets
     nothing left out (`routeEnds`), land or sea, the turns and its road, and
@@ -1707,12 +1712,9 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
     pays, the turns it has run, its paving and Cancel;
   - **the paving rule**: the road of every running route counts as laid
     (`readRouteNetwork`: each running route's path, the hexes it has still to
-    pave, and `joinedWhenLaid`, which is `connectedCities` with those hexes
-    assumed). "Paves a road" ranks only routes that join a town no running
-    route will join, and counts only hexes no running route will pave;
-  - the roads strip reads `explainEmpireGold`'s lines: hexes laid, what the
-    connections pay, the road bill, the net, and the towns being joined and
-    not joined;
+    pave, and the towns connected and being connected). "Connects a town" ranks
+    only routes, by land or sea, to a town that holds no post of yours yet;
+  - the roads strip shows the hexes laid and the road bill;
   - no Deals in force door and no route totals in the head (the user's
     rulings on the second pass). `readRoutes` keeps each offered leg's path
     (`RouteReadingRow.legs`); a leg is the hexes walked, the origin's own hex

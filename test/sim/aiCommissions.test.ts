@@ -56,7 +56,7 @@ import {
   orderDef,
 } from '../../src/sim/statecraftData';
 import { RULES } from '../../src/sim/rulesData';
-import { layRoad } from '../../src/sim/roads';
+import { writeEstablishedPost } from '../../src/sim/posts';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
 
@@ -457,18 +457,18 @@ describe('a stand-in price for each shape of D11 to D15, off its own knob (D16)'
 
   it('prices Rule input 6 by the connected towns, the capital included', () => {
     const effect = orderDef('landSpeculation' as OrderId).effects[0]!;
-    const { state, player } = board(2, 20);
+    const { state, player, cities } = board(2, 20);
     const unbound = scoreEffects(
       [{ kind: 'unitStat', stat: 'movement', amount: 2, class: { category: 'military' } }],
       valueContext(state, player),
     );
     expect(unbound).toBeGreaterThan(0);
-    // No road joins the second town, so only the capital is a connected town
+    // The second town has no trading post, so only the capital is a connected town
     // (the ruling of 2026-12-19): one town of two, times the share of the army
     // in a town.
     expect(scoreEffects([effect], valueContext(state, player))).toBe(unbound * ((1 / 2) * DOMINION.connectedTown));
-    // A road joins the second town: both towns are connected.
-    for (let col = 4; col <= 8; col++) layRoad(at(state.map, col, 5), 0);
+    // A trading post in the second town: both towns are connected.
+    writeEstablishedPost(state, cities[1]!, 0);
     bumpRevision(state);
     const ctx = valueContext(state, player);
     expect(scoreEffects([effect], ctx)).toBe(unbound * DOMINION.connectedTown);

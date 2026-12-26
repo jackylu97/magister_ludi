@@ -845,7 +845,11 @@ import {
 // 2026-12-25): every bar is settled after each command and each phase, and food
 // adds as many citizens as it pays for. An earlier log replays differently.
 // Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 298;
+// Version 299. A connected town is a town that holds its owner's established
+// trading post; roads do not decide it (the user, 2026-12-26). The Road Home
+// gives each founded town a post, and a captured town gets nothing. An earlier
+// log replays differently. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 299;
 
 /**
  * One effect that expires on a city or a unit
@@ -2782,9 +2786,9 @@ export interface CommercialPost {
    * The absolute turn this empire's unbroken trading presence in the town
    * began — the turn its first still-running route here opened.
    *
-   * A post written established by a reward (`writeEstablishedPost`, Commerce
-   * batch T4) is dated a full post term before the turn it was written, so
-   * it is established from that turn on. The date can be below zero.
+   * A post written established by a reward (`writeEstablishedPost`,
+   * `posts.ts`) is dated more than a full post term before the turn it was
+   * written, so it is established from that turn on. The date can be below zero.
    */
   since: number;
 }
@@ -3134,8 +3138,8 @@ export interface City {
    *
    * One record per empire, appended in the order the presences began, and read
    * by index nowhere — so the order is stable under replay and never an outcome.
-   * `trade.ts` holds the three writers (`openPost`, `closePost` and, since
-   * Commerce batch T4, `writeEstablishedPost`), and there is no fourth.
+   * There are three writers: `openPost` and `closePost` (`trade.ts`), and
+   * `writeEstablishedPost` (`posts.ts`).
    */
   posts?: CommercialPost[];
   /**
@@ -3314,16 +3318,17 @@ export interface City {
    */
   largestSize?: number;
   /**
-   * **The empires whose capital this town has been joined to by road**, in
-   * the order it happened (Expansionist batch E2, The Opening of the Roads).
+   * **The empires this town has been connected for**, in the order it happened
+   * (Expansionist batch E2, The Opening of the Roads).
    *
    * Written only by the `roadJoinings` phase (`roadJoinings.ts`). The first
-   * time the town's owner reaches it from its capital by road, the owner's id
-   * is added and the `joinedToCapital` occasion pays. The id is added whether
-   * or not the owner holds a card that pays, so a card seated later pays only
-   * for towns joined after it. It is a list rather than one id, so a town that
-   * changes hands can pay its new owner once, and a town that comes back to an
-   * owner it already paid pays nothing again. Absent until the first joining.
+   * time the town is connected while an empire holds it (the town holds that
+   * empire's established trading post), the owner's id is added and the
+   * `joinedToCapital` occasion pays. The id is added whether or not the owner
+   * holds a card that pays, so a card seated later pays only for towns connected
+   * after it. It is a list rather than one id, so a town that changes hands can
+   * pay its new owner once, and a town that comes back to an owner it already
+   * paid pays nothing again. Absent until the first time.
    */
   joinedBy?: number[];
   /**

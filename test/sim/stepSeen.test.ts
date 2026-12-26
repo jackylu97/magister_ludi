@@ -27,7 +27,7 @@ import { advanceAlongPath } from '../../src/sim/movement';
 import { townFolds } from '../../src/ai/townFolds';
 import { raiseToRank } from '../../src/sim/ranks';
 import { readCity, readEmpire, readEmpireRates } from '../../src/sim/readings';
-import { connectedCityIds } from '../../src/sim/roads';
+import { connectedCityIds } from '../../src/sim/routes';
 import { economyStamp, setSlateShadow, slateShadow } from '../../src/sim/slate';
 import {
   type City,

@@ -2943,7 +2943,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    */
   function reportPosts(): void {
     for (const news of postNews.poll(getGame().state, localPlayerId)) {
-      announce(postEstablishedText(news.town, news.gold), { openTrade: true, mark: 'held', news: news.town });
+      announce(postEstablishedText(news.town, news.gold, news.connects), { openTrade: true, mark: 'held', news: news.town });
     }
   }
 

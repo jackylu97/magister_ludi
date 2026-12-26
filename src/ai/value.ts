@@ -217,6 +217,7 @@ import {
   cityHoldsPost,
   cityPostPays,
   liveRouteCities,
+  postGold,
   postSince,
   routeCities,
   routeHexes,
@@ -3555,7 +3556,7 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       // `rules.census.min` to `max` turns, drawn evenly, so the mean gap.
       return 2 / Math.max(2, RULES.census.min + RULES.census.max);
     case 'joinedToCapital':
-      // **Nearly every town the empire founds is joined in time** (Expansionist
+      // **Nearly every town the empire founds is connected in time** (Expansionist
       // batch E2), so the founding's own reading.
       return ctx.cities / turns;
     case 'disband':
@@ -4197,7 +4198,6 @@ function windfallGrantWorth(
   let once = 0;
   let flat = 0;
   // Average over met rivals. Only the fallback science grows under a capture reward bonus.
-  if (grant.roads) once += Math.floor(meanPopulation(ctx) / Math.max(1, RULES.trade.connectionPerPop)) * voiceWeight(ctx, 'gold') * lumpTurns;
   if (grant.experienceAllMilitary && !cardBehaviorRule(ctx.state, ctx.playerId, 'noExperience')) {
     const top = RULES.combat.ranks.ladder.elite;
     for (const unit of ctx.state.units) {
@@ -4723,8 +4723,8 @@ function growthThreshold(ctx: ValueContext): number {
  *     spoken for. Crude in one stated way: the *best* route stands in for the
  *     mean of them;
  *   · `connectionYields` — a flat step on every connected town, read as every
- *     town but the seat of government, which is the upper reading (a town off
- *     the road pays nothing);
+ *     town but the seat of government, which is the upper reading (a town
+ *     that is not connected pays nothing);
  *   · `luxuryHappiness` / `luxuryDuplicates` — the shelf this realm holds, at
  *     the rules' own `perUniqueLuxury`, at the live happiness price;
  *   · `triumphRenown` — a share of the renown this empire earns a turn;
@@ -4757,9 +4757,11 @@ function scoreAmplifier(
       return share * best * running;
     }
     case 'connectionYields': {
-      // The roads' own coin, read off the ledger that pays it: the **income**
-      // lines of `explainEmpireGold` are the connections and a luxury's share of
-      // them, and every other line is a bill. Off the line's own `kind` since
+      // The connection gold, read off the ledger that pays it: the **income**
+      // lines of `explainEmpireGold` are the connected towns, a luxury's share of
+      // their connection gold, and the trading posts. This target does not raise
+      // what a post pays, so the posts' gold comes off. Every other line is a
+      // bill. Off the line's own `kind` since
       // batch H19 rather than off its sign, which was wrong on one line and
       // silently: a charter's payroll rebate is a positive figure that is not a
       // road's coin at all. The flat step is per connected town, which is what a
@@ -4768,6 +4770,7 @@ function scoreAmplifier(
       for (const line of explainEmpireGold(ctx.state, ctx.playerId)) {
         if (line.kind === 'income') roads += line.gold;
       }
+      for (const city of ctx.state.cities) roads -= postGold(ctx.state, city, ctx.playerId);
       const joined = Math.max(0, ctx.cities - 1);
       // A card that takes a share of the income (The Contented City) takes it of what
       // this row adds too, because the fold halves the roads after the row's step.
@@ -5104,11 +5107,12 @@ function unreadMeterRule(_rule: never, ctx: ValueContext): number {
  * A citizen is the growth channel's own reading (a citizen is worth what the
  * ground it works pays, and this file's cheapest honest statement of that is the
  * threshold it did not have to grow through); a building is the charter's
- * reading one shape over; a road home is the connection line it opens. The
+ * reading one shape over; a trading post is the
+ * connection gold it opens and its own flat gold. The
  * founding rate is `occasionRate`'s.
  *
  * **Each founding at its full value** (bot batch BP4, the windfall riders' fault
- * B2 on this rider): the citizens' food in full, and the building and the road,
+ * B2 on this rider): the citizens' food in full, and the building and the post,
  * which pay a turn for as long as the town stands, at that reading times
  * `score.lumpTurns`, the bot's one exchange between a stock and a flow read the
  * other way. Times the rate, that is a rate. Until BP4 the citizens went through
@@ -5132,10 +5136,12 @@ function scoreFoundingRider(
     for (const voice of VOICES) bag[voice] = def[voice] ?? 0;
     each += (valueOfYields(bag, ctx) + explainBuildingRow(effect.building, ctx).total) * lumpTurns;
   }
-  if (effect.roads === true) {
-    // A town joined to the realm by road pays the connection line every turn,
-    // quoted per head of the pair it joins (`rules.trade.connectionPerPop`).
-    each += RULES.trade.connectionPerPop * voiceWeight(ctx, 'gold') * lumpTurns;
+  if (effect.tradingPost === true) {
+    // The town is connected at once, so it pays connection gold every turn (read
+    // at `rules.trade.connectionPerPop`, as the road home was before the ruling of
+    // 2026-12-26), and the post pays its own flat gold. The road that comes with
+    // it (`effect.roads`) pays no gold, so it is not priced.
+    each += (RULES.trade.connectionPerPop + RULES.trade.postGold) * voiceWeight(ctx, 'gold') * lumpTurns;
   }
   if (effect.fromLargest !== undefined && effect.fromLargest > 0) {
     // The Great Colonies (Expansionist batch E2): the citizens a new town

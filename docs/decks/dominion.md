@@ -98,7 +98,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 |---|---|---|
 | **The Plunder Economy** | steppe raiders | Pillaging a hex yields production equal to 50% of your unit's strength in every city. Your units lose 4 strength when attacking cities. |
 | **The Laws of Lord Shang** | endless host | While a town builds a military unit, its surplus food goes into the unit instead of into growth. |
-| **The Consular Roads** | conqueror | Cities connected to your capital by road and holding a garrison gain +5 science and +5 culture, and are pacified at once. |
+| **The Consular Roads** | conqueror | Connected cities holding a garrison gain +5 science and +5 culture, and are pacified at once. |
 | **The Magistri Militum** | campaigns and generals | Fulfilling a commission lets you choose a great general. |
 | **The Akritai** | the garrison state | Your units within one hex of your town count as its garrison for your cards. |
 

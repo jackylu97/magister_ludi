@@ -181,7 +181,7 @@ export function cityMarkDataUri(id: CityMarkId, color = '#000'): string {
   return uri;
 }
 
-// These two marks fill the small space next to a city name. Keep the larger
+// These marks fill the small space next to a city name. Keep the larger
 // gate used on the rite seal and in the board atlas at its original scale.
 function bannerMask(d: string): string {
   const svg = markSvg([{ d, fill: true, fillRule: 'evenodd' }], 16, 0);
@@ -198,4 +198,7 @@ export const CITY_BANNER_MASK = {
     'M1.4 1.4 5.9 4.2 4.2 5.9ZM14.6 1.4 11.8 5.9 10.1 4.2ZM14.6 14.6 10.1 11.8 11.8 10.1ZM1.4 14.6 4.2 10.1 5.9 11.8Z' +
     dot(8, 1, 1) + dot(8, 15, 1) + dot(1, 8, 1) + dot(15, 8, 1),
   ),
+  // A placeholder for the trading post: a market stall under an awning. The
+  // final drawing replaces this one path.
+  post: bannerMask('M2.5 1.5H13.5L15.5 7H.5ZM2 8H4V14.5H2ZM12 8H14V14.5H12ZM4 10H12V12H4Z'),
 };

@@ -226,7 +226,7 @@ export const SHELF_INTROS: Partial<Record<CompendiumSectionId, CompendiumEntry>>
   ]),
   trade: lead('trade', 'About trade', '⇄', [
     'Trade turns the distance between your cities into income. You hire a route with gold on the Trade screen — pick a pair of towns and pay for it — and a caravan appears in the town it sets out from and takes to the road at once. The route pays the town it arrives at every turn until it runs out, and how much it pays depends on the buildings in the town it left, so routes are worth running out of your best-built city.',
-    'The trader lays road on every hex it walks over on the way. Roads are permanent, belong to everyone, and make units move faster; and once a city is joined to your capital by road it pays gold every turn on its own, whether or not a trade route is running.',
-    'The pages below spell out what a route pays, what a road connection is worth, and what roads cost to keep.',
+    'The trader lays road on every hex it walks over on the way. Roads are permanent, belong to everyone, and make units move faster. A route also opens your trading post at both of its towns. When the post is established it stays, and your own town with it is connected: it pays gold every turn, whether or not a trade route is running.',
+    'The pages below spell out what a route pays, what a connected town is worth, and what roads cost to keep.',
   ]),
 };

@@ -34,7 +34,7 @@ import {
 } from '../../../src/sim/cities';
 import { runCommissions } from '../../../src/sim/commissions';
 
-import { layRoad } from '../../../src/sim/roads';
+import { writeEstablishedPost } from '../../../src/sim/posts';
 import {
   type City,
   type GameState,
@@ -221,12 +221,12 @@ describe('the Expansionist batch E2: founding and the counts', () => {
       cardGreatWorkBonuses(state, capital)
         .filter((line) => line.card === card)
         .reduce((sum, line) => sum + line.percent, 0);
-    // With no road, the capital is the one connected town (the ruling of 2026-12-19).
+    // With no trading post, the capital is the one connected town (the ruling of 2026-12-19).
     expect(percent('theImperialHighways')).toBe(3);
     addBuilding(state, second, 'aqueduct');
     addBuilding(state, third, 'aqueduct');
     bumpRevision(state);
-    for (let col = 3; col <= 7; col++) layRoad(at(state, col, 4), 0);
+    writeEstablishedPost(state, second, 0);
     bumpRevision(state);
     expect(percent('theImperialHighways')).toBe(6);
   });

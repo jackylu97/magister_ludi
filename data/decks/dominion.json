@@ -2661,7 +2661,7 @@
       "band": 2,
       "line": "none",
       "flavor": "The road brings the legion, and the legion brings the law.",
-      "text": "Cities connected to your capital by road and holding a garrison gain +5 science and +5 culture, and are pacified at once.",
+      "text": "Connected cities holding a garrison gain +5 science and +5 culture, and are pacified at once.",
       "effects": [
         {
           "kind": "pays",

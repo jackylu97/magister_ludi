@@ -692,10 +692,10 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
   },
   {
     name: "roadJoinings",
-    // A town joined to its capital by road for the first time pays the moment
-    // (The Opening of the Roads, Expansionist batch E2). **Before
+    // A town connected for the first time pays the moment (The Opening of the
+    // Roads, Expansionist batch E2). **Before
     // `collectYields`**, so hammers a card pays land before this turn's
-    // production is settled. Every real empire's joined towns are recorded,
+    // production is settled. Every real empire's connected towns are recorded,
     // with or without the card, so a card seated later pays nothing for the
     // past. See `runRoadJoinings`.
     //

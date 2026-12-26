@@ -33,6 +33,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { writeEstablishedPost } from '../../src/sim/posts';
 import { applyCommand } from '../../src/sim/commands';
 import { foundCityAt } from '../../src/sim/cities';
 import { type City, type GameState, type Unit, bumpRevision, createUnit } from '../../src/sim/state';
@@ -412,12 +413,13 @@ describe('the city panel’s routes row', () => {
 });
 
 describe('the treasury’s empire lines', () => {
-  /** A road under every hex between two towns, laid by seat 0. */
+  /** Two towns with a road between them, the second one connected. */
   function connectedWorld(): GameState {
     const { state, home, partner } = tradeWorld();
     home.population = 6;
     partner.population = 8;
     for (let col = home.col; col <= partner.col; col++) at(state, col, 4).road = 0;
+    writeEstablishedPost(state, partner, 0);
     // Fourteen citizens stand eight points under the palace's happiness, and
     // each point below zero now takes a share of the empire's gold income (the
     // ruling of 2026-11-25). These tests are about the four lines, so the meter
@@ -442,7 +444,7 @@ describe('the treasury’s empire lines', () => {
     createUnit(state, 0, 'warrior', 3, 4);
     const lines = explainEmpireGold(state, 0);
     expect(lines.map((line) => line.source)).toEqual([
-      expect.stringMatching(/^City connections · \d+ (city|cities)$/),
+      expect.stringMatching(/^Connected towns · \d+ towns?$/),
       expect.stringMatching(/^Road maintenance · \d+ hexes$/),
       expect.stringMatching(/^Unit maintenance · \d+ units?$/),
       expect.stringMatching(/^Building maintenance · \d+ buildings?$/),

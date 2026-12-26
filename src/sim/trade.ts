@@ -132,7 +132,6 @@ import { wagerIncome } from './wagerMilestoneData';
 import { buildingDef } from './buildingData';
 import {
   nearestOwnedCity,
-  payOccasionRiders,
   refreshCityDerived,
   settleGrowthWindfall,
   settleProductionWindfall,
@@ -201,6 +200,7 @@ import {
   postTermTurns,
   routeIsInternational,
 } from './routes';
+import { payPostEstablished } from './posts';
 import { bumpEconomy } from './slate';
 // The kept leg surveys (the Caravans screen's open time, 2026-11-26). A leaf
 // that imports nothing of trade: the measurement it keeps is handed down as a
@@ -223,6 +223,7 @@ export {
   routeIsLive,
   senderRouteYields,
 } from './routeYields';
+export { writeEstablishedPost } from './posts';
 export {
   type ConnectedCity,
   type TradeGoldLine,
@@ -383,13 +384,13 @@ function refreshRouteOrigin(
 // --- commercial posts -------------------------------------------------------
 
 /**
- * **The writers of `City.posts`.** There are three, all in this file:
+ * **The writers of `City.posts`.** There are three:
  *
  *   · `openPost` (this function): a route opens a record at each of its ends;
  *   · `closePost`: a record that has not yet ripened is dropped when this
  *     empire's last route to the town ends;
- *   · `writeEstablishedPost` (Commerce batch T4, The World's Fair): a reward
- *     puts down a post that is established at once.
+ *   · `writeEstablishedPost` (`posts.ts`; The World's Fair and The Road Home):
+ *     a reward puts down a post that is established at once.
  *
  * The design (`docs/six-decks-first-cut.md`): *"A paying route that reaches its
  * destination and completes a normal twenty-turn term establishes that
@@ -501,81 +502,6 @@ function closePassedPosts(state: GameState, playerId: number): void {
     if (postSince(city, playerId) === undefined) continue;
     closePost(state, city, playerId);
   }
-}
-
-/**
- * **The third writer of `City.posts`**: puts down this empire's post in this
- * town, established at once (Commerce batch T4, The World's Fair; the
- * triage's reading 11). Returns whether a post was written. The three writers
- * are `openPost`, `closePost` and this function, all in this file (see
- * `openPost`).
- *
- * The record is dated a full post term back (`postTermTurns`), so
- * `cityHoldsPost` is true from this turn on. `closePost` never drops a
- * record that old, so no route ending later can remove it.
- *
- *   · **A town that already holds this empire's established post** gains
- *     nothing, and nothing is paid.
- *   · **A record that has not yet ripened** (a route opened it less than a
- *     post term ago) is dated back in place. The empire keeps one record a town,
- *     and the post is established now rather than when its term is up.
- *   · **No record**: one is added.
- *
- * Each post written pays the moment a post is established once, through
- * `payPostEstablished`, so The Fondaci pays for it. The sweep
- * (`runPostEstablishments`) never pays it a second time: it pays a record
- * only on the turn that is exactly one term after its date. The commissions
- * phase, which calls this writer, runs after the sweep in the same turn, and
- * from the next turn on the record is more than a term old.
- *
- * The write is announced (`bumpEconomy`), because a post reaches the counts
- * and scopes the empire-wide walks read (`holdsPost`, `postCities`).
- */
-export function writeEstablishedPost(state: GameState, city: City, playerId: number): boolean {
-  const since = state.turn - postTermTurns();
-  const posts = city.posts ?? [];
-  const held = posts.find((post) => post.by === playerId);
-  if (held !== undefined && state.turn - held.since >= postTermTurns()) return false;
-  if (held !== undefined) held.since = since;
-  else posts.push({ by: playerId, since });
-  city.posts = posts;
-  bumpEconomy(state);
-  payPostEstablished(state, city, playerId);
-  return true;
-}
-
-/**
- * **Pays the moment one of this empire's posts is established**: the
- * `postEstablished` windfall occasion (Commerce batch T3, The Fondaci; the
- * triage's reading 12). Returns whether anything was paid.
- *
- * The one helper that fires the moment, so every way a post becomes
- * established pays the same riders. Its callers are the moment's seams:
- *
- *   · `runPostEstablishments` below, the sweep of `City.posts` in the
- *     `roadJoinings` phase, for each post whose term ends on the turn that is
- *     resolving;
- *   · `writeEstablishedPost` below (Commerce batch T4, The World's Fair),
- *     which puts down a post already established and calls this itself. It
- *     dates its post so that the sweep never sees it ripen: a post written in
- *     the `commissions` phase and dated a full term back is past this turn's
- *     sweep, and the next sweep finds it a turn past its term.
- *
- * The facts are the post's town (`townId`) and its citizens (`population`), so
- * a rider pays by the size of the town the post stands in. Food and
- * production land in this empire's town nearest to the post
- * (`payOccasionRiders`). A barbarian holds no post and is paid nothing.
- */
-function payPostEstablished(state: GameState, city: City, playerId: number): boolean {
-  const player = playerById(state, playerId);
-  if (player === undefined || player.eliminated === true) return false;
-  return payOccasionRiders(
-    state,
-    player,
-    'postEstablished',
-    { col: city.col, row: city.row },
-    { townId: city.id, population: city.population },
-  );
 }
 
 /**
