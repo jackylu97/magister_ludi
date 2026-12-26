@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCityBanners } from '../../src/ui/cityBanners';
 import type { MapView } from '../../src/ui/mapView';
-import { foundCityAt } from '../../src/sim/cities';
+import { foundCityAt, stampProjectEffect } from '../../src/sim/cities';
 import { createGame } from '../sim/newGameHelpers';
-import { createMap, getTileAt } from '../../src/sim/map';
-import { createUnit } from '../../src/sim/state';
+import { createMap, getTileAt, neighborTiles, tileHex } from '../../src/sim/map';
+import { bumpRevision, createUnit } from '../../src/sim/state';
 import { VISIBLE, resetVisibility } from '../../src/sim/visibility';
 
 // Use the roundel's real no-canvas fallback. The core suite shares modules,
@@ -12,6 +12,8 @@ import { VISIBLE, resetVisibility } from '../../src/sim/visibility';
 
 class ElementSurface {
   className = '';
+  hidden = false;
+  textContent = '';
   dataset: Record<string, string> = {};
   getContext() { return null; }
   children: ElementSurface[] = [];
@@ -76,6 +78,46 @@ function fixture() {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('updates project turns and removes the spark without clearing an active siege', () => {
+  const { state, city, banner, banners } = fixture();
+  const gate = banner.find('city-banner-siege');
+  const spark = banner.find('city-banner-celebration');
+  const tip = banner.find('city-banner-conditions');
+  expect(spark.hidden).toBe(true);
+  expect(tip.hidden).toBe(true);
+  state.players[1]!.techsResearched.push('siegecraft');
+  const center = getTileAt(state.map, city.col, city.row)!;
+  for (const tile of neighborTiles(state.map, tileHex(center))) {
+    createUnit(state, 1, 'warrior', tile.col, tile.row);
+  }
+  const end = stampProjectEffect(state, city, 'fair')!;
+  state.turn = end - 2;
+  bumpRevision(state);
+  banners.refresh();
+  expect(gate.hidden).toBe(false);
+  expect(spark.hidden).toBe(false);
+  expect(tip.find('city-siege-heading').textContent).toBe('Under siege');
+  const row = () => tip.find('city-celebration-row');
+  expect(row().textContent).toBe('The Fair');
+  expect(row().children[0]!.textContent).toBe('2 turns');
+  state.turn++;
+  bumpRevision(state);
+  banners.refresh();
+  expect(row().children[0]!.textContent).toBe('1 turn');
+  state.turn++;
+  bumpRevision(state);
+  banners.refresh();
+  expect(spark.hidden).toBe(true);
+  expect(gate.hidden).toBe(false);
+  expect(tip.children.map(child => child.textContent)).toEqual(['Under siege']);
+  state.units = state.units.filter(unit => unit.ownerId !== 1);
+  bumpRevision(state);
+  banners.refresh();
+  expect(gate.hidden).toBe(true);
+  expect(tip.hidden).toBe(true);
+  banners.dispose();
+});
 
 describe('garrison icon hover lifecycle', () => {
   it('names the selectable piece and clears when the pointer returns to the banner text', () => {

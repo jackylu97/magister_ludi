@@ -180,3 +180,22 @@ export function cityMarkDataUri(id: CityMarkId, color = '#000'): string {
   uriCache.set(key, uri);
   return uri;
 }
+
+// These two marks fill the small space next to a city name. Keep the larger
+// gate used on the rite seal and in the board atlas at its original scale.
+function bannerMask(d: string): string {
+  const svg = markSvg([{ d, fill: true, fillRule: 'evenodd' }], 16, 0);
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+export const CITY_BANNER_MASK = {
+  siege: bannerMask(
+    'M.5 1H4v2h2.3V.5h3.4V3H12V1h3.5v4L14 6v6l-1.5 3-1.5-3v-1H9.3v1.7L8 16l-1.3-3.3V11H5v1l-1.5 3L2 12V6L.5 5Z' +
+    'M5 9h1.7V5.2Q5.6 5.5 5 6.4ZM11 9V6.4Q10.4 5.5 9.3 5.2V9Z',
+  ),
+  celebration: bannerMask(
+    'M8 2.4Q8.9 7.1 13.6 8Q8.9 8.9 8 13.6Q7.1 8.9 2.4 8Q7.1 7.1 8 2.4Z' +
+    'M1.4 1.4 5.9 4.2 4.2 5.9ZM14.6 1.4 11.8 5.9 10.1 4.2ZM14.6 14.6 10.1 11.8 11.8 10.1ZM1.4 14.6 4.2 10.1 5.9 11.8Z' +
+    dot(8, 1, 1) + dot(8, 15, 1) + dot(1, 8, 1) + dot(15, 8, 1),
+  ),
+};

@@ -126,13 +126,9 @@
  * one condition a player has to notice *without* clicking, and the towns it
  * matters most about are the ones they are not looking at.
  *
- * It is the **portcullis** (`src/art/cityMarks.ts`), drawn beside the name in
- * the alarm ink, in the yoke's place and by the yoke's means: a mask in one
- * colour over a `data:` URI, so the mark on this pill and the mark traced into
- * the tile atlas are one drawing. Vermilion because it is the plate's one
- * remaining voice for *this is going wrong now* — the wound below it already
- * speaks in that ink, and a siege and a wound are the same emergency in two
- * tenses.
+ * The red gate stays beside the name. A gold spark follows it when a project
+ * is active. A town can have several projects and be under siege at once.
+ * The owner can read both conditions and the time left on each project.
  *
  * `underSiege` is derived and never stored, so the reading is a *field*: one
  * `siegeField` per owning empire, hoisted once for the whole sweep
@@ -280,6 +276,8 @@ import {
 import { type SiegeField, cityBeatenDown, cityMaxHp, siegeField, underSiege } from '../sim/combat';
 import type { Game } from '../sim/game';
 import { tileIndex } from '../sim/map';
+import { type ProjectId, isProjectId, projectDef } from '../sim/projectData';
+import { timedTurnsLeft } from '../sim/statecraft';
 import { foldOnRevision, readCurrentTown } from '../sim/readings';
 import { type CityReading, foldCity } from '../sim/yields/town';
 import { type City, type GameState, type Unit, isBarbarian } from '../sim/state';
@@ -288,7 +286,8 @@ import { unitDef, unitHp, unitMaxHp } from '../sim/unitData';
 import { unitHealthBonus } from '../sim/resourceEffects';
 import { isVisibleTo, townKnownTo } from '../sim/visibility';
 import { cityDisplayName } from './cityDisplay';
-import { cityMarkDataUri } from '../art/cityMarks';
+import { CITY_BANNER_MASK, cityMarkDataUri } from '../art/cityMarks';
+import { element } from './dom';
 // A piece's rank and its chevrons (batch WC3), for the corner chip on a
 // garrison roundel.
 import { type RankId, rankName, rankOf } from '../sim/ranks';
@@ -401,6 +400,8 @@ interface Banner {
    * lifecycle exactly — one node, shown and hidden. See "The siege mark".
    */
   siege: HTMLElement;
+  celebration: HTMLElement;
+  conditions: HTMLElement;
   /**
    * The torch beside the name, drawn iff this town is in unrest (batch WC1).
    * The yoke's lifecycle exactly. See `buildUnrestMark`.
@@ -487,6 +488,8 @@ interface BannerFacts {
    * at*. False out of sight, where the pieces that make a siege are hidden.
    */
   besieged: boolean;
+  /** Project timers belong to the owner, like the production estimate. */
+  celebrations: { project: ProjectId; turns: number }[];
   /**
    * The town is in unrest — taken by force and not yet pacified (`City.unrest`,
    * batch WC1). The DOM half of the torch the board flies under the banner's
@@ -889,6 +892,7 @@ function townFacts(
     // refresh builds one field per empire — see "The siege mark". Asked only
     // in sight, so a town out of sight builds no field.
     besieged: inSight && besieged(),
+    celebrations: [],
     // Presence of the record is the state. See `BannerFacts.unrest`.
     unrest: city.unrest !== undefined,
     mine,
@@ -896,6 +900,17 @@ function townFacts(
   const independent = independentAt(state, city.id);
   if (independent !== undefined) facts.independent = { patron: independent.patron ?? null };
   if (!mine) return facts;
+
+  // A project stamps one timed entry per effect. Renewals replace all of
+  // them together, so a single countdown per project covers every effect.
+  for (const entry of city.timed ?? []) {
+    if (!isProjectId(entry.card)) continue;
+    const turns = timedTurnsLeft(state, entry);
+    if (turns && !facts.celebrations.some(row => row.project === entry.card)) {
+      facts.celebrations.push({ project: entry.card, turns });
+    }
+  }
+  facts.celebrations.sort((a, b) => a.turns - b.turns);
 
   // The town's list, read once through the revision memo and shared by the
   // ring and the countdown below. Asked without it, each of the two folded the
@@ -1111,38 +1126,76 @@ export function paintHealthBar(parts: HealthParts, bar: HealthBar | null): void 
  */
 const SIEGE_WORDS = 'Under siege';
 
-/**
- * The mark as an element: the portcullis, masked in one colour, hidden until a
- * ring closes.
- *
- * The **yoke's** construction to the letter (`cityMarkDataUri`, a mask in
- * `currentColor`), because the two marks are two sentences in one alphabet on
- * one plate and the day they are built differently is the day one of them reads
- * as a sticker. It is *not* the garrison row's construction — a roundel is a
- * printed canvas because it carries a piece's own two inks, and a condition
- * carries one.
- *
- * Exported with its painter so `flair.html` shows the real mark rather than a
- * drawing of one — the cabinet's standing bargain (`flairGallery/main.ts`,
- * "Nothing is reproduced").
- */
-export function buildSiegeMark(): HTMLElement {
-  const mark = document.createElement('span');
-  mark.className = 'city-banner-siege';
-  // The drawing is a glance and the word is one hover away — the ring's
-  // bargain. `role="img"` is what makes a label on a span reliably the
-  // element's accessible *name* rather than a hint some readers drop.
+const CELEBRATION_WORDS = 'Celebrating';
+
+function conditionMark(kind: keyof typeof CITY_BANNER_MASK, label: string): HTMLElement {
+  const mark = element('span', `city-banner-${kind}`);
+  mark.style.setProperty('--condition-mark', CITY_BANNER_MASK[kind]);
   mark.setAttribute('role', 'img');
-  mark.setAttribute('aria-label', SIEGE_WORDS);
-  mark.title = SIEGE_WORDS;
-  mark.style.setProperty('--siege-mark', `url("${cityMarkDataUri('siege')}")`);
+  mark.setAttribute('aria-label', label);
+  mark.title = label;
   mark.hidden = true;
   return mark;
 }
 
-/** Shows the mark, or takes it away. Presence is the whole of its state. */
+export function buildSiegeMark(): HTMLElement {
+  return conditionMark('siege', SIEGE_WORDS);
+}
+
+export function buildCelebrationMark(): HTMLElement {
+  return conditionMark('celebration', CELEBRATION_WORDS);
+}
+
 export function paintSiegeMark(mark: HTMLElement, besieged: boolean): void {
   mark.hidden = !besieged;
+}
+
+/** The two icons share a label so a siege never hides a celebration. */
+function paintConditions(banner: Banner, facts: BannerFacts): void {
+  const { conditions, siege, celebration } = banner;
+  celebration.hidden = !facts.celebrations.length;
+  conditions.replaceChildren();
+  conditions.hidden = siege.hidden && celebration.hidden;
+  for (const mark of [siege, celebration]) {
+    if (mark.hidden) {
+      mark.removeAttribute('tabindex');
+      mark.removeAttribute('aria-describedby');
+    } else {
+      mark.removeAttribute('title');
+      mark.tabIndex = 0;
+      mark.setAttribute('aria-describedby', conditions.id);
+    }
+  }
+  if (conditions.hidden) return;
+  if (facts.besieged) {
+    const warning = element('strong', 'city-siege-heading', SIEGE_WORDS);
+    warning.style.setProperty('--condition-mark', CITY_BANNER_MASK.siege);
+    conditions.append(warning);
+  }
+  if (celebration.hidden) return;
+  const heading = element('strong', 'city-celebration-heading', CELEBRATION_WORDS);
+  heading.style.setProperty('--condition-mark', CITY_BANNER_MASK.celebration);
+  conditions.append(heading);
+  for (const { project, turns } of facts.celebrations) {
+    const line = element('span', 'city-celebration-row', projectDef(project).name);
+    line.append(element('b', '', `${turns} ${turns === 1 ? 'turn' : 'turns'}`));
+    conditions.append(line);
+  }
+}
+
+/** Only measure the banner the player inspects. The map clips its labels
+ * at the top bar and both sides, and scales banners as the camera moves. */
+function placeConditions(root: HTMLElement, tip: HTMLElement, container: HTMLElement): void {
+  if (tip.hidden) return;
+  const bounds = container.getBoundingClientRect();
+  const { left, top, width } = root.getBoundingClientRect();
+  if (!width) return;
+  const scale = width / root.offsetWidth;
+  const middle = left + width / 2;
+  const margin = tip.offsetWidth * scale / 2 + 8;
+  const x = Math.max(bounds.left + margin, Math.min(middle, bounds.right - margin));
+  tip.style.setProperty('--offset', `${(x - middle) / scale}px`);
+  tip.classList.toggle('is-below', top - bounds.top < (tip.offsetHeight + 40) * scale);
 }
 
 // --- the unrest mark --------------------------------------------------------
@@ -1447,6 +1500,11 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
     // The second town mark, in the same hand and on the same terms — see "The
     // siege mark".
     const siege = buildSiegeMark();
+    const celebration = buildCelebrationMark();
+    const conditions = element('span', 'city-banner-conditions');
+    conditions.id = `city-conditions-${cityId}`;
+    conditions.setAttribute('role', 'tooltip');
+    conditions.hidden = true;
     // And the third, the torch of a town in unrest (batch WC1).
     const unrest = buildUnrestMark();
     const pop = document.createElement('span');
@@ -1469,7 +1527,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
     // it is what the eye lands on over a town somebody is holding.
     const garrison = buildGarrisonRow();
 
-    root.append(canton, size, name, yoke, unrest, siege, production, health.root, garrison);
+    root.append(canton, size, name, yoke, unrest, siege, celebration, production, health.root, conditions, garrison);
     // The banner sits inside the viewport, and the viewport turns a pointer
     // press into a pan or a move order. Without this, clicking a banner would
     // also send the selected unit to whichever tile happened to be under the
@@ -1483,7 +1541,9 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
     root.addEventListener('pointerenter', () => {
       hoveredBannerId = cityId;
       onHoverCity?.(cityId);
+      placeConditions(root, conditions, container);
     });
+    root.addEventListener('focusin', () => placeConditions(root, conditions, container));
     root.addEventListener('pointerleave', () => clearBannerHover(cityId));
     container.append(root);
     return {
@@ -1495,6 +1555,8 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
       ring,
       yoke,
       siege,
+      celebration,
+      conditions,
       unrest,
       health,
       garrison,
@@ -1612,7 +1674,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
         facts.name
       }|${facts.production}|${facts.puppet ? 1 : 0}|${
         facts.besieged ? 1 : 0
-      }|${facts.unrest ? 1 : 0}`;
+      }|${facts.unrest ? 1 : 0}|${facts.celebrations.map(row => `${row.project}:${row.turns}`).join(',')}`;
       if (signature !== banner.signature) {
         banner.signature = signature;
         // A signature term for the reason every other one is: annexing a town
@@ -1620,6 +1682,7 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
         // never polled.
         banner.yoke.hidden = !facts.puppet;
         paintSiegeMark(banner.siege, facts.besieged);
+        paintConditions(banner, facts);
         paintUnrestMark(banner.unrest, facts.unrest);
         banner.pop.textContent = facts.pop;
         banner.pop.hidden = facts.pop === '';
@@ -1654,9 +1717,10 @@ export function createCityBanners(options: CityBannersOptions): CityBanners {
           (unitId) => hoverPiece(facts.cityId, unitId));
         banner.name.textContent = facts.name;
         banner.production.textContent = facts.production;
-        banner.production.title = facts.production;
+        banner.production.title = banner.conditions.hidden ? facts.production : '';
         banner.production.dataset.time = facts.production.split(' · ').pop() ?? '';
         banner.production.hidden = facts.production === '';
+        if (hoveredBannerId === facts.cityId) placeConditions(banner.root, banner.conditions, container);
       }
 
       // Rebound every refresh: the seat can change under a banner, and a label

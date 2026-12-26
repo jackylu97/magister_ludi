@@ -427,6 +427,10 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     name the project (`stampProjectEffect`), so its lines are labelled
     "Project · The Fair". The same project in one town starts its turns again
     and does not stack; different projects add up.
+  - A gold spark on your city banner means the city is celebrating. Hover
+    over the banner or focus the badge to see each active project and its
+    turns left, soonest first. The red gate beside it shows a siege.
+    The spark disappears when the last project effect ends.
   - A great person's act holds a project (`holdProject`, `actHolding`;
     section 6 of the plan). The scholar holds The Symposium, the artist The
     Festival and the merchant The Fair, in every town the owner holds. The

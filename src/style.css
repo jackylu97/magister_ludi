@@ -5211,30 +5211,20 @@ body.has-diplomatic-offers .end-turn-list {
   opacity: 0.85;
 }
 
-/* The portcullis, beside the name, on a town that is cut off (`cityBanners.ts`,
-   "The siege mark"). The yoke's rule with two differences and no third: it wears
-   the alarm ink rather than the plate's own, because a siege is the plate's one
-   *emergency* and the wound below it already speaks in that ink; and it is drawn
-   at full strength, because the yoke's whisper is right for a standing fact of
-   government and wrong for a ring that closed this turn. */
-.city-banner-siege {
-  /* Declared here with the shipping figure, so the gallery's slider is a
-     proposal against the number the game ships rather than a preview of a
-     change already made — the price plate's bargain, one device over. */
-  --siege-size: 13px;
-  flex: 0 0 auto;
-  width: var(--siege-size);
-  height: var(--siege-size);
-  background-color: var(--vermilion-lit);
-  -webkit-mask-image: var(--siege-mark);
-  mask-image: var(--siege-mark);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
+/* Both conditions use the same space beside the city name. The gallery
+   also shows the marks against a dark plate. */
+.city-banner-siege,
+.city-banner-celebration {
+  flex: none;
+  width: var(--siege-size, 13px);
+  height: var(--siege-size, 13px);
+  background: var(--vermilion-lit);
+  -webkit-mask: var(--condition-mark) center / contain no-repeat;
+  mask: var(--condition-mark) center / contain no-repeat;
 }
+.city-banner-celebration { background: #ffcd68 }
+#banners[data-style="arc"] .city-banner-siege { background: #bd3824 }
+#banners[data-style="arc"] .city-banner-celebration { background: #ac6208 }
 
 /* The torch, beside the name, on a town in unrest (`cityBanners.ts`,
    `buildUnrestMark`; batch WC1). The yoke's rule in the plate's own ink, at full
@@ -5254,6 +5244,79 @@ body.has-diplomatic-offers .end-turn-list {
   -webkit-mask-size: contain;
   mask-size: contain;
 }
+
+.city-banner-conditions {
+  display: none;
+  position: absolute;
+  left: calc(50% + var(--offset, 0px));
+  transform: translateX(-50%);
+  bottom: calc(100% + 12px);
+  width: max-content;
+  padding: 9px 13px 10px;
+  gap: 4px;
+  background: var(--parchment);
+  color: var(--ink);
+  font: 500 14px/1.3 var(--face-ui);
+  border: 1px solid #a48463;
+  border-radius: 5px;
+  box-shadow: 0 3px 14px #24142650;
+  pointer-events: none;
+}
+.city-banner:focus-within { z-index: 4 }
+.city-banner:is(:hover, :focus-within) .city-banner-conditions:not([hidden]) { display: grid }
+/* The population and garrison have their own hover details. */
+.city-banner:has(.city-banner-size:hover, .city-banner-piece:hover, .city-banner-unrest:hover,
+                 .city-banner-yoke:hover) .city-banner-conditions { visibility: hidden }
+.city-banner:has(.city-banner-piece) .city-banner-conditions { bottom: calc(100% + 35px) }
+.city-banner-conditions::after {
+  position: absolute;
+  content: '';
+  background: inherit;
+  width: 10px;
+  height: 10px;
+  border: solid #a48463;
+  border-width: 0 1px 1px 0;
+  left: clamp(10px, calc(50% - 5px - var(--offset, 0px)), 100% - 20px);
+  bottom: -6px;
+  transform: rotate(45deg);
+}
+.city-banner .city-banner-conditions.is-below {
+  top: calc(100% + 14px);
+  bottom: auto;
+}
+.city-banner-conditions.is-below::after {
+  top: -6px;
+  transform: rotate(225deg);
+}
+.city-banner-conditions strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 16px var(--face-name);
+}
+.city-banner-conditions strong::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--condition-mark) center / contain no-repeat;
+  mask: var(--condition-mark) center / contain no-repeat;
+}
+.city-siege-heading { color: #ac301d }
+.city-celebration-heading {
+  color: #87510c;
+  border-bottom: 1px solid #cbb795;
+  padding-bottom: 5px;
+  margin-bottom: 2px;
+}
+.city-celebration-heading::before { color: #ac6208 }
+.city-celebration-row {
+  display: flex;
+  min-width: 187px;
+  justify-content: space-between;
+  gap: 20px;
+}
+.city-celebration-row b { font: 600 13px var(--face-num) }
 
 .city-banner-production {
   padding-left: 8px;

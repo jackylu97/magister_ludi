@@ -23,7 +23,7 @@
 import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { CITY_MARK_IDS, cityMark } from '../../src/art/cityMarks';
-import { channelSurplus, foundCityAt, growthThreshold } from '../../src/sim/cities';
+import { channelSurplus, foundCityAt, growthThreshold, stampProjectEffect } from '../../src/sim/cities';
 import { startRouteAt } from '../../src/sim/trade';
 import { cityMaxHp, siegeField, underSiege } from '../../src/sim/combat';
 import { createMap, getTileAt, neighborTiles, tileHex, tileIndex } from '../../src/sim/map';
@@ -80,6 +80,35 @@ function boardState(): GameState {
 }
 
 describe('visibleCityBanners', () => {
+  it('lists each active project once, soonest first, and keeps timers private to the owner', () => {
+    const state = boardState();
+    const city = foundCityAt(state, 0, getTileAt(state.map, 4, 4)!);
+    state.visibility[1]!.fill(VISIBLE);
+    const read = (seat = 0) => visibleCityBanners(state, seat, null).find(b => b.cityId === city.id)!.celebrations;
+    const firstEnd = stampProjectEffect(state, city, 'festival')!;
+    expect(city.timed!.length).toBeGreaterThan(1);
+    state.turn++;
+    const secondEnd = stampProjectEffect(state, city, 'symposium')!;
+    state.turn++;
+    const renewedEnd = stampProjectEffect(state, city, 'festival')!;
+    city.timed!.push({ ...city.timed![0]!, card: 'omenReading', expiresTurn: renewedEnd + 1 });
+    bumpRevision(state);
+    expect(read()).toEqual([
+      { project: 'symposium', turns: secondEnd - state.turn },
+      { project: 'festival', turns: renewedEnd - state.turn },
+    ]);
+    expect(read(1)).toEqual([]);
+    state.turn = firstEnd;
+    bumpRevision(state);
+    expect(read()).toHaveLength(2);
+    state.turn = secondEnd;
+    bumpRevision(state);
+    expect(read()).toEqual([{ project: 'festival', turns: 1 }]);
+    state.turn = renewedEnd;
+    bumpRevision(state);
+    expect(read()).toEqual([]);
+  });
+
   it('lists every visible city when nothing is open', () => {
     const state = boardState();
     const mine = foundCityAt(state, 0, getTileAt(state.map, 4, 4)!);
