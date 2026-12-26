@@ -5754,7 +5754,7 @@ async function boot(initial: Game | null): Promise<void> {
   if (previousCommissions) previousCommissions.root.replaceWith(commissionRail.root);
   else empireCornerEl.after(commissionRail.root);
   gameDisposers.push(() => commissionRail?.dispose());
-  townSheet = createTownSheet({
+  const townOptions: Parameters<typeof createTownSheet>[0] = {
     container: townOverlayEl,
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
@@ -5768,12 +5768,13 @@ async function boot(initial: Game | null): Promise<void> {
       diplomacy?.close();
       controls.panTo({ col, row });
     },
-  });
+  };
+  townSheet = createTownSheet(townOptions);
   const openTownSheet = (cityId: number): void => {
     screens.opening('town');
     townSheet?.open(cityId);
   };
-  pactCard = createPactCard({
+  const pactOptions: Parameters<typeof createPactCard>[0] = {
     container: pactOverlayEl,
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
@@ -5802,12 +5803,20 @@ async function boot(initial: Game | null): Promise<void> {
       controls.repaint();
       diplomacy?.refresh();
     },
-  });
+  };
+  pactCard = createPactCard(pactOptions);
   const openPactCard = (targetId: number): void => {
+    if (diplomacy) return diplomacy.open(targetId, 'pact');
     screens.opening('pact');
     pactCard?.open(targetId);
   };
   diplomacy = createDiplomacyScreen({
+    pactActions: pactOptions,
+    declareTownWar: townOptions.declareWar,
+    locateTown: (id) => {
+      const city = game.state.cities.find(c => c.id === id);
+      if (city) townOptions.showTown(city.col, city.row);
+    },
     openTown: openTownSheet,
     openPact: openPactCard,
     overlay: diplomacyOverlayEl,

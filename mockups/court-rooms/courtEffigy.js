@@ -6,15 +6,15 @@ import { interior } from './interior';
 
 const gilt = '#ffc466', gold = '#d8822c', bronze = '#90411e';
 
-function effigy(root, id, draw) {
-  const g = anchor(root);
+// The same painted relief sits on the trade stand and on the smaller
+// freestanding pieces in Relations. Its origin is the base of the carving.
+export function portraitCarving(mount, id, draw) {
   const { outline, mirror } = DIPLOMACY_PORTRAITS[id];
   const base = outline[0][1];
   const center = (outline[0][0] + outline.at(-1)[0]) / 2;
   const step = 5.17 / (base - Math.min(...outline.map(p => p[1])));
   const dx = mirror ? -step : step;
   const edge = outline.map(([x, y]) => [(x - center) * dx, (base - y) * step]);
-  const mount = anchor(g, 0, 0.47, 0);
   plate(mount, 0, 0, -0.24, edge, gold, 'METAL', 0.19, 0.05);
   // Lay the original painting on the face of the carving. Do not stretch
   // different portraits into the same rectangular window.
@@ -27,6 +27,11 @@ function effigy(root, id, draw) {
   map.anisotropy = 4;
   const panel = shape(mount, face, new T.MeshBasicMaterial({ map }), 0, 0, 0.006);
   panel.userData.ground = 'CHART';
+}
+
+function effigy(root, id, draw) {
+  const g = anchor(root);
+  portraitCarving(anchor(g, 0, 0.47, 0), id, draw);
   const color = leaderDef(id).colors.primary;
   pin(g, 0, 3.15, -0.66, 2.46, 0.11, color, 'MATTE', 64).rotation.x = Math.PI / 2;
   interior(bake(g), [0.37, -0.81, 0, 1.25], 5.1, 0.65);

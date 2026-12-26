@@ -1,0 +1,359 @@
+/* The painted objects sit behind real buttons. The unenhanced chart and
+   register remain usable before the renderer loads and at narrow widths. */
+.fc-mode,
+.fc-counts .fc-mark,
+.fc-shelves,
+.fc-total > .fc-mark {
+  display: none;
+}
+.fc-models .fc-spread {
+  background: none;
+  gap: max(30px, 2.6vw);
+  & .fc-detail {
+    border: 1px solid #e6ac5d;
+    background:
+      var(--grain) center/340px,
+      #281a29;
+    background-blend-mode: soft-light;
+    box-shadow: none;
+  }
+  & .fc-chart {
+    background: none;
+    box-shadow: none;
+    border: none;
+    overflow: visible;
+  }
+  &.fc-relations:has(.fc-ledger:empty) {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 114vh);
+    margin-inline: auto;
+    & .fc-detail {
+      display: none;
+    }
+    & .fc-key {
+      padding: 0.5em 1.3em;
+    }
+    & .fc-chart.is-focused .fc-pin[aria-pressed='true'] .fc-face {
+      width: min(24vh, 23vw);
+    }
+  }
+  & .fc-key {
+    z-index: 2;
+    margin-top: clamp(26px, 6.05vh, 92px);
+    padding: 0.25em 0.92em;
+    background:
+      var(--grain) center/300px,
+      #271928;
+    background-blend-mode: soft-light;
+    border: 1px solid #c48143;
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 3px #4f2424,
+      0 0 0 4px #ab6337,
+      0 5px 12px #14091ebb;
+    align-self: center;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.22vw;
+  }
+  & .fc-key-item {
+    gap: 0.43em;
+    padding: 0.55em 0.7em;
+    color: #eee8dd;
+    font-size: clamp(13px, 1.1vw, 17px);
+    border: 0;
+  }
+  & .fc-key-item:is(:hover, [aria-pressed='true']) {
+    background: #090e22a8;
+    color: var(--thread, #ffe49d);
+  }
+  & .fc-overview {
+    color: var(--fc-gold);
+  }
+  & .fc-map {
+    margin: max(28px, 4.3vh) 4.3vw 3.1vh;
+  }
+  & .fc-chart:not(.is-many) .fc-pin.is-far .fc-face {
+    width: clamp(50px, min(8.1vw, 12vh), 149px);
+  }
+  & .fc-map > svg {
+    visibility: hidden;
+  }
+  & .fc-pin .fc-face {
+    width: clamp(52px, min(8.6vw, 13vh), 163px);
+    height: auto;
+    aspect-ratio: 0.85;
+  }
+  & .is-focused .fc-pin[aria-pressed='true'] .fc-face {
+    width: clamp(64px, min(10.3vw, 15.3vh), 187px);
+  }
+  & .is-many .fc-pin .fc-face {
+    width: min(5.8vw, 7.8vh);
+  }
+  & .is-many.is-focused .fc-pin[aria-pressed='true'] .fc-face {
+    width: min(8.9vw, 12.35vh);
+  }
+  & .fc-pin.has-portrait .fc-face {
+    opacity: 0;
+  }
+  & .fc-pin .fc-tag {
+    top: 101%;
+    color: #fff1d5;
+    font: 600 clamp(14px, 1.27vw, 22px)/1.12 var(--face-name);
+    background: none;
+    text-shadow:
+      0 1px 3px #0a0c21,
+      0 1px 7px #080d1d;
+    border: 0;
+    padding: 0.19em 0.32em;
+    white-space: nowrap;
+    max-width: none;
+  }
+  /* Keep names outside the web of strings on the far side. */
+  & .fc-pin.is-far .fc-tag {
+    top: auto;
+    bottom: 100%;
+  }
+  & .fc-pin:is(:hover, [aria-pressed='true'], :focus-visible) .fc-tag {
+    color: #ffdc86;
+    background: none;
+  }
+  & .is-focused .fc-pin[aria-pressed='true'] .fc-tag {
+    text-shadow:
+      0 1px 2px #0a0c21,
+      0 0 4px #0a0c21,
+      0 0 7px #0a0c21;
+    background: radial-gradient(ellipse closest-side, #121a2bf2 72%, transparent 100%);
+    padding-inline: 1.15em;
+  }
+  & .fc-chart .fc-caption {
+    padding: 0.4em 0.6em;
+    color: #ffebc9;
+    text-shadow: 0 1px 3px #210f16;
+    align-self: center;
+  }
+  @media (max-width: 1100px) {
+    & .fc-key-item {
+      padding: 0.5em 0.45em;
+    }
+    & .fc-key .fc-thread {
+      width: 1.25em;
+    }
+    & .fc-pin .fc-tag {
+      font-size: 13px;
+    }
+    & .fc-chart .fc-caption {
+      font-size: 13px;
+    }
+  }
+  & .fc-register {
+    box-shadow: none;
+  }
+  & .fc-mode {
+    display: block;
+    min-height: 0;
+    padding: 0.43em 0.85em;
+    font-size: var(--fc-normal);
+  }
+  & .fc-counts {
+    padding: 1.44vh 1.4vw;
+    gap: 1.17vw;
+  }
+  & .fc-counts .fc-mark {
+    display: inline-block;
+    margin-right: 0.21em;
+    font-size: 0.82em;
+    vertical-align: -0.04em;
+    color: var(--fc-gold);
+  }
+  & .fc-counts h3 {
+    font-size: clamp(21px, 2vw, 34px);
+  }
+  & .fc-register .fc-caption {
+    padding: 1.32vh 1.3vw;
+    line-height: 1.25;
+  }
+}
+.fc-models .fc-spread.fc-towns:not(.is-list) {
+  & .fc-columns.fc-eyebrow {
+    display: none;
+  }
+  & .fc-register {
+    background: none;
+  }
+  & .fc-counts,
+  & .fc-register .fc-caption {
+    background: #231727;
+    flex: none;
+  }
+  & .fc-entries {
+    display: flex;
+    container: shelves / size;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+    flex-flow: row wrap;
+    align-content: flex-start;
+    justify-content: center;
+    overflow: auto;
+  }
+  & .fc-town {
+    flex: 0 0 calc(100% / 3);
+    height: 50%;
+    scroll-snap-align: start;
+    min-width: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto minmax(3.24em, max-content);
+    gap: 0;
+    position: relative;
+    isolation: isolate;
+    border-bottom: 2px solid #ca894d;
+    --plaque: #251827;
+    --rim: #b47c49;
+  }
+  /* Never leave the second shelf's quests below the fold. */
+  @container shelves (height < 440px) {
+    & .fc-town {
+      height: 100%;
+    }
+  }
+  & .fc-town::after {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--rim);
+  }
+  & .fc-town[aria-pressed='true'] {
+    --plaque: #7a3026;
+    --rim: #ffce72;
+  }
+  & .fc-town:hover:not([aria-pressed='true']) {
+    --plaque: #35496c;
+    --rim: #ffce72;
+  }
+  & .fc-town:is([aria-pressed='true'], :hover)::after {
+    z-index: 1;
+    box-shadow: inset 0 0 0 2px var(--rim);
+  }
+  & .fc-town-name {
+    display: contents;
+  }
+  & .fc-town-art {
+    grid-row: 1;
+    grid-column: 1/-1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    aspect-ratio: auto;
+    border: 0;
+  }
+  & .fc-person,
+  & .fc-total,
+  & .fc-job {
+    background: var(--plaque);
+    align-self: stretch;
+  }
+  & .fc-person {
+    padding: 0.54em 0 0.25em 0.93vw;
+    color: #ffdfa4;
+    font-size: clamp(17px, 1.56vw, 28px);
+  }
+  & .fc-person small {
+    margin-top: 0.17em;
+    color: #eed9c1;
+  }
+  & .fc-total {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0.44em 1vw 0.17em 0.15em;
+    color: #fff0ca;
+    white-space: nowrap;
+  }
+  & .fc-total > .fc-mark {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.2em;
+    vertical-align: 0;
+    color: var(--fc-gold);
+  }
+  & .fc-job {
+    grid-column: 1/-1;
+    padding: 0.29em 0.93vw 0.5em;
+    line-height: 1.22;
+    text-wrap: pretty;
+    font-size: clamp(13px, 1.1vw, 18px);
+  }
+  & .is-waiting {
+    color: var(--fc-dim);
+  }
+  /* Balance a short last shelf, including the 3 + 3 + 2 + 2 layout. */
+  @media (min-width: 1051px) {
+    & .fc-entries:has(> .fc-town:last-child:nth-child(3n + 4)) > :nth-last-child(-n + 4),
+    & .fc-entries:has(> .fc-town:last-child:nth-child(3n + 2)) > :nth-last-child(-n + 2) {
+      flex-basis: 50%;
+    }
+    & .fc-entries:not(:has(> .fc-town:nth-child(4))) .fc-town {
+      height: 100%;
+    }
+  }
+  & .fc-entries:not(:has(> .fc-town:nth-child(3))) .fc-town {
+    height: 100%;
+  }
+  & .fc-entries .fc-town:only-child {
+    flex-basis: 100%;
+  }
+  /* The note and pager occupy exactly the same space. Showing the pager
+     must not change the available height and hence the shelf count. */
+  & .fc-register :is(.fc-caption, .fc-shelves) {
+    flex: none;
+    font-size: var(--fc-normal);
+    height: max(44px, 3.1em);
+    padding: 0 1vw;
+    align-items: center;
+    justify-content: center;
+  }
+  & .fc-register .fc-caption {
+    display: flex;
+  }
+  & .fc-shelves {
+    gap: 1em;
+    background: #211625;
+    color: var(--fc-dim);
+  }
+  & .fc-shelves .fc-action {
+    padding: 0.37em 0.72em;
+  }
+  & .fc-shelves span {
+    min-width: 10em;
+    text-align: center;
+  }
+  & .fc-shelves:not([hidden]) {
+    display: flex;
+  }
+  & .fc-register .fc-caption:has(+ .fc-shelves:not([hidden])) {
+    display: none;
+  }
+
+  @media (max-width: 1050px) {
+    & .fc-town {
+      flex-basis: 50%;
+    }
+    & .fc-entries > .fc-town:last-child:nth-child(odd) {
+      flex-basis: 100%;
+    }
+    & .fc-counts {
+      gap: 0.75vw;
+    }
+    & .fc-counts b {
+      margin-right: 0.23em;
+    }
+  }
+}

@@ -9,7 +9,7 @@ import './diplomacy.css';
 import './diplomacyDesk.css';
 
 // Only this room needs the bot's appraisal of a paper.
-async function counsellors() {
+export async function counsellors() {
   const [{ answerAudience }, { valueContext }, { counterTerms, counterRefusal }] = await Promise.all([
     import('../../src/ai/driver'),
     import('../../src/ai/bot'),
@@ -18,7 +18,7 @@ async function counsellors() {
   return { answerAudience, valueContext, counterTerms, counterRefusal };
 }
 
-function negotiation(game, ai, refuse) {
+export function negotiation(game, ai, refuse) {
   const seat = 0;
   const { state } = game;
   function send(command) {

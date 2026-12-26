@@ -3,7 +3,7 @@
  * Foreign courts (the user, 2026-12-25: "a tab to the diplomacy screen that
  * shows the relationship between other empires").
  *
- * Pure: the model only. `diplomacyScreen.ts` draws it. It reads the same lists
+ * Pure: the model only. `foreignCourts.ts` draws it. It reads the same lists
  * the rules read (`warBetween`, `truceTurnsLeft`, `pactBetween`).
  *
  * An empire this seat has not met is left out, as it is from the list of
@@ -83,7 +83,7 @@ export function courtRelations(state: GameState, seat: number): CourtRelations[]
  * that ally could declare the war itself. The same test as `joinDefence` in
  * `diplomacy.ts`.
  */
-function defenderOf(state: GameState, seat: number, id: number): string | null {
+export function defenderOf(state: GameState, seat: number, id: number): string | null {
   if (atWar(state, seat, id)) return null;
   const ally = allyBy(state, id, 'defence');
   if (ally === undefined || ally === seat || declareWarError(state, ally, seat) !== null) return null;
