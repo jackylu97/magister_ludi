@@ -55,13 +55,12 @@ A new shape is a rule that the card code cannot express today. The other new and
 | Land for a new town | 1 | A new town takes the hexes beside it. No rule makes it take more. |
 | The best hex of a town | 1 | Nothing finds the worked hex with the most yields and pays it again. |
 | The odds of a hand | 1 | The chance of each rarity is one fixed table. No card moves it. |
-| A great person without a legacy | 1 | Every great person who acts or works leaves a legacy. |
 | Kills by a bought unit | 1 | Bought units have a mark. The payment for a kill does not read it. |
 | A project that counts as two | 1 | The finish of a project pays for one kind only. |
 | More worked hexes with a rite | 1 | The rule exists for a garrison. It does not ask for a rite. |
 | Roads inside your borders | 1 | The cost of a step reads the road on the hex, not the owner of the land. |
 
-65 cards need a new shape, and some of them are built with Tiers 0 to II. Celebrating towns, projects, missions, friends, envoys and quests are parts of systems that already have a design. Each needs a reading for cards.
+64 cards need a new shape, and some of them are built with Tiers 0 to II. Celebrating towns, projects, missions, friends, envoys and quests are parts of systems that already have a design. Each needs a reading for cards.
 
 ### A town that joins you through a quest
 
@@ -101,7 +100,7 @@ The user commented on Tier III of all six decks. All of these comments are in th
 - **Replaced by Claude, as asked:** The Prorogation takes the place of The Dardanelles Guns. The Free Imperial Cities and The Stational Masses have new rules.
 - **Rarities by Claude:** The Limitanei and The Divan are rares, because they double. The Congress of Princes and The Rites Commonwealth are uncommons.
 - **One change that the user did not ask for:** The Great Commission (Tier IV) pays +6 and +6, not +3 and +3, because The Mass Baptisms now pays +3 and +3 in Tier III.
-- **Two cards are far above their targets with the user's numbers:** The Décapole and The Book of Hours. Claude recommends +2 production and +2 gold, and +1 science and +1 culture.
+- **Ruled after the review, 2026-12-26:** The Décapole pays +2 production and +4 gold. The Book of Hours keeps +3 and +3, and an empire-wide rite counts once for each town. The Universal Genius keeps one legacy. The Free Imperial Cities pays half the spare food. The Stational Masses pays when a rite starts. The Prorogation is agreed. The word "Opens" stays on the charter cards.
 
 "Opens Liturgy" on The Call to Prayer means that the card adds a technology, Liturgy, to your tree. Only a player who holds the card can research it.
 
@@ -486,7 +485,7 @@ The four builds:
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
-| The Décapole | III rare | Economic | Towns of 9 or fewer citizens gain +4 production and +6 gold for each of your towns within six hexes. | new towns. Your comment, 2026-12-26: a new card. It is named after the league of ten neighbouring towns in Alsace. The numbers are yours, and they are far above the target for the tier: ten small towns with four neighbours each make 400 a turn | existing |
+| The Décapole | III rare | Economic | Towns of 9 or fewer citizens gain +2 production and +4 gold for each of your towns within six hexes. | new towns. Your comment, 2026-12-26: a new card. It is named after the league of ten neighbouring towns in Alsace. Your ruling, 2026-12-26: +2 and +4, not +4 and +6. Ten small towns with four neighbours each are hard to have, and gold is worth less than production | existing |
 | The Border Marches | III common | Military | Enemy units pay 1 more movement for each hex inside your borders. | new towns. A utility card | NEW SHAPE: slow ground inside your borders |
 | The Work Gangs | II common | Economic | Workers you gain have two more charges. | worked land. Your comment: two, not one. A utility card | existing |
 | The Palisades | I common | Military | Your towns of 9 or fewer citizens gain +10 strength. | new towns. A utility card | existing |
@@ -728,7 +727,7 @@ The four builds:
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
-| The Book of Hours | III common | Civic | Gains +3 science and +3 culture for your empire each time a town starts a rite. | rites. Your comment, 2026-12-26: a new card. A rite for the whole empire counts once for each town. So one such rite with twelve towns adds 72 a turn for good, which is far above the target for a common | existing |
+| The Book of Hours | III common | Civic | Gains +3 science and +3 culture for your empire each time a town starts a rite. | rites. Your comment, 2026-12-26: a new card. A rite for the whole empire counts once for each town. Your ruling, 2026-12-26: the numbers stay, because the empire-wide rite is what makes the card work | existing |
 | The Edict of Thessalonica | II common | Military | Other religions cannot press your towns. | the common faith. I first called it The Defenders of the Faith, but a live card has that name. A utility card | existing |
 | Commission: The Three Shrines | 0 common | Wildcard | Goal: build three Shrines. Reward: faith buildings give +1 food and +1 production. | the common faith. Your comment: a new card | existing |
 | The Oracle's Leave | 0 rare | Civic | Your capital may buy settlers and workers with faith. | faith as money. Your comment: workers too | existing |
@@ -936,7 +935,7 @@ The four builds:
 | The Friends of Khufu <!-- id:magisterialTheFriendsofKhufu --> | I uncommon | A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns. | A general wonder card. |
 | The Wandering Muse <!-- id:theWanderingMuse --> | I uncommon | On draft: gain a free great-person draft. | A general great-person card. |
 | Letters Patent <!-- id:smallLettersPatent --> | III uncommon | Your great people's acts pay double. | A general great-person card. |
-| The Universal Genius <!-- id:theUniversalGenius --> | III rare | Your great people may act, and then still lay their work. They leave no legacy. | A general great-person card. Today it reads: "Your great people may act, and then still lay their work. Each leaves one legacy." Your comment, 2026-12-26: too strong, so the legacy goes. It needs a new rule |
+| The Universal Genius <!-- id:theUniversalGenius --> | III rare | Your great people may act, and then still lay their work. Each leaves one legacy. | A general great-person card. Your ruling, 2026-12-26: one legacy for each person is right, and that is how it works today. |
 | The Nine Jewels <!-- id:magisterialTheNineJewels --> | IV rare | On draft: gain two free great-person drafts. | A general great-person card. |
 
 ### Keep (13)
@@ -1302,7 +1301,7 @@ Of the 51 live Doctrines in these tiers, 26 stay, 16 change and 9 are cut. 13 ar
 | Crop Rotation | III | Keep | Worked improvements yield twice their own bonus. Worked unimproved tiles yield nothing. | The same text. | worked land |  | existing |
 | The Builder Kings | III | Keep | When a great engineer rushes a build, every connected town within six hexes gains the same production. | The same text. | roads and public works |  | existing |
 | The Planted Towns | III | Change | Towns you found from now on supply 4 happiness and gain +1 culture for every 3 hexes from your capital. | Your towns of 9 or fewer citizens cost no authority. | new towns | It asked you to found towns late and paid a little for distance. Now it carries an empire of many small towns. | existing |
-| The Free Imperial Cities | III | Change | Your towns of ten or more citizens cost no authority. | Your towns of 12 or more citizens also gain production equal to their spare food. | great cities | Your comment, 2026-12-26: a tall empire does not need more authority. A tall town makes much spare food and grows slowly, so now the same food also builds. Spare food is what is left after the citizens eat. | new |
+| The Free Imperial Cities | III | Change | Your towns of ten or more citizens cost no authority. | Your towns of 12 or more citizens also gain production equal to half their spare food. | great cities | Your comment, 2026-12-26: a tall empire does not need more authority. A tall town makes much spare food and grows slowly, so now the same food also builds. Your ruling, 2026-12-26: half, because all of it was too strong. Spare food is what is left after the citizens eat. | new |
 | All Roads Lead to Rome | III | Cut | Your capital gains +3% production and gold for each connected town. |  | roads and public works | It only added a yield for each town. Two Orders do this job: The Golden Milestone (your capital gains +2 production and +2 culture for each connected town) and The Mother City. |  |
 | The Hydraulic Empire | IV | Keep | Worked tiles with fresh water gain +1 food and +1 production for each public work in their town. | The same text. | roads and public works, worked land |  | existing |
 | The Cathedral Lodges | IV | Keep | Manufactories and the hexes beside them pay twice their yields. | The same text. | worked land |  | existing |
@@ -1318,7 +1317,7 @@ Of the 51 live Doctrines in these tiers, 26 stay, 16 change and 9 are cut. 13 ar
 | The Universal Monarchy | III | Keep | Towns you capture cost no authority, including those you already hold. Towns you found from now on cost twice as much authority. | The same text. | conquest |  | existing |
 | The Strategoi | III | Keep | +30% renown. Citadel yields and your great generals' strength aura are doubled. | The same text. | campaigns and generals |  | existing |
 | Combined Arms | III | Keep | Your units gain +3 strength, doubled beside one of your siege units. Siege units beside one of your melee units cannot be attacked in melee. | The same text. | any build | One of the few plain, strong ones. | existing |
-| The Prorogation | III | New |  | A commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again. | campaigns and generals | Your comment, 2026-12-26: town guns were boring, and you asked for a Doctrine that scales your commissions. Now a small early commission can carry a whole game. A goal without a number, and a Great Work commission, does not come back. Rome prolonged a commander's term in this way. | new |
+| The Prorogation | III | New |  | A commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again. | campaigns and generals | Your comment, 2026-12-26: town guns were boring, and you asked for a Doctrine that scales your commissions. Now a small early commission can carry a whole game. A goal without a number, and a Great Work commission, does not come back. Your ruling, 2026-12-26: add it. Rome prolonged a commander's term in this way. | new |
 | The Akinji | III | New |  | Your units pillage every enemy hex they enter, at no cost in movement. | raiding | The build had no Doctrine in this tier. A path through a rival's land becomes the plan, and The Horde (pillaging a hex also pillages every enemy improvement beside it) makes it wider. | new |
 | The Landsturm | IV | Change | When a war begins, each city of five or more citizens raises a melee unit, at most once every twenty turns. It costs no upkeep. Melee units gain +3 strength, doubled beside a great general. | When a war begins, each of your towns raises a melee unit that costs no upkeep, at most once every twenty turns. | the garrison state | The same idea with one effect in place of four. The limit stays, because you could start many small wars. | new |
 | The Scourge of God | IV | Keep | Units that have pillaged in the last five turns gain +6 strength. Pillaging gives your capital +100% production for five turns, which does not stack. | The same text. | raiding |  | existing |
@@ -1334,7 +1333,7 @@ Of the 51 live Doctrines in these tiers, 26 stay, 16 change and 9 are cut. 13 ar
 | The Martyr's Crown | III | Keep | Each of your units that dies in battle presses your religion on every town within three hexes. | The same text. | spreading by missions |  | existing |
 | The Imarets | III | Change | Your devout towns grow 25% faster. | Your devout towns with three or more faith buildings demand 30% less happiness. | the common faith | Faster growth was a small help. Your comment, 2026-12-26: 30%, not all of it. | new |
 | The Canons of the Holy Sepulchre | III | Change | In towns with a holy site, your faith buys 40% more. | Buildings you buy with faith count as faith buildings for your cards. | faith as money, the common faith | It was a better price. Now a library that you buy with faith is also a church, for every card that pays for faith buildings. | new |
-| The Stational Masses | III | New |  | When a town completes a rite, it gains one citizen. | rites | Your comment, 2026-12-26: the first version was weak, and starting rites is not what the build needs. This rewards the faith you spend on rites with people, who then need happiness. It pays no yields by itself. | new |
+| The Stational Masses | III | New |  | When a town starts a rite, it gains one citizen. | rites | Your comment, 2026-12-26: the first version was weak, and starting rites is not what the build needs. This rewards the faith you spend on rites with people, who then need happiness. Your ruling, 2026-12-26: at the start of a rite, so that longer rites are not a loss. | new |
 | Canossa | IV | Change | You and an empire whose capital follows your religion cannot declare war on each other. | An empire whose capital follows your religion cannot declare war on you, and you gain a tenth of its science and culture. | spreading by missions | The peace alone was too small. It moves to Tier IV, because converting a capital takes a long time. The other empire loses nothing. | new |
 | The Apostolic Camera | IV | Keep | Your follower beliefs also pay you in every foreign town that follows your religion. | The same text. | spreading by missions |  | existing |
 | The Two Sanctuaries | IV | Keep | Hexes with a holy site have double yields, applied after every other change to the hex. | The same text. | the common faith |  | existing |
