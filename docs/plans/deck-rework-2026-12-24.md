@@ -1,6 +1,6 @@
 # The deck rework, 2026-12-24
 
-Status: Tiers 0 to II, with the Doctrines of Tiers I and II, are approved and built. Later buffs changed some of their numbers, so the data files hold their live texts. Tiers III and IV are a proposal for review (revised 2026-12-25). The rules are in `docs/card-design.md`.
+Status: Tiers 0 to II, with the Doctrines of Tiers I and II, are approved and built. Later buffs changed some of their numbers, so the data files hold their live texts. Tiers III and IV are a proposal for review (revised 2026-12-26). Two Tier II cards change with them. The rules are in `docs/card-design.md`.
 
 The list covers every live Order of the small set. Section 10 holds the Doctrines of Tiers I and II. Section 11 holds the proposed Doctrines of Tiers III and IV. All numbers are first numbers for a playtest.
 
@@ -8,15 +8,15 @@ The list covers every live Order of the small set. Section 10 holds the Doctrine
 
 | Verdict | Cards |
 |---|---|
-| Keep as today | 215 |
-| Change | 180 |
+| Keep as today | 213 |
+| Change | 182 |
 | Cut | 87 |
 | Move to the no-deck pool | 7 |
 | **Live today** | **489** |
 | New | 151 |
 | **Live after the rework** | **553** |
 
-Of the 180 changes, 41 have only a lower number and 14 have only a higher number (some also move tier or rarity), 64 have a new text, and 61 change only the tier, the rarity, the deck or the name.
+Of the 182 changes, 43 have only a lower number and 14 have only a higher number (some also move tier or rarity), 64 have a new text, and 61 change only the tier, the rarity, the deck or the name.
 
 ### New shapes needed
 
@@ -74,6 +74,10 @@ The older questions are closed. The common faith and the first Scientific placeh
 - **Fewer plain numbers.** The Silk Caravans, The Nizamiyya, The Book of Settlements and The Rites Commonwealth now change what the player does.
 - **Lower numbers.** The Annals of the School (from +8 to +4) and The Great Theatres (from +2 to +1) were far above the target for a large empire.
 - **Five shared cards in Tier IV,** which had one.
+
+### What changed on 2026-12-26
+
+- **The Laurels** ("Gaining a great person grants culture equal to five turns of your culture.") and **The Dedication Games** ("Completing a wonder grants culture equal to five turns of your culture.") both pay two turns. They are Tier II cards that are already in the game, so the build must change the live rows. In the user's game, Cyrus took 18,300 culture from five great people with The Laurels.
 
 ### Page comments of 2026-12-25
 
@@ -863,10 +867,11 @@ The four builds:
 | The Crown of Cities | IV uncommon | Civic | Your capital gains +4% culture and +4% production for each culture building and wonder it holds. | the great capital | existing |
 | The Grand Alliance | IV rare | Wildcard | Your alliances pay you twice. | the court | NEW SHAPE: alliances that pay twice |
 
-### Changes (22)
+### Changes (23)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
+| The Dedication Games <!-- id:theDedicationGames --> | II common | Completing a wonder grants culture equal to five turns of your culture. | Completing a wonder grants culture equal to two turns of your culture. | Lower number. Your ruling, 2026-12-26. In your game this kind of payout grew with your culture, and the culture bought more drafts. |
 | Commission: The Eighth Wonder <!-- id:magisterialTheEighthWonder --> | I uncommon | Goal: complete a wonder. Reward: a free great-person draft, and each wonder you hold gives +3 culture. | Goal: complete a wonder. Reward: each wonder you hold gives +5 culture. | Your comment. |
 | Commission: The Roll of the Senate <!-- id:magisterialTheRollOfTheSenate --> | I uncommon → I rare | Goal: hold eight Orders. Reward: one more Wildcard chair. | The same text. | Your comment. |
 | The Court Scribes <!-- id:theCourtScribes --> | I uncommon → I common | Your capital gains +2 science for each card you have seated. | The same text. | A plain number that counts something of yours. |
@@ -916,7 +921,7 @@ The four builds:
 | The Universal Genius <!-- id:theUniversalGenius --> | III rare | Your great people may act, and then still lay their work. Each leaves one legacy. | A general great-person card. |
 | The Nine Jewels <!-- id:magisterialTheNineJewels --> | IV rare | On draft: gain two free great-person drafts. | A general great-person card. |
 
-### Keep (16)
+### Keep (15)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
@@ -925,7 +930,6 @@ The four builds:
 | The Cornerstone <!-- id:smallTheCornerstone --> | I common | Towns build wonders, culture buildings and public works 25% faster. | the great capital |
 | The Foundation Deposits <!-- id:theFoundationDeposits --> | I common | Finishing a building grants 15 culture. | the great capital |
 | The Anteroom <!-- id:theAnteroom --> | I uncommon | Your capital gains +3 culture for each Order you hold but have not seated. | the council |
-| The Dedication Games <!-- id:theDedicationGames --> | II common | Completing a wonder grants culture equal to five turns of your culture. | the great capital |
 | The Workshop at Olympia <!-- id:smallTheWorkshopAtOlympia --> | II common | +3 renown a turn for each wonder you hold. | the great capital |
 | Commission: The Patron's Gallery <!-- id:magisterialThePatronsGallery --> | II uncommon | Goal: hold three great-person works. Reward: a free great-person draft and 200 culture. | great artists |
 | The Senate Charter <!-- id:theSenateCharter --> | II uncommon | Unlocks the Assembly Hall in your capital: one more Wildcard chair and +3 happiness. | the council |
@@ -951,10 +955,11 @@ Every player can draw these cards. The seven cards that move here are in the lis
 | The People's Libraries <!-- was: Each town gains +1 science and +1 culture for every three citizens. --> | IV common | Civic | Each town gains +1 science and +1 culture for every two citizens. | any empire | existing |
 | The Year of Games | IV common | Civic | Each town gains +5 happiness and +5 gold. | any empire | existing |
 
-### Changes (14)
+### Changes (15)
 
 | Card | Tier and rarity | Text today | Text proposed | Why |
 |---|---|---|---|---|
+| The Laurels <!-- id:theLaurels --> | II common | Gaining a great person grants culture equal to five turns of your culture. | Gaining a great person grants culture equal to two turns of your culture. | Lower number. Your ruling, 2026-12-26. In your game this kind of payout grew with your culture, and the culture bought more drafts. |
 | The Elders' Council <!-- id:theEldersCouncil --> | I uncommon | Your empire gains +1 science and +1 culture for each Order you hold. | Your capital gains +1 science and +1 production for each Order you hold. | It paid culture, which buys the Orders that it counts. |
 | Commission: The Building Programme <!-- id:smallTheBuildingProgramme --> | II uncommon → II common | Goal: finish 12 buildings. Reward: every town gains +3 production. | The same text. | A plain goal for any empire. |
 | The Master's Workshop <!-- id:theMastersWorkshop --> | II uncommon → II common | A town that works a great-person work builds buildings 25% faster. | The same text. | A plain support card. |
@@ -979,7 +984,7 @@ Every player can draw these cards. The seven cards that move here are in the lis
 | The Personal Union <!-- id:smallThePersonalUnion --> | III rare | Cards that belong to two decks pay 50% more. | It reads how a card is printed, not the map. |
 | The Charter of Liberties <!-- id:theCharterOfLiberties --> | IV rare | Your unique improvements pay twice their yields. | An unconditional doubler. The Improved Estates (unique improvements gain +6 production and +6 science) does this job. |
 
-### Keep (24)
+### Keep (23)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
@@ -1000,7 +1005,6 @@ Every player can draw these cards. The seven cards that move here are in the lis
 | The Brick Kilns <!-- id:theBrickKilns --> | I uncommon | Gains +1 science and +1 gold for your empire each time you finish a building, at most +20. | any empire |
 | The Caravan Cities <!-- id:theCaravanCities --> | II common | A town at either end of one of your trade routes gains +2 production and +2 culture. | any empire |
 | The Hall of Fame <!-- id:smallTheHallOfFame --> | II common | +30% renown in your capital. | any empire |
-| The Laurels <!-- id:theLaurels --> | II common | Gaining a great person grants culture equal to five turns of your culture. | any empire |
 | The Royal Demesne <!-- id:theRoyalDemesne --> | II uncommon | Improved hexes beside a great-person work gain +2 production and +2 gold. | any empire |
 | The Royal Seal <!-- id:theRoyalSeal --> | II uncommon | Fulfilling a commission deals you a free Order hand. | any empire |
 | The Sound Coinage <!-- id:theSoundCoinage --> | III uncommon | Your gold and your faith each buy 15% more. | any empire |
