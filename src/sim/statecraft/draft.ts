@@ -875,8 +875,9 @@ export function isRainbowSeat(player: Player): boolean {
  * **The seat's research age**: the highest age among its technologies,
  * floored at one (`highestAge` answers one for an empty list). Since the
  * user's ruling of 2026-10-17 the age plays no part in which band is dealt
- * (`dealtBandOf`). One deal rule still reads it: a row's own `fromAge`
- * (`eligibleFor`), which only retired rows carry today.
+ * (`dealtBandOf`). Two rules read it: a Reform may not open a tier too far above
+ * it (`reformError`), and a row's own `fromAge` (`eligibleFor`), which only
+ * retired rows carry today.
  */
 export function researchAgeOf(player: Player): TechAge {
   return highestAge(player.techsResearched);
@@ -1588,6 +1589,9 @@ export function settleDraft(state: GameState, player: Player): DraftCompletion |
 
 // --- the Reform ---------------------------------------------------------------
 
+/** Tiers and ages as the interface prints them, for a refusal's sentence. */
+const TIER_NUMERAL = ['0', 'I', 'II', 'III', 'IV', 'V'] as const;
+
 /** The tier a Reform would open, or `null` when there is none left to open. */
 export function nextTierOf(state: GameState, player: Player): Band | null {
   const next = player.statecraft.tier + 1;
@@ -1615,12 +1619,21 @@ export function draftCostAfterReform(state: GameState, player: Player): number {
  * A Reform is an answer to an Order hand. The one other case is a tier with no
  * cards left (`draftExhausted`): no hand can be dealt there, so the seat pays
  * the price of the draft and Reforms with no hand on the table.
+ *
+ * The research age limits the tier (`METER.tiersAboveAge`). A seat that waits for
+ * its age keeps drafting in its own tier.
  */
 export function reformError(state: GameState, playerId: number): string | null {
   const player = playerById(state, playerId);
   if (!player) return `No player with id ${String(playerId)}`;
   if (player.barbarian) return `${player.name} has no government to reform`;
-  if (nextTierOf(state, player) === null) return 'There is no higher tier to open.';
+  const next = nextTierOf(state, player);
+  if (next === null) return 'There is no higher tier to open.';
+  // A seat's tier may stand only so far above its research age (the user, 2026-12-26).
+  const needs = next - METER.tiersAboveAge;
+  if (researchAgeOf(player) < needs) {
+    return `Tier ${TIER_NUMERAL[next]} opens when you know a technology of Age ${TIER_NUMERAL[needs]}.`;
+  }
   // Two banked governments would leave the first one, and its Doctrine, unclaimed.
   if (player.statecraft.pendingGovernment !== undefined) return 'Choose your waiting government before you Reform again.';
   if (player.statecraft.pendingOrder === undefined && !draftExhausted(state, player)) {

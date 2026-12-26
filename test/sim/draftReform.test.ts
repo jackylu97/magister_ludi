@@ -26,6 +26,7 @@ import {
   statecraftBlocker,
 } from '../../src/sim/statecraft';
 import { type Band, governmentsAtTier } from '../../src/sim/statecraftData';
+import { TECH_IDS, techDef } from '../../src/sim/techData';
 import { createGame } from './newGameHelpers';
 
 const REFORM: Command = { type: 'reform', playerId: 0 };
@@ -52,6 +53,12 @@ function withHand(tier: Band = 0, picks = 0) {
   bumpRevision(g.state);
   expect(settleDraft(g.state, player)).not.toBeNull();
   return { g, player, sc: player.statecraft };
+}
+
+/** Seat 0 knows one technology of this age. */
+function knowAge(g: ReturnType<typeof game>, age: number): void {
+  g.state.players[0]!.techsResearched.push(TECH_IDS.find((id) => techDef(id).age === age)!);
+  bumpRevision(g.state);
 }
 
 /** The command is refused with these words, and changes nothing. */
@@ -101,6 +108,7 @@ describe('what a Reform does', () => {
 
   it('opens Tier V from Tier IV with no government and the same price', () => {
     const { g, player, sc } = withHand(4, 2);
+    knowAge(g, 4);
     const price = nextDraftCost(g.state, player);
     expect(draftCostAfterReform(g.state, player)).toBe(price);
     expect(dispatch(g, REFORM).ok).toBe(true);
@@ -136,6 +144,22 @@ describe('when a Reform is refused', () => {
     // An earlier tier still has governments to offer.
     player.statecraft.tier = 3;
     expect(nextTierOf(g.state, player)).toBe(4);
+  });
+
+  it('opens a tier at most one above the research age', () => {
+    // Age I reaches Tier II and stops there.
+    const early = withHand(1);
+    expect(reformError(early.g.state, 0)).toBeNull();
+    for (const [tier, age, words] of [[2, 1, 'Age II.'], [3, 2, 'Age III.'], [4, 3, 'Age IV.']] as const) {
+      const { g, player } = withHand(tier);
+      if (age > 1) knowAge(g, age);
+      refused(g, words);
+      // The bots ask the same rule, and take a card instead.
+      player.statecraft.tierPicks = 20;
+      expect(reformDecision(g.state, player)).toBeNull();
+      knowAge(g, age + 1);
+      expect(reformError(g.state, 0)).toBeNull();
+    }
   });
 
   it('is refused to a seat that has ended its turn', () => {

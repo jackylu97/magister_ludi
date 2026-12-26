@@ -1454,10 +1454,13 @@ export function createStatecraftScreen(options: StatecraftScreenOptions): Statec
       line.title = ORDERS_WORDS.exhaustedTitle;
       pile.append(line);
       const next = nextTierOf(state, player);
-      if (options.reform !== undefined && next !== null && reformError(state, seat) === null) {
+      if (options.reform !== undefined && next !== null) {
+        // Greyed with the reason, so a seat that waits for its age knows why.
+        const blocked = reformError(state, seat);
         const button = element('button', 'orders-adopt', ORDERS_WORDS.reform(next)) as HTMLButtonElement;
         button.type = 'button';
-        button.title = reformNote(next, governmentsAtTier(next).length > 0);
+        button.disabled = blocked !== null;
+        button.title = blocked ?? reformNote(next, governmentsAtTier(next).length > 0);
         button.addEventListener('click', () => options.reform?.());
         pile.append(button);
       }

@@ -708,6 +708,9 @@ describe("the meter", () => {
     const player = g.state.players[0]!;
     const sc = player.statecraft;
     sc.tier = (tier - 1) as Band;
+    // A tier may be at most one above the research age.
+    if (tier > 2) player.techsResearched.push(TECH_IDS.find((id) => techDef(id).age === tier - 1)!);
+    bumpRevision(g.state);
     player.culturePool = draftCost(tier - 1, 0) + draftCost(tier, 0);
     settleCultureWindfall(g.state, player);
     expect(sc.pendingOrder).toBeDefined();
@@ -4124,7 +4127,7 @@ describe("the cadence and the chairs, as ruled on the third pass", () => {
     // (`12 + 5n + n^2.2` last). Now it rises a little inside a tier and four times
     // at a Reform (`docs/plans/draft-reform-2026-12-23.md`). The seal is RULED
     // untouched: a card slotted in and out is skill expression (2026-09-05).
-    expect(STATECRAFT.meter).toEqual({ start: 15, step: 4, growthPercent: 10, sealTurns: 5 });
+    expect(STATECRAFT.meter).toEqual({ start: 15, step: 4, growthPercent: 10, sealTurns: 5, tiersAboveAge: 1 });
   });
 
   it("lays every live government's chairs out of its ruled mix, and each mix fills its rung (C2)", () => {

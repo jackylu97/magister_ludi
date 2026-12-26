@@ -11771,6 +11771,11 @@ interface StatecraftMeterConfig {
    * have.
    */
   sealTurns: number;
+  /**
+   * How far a seat's tier may stand above its research age (the user,
+   * 2026-12-26). At 1, a seat in Age II may Reform to Tier III and no further.
+   */
+  tiersAboveAge: number;
 }
 
 /**

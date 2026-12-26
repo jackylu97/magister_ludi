@@ -3,7 +3,8 @@
     "start": 15,
     "step": 4,
     "growthPercent": 10,
-    "sealTurns": 5
+    "sealTurns": 5,
+    "tiersAboveAge": 1
   },
   "rarityOdds": {
     "common": 60,

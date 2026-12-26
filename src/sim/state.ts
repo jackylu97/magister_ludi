@@ -849,7 +849,10 @@ import {
 // trading post; roads do not decide it (the user, 2026-12-26). The Road Home
 // gives each founded town a post, and a captured town gets nothing. An earlier
 // log replays differently. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 299;
+// Version 300. A Reform may open a tier at most one above the seat's research
+// age (the user, 2026-12-26). An earlier log can hold a Reform that is now
+// refused. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 300;
 
 /**
  * One effect that expires on a city or a unit

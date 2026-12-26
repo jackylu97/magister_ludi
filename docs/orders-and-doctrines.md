@@ -25,7 +25,9 @@ structure paragraphs are sync-tested where they state a number):
   `eligibleFor`). The seat answers an Order hand in one of three ways: it takes a card, it
   passes, or it **Reforms** (`reformAt`). A Reform gives up the hand, opens the next tier's
   choice of government, and moves the seat's hands and prices to that tier. The earlier band
-  is not dealt again. Cards already held keep their chairs. The research age plays no part.
+  is not dealt again. Cards already held keep their chairs. The new
+  tier may be at most one above the seat's research age (`meter.tiersAboveAge`, the user,
+  2026-12-26). The age plays no other part.
   Leaving Tier IV opens Tier V, which has no government and keeps the Tier IV price.
 - **The price of a draft** (`draftCost`, the `meter` block of `data/statecraft.json`):
   `start × step^tier × (100 + growthPercent × picks) / 100`, rounded, with 15, 4 and 10.

@@ -5665,6 +5665,8 @@ The user: *"what do you think about having fewer order drafts altogether? And wh
 - The first draft costs 15 culture. Each pick in a tier adds 10% of that tier's starting price. Each Reform makes the starting price four times higher.
 - A Reform costs one pick, and nothing else.
 - The spec, with Claude's readings: `docs/plans/draft-reform-2026-12-23.md`.
+- The user, 2026-12-26: *"One more rule: you can only tier up to 1 tier higher than your current science age. Should we make it so you need to reform twice to upgrade to tier 3,4,5?"* The limit is ruled and built.
+- The user, 2026-12-26, on reading the Tier IV cards: *"i think there does need to be some kind of large investment to gain access to tier 3 or 4 cards"*. Ruled as a direction. The form is open. Claude's proposal: in place of a second Reform, a Reform to Tier III, IV or V has a price in culture (about 1,200, 4,800 and 12,000), and no hand is dealt while you pay it. In the user's game of turn 97, a Reform cost about three turns of culture.
 
 ### One document for card design (2026-12-23)
 

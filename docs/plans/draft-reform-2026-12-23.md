@@ -17,6 +17,8 @@ disagree, the user's words win.
   - the next hand comes from the new tier, and the old tier is not dealt again;
   - the price of a draft moves to the new tier's starting price.
 - There is no minimum number of cards before a Reform. The price is the brake.
+- A seat's tier may be at most one above its research age (`meter.tiersAboveAge`,
+  the user, 2026-12-26). In Age II a seat can Reform to Tier III, but not to Tier IV.
 
 ## 2. The price
 
