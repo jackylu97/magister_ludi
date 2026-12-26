@@ -10,49 +10,6 @@ const honey = '#f6b858',
   walnut = '#743524';
 const tilt = 0.45;
 
-// One continuous cloth with a little light from the candles at the left.
-// Keep the middle clear so every coloured stroke means a real relationship.
-export function baize(parent) {
-  const g = anchor(parent);
-  const texture = canvas(1280, 1024, (p, w, h) => {
-    p.fillStyle = '#192239';
-    p.fillRect(0, 0, w, h);
-    function wash(x, y, r, c) {
-      const grad = p.createRadialGradient(x, y, 0, x, y, r);
-      grad.addColorStop(0, c);
-      grad.addColorStop(1, c.slice(0, 7) + '00');
-      p.fillStyle = grad;
-      p.fillRect(0, 0, w, h);
-    }
-    wash(495, 410, 750, '#33605bea');
-    wash(1040, 680, 710, '#27385bc0');
-    wash(125, 135, 490, '#c487493c');
-    wash(167, 998, 500, '#0e0b215f');
-    for (let i = 0; i < 45; i++) {
-      const x = (Math.sin(i * 31) + 1) * w * 0.5,
-        y = (Math.sin(i * 52) + 1) * h * 0.5;
-      wash(x, y, 105 + i * 3, i % 2 ? '#2e608429' : '#11243233');
-    }
-    const edge = p.createLinearGradient(w - 110, 0, w, 0);
-    edge.addColorStop(0, '#100f1e00');
-    edge.addColorStop(0.72, '#090c2044');
-    edge.addColorStop(1, '#07091899');
-    p.fillStyle = edge;
-    p.fillRect(w - 110, 0, 110, h);
-    p.strokeStyle = '#bc98616e';
-    p.lineWidth = 2;
-    p.setLineDash([6, 6]);
-    p.beginPath();
-    p.moveTo(w - 12, 0);
-    p.lineTo(w - 12, h);
-    p.stroke();
-  });
-  const cloth = shape(g, new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: texture }), 0, 0, 0);
-  cloth.userData.ground = 'CHART';
-  interior(g, [0, 0, 0, 1], 0.5, 0.32);
-  return g;
-}
-
 function hoop(g, y, r, t, color) {
   ring(g, 0, y, 0, r, t, color, 'METAL', 44).rotation.x = Math.PI / 2;
 }

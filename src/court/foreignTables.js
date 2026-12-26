@@ -5,7 +5,8 @@ import { T, tau, anchor, bake, ball, box, canvas, glow, shape } from '../../mock
 import { interior } from '../../mockups/court-rooms/interior';
 import { writingKit } from '../../mockups/court-rooms/desk';
 import { candle } from '../../mockups/court-rooms/cabinet';
-import { baize, leaderPiece, arrangePiece, cord } from './treatyTable';
+import { treatyDesk } from './treatyDesk';
+import { leaderPiece, arrangePiece, cord } from './treatyTable';
 import { townModel } from './townModels';
 
 const brass = '#d98734',
@@ -128,8 +129,7 @@ function furniture(parent, wood) {
   const surface = anchor(parent);
   print(surface, new T.PlaneGeometry(1, 1), wood, 0, 'WOOD');
   finish(surface, 2, 0.36);
-  const graph = anchor(parent),
-    cloth = baize(graph);
+  const graph = anchor(parent);
   const quill = anchor(parent);
   writingKit(quill, 0, 0, 1);
   finish(quill);
@@ -138,6 +138,7 @@ function furniture(parent, wood) {
   candle(lamp, 0.49, 0.25, 0.27);
   lamp.rotation.x = 1;
   finish(lamp, 9);
+  let desk;
   const register = frame(parent),
     cabinet = frame(parent);
   function place(obj, target, z) {
@@ -149,7 +150,10 @@ function furniture(parent, wood) {
   }
   return {
     graph,
-    layout(page, map) {
+    mark(point) {
+      desk.mark(point);
+    },
+    layout(page, map, look) {
       surface.position.z = -760;
       surface.scale.set(innerWidth, innerHeight, 1);
       place(register, page.querySelector('.fc-detail'), -140);
@@ -160,6 +164,7 @@ function furniture(parent, wood) {
       if (empty) {
         const { x, y, w, h } = bounds(empty);
         const size = Math.min(105, innerHeight * 0.14);
+        lamp.rotation.set(1, 0, 0);
         lamp.position.set(x - w / 2 - size * 1.17, y + h / 3, -195);
         lamp.scale.setScalar(1.26 * size);
         quill.position.set(x + w / 2 + size * 0.58, y - h * 0.75, -191);
@@ -167,18 +172,17 @@ function furniture(parent, wood) {
         quill.scale.setScalar(size);
       }
       if (!map) return;
-      const { w, h } = map;
+      desk ??= treatyDesk(graph, lamp, quill);
       const rail = page.querySelector('.fc-detail').getBoundingClientRect();
       const width = rail.width ? rail.left - 19 : innerWidth;
-      cloth.position.set((width - innerWidth) / 2, 0, -548);
-      cloth.scale.set(width, innerHeight, 1);
-      const size = Math.min(w, h);
-      quill.rotation.z = 0.29;
-      quill.position.set(-innerWidth / 2 + size * 0.056, -innerHeight / 2 + size * 0.073, -220);
-      quill.scale.setScalar(size * 0.094);
-      const candleSize = Math.min(w * 0.065, h * 0.099);
-      lamp.position.set(-innerWidth / 2 + candleSize * 0.68, map.y + h / 2 + candleSize * 0.08, -195);
-      lamp.scale.setScalar(candleSize);
+      const top = innerHeight / 2 - page.getBoundingClientRect().top;
+      desk.layout(
+        width,
+        top,
+        bounds(page.querySelector('.fc-key')),
+        bounds(page.querySelector('.fc-chart .fc-caption')),
+        look,
+      );
     },
   };
 }
@@ -267,6 +271,8 @@ export function foreignTables(body, wood, draw) {
       const hot = approach(model.root, node.matches(':hover,:focus-visible'), dt);
       return arrangePiece(model, bounds(face), map.x, selected(node), hot, look);
     });
+    const focus = people.findIndex(({ node }) => selected(node));
+    room.mark(chart.parentElement.classList.contains('is-focused') ? anchors[focus] : null);
     const highlight = lines.some(({ node }) => node.classList.contains('is-near'));
     for (const { thread, node, from, to } of lines) {
       const near = node.classList.contains('is-near');
@@ -330,7 +336,7 @@ export function foreignTables(body, wood, draw) {
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
     const map = chart && bounds(chart);
-    room.layout(page, map);
+    room.layout(page, map, look);
     if (map) displayRelations(map, look, dt);
     r.setScissorTest(false);
     r.autoClear = true;
