@@ -127,7 +127,9 @@ function alcove(parent, sky) {
 
 function furniture(parent, wood) {
   const surface = anchor(parent);
-  print(surface, new T.PlaneGeometry(1, 1), wood, 0, 'WOOD');
+  // Match the scale of the Cabinet's painted wood before fitting it to the window.
+  const timber = new T.PlaneGeometry(24, 16);
+  print(surface, timber, wood, 0, 'WOOD');
   finish(surface, 2, 0.36);
   const graph = anchor(parent);
   const quill = anchor(parent);
@@ -155,7 +157,7 @@ function furniture(parent, wood) {
     },
     layout(page, map, look) {
       surface.position.z = -760;
-      surface.scale.set(innerWidth, innerHeight, 1);
+      surface.scale.set(innerWidth / timber.parameters.width, innerHeight / timber.parameters.height, 1);
       place(register, page.querySelector('.fc-detail'), -140);
       place(cabinet, page.querySelector('.fc-register'), -470);
       graph.visible = !!map;

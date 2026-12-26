@@ -15,6 +15,7 @@ import {
   tau,
 } from '../../mockups/court-of-seven/studio';
 import { interior } from '../../mockups/court-rooms/interior';
+import { pattern } from '../../mockups/court-rooms/desk';
 import { shelf } from '../../mockups/court-rooms/study';
 import { seal } from '../../mockups/court-rooms/archiveScenes';
 import { miniatures } from '../../mockups/court-rooms/folio';
@@ -24,106 +25,94 @@ const bronze = '#925029';
 const oak = '#713122';
 const sides = [-1, 1];
 
-// One continuous cloth, lit at the far corners.
-// Keep the middle clear so every coloured stroke means a real relationship.
-function baize(parent) {
-  const g = anchor(parent);
-  const texture = canvas(1280, 1024, (p, w, h) => {
-    p.fillStyle = '#192239';
-    p.fillRect(0, 0, w, h);
-    function wash(x, y, r, c) {
-      const grad = p.createRadialGradient(x, y, 0, x, y, r);
-      grad.addColorStop(0, c);
-      grad.addColorStop(1, c.slice(0, 7) + '00');
-      p.fillStyle = grad;
-      p.fillRect(0, 0, w, h);
-    }
-    wash(495, 410, 750, '#33605bea');
-    wash(1040, 680, 710, '#27385bc0');
-    wash(125, 135, 490, '#c487493c');
-    wash(167, 998, 500, '#0e0b215f');
-    for (let i = 0; i < 45; i++) {
-      const x = (Math.sin(i * 31) + 1) * w * 0.5,
-        y = (Math.sin(i * 52) + 1) * h * 0.5;
-      wash(x, y, 105 + i * 3, i % 2 ? '#2e608429' : '#11243233');
-    }
+// Use the Cabinet's gouache under the gold trim. The candles light the corners.
+function felt() {
+  const w = 1280,
+    h = 1024;
+  const texture = pattern(w, h, ['#171929', '#214d3e', '#28503d', '#1d3046', '#111128']);
+  const p = texture.image.getContext('2d');
+  const shade = p.createLinearGradient(0, 0, 0, h);
+  shade.addColorStop(0, '#0f081658');
+  shade.addColorStop(0.5, '#15092300');
+  shade.addColorStop(1, '#100d255e');
+  p.fillStyle = shade;
+  p.fillRect(0, 0, w, h);
 
-    for (const x of [24, w - 24]) wash(x, 44, 380, '#e592554a');
-    // Brass thread along the selvedge. The few stars inside the field
-    // have no connecting lines and sit well below the strings in value.
-    p.fillStyle = '#f8d39b70';
-    for (let i = 1; i <= 190; i++) {
-      const x = (i * 717.7) % w,
-        y = (i * i * 19.9) % h;
-      const r = i % 5 === 0 ? 1.45 : 0.83;
-      p.fillRect(x, y, r * 1.45, r);
-    }
-    p.strokeStyle = '#efbd73c7';
-    p.lineWidth = 2.5;
-    p.strokeRect(13, 13, w - 26, h - 26);
-    p.lineWidth = 1.3;
-    p.strokeStyle = '#e5b565a3';
-    p.strokeRect(21, 21, w - 42, h - 42);
-    for (const sx of sides)
-      for (const sy of sides) {
-        p.save();
-        p.translate(sx > 0 ? 0 : w, sy > 0 ? 0 : h);
-        p.scale(sx, sy);
-        for (const r of [80, 86]) {
-          p.beginPath();
-          p.arc(21, 21, r, 0, Math.PI / 2);
-          p.stroke();
-        }
-        p.translate(54, 54);
-        for (let i = 0; i < 8; i++) {
-          p.rotate(tau / 8);
-          p.beginPath();
-          p.moveTo(-5, 0);
-          p.lineTo(0, i % 2 === 0 ? 17 : 28);
-          p.lineTo(5, 0);
-          p.fillStyle = '#ffd689cb';
-          p.fill();
-        }
-        p.restore();
-      }
-    // A pair of gold sprigs grows from the centre of each long edge.
-    for (const sx of sides) {
+  p.strokeStyle = '#efbd73c7';
+  p.lineWidth = 2.5;
+  p.strokeRect(13, 13, w - 26, h - 26);
+  p.lineWidth = 1.3;
+  p.strokeStyle = '#e5b565a3';
+  p.strokeRect(21, 21, w - 42, h - 42);
+  for (const sx of sides)
+    for (const sy of sides) {
       p.save();
-      p.translate(sx > 0 ? 0 : w, h / 2);
-      p.scale(sx, 1);
-      p.fillStyle = '#f6c27eab';
-      for (const sy of sides) {
-        p.save();
-        p.scale(1, sy);
+      p.translate(sx > 0 ? 0 : w, sy > 0 ? 0 : h);
+      p.scale(sx, sy);
+      for (const r of [80, 86]) {
         p.beginPath();
-        p.moveTo(21, 0);
-        p.lineTo(39, 13);
-        p.lineTo(49, 0);
-        p.fill();
-        p.beginPath();
-        p.moveTo(39, 17);
-        p.lineTo(39, 127);
+        p.arc(21, 21, r, 0, Math.PI / 2);
         p.stroke();
-        for (let i = 0; i < 5; i++)
-          for (const d of sides) {
-            p.beginPath();
-            p.ellipse(39 + d * 6, 32 + i * 19, 3.5, 11, -d * 0.62, 0, tau);
-            p.fill();
-          }
+      }
+      p.translate(54, 54);
+      for (let i = 0; i < 8; i++) {
+        p.rotate(tau / 8);
         p.beginPath();
-        p.ellipse(39, 130, 3.8, 14, 0, 0, tau);
+        p.moveTo(-5, 0);
+        p.lineTo(0, i % 2 === 0 ? 17 : 28);
+        p.lineTo(5, 0);
+        p.fillStyle = '#ffd689cb';
         p.fill();
-        p.restore();
       }
       p.restore();
     }
-  });
-  const geo = new T.PlaneGeometry(1, 1, 1, 32);
+  // A pair of gold sprigs grows from the centre of each long edge.
+  for (const sx of sides) {
+    p.save();
+    p.translate(sx > 0 ? 0 : w, h / 2);
+    p.scale(sx, 1);
+    p.fillStyle = '#f6c27eab';
+    for (const sy of sides) {
+      p.save();
+      p.scale(1, sy);
+      p.beginPath();
+      p.moveTo(21, 0);
+      p.lineTo(39, 13);
+      p.lineTo(49, 0);
+      p.fill();
+      p.beginPath();
+      p.moveTo(39, 17);
+      p.lineTo(39, 127);
+      p.stroke();
+      for (let i = 0; i < 5; i++)
+        for (const d of sides) {
+          p.beginPath();
+          p.ellipse(39 + d * 6, 32 + i * 19, 3.5, 11, -d * 0.62, 0, tau);
+          p.fill();
+        }
+      p.beginPath();
+      p.ellipse(39, 130, 3.8, 14, 0, 0, tau);
+      p.fill();
+      p.restore();
+    }
+    p.restore();
+  }
+  return texture;
+}
+
+// The paint shader samples local coordinates. Give it a full piece of linen
+// before fitting the desk to the screen so each brush stroke stays small.
+function baize(parent) {
+  const g = anchor(parent);
+  const width = 16,
+    height = 12;
+  const geo = new T.PlaneGeometry(width, height, 1, 32);
   const v = geo.attributes.position;
   // The near edge is wider than the back rail.
-  for (let i = 0; i < v.count; i++) v.setX(i, v.getX(i) * (1 - (0.5 + v.getY(i)) * 0.14));
-  const cloth = shape(g, geo, new T.MeshBasicMaterial({ map: texture }), 0, 0, 0);
-  cloth.userData.ground = 'CHART';
+  for (let i = 0; i < v.count; i++) v.setX(i, v.getX(i) * (1 - (0.5 + v.getY(i) / height) * 0.14));
+  const cloth = shape(g, geo, new T.MeshBasicMaterial({ map: felt() }), 0, 0, 0);
+  cloth.scale.set(1 / width, 1 / height, 1);
+  cloth.userData.ground = 'LINEN';
   interior(g, [0, 0, 0, 1], 0.5, 0.32);
   return g;
 }
