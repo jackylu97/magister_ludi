@@ -77,3 +77,34 @@
   outline:2px solid #ffdc74; outline-offset:1px; box-shadow:0 0 0 4px #173869;
 }
 body:has(#city-panel:not([hidden])):has(.info-card:not([hidden]):not([style*="display: none"])) .guide-callout { visibility:hidden; }
+
+.first-dialog .kwc { text-align:left; }
+.first-dialog.guide-ruins {
+  width:min(350px,90vw);
+  padding:24px;
+  text-wrap:pretty;
+}
+.guide-ruins::backdrop { background:rgb(9 16 42 / .45); }
+.guide-ruins h3 { margin:0; font:normal 28px/1.15 var(--face-display); }
+.guide-ruins p { margin:12px 0; }
+.guide-ruins button {
+  margin-top:5px;
+  padding:9px 20px;
+  font:600 14px var(--face-ui);
+  background:#194588;
+  border:1px solid #153768;
+  color:#fffaf0;
+  border-radius:3px;
+  cursor:pointer;
+}
+.guide-ruins button:hover { background:#10316b; }
+@media (prefers-reduced-motion:no-preference) {
+  .guide-outline,
+  #tech-overlay #tech-chart .tech-node.guided-choice,
+  #city-panel .city-buildable.guided-choice {
+    animation:guide-breathe 2.3s ease-in-out 3;
+  }
+  @keyframes guide-breathe {
+    50% { box-shadow:0 0 0 3px #173869,0 0 0 6px #ffdc7452; }
+  }
+}

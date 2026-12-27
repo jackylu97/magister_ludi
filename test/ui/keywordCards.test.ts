@@ -712,3 +712,14 @@ describe('the register', () => {
     expect(uiSource('main.ts')).not.toContain("screens.opening('keywordCards')");
   });
 });
+
+it('keeps a first-game keyword above the native modal backdrop', async () => {
+  mount(() => Promise.resolve(definitionReader(BOOK)));
+  const dialog = dom.document.createElement('dialog');
+  dialog.setAttribute('open','');
+  dom.document.body.append(dialog);
+  const [word] = paragraph('[[project:greatWork|Great Work]]');
+  dialog.append(word);
+  const card = await rest(word);
+  expect(dialog.contains(card)).toBe(true);
+});

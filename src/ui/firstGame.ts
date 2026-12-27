@@ -1,7 +1,13 @@
 /** Guidance reads the local player's board after an accepted action. It does
  * not select a unit, move the camera, or submit commands. */
 import { describeCard, offerSize, stripRefs } from '../sim/statecraft';
-import { realPlayers, type GameState } from '../sim/state';
+import type { Command, CommandResult } from '../sim/commands';
+import {
+  actionLessons, activationText, campVisible, expansionLesson, lesson, orderAdvice, projectionLesson,
+  townChanges, townFacts, upgradeReceipt, wagerLesson, workerLesson, workLesson, type Lesson,
+} from './encounterLessons';
+import { currentWagerAge } from '../sim/wagerMilestoneData';
+import { realPlayers, foundedReligion, type GameState, type Unit } from '../sim/state';
 import { isBoon, isCharter, orderDef, type OrderId } from '../sim/statecraftData';
 import { END_TURN_LABELS } from './endTurnList';
 import { availableRites } from '../sim/religion';
@@ -11,7 +17,7 @@ import { createGuideStore, markCompleted, markSeen, withPreferences, resetLesson
 import { answerGuideQuestion, type GuideMode } from './guideModel';
 import { placeCard, type Rect, type TutorialSignal } from './tutorial';
 
-interface Board { state: GameState; seat: number; selected: string | null }
+interface Board { state: GameState; seat: number; selected: string | null; unit?: Unit | null }
 interface Options {
   storage: GuideStorage | null;
   boardAnchor(name: string): Rect | null;
@@ -43,6 +49,22 @@ interface Cue {
   encounter?: boolean;
 }
 
+// The offer stays behind this short introduction, so closing it (including
+// with Escape) returns focus to the first reward without committing a pick.
+export function showRuinsIntro(host: HTMLElement) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'first-dialog guide-ruins';
+  dialog.setAttribute('aria-labelledby','ruins-title');
+  dialog.innerHTML = `<h3 id="ruins-title">Ancient ruins</h3>
+    <p>Your unit found a treasure. The first empire to reach these ruins gets to choose one reward.</p>
+    <p>Compare the cards, then select one and choose Take.</p>
+    <form method="dialog"><button type="submit" autofocus>See rewards</button></form>`;
+  dialog.onkeydown = e => e.stopPropagation();
+  dialog.onclose = () => dialog.remove();
+  host.append(dialog);
+  dialog.showModal();
+}
+
 export interface Opening {
   hasSettler: boolean; selected: string | null; hasCity: boolean; queued: boolean; researched: boolean;
   moved: boolean; hasMover: boolean; city: boolean; chart: boolean; ready: boolean;
@@ -56,7 +78,7 @@ export function openingCue(f: Opening): Cue | null {
     : { id:'chooseResearch', text:'Choose a technology. Hover to see what it unlocks.', target:'#tech-chart .tech-node[data-column]:not(.is-locked):not(.is-researched)', choices:'technology' };
   if (f.city) return !f.queued
     ? { id:'chooseProduction', text:'Choose your first build. Try a Scout to explore or a Warrior to defend your city.', target:'.city-buildables .city-buildable:is([data-unit="scout"],[data-unit="warrior"]):enabled', choices:'build' }
-    : { id:'leaveCity', text:'Your build queue starts here. Click × at the top right to return to the map.', target:'.city-band .city-leave', observe:'.city-work .city-prod' };
+    : { id:'leaveCity', text:'Your build queue starts here. Click × at the top right or press Escape to return to the map.', target:'.city-band .city-leave', observe:'.city-work .city-prod' };
   if (f.selected && f.selected !== 'settler' && !f.moved)
     return { id:'movement', text:'Right-click a tile to move. Or press M, then click.', observe:'#unit-panel .unit-header' };
   if (!f.hasCity && f.hasSettler) return f.selected === 'settler'
@@ -79,18 +101,22 @@ export function draftReminder(turns: number | null, size: number): Cue {
 export function cardLesson(id: OrderId): Cue {
   const def = orderDef(id);
   const name = def.name;
-  if (isCharter(id)) return {id:'charter', text:`${name} unlocks new options. No chair needed.`, entry:`order:${id}`};
-  if (isBoon(id)) return {id:'boon', text:`${name} paid immediately. No chair needed.`, entry:`order:${id}`};
+  const effect = () => {
+    const rule = describeCard(id).map(line => stripRefs(line.text)).find(Boolean);
+    return rule && rule.length<105 ? rule[0].toUpperCase()+rule.slice(1) : null;
+  };
+  if (isCharter(id)) return {id:'charter', text:`${name} is permanent. ${effect() ?? 'Open its entry to see what you unlocked.'}`, entry:`order:${id}`};
+  if (isBoon(id)) return {id:'boon', text:`${name} paid immediately. ${effect() ?? 'No chair needed.'}`, entry:`order:${id}`};
   if (def.commission) return {id:'commission', text:`${name} has started. Track it under Commissions in Council.`, entry:`order:${id}`};
   return {id:'seat', text:`Open Statecraft to play ${name}.`, entry:'concept:playingOrder'};
 }
 
 const encounters = [
   {id:'towns', text:'You found an independent town. Check its quest and compare envoys in Diplomacy.', target:'#quick-diplomacy'},
-  {id:'enemy', text:'You met another empire. Open Diplomacy and choose Relations to see who is allied.', target:'#quick-diplomacy'},
-  {id:'trade', text:'Open Routes to compare hiring costs and income. A land route also builds a road.', target:'#quick-routes'},
-  {id:'religion', text:'Open Faith to see your rites. Check the cost and duration before choosing a town.', target:'#quick-faith'},
-  {id:'work', text:'The Great Work is open. Check the Abacus to compare funding options.',target:'.topbar-bank.is-beads'},
+  {id:'enemy', text:'Open Relations in Diplomacy. Choose a leader to follow their ties. Propose friendship under Trade.', target:'#quick-diplomacy'},
+  {id:'trade', text:'Compare the hire price with income per turn. Land routes build roads. Sea routes don’t.', target:'#quick-routes'},
+  {id:'religion', text:'Open Faith to see what a rite costs and how long it lasts. Rites are temporary. Beliefs last.', target:'#quick-faith'},
+  {id:'work', text:'The Great Work is open. On the Abacus, choose a city and a yield to contribute. Building there will pause.',target:'.topbar-bank.is-beads'},
 ];
 
 function discovered(state: GameState, seat: number, id: string) {
@@ -105,10 +131,9 @@ function discovered(state: GameState, seat: number, id: string) {
 }
 
 const messages: Record<string,[string,string,string]> = {
-  happinessDeficit:['unhappy','Happiness is low. Inspect the meter for causes and remedies.', '#hud-meters'],
-  authorityOverrun:['overreach','You are over capacity. Inspect Authority to see what uses it.', '#hud-meters'],
+  happinessDeficit:['unhappy','Low Happiness slows growth. Improve a luxury or choose an Order that gives Happiness.', '#hud-meters'],
+  authorityOverrun:['overreach','Low Authority stops border growth. Look for an Order that adds Authority before settling again.', '#hud-meters'],
   starved:['starving','A city lost population. Check its food and worked tiles.', '#hud-meters'],
-  bead:['beads','Your bead increases Great Work points. Check the Abacus.', '.topbar-bank.is-beads'],
 };
 
 export function createFirstGameGuide(o: Options) {
@@ -143,10 +168,15 @@ export function createFirstGameGuide(o: Options) {
   let current: Cue | null = null;
   const known = new Set<string>();
   let cardSize: {width:number; height:number} | null = null;
-  let before = ['', ''];
+  // At most one event receipt survives a busy turn. A decision currently
+  // on screen takes precedence and old receipts expire on the next turn.
+  let receipt: {cue: Lesson; turn: number} | null = null;
+  let courts: ReturnType<typeof townFacts> | null = null;
+  let ranks = 0;
+  let payingFor: number | null = null;
+  let trackChosen = false;
   let frame = 0, retry = 0;
   let watchingCouncil = false;
-  const estimates = () => ['#empire-research-turns','#empire-draft-turns'].map(s=>document.querySelector(s)?.textContent?.trim() ?? '');
   const visible = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector)).find(el => {
     if (!el.getClientRects().length || el.closest('[hidden]')) return false;
     const r = el.getBoundingClientRect();
@@ -166,9 +196,6 @@ export function createFirstGameGuide(o: Options) {
         moment = null;
       }
       if (['moveUnit','setAutoExplore','fortify','sleepUnit'].includes(signal.command)) moved = true;
-      if (signal.command === 'reform' && wantsTip('upgrade')) {
-        moment = { id:'upgrade', text:'You gave up this hand to upgrade your decks. Check progress here.', observe:'#drawer-culture', encounter:true };
-      }
     }
     if (signal.kind === 'event') {
       if (signal.event === 'skipUnit') moved = true;
@@ -176,6 +203,59 @@ export function createFirstGameGuide(o: Options) {
       if (msg && wantsTip(msg[0]) && !moment) {
         moment = { id:msg[0], text:msg[1], target:msg[2], encounter:true };
       }
+    }
+    refresh();
+  }
+
+  function receive(cue: Lesson) {
+    if (!wantsTip(cue.id)) return;
+    const board = o.board();
+    if (!board) return;
+    const turn = board.state.turn;
+    if (receipt?.turn === turn && wantsTip(receipt.cue.id)) return;
+    receipt = {cue,turn};
+    refresh();
+  }
+
+  function resolved(command: Command, result: CommandResult) {
+    if (!active || !prefs().switches.lessons || !result.ok || result.greatPersonOfferRefreshed) return;
+    const board = o.board();
+    if (!board) return;
+    const {state,seat} = board;
+    const player = state.players[seat];
+    const local = command.playerId===seat;
+    if (local && receipt && current?.id===receipt.cue.id) {
+      remember(current.id);
+      receipt = null;
+    }
+    if (local && command.type==='chooseWager') trackChosen = true;
+    if (command.type==='endTurn' && local && current?.id==='scoreGoal') remember('scoreGoal');
+    if (local && command.type==='buildImprovement') remember('worker');
+    if (local && command.type==='attack') remember('combat');
+    if (local && command.type==='foundCity' && state.cities.filter(c=>c.ownerId===seat).length>1) remember('expansion');
+    if (local && command.type==='plantHolySite') remember('prophet');
+    if (local && command.type==='openMission') remember('missionUnit');
+    for (const cue of actionLessons(state,seat,command,result)) receive(cue);
+    if ((player.ranksEarned ?? 0)>ranks)
+      receive(lesson('ranks','A unit earned a rank. Select it to see its new strength. Fighting other empires can take a Veteran to Elite.','#empire-panel','concept:ranks'));
+    ranks = player.ranksEarned ?? 0;
+    if (local && command.type==='reform') {
+      receipt = null;
+      receive(upgradeReceipt(state,seat));
+    }
+    if (payingFor !== null && !player.statecraft.upgrading) {
+      if (receipt?.cue.id==='payingUpgrade') receipt = null;
+      // Entering the final age can also end a payment, without charging the player.
+      if (player.statecraft.tier === payingFor) receive(lesson('upgradeComplete',
+        'Your deck upgrade is paid. Culture now goes toward another draft.','#drawer-culture','concept:statecraft'));
+    }
+    payingFor = player.statecraft.upgrading ? player.statecraft.tier + 1 : null;
+    // Settlement is the source of quests and patron changes. Skip the
+    // hundreds of unrelated moves an AI court can make between our turns.
+    if (command.type==='endTurn' || local && ['startRoute','buyRoute','declareWar','openMission','performRite'].includes(command.type)) {
+      const next = townFacts(state,seat);
+      if (courts) for (const cue of townChanges(courts,next)) receive(cue);
+      courts = next;
     }
     refresh();
   }
@@ -205,6 +285,7 @@ export function createFirstGameGuide(o: Options) {
     if (current.encounter) {
       remember(current.id);
       if (moment?.id === current.id) moment = null;
+      if (receipt?.cue.id === current.id) receipt = null;
     } else skipped = true;
     hide();
     refresh();
@@ -316,17 +397,13 @@ export function createFirstGameGuide(o: Options) {
     const sitting = !!firstCard && sc.slots.some(slot => slot?.card === firstCard);
     const council = visible('#statecraft-overlay');
     if (firstCard && council && !watchingCouncil && !sitting) {
-      before = estimates();
       watchingCouncil = true;
     }
     if (sitting && firstCard && walk) {
       if (!done('seatCard')) complete('seatCard');
       if (!council) {
-        const now = estimates();
-        const rule = describeCard(firstCard).map(line => stripRefs(line.text)).find(line => line.length > 0);
-        const changes = now.map((value,i) => watchingCouncil && /\d/.test(value) && /\d/.test(before[i]) && before[i] !== value
-          ? `${i ? 'Draft' : 'Research'} ${before[i].replace('Draft in ','')} → ${value.replace('Draft in ','')}` : '').filter(Boolean);
-        moment = { id:'activeOrder', text:`${orderDef(firstCard).name} is active. ${changes[0] ?? (rule && rule.length < 128 ? rule[0].toUpperCase() + rule.slice(1) : 'Check its effect in In play.')}`, observe:'#drawer-culture',entry:`order:${firstCard}`,encounter:true };
+        moment = lesson('activeOrder',activationText(orderDef(firstCard).name,draftGlance(state,player)),
+          '#drawer-culture',`order:${firstCard}`);
         firstCard = null;
       }
     }
@@ -336,7 +413,13 @@ export function createFirstGameGuide(o: Options) {
       return;
     }
     watchingCouncil = false;
-    if (visible('.statecraft-overlay:not([hidden]):not(#tech-overlay), #standings, #diplomacy-overlay, #religion-overlay, #trade-overlay, #town-overlay, #leader-overlay, #mission-overlay, #report-overlay, #pact-overlay')) return hide();
+    if (current?.encounter && (
+      (current.target==='#quick-diplomacy' && visible('#diplomacy-overlay')) ||
+      (current.target==='#quick-routes' && visible('#trade-overlay')) ||
+      (current.target==='#quick-faith' && visible('#religion-overlay')) ||
+      ((current.target ?? current.observe)==='.topbar-bank.is-beads' && visible('#abacus-overlay'))
+    )) remember(current.id);
+    if (visible('#abacus-overlay, .statecraft-overlay:not([hidden]):not(#tech-overlay), #standings, #diplomacy-overlay, #religion-overlay, #trade-overlay, #town-overlay, #leader-overlay, #mission-overlay, #report-overlay, #pact-overlay')) return hide();
     const chart = !!visible('#tech-overlay');
     const city = !!visible('#city-panel');
     const towns = state.cities.filter(t=>t.ownerId===seat);
@@ -375,9 +458,46 @@ export function createFirstGameGuide(o: Options) {
       return show({id:'firstHand', text:'Choose your first Order.', target:'#end-turn'});
     }
     if (moment && !wantsTip(moment.id)) moment = null;
+    if (wantsTip('combat') && visible('#combat-forecast')) return show(lesson('combat',
+      'Check damage on both sides before attacking. Hills and forests help the defender. Melee attacks across a river lose strength.',
+      '#combat-forecast','concept:combat'));
+    if (prefs().switches.lessons) {
+      for (const player of realPlayers(state)) {
+        if (!player.work?.projection || !wantsTip(player.id===seat?'projection':'rivalProjection')) continue;
+        const cue = projectionLesson(state,seat,player.id);
+        if (cue) return show(cue);
+      }
+      if (player.work) {
+        const cue = workLesson(state,seat);
+        if (cue && wantsTip(cue.id)) return show(cue);
+      }
+    }
     if (moment) return show(moment);
-    if (wantsTip('worker') && selected === 'worker') return show({id:'worker', text:'Choose an improvement here, or move to an owned tile. Check its yield before spending a charge.', target:'#unit-panel .unit-actions',encounter:true});
-    if (wantsTip('combat') && visible('#combat-forecast')) return show({id:'combat',text:'Compare damage to both units before attacking.',observe:'#combat-forecast',encounter:true});
+    if (receipt && (state.turn>receipt.turn+1 || !wantsTip(receipt.cue.id))) receipt=null;
+    if (receipt) return show(receipt.cue.id === 'payingUpgrade' ? upgradeReceipt(state,seat) : receipt.cue);
+    const unit = board.unit;
+    if (unit && unit.ownerId===seat) {
+      if (unit.type==='settler' && wantsTip('expansion') && visible('#unit-panel [data-shortcut="B"]:enabled')) {
+        const cue = expansionLesson(state,seat,unit);
+        if (cue) return show(cue);
+      }
+      if (unit.type==='worker' && wantsTip('worker')) return show(workerLesson(unit,
+        !!visible('#unit-panel [data-improvement]:enabled'),!!visible('#unit-panel [data-improvement]:disabled')));
+      if (unit.type==='prophet' && !foundedReligion(state,seat) && wantsTip('prophet')) return show(lesson('prophet',
+        'Founding uses every charge. Choose a site near your cities so your religion can spread from it.',
+        '#unit-panel .unit-actions','concept:foundingReligion'));
+      if ((unit.type==='apostle' || unit.type==='prophet') && wantsTip('missionUnit')) return show(lesson('missionUnit',
+        'A mission sends this unit to a town. Once open, it spreads your religion there every turn.',
+        '#unit-panel .unit-actions','concept:mission'));
+    }
+    if (wantsTip('camp') && campVisible(state,seat)) return show(lesson('camp',
+      'A barbarian camp is in sight. Keep civilians clear. A military unit can clear it for a reward.',
+      '#empire-panel','concept:combat'));
+    if ((trackChosen && wantsTip('pickedWager')) ||
+        (state.turn>=3 && !known.has('scoreGoal') && wantsTip('scoreGoal') && currentWagerAge(state)?.age===1)) {
+      const cue = wagerLesson(state,seat);
+      if (cue && wantsTip(cue.id)) return show(cue);
+    }
     for (const cue of encounters) {
       if (!known.has(cue.id) && wantsTip(cue.id) && discovered(state,seat,cue.id)) {
         return show({...cue,encounter:true});
@@ -400,6 +520,8 @@ export function createFirstGameGuide(o: Options) {
     firstCard = null;
     moment = null;
     watchingCouncil = false;
+    receipt = courts = null;
+    trackChosen = false;
     known.clear();
     hide();
   }
@@ -411,10 +533,15 @@ export function createFirstGameGuide(o: Options) {
     if (!fresh) {
       for (const cue of encounters) if (discovered(board.state,board.seat,cue.id)) known.add(cue.id);
     }
+    courts = townFacts(board.state,board.seat);
+    ranks = board.state.players[board.seat].ranksEarned ?? 0;
+    const sc = board.state.players[board.seat].statecraft;
+    payingFor = sc.upgrading ? sc.tier + 1 : null;
+    if (!fresh) known.add('scoreGoal');
     opening = fresh && !done('endTurn');
     skipped = moved = false;
     active = true;
-    for (const node of document.querySelectorAll('[id$="-overlay"], #menu-popover, #city-panel, #unit-panel')) {
+    for (const node of document.querySelectorAll('[id$="-overlay"], #menu-popover, #city-panel, #unit-panel, #combat-forecast')) {
       observer.observe(node,{attributes:true,attributeFilter:['hidden']});
     }
     for (const node of document.querySelectorAll('#statecraft-body, #offer-overlay, #turn-splash, #tech-chart')) {
@@ -430,7 +557,15 @@ export function createFirstGameGuide(o: Options) {
     if (current?.choices || visible('#tech-overlay')) refresh();
   },true);
   return {
-    firstHand:()=>active && !skipped && prefs().switches.walkthrough && !done('firstHand'),
+    orderNote(state: GameState, seat: number) {
+      if (!active || !prefs().switches.lessons) return undefined;
+      const first = !skipped && prefs().switches.walkthrough && !done('firstHand');
+      const advice = orderAdvice(state,seat,first);
+      if (!advice || (!first && seen(advice.id))) return undefined;
+      remember(advice.id);
+      return advice.text;
+    },
+    resolved, receive,
     hint(id: string, text: string) {
       if (!wantsTip(id)) return undefined;
       remember(id);

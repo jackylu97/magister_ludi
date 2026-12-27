@@ -212,7 +212,8 @@ import { stampIsEmpty, stampReading } from './ui/cardStamp';
 import { type Offer, type OfferCard, type OfferOption, createOfferCard } from './ui/offerCard';
 import { type TriumphModal, createTriumphModal } from './ui/triumphModal';
 import { type Rect as TutorialRect } from './ui/tutorial';
-import { createFirstGameGuide } from './ui/firstGame';
+import { createFirstGameGuide, showRuinsIntro } from './ui/firstGame';
+import { lesson } from './ui/encounterLessons';
 import { createPamphletOverlay, shouldShowPamphlet } from './ui/pamphlet';
 import { readMeter } from './sim/readings';
 import { type ConfirmCard, type ConfirmRequest, createConfirmCard } from './ui/confirmCard';
@@ -3675,6 +3676,7 @@ async function boot(initial: Game | null): Promise<void> {
     offerCard.show(
       {
         kind: 'discovery',
+        note: offer.kind==='ruins' ? undefined : tutorial.hint('discovery','Exploring a site gives you one reward. Compare the cards, then take one.'),
         eyebrow: 'Discovery',
         title: discoveryKindDef(offer.kind).name,
         back: () => offerBackNode('sun'),
@@ -3687,6 +3689,7 @@ async function boot(initial: Game | null): Promise<void> {
         if (!result.ok) controls.guide(`☞ ${result.error}`);
       },
     );
+    if (offer.kind==='ruins' && tutorial.hint('ruins','Ancient ruins')) showRuinsIntro(offerOverlayEl);
   }
 
   /**
@@ -3767,7 +3770,7 @@ async function boot(initial: Game | null): Promise<void> {
           kind: 'order',
           eyebrow: 'The Council',
           title: 'Choose an Order',
-          note: tutorial.firstHand() ? 'Select a card, then choose Take. Upgrading your decks costs this hand.' : undefined,
+          note: tutorial.orderNote(game.state,seat),
           options,
           back: () => offerBackNode('sun'),
           widening: wideningLines('order'),
@@ -3813,7 +3816,8 @@ async function boot(initial: Game | null): Promise<void> {
           kind: 'doctrine',
           eyebrow: 'Doctrine draft',
           title: 'Choose a doctrine',
-          note: 'A Doctrine is permanent and needs no chair. Pass to give up this offer.',
+          note: tutorial.hint('doctrine','Choose a permanent effect. It needs no chair. Passing ends this draft without an Order.') ??
+            'A Doctrine is permanent and needs no chair. Pass to give up this offer.',
           takeVerb: 'Adopt',
           back: () => offerBackNode('crown'),
           weight: 'heavy',
@@ -3880,7 +3884,7 @@ async function boot(initial: Game | null): Promise<void> {
           // The consequences, said before the choice rather than discovered
           // after it. This is the one irreversible pick in the game. One short
           // line at the foot, beside the button, as frame 7 draws it.
-          note:
+          note: tutorial.hint('government','Compare chair types. Adoption is final, clears every seal and opens one Doctrine draft. Orders without a matching chair return to your collection.') ??
             'This choice is final. Your Orders keep their chairs where they still fit. ' +
             'The rest move to free chairs, or go back to your collection. ' +
             'Every seal lifts, and then you are offered Doctrines of this tier.',
@@ -4053,10 +4057,12 @@ async function boot(initial: Game | null): Promise<void> {
           offer.pool === undefined
             ? 'Name what your people keep'
             : `Name what ${foundedReligion(game.state, seat)?.name ?? 'your faith'} teaches`,
-        note:
-          offer.pool === undefined
-            ? 'A belief pays in every city you own, for the rest of the game. The augur is spent either way.'
-            : 'This belongs to your religion, not to your empire. The prophet’s charge is spent either way.',
+        note: offer.pool === undefined
+          ? 'A god stays with your empire. Its belief lasts all game. The Augur is spent either way.'
+          : (tutorial.hint(offer.pool+'Belief',offer.pool === 'follower'
+            ? 'This benefits every city that follows your religion, even a rival’s. The Prophet spends a charge either way.'
+            : 'An enhancer changes how your faith spreads. It benefits the holy city’s owner. The Prophet spends a charge either way.')
+            ?? 'This belongs to your religion, not to your empire. The prophet’s charge is spent either way.'),
         weight: 'heavy',
         widening: wideningLines('belief'),
         // **Every belief hand may be asked again once for nothing, and then for
@@ -4271,6 +4277,9 @@ async function boot(initial: Game | null): Promise<void> {
     const piece = game.state.units.find(
       (unit) => unit.ownerId === seat && personOf(unit) === id,
     );
+    tutorial.receive(lesson('recruited',piece
+      ? `Select ${def.name} to compare their Act and Work. Their legacy stays with you either way.`
+      : `${def.name} has joined you. Open In play to inspect the new legacy.`,'#quick-inPlay','concept:greatPeople'));
     controls.announce(`${def.name} has been recruited`, {
       ...(piece ? { cell: { col: piece.col, row: piece.row } } : {}),
       mark: 'greatPerson',
@@ -4640,6 +4649,7 @@ async function boot(initial: Game | null): Promise<void> {
       }
       // What the player's own order paid plays at once. What the end of the
       // turn paid waits for the hand-over (`onTurnHandedOver`).
+      tutorial.resolved(command,result);
       if (command.playerId === controls.localPlayerId() && command.type !== 'endTurn') payoutNews?.afterOrder();
       if (game.state.players[command.playerId]?.isHuman) {
         botTwin.invalidate();
@@ -4648,9 +4658,6 @@ async function boot(initial: Game | null): Promise<void> {
       if(result.warDeclared?.onId===controls.localPlayerId()) {
         const {byId,onId}=result.warDeclared;
         warDispatch?.enqueue({byId,onId,turn:game.state.turn,name:seatName(game.state,byId),people:seatPeople(game.state,byId)});
-      }
-      if (result.beads?.some(award => award.playerId === controls.localPlayerId())) {
-        tutorial.note({ kind: 'event', event: 'bead' });
       }
       if (result.beadAgeOpened !== undefined) {
         tutorial.note({ kind: 'event', event: 'ageOpened' });
@@ -4958,6 +4965,9 @@ async function boot(initial: Game | null): Promise<void> {
   // **A card that pays once is shown paying** (`payoutNews.ts`): after the
   // player's own order, and all together when the player's turn begins.
   payoutNews = createPayoutNews({
+    onScalerGain: tick => tutorial.receive(lesson('scalerGain',
+      `${tick.name} grew from ${tick.from} to ${tick.to}. Keep it seated to grow it further.`,
+      '#quick-inPlay','concept:scaler')),
     state: () => game.state,
     seat: () => controls.localPlayerId(),
     project: (col, row) => renderer.projectCell?.(col, row) ?? null,
@@ -6182,7 +6192,10 @@ async function boot(initial: Game | null): Promise<void> {
    * sheets, the Opus close and the standings. An offer card is not on the list:
    * its note explains that very card.
    */
-  tutorialBoard = () => ({ state:game.state, seat:controls.localPlayerId(), selected:controls.selectedUnit()?.type ?? null });
+  tutorialBoard = () => {
+    const unit = controls.selectedUnit();
+    return {state:game.state,seat:controls.localPlayerId(),selected:unit?.type ?? null,unit};
+  };
   tutorialWaits = () =>
     endTurnWorking ||
     controls.handOverPending() ||

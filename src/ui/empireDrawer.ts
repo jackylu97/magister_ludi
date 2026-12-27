@@ -1062,8 +1062,8 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
     researchRate.textContent = researchRateWords(research);
     researchNext.textContent = researchNextWords(research);
     draftFill.style.width = `${(draft.fraction * 100).toFixed(1)}%`;
-    const filling = draft.upgrading === null ? 'Draft' : 'Deck upgrade';
-    draftTurns.textContent = draft.owed === 'card' ? 'Card ready' : draft.owed === 'charter' ? 'Government ready' : draft.turns === null ? `${filling} —` : draft.turns === 0 ? `${filling} now` : `${filling} in ${turnsLabel(draft.turns)}`;
+    const filling = draft.upgrading === null ? 'Draft' : `Tier ${BAND_NUMERAL[draft.upgrading]}`;
+    draftTurns.textContent = draft.owed === 'card' ? 'Card ready' : draft.owed === 'charter' ? 'Govt. ready' : draft.turns === null ? `${filling} —` : draft.turns === 0 ? `${filling} now` : `${filling} in ${turnsLabel(draft.turns)}`;
     panel.setAttribute('aria-label', panelLabel(glance));
 
     // The draft line's detail, shown while the card is open.

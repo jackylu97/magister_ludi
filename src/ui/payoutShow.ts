@@ -18,10 +18,11 @@
  */
 
 import { plateFor } from './orderPrints';
-import { orderDef, type OrderId } from '../sim/statecraftData';
+import { doctrineDef, isDoctrineId, isGovernmentId, orderDef } from '../sim/statecraftData';
+import { governmentPaintingUrl } from './governmentPaintings';
 import { element } from './dom';
 import type { YieldKey } from './figures';
-import { type PlateVoice, orderFaceNode, plateFigureNode } from './orderFace';
+import { type OrderFaceId, type PlateVoice, orderFaceNode, plateFigureNode } from './orderFace';
 import { yieldMarkNode } from './yieldMark';
 import './payoutShow.css';
 
@@ -55,9 +56,20 @@ export interface PayoutResult {
   onShown?: () => void;
 }
 
+// Payouts can also come from adopting a government or holding a Doctrine.
+export function payoutArt(card: OrderFaceId) {
+  if (isGovernmentId(card)) {
+    const painting = governmentPaintingUrl(card);
+    return painting ? {land:`url("${painting}")`,mark:undefined} : plateFor(card,null,true,'rare','sun');
+  }
+  if (isDoctrineId(card)) return plateFor(card,doctrineDef(card).decks[0],true,'rare','sun');
+  const def = orderDef(card);
+  return plateFor(card,def.decks[0],true,def.rarity);
+}
+
 /** One card paying once. */
 export interface PayoutEvent {
-  card: OrderId;
+  card: OrderFaceId;
   voice: YieldKey;
   amount: number;
   /** Where the event happened. The card stands above this point. */
@@ -347,8 +359,7 @@ export function createPayoutShow(): PayoutShow {
         where: 'played',
         plate: { kind: 'pays', figures: [{ voice: event.voice, amount: still ? event.amount : 0 }] },
       });
-      const def = orderDef(event.card);
-      const art = plateFor(event.card, def.decks[0], true, def.rarity);
+      const art = payoutArt(event.card);
       face.style.setProperty('--picture', art.mark || 'none');
       face.style.setProperty('--sky', art.land);
       face.querySelector('.of-sub')?.remove();

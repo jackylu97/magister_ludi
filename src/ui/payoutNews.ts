@@ -38,6 +38,7 @@ import type { CellRef } from './mapView';
 import { scalerGainedFace } from './scalerValue';
 
 export interface PayoutNewsOptions {
+  onScalerGain?(tick: ScalerTick): void;
   state(): GameState;
   /** The seat this screen plays. */
   seat(): number;
@@ -95,7 +96,7 @@ function groupsOf(records: readonly CardPayout[]): PayoutGroup[] {
 }
 
 /** A card the Order face can draw. */
-function drawable(card: string): card is OrderId {
+function drawable(card: string): card is PayoutEvent['card'] {
   return isOrderId(card) || isDoctrineId(card) || isGovernmentId(card);
 }
 
@@ -143,6 +144,7 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
   function playTicks(delay: number): void {
     const ticks = takeTicks();
     if (ticks.length === 0) return;
+    options.onScalerGain?.(ticks[0]);
     window.clearTimeout(ticking);
     if (delay > 0) ticking = window.setTimeout(() => show.tick(ticks, middle()), delay);
     else show.tick(ticks, middle());
@@ -180,7 +182,7 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
     const town = group.first.townId === undefined ? null : (cityById(state, group.first.townId) ?? null);
     const at = group.first.col === undefined || group.first.row === undefined ? null : options.project(group.first.col, group.first.row);
     const event: PayoutEvent = {
-      card: group.card as OrderId,
+      card: group.card as PayoutEvent['card'],
       voice: group.voice,
       amount: group.amount,
       origin: (alone ? at : null) ?? middle(),

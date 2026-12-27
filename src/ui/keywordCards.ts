@@ -655,7 +655,9 @@ export function mountKeywordCards(options: KeywordCardsOptions = {}): KeywordCar
       }
       const view = buildView(card, definition, anchorBox);
       views.set(card.id, view);
-      root.append(view.el);
+      // A modal dialog lives in the browser's top layer. Its keyword cards
+      // need that same host, including a nested definition on a locked card.
+      (card.anchor.closest('dialog[open]') ?? root).append(view.el);
       dress(view, card, locked, mode);
       place(view, card);
     });

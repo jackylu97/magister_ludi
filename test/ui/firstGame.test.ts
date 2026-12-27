@@ -40,6 +40,7 @@ describe('guidance on the first turn', () => {
     const leave = openingCue({...start, city:true, queued:true});
     expect(leave?.observe).toContain('city-prod');
     expect(leave?.target).toContain('.city-leave');
+    expect(leave?.text).toMatch(/×.*Escape/);
     const tech = openingCue({...start, chart:true});
     expect(tech?.target).toContain('.tech-node');
     expect(tech?.target).not.toContain('hint');

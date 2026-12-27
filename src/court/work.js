@@ -245,7 +245,7 @@ export function greatWork(root, { game, draw, close }) {
   function funding() {
     title('Town contributions', '+' + number(rate) + ' / turn');
     detail.append(
-      el('p', 'aw-note', 'Choose one yield per town. Building pauses until you select it again.'),
+      el('p', 'aw-note', 'Choose one yield per town. Building pauses. Select the same yield again to resume.'),
     );
     const table = el('div', 'aw-paper');
     const head = el('div', 'aw-row aw-head');
@@ -384,7 +384,7 @@ export function greatWork(root, { game, draw, close }) {
         el(
           'p',
           'aw-note',
-          locked || 'Choose a city to defend for ' + GREAT_WORK.projectionTurns + ' turns. Hold it to win.',
+          locked || 'Defend one city for ' + GREAT_WORK.projectionTurns + ' turns to win. Starting ends all friendships and alliances.',
         ),
       );
       if (progress.pendingBoons)
