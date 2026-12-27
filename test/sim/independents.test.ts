@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
 import { type Command, applyCommand } from '../../src/sim/commands';
 import { INDEPENDENT_IDS, INDEPENDENT_RULES, independentDef } from '../../src/sim/independentData';
 import { questStanding, runIndependents } from '../../src/sim/independentTurns';
@@ -18,6 +19,7 @@ import {
   patronages,
   settlePatron,
 } from '../../src/sim/independents';
+import { ALL_LEADER_IDS, leaderDef } from '../../src/sim/leaderData';
 import { getTileAt, tileHex, wrappedDistance } from '../../src/sim/map';
 import {
   type City,
@@ -92,6 +94,16 @@ describe('the towns on the board', () => {
     const names = INDEPENDENT_IDS.map((id) => independentDef(id).name);
     expect(new Set(names).size).toBe(names.length);
     for (const id of INDEPENDENT_IDS) expect(independentDef(id).effects.length, id).toBeGreaterThan(0);
+  });
+
+  it('share no name with a city that a leader founds, or with a wonder', () => {
+    const plain = (name: string) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const taken = new Set([
+      ...ALL_LEADER_IDS.flatMap((id) => leaderDef(id).cities.map(plain)),
+      ...BUILDING_IDS.map((id) => plain(buildingDef(id).name)),
+    ]);
+    const towns = INDEPENDENT_IDS.map((id) => independentDef(id).name);
+    expect(towns.filter((name) => taken.has(plain(name)))).toEqual([]);
   });
 });
 
