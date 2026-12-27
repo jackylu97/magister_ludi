@@ -1331,7 +1331,7 @@ Of the 51 live Doctrines in these tiers, 22 stay, 19 change and 10 are cut. 19 a
 
 ## 11. Doctrines, Tiers III and IV
 
-Status: a proposal for review, 2026-12-25. The user: *"i think the tier 0-2 cards feel a lot more fun now. Could you do a proposed set of changes for tiers 3/4 like i did for 0-2?"* Do not build it before the user agrees.
+Status: reviewed. The last open card was settled on 2026-12-27, and the Tier III build has started (`docs/plans/tier-three-build-2026-12-27.md`). First proposed 2026-12-25. The user: *"i think the tier 0-2 cards feel a lot more fun now. Could you do a proposed set of changes for tiers 3/4 like i did for 0-2?"*
 
 Of the 51 live Doctrines in these tiers, 21 stay, 18 change and 12 are cut. 20 are new, so there are 59. One more new Doctrine, The Attalid Bequest, is for Tier I. 32 of all these new and changed ones need a new rule in the code. The builder must confirm each fit.
 
