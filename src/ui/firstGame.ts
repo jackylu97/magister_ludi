@@ -2,6 +2,7 @@
  * not select a unit, move the camera, or submit commands. */
 import { describeCard, offerSize, slotOrderError, stripRefs } from '../sim/statecraft';
 import type { Game } from '../sim/game';
+import { recruitLesson, showRecruitLesson } from './recruitLesson';
 import { logDigest } from './saveCheckpoints';
 import type { Command, CommandResult } from '../sim/commands';
 import {
@@ -575,7 +576,29 @@ export function createFirstGameGuide(o: Options) {
   // The yield strip fits itself after the first frame, moving the banks
   // horizontally even when the window size stays the same.
   const barResize = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null;
+  let recruitDialog: HTMLDialogElement | null = null;
+
+  function recruited(unit: Unit, finish: (select: boolean) => void) {
+    const board = o.board();
+    if (!active || !board || board.seat !== unit.ownerId || recruitDialog || !prefs().switches.lessons) return;
+    const info = recruitLesson(board.state, unit);
+    if (!info || !wantsTip(info.key)) return;
+    hide();
+    recruitDialog = showRecruitLesson(info, select => {
+      recruitDialog = null;
+      finish(select);
+      refresh();
+    });
+    remember(info.key);
+  }
+
   function close() {
+    if (recruitDialog) {
+      recruitDialog.onclose = null;
+      recruitDialog.close();
+      recruitDialog.remove();
+      recruitDialog = null;
+    }
     session++;
     placementKey = null;
     active = false;
@@ -633,7 +656,8 @@ export function createFirstGameGuide(o: Options) {
       remember(advice.id);
       return advice.text;
     },
-    resolved, receive,
+    resolved, receive, recruited,
+    get showingRecruit() { return !!recruitDialog; },
     rivalProjectionAnnounced() {
       if (wantsTip('rivalProjection')) remember('rivalProjection');
     },

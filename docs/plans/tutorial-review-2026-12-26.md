@@ -88,7 +88,7 @@ Adopting a government clears seals. Orders that no longer fit return to your col
 | Influence changes in a known independent town | Envoys from quests, posts and religion. Gaining or losing patronage. |
 | A route begins | Where to follow the caravan and trading post. The route book compares land and sea. |
 | Religion develops | Pantheon, founding, follower and enhancer choices, spread and missions. Compare permanent beliefs with temporary rites. |
-| A Great Person joins | Where to find the new unit, compare actions or inspect a lasting legacy. |
+| First recruit of each Great Person type | A portrait and the two actions for your Scholar, Artist, Engineer, Merchant or General. **Select** finds the unit without using it. **Later** or Escape keeps your current selection. Each type appears once until you reset the tutorial. |
 | A wager is active | The first score target, a later chosen goal, current progress and how an earned bead helps the Great Work. |
 | Great Work contributions and stage rewards | How to fund a city, resume normal production and choose a boon. |
 | Projection | The start prompt waits for all boons, a legal city and any Closed Book restriction to clear. What starting it costs diplomatically, which city to defend, the deadline and how capture stops the countdown. A rival city’s name stays hidden outside sight. |

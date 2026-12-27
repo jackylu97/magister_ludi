@@ -10,6 +10,7 @@ import { bumpRevision, createUnit } from '../../src/sim/state';
 import { HIDDEN, VISIBLE } from '../../src/sim/visibility';
 import { orderDef } from '../../src/sim/statecraftData';
 import { openWar } from '../../src/sim/wars';
+import * as recruits from '../../src/ui/recruitLesson';
 import { canTeachSeating, createFirstGameGuide } from '../../src/ui/firstGame';
 import { actionLessons, boardEncounter, ministryLesson, workLesson } from '../../src/ui/encounterLessons';
 import { at, bareState } from '../sim/improvementHelpers';
@@ -307,6 +308,56 @@ it('restores the exact unfinished Order in a later save, never another branch or
     resumed.guide.close();
     expect((await load()).panel.hidden).toBe(true);
   } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('opens one recruit lesson per family across saves, only for the guided player', async () => {
+  const state = bareState();
+  state.players[1].isHuman = false;
+  const town = foundCityAt(state, 0, at(state, 3, 4));
+  const first = createUnit(state, 0, 'greatPerson', town.col, town.row, 'ahmes');
+  const second = createUnit(state, 0, 'greatPerson', town.col, town.row, 'kidinnu');
+  const general = createUnit(state, 0, 'greatPerson', town.col, town.row, 'sinuhe');
+  const foreign = createUnit(state, 1, 'greatPerson', 1, 3, 'lamassi');
+  const records = new Map<string,string>();
+  const storage = {getItem:(k:string)=>records.get(k)??null, setItem:(k:string,v:string)=>records.set(k,v)};
+  const dialog = {close:vi.fn(), remove:vi.fn()} as unknown as HTMLDialogElement;
+  const show = vi.spyOn(recruits, 'showRecruitLesson').mockReturnValue(dialog);
+  const finish = vi.fn();
+  async function load() {
+    guideSurface('#quick-inPlay');
+    const guide = createFirstGameGuide({
+      storage, board:()=>({state,seat:0,selected:null}),
+      waitFor:()=>false, boardAnchor:()=>null, openEntry(){},
+    });
+    await guide.resume();
+    return guide;
+  }
+  try {
+    const guide = await load();
+    guide.setMode('explore');
+    guide.recruited(first, finish);
+    guide.setMode('newcomer');
+    guide.recruited(foreign, finish);
+    expect(show).not.toHaveBeenCalled();
+    guide.recruited(first, finish);
+    expect(guide.showingRecruit).toBe(true);
+    show.mock.calls[0][1](false);
+    expect(guide.showingRecruit).toBe(false);
+    expect(finish).toHaveBeenCalledWith(false);
+    guide.close();
+
+    const resumed = await load();
+    resumed.recruited(second, finish);
+    expect(show).toHaveBeenCalledTimes(1);
+    resumed.recruited(general, finish);
+    expect(show.mock.calls[1][0].family).toBe('general');
+    resumed.close();
+    expect(dialog.remove).toHaveBeenCalledOnce();
+    expect(finish).toHaveBeenCalledOnce();
+  } finally {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   }
 });

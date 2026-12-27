@@ -4312,9 +4312,12 @@ async function boot(initial: Game | null): Promise<void> {
     const piece = game.state.units.find(
       (unit) => unit.ownerId === seat && personOf(unit) === id,
     );
-    tutorial.receive(lesson('recruited',piece
-      ? `Select ${def.name} to compare their Act and Work. Their legacy stays with you either way.`
-      : `${def.name} has joined you. Open In play to inspect the new legacy.`,'#quick-inPlay','concept:greatPeople'));
+    if (piece) {
+      tutorial.recruited(piece, select => {
+        if (select && controls.selectPiece(piece.id)) controls.panTo({ col: piece.col, row: piece.row });
+        pumpNews();
+      });
+    }
     controls.announce(`${def.name} has been recruited`, {
       ...(piece ? { cell: { col: piece.col, row: piece.row } } : {}),
       mark: 'greatPerson',
@@ -4479,6 +4482,7 @@ async function boot(initial: Game | null): Promise<void> {
       endTurnWorking ||
       !landingEl.hidden ||
       graphicsResetting ||
+      tutorial.showingRecruit ||
       screens.blocksInput()
     );
   }
@@ -4495,6 +4499,7 @@ async function boot(initial: Game | null): Promise<void> {
    */
   function newsBlocked(): boolean {
     return (
+      tutorial.showingRecruit ||
       (warDispatch?.isOpen ?? false) ||
       !landingEl.hidden ||
       offerCard.isOpen ||

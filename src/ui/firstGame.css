@@ -109,3 +109,49 @@ body:has(#city-panel:not([hidden])):has(.info-card:not([hidden]):not([style*="di
     50% { box-shadow:0 0 0 3px #173869,0 0 0 6px #ffdc7452; }
   }
 }
+
+/* First recruit of each family. The two descriptions are for reading.
+   The footer takes the player to the unit that actually offers the actions. */
+.first-dialog.guide-person {
+  width:min(604px,94vw);
+  text-align:left;
+  font: 14px/1.42 var(--face-ui);
+}
+.gp-lesson-body { display:flex; align-items:center; gap:24px; padding:24px; }
+.gp-lesson-body > img {
+  width:30%; aspect-ratio:3/4; object-fit:cover; object-position:center 32%;
+  border-radius:100px 100px 3px 3px; border:1px solid #976531;
+  outline:1px solid #c59c5f; outline-offset:3px;
+}
+.gp-lesson-family { color:#214884; font-weight:700; font-size:13px; }
+.gp-lesson-body h3 { margin:3px 0 0; font:normal 30px/1.08 var(--face-display); text-wrap:balance; }
+.gp-lesson-body h4 {
+  display:flex; align-items:baseline; gap:10px;
+  margin:13px 0 3px; padding-top:10px; border-top:1px solid #e1d4be;
+  font:600 17px/1.2 var(--face-name);
+}
+.gp-lesson-body h4 span {
+  color:#a13824; font:700 12px/1 var(--face-ui); min-width:34px;
+}
+.gp-lesson-body h4:last-of-type span { color:#214884; }
+.gp-lesson-body p { margin:0; text-wrap:pretty; }
+.gp-lesson-summary {
+  margin:0 24px; padding:12px 0; border-block:1px solid #dbceb5;
+  color:#554536; text-wrap:pretty;
+}
+.guide-person form { display:flex; justify-content:flex-end; gap:10px; padding:14px 24px; }
+.guide-person button {
+  padding:9px 16px; color:#214884; background:transparent; border:1px solid #b9bac4;
+  border-radius:3px; font:600 14px/1.2 var(--face-ui); cursor:pointer;
+}
+.guide-person button:hover { background:#e7ebf4; }
+.guide-person button[value=select] { background:#224e94; color:#fff; border-color:#143368; }
+.guide-person button[value=select]:hover { background:#10316b; }
+@media (max-width:535px), (max-height:430px) {
+  .gp-lesson-body { display:block; padding:16px; }
+  .gp-lesson-body > img { float:right; width:42px; margin:0 4px 6px 12px; }
+  .gp-lesson-body h3 { font-size:25px; }
+  .gp-lesson-body h4 { clear:both; }
+  .gp-lesson-summary { margin-inline:16px; }
+  .guide-person form { padding:12px 16px; }
+}

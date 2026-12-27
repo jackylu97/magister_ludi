@@ -1255,6 +1255,11 @@ export function postsOpenedByAct(state: GameState, player: Player, unit: Unit): 
   );
 }
 
+/** Whether this person can build their Work after using their last Act. */
+export function canWorkAfterFinalAct(state: GameState, player: Player, unit: Unit): boolean {
+  return cardActionRule(state, player.id, 'actThenWork') && workOf(state, unit) !== null;
+}
+
 export function greatPersonActAt(
   state: GameState,
   player: Player,
@@ -1268,7 +1273,7 @@ export function greatPersonActAt(
   // pays can change the empire. While it holds, the person is not spent at the
   // end of the act (see below). A family with no work to lay is spent as
   // before, so no piece is left on the board with nothing it may do.
-  const stays = cardActionRule(state, player.id, 'actThenWork') && workOf(state, unit) !== null;
+  const stays = canWorkAfterFinalAct(state, player, unit);
   // **Leonardo's notebooks**, read once for the whole act (`greatPersonAct`) and
   // applied to each family's own figure *before* it reaches the seam that banks
   // it — so a doubled engineer pours twice the hammers through the same
@@ -1492,10 +1497,15 @@ function stampTimed(
   return expiresTurn;
 }
 
+/** Extra uses granted to a new recruit, before any have been spent. */
+export function extraPersonActions(state: GameState, player: Player, family: Family): number {
+  return Math.floor(cardAmplifier(state, player.id, 'greatPersonUses', family) / 100);
+}
+
 /** Each additional use can pay for a family action or a work. The final use grants the legacy. */
 function useAdditionalPersonAction(state: GameState, player: Player, unit: Unit, family: Family): boolean {
   if (unit.acted) return false;
-  const allowed = Math.floor(cardAmplifier(state, player.id, 'greatPersonUses', family) / 100);
+  const allowed = extraPersonActions(state, player, family);
   const used = unit.extraUsesTaken ?? 0;
   if (used >= allowed) return false;
   unit.extraUsesTaken = used + 1;

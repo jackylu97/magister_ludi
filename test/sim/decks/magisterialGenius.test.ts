@@ -372,11 +372,14 @@ describe('the seams of The Universal Genius', () => {
     expect(bodyOf('sim/greatPeople.ts', 'greatPersonWorkAt')).not.toContain('acted');
   });
 
-  it('reads the rule in the act and nowhere else in the simulation', () => {
+  it('uses one rule for the Act and its preview, before the Act pays', () => {
     expect(filesMatching(/'actThenWork'/)).toEqual(['ai/value.ts', 'sim/greatPeople.ts', 'sim/statecraftData.ts']);
     const act = bodyOf('sim/greatPeople.ts', 'greatPersonActAt');
     // Read before the act pays, and the spending skipped while it holds.
-    const rule = act.indexOf("cardActionRule(state, player.id, 'actThenWork')");
+    const check = bodyOf('sim/greatPeople.ts', 'canWorkAfterFinalAct');
+    expect(check).toContain("cardActionRule(state, player.id, 'actThenWork')");
+    expect(check).toContain('workOf(state, unit) !== null');
+    const rule = act.indexOf('canWorkAfterFinalAct(state, player, unit)');
     const riders = act.indexOf('payActRiders(');
     const kept = act.indexOf('if (stays)');
     const spent = act.indexOf('spendGreatPerson(');
