@@ -20,8 +20,10 @@ code and this file keep "Reform".
   - adopting that government opens a Doctrine offer, as before;
   - the next hand comes from the new tier, and the old tier is not dealt again;
   - the price of a draft moves to the new tier's starting price.
-- **Tiers III, IV and V have a price of their own** (`meter.upgradePrice`, the user,
-  2026-12-26): 1,200, 4,800 and 12,000 culture. After the seat presses Reform, its
+- **Each tier has a price of its own** (`meter.upgradePrice`, the user, 2026-12-26 for
+  Tiers III to V and 2026-12-27 for Tiers I and II): 75, 300, 1,200, 4,800 and 12,000
+  culture. Up to Tier IV this is five times the first draft of the tier that the seat
+  leaves. After the seat presses Reform, its
   culture pool fills toward that price and buys no hand (`PlayerStatecraft.upgrading`).
   When the pool covers the price, the tier opens. The seat cannot stop an upgrade.
   A discount on drafts does not lower the price. A free hand from a card is still

@@ -152,12 +152,13 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['thePericleanWorks', 1],
   ['theMagnaura', 2],
   ['thePeregrini', 2],
-  ['theBourgs', 3],
-  ['theCarroccio', 3],
   ['theKitabkhana', 4],
   ['theGobelins', 4],
   ['theEscorial', 4],
 ];
+
+/** The rows the Tier III build of 2026-12-27 retired. Each keeps its row, for saves. */
+const RETIRED = ['theBourgs', 'theCarroccio'] as const;
 
 function seat(state: GameState, id = 0): Player {
   return playerById(state, id)!;
@@ -246,6 +247,11 @@ describe('batch DT4: Magisterial’s rows', () => {
       expect(def.decks, id).toEqual(['magisterial']);
       expect(def.retired, id).toBeUndefined();
       expect(poolDoctrines(def.tier), id).toContain(id);
+    }
+    for (const id of RETIRED) {
+      const def = doctrineDef(id as DoctrineId);
+      expect(def.retired, id).toBe(true);
+      expect(poolDoctrines(def.tier), id).not.toContain(id);
     }
     expect(DECK_FILE_DOCTRINES.magisterial.filter((id) => !doctrineDef(id).retired).sort()).toEqual(ROWS.map(([id]) => id).sort());
   });

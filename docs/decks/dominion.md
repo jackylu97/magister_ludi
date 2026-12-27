@@ -154,7 +154,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 | **The Horde** | rare | implemented | Pillaging a hex also pillages every enemy improvement beside it. | Military |
 | **Standing Garrisons** | common | implemented | Per garrisoned unit, the city gains +12% production and +12% culture. | Civic |
 | **Commission: A Victor's Peace** | rare | implemented | Goal: take two cities from an empire, then make peace with it or destroy it. Reward: one more Wildcard chair. | Wildcard |
-| **The Tagmata** | uncommon | implemented | Veteran and Elite units gain +5 strength. | Military |
+| **The Tagmata** | common | implemented | Veteran and Elite units gain +5 strength. | Military |
 | **Up Through the Ranks** | uncommon | implemented | Each time one of your units becomes an Elite, gain 250 renown, favouring great generals. | Civic |
 | **The Mural Crown** | uncommon | implemented | Gaining a great person grants 200 science and culture for each great general you have gained. | Civic |
 | **Valhalla** | rare | implemented | When one of your units dies, gain 15 culture for each Monument and each Shrine in your empire. | Civic |
@@ -163,7 +163,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 | **Commission: The Victory Mint** | common | implemented | Goal: hold three captured towns. Reward: capturing a city grants gold equal to forty times its population. | Economic |
 | **The Regimental Schools** | common | implemented | Each garrisoned unit gives its town +6 science and +6 production. | Civic |
 | **The Bakufu** | uncommon | implemented | A town with a citadel gains +25% production, science and culture. | Civic |
-| **Commission: The Chosen Men** | uncommon | implemented | Goal: have three units become Elite. Reward: your Elite units gain +1 movement and ignore enemy zone of control. | Wildcard |
+| **Commission: The Chosen Men** | common | implemented | Goal: have three units become Elite. Reward: your Elite units gain +1 movement and ignore enemy zone of control. | Wildcard |
 | **The Mesta** | uncommon | implemented | Worked pastures and camps give +4 food, +4 production and +4 gold. | Economic |
 | **The Master of Soldiers** | uncommon | implemented | On draft: choose a great general. | Civic |
 

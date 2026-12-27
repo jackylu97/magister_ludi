@@ -40,16 +40,17 @@ describe('the statecraft offer chain checks its results', () => {
     expect(lesson).toBeLessThan(offer.indexOf('if (sc.pendingDoctrine !== undefined)'));
   });
 
-  it('puts the Reform before the take button, with the new price first and the old one after it', () => {
+  it('puts the Reform before the take button, with the price of the tier on it', () => {
     // The user, 2026-12-23: a Reform makes drafts much dearer, so the player has
     // to read the jump before pressing. The button takes the reducer's own refusal.
     expect(offerSource('showStatecraftOffer')).toContain('...reformControl(seat, player)');
     const control = offerSource('reformControl');
+    expect(control).toContain('deckUpgradePrice(next)');
     expect(control).toContain('draftCostAfterReform(game.state, player)');
     expect(control).toContain('reformError(game.state, seat)');
     const foot = OFFER_CARD.slice(OFFER_CARD.indexOf("element('div', 'offer-foot-right')"));
     expect(foot.indexOf('offer.reform !== undefined')).toBeLessThan(foot.indexOf('offer.pass !== undefined'));
-    expect(foot.indexOf('price.after')).toBeLessThan(foot.indexOf('price.now'));
+    expect(foot).toContain("element('span', 'offer-answer-num', cost), ' culture'");
   });
 
   it('captures every statecraft pick result and guides on refusal', () => {

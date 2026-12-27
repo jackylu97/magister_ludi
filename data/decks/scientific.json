@@ -103,7 +103,6 @@
     },
     "theLaboratories": {
       "name": "The Laboratories",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -207,7 +206,7 @@
       "line": "none",
       "flavor": "The first volume carried the observations; the second explained them.",
       "text": "Your great scholars may act twice.",
-      "band": 3,
+      "band": 4,
       "rarity": "rare",
       "type": "civic",
       "effects": [
@@ -765,7 +764,6 @@
     },
     "theNizamiyya": {
       "name": "The Nizamiyya",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1349,7 +1347,6 @@
     },
     "theDoctorate": {
       "name": "The Doctorate",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1374,7 +1371,6 @@
     },
     "theRoyalAcademies": {
       "name": "The Royal Academies",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1465,7 +1461,6 @@
     },
     "theLynxEyedAcademy": {
       "name": "The Lynx-Eyed Academy",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -1700,7 +1695,6 @@
     },
     "stargazersCharter": {
       "name": "The Instrument-Makers' Charter",
-      "small": true,
       "decks": [
         "scientific"
       ],
@@ -2081,7 +2075,7 @@
       "decks": [
         "scientific"
       ],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "flavor": "The mosque, the school, the hospital and the kitchen share one wall.",
       "text": "You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads.",

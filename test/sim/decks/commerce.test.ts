@@ -253,10 +253,12 @@ describe('the Commerce deck is one deck', () => {
     // The age IV build of 2026-11-27 moves The Double Entry and The Money
     // Lenders from Tier III to Tier IV, and The Herring Fleets, The Wooden
     // Walls and The Feitorias from Tier IV to Tier III.
-    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([15, 19, 20, 23, 8]);
+    // The Tier III build of 2026-12-27 moves Numidian Cavalry from Tier II to
+    // Tier III.
+    expect([count(0), count(1), count(2), count(3), count(4)]).toEqual([15, 19, 19, 24, 8]);
     const kept = COMMERCE.filter((id) => orderDef(id).retired !== true).map((id) => orderDef(id).band);
     expect([0, 1, 2, 3, 4].map((band) => kept.filter((b) => b === band).length)).toEqual([
-      15, 19, 20, 23, 8,
+      15, 19, 19, 24, 8,
     ]);
     expect(orderDef('civicReceipts' as OrderId).band).toBe(1);
   });
@@ -900,11 +902,12 @@ function checkAgainstRow(card: SheetCard, id: OrderId): void {
 
 describe('the Commerce deck: the sheet of record', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
-    // The Doctrine build list of 2026-12-16: nineteen rows, four, five, five and five.
-    expect(sheetDoctrines('commerce').length).toBe(19);
+    // Nineteen rows since the Doctrine build list of 2026-12-16. The Tier III
+    // build of 2026-12-27 retired The New Exchange.
+    expect(sheetDoctrines('commerce').length).toBe(18);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('commerce').filter((row) => row.band === band).length),
-    ).toEqual([4, 5, 5, 5]);
+    ).toEqual([4, 5, 4, 5]);
     expectSheetDoctrinesMatchData('commerce');
   });
 

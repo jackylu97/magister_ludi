@@ -80,6 +80,7 @@ describe('what a Reform does', () => {
     const orders = [...sc.orders];
     expect(nextDraftCost(g.state, player)).toBe(draftCost(0, 4));
     expect(draftCostAfterReform(g.state, player)).toBe(draftCost(1, 0));
+    player.culturePool = deckUpgradePrice(1);
     expect(dispatch(g, REFORM).ok).toBe(true);
     expect(sc.pendingOrder).toBeUndefined();
     expect(sc.orders).toEqual(orders);
@@ -90,11 +91,14 @@ describe('what a Reform does', () => {
     expect(statecraftBlocker(player)).toBeNull();
   });
 
-  it('costs no more culture than the hand did', () => {
-    const { g, player } = withHand();
-    player.culturePool = 9;
+  it('costs five first drafts of the tier it leaves, up to Tier IV', () => {
+    for (const tier of [0, 1, 2, 3] as const) {
+      expect(deckUpgradePrice((tier + 1) as Band)).toBe(5 * draftCost(tier, 0));
+    }
+    const { g, player, sc } = withHand();
+    player.culturePool = deckUpgradePrice(1) + 9;
     expect(dispatch(g, REFORM).ok).toBe(true);
-    expect(player.culturePool).toBe(9);
+    expect([sc.tier, player.culturePool]).toEqual([1, 9]);
   });
 
   it('answers a free hand too, and a free hand never raises the price', () => {
@@ -106,6 +110,7 @@ describe('what a Reform does', () => {
     expect(sc.pendingOrder).toBeDefined();
     expect(sc.pendingOrder!.price).toBeUndefined();
     expect(sc.tierPicks).toBe(0);
+    player.culturePool = deckUpgradePrice(1);
     expect(dispatch(g, REFORM).ok).toBe(true);
     expect(sc.tier).toBe(1);
   });
@@ -125,6 +130,15 @@ describe('what a Reform does', () => {
 });
 
 describe('a tier with a price', () => {
+  it('holds from the first tier: Tier I takes culture too', () => {
+    const { g, player, sc } = withHand();
+    expect(dispatch(g, REFORM).ok).toBe(true);
+    expect([sc.tier, sc.upgrading]).toEqual([0, true]);
+    player.culturePool = deckUpgradePrice(1);
+    settleDraft(g.state, player);
+    expect([sc.tier, sc.upgrading, player.culturePool]).toEqual([1, undefined, 0]);
+  });
+
   it('takes the seat’s culture and deals no hand until the price is met', () => {
     const { g, player, sc } = withHand(2, 4);
     knowAge(g, 2);
@@ -243,10 +257,10 @@ describe('a tier with no cards left', () => {
   }
 
   it('is left for the price of the draft that cannot be dealt', () => {
-    const { g, player } = spent(20);
+    const { g, player } = spent(draftCost(0, 0) + deckUpgradePrice(1) + 5);
     expect(reformError(g.state, 0)).toBeNull();
     expect(dispatch(g, REFORM).ok).toBe(true);
-    expect(player.culturePool).toBe(20 - draftCost(0, 0));
+    expect(player.culturePool).toBe(5);
     expect(player.statecraft.tier).toBe(1);
   });
 

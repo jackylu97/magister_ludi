@@ -122,7 +122,6 @@
     },
     "theBarays": {
       "name": "The Barays",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1549,7 +1548,6 @@
     },
     "thePolders": {
       "name": "The Polders",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1558,7 +1556,7 @@
       "rarity": "uncommon",
       "type": "economic",
       "flavor": "God made the sea; we made the land.",
-      "text": "Workers may build one polder in each town, on a coast tile beside three of your land tiles: +3 food and +2 production, and +1 food more for each farm beside it.",
+      "text": "Workers may build one polder in each town, on a coast tile beside two of your land tiles: +3 food and +2 production, and +1 food more for each improved hex beside it.",
       "effects": [],
       "charter": {
         "unlocks": {
@@ -1619,7 +1617,6 @@
     },
     "theMegalopolis": {
       "name": "The Megalopolis",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1735,7 +1732,6 @@
     },
     "theMita": {
       "name": "The Mit'a",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1866,7 +1862,8 @@
       "decks": [
         "expansionist"
       ],
-      "band": 1,
+      "band": 2,
+      "lastBand": 3,
       "line": "none",
       "rarity": "rare",
       "type": "economic",
@@ -2711,7 +2708,8 @@
           "percent": 3,
           "stage": "city"
         }
-      ]
+      ],
+      "retired": true
     },
     "thePlantedTowns": {
       "name": "The Planted Towns",
@@ -2721,28 +2719,16 @@
       "band": 3,
       "line": "none",
       "flavor": "The lord draws the streets on parchment, and the people arrive by autumn.",
-      "text": "Towns you found from now on supply 4 happiness and gain +1 culture for every 3 hexes from your capital.",
+      "text": "Your towns of 9 or fewer citizens cost no authority.",
       "effects": [
         {
-          "kind": "happiness",
-          "amount": 4,
-          "per": "city",
+          "kind": "meterRule",
+          "rule": "cityCost",
+          "value": 0,
           "scope": {
-            "test": "foundedSince",
-            "doctrine": "thePlantedTowns"
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "city",
-          "basis": "count",
-          "count": "hexesFromCapital",
-          "to": "culture",
-          "amount": 1,
-          "per": 3,
-          "scope": {
-            "test": "foundedSince",
-            "doctrine": "thePlantedTowns"
+            "test": "populationAtMost",
+            "value": 9,
+            "trueSize": true
           }
         }
       ]

@@ -743,7 +743,6 @@
     },
     "theGildedScaffold": {
       "name": "The Gilded Scaffold",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -939,10 +938,11 @@
     },
     "numidianCavalryCharter": {
       "name": "Numidian Cavalry",
+      "small": true,
       "decks": [
         "commerce"
       ],
-      "band": 2,
+      "band": 3,
       "line": "none",
       "rarity": "uncommon",
       "type": "military",
@@ -978,7 +978,6 @@
     },
     "aGuildCommission": {
       "name": "A Guild Commission",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1006,7 +1005,6 @@
     },
     "theMonopoly": {
       "name": "The Monopoly",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1933,7 +1931,7 @@
       "line": "none",
       "flavor": "The estate counted its olive trees in a separate book.",
       "band": 3,
-      "rarity": "uncommon",
+      "rarity": "rare",
       "type": "economic",
       "effects": [
         {
@@ -2281,7 +2279,6 @@
     },
     "theFeitorias": {
       "name": "The Feitorias",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -2692,14 +2689,14 @@
       "band": 3,
       "line": "none",
       "flavor": "The galleys sail in convoy, and the state insures the pepper.",
-      "text": "Your trade routes to other empires pay +6 science and +6 culture, and cannot be plundered.",
+      "text": "Your trade routes to other empires pay +4 science and +4 culture, and cannot be plundered.",
       "effects": [
         {
           "kind": "pays",
           "where": "route",
           "crossing": "international",
-          "science": 6,
-          "culture": 6
+          "science": 4,
+          "culture": 4
         },
         {
           "kind": "rule",
@@ -2722,7 +2719,8 @@
           "rule": "secondGoldBuildings"
         }
       ],
-      "note": "Wonders, and buildings you may hold only once in your empire, have no second copy. A second copy stays when the Doctrine goes."
+      "note": "Wonders, and buildings you may hold only once in your empire, have no second copy. A second copy stays when the Doctrine goes.",
+      "retired": true
     },
     "theCasaDeContratacion": {
       "name": "The Casa de Contratación",

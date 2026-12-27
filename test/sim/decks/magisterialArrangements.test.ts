@@ -55,7 +55,7 @@ const PROCESSION = 'theProcessionalWay' as OrderId;
 
 /** The two rows batch MG15 dealt, with the tier, rarity and type the sheet gives each. */
 const MG15_ROWS: readonly [OrderId, number, string, string][] = [
-  [GARDEN, 3, 'rare', 'wildcard'],
+  [GARDEN, 3, 'uncommon', 'wildcard'],
   [PROCESSION, 4, 'rare', 'civic'],
 ];
 

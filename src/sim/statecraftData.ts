@@ -6888,6 +6888,13 @@ export interface WindfallGrantSpec {
    */
   citizens?: number;
   /**
+   * **`citizens` with `toEveryTown` only: the town the moment names gains none**
+   * (The Parilia, the user, 2026-12-27: "each of your other towns"). The new
+   * town already stands when the `found` moment is paid, so without this it
+   * would be founded one citizen larger.
+   */
+  otherTownsOnly?: true;
+  /**
    * **Every piece of this empire within this many hexes of the occasion's hex
    * is healed whole** (Dominion batch D8, The Soldiers' Share). `healAll`
    * narrowed to a radius. Acted on by `payWindfallGrants`; an occasion with no
@@ -11778,8 +11785,8 @@ interface StatecraftMeterConfig {
   tiersAboveAge: number;
   /**
    * What it costs to open each tier, in culture, by the tier's number (the user,
-   * 2026-12-26). No hand is dealt for culture while a seat pays. A tier at 0
-   * opens at once, for the hand the seat gave up.
+   * 2026-12-26 and 2026-12-27). No hand is dealt for culture while a seat pays.
+   * Tier 0 is where every seat starts, so its entry is 0 and is never asked.
    */
   upgradePrice: readonly number[];
 }

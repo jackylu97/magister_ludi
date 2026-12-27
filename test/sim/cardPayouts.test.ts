@@ -178,6 +178,6 @@ describe('the rules record their one-time payouts', () => {
     payDuePayments(state);
     const paid = player.statecraft.payouts!.filter((record) => record.card === 'theBillsOfExchange');
     expect(paid).toHaveLength(1);
-    expect(paid[0]!.amount).toBeCloseTo(price * 0.3, 5);
+    expect(paid[0]!.amount).toBeCloseTo(price * 0.25, 5);
   });
 });

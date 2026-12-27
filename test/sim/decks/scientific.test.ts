@@ -223,7 +223,8 @@ describe('the rows', () => {
     const perBand = [0, 1, 2, 3, 4].map(
       (band) => CURRENT.filter((id) => orderDef(id).band === band).length,
     );
-    expect(perBand).toEqual([9, 19, 21, 14, 5]);
+    // The Tier III build of 2026-12-27 moved The Collected Works to Tier IV.
+    expect(perBand).toEqual([9, 19, 21, 13, 6]);
   });
 
   it('splits into live rows with effects and deferred rows with a sentence, and nothing between', () => {
@@ -486,7 +487,7 @@ describe('the Scientific deck: the sheet', () => {
     expect(sheetDoctrines('scientific').length).toBe(18);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('scientific').filter((row) => row.band === band).length),
-    ).toEqual([5, 5, 5, 3]);
+    ).toEqual([5, 5, 4, 4]);
     expectSheetDoctrinesMatchData('scientific');
   });
 

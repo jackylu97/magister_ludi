@@ -119,7 +119,6 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theGrandCanal', 2],
   ['theColleganza', 3],
   ['theMuda', 3],
-  ['theNewExchange', 3],
   ['theCasaDeContratacion', 3],
   ['theYearAndADay', 3],
   ['theEstadoDaIndia', 4],
@@ -129,8 +128,11 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theOperaDelDuomo', 4],
 ];
 
-/** The rows the build list of 2026-12-16 retired. They keep their effects for old saves. */
-const RETIRED = ['theDelianLeague', 'theTurnpikeTrusts', 'thePeaceOfLodi'] as const;
+/**
+ * The rows the build list of 2026-12-16 and the Tier III build of 2026-12-27
+ * retired. They keep their effects for old saves.
+ */
+const RETIRED = ['theDelianLeague', 'theTurnpikeTrusts', 'thePeaceOfLodi', 'theNewExchange'] as const;
 
 /**
  * The effects of the rows the build list of 2026-12-16 rewrote, as they were. A
@@ -273,7 +275,7 @@ describe('batch DT3: Commerce’s rows', () => {
     expect(DECK_FILE_DOCTRINES.commerce.filter(id => !doctrineDef(id).retired).sort()).toEqual(ROWS.map(([id]) => id).sort());
   });
 
-  it('keeps the three retired rows, out of every pool', () => {
+  it('keeps the four retired rows, out of every pool', () => {
     for (const id of RETIRED) {
       const def = doctrineDef(id as DoctrineId);
       expect(def.retired, id).toBe(true);
@@ -878,7 +880,7 @@ describe('The Muda (batch DT6)', () => {
     return state.players.find((player) => player.barbarian === true)!.id;
   }
 
-  it('pays the sender +6 science and +6 culture on a route abroad, and nothing on a route at home', () => {
+  it('pays the sender +4 science and +4 culture on a route abroad, and nothing on a route at home', () => {
     const { state, domestic, foreign } = roads();
     const senderPays = (unit: Unit) => foldRouteYield(explainRouteSenderYield(state, unit));
     const beforeHome = foldRouteYield(explainRouteYield(state, domestic));
@@ -886,8 +888,8 @@ describe('The Muda (batch DT6)', () => {
     hold(state, 'theMuda');
     expect(foldRouteYield(explainRouteYield(state, domestic))).toEqual(beforeHome);
     const after = senderPays(foreign);
-    expect(after.science).toBe(beforeAbroad.science + 6);
-    expect(after.culture).toBe(beforeAbroad.culture + 6);
+    expect(after.science).toBe(beforeAbroad.science + 4);
+    expect(after.culture).toBe(beforeAbroad.culture + 4);
     expect(after.gold).toBe(beforeAbroad.gold);
     expect(explainRouteSenderYield(state, foreign).filter((line) => line.source.includes('The Muda'))).toHaveLength(1);
   });

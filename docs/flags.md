@@ -5667,6 +5667,7 @@ The user: *"what do you think about having fewer order drafts altogether? And wh
 - The spec, with Claude's readings: `docs/plans/draft-reform-2026-12-23.md`.
 - The user, 2026-12-26: *"One more rule: you can only tier up to 1 tier higher than your current science age. Should we make it so you need to reform twice to upgrade to tier 3,4,5?"* The limit is ruled and built.
 - The user, 2026-12-26, on reading the Tier IV cards: *"i think there does need to be some kind of large investment to gain access to tier 3 or 4 cards"*. Built, after the user said *"i like this!"* to the proposal: a Reform to Tier III, IV or V has a price in culture (1,200, 4,800 and 12,000), and culture buys no hand while the seat pays it. In the user's game of turn 97, a Reform cost about three turns of culture.
+- The user, 2026-12-27: *"we need to do the same for tiers I and II. It should be expensive to encourage players to stay on tiers I and II for some time, keeping two different systems is also needlessly complicated"*. Ruled. Claude's prices: 75 culture for Tier I and 300 for Tier II. That is five times the first draft of the tier the player leaves, the same as Tiers III and IV. In the user's two saved games, the four prices are each about ten turns of culture.
 - The user, 2026-12-26: *"The bar at the top left shifts from "next draft" to "reform in progress". Could we use a different word than reform, that more obviously means upgrading your card pool?"* The interface now says "Upgrade decks" and "Deck upgrade". Claude chose the words. The code keeps `reform`.
 
 ### One document for card design (2026-12-23)
@@ -5833,3 +5834,17 @@ The user, 2026-12-27, in a page comment: *"I think 1 independent town per civ in
 - `data/independents.json` has ten towns, and a game can have 12 empires. So the sheet needs ten more towns, each with a patron bonus. Claude proposes these before the build.
 - Every new map changes, and older saves do not replay. So this is built together with the Tier III cards, which also change the save version.
 - Not built.
+
+### The Book of Settlements is cut (2026-12-27)
+
+The user: *"lets revert the staked claims, and just cut the book of settlements"*. This replaces the user's message of the same day that asked for a weaker Staked Claims.
+
+- The Book of Settlements (Expansionist, III uncommon) was going to read "Towns you found claim every unowned hex within two hexes of them." The Staked Claims (I rare) already does this, and keeps its text.
+- The user, a little later: *"how about: move staked claims to tier II and tier III (it can be drafted in both)"*. Built: one card, dealt in both tiers and held once. It stays rare.
+
+### The Parilia and The Annona (2026-12-27)
+
+The move left Expansionist with no rare in Tier I. Claude proposed four, and the user picked two: *"parilia sounds really fun, lets do it. Annona sounds like a cool tier 2 uncommon. lets add both in"*. Both are built.
+
+- The Parilia (Expansionist, I rare, Economic): "When you found a town, each of your other towns gains one citizen." The new town gains none. The citizens do not count as growth, so cards that pay when a town grows do not pay.
+- The Annona (Expansionist, II uncommon, Civic): "Your capital's citizens cost no happiness."

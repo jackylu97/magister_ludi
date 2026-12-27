@@ -189,7 +189,7 @@ describe('the Expansionist batch E4: The Keeps', () => {
 });
 
 describe('the Expansionist batch E4: The Polders', () => {
-  it('raises a polder on a coast hex beside three of your land hexes, for one charge', () => {
+  it('raises a polder on a coast hex beside two of your land hexes, for one charge', () => {
     const state = bareState();
     town(state, 0, 3, 5, 3);
     const coast = at(state, 4, 5);
@@ -203,11 +203,11 @@ describe('the Expansionist batch E4: The Polders', () => {
     const land = neighborTiles(state.map, tileHex(coast)).filter(
       (tile) => tile.terrain !== 'coast' && tileOwnerPlayerId(state, tile.col, tile.row) === 0,
     );
-    expect(land.length).toBeGreaterThanOrEqual(3);
-    const drowned = land.slice(0, land.length - 2);
+    expect(land.length).toBeGreaterThanOrEqual(2);
+    const drowned = land.slice(0, land.length - 1);
     for (const tile of drowned) tile.terrain = 'coast';
     bumpRevision(state);
-    expect(improvementError(state, worker.id, 'polder')).toBe('A polder needs 3 of your land hexes beside it');
+    expect(improvementError(state, worker.id, 'polder')).toBe('A polder needs 2 of your land hexes beside it');
     for (const tile of drowned) tile.terrain = 'grassland';
     bumpRevision(state);
     const before = worker.chargesLeft!;
@@ -218,10 +218,10 @@ describe('the Expansionist batch E4: The Polders', () => {
 
   /**
    * The build of 2026-12-18 made the polder a unique improvement: +3 food and
-   * +2 production on the coast hex, +1 food more for each farm beside it, one
-   * in each town. It no longer yields as a farm or counts as one.
+   * +2 production on the coast hex, one in each town. Since the Tier III build
+   * of 2026-12-27 each improved hex beside it adds 1 food, and not only a farm. It no longer yields as a farm or counts as one.
    */
-  it('pays +3 food and +2 production on the coast, +1 food for each farm beside it, and is not a farm', () => {
+  it('pays +3 food and +2 production on the coast, +1 food for each improved hex beside it, and is not a farm', () => {
     const state = bareState();
     town(state, 0, 3, 5, 3);
     const coast = at(state, 4, 5);
@@ -233,13 +233,16 @@ describe('the Expansionist batch E4: The Polders', () => {
     expect(improvementYield('polder')).toMatchObject({ food: 3, production: 2, gold: 0 });
     expect(paid.food).toBe(sea.food + 3);
     expect(paid.production).toBe(sea.production + 2);
-    // A farm beside it adds one food.
-    const field = neighborTiles(state.map, tileHex(coast)).find(
+    // A farm beside it adds one food, and so does a mine.
+    const [field, hill] = neighborTiles(state.map, tileHex(coast)).filter(
       (tile) => tile.terrain !== 'coast' && !(tile.col === 3 && tile.row === 5),
-    )!;
-    raiseImprovement(field, 'farm', state.turn);
+    );
+    raiseImprovement(field!, 'farm', state.turn);
     bumpRevision(state);
     expect(foldTile(coast, yieldContextFor(state, 0)).food).toBe(sea.food + 4);
+    raiseImprovement(hill!, 'mine', state.turn);
+    bumpRevision(state);
+    expect(foldTile(coast, yieldContextFor(state, 0)).food).toBe(sea.food + 5);
     expect(coast.terrain).toBe('coast');
     expect(improvementCountsAs('polder', 'farm')).toBe(false);
     expect(improvementDef('polder').onePerTown).toBe(true);
@@ -391,7 +394,7 @@ describe('the Expansionist batch E4: the words', () => {
     expect(said('theKeeps').join(' ')).toContain('One in each city');
     expect(said('theKeeps').join(' ')).not.toContain('strength');
     expect(said('thePolders').join(' ')).toContain('Build Polder. +3 food, +2 production');
-    expect(said('thePolders').join(' ')).toContain('+1 food per adjacent Farm');
+    expect(said('thePolders').join(' ')).toContain('+1 food per adjacent improved hex');
     expect(said('outposts').join(' ')).toContain('up to 3 hexes beyond your borders');
     expect(said('theFishTraps').join(' ')).toContain('Fish Weir');
     expect(said('theStakedClaims').join(' ')).toContain('every unowned hex within 2 hexes');

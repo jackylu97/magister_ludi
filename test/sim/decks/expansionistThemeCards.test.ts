@@ -202,8 +202,9 @@ describe('the Expansionist batch E7: the counts that changed their pay', () => {
     expect(paid).toEqual([['production', 30]]);
   });
 
-  it('The Staked Claims is dealt from Tier I', () => {
-    expect(orderDef('theStakedClaims' as OrderId).band).toBe(1);
+  it('The Staked Claims is dealt in Tiers II and III', () => {
+    const { band, lastBand } = orderDef('theStakedClaims' as OrderId);
+    expect([band, lastBand]).toEqual([2, 3]);
   });
 
 

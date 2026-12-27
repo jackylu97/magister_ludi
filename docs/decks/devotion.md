@@ -116,7 +116,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 19 Do
 
 | Doctrine | Build | Text |
 | --- | --- | --- |
-| **The Imarets** | devout towns and beliefs | Your devout towns grow 25% faster. |
+| **The Imarets** | devout towns and beliefs | Your devout towns with three or more faith buildings demand 30% less happiness. |
 | **Canossa** | the spreading faith | You and an empire whose capital follows your religion cannot declare war on each other. |
 | **The Canons of the Holy Sepulchre** | the purse | In towns with a holy site, your faith buys 40% more. |
 | **The Martyr's Crown** | the spreading faith | Each of your units that dies in battle presses your religion on every town within three hexes. |
@@ -134,13 +134,13 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 19 Do
 | **The Poor Tables** | common | implemented | +1 happiness for every 20 faith you make each turn. | Civic |
 | **The Soldiers of God** | common | implemented | Military units you buy with faith gain +6 strength. | Military |
 | **Commission: The Anointing** | uncommon | implemented | Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production. | Wildcard |
-| **The Call to Prayer** | uncommon | implemented | Opens Liturgy: your holy sites press your religion 6 hexes further. | Civic |
-| **The Consecration Feast** | uncommon | implemented | Finishing or buying a faith building grants its town food and culture equal to ten times its population. | Economic |
+| **The Call to Prayer** | common | implemented | Opens Liturgy: your holy sites press your religion 6 hexes further. | Civic |
+| **The Consecration Feast** | common | implemented | Finishing or buying a faith building grants its town food and culture equal to ten times its population. | Economic |
 | **The Holy Inquisition** | uncommon | implemented | Rival religions press your towns 80% less. | Civic |
 | **Commission: The Mass Baptisms** | uncommon | implemented | Goal: six foreign towns follow your religion. Reward: science and culture equal to twenty times the population of each foreign town that follows your religion. | Civic |
 | **The Naming Feasts** | uncommon | implemented | Towns keeping a rite gain +1 food for each citizen. | Economic |
 | **The Offered Stones** | uncommon | implemented | +4 culture for each building you have bought with faith. | Economic |
-| **The Pilgrim Towns** | uncommon | implemented | Holy sites gain +1 production and +1 culture for each town in the world that follows your religion. | Economic |
+| **The Pilgrim Towns** | rare | implemented | Holy sites gain +1 production and +1 culture for each town in the world that follows your religion. | Economic |
 | **The Psalter** | uncommon | implemented | Each rite a town starts grants science and culture equal to five times the town's population, and again for each ten turns it keeps the rite. | Civic |
 | **The Commander of the Faithful** | uncommon | implemented | +3 faith and +3 culture for each point of spare authority. | Civic |
 | **The Caliphate** | rare | implemented | Devout towns cost 1 authority. | Civic |

@@ -461,6 +461,9 @@ function citizensDemand(state: GameState, city: City): number {
   return 0 - line.value;
 }
 
+/** Three buildings of the faith category. */
+const FAITH_BUILDINGS = ['shrine', 'altar', 'temple'] as const;
+
 describe('batch DT5: the gated rows', () => {
   it('marks the five Devotion rows of this batch, and none of the three that came before', () => {
     for (const id of DT5_ROWS) expect(doctrineDef(id as DoctrineId).needsReligion, id).toBe(true);
@@ -476,6 +479,8 @@ describe('batch DT5: the gated rows', () => {
     religionAt(state, holy, state.cities);
     // A holy site the town works: its centre pays no hex line, so the doubler needs this.
     raiseImprovement(at(state, 6, 5), 'holySite' as never, 0);
+    // The Imarets reads devout towns with three faith buildings.
+    for (const id of FAITH_BUILDINGS) addBuilding(state, holy, id);
     refreshCityDerived(state, holy);
     // A foreign town the seat knows of, so The Martyr's Crown has a town to press. With no
     // town to turn, its lump pays nothing (batch DT19b).
@@ -549,6 +554,39 @@ describe('The Patrimony of Peter', () => {
 });
 
 describe('The Imarets', () => {
+  it('takes 30% off what a devout town with three faith buildings demands, and off no other town', () => {
+    const state = bareState(24, 10);
+    const devout = town(state, 5, 5, 6);
+    const bare = town(state, 11, 5, 6);
+    const plain = town(state, 17, 5, 6);
+    religionAt(state, devout, [devout, bare]);
+    for (const city of [devout, plain]) for (const id of FAITH_BUILDINGS) addBuilding(state, city, id);
+    // Two faith buildings are one too few.
+    for (const id of FAITH_BUILDINGS.slice(0, 2)) addBuilding(state, bare, id);
+    for (const city of [devout, bare, plain]) refreshCityDerived(state, city);
+    bumpRevision(state);
+    const before = [devout, bare, plain].map((city) => citizensDemand(state, city));
+    hold(state, 'theImarets');
+    expect(citizensDemand(state, devout)).toBeCloseTo(before[0]! * 0.7, 8);
+    expect(citizensDemand(state, bare)).toBe(before[1]);
+    expect(citizensDemand(state, plain)).toBe(before[2]);
+  });
+});
+
+/**
+ * The Imarets sped the growth of devout towns until the Tier III build of
+ * 2026-12-27. The growth rule with a devout scope stays in the engine, so the
+ * row borrows its old effect here.
+ */
+describe('growth in devout towns, on the old effect of The Imarets', () => {
+  beforeEach(() => {
+    lent.push(
+      lendDoctrineEffects('theImarets' as DoctrineId, [
+        { kind: 'rulePercent', rule: 'growthSurplus', percent: 25, scope: { test: 'ownersFaith', keeps: true } },
+      ]),
+    );
+  });
+
   const percentOn = (state: GameState, city: City): number =>
     explainGrowthPercent(state, city)
       .filter((line) => line.source.includes('The Imarets'))

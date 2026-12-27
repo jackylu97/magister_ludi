@@ -514,9 +514,10 @@ describe('the Dominion deck — its Doctrines', () => {
     for (const deck of SORTED_DECKS) expectSheetDoctrinesMatchData(deck);
   });
 
+  // 105 since the Tier III build of 2026-12-27 retired four.
   // 109 since the deck rework of 2026-12-24 retired six and added thirteen.
   // 102 since the Expansionist build of 2026-12-18 retired five and added four (103 before).
-  it('lists exactly the live rows on all six sheets, 109 in all', () => {
+  it('lists exactly the live rows on all six sheets, 105 in all', () => {
     let all = 0;
     for (const deck of SORTED_DECKS) {
       const live = DECK_FILE_DOCTRINES[deck].filter((id) => doctrineDef(id).retired !== true);
@@ -524,7 +525,7 @@ describe('the Dominion deck — its Doctrines', () => {
       expect(names, deck).toEqual(live.map((id) => doctrineDef(id).name).sort());
       all += names.length;
     }
-    expect(all).toBe(109);
+    expect(all).toBe(105);
   });
 
   it('builds the whole table: every sheet row has a data row, and the counts match', () => {

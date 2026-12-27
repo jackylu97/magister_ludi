@@ -20,10 +20,10 @@ The generic Orders, by tier: name, rarity, status, ability and type. They belong
 | Tier 0 | 9 | 0 | 0 | 9 | 8 | 0 | 1 |
 | Tier I | 10 | 0 | 0 | 10 | 6 | 2 | 2 |
 | Tier II | 8 | 0 | 0 | 8 | 4 | 2 | 2 |
-| Tier III | 7 | 0 | 0 | 7 | 3 | 4 | 0 |
+| Tier III | 7 | 0 | 0 | 7 | 5 | 2 | 0 |
 | Tier IV | 5 | 0 | 0 | 5 | 1 | 1 | 3 |
 | Tier V | 3 | 0 | 0 | 3 | 3 | 0 | 0 |
-| **All** | **42** | **0** | **0** | **42** | **25** | **9** | **8** |
+| **All** | **42** | **0** | **0** | **42** | **27** | **7** | **8** |
 
 **By type** (the chair a card fits):
 
@@ -89,9 +89,9 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 | **The Settled Realm** | common | implemented | Every town gains +2 happiness. | Civic |  | G4-4 |
 | **Commission: The Master Plan** | uncommon | implemented | Goal: hold 4 towns of 20 or more citizens. Reward: +40% to Great Work points sent by your towns. | Wildcard | Commission | G3-3 |
 | **The General Summons** | uncommon | implemented | On draft: your capital raises up to three melee units. They cost no upkeep. | Military | Boon | G3-4 |
-| **The Old Patterns** | uncommon | implemented | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. | Economic |  | G3-6 |
+| **The Old Patterns** | common | implemented | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. | Economic |  | G3-6 |
 | **The Old Foundations** | common | implemented | Buildings of the first two ages cost no gold upkeep. | Economic |  | G3-7 |
-| **The Office of Works** | uncommon | implemented | On draft: gain a great engineer draft. | Civic | Boon | G3-9 |
+| **The Office of Works** | common | implemented | On draft: gain a great engineer draft. | Civic | Boon | G3-9 |
 
 ## Tier IV
 

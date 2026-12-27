@@ -520,6 +520,37 @@ describe('citizen relief', () => {
     expect(relief).toBeLessThanOrEqual(cost);
     expect(relief).toBeGreaterThan(0);
   });
+
+  it('forgives the whole citizen cost of the capital and of no other town', () => {
+    const state = bareState(24, 10);
+    const capital = town(state, 3, 5, 12);
+    const other = town(state, 12, 5, 12);
+    const relief = (city: City): number =>
+      explainHappiness(state, 0)
+        .filter((line) => line.part === 'gain' && line.source === `${city.name} · Order · The Annona`)
+        .reduce((total, line) => total + line.value, 0);
+    slot(state, 'theAnnona');
+    expect(relief(capital)).toBeCloseTo(ledger(state, capital).cost);
+    expect(relief(capital)).toBeGreaterThan(0);
+    expect(relief(other)).toBe(0);
+  });
+});
+
+describe('The Parilia', () => {
+  it('gives each other town one citizen when a town is founded, and the new town none', () => {
+    const founded = (held: boolean): number[] => {
+      const state = bareState(40, 20);
+      const first = town(state, 3, 5, 4);
+      const second = town(state, 12, 5, 7);
+      const rival = foundCityAt(state, 1, at(state, 3, 15));
+      const before = rival.population;
+      if (held) slot(state, 'theParilia');
+      const fresh = foundCityAt(state, 0, at(state, 21, 5));
+      return [first.population, second.population, fresh.population, rival.population - before];
+    };
+    const [first, second, fresh, rival] = founded(false);
+    expect(founded(true)).toEqual([first! + 1, second! + 1, fresh, rival]);
+  });
 });
 
 describe('The Same Track', () => {
@@ -558,12 +589,12 @@ describe('The Same Track', () => {
 });
 
 describe('The Staple Towns', () => {
-  it('puts +15% on the one voice a connected town makes most of', () => {
+  it('puts +9% on the one voice a connected town makes most of', () => {
     const { state, capital, joined, apart } = realm();
     slot(state, 'theStapleTowns');
     const lines = explainCardPercentYields(state, joined).filter((line) => line.card === 'theStapleTowns');
     expect(lines).toHaveLength(1);
-    expect(lines[0]!.percent).toBe(15);
+    expect(lines[0]!.percent).toBe(9);
     // The capital is a connected town (the ruling of 2026-12-19).
     expect(explainCardPercentYields(state, capital).filter((line) => line.card === 'theStapleTowns')).toHaveLength(1);
     expect(explainCardPercentYields(state, apart).filter((line) => line.card === 'theStapleTowns')).toEqual([]);

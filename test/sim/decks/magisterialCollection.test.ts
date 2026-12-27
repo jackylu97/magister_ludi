@@ -65,7 +65,7 @@ const MG4_ROWS: readonly [OrderId, number, string, string][] = [
   // (`docs/plans/deck-simplification-2026-11-10.md`).
   [EIGHTH_WONDER, 1, 'uncommon', 'civic'],
   [ROLL_OF_THE_SENATE, 1, 'uncommon', 'wildcard'],
-  [WONDER_OF_THE_AGE, 3, 'uncommon', 'wildcard'],
+  [WONDER_OF_THE_AGE, 3, 'common', 'wildcard'],
   [UNIVERSAL_LIBRARY, 4, 'rare', 'economic'],
   [POLYMATHS_STUDY, 4, 'rare', 'civic'],
 ];

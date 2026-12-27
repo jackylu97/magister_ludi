@@ -67,7 +67,7 @@ const SWORD = 'commerceSaltTithes' as OrderId;
 
 /** The two rows batch MG14 dealt, with the tier, rarity and type the sheet gives each. */
 const MG14_ROWS: readonly [OrderId, number, string, string][] = [
-  [CABINET, 3, 'rare', 'wildcard'],
+  [CABINET, 3, 'common', 'wildcard'],
   [RETROSPECTIVE, 4, 'rare', 'civic'],
 ];
 

@@ -22,7 +22,6 @@
     },
     "theSacredBand": {
       "name": "The Sacred Band",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1081,7 +1080,6 @@
     },
     "standingGarrisons": {
       "name": "Standing Garrisons",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1252,7 +1250,6 @@
     },
     "upThroughTheRanks": {
       "name": "Up Through the Ranks",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1276,7 +1273,6 @@
     },
     "theRegimentalSchools": {
       "name": "The Regimental Schools",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1313,7 +1309,7 @@
       ],
       "band": 3,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "military",
       "flavor": "The professional regiments, kept close to the capital and paid on time.",
       "text": "Veteran and Elite units gain +5 strength.",
@@ -2119,7 +2115,7 @@
       ],
       "band": 3,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "wildcard",
       "flavor": "The best of the line, picked by name.",
       "text": "Goal: have three units become Elite. Reward: your Elite units gain +1 movement and ignore enemy zone of control.",
@@ -2470,7 +2466,6 @@
     },
     "dominionTheCastellans": {
       "name": "The Castellans",
-      "small": true,
       "decks": [
         "dominion"
       ],

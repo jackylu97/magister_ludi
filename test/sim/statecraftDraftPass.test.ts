@@ -15,7 +15,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { Command } from '../../src/sim/commands';
 import { dispatch } from '../../src/sim/game';
-import { adoptGovernmentAt } from '../../src/sim/statecraft';
+import { bumpRevision } from '../../src/sim/state';
+import { adoptGovernmentAt, deckUpgradePrice } from '../../src/sim/statecraft';
 import { createGame } from './newGameHelpers';
 
 function game(seed = 7) {
@@ -35,6 +36,8 @@ describe('the reroll starts again under a new government', () => {
   function climbToCharter(g: ReturnType<typeof game>): void {
     const player = g.state.players[0]!;
     player.statecraft.pendingOrder = { options: ['theFieldMass'] };
+    player.culturePool = deckUpgradePrice(1);
+    bumpRevision(g.state);
     expect(dispatch(g, { type: 'reform', playerId: 0 } as Command).ok).toBe(true);
     expect(player.statecraft.pendingGovernment?.tier).toBe(1);
   }

@@ -3930,7 +3930,9 @@ function describeEffect(
         // Batch DT13, The Censors: a grant to every town names them itself.
         const town =
           grant.toEveryTown === true
-            ? 'every city of yours'
+            ? grant.otherTownsOnly === true
+              ? 'every other city of yours'
+              : 'every city of yours'
             : grant.toEveryTown !== undefined
               ? cityScopeWords(grant.toEveryTown)
               : grant.toCapital ? 'your capital'

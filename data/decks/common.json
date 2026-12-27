@@ -708,7 +708,6 @@
     },
     "commonTheHouseOfWisdom": {
       "name": "The House of Wisdom",
-      "small": true,
       "decks": [
         "scientific",
         "magisterial"
@@ -1280,6 +1279,7 @@
     },
     "theTownWatch": {
       "name": "The Town Watch",
+      "small": true,
       "decks": [],
       "band": 2,
       "line": "none",
@@ -1435,7 +1435,7 @@
       "decks": [],
       "band": 3,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "civic",
       "flavor": "Bring the drawings. The ground survey is ready.",
       "text": "On draft: gain a great engineer draft.",
@@ -1555,6 +1555,7 @@
     },
     "cityWatches": {
       "name": "City Watches",
+      "small": true,
       "decks": [],
       "band": 3,
       "line": "none",
@@ -2088,7 +2089,6 @@
     },
     "theMonasticUniversity": {
       "name": "The Monastic University",
-      "small": true,
       "decks": [
         "devotion",
         "scientific"
@@ -2303,7 +2303,7 @@
       "decks": [],
       "band": 3,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "economic",
       "flavor": "The old plans still hang on the workshop wall.",
       "text": "Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages.",
@@ -2635,7 +2635,6 @@
     },
     "theRoyalPatents": {
       "name": "The Royal Patents",
-      "small": true,
       "decks": [
         "commerce",
         "scientific"
@@ -2898,7 +2897,6 @@
     },
     "theNationalExhibition": {
       "name": "The National Exhibition",
-      "small": true,
       "decks": [
         "scientific",
         "magisterial"

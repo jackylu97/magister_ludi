@@ -663,6 +663,7 @@ function toFirstReform(g: ReturnType<typeof game>) {
   const player = g.state.players[0]!;
   player.culturePool = draftCost(0, 0);
   settleCultureWindfall(g.state, player);
+  player.culturePool = deckUpgradePrice(1);
   expect(dispatch(g, { type: "reform", playerId: 0 } as Command).ok).toBe(true);
   return player;
 }
@@ -4128,7 +4129,7 @@ describe("the cadence and the chairs, as ruled on the third pass", () => {
     // (`12 + 5n + n^2.2` last). Now it rises a little inside a tier and four times
     // at a Reform (`docs/plans/draft-reform-2026-12-23.md`). The seal is RULED
     // untouched: a card slotted in and out is skill expression (2026-09-05).
-    expect(STATECRAFT.meter).toEqual({ start: 15, step: 4, growthPercent: 10, sealTurns: 5, tiersAboveAge: 1, upgradePrice: [0, 0, 0, 1200, 4800, 12000] });
+    expect(STATECRAFT.meter).toEqual({ start: 15, step: 4, growthPercent: 10, sealTurns: 5, tiersAboveAge: 1, upgradePrice: [0, 75, 300, 1200, 4800, 12000] });
   });
 
   it("lays every live government's chairs out of its ruled mix, and each mix fills its rung (C2)", () => {

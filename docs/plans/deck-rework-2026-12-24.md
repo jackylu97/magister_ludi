@@ -8,15 +8,15 @@ The list covers every live Order of the small set. Section 10 holds the Doctrine
 
 | Verdict | Cards |
 |---|---|
-| Keep as today | 202 |
+| Keep as today | 201 |
 | Change | 187 |
-| Cut | 93 |
+| Cut | 94 |
 | Move to the no-deck pool | 7 |
 | **Live today** | **489** |
-| New | 173 |
-| **Live after the rework** | **569** |
+| New | 175 |
+| **Live after the rework** | **570** |
 
-Of the 187 changes, 42 have only a lower number and 16 have only a higher number (some also move tier or rarity), 70 have a new text, and 59 change only the tier, the rarity, the deck or the name.
+Of the 187 changes, 42 have only a lower number and 16 have only a higher number (some also move tier or rarity), 69 have a new text, and 60 change only the tier, the rarity, the deck or the name.
 
 ### New shapes needed
 
@@ -52,7 +52,6 @@ A new shape is a rule that the card code cannot express today. The other new and
 | A trade route to an ally | 1 | No trade route condition reads an alliance. |
 | Pillage on the turn of a technology | 1 | No condition reads that you completed a technology this turn. |
 | A new trading post | 1 | Opening a post is not a moment that cards can read. |
-| Land for a new town | 1 | A new town takes the hexes beside it. No rule makes it take more. |
 | The best hex of a town | 1 | Nothing finds the worked hex with the most yields and pays it again. |
 | The odds of a hand | 1 | The chance of each rarity is one fixed table. No card moves it. |
 | Kills by a bought unit | 1 | Bought units have a mark. The payment for a kill does not read it. |
@@ -80,7 +79,7 @@ The older questions are closed. The common faith and the first Scientific placeh
 ### What changed in Tiers III and IV on 2026-12-25
 
 - **Trade routes.** The World's Fair and The Scholars' Roads no longer double anything. In the user's game, Lorenzo de' Medici made about 2,400 science and 2,600 culture a turn from twelve routes, because the route cards multiplied each other. The Republic of Letters ("Your trade routes to other empires pay +6 science and +3 culture.") is now cut.
-- **Fewer plain numbers.** The Silk Caravans, The Nizamiyya and The Book of Settlements now change what the player does.
+- **Fewer plain numbers.** The Silk Caravans and The Nizamiyya now change what the player does.
 - **Lower numbers.** The Annals of the School (from +8 to +4) and The Great Theatres (from +2 to +1) were far above the target for a large empire.
 - **Five shared cards in Tier IV,** which had one.
 
@@ -171,7 +170,7 @@ Each cell is common / uncommon / rare. The target is 10 / 6 / 2 in Tier III and 
 |---|---|---|---|---|---|---|
 | Commerce | 6 / 3 / 1 | 8 / 3 / 1 | 9 / 6 / 1 | 11 / 8 / 2 | 7 / 4 / 3 | 1 / 0 / 0 |
 | Scientific | 5 / 3 / 1 | 8 / 5 / 1 | 9 / 5 / 1 | 10 / 7 / 1 | 7 / 5 / 3 | 1 / 0 / 0 |
-| Expansionist | 6 / 3 / 1 | 10 / 5 / 1 | 9 / 5 / 2 | 10 / 6 / 3 | 7 / 5 / 2 | 1 / 0 / 0 |
+| Expansionist | 6 / 3 / 1 | 10 / 5 / 1 | 9 / 6 / 3 | 10 / 5 / 3 | 7 / 5 / 2 | 1 / 0 / 0 |
 | Dominion | 7 / 3 / 1 | 7 / 4 / 1 | 8 / 5 / 1 | 11 / 5 / 3 | 7 / 4 / 3 | 1 / 0 / 0 |
 | Devotion | 8 / 2 / 1 | 10 / 5 / 1 | 9 / 5 / 1 | 12 / 5 / 2 | 6 / 6 / 2 | 1 / 0 / 0 |
 | Magisterial | 6 / 3 / 1 | 8 / 3 / 2 | 8 / 5 / 1 | 10 / 6 / 3 | 6 / 4 / 2 | 1 / 0 / 0 |
@@ -547,10 +546,10 @@ The four builds:
 
 | | 0 | I | II | III | IV |
 |---|---|---|---|---|---|
-| After (common / uncommon / rare) | 6 / 3 / 1 | 10 / 5 / 1 | 9 / 5 / 2 | 10 / 6 / 3 | 7 / 5 / 2 |
+| After (common / uncommon / rare) | 6 / 3 / 1 | 10 / 5 / 1 | 9 / 6 / 3 | 10 / 5 / 3 | 7 / 5 / 2 |
 | Target | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | 10 / 6 / 2 | 6 / 4 / 2 |
 
-### New cards (14)
+### New cards (16)
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
@@ -568,6 +567,8 @@ The four builds:
 | The Burghers' Watch | III common | Military | Your towns gain +1 defence for every two of their citizens. | great cities. A defensive card for your message, 2026-12-26. A tall empire is hard to conquer | NEW SHAPE: town strength from a count |
 | The Pré Carré | IV common | Military | Enemy units that end a turn inside your borders take 5 damage. | new towns. A defensive card for your message, 2026-12-26. More land makes a longer road for an invader. It is named after the double line of forts that Vauban built for France | NEW SHAPE: damage inside your borders |
 | The Storehouses <!-- was: Improved resource hexes gain +5 production and +3 food. --> | IV common | Economic | Improved resource hexes gain +4 production and +2 food. | worked land | existing |
+| The Parilia <!-- id:theParilia --> | I rare | Economic | When you found a town, each of your other towns gains one citizen. | new towns. Your message, 2026-12-27. The new town gains none | NEW SHAPE: a citizen for every town except the one founded |
+| The Annona <!-- id:theAnnona --> | II uncommon | Civic | Your capital's citizens cost no happiness. | great cities. Your message, 2026-12-27 | existing |
 
 ### Changes (33)
 
@@ -603,11 +604,11 @@ The four builds:
 | Granary Levies <!-- id:expansionistGranaryLevies --> | 0 common | When a city grows in population, gain 15 production | When a city grows in population, gain 8 production | Lower number. It keeps its job: great cities. |
 | Sweet Water <!-- id:sweetWater --> | 0 common | Tiles beside a river or lake gain +1 food. | Tiles beside a river or lake in your capital gain +1 food. | Lower number. It keeps its job: great cities. |
 | Commission: The Dodecapolis <!-- id:commissionTheDodecapolis --> | III uncommon | Goal: hold ten towns. Reward: every town gains +3 food, +3 production and +3 culture. | Goal: hold ten towns. Reward: every town gains +2 food, +2 production and +3 culture. | Lower number. It keeps its job: new towns. |
-| The Book of Settlements <!-- id:smallTheBookOfSettlements --> | III uncommon | +2% production and gold for every town you have founded this game. | Towns you found claim every unowned hex within two hexes of them. | It was a small percentage. Now each new town takes its land at once, before a rival can. NEW SHAPE: land for a new town. |
 | The Staple Towns <!-- id:theStapleTowns --> | III uncommon | Connected towns gain +15% to the yield they make most of. | Connected towns gain +9% to the yield they make most of. | Lower number. It keeps its job: roads and public works. |
 | The Million City <!-- id:theMillionCity --> | IV uncommon | Towns of twenty or more citizens gain +20% to every yield. | Towns of twenty or more citizens gain +16% to every yield. | Lower number. It keeps its job: great cities. |
+| The Staked Claims <!-- id:theStakedClaims --> | I rare → II rare | Each town you found claims every unowned hex within two hexes of it. | The same text. | The user, 2026-12-27: the card is dealt in Tier II and in Tier III. It takes the place of The Book of Settlements there. The pool counts show it in Tier II only. |
 
-### Cuts (14)
+### Cuts (15)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
@@ -625,8 +626,9 @@ The four builds:
 | The Barays <!-- id:theBarays --> | III uncommon | Workers may dig one baray in each town, on flat land beside a river: +2 food, and +2 production for each farm beside it. | A farm card. |
 | The Mit'a <!-- id:theMita --> | III uncommon | Needs a levy. A citizen spent on a levy returns to its town twenty turns later. | It pays only a player who holds a levy card, and it counts turns. |
 | The Age of Improvement <!-- id:theAgeOfImprovement --> | IV rare | The bonuses your cards give to improved tiles are doubled. This includes Doctrines, wonders and great people. | An unconditional doubler for every improved hex card. |
+| The Book of Settlements <!-- id:smallTheBookOfSettlements --> | III uncommon | +2% production and gold for every town you have founded this game. | You cut it on 2026-12-27. Its new text did the same as The Staked Claims (each town you found claims every unowned hex within two hexes of it). |
 
-### Keep (29)
+### Keep (28)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
@@ -645,7 +647,6 @@ The four builds:
 | Outposts <!-- id:outposts --> | I uncommon | Workers may plant one outpost for each town, on an unowned hex within three hexes of its border. It claims its hex and the ring around it. | new towns |
 | The Aediles <!-- id:smallTheAediles --> | I uncommon | Gains +2 production and +2 culture in your capital each time you finish a public work. | roads and public works |
 | The Makers of Land <!-- id:smallTheMakersOfLand --> | I uncommon | Gains +1 science and +1 culture for every 2 improvements you build. | worked land |
-| The Staked Claims <!-- id:theStakedClaims --> | I rare | Each town you found claims every unowned hex within two hexes of it. | new towns |
 | The Great Households <!-- id:theGreatHouseholds --> | II common | Each town gains +1 production for every 2 citizens. | great cities |
 | The Mansiones <!-- id:theMansiones --> | II common | Connected towns gain +2 culture for each public work. | roads and public works |
 | Commission: The Reclaimed Lands <!-- id:smallCommissionTheReclaimedLands --> | II uncommon | Goal: build 8 unique improvements. Reward: unique improvements gain +2 food and +2 production. | worked land |

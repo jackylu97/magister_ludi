@@ -70,7 +70,6 @@
     },
     "magisterialTheDivan": {
       "name": "The Divan",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -403,7 +402,7 @@
         "magisterial"
       ],
       "band": 3,
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "economic",
       "line": "none",
       "flavor": "The estate outlived the man and kept his standards.",
@@ -487,7 +486,6 @@
     },
     "theWonderCommonwealth": {
       "name": "The Wonder Commonwealth",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -950,7 +948,6 @@
     },
     "theBoule": {
       "name": "The Boule",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1069,7 +1066,7 @@
         "magisterial"
       ],
       "band": 3,
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "wildcard",
       "line": "none",
       "flavor": "A whole generation worked on it, and thought the price was fair.",
@@ -1561,7 +1558,6 @@
     },
     "theUniversalGenius": {
       "name": "The Universal Genius",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1586,7 +1582,7 @@
         "magisterial"
       ],
       "band": 3,
-      "rarity": "rare",
+      "rarity": "common",
       "type": "wildcard",
       "line": "none",
       "flavor": "Ole Worm showed his visitors a narwhal's tusk and told them plainly that no unicorn had ever worn it.",
@@ -1672,7 +1668,7 @@
         "magisterial"
       ],
       "band": 3,
-      "rarity": "rare",
+      "rarity": "uncommon",
       "type": "wildcard",
       "line": "none",
       "flavor": "The Persian kings walled their gardens and filled them with water and shade, and the old word for such a garden became the word paradise.",
@@ -1860,7 +1856,6 @@
     },
     "theChangingCouncil": {
       "name": "The Changing Council",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -2252,7 +2247,8 @@
             "test": "workingGreatWork"
           }
         }
-      ]
+      ],
+      "retired": true
     },
     "theCarroccio": {
       "name": "The Carroccio",
@@ -2277,7 +2273,8 @@
             "max": 8
           }
         }
-      ]
+      ],
+      "retired": true
     },
     "theUnionOfLublin": {
       "name": "The Union of Lublin",

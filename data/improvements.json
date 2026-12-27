@@ -819,15 +819,12 @@
       "validTerrain": [
         "coast"
       ],
-      "landBeside": 3,
+      "landBeside": 2,
       "clearsClutter": false,
       "onePerTown": true,
       "perNeighbour": {
         "on": {
-          "test": "anyImprovement",
-          "improvements": [
-            "farm"
-          ]
+          "test": "improved"
         },
         "yields": {
           "food": 1

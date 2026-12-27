@@ -106,7 +106,7 @@ import {
   foundedReligion,
   playerById,
 } from '../sim/state';
-import { deckUpgradeOf, deckUpgradePrice, draftCostAfterReform, hasStatecraftOffer, nextDraftCost, nextTierOf, ref, stripRefs } from '../sim/statecraft';
+import { deckUpgradeOf, deckUpgradePrice, hasStatecraftOffer, nextDraftCost, nextTierOf, ref, stripRefs } from '../sim/statecraft';
 import type { Band } from '../sim/statecraftData';
 import { BAND_NUMERAL } from './deckBadges';
 import { availableTechs, researchPlan } from '../sim/tech';
@@ -215,10 +215,8 @@ interface DraftGlance {
   upgrading: Band | null;
   /** The tier a deck upgrade would open, or `null` when there is none, or one is under way. */
   nextTier: Band | null;
-  /** What that tier costs, in culture. 0 for a tier that opens at once. */
+  /** What that tier costs, in culture. 0 when there is no tier to open. */
   upgradePrice: number;
-  /** What the next draft would cost after an upgrade, or `null` when it would not change. */
-  afterReform: number | null;
   /** What Statecraft is waiting on: a charter first, else any card. */
   owed: 'card' | 'charter' | null;
 }
@@ -331,7 +329,6 @@ export function draftGlance(state: GameState, player: Player): DraftGlance {
   const next = upgrade === null ? nextTierOf(state, player) : null;
   const cost = upgrade?.cost ?? nextDraftCost(state, player);
   const pool = Math.max(0, player.culturePool);
-  const after = draftCostAfterReform(state, player);
   const charter = player.statecraft.pendingGovernment !== undefined;
   return {
     banked: Math.floor(pool),
@@ -342,7 +339,6 @@ export function draftGlance(state: GameState, player: Player): DraftGlance {
     upgrading: upgrade?.tier ?? null,
     nextTier: next,
     upgradePrice: next === null ? 0 : deckUpgradePrice(next),
-    afterReform: upgrade !== null || after === cost ? null : after,
     owed: charter ? 'charter' : statecraftOwed(player) ? 'card' : null,
   };
 }
@@ -638,15 +634,12 @@ export function draftTierWords(draft: DraftGlance): string {
 }
 
 /**
- * What a deck upgrade costs: "1.2k to open Tier III", or "240 after an upgrade" for a
- * tier that opens at once and only makes the next draft dearer. Nothing when there
- * is no tier to open.
+ * What a deck upgrade costs: "1.2k to open Tier III". Nothing when there is no tier
+ * to open.
  */
 export function reformPriceWords(draft: DraftGlance): string {
-  if (draft.nextTier !== null && draft.upgradePrice > 0) {
-    return `${figure(draft.upgradePrice)} to open Tier ${BAND_NUMERAL[draft.nextTier]}`;
-  }
-  return draft.afterReform === null ? '' : `${figure(draft.afterReform)} after an upgrade`;
+  if (draft.nextTier === null) return '';
+  return `${figure(draft.upgradePrice)} to open Tier ${BAND_NUMERAL[draft.nextTier]}`;
 }
 
 /** The draft line's title, the board's tooltip: "Statecraft: next draft in 7 turns (C)". */

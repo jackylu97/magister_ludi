@@ -2047,7 +2047,7 @@ export function foundCityAt(state: GameState, ownerId: number, tile: Tile): City
   // a town whose citizens turned (entry 14 of the register).
   if (founder) {
     payClaimedHexes(state, city, claimed);
-    const payout = windfallPayout(state, founder.id, 'found', 0, 0, { population: city.population });
+    const payout = windfallPayout(state, founder.id, 'found', 0, 0, { population: city.population, townId: city.id });
     const press = (amount: number, range: number, where: { col: number; row: number }): void => {
       for (const religion of heldReligions(state, founder.id)) {
         pressLump(state, religion, where, range, amount);

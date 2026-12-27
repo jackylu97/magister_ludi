@@ -64,7 +64,6 @@ import {
   orderDef,
   orderType,
 } from '../sim/statecraftData';
-import { deckUpgradePrice } from '../sim/statecraft';
 import { type DeckFace } from './cardLine';
 import { type InkId, type SuitFace, type SuitId, suitMarkDataUri } from './suitFace';
 
@@ -219,14 +218,10 @@ export function governmentTierNumeral(tier: number): string {
 /** What a Reform to this tier does, for its button's hover text. */
 export function reformNote(tier: Band, hasGovernment: boolean): string {
   const name = `Tier ${BAND_NUMERAL[tier]}`;
-  const paid =
-    deckUpgradePrice(tier) > 0
-      ? 'Your culture then pays for the upgrade, and it buys no Order hands until the price is met. You cannot stop an upgrade. When it is paid: '
-      : '';
   const opens = hasGovernment
     ? `choose a ${name} government with its chairs, then a Doctrine. From then on you draft ${name} Orders, at a higher price. Your present tier closes for good.`
     : `from then on you draft ${name} Orders. Your present tier closes for good.`;
-  return `Take no card from this hand. ${paid}${paid === '' ? opens.charAt(0).toUpperCase() + opens.slice(1) : opens}`;
+  return `Take no card from this hand. Your culture then pays for the upgrade, and it buys no Order hands until the price is met. You cannot stop an upgrade. When it is paid: ${opens}`;
 }
 
 /** The words at a face's foot: its deck, both of its decks, or "Generic" for a card of none. */

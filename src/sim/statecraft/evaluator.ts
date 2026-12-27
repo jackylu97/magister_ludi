@@ -11928,7 +11928,7 @@ export function windfallPayout(
       const named = facts.townId === undefined ? undefined : cityById(state, facts.townId);
       const towns =
         grant.toEveryTown !== undefined || grant.toCapital === true
-          ? grantTowns(state, playerId, grant)
+          ? grantTowns(state, playerId, grant).filter((town) => grant.otherTownsOnly !== true || town.id !== facts.townId)
           : named !== undefined && named.ownerId === playerId
             ? [named]
             : [];

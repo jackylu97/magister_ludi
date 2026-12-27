@@ -2,14 +2,14 @@
 
 The November 20 design pass defines the Orders and Doctrines below. Earlier changes are recorded in the previous revisions of this sheet.
 
-The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
+The deck has 86 private Orders, 28 shared Orders and 18 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
 | Tier 0 | 15 | 0 | 0 | 15 | 0 |
 | Tier I | 19 | 0 | 0 | 19 | 1 |
-| Tier II | 20 | 0 | 0 | 20 | 2 |
-| Tier III | 23 | 0 | 0 | 23 | 1 |
+| Tier II | 19 | 0 | 0 | 19 | 1 |
+| Tier III | 24 | 0 | 0 | 24 | 2 |
 | Tier IV | 8 | 0 | 0 | 8 | 0 |
 | Tier V | 1 | 0 | 0 | 1 | 0 |
 | All | 86 | 0 | 0 | 86 | 4 |
@@ -19,8 +19,8 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | --- | --- | --- | --- | --- |
 | Tier 0 | 1 | 7 | 7 | 0 |
 | Tier I | 2 | 9 | 7 | 1 |
-| Tier II | 1 | 9 | 9 | 1 |
-| Tier III | 2 | 11 | 7 | 3 |
+| Tier II | 0 | 9 | 9 | 1 |
+| Tier III | 3 | 11 | 7 | 3 |
 | Tier IV | 0 | 4 | 2 | 2 |
 | Tier V | 0 | 0 | 0 | 1 |
 | All | 6 | 40 | 32 | 8 |
@@ -102,7 +102,6 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | **The Common Road** | common | implemented | Your foreign routes give +3 gold, +3 science and +3 culture. | Civic |
 | **Houses of Account** | common | implemented | Gold buildings provide +2 renown. | Civic |
 | **The Tea Horse Road** | common | implemented | Your trade routes give +1 gold and +1 culture for every six hexes they travel. | Civic |
-| **Numidian Cavalry** | uncommon | implemented | Unlocks Numidian Cavalry: a Horseman with +1 strength for each luxury you hold. | Military |
 | **The Exchange** | uncommon | implemented | +5% science and culture for each empire you trade with. | Civic |
 | **Corner the Market** | uncommon | implemented | Goal: hold three copies of one luxury. Reward: +2 happiness for each different luxury you hold. | Wildcard |
 | **The Treaty Ports** | uncommon | implemented | +8% production for each empire you trade with, at most +40%. | Economic |
@@ -124,8 +123,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | Doctrine | Build | Ability |
 | --- | --- | --- |
 | **The Colleganza** | bankers | Each of your trade routes counts as a gold building of its origin town for your cards. |
-| **The Muda** | far trade | Your trade routes to other empires pay +6 science and +6 culture, and cannot be plundered. |
-| **The New Exchange** | bankers | Each of your towns may hold a second copy of each gold building. |
+| **The Muda** | far trade | Your trade routes to other empires pay +4 science and +4 culture, and cannot be plundered. |
 | **The Casa de Contratación** | goods | Your capital also gains the yields of your best improved hex of each different luxury. |
 | **The Bardi and Peruzzi** | engine | Gain science and culture equal to 15% of your gold income. |
 
@@ -141,7 +139,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | **The Strongroom** | uncommon | implemented | Goal: hold 1,500 gold. Reward: a great merchant, and culture equal to a fifth of your treasury. | Wildcard |
 | **The Chartered Metropolis** | uncommon | implemented | Towns that send three trade routes gain +50% food, production and culture. | Economic |
 | **The Scholars' Roads** | common | implemented | Your routes pay twice their science and culture. | Civic |
-| **The Latifundia** | uncommon | implemented | Improved luxury hexes pay twice their yields. | Economic |
+| **The Latifundia** | rare | implemented | Improved luxury hexes pay twice their yields. | Economic |
 | **The Stato da Mar** | uncommon | implemented | Water hexes pay twice their yields. | Economic |
 | **Commission: The Harbour League** | uncommon | implemented | Goal: hold five towns with a Harbour. Reward: water hexes gain +1 science and +1 culture. | Wildcard |
 | **The Free Ports** | common | implemented | Towns with a Harbour gain +20% production and culture. | Economic |
@@ -156,6 +154,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | **The Company of the Staple** | rare | implemented | Your great merchants may act twice. | Civic |
 | **The Grain Barges** | uncommon | implemented | Your domestic trade routes pay their destination +1 food and +1 production for every three citizens of their origin. | Economic |
 | **The Goldsmiths' Charter** | uncommon | implemented | Unlocks the Gilded Hall, a building you buy with gold. It gives +6 gold, +2 culture and +1 merchant renown a turn. | Economic |
+| **Numidian Cavalry** | uncommon | implemented | Unlocks Numidian Cavalry: a Horseman with +1 strength for each luxury you hold. | Military |
 
 ## Tier IV
 
@@ -252,6 +251,8 @@ Gold and faith purchases use the same calculation. Add the applicable buying pow
 ## Retired rows
 
 The November 24 review retired Foreign Procurement, The Wayside Inns, The Epibatai and The Monte di Pietà.
+
+The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired the Doctrine The New Exchange.
 
 The Doctrine build list of 2026-12-16 (`docs/plans/commerce-doctrines-build-2026-12-16.md`) retired three Doctrines. Each data row keeps its text and effects:
 

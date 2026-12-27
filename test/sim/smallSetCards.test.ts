@@ -132,7 +132,7 @@ describe('small set cards pay what they say', () => {
     expect(townPays(state, city, 'theGuildHalls', 'culture')).toBe(0);
   });
 
-  it('The Rialto pays +25% gold only in a town with three gold buildings', () => {
+  it('The Rialto pays +20% gold only in a town with three gold buildings', () => {
     const state = bareState();
     const city = town(state, 5, 5, 4);
     slot(state, 0, 'theRialto');
@@ -146,26 +146,26 @@ describe('small set cards pay what they say', () => {
 describe('the rule cards of the small set', () => {
   it('The Arte di Calimala counts each gold building twice for a card', () => {
     const state = bareState();
-    const city = town(state, 5, 5, 10);
+    const city = town(state, 5, 5, 12);
     addBuilding(state, city, 'market');
     refreshCityDerived(state, city);
     slot(state, 0, 'theClothTowns');
-    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(3);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(4);
     slot(state, 0, 'theArteDiCalimala');
-    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(6);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(8);
   });
 
   it('The Temple Banks counts a Shrine as a gold building, and doubles with The Arte di Calimala', () => {
     const state = bareState();
-    const city = town(state, 5, 5, 10);
+    const city = town(state, 5, 5, 12);
     addBuilding(state, city, 'market');
     addBuilding(state, city, 'shrine');
     refreshCityDerived(state, city);
     slot(state, 0, 'theClothTowns');
     slot(state, 0, 'theTempleBanks');
-    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(6);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(8);
     slot(state, 0, 'theArteDiCalimala');
-    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(12);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(16);
   });
 
   it('The Military Treatises counts a Barracks as a science building', () => {
@@ -429,28 +429,30 @@ describe('the Commerce notes of 2026-12-16', () => {
 
   it('The Builders\' Lodge doubles The Cloth Towns', () => {
     const state = bareState();
-    const city = town(state, 5, 5, 10);
+    const city = town(state, 5, 5, 12);
     addBuilding(state, city, 'market');
     refreshCityDerived(state, city);
     slot(state, 0, 'theClothTowns' as OrderId);
     const alone = foldCity(state, city);
-    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(3);
-    expect(townPays(state, city, 'theClothTowns', 'production')).toBe(3);
+    expect(townPays(state, city, 'theClothTowns', 'gold')).toBe(4);
+    expect(townPays(state, city, 'theClothTowns', 'production')).toBe(2);
     slot(state, 0, 'smallTheBuildersLodge' as OrderId);
     refreshCityDerived(state, city);
     const doubled = foldCity(state, city);
-    // The Lodge adds the card's +3 again, before the town's own percentages.
-    expect(doubled.gold - alone.gold).toBeGreaterThan(2);
-    expect(doubled.gold - alone.gold).toBeLessThan(4);
-    expect(doubled.production - alone.production).toBeGreaterThan(2);
-    expect(doubled.production - alone.production).toBeLessThan(4);
+    // The Lodge adds the card's +4 gold and +2 production again, before the town's own percentages.
+    expect(doubled.gold - alone.gold).toBeGreaterThan(3);
+    expect(doubled.gold - alone.gold).toBeLessThan(5);
+    expect(doubled.production - alone.production).toBeGreaterThan(1);
+    expect(doubled.production - alone.production).toBeLessThan(3);
   });
 
-  it('Civic Receipts is a tier 3 card that pays science and culture on a bought building', () => {
+  it('Civic Receipts is a tier 3 card that pays science and culture on every purchase', () => {
     const def = orderDef('smallCivicReceipts' as OrderId);
     expect(def.band).toBe(3);
     expect(def.effects).toHaveLength(4);
-    expect(JSON.stringify(def.effects)).toContain('0.15');
+    expect(JSON.stringify(def.effects)).toContain('0.1,');
+    // Every purchase pays, and not only a building.
+    expect(JSON.stringify(def.effects)).not.toContain('anyBuilding');
   });
 
   it('The Art Dealers counts Economic cards only', () => {
@@ -591,7 +593,7 @@ describe('the Commerce notes of 2026-12-16', () => {
     expect(granted('theThankOfferings')).toMatchObject({ faith: 8, science: 8 });
   });
 
-  it('The Bills of Exchange returns 30% of the gold paid five turns later, and The Double Entry doubles it', () => {
+  it('The Bills of Exchange returns 25% of the gold paid five turns later, and The Double Entry doubles it', () => {
     for (const doubled of [false, true]) {
       const state = bareState();
       const city = town(state, 5, 5, 4);
@@ -606,7 +608,7 @@ describe('the Commerce notes of 2026-12-16', () => {
       const due = player.duePayments!;
       expect(due).toHaveLength(1);
       expect(due[0]).toMatchObject({ turn: state.turn + 5, yield: 'gold' });
-      expect(due[0]!.amount).toBeCloseTo(price * 0.3 * (doubled ? 2 : 1), 5);
+      expect(due[0]!.amount).toBeCloseTo(price * 0.25 * (doubled ? 2 : 1), 5);
       state.turn += 4;
       payDuePayments(state);
       expect(player.duePayments).toHaveLength(1);

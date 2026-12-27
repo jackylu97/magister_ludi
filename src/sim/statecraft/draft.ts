@@ -106,8 +106,8 @@ const LAST_GOVERNMENT_TIER = GOVERNMENT_TIERS[GOVERNMENT_TIERS.length - 1] ?? 0;
  *
  * Two curves (the user, 2026-12-23, `docs/plans/draft-reform-2026-12-23.md`):
  * the price rises slowly inside a tier, and each Reform multiplies it. So a seat
- * that Reforms too early cannot afford the next hand. Tiers III and later also
- * have a price of their own (`deckUpgradePrice`).
+ * that Reforms too early cannot afford the next hand. Opening a tier also has a
+ * price of its own (`deckUpgradePrice`).
  *
  * Tier V keeps the Tier IV price, because the last Reform is the culture route
  * into the last age and brings no chairs.
@@ -1617,7 +1617,8 @@ export function nextTierOf(state: GameState, player: Player): Band | null {
 /**
  * **What opening this tier costs, in culture**, past the hand the seat gives up
  * (`METER.upgradePrice`). The user, 2026-12-26: Tiers III and later need a large
- * investment. Discounts on a draft do not lower it.
+ * investment. The user, 2026-12-27: so do Tiers I and II, by the same rule.
+ * Discounts on a draft do not lower it.
  */
 export function deckUpgradePrice(tier: Band): number {
   return METER.upgradePrice[tier] ?? 0;
@@ -1702,8 +1703,7 @@ export function reformError(state: GameState, playerId: number): string | null {
  * (`docs/plans/draft-reform-2026-12-23.md`). The interface calls this a deck
  * upgrade (the user, 2026-12-26); the code keeps the first name.
  *
- * A tier with no price opens at once. For the others the seat starts to pay
- * (`upgrading`), and the tier opens when its culture covers the price, which can
+ * The seat starts to pay the tier's price (`upgrading`), and the tier opens when its culture covers the price, which can
  * also be at once.
  *
  * Validates nothing: the rule is `reformError`'s.

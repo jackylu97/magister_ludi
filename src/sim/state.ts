@@ -856,7 +856,10 @@ import {
 // (`meter.upgradePrice`), and a seat that pays it is dealt no hand for culture
 // (the user, 2026-12-26). New field: `PlayerStatecraft.upgrading`. An earlier log
 // replays differently. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 301;
+// Version 302. Tiers I and II have a price in culture too (the user, 2026-12-27),
+// and the Tier III cards of `docs/plans/tier-three-build-2026-12-27.md` are dealt.
+// An earlier log replays differently. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 302;
 
 /**
  * One effect that expires on a city or a unit

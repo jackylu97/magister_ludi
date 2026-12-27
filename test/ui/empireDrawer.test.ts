@@ -350,23 +350,20 @@ describe('the draft meter', () => {
     expect(draftFigures(glance)).toBe(`30/${cost}`);
   });
 
-  it('names the tier and the price a Reform would move the next draft to', () => {
+  it('names the tier and the price of the next one', () => {
     const state = solo();
     const player = seatOf(state);
     player.statecraft.tier = 1;
     const glance = draftGlance(state, player);
     expect(glance.tier).toBe(1);
-    expect(glance.afterReform).toBe(draftCost(2, 0));
-    expect(tierWords(glance)).toBe('Tier I · 240 after an upgrade');
+    expect(tierWords(glance)).toBe('Tier I · 300 to open Tier II');
     // The open line prints the price on a line of its own.
-    expect(reformPriceWords(glance)).toBe('240 after an upgrade');
-    // A tier with a price of its own names that price.
+    expect(reformPriceWords(glance)).toBe('300 to open Tier II');
     player.statecraft.tier = 2;
     expect(tierWords(draftGlance(state, player))).toBe('Tier II · 1.2k to open Tier III');
     // Tier V keeps the price of a hand and has a price of its own.
     player.statecraft.tier = 4;
     const late = draftGlance(state, player);
-    expect(late.afterReform).toBeNull();
     expect(tierWords(late)).toBe('Tier IV · 12k to open Tier V');
     player.statecraft.tier = 5;
     expect(tierWords(draftGlance(state, player))).toBe('Tier V');

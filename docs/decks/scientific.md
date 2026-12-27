@@ -7,8 +7,8 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | Tier 0 | 9 | 0 | 0 | 9 | 1 |
 | Tier I | 19 | 0 | 0 | 19 | 4 |
 | Tier II | 21 | 0 | 0 | 21 | 4 |
-| Tier III | 14 | 0 | 0 | 14 | 4 |
-| Tier IV | 5 | 0 | 0 | 5 | 1 |
+| Tier III | 13 | 0 | 0 | 13 | 4 |
+| Tier IV | 6 | 0 | 0 | 6 | 1 |
 | Tier V | 1 | 0 | 0 | 1 | 0 |
 | All | 69 | 0 | 0 | 69 | 14 |
 | Shared | 24 | 0 | 0 | 24 | 3 |
@@ -20,8 +20,8 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | Tier 0 | 2 | 4 | 3 | 0 |
 | Tier I | 2 | 5 | 11 | 1 |
 | Tier II | 5 | 3 | 12 | 1 |
-| Tier III | 2 | 2 | 9 | 1 |
-| Tier IV | 1 | 3 | 1 | 0 |
+| Tier III | 2 | 2 | 8 | 1 |
+| Tier IV | 1 | 3 | 2 | 0 |
 | Tier V | 0 | 0 | 0 | 1 |
 | All | 12 | 17 | 36 | 4 |
 | Shared | 1 | 1 | 21 | 1 |
@@ -122,7 +122,6 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Directorate of Arms** | engine | While no empire you have met knows more technologies than you, your units gain +3 combat strength. |
 | **The Universitas** | great cities | Science buildings in your towns of twelve or more citizens produce twice their yields. In your smaller towns they produce half. |
 | **The Volley Fire** | elite army | Your archer line may attack twice a turn. These units lose 4 strength when defending against a melee attack. |
-| **The Mustansiriya** | institutions | You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads. |
 | **The Platonic Academy** | learned land | Your great people of every family found an Academy as their work, in place of their own. |
 
 **Orders:**
@@ -139,7 +138,6 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Lynx-Eyed Academy** | uncommon | implemented | Goal: hold three Academies. Reward: a great scholar, and Academies gain +5 science and +5 culture. | Wildcard |
 | **The Royal Academies** | rare | implemented | +5% production and culture for each empire building you hold. | Civic |
 | **The Closed Book** | rare | implemented | Opens Ciphers for you to research. With Ciphers, if you complete Alchemy before any other empire, empires that do not know Alchemy may not begin Projection for 10 turns. | Civic |
-| **The Collected Works** | rare | implemented | Your great scholars may act twice. | Civic |
 | **The Garden of Epicurus** | rare | implemented | The bonus from spare happiness has no upper limit. | Civic |
 | **The Second Seat** | rare | implemented | You may build a second copy of all empire buildings, while this is active. | Civic |
 | **The Instrument-Makers' Charter** | common | implemented | Opens Instrument-Making, which unlocks the Orrery. | Civic |
@@ -153,6 +151,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Trace Italienne** | elite army | Your towns gain +10 defence. Your units gain +4 strength inside your borders and lose 4 strength outside them. |
 | **The Court of Rudolf II** | engine | Your capital gains production equal to 10% of your empire's science. |
 | **The Two Capitals** | great cities | Your largest town besides your capital also counts as your capital for your cards. Your other towns grow 25% more slowly. |
+| **The Mustansiriya** | institutions | You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads. |
 
 **Orders:**
 
@@ -163,6 +162,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **Commission: The Sum of Knowledge** | uncommon | implemented | Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know. | Economic |
 | **The Invisible College** | rare | implemented | On draft: choose two great scholars. | Civic |
 | **The Queen of Cities** | rare | implemented | Towns of at least 15 citizens produce 50% more food and production. | Economic |
+| **The Collected Works** | rare | implemented | Your great scholars may act twice. | Civic |
 
 ## Tier V
 

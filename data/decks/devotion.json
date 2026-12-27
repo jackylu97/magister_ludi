@@ -8,7 +8,6 @@
       "flavor": "The oil was kept for the day they chose a ruler.",
       "effects": [],
       "name": "Commission: The Anointing",
-      "small": true,
       "text": "Goal: start eight rites. Reward: towns keeping a rite gain +15% science and production.",
       "rarity": "uncommon",
       "type": "wildcard",
@@ -329,7 +328,7 @@
       "name": "The Call to Prayer",
       "small": true,
       "text": "Opens Liturgy: your holy sites press your religion 6 hexes further.",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "civic",
       "band": 3,
       "charter": {
@@ -359,7 +358,6 @@
         }
       ],
       "name": "The Naming Feasts",
-      "small": true,
       "text": "Towns keeping a rite gain +1 food for each citizen.",
       "rarity": "uncommon",
       "type": "economic",
@@ -845,7 +843,6 @@
     },
     "theCathedralWorks": {
       "name": "The Cathedral Works",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1216,7 +1213,6 @@
     },
     "theChapterHouses": {
       "name": "The Chapter Houses",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1278,7 +1274,6 @@
     },
     "theConversionOfKings": {
       "name": "The Conversion of Kings",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1310,7 +1305,6 @@
     },
     "thePiousMasons": {
       "name": "The Pious Masons",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1443,7 +1437,7 @@
       ],
       "band": 3,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "economic",
       "flavor": "The bishop knocks three times on the new door, and the whole town follows the bishop in.",
       "text": "Finishing or buying a faith building grants its town food and culture equal to ten times its population.",
@@ -1478,7 +1472,7 @@
       ],
       "band": 3,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "type": "economic",
       "flavor": "The road to the shrine is lined with inns, and every inn has a singer.",
       "text": "Holy sites gain +1 production and +1 culture for each town in the world that follows your religion.",
@@ -1797,7 +1791,6 @@
     },
     "theMassBaptisms": {
       "name": "Commission: The Mass Baptisms",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -2329,15 +2322,25 @@
       "line": "none",
       "needsReligion": true,
       "flavor": "Students, travellers and the poor of the town eat from one kitchen.",
-      "text": "Your devout towns grow 25% faster.",
+      "text": "Your devout towns with three or more faith buildings demand 30% less happiness.",
       "effects": [
         {
           "kind": "rulePercent",
-          "rule": "growthSurplus",
-          "percent": 25,
+          "rule": "happinessDemand",
+          "percent": -30,
           "scope": {
-            "test": "ownersFaith",
-            "keeps": true
+            "test": "all",
+            "of": [
+              {
+                "test": "ownersFaith",
+                "keeps": true
+              },
+              {
+                "test": "buildingsOfCategory",
+                "category": "faith",
+                "atLeast": 3
+              }
+            ]
           }
         }
       ]

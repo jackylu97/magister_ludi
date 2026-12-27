@@ -3724,12 +3724,14 @@ async function boot(initial: Game | null): Promise<void> {
     const blocked = reformError(game.state, seat);
     const after = draftCostAfterReform(game.state, player);
     const now = nextDraftCost(game.state, player);
+    // Tier V keeps the price of a draft, so there is nothing to compare.
+    const prices =
+      after === now ? '' : ` Your next draft then costs ${after.toLocaleString('en-US')} culture. It costs ${now.toLocaleString('en-US')} now.`;
     return {
       reform: {
         label: `Upgrade decks to Tier ${BAND_NUMERAL[next]}`,
-        note: blocked ?? reformNote(next, governmentsAtTier(next).length > 0),
-        ...(cost > 0 ? { cost: cost.toLocaleString('en-US') } : {}),
-        ...(after === now ? {} : { price: { after: after.toLocaleString('en-US'), now: now.toLocaleString('en-US') } }),
+        note: blocked ?? `${reformNote(next, governmentsAtTier(next).length > 0)}${prices}`,
+        cost: cost.toLocaleString('en-US'),
         ...(blocked === null ? {} : { disabled: true }),
       },
     };

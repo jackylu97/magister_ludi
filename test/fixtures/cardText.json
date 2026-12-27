@@ -419,12 +419,8 @@
   ],
   "thePlantedTowns": [
    {
-    "raw": "+4 happiness in every city founded since you took this card",
-    "text": "+4 happiness in every city founded since you took this card"
-   },
-   {
-    "raw": "+1 culture in every city founded since you took this card per 3 hexes from your capital",
-    "text": "+1 culture in every city founded since you took this card per 3 hexes from your capital"
+    "raw": "the authority a city of 9 or fewer citizens costs is 0",
+    "text": "the authority a city of 9 or fewer citizens costs is 0"
    }
   ],
   "theFreeImperialCities": [
@@ -553,8 +549,8 @@
   ],
   "theMuda": [
    {
-    "raw": "+6 science, +6 culture on every trade route that ends in another empire’s city",
-    "text": "+6 science, +6 culture on every trade route that ends in another empire’s city"
+    "raw": "+4 science, +4 culture on every trade route that ends in another empire’s city",
+    "text": "+4 science, +4 culture on every trade route that ends in another empire’s city"
    },
    {
     "raw": "your trade units on routes to other empires cannot be attacked or plundered",
@@ -697,8 +693,8 @@
   ],
   "theImarets": [
    {
-    "raw": "+25% food surplus stored toward growth, in every devout city",
-    "text": "+25% food surplus stored toward growth, in every devout city"
+    "raw": "-30% happiness demanded per citizen, in every devout city with 3 or more [[building:setFaithBuildings|faith buildings]]",
+    "text": "-30% happiness demanded per citizen, in every devout city with 3 or more faith buildings"
    }
   ],
   "canossa": [
@@ -2181,8 +2177,8 @@
     "text": "Charter"
    },
    {
-    "raw": "Build [[improvement:polder|Polder]]. +3 food, +2 production. +1 food per adjacent Farm. One in each city. On a coast hex with 3 of your land hexes beside it.",
-    "text": "Build Polder. +3 food, +2 production. +1 food per adjacent Farm. One in each city. On a coast hex with 3 of your land hexes beside it."
+    "raw": "Build [[improvement:polder|Polder]]. +3 food, +2 production. +1 food per adjacent improved hex. One in each city. On a coast hex with 2 of your land hexes beside it.",
+    "text": "Build Polder. +3 food, +2 production. +1 food per adjacent improved hex. One in each city. On a coast hex with 2 of your land hexes beside it."
    }
   ],
   "aCourtOfEngineers": [

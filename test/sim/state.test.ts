@@ -712,7 +712,8 @@ describe("the research queue field", () => {
     // 299: a connected town is a town with your trading post.
     // 300: a Reform opens a tier at most one above the research age.
     // 301: Tiers III to V have a price in culture.
-    expect(SCHEMA_VERSION).toBe(301);
+    // 302: Tiers I and II have a price too, and the Tier III cards.
+    expect(SCHEMA_VERSION).toBe(302);
   });
 });
 

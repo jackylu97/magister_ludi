@@ -2,24 +2,24 @@
 
 Expansionist develops land, founds towns and builds public works. A charter opens its improvements as soon as you draft it. Each remains available throughout the game. A boon pays when drafted. A commission takes no chair. It counts toward its goal from the draft.
 
-The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Land and The Beacons appear in Tiers I and II. Each appears once in the tables below, under its first tier.
+The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Land and The Beacons appear in Tiers I and II. The Staked Claims appears in Tiers II and III. Each appears once in the tables below, under its first tier.
 
 | Tier | Implemented | Modify | Add | All | Doctrines |
 |---|---|---|---|---|---|
 | Tier 0 | 11 | 0 | 0 | 11 | none |
-| Tier I | 18 | 0 | 0 | 18 | 4 built |
-| Tier II | 23 | 0 | 0 | 23 | 5 built |
-| Tier III | 22 | 0 | 0 | 22 | 5 built |
+| Tier I | 17 | 0 | 0 | 17 | 4 built |
+| Tier II | 24 | 0 | 0 | 24 | 5 built |
+| Tier III | 22 | 0 | 0 | 22 | 4 built |
 | Tier IV | 7 | 0 | 0 | 7 | 6 built |
 | Tier V | 1 | 0 | 0 | 1 | none |
-| All | 82 | 0 | 0 | 82 | 20 built |
+| All | 82 | 0 | 0 | 82 | 19 built |
 | Shared | 23 | 0 | 0 | 23 |  |
 
 | Tier | Military | Economic | Civic | Wildcard |
 |---|---|---|---|---|
 | Tier 0 | 1 | 7 | 3 | 0 |
-| Tier I | 1 | 13 | 3 | 1 |
-| Tier II | 1 | 11 | 9 | 2 |
+| Tier I | 1 | 12 | 3 | 1 |
+| Tier II | 1 | 12 | 9 | 2 |
 | Tier III | 1 | 12 | 9 | 0 |
 | Tier IV | 0 | 3 | 2 | 2 |
 | Tier V | 0 | 0 | 0 | 1 |
@@ -67,7 +67,6 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Road Towns** | common | implemented | Connected towns gain +4 production and +1 happiness. | Economic |
 | **The Aediles** | uncommon | implemented | Gains +1 production and +1 culture each time you finish a public work. | Civic |
 | **The Land Hunger** | common | implemented | Towns build settlers 50% faster. Your gold buys 50% more settlers. | Economic |
-| **The Staked Claims** | rare | implemented | Each town you found claims every unowned hex within two hexes of it. | Economic |
 | **The Desert and the Snow** | uncommon | implemented | Workers may draw Nazca lines on flat desert (+2 faith, +2 culture, and +2 faith more for each Nazca line beside it) and raise inuksuit on tundra and snow (+1 food, +2 culture, and +1 culture more for each inuksuk beside it). | Economic |
 | **The Makers of Land** | uncommon | implemented | Gains +1 science and +1 culture for every 3 improvements you build. | Civic |
 | **The Totem Poles** | uncommon | implemented | Workers may raise one totem pole in each town, in a forest or jungle: +3 culture, and each forest or jungle hex beside it gains +1 culture and +1 production. | Economic |
@@ -91,6 +90,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
+| **The Staked Claims** | rare | implemented | Each town you found claims every unowned hex within two hexes of it. | Economic |
 | **The Watercourses** | uncommon | implemented | Irrigated farms gain +2 production. | Economic |
 | **The Highlands** | common | implemented | Mines and quarries on hills gain +2 science and +1 production. | Civic |
 | **The Coast** | common | implemented | Worked fishing boats gain +3 food and +3 culture. | Civic |
@@ -124,8 +124,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **Crop Rotation** | improvement | Worked improvements yield twice their own bonus. Worked unimproved tiles yield nothing. |
 | **The Free Imperial Cities** | tall | Your towns of ten or more citizens cost no authority. |
 | **The Builder Kings** | tall: great works | When a great engineer rushes a build, every connected town within six hexes gains the same production. |
-| **All Roads Lead to Rome** | wide: road network | Your capital gains +3% production and gold for each connected town. |
-| **The Planted Towns** | flex | Towns you found from now on supply 4 happiness and gain +1 culture for every 3 hexes from your capital. |
+| **The Planted Towns** | flex | Your towns of 9 or fewer citizens cost no authority. |
 
 **Orders**
 
@@ -135,7 +134,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Philosophers' Peaks** | common | implemented | Each town gains +4 science for every mountain in its borders, at most +12. | Civic |
 | **The Megalopolis** | rare | implemented | Each town gains +2 science and +2 production for each citizen above ten. | Civic |
 | **Seasonal Levies** | common | implemented | After a town levies a citizen, it gains +60% food for ten turns. | Economic |
-| **The Polders** | uncommon | implemented | Workers may build one polder in each town, on a coast tile beside three of your land tiles: +3 food and +2 production, and +1 food more for each farm beside it. | Economic |
+| **The Polders** | uncommon | implemented | Workers may build one polder in each town, on a coast tile beside two of your land tiles: +3 food and +2 production, and +1 food more for each improved hex beside it. | Economic |
 | **A Court of Engineers** | uncommon | implemented | Gain +50% renown, but great-person offers contain only great engineers. | Civic |
 | **Old Workings** | common | implemented | Mines, quarries and lumber mills gain +3 production. | Economic |
 | **Commission: The Freedom of the City** | common | implemented | Goal: hold three towns of 15 or more citizens. Reward: each of your towns of 15 or more citizens gains production equal to forty times its population. | Economic |
@@ -215,7 +214,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 ## Retired rows
 
-The build of 2026-12-18 (`docs/plans/expansionist-build-2026-12-18.md`) retired five Doctrines: The Highland Clans, The Censors, The Contented City, The Curator of Waters and Human Sacrifice. The same build moved Empire Without End to Tier II. The new Orders of that build are in the small set (`data/smallSet.json`), so these tables do not list them.
+The build of 2026-12-18 (`docs/plans/expansionist-build-2026-12-18.md`) retired five Doctrines: The Highland Clans, The Censors, The Contented City, The Curator of Waters and Human Sacrifice. The same build moved Empire Without End to Tier II. The new Orders of that build are in the small set (`data/smallSet.json`), so these tables do not list them. The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired the Doctrine All Roads Lead to Rome.
 
 The November 24 review retired The Tinkers' Guild, The Great Migration and The Theodosian Walls.
 

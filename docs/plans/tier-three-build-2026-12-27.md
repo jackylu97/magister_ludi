@@ -36,15 +36,9 @@ Status: triage, 2026-12-27. Nothing here is built.
 - Ids of new rows in this file are suggestions. None of them is in use.
 - Short forms: `scope: capital` means `scope: {test: "capital"}`, and `scope: populationAtMost 9` means `scope: {test: "populationAtMost", value: 9}`.
 
-## Decision for the user
+## Decision made by the user
 
-**1. The Book of Settlements does the same thing as a Tier I card.**
-
-- The Book of Settlements (Expansionist, III uncommon): "Towns you found claim every unowned hex within two hexes of them."
-- The Staked Claims (Expansionist, I rare, live today): "Each town you found claims every unowned hex within two hexes of it."
-- The game takes the larger radius, so a player who holds both gains nothing from the second card.
-- **Recommendation:** The Book of Settlements claims within **three** hexes. This is one number, `claimRadius: 3`. Three is also the largest distance at which a town may own land today (`cities.claimRadius` in `data/rules.json`).
-- Until the user answers, build the text of the spec.
+The Book of Settlements would have done the same as The Staked Claims (Expansionist, I rare: "Each town you found claims every unowned hex within two hexes of it."). The user, 2026-12-27: *"lets revert the staked claims, and just cut the book of settlements"*. The row is retired. The Staked Claims then moved to Tiers II and III. The counts in this file were made before the cut.
 
 No other card needs a new button, choice or screen. The Naffatun shoots when you attack from two hexes away and fights when you attack from beside, so the attack command does not change.
 
@@ -119,7 +113,6 @@ All of these are new rows in `data/smallSet.json`, unless the table says otherwi
 | Bread and Circuses | Expansionist, III uncommon, Civic | Citizens above twelve cost half their happiness. | `breadAndCircuses` in `smallSet.json`; edit in place | `above: 12`. |
 | The Megalopolis | Expansionist, III rare → III uncommon, Civic | Each town gains +2 science and +1 production for each citizen above twelve. | `theMegalopolis` in `expansionist.json`; new row `smallTheMegalopolis` with `replaces` | `countAbove: 12`, to science 2 and to production 1. `rarity: uncommon`. |
 | Commission: The Dodecapolis | Expansionist, III uncommon, Civic | Goal: hold ten towns. Reward: every town gains +2 food, +2 production and +3 culture. | `commissionTheDodecapolis` in `smallSet.json`; edit in place | `lasting`: food 2, production 2, culture 3. |
-| The Book of Settlements | Expansionist, III uncommon, Economic | Towns you found claim every unowned hex within two hexes of them. | `smallTheBookOfSettlements` in `smallSet.json`; edit in place | `foundingRider`, `claimRadius: 2`. The plan calls this new. `theStakedClaims` already does it. See decision 1. |
 | The Staple Towns | Expansionist, III uncommon, Economic | Connected towns gain +9% to the yield they make most of. | `theStapleTowns` in `smallSet.json`; edit in place | `percent: 9`. |
 | Commission: The Chosen Men | Dominion, III uncommon → III common, Wildcard | (same text) Goal: have three units become Elite. Reward: your Elite units gain +1 movement and ignore enemy zone of control. | `dominionTheChosenMen` in `dominion.json`; edit in place | `rarity: common`. |
 | The Castellans | Dominion, III uncommon → III common, Economic | Towns gain +4 production for each military and defensive building. | `dominionTheCastellans` in `dominion.json`; new row `smallDominionTheCastellans` with `replaces` | `amount: 4`. `rarity: common`. |

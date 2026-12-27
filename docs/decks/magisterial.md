@@ -27,7 +27,7 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
   - **(was …)** names the data row that a renamed card takes over.
 - **Type:** the last column says which chair the card fits: **Military**, **Economic**, **Civic** or **Wildcard** (`docs/plans/doctrines-governments-chairs.md`, section 4). Since batch MG1 the types are in the data. A Magisterial card fits only a chair of its own type or a Wildcard chair, except while The Mixed Constitution is seated: then every card you hold fits every chair (batch MG12). A card in a Wildcard chair still counts as its own type. The sync test checks this column for every row in the data, the shared table's included.
 - **Charters:** The Senate Charter opens the Assembly Hall when you draft it. It takes no chair.
-- **Doctrines:** 18 (five at Tier I, five at Tier II, four at Tier III and four at Tier IV), all dealt, after your comments of 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). A Doctrine is held for the whole game and takes no chair. Each tier's Doctrine table sits above its Orders, and the Build column names the theme that each is written for. `docs/plans/doctrines-build-triage.md` gives the batch that built each one. The reasons and pairs are in `docs/plans/magisterial-doctrines.md`.
+- **Doctrines:** 16 (five at Tier I, five at Tier II, two at Tier III and four at Tier IV), all dealt, after your comments of 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired The Bourgs and The Carroccio. A Doctrine is held for the whole game and takes no chair. Each tier's Doctrine table sits above its Orders, and the Build column names the theme that each is written for. `docs/plans/doctrines-build-triage.md` gives the batch that built each one. The reasons and pairs are in `docs/plans/magisterial-doctrines.md`.
 - **The old sheet** (61 cards, in the old format, last reviewed 2026-10-07) is in git history: `git show 7d4064dc:docs/decks/magisterial.md`.
 
 | Tier | Implemented | Modify | Add | All |
@@ -150,8 +150,6 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 |---|---|---|
 | **The Council of Ten** | council | You have two more Wildcard chairs. |
 | **Scutage** | engine | Orders you hold but have not seated pay half their yields. You have one fewer Wildcard chair. |
-| **The Bourgs** | landscape | Towns working a great-person work grow 50% faster. |
-| **The Carroccio** | monuments | Your units gain +1 strength for each wonder you hold, at most +8. |
 
 **Orders:**
 
@@ -160,13 +158,13 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Changing Council** | rare | implemented | Each different Order you seat while this is active adds +2 production and +2 science in your capital. Seating the same Order again adds nothing. Orders are locked for two turns. | Wildcard |
 | **The Boule** | uncommon | implemented | +3% science for each card you have seated. | Civic |
 | **The Universal Genius** | rare | implemented | Your great people may act, and then still lay their work. Each leaves one legacy. | Civic |
-| **The Masters' Domain** | uncommon | implemented | Worked great-person works give +6 food and +6 production. | Economic |
-| **Commission: The Paradise Garden** | rare | implemented | Goal: have one town work three great-person works. Reward: each great-person work gives +2 of its own yield for each other work in its town. | Wildcard |
+| **The Masters' Domain** | common | implemented | Worked great-person works give +6 food and +6 production. | Economic |
+| **Commission: The Paradise Garden** | uncommon | implemented | Goal: have one town work three great-person works. Reward: each great-person work gives +2 of its own yield for each other work in its town. | Wildcard |
 | **Magnificence** | rare | implemented | You may buy a wonder you are building with culture, one culture for each hammer it still needs. | Economic |
 | **The Wonder Commonwealth** | rare | implemented | Towns holding a wonder gain +35% production and food. | Economic |
-| **Commission: The Wonder of the Age** | uncommon | implemented | Goal: put 1,500 production into wonders. Reward: 250 culture and one more Wildcard chair. | Wildcard |
+| **Commission: The Wonder of the Age** | common | implemented | Goal: put 1,500 production into wonders. Reward: 250 culture and one more Wildcard chair. | Wildcard |
 | **Officials by Merit** | rare | implemented | Order hands deal two extra cards. You cannot reroll Order hands. | Wildcard |
-| **The Cabinet of Curiosities** | rare | implemented | On draft: gain a random card of your tier from a deck you do not hold. | Wildcard |
+| **The Cabinet of Curiosities** | common | implemented | On draft: gain a random card of your tier from a deck you do not hold. | Wildcard |
 | **The Divan** | uncommon | implemented | You have one more Economic chair and one more Military chair. | Civic |
 | **The Justices' Charter** | uncommon | implemented | Unlocks the Assize Court. Its town asks 15% less happiness. | Civic |
 

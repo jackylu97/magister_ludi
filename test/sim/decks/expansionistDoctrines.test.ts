@@ -127,7 +127,6 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theCorveeDoctrine', 2],
   ['cropRotation', 3],
   ['theBuilderKings', 3],
-  ['allRoadsLeadToRome', 3],
   ['thePlantedTowns', 3],
   ['theFreeImperialCities', 3],
   ['thePhysiocrats', 4],
@@ -138,8 +137,8 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theInwardRoads', 4],
 ];
 
-/** The rows the build of 2026-12-18 retired. Each keeps its row, for saves. */
-const RETIRED: readonly string[] = ['theHighlandClans', 'theCensors', 'theContentedCity', 'theCuratorOfWaters', 'humanSacrifice'];
+/** The rows the builds of 2026-12-18 and 2026-12-27 retired. Each keeps its row, for saves. */
+const RETIRED: readonly string[] = ['theHighlandClans', 'theCensors', 'theContentedCity', 'theCuratorOfWaters', 'humanSacrifice', 'allRoadsLeadToRome'];
 
 /**
  * The effects of the rows the build of 2026-12-18 changed, as they stood

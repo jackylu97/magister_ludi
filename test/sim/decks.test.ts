@@ -48,6 +48,7 @@ import {
   doctrineBagFor,
   chairMisfitRefusal,
   dealtBandOf,
+  deckUpgradePrice,
   nextDraftCost,
   deckPoolOf,
   describeCard,
@@ -238,6 +239,11 @@ const RETIRED_DECK_DOCTRINES: readonly DoctrineId[] = [
   'theCapitularyOfHerstal' as DoctrineId,
   'magisterialTheSteleofDeeds' as DoctrineId,
   'theBarmakids' as DoctrineId,
+  // Retired by the Tier III build of 2026-12-27.
+  'theNewExchange' as DoctrineId,
+  'allRoadsLeadToRome' as DoctrineId,
+  'theBourgs' as DoctrineId,
+  'theCarroccio' as DoctrineId,
 ];
 
 describe('the schema, as landed', () => {
@@ -1159,7 +1165,7 @@ describe('with the shelf stocked', () => {
     expect(draftExhausted(g.state, ada)).toBe(true);
     const price = nextDraftCost(g.state, ada);
     expect(applyCommand(g.state, { type: 'reform', playerId: 0 }).ok).toBe(true);
-    expect(ada.culturePool).toBe(10_000 - price);
+    expect(ada.culturePool).toBe(10_000 - price - deckUpgradePrice(1));
     expect(sc.tier).toBe(1);
     expect(sc.pendingGovernment?.tier).toBe(1);
     const next = dealTo(g.state, ada);

@@ -5,7 +5,7 @@
     "growthPercent": 10,
     "sealTurns": 5,
     "tiersAboveAge": 1,
-    "upgradePrice": [0, 0, 0, 1200, 4800, 12000]
+    "upgradePrice": [0, 75, 300, 1200, 4800, 12000]
   },
   "rarityOdds": {
     "common": 60,

@@ -432,18 +432,15 @@ export interface Offer {
    * **Reform**, printed as a deck upgrade: give up the hand and open the next tier
    * (the user, 2026-12-23 and 2026-12-26).
    *
-   * It spends the offer, as a pass does. The face prints what a draft costs now
-   * and what it will cost afterwards, because the jump is the whole risk of the
-   * choice and the player must see it before pressing. `disabled` greys it, and
+   * It spends the offer, as a pass does. The face prints the culture that the
+   * tier costs, and `note` says how the price of a draft changes afterwards. `disabled` greys it, and
    * `note` then says why.
    */
   reform?: {
     /** "Upgrade decks to Tier II". */
     label: string;
-    /** The culture the tier itself costs, or absent for a tier that opens at once. */
-    cost?: string;
-    /** What the next draft costs after the Reform and now, or absent when it stays the same. */
-    price?: { after: string; now: string };
+    /** The culture the tier itself costs. */
+    cost: string;
     /** What the Reform gives and what it ends, on hover. */
     note: string;
     disabled?: boolean;
@@ -1877,19 +1874,13 @@ export function createOfferCard(
     }
     const right = element('div', 'offer-foot-right');
     if (offer.reform !== undefined) {
-      const { cost, price } = offer.reform;
+      const { cost } = offer.reform;
       const button = answer({ ...offer.reform, figure: '' }, 'offer-answer-reform', REFORM_MARK, false, () => skip(reform));
-      if (cost !== undefined) {
-        const line = element('span', 'offer-answer-price', 'costs ');
-        line.append(element('span', 'offer-answer-num', cost), ' culture');
-        button.append(line);
-      } else if (price !== undefined) {
-        // Words in the interface face and figures in the number face, as
-        // `docs/art-pass.md` asks of every control.
-        const line = element('span', 'offer-answer-price', 'next draft ');
-        line.append(element('span', 'offer-answer-num', price.after), ', now ', element('span', 'offer-answer-num', price.now));
-        button.append(line);
-      }
+      // Words in the interface face and figures in the number face, as
+      // `docs/art-pass.md` asks of every control.
+      const line = element('span', 'offer-answer-price', 'costs ');
+      line.append(element('span', 'offer-answer-num', cost), ' culture');
+      button.append(line);
       right.append(button);
     }
     if (offer.pass !== undefined) {
