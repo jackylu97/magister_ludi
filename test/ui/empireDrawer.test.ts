@@ -200,7 +200,7 @@ describe('the red dot', () => {
     expect(empireGlance(state, 0)!.owed).toEqual(['card']);
   });
 
-  it('lights for a charter to swear, and says so before any card', () => {
+  it('lights for a government to choose, and says so before any card', () => {
     const state = solo();
     const sc = seatOf(state).statecraft;
     sc.pendingGovernment = { tier: 1, options: [] };
@@ -208,7 +208,8 @@ describe('the red dot', () => {
     sc.pendingOrder = { options: [] };
     const glance = empireGlance(state, 0)!;
     expect(glance.owed).toEqual(['charter']);
-    expect(cultureOwedWords(glance.draft)).toBe('a charter is ready to be sworn');
+    expect(cultureOwedWords(glance.draft)).toBe('a government is ready to choose');
+    expect(draftTitle(glance.draft)).toContain('government');
   });
 
   it('lights for a belief to choose, but no longer on the Faith mark', () => {

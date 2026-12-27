@@ -168,7 +168,7 @@ export function beliefOwed(player: Player | undefined): boolean {
 
 /**
  * The four things that light the banner's red dot: a card to pick (a draft or a
- * Doctrine offer), a charter to swear, a belief to choose, and a strategic
+ * Doctrine offer), a government to choose, a belief to choose, and a strategic
  * resource with no spare copy.
  */
 type OwedDecision = 'card' | 'charter' | 'belief' | 'supply';
@@ -176,7 +176,7 @@ type OwedDecision = 'card' | 'charter' | 'belief' | 'supply';
 /** Each cause, in the words the banner's accessible name uses. */
 export const OWED_WORDS: Readonly<Record<OwedDecision, string>> = {
   card: 'a card to pick',
-  charter: 'a charter to swear',
+  charter: 'a government to choose',
   belief: 'a belief to choose',
   supply: 'a strategic resource with none spare',
 };
@@ -615,7 +615,7 @@ export function tierWords(draft: DraftGlance): string {
 
 /** The draft line's red line, or `null` when nothing is owed. */
 export function cultureOwedWords(draft: DraftGlance): string | null {
-  if (draft.owed === 'charter') return 'a charter is ready to be sworn';
+  if (draft.owed === 'charter') return 'a government is ready to choose';
   if (draft.owed === 'card') return 'a card awaits';
   return null;
 }
@@ -651,7 +651,7 @@ export function reformPriceWords(draft: DraftGlance): string {
 
 /** The draft line's title, the board's tooltip: "Statecraft: next draft in 7 turns (C)". */
 export function draftTitle(draft: DraftGlance): string {
-  return `Statecraft: ${draftWords(draft)} (C)`;
+  return `Statecraft: ${cultureOwedWords(draft) ?? draftWords(draft)} (C)`;
 }
 
 /** The research rate after the star chart's figures: "+91 a turn", or nothing. */
@@ -1063,7 +1063,7 @@ export function createEmpireDrawer(options: EmpireDrawerOptions): EmpireDrawer {
     researchNext.textContent = researchNextWords(research);
     draftFill.style.width = `${(draft.fraction * 100).toFixed(1)}%`;
     const filling = draft.upgrading === null ? 'Draft' : 'Deck upgrade';
-    draftTurns.textContent = draft.turns === null ? `${filling} —` : draft.turns === 0 ? `${filling} now` : `${filling} in ${turnsLabel(draft.turns)}`;
+    draftTurns.textContent = draft.owed === 'card' ? 'Card ready' : draft.owed === 'charter' ? 'Government ready' : draft.turns === null ? `${filling} —` : draft.turns === 0 ? `${filling} now` : `${filling} in ${turnsLabel(draft.turns)}`;
     panel.setAttribute('aria-label', panelLabel(glance));
 
     // The draft line's detail, shown while the card is open.

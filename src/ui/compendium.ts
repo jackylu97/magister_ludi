@@ -1838,7 +1838,11 @@ function projectEntry(id: ProjectId): CompendiumEntry {
       eyebrow: 'city project',
       mark: { kind: 'glyph', glyph: '↻' },
       rows: [],
-      clauses: [{ text: 'It never finishes.' }, opened, { text: def.note, note: true }],
+      clauses: [
+        { text: 'Age V opens for everyone when any empire learns Alchemy or takes a Tier V Order. No beads are required.' },
+        { text: def.note },
+        { text: `Open the Abacus to fund each stage or stop funding. Each bead adds ${GREAT_WORK.pointsPercentPerBead}% to your points. Choose each stage’s boon, then defend a city for ${GREAT_WORK.projectionTurns} turns during [[concept:projection|Projection]].` },
+      ],
       flavor: null,
     };
   }
@@ -3448,6 +3452,27 @@ export function compendiumSections(): CompendiumSection[] {
   return SECTION_NAMES.map(([id, name]) => ({ id, name, entries: byId.get(id)! }));
 }
 
+// Players often search for the label on the control they just used.
+const guideTerms = new Map<string, string>();
+for (const [id, terms] of [
+  ['concept:playingOrder', ['council', 'slot', 'seat', 'chair', 'play a card', 'lock', 'seal', 'in play', 'playing an order']],
+  ['concept:statecraft', ['statecraft', 'draft', 'upgrade decks', 'government']],
+  ['intro:goal', ['victory', 'win', 'how to win', 'magnum opus', 'conquest']],
+  ['project:greatWork', ['great work', 'funding']],
+  ['concept:projection', ['projection']],
+  ['order:about', ['small decks']],
+  ['project:about', ['celebration', 'celebrations']],
+  ['concept:diplomacy', ['diplomacy', 'relations']],
+  ['town:about', ['city state', 'city-state', 'envoy', 'envoys', 'patron', 'quests']],
+  ['concept:trade', ['routes', 'caravan', 'roads']],
+] as const) {
+  for (const term of terms) guideTerms.set(term, id);
+}
+
+export function guideMatch(query: string): string | undefined {
+  return guideTerms.get(query.trim().toLowerCase());
+}
+
 /**
  * Whether one entry answers to `needle`, already trimmed and case-folded.
  *
@@ -3486,7 +3511,7 @@ export function filterSections(
   if (needle.length === 0) return sections.map((section) => ({ ...section }));
   return sections.map((section) => ({
     ...section,
-    entries: section.entries.filter((entry) => entryMatches(entry, needle)),
+    entries: section.entries.filter((entry) => entry.id === guideTerms.get(needle) || entryMatches(entry, needle)),
   }));
 }
 

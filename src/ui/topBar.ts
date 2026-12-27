@@ -488,7 +488,7 @@ interface BankFigures {
   renownSpoken: string;
   /** True while a great person is waiting to be called. */
   renownWaiting: boolean;
-  /** "2/7": beads earned, against the number that opens the Magnum Opus. */
+  /** "2/7": beads earned for the Great Work. */
   beads: string;
   beadsSpoken: string;
 }
@@ -716,7 +716,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
   }
   const beadsValue = element('span', 'topbar-figure-value', '—');
   beadsItem.append(beadsValue);
-  beadsItem.ariaDescription = 'Beads earned, against the number that opens the Magnum Opus. Click for the Abacus (V)';
+  beadsItem.ariaDescription = 'Each bead increases Great Work points. Open the Abacus (V)';
   beadsItem.setAttribute('aria-keyshortcuts', 'V');
   if (onOpenBeads) beadsItem.addEventListener('click', () => onOpenBeads());
   info.bind(beadsItem, () => beadsCard());
@@ -861,7 +861,7 @@ export function createCivYieldStrip(options: CivYieldStripOptions): CivYieldStri
     const box = element('div');
 
     const head = element('div', 'info-card-head');
-    head.append(element('span', 'info-card-name', 'The Bead Race'));
+    head.append(element('span', 'info-card-name', 'Beads'));
     head.append(
       element(
         'span',

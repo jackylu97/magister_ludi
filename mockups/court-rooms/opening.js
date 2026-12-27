@@ -109,7 +109,7 @@ function bar(leader) {
   </header>`;
 }
 
-export function setup(root, { draw, next, storage }) {
+export function setup(root, { draw, next, storage, guidance }) {
   const $ = (s) => root.querySelector(s);
   root.innerHTML = `<div class="cp-frame">
     ${bar(false)}
@@ -141,7 +141,15 @@ export function setup(root, { draw, next, storage }) {
     <div class="cp-bar cp-wood cp-foot">
       <div class="cp-modes"><button class="cp-button" data-mode="solo">Single player</button>
         <button class="cp-button" data-mode="hot">Hot-seat</button></div>
-      <label><input type="checkbox" checked> Small decks</label>
+      <label title="Fewer different cards can appear. Your hand size stays the same."><input type="checkbox" checked> Small decks</label>
+      ${guidance ? `<div class="game-guidance">
+        <label>Guidance <select aria-label="Guidance">
+          <option value="newcomer">Guide me</option>
+          <option value="civ">Just the new rules</option>
+          <option value="explore">Explore on my own</option>
+        </select></label>
+        <button type="button" class="cp-button" data-first-game title="Standard map, two rivals and normal rules. Keep your world seed.">First game setup</button>
+      </div>` : ''}
       <button class="cp-action" data-next>Choose leader →</button>
     </div>
     <dialog class="cp-box cp-wood" aria-labelledby="cp-rules-title">${dismiss}<h2 id="cp-rules-title"></h2><ul></ul></dialog>
@@ -201,6 +209,18 @@ export function setup(root, { draw, next, storage }) {
       draft.hotSeat = b.dataset.mode === 'hot';
       sync();
     };
+  if (guidance) {
+    const select = $('.game-guidance select');
+    select.onchange = () => guidance.setMode(select.value);
+    $('[data-first-game]').onclick = () => {
+      draft.size = sheets[1].id;
+      draft.seats = 3;
+      tiers.set(0);
+      select.value = 'newcomer';
+      guidance.setMode('newcomer');
+      sync();
+    };
+  }
   $('[data-minus]').onclick = () => {
     draft.seats--;
     sync();
@@ -237,6 +257,7 @@ export function setup(root, { draw, next, storage }) {
   };
   return {
     show() {
+      if (guidance) $('.game-guidance select').value = guidance.mode();
       if (fresh) {
         input.value = draft.seed;
         fresh = false;

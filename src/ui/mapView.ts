@@ -277,6 +277,7 @@ export interface MapView {
    * frozen, so `controls.ts` calls it as `renderer.pickUnitBadge?.(…)` and under
    * `?art=flat` selection is exactly the tile contract it always was.
    */
+  projectUnitBadge?(unitId: number, playerId: number): { x: number; y: number; radius: number } | null;
   pickUnitBadge?(screenX: number, screenY: number, playerId: number): number | null;
 
   /** Visible owned model under the pointer, including its sculpted silhouette. */

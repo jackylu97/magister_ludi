@@ -211,7 +211,8 @@ import { type CardImpactSubject, type CardImpactSheet, cardImpactSheet, explainC
 import { stampIsEmpty, stampReading } from './ui/cardStamp';
 import { type Offer, type OfferCard, type OfferOption, createOfferCard } from './ui/offerCard';
 import { type TriumphModal, createTriumphModal } from './ui/triumphModal';
-import { type Rect as TutorialRect, createTutorial } from './ui/tutorial';
+import { type Rect as TutorialRect } from './ui/tutorial';
+import { createFirstGameGuide } from './ui/firstGame';
 import { createPamphletOverlay, shouldShowPamphlet } from './ui/pamphlet';
 import { readMeter } from './sim/readings';
 import { type ConfirmCard, type ConfirmRequest, createConfirmCard } from './ui/confirmCard';
@@ -888,25 +889,7 @@ const lens = createPopover({
  */
 const saveStorage = openSaveStorage();
 
-/**
- * The guide (`src/ui/tutorial.ts`), built at module level for one reason: the
- * landing screen's checkbox is wired here, above `boot`, and a player who
- * unchecks it before ever pressing Start must be answered by the same object the
- * first game will ask.
- *
- * It shares the save shelf's storage handle rather than reaching for
- * `localStorage` itself — one probe, one fallback, and a private window loses
- * the tutorial's memory exactly as it loses a save's.
- */
-/**
- * Where a named piece is on screen, once there is a board to ask.
- *
- * The guide is built at module level (above), and the renderer and the game are
- * `boot`'s. This is the one thing it needs from them — the settler step rings the
- * settler itself (the user, 2026-08-30) — so it is a holder `boot` fills, in the
- * shape every other renderer-specific feature on `MapView` already has: absent
- * under the frozen 2D pipelines, and the step falls back to its element anchor.
- */
+// Setup and the board share one guide. The renderer fills these hooks on boot.
 let tutorialBoardAnchor: ((what: string) => TutorialRect | null) | null = null;
 
 /**
@@ -918,9 +901,11 @@ let tutorialBoardAnchor: ((what: string) => TutorialRect | null) | null = null;
  */
 let tutorialWaits: () => boolean = () => false;
 
-const tutorial = createTutorial({
+let tutorialBoard: Parameters<typeof createFirstGameGuide>[0]['board'] = () => null;
+const tutorial = createFirstGameGuide({
   storage: saveStorage,
-  root: document.body,
+  board: () => tutorialBoard(),
+  openEntry: id => compendium.open(id),
   boardAnchor: (what) => tutorialBoardAnchor?.(what) ?? null,
   waitFor: () => tutorialWaits(),
 });
@@ -986,8 +971,9 @@ const pamphlet = createPamphletOverlay({ storage: saveStorage, root: document.bo
  * and dismissing the pamphlet is what raises the tutorial's first card.
  */
 function beginOpening(): void {
-  if (shouldShowPamphlet(pamphlet.seen(), tutorial.enabled())) {
-    pamphlet.show(() => tutorial.begin());
+  const board = tutorialBoard();
+  if (board && realPlayers(board.state).filter(p=>p.isHuman).length === 1 && shouldShowPamphlet(pamphlet.seen(), tutorial.enabled())) {
+    pamphlet.show(() => tutorial.begin(), tutorial.mode() === 'civ');
     return;
   }
   tutorial.begin();
@@ -1139,6 +1125,7 @@ function disposeGameScreens(): void {
   agePlate = wonderPlate = opusClose = endTurnList = problemReport = null;
   notifications = toasts = tutorialBoardAnchor = null;
   tutorialWaits = () => false;
+  tutorialBoard = () => null;
   pumpNews = () => {};
   graphicsResetting = false;
   graphicsFallbackNotice = null;
@@ -1442,10 +1429,13 @@ new MutationObserver(() => {
 }).observe(compendiumOverlayEl, { attributes: true, attributeFilter: ['hidden'] });
 /* The controls card's one link out. The card closes under it, because two
    surfaces at one z-index is one of them being invisible. */
-requireElement('help-compendium').addEventListener('click', () => {
-  help.close();
-  compendium.open();
-});
+for (const id of ['help-compendium', 'help-guide']) {
+  requireElement(id).addEventListener('click', () => {
+    help.close();
+    if (id === 'help-guide') tutorial.replay();
+    else compendium.open();
+  });
+}
 
 /**
  * A surface the registry reaches through its holder, so the instance a new boot
@@ -1982,6 +1972,7 @@ let liveCourt: import('./court/live').CourtGame | undefined;
 void import('./court/live')
   .then(async ({ mountCourt, createChart }) => {
     await mountCourt({
+      guidance: tutorial,
       storage: saveStorage,
       game: () => liveCourt,
       next: () => landing.go('civ'),
@@ -3291,34 +3282,11 @@ async function boot(initial: Game | null): Promise<void> {
    * accidentally blank a panel that should still be up.
    */
   /**
-   * "There is somebody else out there" — the one tutorial note with no seam of
-   * its own.
-   *
-   * Every other trigger is a moment the interface already has (an overlay
-   * opening, a report the reducer handed back). Seeing a foreign piece for the
-   * first time is a *standing fact about the board*, so it is swept — and the
-   * sweep is gated on the note still being wanted, which is what keeps it from
-   * being a walk of every unit on every accepted command for the rest of the
-   * game. Once the note has been read the guard is false and this costs a
-   * boolean.
-   */
-  function noteEnemySighting(): void {
-    if (!tutorial.wantsTip('enemy')) return;
-    const seat = controls.localPlayerId();
-    for (const unit of game.state.units) {
-      if (unit.ownerId === seat) continue;
-      if (!isVisibleTo(game.state, seat, unit.col, unit.row)) continue;
-      tutorial.note({ kind: 'event', event: 'enemySeen' });
-      return;
-    }
-  }
-
-  /**
    * The two meter notes — taught the first time it hurts, never in advance
    * (the pamphlet ruling, 2026-09-03; the pamphlet carries the cursory
    * version). A meter in deficit is a standing fact about the empire, exactly
    * as an enemy in sight is a standing fact about the board, so it takes
-   * `noteEnemySighting`'s shape: swept on the commit funnel, gated on the note
+   * Swept on the commit funnel, gated on the note
    * still being wanted so a read note costs a boolean, and read off the
    * meters' own folds so the card cannot disagree with the chip it explains.
    */
@@ -3789,6 +3757,7 @@ async function boot(initial: Game | null): Promise<void> {
           kind: 'order',
           eyebrow: 'The Council',
           title: 'Choose an Order',
+          note: tutorial.firstHand() ? 'Select a card, then choose Take. Upgrading your decks costs this hand.' : undefined,
           options,
           back: () => offerBackNode('sun'),
           widening: wideningLines('order'),
@@ -3803,7 +3772,9 @@ async function boot(initial: Game | null): Promise<void> {
           // pick used to re-deal the same card forever with no word said — the
           // one reachable case being a seat that Shift-ended its turn with the
           // draft still up, which the reducer refuses until the next turn.
+          const chosen = offer.options[index];
           const result = send({ type: 'chooseOrder', playerId: seat, optionIndex: index });
+          if (result.ok && chosen) tutorial.took(chosen);
           if (!result.ok) controls.guide(`☞ ${result.error}`);
           statecraft?.refresh();
           // A pick can uncover the next thing owed — a banked charter dealt on
@@ -3832,7 +3803,7 @@ async function boot(initial: Game | null): Promise<void> {
           kind: 'doctrine',
           eyebrow: 'Doctrine draft',
           title: 'Choose a doctrine',
-          note: 'A Doctrine lasts for the rest of the game and needs no Council chair.',
+          note: 'A Doctrine is permanent and needs no chair. Pass to give up this offer.',
           takeVerb: 'Adopt',
           back: () => offerBackNode('crown'),
           weight: 'heavy',
@@ -3894,8 +3865,8 @@ async function boot(initial: Game | null): Promise<void> {
       offerCard.show(
         {
           kind: 'government',
-          eyebrow: `Tier ${BAND_NUMERAL[offer.tier as Band]} · a charter is ready`,
-          title: 'Swear a government',
+          eyebrow: `Tier ${BAND_NUMERAL[offer.tier as Band]} · Government`,
+          title: 'Choose a government',
           // The consequences, said before the choice rather than discovered
           // after it. This is the one irreversible pick in the game. One short
           // line at the foot, beside the button, as frame 7 draws it.
@@ -3904,9 +3875,9 @@ async function boot(initial: Game | null): Promise<void> {
             'The rest move to free chairs, or go back to your collection. ' +
             'Every seal lifts, and then you are offered Doctrines of this tier.',
           weight: 'heavy',
-          // The government's banners lie on the crown's back, and the choice is sworn.
+          // The government's banners lie on the crown's back, and the player adopts one.
           back: () => offerBackNode('crown'),
-          takeVerb: 'Swear',
+          takeVerb: 'Adopt',
           ...governmentHand,
           options: offer.options.map((id) => ({
             ...governmentPrint(id, chairLayoutUnder(game.state, seat, id)),
@@ -4217,6 +4188,7 @@ async function boot(initial: Game | null): Promise<void> {
         kind: 'greatPerson',
         eyebrow: 'Great People',
         title: 'Who will serve you?',
+        note: tutorial.hint('greatPerson','Compare the act and the lasting work. You keep the legacy either way.'),
         takeVerb: 'Recruit',
         back: () => offerBackNode('laurel'),
         widening: wideningLines('greatPerson'),
@@ -4667,7 +4639,7 @@ async function boot(initial: Game | null): Promise<void> {
         const {byId,onId}=result.warDeclared;
         warDispatch?.enqueue({byId,onId,turn:game.state.turn,name:seatName(game.state,byId),people:seatPeople(game.state,byId)});
       }
-      if (result.beads && result.beads.length > 0) {
+      if (result.beads?.some(award => award.playerId === controls.localPlayerId())) {
         tutorial.note({ kind: 'event', event: 'bead' });
       }
       if (result.beadAgeOpened !== undefined) {
@@ -4677,7 +4649,6 @@ async function boot(initial: Game | null): Promise<void> {
         tutorial.note({ kind: 'event', event: 'starved' });
       }
       diplomacy?.refresh();
-      noteEnemySighting();
       noteMeterPain();
     },
     /**
@@ -6201,6 +6172,7 @@ async function boot(initial: Game | null): Promise<void> {
    * sheets, the Opus close and the standings. An offer card is not on the list:
    * its note explains that very card.
    */
+  tutorialBoard = () => ({ state:game.state, seat:controls.localPlayerId(), selected:controls.selectedUnit()?.type ?? null });
   tutorialWaits = () =>
     endTurnWorking ||
     controls.handOverPending() ||
@@ -6243,12 +6215,23 @@ async function boot(initial: Game | null): Promise<void> {
           mine[0])
         : mine.find((unit) => unit.type === what);
     if (piece === undefined) return null;
+    const garrison = document.querySelector<HTMLElement>(`.city-banner-piece[data-piece="${piece.id}"]`);
+    if (garrison?.getClientRects().length) return garrison.getBoundingClientRect();
+    // Projections start at the map's top edge below the HUD. The guide
+    // and the garrison's DOM rect use the window as their origin.
+    const mapRect = viewportEl.getBoundingClientRect();
+    const badge = renderer.projectUnitBadge?.(piece.id, seat);
+    if (badge) {
+      const radius = Math.max(badge.radius, 11);
+      if (badge.x < 0 || badge.y < 0 || badge.x > mapRect.width || badge.y > mapRect.height) return null;
+      return { left: mapRect.left + badge.x - radius, top: mapRect.top + badge.y - radius, width: radius * 2, height: radius * 2 };
+    }
     const point = project.call(renderer, piece.col, piece.row);
     if (point === null || !point.onScreen) return null;
     const radius = 34;
     return {
-      left: point.x - radius,
-      top: point.y - radius - 22,
+      left: mapRect.left + point.x - radius,
+      top: mapRect.top + point.y - radius - 22,
       width: radius * 2,
       height: radius * 2,
     };
@@ -6257,8 +6240,7 @@ async function boot(initial: Game | null): Promise<void> {
   renderer.setFrameListener?.(() => {
     // The guide's ring, when it is hung on a *piece* rather than on a control:
     // a hex's screen position is a function of the camera, so it rides the same
-    // beat every other board-anchored DOM element does. It measures nothing and
-    // does nothing at all while no ring is up.
+    // beat as the banners. No measurements are needed while the ring is off.
     tutorial.reposition();
     banners.reposition();
     damageNumbers.reposition();
@@ -6407,6 +6389,7 @@ async function boot(initial: Game | null): Promise<void> {
     skipBlocker: () => controls.skipBlocker(),
     onSkip: () => {
       controls.skipUnit();
+      tutorial.note({kind:'event',event:'skipUnit'});
       updatePanel(null, renderer.getHover());
     },
     isUnitSkipped: () => controls.isUnitSkipped(),
@@ -6654,10 +6637,7 @@ async function boot(initial: Game | null): Promise<void> {
     openSaves();
   }, { signal });
 
-  // The guide, from the top: the sequence *and* every one-time note, because a
-  // player asking for it again is almost always showing the game to somebody
-  // else. It also switches the guide back on, so the checkbox on the landing
-  // agrees with what is on screen the next time that screen is up.
+  // Opening the library leaves the current preferences and lesson history intact.
   menuTutorialButton.addEventListener('click', () => {
     menu.close();
     tutorial.replay();

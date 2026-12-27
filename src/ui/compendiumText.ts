@@ -59,22 +59,23 @@ export const INTRO_ENTRIES: readonly CompendiumEntry[] = [
     'start here',
     '❧',
     [
-      'This is a turn-based strategy game. You lead a civilisation from a single settler to an empire of many cities. The map is made of hexagonal tiles ("hexes"); you build cities on them, move units across them, and improve them to produce more. Each turn you give orders, and then the game advances one turn for everyone at once.',
-      'Your first turn: select your settler and press the Found City button. The city appears, and the hexes around it become yours. Then select your warrior and right-click a hex to move it — walk it around to see what is nearby. Select your city to open its screen and choose what it builds first; a warrior or a scout for exploring, or a worker to improve your land, are good early choices. When you have nothing else to do, press End Turn.',
-      'Over the following turns you will: build more settlers and found more cities; research technologies, which unlock new units and buildings; build workers and use them to put farms, mines and other improvements on your hexes; collect cards that give your empire bonuses; and defend against barbarians, who roam the unexplored parts of the map.',
-      'Details: all players take their turns simultaneously — nothing resolves until everyone has pressed End Turn. Right-click moves the selected unit; a unit ordered further than it can go this turn keeps walking next turn on its own. The "?" button lists every control. Every number in this Compendium is read live from the game\'s data, so it is always current.',
+      'Select your Settler and choose Found City. In the city, choose a first build. A Worker can improve your tiles. Leave the city and choose research.',
+      'Select a unit and right-click a tile to move. On a trackpad you can press M and click instead. The button at the bottom right takes you to the next action. When it reads End Turn, press it to advance.',
+      'Culture earns cards. When you take your first Order, see [[concept:playingOrder|Playing an Order]]. To review the opening, use the [[intro:pamphlet|illustrated guide]].',
+      'See [[intro:goal|How to win]] for the Great Work and conquest.',
     ],
   ),
   written(
     'intro',
     'goal',
-    'The goal',
-    'how the game is won',
+    'How to win',
+    'the Great Work or conquest',
     '✶',
     [
-      'There are two ways to win. The first is the Bead Race: earn enough beads, then build the Magnum Opus. The empire that finishes the Magnum Opus wins. The second is conquest: you win if yours is the last empire left. An empire falls when it loses its last city, and its units become barbarians.',
-      'Most of the game is about building a strong empire: more cities, bigger cities, better technology, more culture, wonders and great people. A strong empire can defend itself, earn beads and take cities from others.',
-      'Details: beads are shown on the Abacus screen. A full rod of beads does not win the game. It lets you begin the Magnum Opus, and finishing that wins, however many beads any other empire holds. Barbarians are not an empire, so you do not have to clear the map of them. A game with only one player never declares a winner.',
+      'Win by completing [[concept:projection|Projection]] or by being the last empire in the game. Score ranks the empires. The highest score alone does not win.',
+      'The [[project:greatWork|Great Work]] opens for everyone when any empire learns Alchemy or takes a Tier V Order. You can begin with no beads. Each [[bead:about|bead]] increases the points you earn.',
+      'Open the Abacus and select the Great Work. Fund each stage, choose its boon and defend the city you choose for Projection until the deadline.',
+      'For conquest, take the last city of each rival empire. You do not need to defeat the barbarians. A game that started with only one empire has no winner.',
     ],
   ),
   written(
@@ -107,6 +108,22 @@ export const INTRO_ENTRIES: readonly CompendiumEntry[] = [
 // --- the Concepts ---------------------------------------------------------------
 
 export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
+  written('concept', 'playingOrder', 'Playing an Order', 'from your hand to Council', '❧', [
+    'Taking a card adds it to your collection. Open Statecraft to see Council. Select the Order, then a chair of its type or a Wildcard chair. You can also drag the card.',
+    'Confirm applies your changes. Closing Council also applies a valid arrangement. Use Revert before leaving to discard it. The seal shows how long a new Order must stay.',
+    'For example, The Palace School gives your capital science and culture while seated. Check the research and draft estimates after you confirm. In play lists active effects.',
+    'A [[concept:scaler|Scaler]] grows while seated. A [[concept:commission|Commission]], [[concept:charter|Charter]] or [[concept:boon|Boon]] needs no chair. See [[concept:statecraft|Statecraft]] for upgrades and governments.',
+  ]),
+  written('concept', 'projection', 'Projection', 'the final defence', '✶', [
+    'After you finish the [[project:greatWork|Great Work]] stages and choose each boon, open the Abacus and choose a city you own to defend. Starting Projection ends all your friendships.',
+    'Hold that city until the turn shown on the Abacus to win. If it changes hands, the countdown stops, even if you immediately take it back. You keep your stages and can begin a new Projection.',
+    'If a rival begins Projection, check the Abacus for their city and deadline. Capturing that city in time stops their attempt. See [[intro:goal|How to win]].',
+  ]),
+  written('concept', 'diplomacy', 'Diplomacy and relations', 'empires and independent towns', '⚑', [
+    'Open Diplomacy and select a leader in Relations to see their ties to the empires you know. To propose an agreement, choose the leader under Trade.',
+    'For example, if two empires are friends, their units may cross each other’s borders. See [[concept:friendship|Friendship and alliances]] for terms and renewal.',
+    'Choose [[town:about|Independent towns]] for quests, envoys and patrons. To hire a caravan instead, open [[concept:trade|Routes]] on the map.',
+  ]),
   written(
     'concept',
     'yields',
@@ -335,9 +352,9 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
     'pacts between two empires',
     '⚭',
     [
-      'Two empires at peace can agree to be friends. Friends cannot declare war on each other, and each may cross the borders of the other. Open Foreign courts, choose an empire, and press Friendship and alliances.',
+      'Two empires at peace can agree to be friends. Friends cannot declare war on each other, and each may cross the borders of the other. Open Diplomacy, choose an empire under Trade and select Declare friendship. Once eligible, select View alliances. Use Manage alliance to review an agreement.',
       'A friendship runs for a fixed term and then renews by itself. Either side can give notice, and the friendship then ends when the term is over. Until then the notice can be taken back.',
-      'Two empires that have been friends for some turns can agree to one alliance. There are five types: trade, learning, culture, faith and defence. You can hold one of each type, each with a different empire. The card in Foreign courts shows what an alliance would pay both sides today.',
+      'Two empires that have been friends for some turns can agree to one alliance. There are five types: trade, learning, culture, faith and defence. You can hold one of each type, each with a different empire. The card in Diplomacy shows what an alliance would pay both sides today.',
       'A defence alliance answers an attack only. If another empire declares war on your ally, you are at war with it too. You stay out if your ally starts the war, or if you are friends with the attacker or have a truce with it. You also see what your ally sees.',
       'An empire that begins the Projection loses all its friendships at once.',
     ],
@@ -349,9 +366,9 @@ export const CONCEPT_ENTRIES: readonly CompendiumEntry[] = [
     'traders, routes, city connections',
     '⇄',
     [
-      'A trade route pays a city every turn and builds a road. Once you have researched [[tech:currency|Currency]], you can hire trade routes with gold on the Trade screen.',
-      'Hire: choose two of your cities, or a city of yours and a city of another empire, and pay. A caravan appears in the origin city and sets out at once. A caravan is a [[unit:trader|Trader]], which is its own kind of unit: it has a slot of its own on a hex.',
-      'Pay: a route pays the city it goes to. The buildings in the city it came from set how much, so send routes from your best city. The [[trade:about|Trade]] shelf gives the figures.',
+      'Once you have researched [[tech:currency|Currency]], you can hire trade routes with gold on the Trade screen. Open it with Routes. Land routes lay roads. Sea routes do not.',
+      'Choose a home town and a destination. You can also trade with an independent town or a foreign empire. The caravan appears in the origin city and travels on its own. A [[unit:trader|Trader]] is its own kind of unit.',
+      'Compare You and They in the preview to see what each side earns. Check the travel time and hiring cost before sending.',
       'Slots: each route needs a free slot. A [[building:market|Market]], a [[building:lighthouse|Lighthouse]] and a [[building:caravanserai|Caravanserai]] give slots, and their entries give how many. With no free slot, the Trade screen reads "Not enough trade route capacity".',
       'An empire you trade with: a route of yours reaches it, or you hold an active deal with it. Cards that use this count include each empire once, even if you have several routes and deals with it.',
       'Price: each route you have running raises the price of the next.',

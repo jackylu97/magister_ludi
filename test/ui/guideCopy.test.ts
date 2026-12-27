@@ -171,7 +171,6 @@ function renderedCopy(): { where: string; text: string }[] {
   }
   for (const page of PAMPHLET_PAGES) {
     const words = [page.title, ...page.lines.map((line) => stripRefs(line))];
-    if (page.panel !== undefined) words.push(page.panel.caption);
     out.push({ where: `pamphlet ${page.id}`, text: words.join(' ') });
   }
   const pamphlet = pamphletEntry();

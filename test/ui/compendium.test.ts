@@ -541,10 +541,8 @@ describe('the pamphlet page', () => {
   it('lands a deep link and answers a search over its prose', () => {
     const landing = compendiumShow(BOOK, '', PAMPHLET_ENTRY_ID);
     expect(landing).toEqual({ openSection: 'intro', marked: PAMPHLET_ENTRY_ID, clearSearch: false });
-    // "balks" appears only on the pamphlet's End Turn page; a reader typing
-    // it is looking for the sentence, and `entry.written` is what widens the
-    // search to it.
-    const hits = filterSections(BOOK, 'balks').flatMap((section) => section.entries);
+    // The introduction is searchable by the movement instruction in its caption.
+    const hits = filterSections(BOOK, 'right-click').flatMap((section) => section.entries);
     expect(hits.map((entry) => entry.id)).toContain(PAMPHLET_ENTRY_ID);
   });
 

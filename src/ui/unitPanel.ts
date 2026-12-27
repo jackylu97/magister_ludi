@@ -1495,6 +1495,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       }
       button.append(label);
       if (action.note) button.append(element('span', 'unit-action-note', action.note));
+      if (action.key) button.dataset.shortcut = action.key;
       if (action.key) button.append(element('kbd', 'unit-action-key', action.key));
       // Keep disabled reasons and live instructions in the same floating label.
       if (action.blocked !== null) {

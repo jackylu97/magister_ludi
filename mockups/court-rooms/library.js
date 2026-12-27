@@ -1,4 +1,4 @@
-import { compendiumGroups, compendiumSections, DEFAULT_ENTRY, filterSections } from '../../src/ui/compendium';
+import { compendiumGroups, compendiumSections, DEFAULT_ENTRY, filterSections, guideMatch } from '../../src/ui/compendium';
 import { splitDescriptor } from '../../src/ui/keywords';
 import { yieldTextNodes } from '../../src/ui/yieldMark';
 import { renderPamphletBody } from '../../src/ui/pamphlet';
@@ -119,10 +119,13 @@ function searchResults(sections, term) {
   const results = filterSections(sections, term);
   const title = term.toLowerCase();
   const exact = results.flatMap((s) => s.entries.filter((entry) => entry.name.toLowerCase() === title));
-  if (!exact.length) return results;
+  const guide = guideMatch(term);
+  const related = results.flatMap((s) => s.entries.filter((entry) => entry.id === guide && !exact.includes(entry)));
+  if (!exact.length && !related.length) return results;
   return [
-    { name: 'Exact title', entries: exact },
-    ...results.map((s) => ({ name: s.name, entries: s.entries.filter((entry) => !exact.includes(entry)) })),
+    ...(exact.length ? [{ name: 'Exact title', entries: exact }] : []),
+    ...(related.length ? [{ name: 'Guide', entries: related }] : []),
+    ...results.map((s) => ({ name: s.name, entries: s.entries.filter((entry) => !exact.includes(entry) && !related.includes(entry)) })),
   ];
 }
 

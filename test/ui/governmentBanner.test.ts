@@ -171,7 +171,8 @@ describe('the government offer keeps its behaviour', () => {
 
   it('stacks the government banners on the crown’s back and sends the same command', () => {
     expect(OFFER).toContain("back: () => offerBackNode('crown'),");
-    expect(OFFER).toContain("takeVerb: 'Swear',");
+    expect(OFFER).toContain("title: 'Choose a government',");
+    expect(OFFER).toContain("takeVerb: 'Adopt',");
     expect(OFFER).toContain("kind: 'government',");
     expect(OFFER).toContain('...governmentHand,');
     expect(OFFER).toContain('...governmentPrint(id, chairLayoutUnder(game.state, seat, id)),');
