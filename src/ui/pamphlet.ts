@@ -1,13 +1,12 @@
-import { GREAT_WORK } from '../sim/greatWorkData';
 /** The opening and the Compendium share one illustrated guide. */
 import type { CompendiumEntry } from './compendium';
 import { setDescriptorText } from './keywords';
 import type { TutorialStorage } from './tutorial';
-import { lessonPicture } from './guideScenes';
+import { lessonPictures } from './guideScenes';
 import './firstGame.css';
 
 interface PamphletPage {
-  id: string;
+  id: keyof typeof lessonPictures;
   title: string;
   lines: readonly string[];
 }
@@ -15,7 +14,7 @@ interface PamphletPage {
 export const PAMPHLET_PAGES: readonly PamphletPage[] = [
   {
     id: 'move', title: 'Found a city and explore',
-    lines: ['Select your [[unit:settler|Settler]], choose Found City and give the city a build.',
+    lines: ['Select your [[unit:settler|Settler]], choose Found City and pick your first build.',
       'Select a unit and right-click to move, or press M and click.'],
   },
   {
@@ -24,9 +23,9 @@ export const PAMPHLET_PAGES: readonly PamphletPage[] = [
       'In Council, select your [[concept:playingOrder|Order]], choose a matching chair and confirm.'],
   },
   {
-    id: 'winning', title: 'Two ways to win',
-    lines: ['Complete the [[project:greatWork|Great Work]] and defend its city through [[concept:projection|Projection]], or be the last empire standing.',
-      'Track your beads on the Abacus to see how they speed up the Great Work.'],
+    id: 'winning', title: 'How to win',
+    lines: ['Complete [[wager:about|wagers]] to earn [[bead:about|beads]] that speed up the [[project:greatWork|Great Work]] in the final age.',
+      'To win, finish the Great Work and defend its city through [[concept:projection|Projection]].'],
   },
 ];
 
@@ -44,8 +43,8 @@ export function pamphletEntry(): CompendiumEntry {
   return {
     id: PAMPHLET_ENTRY_ID,
     section: 'intro',
-    name: 'The Pamphlet',
-    eyebrow: 'the illustrated guide',
+    name: 'First steps',
+    eyebrow: 'Your first city, cards and victory',
     mark: { kind: 'glyph', glyph: '❦' },
     rows: [],
     clauses: PAMPHLET_PAGES.flatMap((page) => page.lines.map((text) => ({ text }))),
@@ -96,7 +95,11 @@ export function renderPamphletBody(root: HTMLElement, start = 0, play?: () => vo
   function show(index: number): void {
     current = index;
     const page = pages[index];
-    content.innerHTML = lessonPicture(page.id, GREAT_WORK.pointsPercentPerBead);
+    const picture = doc.createElement('img');
+    picture.className = 'guide-picture';
+    picture.src = lessonPictures[page.id].src;
+    picture.alt = lessonPictures[page.id].alt;
+    content.replaceChildren(picture);
     const title = doc.createElement('h3');
     title.textContent = page.title;
     content.append(title);
@@ -215,9 +218,14 @@ export function createPamphletOverlay({storage, root}: PamphletOverlayOptions): 
     seen: () => readPamphletSeen(storage),
     show(onDone, cardsOnly = false) {
       done = onDone;
-      dialog.innerHTML = '<button class="fb-play" type="button">Skip introduction ×</button>';
-      dialog.querySelector('button')!.onclick = dismiss;
+      dialog.replaceChildren();
       renderPamphletBody(dialog, cardsOnly ? 1 : 0, dismiss);
+      const skip = document.createElement('button');
+      skip.className = 'fb-play';
+      skip.type = 'button';
+      skip.textContent = 'Skip introduction';
+      skip.onclick = dismiss;
+      dialog.querySelector('.fb-actions')!.prepend(skip);
       root.append(dialog);
       dialog.showModal();
       dialog.querySelector<HTMLButtonElement>('.fb-next')?.focus();

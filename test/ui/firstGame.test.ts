@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ORDER_IDS, SMALL_SET_ORDER_IDS, isBoon, isCharter, orderDef } from '../../src/sim/statecraftData';
 import { compendiumSections, guideMatch } from '../../src/ui/compendium';
-import { cardLesson, openingCue, references, topics, type Opening } from '../../src/ui/firstGame';
-import { lessonPicture } from '../../src/ui/guideScenes';
+import { cardLesson, draftReminder, openingCue, references, type Opening } from '../../src/ui/firstGame';
+import { lessonPictures } from '../../src/ui/guideScenes';
 
 const start: Opening = {
   hasSettler: true, selected: null, hasCity: false, queued: false, researched: false,
@@ -33,6 +33,22 @@ describe('guidance on the first turn', () => {
     expect(cue({...city,researched:true,moved:true})).toBe('jobs');
   });
 
+  it('marks clickable choices separately from the queue and the draft estimate', () => {
+    const build = openingCue({...start, city:true});
+    expect(build?.text).toMatch(/Scout.*Warrior/);
+    expect(build?.choices).toBe('build');
+    const leave = openingCue({...start, city:true, queued:true});
+    expect(leave?.observe).toContain('city-prod');
+    expect(leave?.target).toContain('.city-leave');
+    const tech = openingCue({...start, chart:true});
+    expect(tech?.target).toContain('.tech-node');
+    expect(tech?.target).not.toContain('hint');
+    expect(draftReminder(1,3).text).toContain('1 turn,');
+    expect(draftReminder(6,4).text).toMatch(/6 turns.*4 cards/);
+    expect(draftReminder(null,3).text).not.toMatch(/null|turns/);
+    expect(draftReminder(6,3).target).toBeUndefined();
+  });
+
   it('distinguishes every kind of reward in both deck sizes', () => {
     const kinds = new Set<string>();
     for (const id of [...ORDER_IDS,...SMALL_SET_ORDER_IDS]) {
@@ -45,9 +61,9 @@ describe('guidance on the first turn', () => {
     expect([...kinds].sort()).toEqual(['boon','charter','commission','seat']);
   });
 
-  it('links every library topic and common search phrase to a published entry', () => {
+  it('links every hint and common search phrase to a published entry', () => {
     const ids = new Set(compendiumSections().flatMap(s => s.entries.map(e => e.id)));
-    for (const id of [...topics.map(row => row[1]),...Object.values(references)]) expect(ids.has(id),id).toBe(true);
+    for (const id of Object.values(references)) expect(ids.has(id),id).toBe(true);
     for (const term of [' Council ', 'victory','Projection', 'government', 'envoys', 'roads','celebration']) {
       expect(ids.has(guideMatch(term) ?? ''),term).toBe(true);
     }
@@ -55,10 +71,13 @@ describe('guidance on the first turn', () => {
     expect(guideMatch('no such phrase')).toBeUndefined();
   });
 
-  it('renders distinct illustrations and takes the per-bead effect from the game', () => {
-    expect(lessonPicture('move',7)).toContain('lesson-walk');
-    expect(lessonPicture('orders',7)).toContain('lesson-seat');
-    expect(lessonPicture('winning',7)).toContain('+7% per bead');
-    expect(lessonPicture('winning',9)).toContain('+9% per bead');
+  it('uses three real screenshots with descriptions in both presentations', () => {
+    const files = Object.keys(import.meta.glob('../../public/pamphlet/first-*.jpg', { query: '?url' }));
+    const pictures = Object.values(lessonPictures);
+    expect(new Set(pictures.map(pic => pic.src)).size).toBe(3);
+    for (const { src, alt } of pictures) {
+      expect(alt.length).toBeGreaterThan(20);
+      expect(files).toContain('../../public' + src);
+    }
   });
 });

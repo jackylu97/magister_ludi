@@ -62,24 +62,18 @@ function vellum(side) {
 
 function pages(g, side, single) {
   const ink = new T.MeshBasicMaterial({ map: vellum(side), side: T.DoubleSide });
-  // Each successive signature draws inward at the outside edge. Raise the
-  // paper nearest the stitching, with a broader roll down to the corner.
+  // The printed headings and rules are straight. Keep the leaves parallel
+  // to them, with just the stepped edges to show the depth of the volume.
   const edges = ['#a86131', '#fee2a2', '#d29a5e', '#f1bc78', '#ba7841', '#fbe3a4', '#d4a566', '#ffeda9'];
   for (let i = 0; i <= edges.length; i++) {
     const t = i / edges.length;
-    const mesh = new T.PlaneGeometry(1, 1, 64, 1);
+    const mesh = new T.PlaneGeometry(1, 1);
     const { position, uv } = mesh.attributes;
     for (let j = 0; j < position.count; j++) {
       const u = uv.getX(j),
         y = uv.getY(j) * 2 - 1;
       const x = single ? 10 * u - 5 : side * 5 * u;
-      const rise = 0.46 * (1 - Math.exp(-u * 13)) + 0.12 * Math.sin(Math.PI * u) - 0.25 * u * u;
-      position.setXYZ(
-        j,
-        x * (1 - 0.016 * y + 0.024 * (1 - t)),
-        3.117 * y - 0.114 + t * (0.037 + 0.15 * rise),
-        -0.265 + 0.25 * t + (0.48 + 0.52 * t) * rise,
-      );
+      position.setXYZ(j, x * (1 + 0.024 * (1 - t)), 3.117 * y - 0.114 + 0.072 * t, -0.265 + 0.46 * t);
     }
     mesh.computeVertexNormals();
     const leaf = shape(g, mesh, edges[i] ?? ink, 0, 0, 0, 'FLAT');

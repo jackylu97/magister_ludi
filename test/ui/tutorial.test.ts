@@ -864,9 +864,9 @@ describe('the pamphlet', () => {
     }
   });
 
-  it('covers movement, playing cards and both victories in three scenes', () => {
+  it('covers movement, playing cards and the route from wagers to victory in three scenes', () => {
     const all = PAMPHLET_PAGES.flatMap(page => page.lines.map(text => stripRefs(text))).join(' ');
-    for (const term of ['right-click','press M','Statecraft','chair','confirm','Projection','last empire','Abacus']) {
+    for (const term of ['right-click','press M','Statecraft','chair','confirm','wagers','beads','Great Work','Projection']) {
       expect(all).toContain(term);
     }
     expect(all.split(/\s+/).length).toBeLessThan(90);
@@ -968,11 +968,13 @@ describe('the pamphlet', () => {
     // Escape is a dismissal too — same path, same memory, same hand-over.
     expect(text).toMatch(/dialog\.oncancel.*dismiss\(\);/);
     expect(text).toContain('setDescriptorText(line, text, { linked: !play })');
-    expect(text).toContain('lessonPicture(page.id, GREAT_WORK.pointsPercentPerBead)');
+    expect(text).toContain('picture.src = lessonPictures[page.id].src');
   });
 
-  it('links to the introduction from the in-game guide', () => {
-    expect(source('ui/firstGame.ts')).toContain("'intro:pamphlet'");
+  it('keeps a single reference book alongside the replayable introduction', () => {
+    expect(source('ui/firstGame.ts')).not.toContain('guide-library');
+    expect(source('main.ts')).not.toContain('help-guide');
+    expect(source('main.ts')).toContain("requireElement('help-compendium')");
     expect(PAMPHLET_ENTRY_ID).toBe('intro:pamphlet');
   });
 });

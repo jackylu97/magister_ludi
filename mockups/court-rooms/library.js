@@ -375,7 +375,15 @@ export function compendium(root, { play, liveEntry }) {
               : clause.deferred || clause.note
                 ? 'note'
                 : '';
-        prose.append(words(el(entry.written ? 'p' : 'li', cls), clause.text));
+        // Several reference shelves already start each section with a short
+        // label. Lift it into a heading without changing the indexed wording.
+        const prefix = entry.written && prose.childElementCount && !clause.heading
+          ? clause.text.match(/^([A-Z][a-zA-Z ]{1,32}): (.+)$/)
+          : null;
+        const heading = clause.heading ?? prefix?.[1];
+        if (heading) prose.append(el('h4', '', heading));
+        const body = prefix ? prefix[2][0].toUpperCase() + prefix[2].slice(1) : clause.text;
+        prose.append(words(el(entry.written ? 'p' : 'li', cls), body));
       }
       article.append(prose);
       if (entry.written && entry.clauses.length > 1 && prose.textContent.length > 580) {

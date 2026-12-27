@@ -4840,6 +4840,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       const cost = unitProductionCost(state, city.ownerId, id);
       const item: QueueItem = { kind: 'unit', id };
       const button = element('button', 'city-buildable');
+      button.dataset.unit = id;
       button.type = 'button';
       button.disabled = !row.enabled;
       button.setAttribute(

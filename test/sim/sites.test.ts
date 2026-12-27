@@ -220,8 +220,9 @@ describe('the sweep', () => {
     expect(rankSites(state, 0)).toEqual(before);
   });
 
-  it('shows no more than the board is allowed to mark, best first', () => {
+  it('ranks expansion sites best first after the first settler moves', () => {
     const { state } = game();
+    state.units.find(u => u.ownerId === 0 && u.type === 'settler')!.movesLeft = 0;
     state.visibility[0]!.fill(EXPLORED);
     bumpRevision(state);
     const ranked = rankSites(state, 0);

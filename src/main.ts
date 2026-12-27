@@ -902,10 +902,16 @@ let tutorialBoardAnchor: ((what: string) => TutorialRect | null) | null = null;
 let tutorialWaits: () => boolean = () => false;
 
 let tutorialBoard: Parameters<typeof createFirstGameGuide>[0]['board'] = () => null;
+let tutorialReturnChart: TechTree | null = null;
 const tutorial = createFirstGameGuide({
   storage: saveStorage,
   board: () => tutorialBoard(),
-  openEntry: id => compendium.open(id),
+  openEntry: id => {
+    // Opening the book replaces the chart. Keep the player's place when
+    // following the tutorial link, without changing ordinary book navigation.
+    tutorialReturnChart = techTree?.isOpen ? techTree : null;
+    compendium.open(id);
+  },
   boardAnchor: (what) => tutorialBoardAnchor?.(what) ?? null,
   waitFor: () => tutorialWaits(),
 });
@@ -1421,7 +1427,14 @@ menuChronicleButton.addEventListener('click', () => chronicle?.open());
    sweep). Only while a game is on screen: over the title screen there is no ☰
    to land on. */
 new MutationObserver(() => {
-  if (!compendiumOverlayEl.hidden || !landingEl.hidden) return;
+  if (!compendiumOverlayEl.hidden) return;
+  const chart = tutorialReturnChart;
+  tutorialReturnChart = null;
+  if (!landingEl.hidden) return;
+  if (chart && chart === techTree && !screens.blocksInput()) {
+    chart.open();
+    return;
+  }
   const active = document.activeElement;
   if (active === null || active === document.body || compendiumOverlayEl.contains(active)) {
     menuButton.focus({ preventScroll: true });
@@ -1429,13 +1442,10 @@ new MutationObserver(() => {
 }).observe(compendiumOverlayEl, { attributes: true, attributeFilter: ['hidden'] });
 /* The controls card's one link out. The card closes under it, because two
    surfaces at one z-index is one of them being invisible. */
-for (const id of ['help-compendium', 'help-guide']) {
-  requireElement(id).addEventListener('click', () => {
-    help.close();
-    if (id === 'help-guide') tutorial.replay();
-    else compendium.open();
-  });
-}
+requireElement('help-compendium').addEventListener('click', () => {
+  help.close();
+  compendium.open();
+});
 
 /**
  * A surface the registry reaches through its holder, so the instance a new boot
@@ -6637,10 +6647,11 @@ async function boot(initial: Game | null): Promise<void> {
     openSaves();
   }, { signal });
 
-  // Opening the library leaves the current preferences and lesson history intact.
+  // Replay the introduction and reset local lessons without starting a new game.
   menuTutorialButton.addEventListener('click', () => {
     menu.close();
     tutorial.replay();
+    pamphlet.show(() => tutorial.refresh());
     tutorialToggle.checked = tutorial.enabled();
   }, { signal });
 

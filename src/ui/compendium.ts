@@ -320,6 +320,8 @@ export interface CompendiumRow {
 /** One sentence about what a thing does. `describeCard`'s clause, widened. */
 export interface CompendiumClause {
   text: string;
+  /** Section heading on a written page. */
+  heading?: string;
   /** A half of the ratified text this build does not implement. Struck through. */
   deferred?: boolean;
   /** A standing caveat on what it *does* do. Italic, never struck. */

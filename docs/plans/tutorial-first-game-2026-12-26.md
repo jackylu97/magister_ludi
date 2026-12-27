@@ -2,6 +2,8 @@
 
 Interaction plan for review · 26 December 2026 · Single player
 
+See the [guidance inventory](tutorial-review-2026-12-26.md) for the playable steps and remaining work after the first review.
+
 **A player should finish the opening able to run a turn, put a card to work and tell how to win.** Build the tutorial into the game they will keep playing. Let them choose their leader, their site, their builds and their cards. Keep the normal map generator, hand size and odds.
 
 The [clarity audit](tutorial-audit-2026-12-26.md) records what happens today. This plan updates the [earlier design](tutorial.md), especially its November revision. It proposes interface work only.
@@ -11,9 +13,9 @@ The [clarity audit](tutorial-audit-2026-12-26.md) records what happens today. Th
 | Moment | What the player sees | What they do |
 | --- | --- | --- |
 | World setup | One guidance choice alongside the game options | Pick **Guide me**, **Just the new rules** or **Explore on my own**. Remember the choice. |
-| Age I | The existing opening illustration, then a short visual introduction they can skip | See a city appear, a Scout move, an Order take effect and a bead speed up the Great Work. |
+| Age I | The existing age illustration and a skippable introduction | See a new capital, seated Orders and the Abacus. |
 | First turn | A small direction beside the next useful control | Found a capital, give it work, choose research, move a unit and resolve the turn. Any legal order counts. |
-| Next turn | Their city banner has changed | See what the city produced. Inspect one number if curious. Then play freely. |
+| Next turn | A pointer beside Statecraft | Learn when the first draft is due, how many cards it offers and how culture affects the wait. |
 | First real hand | A short hint in the hand, followed by a cue on the board | Choose a card or upgrade. Follow that choice to its actual result. |
 | Later | One hint at the first relevant decision | Learn systems as they appear. Reopen a topic from **?** at any time. |
 
@@ -27,19 +29,17 @@ Keep Start, Continue and Load as they are. Put the guidance choice in the visibl
 | --- | --- |
 | Guide me | All three visual panels, opening actions and relevant first encounters. |
 | Just the new rules | Cards and victory, one movement reminder, the first Order, meters and game-specific decisions. Skip basic city and unit instruction. |
-| Explore on my own | No automatic tutorial. Keep the help library, normal turn prompts and rule explanations available. |
+| Explore on my own | No automatic tutorial. Keep the Compendium, normal turn prompts and rule explanations available. |
 
-### Replace the long pamphlet with three small demonstrations
+### First steps
 
-Use one skippable sheet after the age illustration, with three short scenes. Each scene shows the final state even if the player skips the motion. **Play** is always available. Back and Next belong only to this introduction. Avoid a second Welcome dialog.
+After the age illustration, show one skippable sheet with three gameplay screenshots. Use the same panels in **Compendium → Introduction → First steps**. The screenshots are examples. Actions happen on the player’s own map.
 
-| Scene | What moves | Proposed caption |
+| Scene | Screenshot | Takeaway |
 | --- | --- | --- |
-| 1. Build and explore | The Settler flag becomes a city banner. A cursor selects the Scout, marks a right-click on a nearby tile and reveals land. Show **M**, then click, for trackpads. | “Found a city. Select a unit, then right-click to move.” |
-| 2. Put an Order to work | Culture fills the draft meter. One card moves from a hand into a compatible chair. Confirm lights, the seal appears and a matching yield changes. | “Culture earns cards. Place an Order in Council and confirm it to use its effect.” |
-| 3. Win the game | A wager mark sends a bead onto the Abacus. Compare equal funding with and without the bead. Show the Great Work stages, then a city holding Projection. Show the last surviving empire alongside it. | “Complete the Great Work and defend its city through Projection, or be the last empire standing. Beads speed up the work.” |
-
-Use the current game art and components in miniature. Use example values only in the illustrations and derive them from the rules. The illustrations never act on the player's game. With reduced motion, show paired before and after states. Repeat these scenes at the front of the Compendium.
+| Found a city and explore | A Scout and a newly founded city with its build visible | Found a capital, give it work and move a unit. |
+| Put an Order to work | Real cards and a seal in Council | Culture earns drafts. Seat an Order in a matching chair and confirm. |
+| How to win | The Abacus with earned beads | Wagers pay beads. Beads speed up the Great Work in the final age. Finish it and defend its city through Projection. |
 
 ## 2. The first turn
 
@@ -51,15 +51,15 @@ Keep recommendations separate from instructions. The guide can point to the buil
 | --- | --- | --- |
 | The board is ready | Mark the Settler's own flag above the shared tile. **Select your Settler.** | Selecting the founder counts. If the Scout is selected, teach movement there first. Show the founder flag again when appropriate. |
 | The Settler is selected | Mark **Found City** in its actions. **Found your capital here.** Let the existing water lens and site hover explain the site. | The first owned city exists. If the player moves away, follow the Settler. If founding is illegal, show the actual reason and a legal visible alternative if one exists. |
-| Founding opens the city | Mark **Add to queue**. **Choose what the city builds.** A single example can explain “A Worker improves tiles.” Show the production cost and estimate. | A real queue item counts, including a choice made early. Buying outright can leave the queue empty. Keep the prompt if it does. No required Worker. |
-| The queue fills | Point at the build name and time. **Production shortens the wait.** Then mark **Leave city** with the Esc key. | The player can add more items, inspect growth or leave. If they leave without a build, rely on **Choose production** to take them back. No separate close task. |
-| Research is unset and the map is visible | Mark **Choose research**. In the chart, mark a reachable choice. **Pick a technology.** Show one concrete unlock on hover or focus. | A current research target or valid plan counts, including queued prerequisites. Show the resulting time and a small return cue. If they close without choosing, keep the goal available. |
+| Founding opens the city | Mark Scout and Warrior and explain exploration and defence. | Any legal build counts. |
+| The queue fills | Point at Building now with a diamond. Outline the top-right ×. | Close by clicking ×, leaving through the dock or pressing Escape. |
+| Research is unset | Mark **Choose research**. Highlight the first available group on the chart. | Hover for unlocks, choose any valid technology, then return to the map. |
 | A mobile unit is free | Mark the unit badge, then a reachable tile. **Right-click to move.** Offer “Or press M, then click.” Show a short path and remaining moves. | A move to another tile counts. A route can continue over several turns. Auto-explore, Skip Turn and other valid orders release the prompt. Offer the manual gesture later if still useful. |
 | A job remains | Outline the existing bottom-right button. **Follow the next action.** On hover or focus, show the outstanding list and explain the count. | The actual pending action decides where the button leads. A click that only opens production, a choice or a unit is navigation. Teach the difference between skipping a unit and ending the turn. |
 | The button reads End Turn | **End your turn** · Enter. | Wait for the world turn to advance. If a reminder intervenes, explain its options. Never teach force-end as the normal route. |
-| First quiet moment after resolution | Mark the first city's banner. **Your city made progress.** Compare the queue or completed item with last turn. Offer **See why** on food or production. | Fade with the next action. No compulsory visit. If the city is open, show the worked tile and its contribution. If a choice is due, let it go first. |
+| First quiet moment after resolution | Point at the draft countdown with a diamond. | Show the current estimate and offer size. No click is required. |
 
-The next useful cue is the draft meter. **Culture earns your next draft.** Show the real estimate. If no culture is coming in, link to the breakdown. A discovery, combat forecast or Worker action may happen first. Let it.
+Use the Statecraft estimate and current hand size. If no culture is coming in, explain the requirement without promising a date.
 
 ## 3. The first hand is the key lesson
 
@@ -90,7 +90,7 @@ The next useful cue is the draft meter. **Culture earns your next draft.** Show 
 
 ## 4. Later lessons
 
-Most of the game needs a good explanation in place. Reserve automatic teaching for a new gesture, a consequential choice or an unfamiliar dependency. Display each row only in the relevant context. Leave the full set available through **? → Guide**.
+Most of the game needs a good explanation in place. Reserve automatic teaching for a new gesture, a consequential choice or an unfamiliar dependency. Display each row only in the relevant context. Leave the full set available through **? → Compendium**.
 
 | First occasion | Show one interaction | Then let the player continue |
 | --- | --- | --- |
@@ -108,17 +108,17 @@ Most of the game needs a good explanation in place. Reserve automatic teaching f
 
 ## 5. How help behaves
 
-- On the map use a short floating label and one outline. In a 3D room use the room's existing type, material and controls. In Council use chair highlights and the action strip. No separate hover label on the cards and no permanent caption.
-- Aim for about 150 words of guided reading through the first 25 turns on the basic path. A concrete action comes first. Put explanations behind **Why?** or on a number. Show one prompt at a time. Keep the map, destination, buttons and existing hovers clear.
+- Use a small gold outline for actions and a diamond pointer for information. In Council, use the chairs and action strip. Keep the cards clear.
+- Aim for about 150 words of guided reading through the first 25 turns on the basic path. A concrete action comes first. Put explanations behind **Compendium** or on a number. Show one prompt at a time. Keep the map, destination, buttons and existing hovers clear.
 - A mandatory offer, age illustration, payout or confirmation takes priority. Pause the old cue, then check the state again. Next, help with the player's current action, then a pending decision, then an optional discovery. If a Worker finishes while a hand opens, save its lesson until the player selects the Worker. Drop stale prompts. Screen changes, panning and zooming must never strand a pointer.
-- **Show me** points to a control that exists now. **Why?** opens a short explanation with a full entry. Keep keyboard focus and an explicit route back. Inside a clickable card, put the reference on a separate control. Opening help must never take the card, close Council or apply a pending change.
-- Keep **?** concise with Controls, Guide and Compendium. The Guide lists **Now**, then topics. A lesson replay shows its example and offers a live target only if relevant. Put **Skip this game** apart from the primary action. It ends this walkthrough only. Resume unfinished topics next game. Let players change opening guidance, later tips, warnings and suggestions independently. Ordinary game notices remain available.
+- **Compendium** opens the relevant entry directly. Give keyboard focus back to the player’s task when the book closes. Opening a reference must never take a card or apply a pending change.
+- **?** offers controls and opens the Compendium. **☰ → Replay tutorial** resets local lesson progress and reopens First steps. **Skip walkthrough** is separate from the primary action and only ends the current walkthrough.
 - Remember preferences and completed lessons locally. Credit accepted local actions and observed facts, including actions done early. On load, use the current board as the starting point. Never replay old tips or count a bot's move. Keep tutorial state out of saves and the simulation.
 
 ## 6. Build and review order
 
 1. **Correct the conflicting rules and search results** in the [audit](tutorial-audit-2026-12-26.md). Resolve an entry once and reuse it for the short definition and full page.
-2. **Prototype one complete opening** with the three illustrations, city-first path and the first Order. Include the upgrade and chairless paths before sign-off. Keep all advice optional.
+2. **Prototype one complete opening** with the three screenshots, city-first path and the first Order. Include the upgrade and chairless paths before sign-off. Keep all advice optional.
 3. **Wire first encounters** to the same guide and add links at the decision points. Check the HUD, rooms, keyboard, trackpad, reduced motion and loaded games.
 4. **Playtest without coaching.** Watch a newcomer and an experienced strategy player. Give them a normal game and ask them to think aloud. Revise the first point of confusion before adding another lesson.
 

@@ -1,14 +1,14 @@
 /** Guidance reads the local player's board after an accepted action. It does
  * not select a unit, move the camera, or submit commands. */
-import { describeCard, stripRefs } from '../sim/statecraft';
+import { describeCard, offerSize, stripRefs } from '../sim/statecraft';
 import { realPlayers, type GameState } from '../sim/state';
 import { isBoon, isCharter, orderDef, type OrderId } from '../sim/statecraftData';
 import { END_TURN_LABELS } from './endTurnList';
 import { availableRites } from '../sim/religion';
-import { routesDoorGate } from './empireDrawer';
+import { draftGlance, routesDoorGate } from './empireDrawer';
 import { greatWorkOpen } from '../sim/greatWorkGate';
 import { createGuideStore, markCompleted, markSeen, withPreferences, resetLessons, type GuideStorage } from './guideStorage';
-import { answerGuideQuestion, setGuideSwitch, type GuideMode, type GuideSwitch } from './guideModel';
+import { answerGuideQuestion, type GuideMode } from './guideModel';
 import { placeCard, type Rect, type TutorialSignal } from './tutorial';
 
 interface Board { state: GameState; seat: number; selected: string | null }
@@ -20,25 +20,6 @@ interface Options {
   openEntry(id: string): void;
 }
 
-export const topics = [
-  ['The first turn', 'intro:pamphlet', 'Move, build and explore'],
-  ['Cities and citizens', 'concept:cities', 'Food, production and worked tiles'],
-  ['Research', 'concept:technology', 'Unlocks and prerequisites'],
-  ['Workers', 'unit:worker', 'Improve the land'],
-  ['Playing an Order', 'concept:playingOrder', 'From your hand to Council'],
-  ['Government', 'concept:statecraft', 'Decks, chairs and Doctrines'],
-  ['Combat', 'concept:combat', 'Attacks, defence and terrain'],
-  ['Diplomacy', 'concept:diplomacy', 'Neighbours, friendships and alliances'],
-  ['Independent towns', 'town:about', 'Quests, envoys and patrons'],
-  ['Routes', 'concept:trade', 'Caravans, roads and trading posts'],
-  ['Faith', 'concept:religion', 'Beliefs, rites and followers'],
-  ['Great people', 'concept:greatPeople', 'Recruitment and abilities'],
-  ['Wagers and beads', 'wager:about', 'Goals and score'],
-  ['How to win', 'intro:goal', 'Great Work, Projection and conquest'],
-];
-
-const modes = { newcomer: 'Guide me', civ: 'Just the new rules', explore: 'Explore on my own' };
-const switches = { walkthrough: 'First turns', lessons: 'New encounters', warnings: 'Warnings' };
 export const references: Record<string,string> = {
   worker: 'unit:worker', trade: 'concept:trade', diplomacy: 'concept:diplomacy', towns: 'town:about',
   religion: 'concept:religion', combat: 'concept:combat', enemy: 'concept:diplomacy', beads: 'wager:about',
@@ -46,13 +27,17 @@ export const references: Record<string,string> = {
   overreach: 'concept:meters', unhappy: 'concept:meters', chooseResearch: 'concept:technology',
   seat: 'concept:playingOrder', firstHand: 'concept:playingOrder', upgrade: 'concept:statecraft',
   chooseProduction: 'concept:cities', leaveCity: 'concept:cities', foundCapital: 'unit:settler',
-  citizen: 'concept:cities', movement: 'intro:howToPlay', readTown: 'concept:cities',
+  selectSettler: 'unit:settler', movement: 'intro:howToPlay', draftClock: 'concept:statecraft',
+  return: 'concept:technology', endTurn: 'intro:aTurn', jobs: 'intro:aTurn',
 };
 
 interface Cue {
   id: string;
   text: string;
   target?: string;
+  // Only actions get a ring. A pointer connects a note to a read-only detail.
+  observe?: string;
+  choices?: 'technology' | 'build';
   piece?: string;
   entry?: string;
   encounter?: boolean;
@@ -68,12 +53,12 @@ export interface Opening {
 export function openingCue(f: Opening): Cue | null {
   if (f.chart) return f.researched
     ? { id:'return', text:'Research is set. Return to the map.', target:'.scholar-close, #tech-close' }
-    : { id:'chooseResearch', text:'Choose a technology. Hover to see what it unlocks.', target:'.sky-hint, #tech-hint' };
+    : { id:'chooseResearch', text:'Choose a technology. Hover to see what it unlocks.', target:'#tech-chart .tech-node[data-column]:not(.is-locked):not(.is-researched)', choices:'technology' };
   if (f.city) return !f.queued
-    ? { id:'chooseProduction', text:'Choose what your city builds first.', target:'.city-buildables .city-buildable:enabled, .city-buildables' }
-    : { id:'leaveCity', text:'Your build is queued. Leave the city to continue.', target:'.city-dock-leave' };
+    ? { id:'chooseProduction', text:'Choose your first build. Try a Scout to explore or a Warrior to defend your city.', target:'.city-buildables .city-buildable:is([data-unit="scout"],[data-unit="warrior"]):enabled', choices:'build' }
+    : { id:'leaveCity', text:'Your build queue starts here. Click × at the top right to return to the map.', target:'.city-band .city-leave', observe:'.city-work .city-prod' };
   if (f.selected && f.selected !== 'settler' && !f.moved)
-    return { id:'movement', text:'Right-click a tile to move. Or press M, then click.', target:'#unit-panel .unit-header' };
+    return { id:'movement', text:'Right-click a tile to move. Or press M, then click.', observe:'#unit-panel .unit-header' };
   if (!f.hasCity && f.hasSettler) return f.selected === 'settler'
     ? { id:'foundCapital', text:'Choose Found City to settle here.', target:'#unit-panel [data-shortcut="B"]' }
     : { id:'selectSettler', text:'Select your Settler.', piece:'settler' };
@@ -82,6 +67,13 @@ export function openingCue(f: Opening): Cue | null {
   if (!f.moved && f.hasMover) return {id:'movement', text:'Select a unit to explore.', piece:'mover'};
   return f.ready ? {id:'endTurn', text:'End your turn. Enter works too.', target:'#end-turn'}
     : {id:'jobs', text:'Follow the next action here.', target:'#end-turn'};
+}
+
+export function draftReminder(turns: number | null, size: number): Cue {
+  const when = turns === null ? 'With enough culture' : turns <= 0 ? 'Soon'
+    : `In about ${turns} ${turns === 1 ? 'turn' : 'turns'}`;
+  return {id:'draftClock', text:`${when}, you’ll draft one of ${size} cards. More culture brings your next draft sooner.`,
+    observe:'#drawer-culture', encounter:true};
 }
 
 export function cardLesson(id: OrderId): Cue {
@@ -136,17 +128,15 @@ export function createFirstGameGuide(o: Options) {
   panel.className = 'guide-callout';
   panel.hidden = true;
   panel.innerHTML = `<div role="status"></div><div class="guide-links">
-    <button type="button" class="guide-why">Why?</button><button type="button" class="guide-topics">Guide</button>
+    <button type="button" class="guide-book">Compendium</button>
     <button type="button" class="guide-dismiss">Dismiss</button></div>`;
   const ring = document.createElement('div');
   ring.className = 'guide-outline';
   ring.hidden = true;
-  const library = document.createElement('dialog');
-  library.className = 'guide-library';
-  document.body.append(ring,panel,library);
+  document.body.append(ring,panel);
   const status = panel.querySelector('div')!;
   const dismiss = panel.querySelector<HTMLButtonElement>('.guide-dismiss')!;
-  const why = panel.querySelector<HTMLButtonElement>('.guide-why')!;
+  const book = panel.querySelector<HTMLButtonElement>('.guide-book')!;
   let active = false, opening = false, skipped = false, moved = false, startingTurn = 0;
   let firstCard: OrderId | null = null;
   let moment: Cue | null = null;
@@ -171,13 +161,13 @@ export function createFirstGameGuide(o: Options) {
   function note(signal: TutorialSignal) {
     if (!active || !enabled()) return;
     if (signal.kind === 'command') {
-      if (moment && ['readTown','activeOrder','commission','charter','boon','upgrade'].includes(moment.id) && current?.id === moment.id) {
+      if (moment && ['draftClock','activeOrder','commission','charter','boon','upgrade'].includes(moment.id) && current?.id === moment.id) {
         remember(moment.id);
         moment = null;
       }
       if (['moveUnit','setAutoExplore','fortify','sleepUnit'].includes(signal.command)) moved = true;
       if (signal.command === 'reform' && wantsTip('upgrade')) {
-        moment = { id:'upgrade', text:'You gave up this hand to upgrade your decks. Check progress here.', target:'#drawer-culture', encounter:true };
+        moment = { id:'upgrade', text:'You gave up this hand to upgrade your decks. Check progress here.', observe:'#drawer-culture', encounter:true };
       }
     }
     if (signal.kind === 'event') {
@@ -199,68 +189,12 @@ export function createFirstGameGuide(o: Options) {
         watchingCouncil = false;
       }
     } else if (!seen(cue.id)) {
-      moment = {...cue,target:'#drawer-culture',encounter:true};
+      moment = {...cue,observe:'#drawer-culture',encounter:true};
     }
     refresh();
   }
 
-  function showLibrary() {
-    if (library.open) return;
-    const now = current;
-    library.innerHTML = `<header><h2>Game guide</h2><button type="button" aria-label="Close guide">×</button></header>
-      <div class="guide-controls"><select aria-label="Guidance"></select></div>
-      <div class="guide-index"></div><footer><button class="guide-reset">Reset lessons</button>
-      <button class="guide-skip">Skip walkthrough</button></footer>`;
-    const select = library.querySelector('select')!;
-    for (const [key,label] of Object.entries(modes)) select.add(new Option(label,key));
-    select.value = mode();
-    const labels: HTMLInputElement[] = [];
-    for (const key of Object.keys(switches) as GuideSwitch[]) {
-      const label = document.createElement('label');
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.checked = prefs().switches[key];
-      check.onchange = () => {
-        store.write(withPreferences(store.read(),setGuideSwitch(prefs(),key,check.checked)));
-        if (key === 'walkthrough' && check.checked) skipped = false;
-      };
-      label.append(check,' '+switches[key]);
-      labels.push(check);
-      select.parentElement!.append(label);
-    }
-    select.onchange = () => {
-      setMode(select.value as GuideMode);
-      labels.forEach((e,i) => e.checked = prefs().switches[Object.keys(switches)[i] as GuideSwitch]);
-      skipped = false;
-    };
-    const close = () => library.close();
-    library.querySelector('header button')!.addEventListener('click',close);
-    library.querySelector('.guide-reset')!.addEventListener('click',()=>{
-      store.write(resetLessons(store.read()));
-      skipped = false;
-      opening = o.board()?.state.turn === startingTurn && startingTurn === 1;
-      close();
-      o.openEntry('intro:pamphlet');
-    });
-    library.querySelector('.guide-skip')!.addEventListener('click',()=>{ skipped = true; moment = null; close(); });
-    const index = library.querySelector('.guide-index')!;
-    function entry(title:string, id:string, detail:string) {
-      const b = document.createElement('button');
-      const sub = document.createElement('span');
-      sub.textContent = detail;
-      b.append(title,sub);
-      b.onclick = ()=>{ close(); o.openEntry(id); };
-      index.append(b);
-    }
-    if (now) entry('Now',now.entry ?? references[now.id] ?? 'intro:howToPlay',now.text);
-    for (const [title,id,detail] of topics) entry(title,id,detail);
-    library.showModal();
-    hide();
-  }
-  library.onclose = () => refresh();
-  library.onkeydown = e => e.stopPropagation();
-  panel.querySelector('.guide-topics')!.addEventListener('click',showLibrary);
-  why.onclick = () => {
+  book.onclick = () => {
     if (!current) return;
     const id = current.entry ?? references[current.id] ?? 'intro:howToPlay';
     hide();
@@ -275,16 +209,30 @@ export function createFirstGameGuide(o: Options) {
     hide();
     refresh();
   };
+  let choices: HTMLElement[] = [];
+  function clearChoices() {
+    for (const el of choices) el.classList.remove('guided-choice');
+    choices = [];
+  }
   function hide() {
+    clearChoices();
     panel.hidden = ring.hidden = true;
     current = null;
   }
-  function position(rect: Rect) {
-    const {left,top,width,height} = rect;
+  function position(rect: Rect, action: Rect | null = rect) {
+    const {left,top,width,height} = action ?? rect;
     Object.assign(ring.style,{left:`${left-3}px`,top:`${top-3}px`,width:`${width+6}px`,height:`${height+6}px`});
-    ring.hidden = false;
+    ring.hidden = !action;
     cardSize ??= {width:panel.offsetWidth,height:panel.offsetHeight};
-    const pos = placeCard(rect,cardSize,{width:innerWidth,height:innerHeight},14);
+    const pos = placeCard(rect,cardSize,{width:innerWidth,height:innerHeight},current?.observe ? 24 : 14);
+    // The open sky above Agriculture leaves the choices and their unlocks clear.
+    if (current?.choices === 'technology' && rect.left >= cardSize.width + 26) {
+      pos.left = rect.left - cardSize.width - 14;
+    }
+    if (current?.observe) {
+      panel.dataset.point = pos.left >= rect.left+rect.width ? 'left'
+        : pos.left+cardSize.width <= rect.left ? 'right' : pos.top > rect.top ? 'up' : 'down';
+    } else delete panel.dataset.point;
     panel.style.left=`${pos.left}px`;
     panel.style.top=`${pos.top}px`;
   }
@@ -296,8 +244,9 @@ export function createFirstGameGuide(o: Options) {
     else ring.hidden = true;
   }
   function show(cue: Cue) {
-    const target = cue.target && visible(cue.target);
-    if (!cue.piece && !target) { hide(); return; }
+    const target = cue.target ? visible(cue.target) : undefined;
+    const detail = cue.observe ? visible(cue.observe) : undefined;
+    if (!cue.piece && !target && !detail) { hide(); return; }
     if (current?.id !== cue.id || current.text !== cue.text) {
       cardSize = null;
       status.textContent = cue.text;
@@ -306,7 +255,18 @@ export function createFirstGameGuide(o: Options) {
     }
     current = cue;
     panel.hidden = false;
-    if (target) position(target.getBoundingClientRect());
+    clearChoices();
+    if (cue.choices && cue.target) {
+      const all = Array.from(document.querySelectorAll<HTMLElement>(cue.target));
+      const first = Math.min(...all.map(el => Number(el.dataset.column)));
+      choices = cue.choices === 'build' ? all : all.filter(el => Number(el.dataset.column) === first);
+      for (const choice of choices) choice.classList.add('guided-choice');
+    }
+    if (detail) position(detail.getBoundingClientRect(),target?.getBoundingClientRect() ?? null);
+    else if (target) {
+      const rect = target.getBoundingClientRect();
+      position(rect, cue.choices ? null : rect);
+    }
     else reposition();
   }
 
@@ -338,7 +298,7 @@ export function createFirstGameGuide(o: Options) {
   }
 
   function render() {
-    if (!active || !enabled() || library.open) return hide();
+    if (!active || !enabled()) return hide();
     const board = o.board();
     if (!board) return hide();
     const {state,seat,selected} = board;
@@ -366,7 +326,7 @@ export function createFirstGameGuide(o: Options) {
         const rule = describeCard(firstCard).map(line => stripRefs(line.text)).find(line => line.length > 0);
         const changes = now.map((value,i) => watchingCouncil && /\d/.test(value) && /\d/.test(before[i]) && before[i] !== value
           ? `${i ? 'Draft' : 'Research'} ${before[i].replace('Draft in ','')} → ${value.replace('Draft in ','')}` : '').filter(Boolean);
-        moment = { id:'activeOrder', text:`${orderDef(firstCard).name} is active. ${changes[0] ?? (rule && rule.length < 128 ? rule[0].toUpperCase() + rule.slice(1) : 'Check its effect in In play.')}`, target:'#drawer-culture',entry:`order:${firstCard}`,encounter:true };
+        moment = { id:'activeOrder', text:`${orderDef(firstCard).name} is active. ${changes[0] ?? (rule && rule.length < 128 ? rule[0].toUpperCase() + rule.slice(1) : 'Check its effect in In play.')}`, observe:'#drawer-culture',entry:`order:${firstCard}`,encounter:true };
         firstCard = null;
       }
     }
@@ -386,8 +346,10 @@ export function createFirstGameGuide(o: Options) {
       opening = false;
       if (basic && !done('endTurn')) {
         complete('endTurn');
-        const name = towns[0]?.name;
-        if (!moment && name) moment = {id:'readTown', text:`Check ${name}’s build on its banner. Culture earns your next draft.`, target:'#drawer-culture', encounter:true};
+        if (!moment && towns.length && !sc.pendingOrder) {
+          const draft = draftGlance(state,player);
+          if (!draft.owed && !draft.upgrading) moment = draftReminder(draft.turns,offerSize(state,seat,'order'));
+        }
       }
     }
     if (basic && opening) {
@@ -407,7 +369,7 @@ export function createFirstGameGuide(o: Options) {
     if (firstCard && !sc.orders.includes(firstCard)) firstCard = null;
     if (walk && firstCard) return show({...cardLesson(firstCard),target:'#drawer-culture'});
     if (walk && mode()==='civ' && selected && !moved && !seen('controlsNote'))
-      return show({id:'controlsNote',text:'Right-click to move. Or press M, then click.', target:'#unit-panel .unit-header',encounter:true});
+      return show({id:'controlsNote',text:'Right-click to move. Or press M, then click.', observe:'#unit-panel .unit-header',encounter:true});
     if (walk && !done('firstHand') && sc.pendingOrder &&
         document.querySelector('#end-turn-label')?.textContent?.trim() === END_TURN_LABELS.statecraft) {
       return show({id:'firstHand', text:'Choose your first Order.', target:'#end-turn'});
@@ -415,7 +377,7 @@ export function createFirstGameGuide(o: Options) {
     if (moment && !wantsTip(moment.id)) moment = null;
     if (moment) return show(moment);
     if (wantsTip('worker') && selected === 'worker') return show({id:'worker', text:'Choose an improvement here, or move to an owned tile. Check its yield before spending a charge.', target:'#unit-panel .unit-actions',encounter:true});
-    if (wantsTip('combat') && visible('#combat-forecast')) return show({id:'combat',text:'Compare damage to both units before attacking.',target:'#combat-forecast',encounter:true});
+    if (wantsTip('combat') && visible('#combat-forecast')) return show({id:'combat',text:'Compare damage to both units before attacking.',observe:'#combat-forecast',encounter:true});
     for (const cue of encounters) {
       if (!known.has(cue.id) && wantsTip(cue.id) && discovered(state,seat,cue.id)) {
         return show({...cue,encounter:true});
@@ -439,7 +401,6 @@ export function createFirstGameGuide(o: Options) {
     moment = null;
     watchingCouncil = false;
     known.clear();
-    library.close();
     hide();
   }
   function start(fresh:boolean) {
@@ -456,7 +417,7 @@ export function createFirstGameGuide(o: Options) {
     for (const node of document.querySelectorAll('[id$="-overlay"], #menu-popover, #city-panel, #unit-panel')) {
       observer.observe(node,{attributes:true,attributeFilter:['hidden']});
     }
-    for (const node of document.querySelectorAll('#statecraft-body, #offer-overlay, #turn-splash')) {
+    for (const node of document.querySelectorAll('#statecraft-body, #offer-overlay, #turn-splash, #tech-chart')) {
       observer.observe(node,{childList:true,subtree:true});
     }
     refresh();
@@ -465,6 +426,9 @@ export function createFirstGameGuide(o: Options) {
   window.addEventListener('resize',()=>{ cardSize = null; refresh(); });
   document.addEventListener('click',refresh,true);
   document.addEventListener('keyup',refresh,true);
+  document.addEventListener('scroll', () => {
+    if (current?.choices || visible('#tech-overlay')) refresh();
+  },true);
   return {
     firstHand:()=>active && !skipped && prefs().switches.walkthrough && !done('firstHand'),
     hint(id: string, text: string) {
@@ -472,7 +436,11 @@ export function createFirstGameGuide(o: Options) {
       remember(id);
       return text;
     },
-    enabled, mode, setMode, wantsTip, refresh, reposition, close, took, replay:showLibrary,
+    enabled, mode, setMode, wantsTip, refresh, reposition, close, took, replay() {
+      store.write(resetLessons(store.read()));
+      setMode('newcomer');
+      start(o.board()?.state.turn === 1);
+    },
     begin:()=>start(true), resume:()=>start(false),
     setEnabled:(on:boolean)=>setMode(on ? 'newcomer':'explore'),
     note(signal:TutorialSignal) {

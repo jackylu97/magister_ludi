@@ -32,6 +32,8 @@ export async function checkpoint(key, turn = games[key][1]) {
 export function restoreRoom(snapshot) {
   const state = JSON.parse(snapshot);
   if (state?.schemaVersion !== 280 || !Array.isArray(state.players)) throw new Error('Unknown court scene');
+  // The tutorial's Council example predates alliances.
+  state.pacts ??= [];
   // The recording includes retired buildings and projects. Keep the previews'
   // yield calculations on entries that still have definitions.
   for (const city of state.cities) {

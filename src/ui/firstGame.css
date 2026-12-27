@@ -1,47 +1,44 @@
-/* Keep the illustration independent of the map camera and the book's page width. */
-.first-dialog, .guide-library {
+/* All three examples use the same crop in the opening and the book. */
+.first-dialog {
   width:min(660px,92vw); max-height:92dvh; padding:0; border:1px solid #af8847;
   border-radius:6px; background:#fffaf0; color:#1b2139; box-shadow:0 10px 50px #0a0c2459;
   text-align:center; font: 15px/1.45 var(--face-ui);
 }
-.first-dialog::backdrop,.guide-library::backdrop { background:rgb(13 22 47 / .57); }
+.first-dialog::backdrop { background:rgb(13 22 47 / .57); }
 .first-book { position:relative; color:#201f32; text-align:center; font: 15px/1.45 var(--face-ui); }
-.guide-picture { display:block; width:100%; height:auto; }
-.guide-type { font: bold 17px var(--face-display); fill:#ffebbc; text-anchor:middle; }
+.first-book .guide-picture { display:block; width:100%; aspect-ratio:2.3; object-fit:cover; }
 .first-book .fb-content h3 { margin:22px 12px 10px; font:normal clamp(24px,2.5vw,32px)/1.1 var(--face-display); color:#1d2137; }
 .first-book .fb-content p { margin:4px 20px; font:inherit; text-wrap:balance; }
 .first-book .fb-actions { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:4px; padding:14px 4%; border-top:1px solid #dbceb5; margin:20px 0 0; }
-.first-book .fb-actions button,.first-dialog .fb-play,.guide-library button {
+.first-book .fb-actions button,.first-dialog .fb-play {
   font:600 14px var(--face-ui); border:1px solid #b9bac4; color:#214884; padding:9px 16px;
   background:none; border-radius:3px; cursor:pointer; box-shadow:none;
 }
 .first-book .fb-actions .fb-back { justify-self:start; }
 .first-book .fb-actions .fb-next { justify-self:end; background:#224e94; color:#fff; border-color:#143368; }
 .first-book .fb-actions button:disabled { opacity:.37; cursor:default; }
-.first-book .fb-actions button:enabled:hover,.guide-library button:hover { background:#e7ebf4; color:#16386c; }
-.first-dialog .fb-play { position:absolute; right:9px; top:9px; color:#fff5d9; background:#101f46; border-color:#8291ae; z-index:1; padding:6px 10px; font-size:12px; }
-.first-dialog .fb-play:hover { border-color:#fff5d9; }
+.first-book .fb-actions button:enabled:hover { background:#e7ebf4; color:#16386c; }
+.first-dialog .fb-actions { position:relative; grid-template-columns:1fr auto auto; gap:12px; }
+.first-dialog .fb-actions .fb-play { padding:6px 0; border:0; font-size:13px; justify-self:start; }
+.first-dialog .fb-play:hover { text-decoration:underline; }
+.first-dialog .fb-actions .fb-back { justify-self:end; }
+.first-dialog .fb-dots { position:absolute; left:50%; transform:translateX(-50%); }
+.first-dialog .fb-back:disabled { visibility:hidden; }
+@media (max-width:540px) {
+  .first-dialog .fb-dots { display:none; }
+  .first-dialog .fb-actions { gap:6px; }
+  .first-book .fb-actions button { padding:8px; }
+}
 .fb-dots { display:flex; }
 .first-book .fb-dots button { border:none; padding:9px; }
 .fb-dots button::before { content:""; display:block; width:7px; height:7px; background:#bcb19c; transform:rotate(45deg); }
 .fb-dots button[aria-current=true]::before { background:#ad3a22; }
-@media (prefers-reduced-motion:no-preference) {
-  .lesson-found { animation:guide-found .7s ease both; }
-  .lesson-walk { animation:guide-walk 1.7s ease .5s both; }
-  .lesson-seat { animation:guide-seat 1.2s ease .3s both; }
-  .lesson-result { animation:guide-found .5s ease 1.5s both; }
-  .lesson-bead { animation:guide-bead 1.5s ease .4s both; }
-}
-@keyframes guide-found { from { opacity:0; transform:translateY(-10px) } to { opacity:1; transform:none } }
-@keyframes guide-walk { from { transform:translate(308px,147px) } to { transform:translate(446px,147px) } }
-@keyframes guide-seat { from { transform:translateX(-187px) rotate(-9deg) } to { transform:none } }
-@keyframes guide-bead { from { transform:translateX(145px) } to { transform:none } }
 .cmp-pamphlet .first-book { font-size:14px; }
 .cmp-pamphlet .fb-content h3 { font-size:21px; margin-top:10px; }
 .cmp-pamphlet .fb-actions { margin-top:10px; padding:8px 0; }
 .cmp-pamphlet .fb-actions button { padding:6px 8px; font-size:13px; }
 #landing.painted #setup .game-guidance { display:flex; gap:9px; align-items:center; }
-.game-guidance select, .guide-library select {
+.game-guidance select {
   background:#fffaf3; color:#203d76; border:1px solid #96a5c1; border-radius:3px; padding:7px; font:600 14px var(--face-ui);
 }
 #setup .cp-foot:has([data-mode=hot][aria-pressed=true]) .game-guidance { display:none!important; }
@@ -54,10 +51,10 @@
   pointer-events:auto; width:min(256px,92vw); padding:12px 14px 9px; border:1px solid #1c3155; border-radius:5px;
   color:#191f34; background:#fffaf0; box-shadow:0 4px 14px #101b354d; font:600 15px/1.32 var(--face-ui);
 }
-.guide-callout.in-room { background:#19294c; border-color:#edc278; color:#fff6e2; }
+.guide-callout.in-room { width:min(230px,90vw); background:#19294c; border-color:#edc278; color:#fff6e2; }
 .guide-outline { border:2px solid #ffdc74; border-radius:5px; box-shadow:0 0 0 2px #163667,0 2px 9px #19244e5c; }
 .guide-links { display:flex; align-items:center; gap:12px; margin-top:8px; border-top:1px solid #9186735e; padding-top:5px; }
-.guide-links button { font:600 12px var(--face-ui); padding:3px 0; margin:0; border:0; background:none; color:#224d91; cursor:pointer; }
+.guide-links button { white-space:nowrap; font:600 12px var(--face-ui); padding:3px 0; margin:0; border:0; background:none; color:#224d91; cursor:pointer; }
 .in-room .guide-links button { color:#f7d18d; }
 .guide-links button:hover { text-decoration:underline; }
 .guide-links .guide-dismiss { margin-left:auto; color:inherit; font-weight:500; }
@@ -65,17 +62,18 @@
   display:block; color:#ffdf9a; line-height:1.17; width:auto; max-width:23ch; white-space:normal; font:600 13px var(--face-ui);
 }
 #statecraft-overlay .guide-hand:not(.is-held) .order-face { outline:2px solid #ffdc80; outline-offset:3px; }
-.guide-library { width:min(650px,95vw); text-align:left; }
-.guide-library header,.guide-library footer,.guide-controls { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; gap:8px; flex-wrap:wrap; }
-.guide-library header { color:#fff7e7; background:#1d315d; }
-.guide-library header h2 { margin:0; font:28px var(--face-display); }
-.guide-library header button { color:inherit; padding:5px 10px; }
-.guide-library footer,.guide-controls { font-size:13px; background:#f3eee2; }
-.guide-index { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; padding:10px 20px 16px; }
-.guide-index button { text-align:left; padding:8px; border:none; border-bottom:1px solid #d8cfba; font:600 17px var(--face-display); }
-.guide-index button span { display:block; font:13px/1.35 var(--face-ui); color:#4e4a46; margin-top:2px; }
-.guide-index button:first-child:nth-last-child(odd) { grid-column:1/-1; background:#e6edf6; }
-@media (max-width:580px) { .guide-index {grid-template-columns:1fr} }
-
-
+/* A small ink pointer means "look here". Gold outlines only mark actions. */
+.guide-callout[data-point]::after {
+  content:""; position:absolute; width:12px; height:12px; pointer-events:none;
+  background:#1a3966; border:2px solid #fff7db; transform:rotate(45deg);
+  box-shadow:0 1px 4px #101a354d;
+}
+.guide-callout[data-point=left]::after { left:-17px; top:calc(50% - 8px); }
+.guide-callout[data-point=right]::after { right:-17px; top:calc(50% - 8px); }
+.guide-callout[data-point=down]::after { bottom:-17px; left:calc(50% - 8px); }
+.guide-callout[data-point=up]::after { top:-17px; left:calc(50% - 8px); }
+#tech-overlay #tech-chart .tech-node.guided-choice,
+#city-panel .city-buildable.guided-choice {
+  outline:2px solid #ffdc74; outline-offset:1px; box-shadow:0 0 0 4px #173869;
+}
 body:has(#city-panel:not([hidden])):has(.info-card:not([hidden]):not([style*="display: none"])) .guide-callout { visibility:hidden; }

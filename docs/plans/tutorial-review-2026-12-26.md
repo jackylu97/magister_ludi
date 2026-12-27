@@ -1,27 +1,84 @@
-# First game · Playable review
+# First game · Guidance inventory
 
-This draft covers the opening, the first hand and a first set of contextual hints. It runs in single player on the normal game rules. The [plan](tutorial-first-game-2026-12-26.md) describes the intended full experience. The [audit](tutorial-audit-2026-12-26.md) records the issues in the build before this draft.
+[Play the draft](http://127.0.0.1:5479/) · [Read First steps](http://127.0.0.1:5479/mockups/court-rooms/?entry=intro%3Apamphlet#compendium) · [Read How to play](http://127.0.0.1:5479/mockups/court-rooms/?entry=intro%3AhowToPlay#compendium)
 
-## Try it in one game
+The walkthrough follows an ordinary single-player game. **Guide me** covers the opening and first hand. **Just the new rules** starts with cards and victory, gives one movement reminder and skips the first-turn sequence. **Explore on my own** leaves the Compendium and normal game prompts available.
 
-1. Choose **Start → First game setup**. The preset uses Standard, two rivals and Normal, with the current seed. Choose any leader. The map and cards vary with the seed.
-2. After the Age I illustration, try **Next** or **Skip introduction**. Both lead to the same map. Try research before founding, or found immediately. The hint should follow the control you can use. Pinning a citizen is optional.
-3. Open **Why?**, read the entry and close the book. Check that you return to the same task. Explore with a unit, then use the lower-right button to resolve any unfinished actions. When your city starts work, look at its banner.
-4. Play until culture earns a hand. Check whether the offer makes the tradeoff between taking a card and upgrading your decks clear. If an earlier decision is waiting, resolve it first.
-5. Take an ordinary Order. Open **Statecraft**, select the card, choose a lit chair and try **Revert**. Seat it again, **Confirm** and leave Council. Check the effect or condition against the card. A Commission, Charter or Boon should never send you looking for a chair.
-6. Open **? → Game guide**. Use **The first turn** to reread the illustrated scenes. Try a Compendium search for *seal*, *envoys*, *victory* or *Projection*.
+**First game setup** selects Standard, two rivals, Normal difficulty and Guide me. It keeps your world seed. If this browser has already seen the introduction, choose **☰ → Replay tutorial** on turn one. This re-enables full guidance and clears local lesson history. It keeps your game in place. **Skip walkthrough** stops the current walkthrough. Encounter tips can still appear. To reread the three panels without changing preferences, open **Compendium → Introduction → First steps**.
 
-## What to judge
+## Playable now
 
-- Can you tell what to do from the flag, button or chair alone? If a hint repeats what you already know, which one would you cut?
-- After taking a card, can you say when it pays? After confirming, can you tell what changed?
-- Do you know how to win and where to check your progress?
-- Is **Just the new rules** short enough for a returning strategy player? It skips founding and production, and starts the introduction with cards. **Explore on my own** leaves manual help available.
+### Opening and first turn
 
-## Scope of this draft
+| Moment | What the player sees |
+| --- | --- |
+| After the first age illustration | Three skippable screenshots. Found and explore, put an Order to work, then **How to win**. Wagers pay beads that speed up the Great Work in the last age. The final defence is Projection. The book also covers conquest. |
+| Board appears | The Settler’s flag on the map, even when sharing a tile with another unit. |
+| Settler selected | **Found City**, or a prompt to inspect a blocked site. The lens favours the legal starting tile until the first move or the end of turn one. Moving away remains a choice. |
+| City opens | Try a Scout for exploration or a Warrior for defence. Any legal first build counts. If the player leaves too soon, the next-action button gets them back to production. |
+| Build queued | A diamond marks **Building now** at the head of the queue. The click outline goes on the top-right ×. |
+| No research selected | **Choose research** on the map, then the first available group of technologies. Hover to inspect unlocks, pick a technology and return with ×. Research before founding works too. |
+| Free unit | Select its flag. Right-click to move, or press M and click. Auto-explore, fortify, sleep and skip also let the player proceed. |
+| Unfinished tasks | Follow the bottom-right action button. When it reads **End Turn**, click or press Enter. |
+| First quiet moment on the next turn | A diamond beside Statecraft points out when the next draft is due, how many cards it will offer and how culture changes the wait. The estimate and hand size come from this game. |
 
-The opening is remembered per browser. **Skip walkthrough** stops the current walkthrough. Independent tips and warnings have separate switches. **Reset lessons** clears lesson history and opens the illustrated guide. Loading a save skips the opening. An unfinished card placement hint does not yet resume across a reload.
+### First hand and Council
 
-The new illustrations show the core gestures in a simplified scene. The card result uses a changed research or draft estimate when available, otherwise the card rule or a pointer to In play. The guide does not calculate a separate forecast for every card.
+| Moment | What the player sees |
+| --- | --- |
+| First Order offer | Open the waiting hand. Select a card and choose **Take**. The hand explains the alternative of spending this pick on a deck upgrade. |
+| Order or Scaler taken | Open **Statecraft**. Select or drag the new card in Council. Compatible chairs light up. A full Council gives a way to put the card down. |
+| Order placed | The action strip explains **Confirm**, closing to apply, and **Revert**. A seal counts the turns an Order must stay. |
+| Return to the map | See one change to research or draft timing when available. Otherwise read the card’s rule or check **In play**. |
+| Commission taken | Its goal starts immediately. Check **Commissions** in Council. |
+| Charter taken | The unlock is active without a chair. Open the card’s entry for details. |
+| Boon taken | The reward has already been paid. No seating step follows. |
+| Deck upgrade chosen | See that the hand was spent and where to track progress. The first ordinary Order can still teach seating later. |
 
-Later topics have reference entries and selected first-encounter hints. A guided siege, rival Projection alerts, a detailed walkthrough of funding and a worked example for every later topic remain outside this draft. The browser playthrough covered the opening and first ordinary Order. The full late game still needs a separate playtest.
+### Situational tips and warnings
+
+These appear when relevant. They do not all occur in every game.
+
+| Trigger | Topic |
+| --- | --- |
+| Selecting a Worker | Owned land, tile yield, improvements and charges |
+| First combat forecast | Damage to both sides before committing |
+| Meeting an empire | Diplomacy → Relations and existing alliances |
+| Meeting an independent town | Quests and competing envoy counts |
+| Routes become available | Hire cost, income and land routes building roads |
+| First available rite | Faith, target town, cost and duration |
+| Great Person offer | Compare the act, lasting work and legacy |
+| Negative happiness | Open the meter to inspect causes and remedies |
+| Authority over capacity | Inspect what uses authority |
+| Population lost to hunger | Check food and worked tiles |
+| First bead gained | The Great Work bonus and where to find the Abacus |
+| Great Work opens | Inspect funding options on the Abacus |
+
+## Proposed follow-ups
+
+These are decisions worth teaching in context. They do not yet have full guided interactions in the review build.
+
+| Moment | Next interaction to teach |
+| --- | --- |
+| First expansion | Compare a second site with the happiness and authority budget. Show a remedy if either meter is under strain. |
+| Worker improvement | Preview a yield change, explain a blocked build and show remaining charges. |
+| First discovery or camp | Explain the offered choice, danger and safe scouting. |
+| Fighting | Read terrain and retaliation, then introduce promotions, siege, capture and unrest as they arise. Never require an attack. |
+| First card payoff | Show the first real Scaler gain, Commission payment, Charter unlock or Boon receipt where it lands. |
+| Deck upgrade and government | Preview the opportunity cost, new tier, chair changes and seals. On adoption, explain permanence and passing on the single Doctrine hand. |
+| Diplomacy changes | Follow a relationship string, examine friendship or alliance terms, and explain war, peace and expiry. |
+| Town influence changes | Trace an envoy to its source, quest completion or a change of patron. |
+| Sending a caravan | Compare land and sea, then follow the route under Running and Posts. |
+| Beliefs and religion | Pantheon, Prophet, founding, follower and enhancer beliefs, spread and missions. Distinguish a permanent belief from a temporary rite. |
+| Great Person recruited | Follow the choice to the new unit, action or immediate reward. |
+| Wager progress | Locate the first score goal, choose later goals and trace a bead to its source and bonus. |
+| Funding the Great Work | Choose a city, understand paused production, stop funding or complete a stage and select its boon. |
+| Starting or opposing Projection | Identify the defended city and deadline, friendship consequences and how capture interrupts the attempt. Respect fog of war. |
+
+## Review notes
+
+The book carries the longer rules. Each floating **Compendium** link goes directly to the relevant entry. Council uses its own action strip. The first-turn sequence pauses for mandatory choices and rewards.
+
+The lens change affects advice only. The generator evaluates a broad starting area, while the normal expansion ranking uses visible land, resources, danger and spacing. Across sixteen Standard seeds with a different leader each time, the opening tile ranked first in three games before the change and all sixteen afterwards.
+
+Loading a save skips the opening. An unfinished card placement hint does not yet resume across a reload. The full late game still needs a separate playtest. See the [interaction plan](tutorial-first-game-2026-12-26.md) and [original clarity audit](tutorial-audit-2026-12-26.md).
