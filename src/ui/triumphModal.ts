@@ -34,11 +34,10 @@
  *
  * The plate
  * ---------
- * `<figure class="triumph-plate">` is a **reserved slot** for the splash art the
- * user has asked for later, and it is `hidden` — not merely empty — for every
- * row that names no `art`. Nothing else in this file is about art, and nothing
- * about the layout depends on the plate being there, so the day a row gains a
- * picture is the day the picture appears.
+ * `<figure class="triumph-plate">` shows the Triumph's painting. Every Triumph has
+ * one (`triumphPaintings.ts`), and `main.ts` passes its address as `art`. The
+ * plate is `hidden` when the caller passes none, and nothing about the layout
+ * depends on it.
  *
  * Data is data: every string arrives as a text node (`turnSplash.ts`'s rule).
  */
@@ -64,8 +63,8 @@ interface TriumphNews {
   /** Renown paid — already banked by the time anybody sees this sheet. */
   pays: number;
   /**
-   * The splash art for this Triumph, or `null`. No row names one today; the
-   * plate below is the slot that waits for the first that does.
+   * The address of this Triumph's painting (`triumphPaintingUrl`), or `null`,
+   * which hides the plate.
    */
   art?: string | null;
 }
@@ -194,8 +193,7 @@ export function createTriumphModal(
     flavor.append(document.createTextNode(face.epigram));
     sheet.append(flavor);
 
-    // The slot, and nothing more. Hidden rather than absent so the reserved
-    // space is a thing in the tree a later pass fills.
+    // The painting. Hidden, not absent, when the caller passes none.
     const plate = element('figure', 'triumph-plate');
     if (face.plate === null) {
       plate.hidden = true;

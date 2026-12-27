@@ -39,7 +39,7 @@ import { type City, type GameState, bumpRevision, playerById } from '../../src/s
 import { isWaterTerrain } from '../../src/sim/terrainData';
 import { BELIEF_PICTURES_PATH } from '../../src/ui/beliefPictures';
 import { cityDisplayName } from '../../src/ui/cityDisplay';
-import { RITE_ALTAR, RITE_EMBLEMS, riteEmblem } from '../../src/ui/riteEmblems';
+import { RITE_ALTAR, RITE_EMBLEMS, RITE_PAINTINGS_PATH, riteEmblem } from '../../src/ui/riteEmblems';
 import {
   type RitesReadings,
   type RitesTabHandlers,
@@ -201,16 +201,18 @@ describe('the rail', () => {
     expect(tablet(OMEN).say.parts[0]?.kind).toBe('clauses');
   });
 
-  it('has one emblem for each live rite, and borrows belief paintings until the rites have their own', () => {
+  it('has one emblem for each live rite, and each rite has its own painting', () => {
     expect(RITE_EMBLEMS.map((row) => row.rite).sort()).toEqual([...LIVE_RITE_IDS].sort());
     expect(new Set(RITE_EMBLEMS.map((row) => row.rite)).size).toBe(RITE_EMBLEMS.length);
     for (const row of RITE_EMBLEMS) {
-      expect(row.picture, row.rite).not.toBeNull();
-      if (row.standIn) expect(row.picture!.startsWith(BELIEF_PICTURES_PATH), row.rite).toBe(true);
+      expect(row.picture, row.rite).toBe(`${RITE_PAINTINGS_PATH}${row.rite}.jpg`);
+      expect(row.standIn, row.rite).toBe(false);
       expect(row.ink).toMatch(/^#[0-9a-f]{6}$/);
       expect(row.seal().startsWith('data:image/svg+xml'), row.rite).toBe(true);
     }
-    expect(RITE_ALTAR.picture).not.toBeNull();
+    const files = Object.keys(import.meta.glob('../../public/art/splash/rites/*.jpg', { query: '?url' }));
+    expect(files.map((path) => path.split('/').pop()!.replace('.jpg', '')).sort()).toEqual([...LIVE_RITE_IDS].sort());
+    expect(RITE_ALTAR.picture!.startsWith(BELIEF_PICTURES_PATH)).toBe(true);
     expect(riteEmblem(OMEN).ink).toBe('#2757b8');
   });
 });

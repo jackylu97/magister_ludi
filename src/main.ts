@@ -213,6 +213,7 @@ import { type CardImpactSubject, type CardImpactSheet, cardImpactSheet, explainC
 import { stampIsEmpty, stampReading } from './ui/cardStamp';
 import { type Offer, type OfferCard, type OfferOption, createOfferCard } from './ui/offerCard';
 import { type TriumphModal, createTriumphModal } from './ui/triumphModal';
+import { triumphPaintingUrl } from './ui/triumphPaintings';
 import { type Rect as TutorialRect } from './ui/tutorial';
 import { createFirstGameGuide, showRuinsIntro } from './ui/firstGame';
 import { lesson } from './ui/encounterLessons';
@@ -4003,15 +4004,13 @@ async function boot(initial: Game | null): Promise<void> {
     screens.opening('triumph');
     triumphSheet?.show(
       awards.map((award) => {
-        // `art` is declared optional and no row carries one yet; the day a
-        // row does, this reads it with no second pass here.
-        const row: { text: string; epigram: string; art?: string } = triumphDef(award.id);
+        const row = triumphDef(award.id);
         return {
           name: award.name,
           text: row.text,
           epigram: row.epigram,
           pays: award.pays,
-          art: row.art ?? null,
+          art: triumphPaintingUrl(award.id),
         };
       }),
     );

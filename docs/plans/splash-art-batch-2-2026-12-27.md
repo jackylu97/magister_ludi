@@ -2,6 +2,8 @@
 
 The user, 2026-12-27: *"ok i've added the new splash art. please prepare the next round"*
 
+All 49 paintings arrived on 2026-12-27 and are in the game.
+
 The first batch is `docs/plans/splash-art-batch-1-2026-12-27.md`. All 45 of its paintings are in the game.
 
 ## Ground colours
@@ -10,20 +12,19 @@ The first batch is `docs/plans/splash-art-batch-1-2026-12-27.md`. All 45 of its 
 - Saffron is for discoveries, gold dawn is for triumphs, and wine red is for the Great Work. Claude chose the last two.
 - Wide scenes (wonders, governments, towns, the census) keep their blue sky.
 
-## When the pictures arrive
+## Where the pictures are
 
-- `scripts/splashArt.py` needs the kinds `triumphs` and `census` (16:9), and `rites` and `greatWork` (1:1).
-- Triumphs: give each row its picture through `art` in `src/ui/triumphModal.ts`. The caller does not set it yet.
-- Rites: `src/ui/riteEmblems.ts`. Great Work: `src/court/work.js`. Census: `src/ui/censusPaintings.ts`.
+- The masters arrived in `art-masters/new/` under short names. The tables in `scripts/splashArt.py` map each name to its row id.
+- Triumphs: `src/ui/triumphPaintings.ts`. Rites: `src/ui/riteEmblems.ts`, and the Cabinet shows them too. Great Work: `src/ui/greatWorkPaintings.ts`. Census: `src/ui/censusPaintings.ts`.
 
 ## Priority
 
 | When | Group | Paintings | Why | Status |
 |---|---|---|---|---|
-| Now | Triumphs | 18 | Every game gives several. The space for the picture is hidden today, so each new one shows up at once. | Make these first |
-| Now | Rites | 8 | A Devotion player sees them all game. | Second |
-| Now | Great Work | 8 | Six boons and two stages. Only the end of a game shows them. | Third |
-| Now | Census | 15 | The wonder paintings that stand in look fine, so these can wait. | Last |
+| Done | Triumphs | 18 | Every game gives several. The Triumph sheet shows it. | In the game |
+| Done | Rites | 8 | A Devotion player sees them all game. | In the game |
+| Done | Great Work | 8 | Six boons and two stages. Only the end of a game shows them. | In the game |
+| Done | Census | 15 | The census and the Ledger show them. | In the game |
 | Later | Wagers | 13 | The window is about 56 by 68 pixels. Their old prompts use blue, so they need a new ground first. | Prompts need a change |
 | Later | Empire buildings | 19 | The Cabinet shows a print or initials. | 17 prompts exist |
 | Later | Leader abilities | 32 | The Cabinet shows initials. A leader’s portrait could cover both abilities. | No painting needed |

@@ -1,37 +1,4 @@
 Screen,ID,Display name,Reason,Current art or fallback,Next step,Evidence
-Triumph,thirdHearth,The Third Hearth,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,firstLight,First Light of the Æra,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,marvelRaised,A Marvel Raised,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,againstTheOdds,Against the Odds,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,campBurned,The Camp Burned,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,ruinRead,A Ruin Read,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,writExtends,The Writ Extends,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,godNamed,A God Named,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,greatCity,The Great City,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,farShore,The Far Shore,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,theTaken,The Taken,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,fallenBecomeVerse,The Fallen Become Verse,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,longRoad,The Long Road,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,eightLuxuries,The Eight Luxuries,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,tenHearths,The Ten Hearths,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,firstKeel,The First Keel,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,cityOfMarvels,The City of Marvels,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Triumph,censusLeader,First in the Census,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
-Census,technologies,"learning, all told",Explicit stand-in,wonders/greatLibrary.jpg,census/technologies.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census / Ledger,science,science,Explicit stand-in,wonders/houseOfWisdom.jpg,census/science.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census / Ledger,culture,culture,Explicit stand-in,wonders/theatreOfDionysus.jpg,census/culture.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census / Ledger,food,food,Explicit stand-in,wonders/hangingGardens.jpg,census/food.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census / Ledger,production,labour,Explicit stand-in,wonders/pyramids.jpg,census/production.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census / Ledger,gold,gold,Explicit stand-in,wonders/colossus.jpg,census/gold.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census / Ledger,faith,faith,Explicit stand-in,wonders/hagiaSophia.jpg,census/faith.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census,drafts,statecraft,Explicit stand-in,wonders/forbiddenCity.jpg,census/drafts.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census,followers,faithful,Explicit stand-in,wonders/notreDame.jpg,census/followers.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census,cities,towns,Explicit stand-in,wonders/wallsOfUruk.jpg,census/cities.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census,citizens,citizens,Explicit stand-in,wonders/circusMaximus.jpg,census/citizens.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census,armyStrength,armies,Explicit stand-in,wonders/terracottaArmy.jpg,census/armyStrength.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census,cardYields,yields from cards,Explicit stand-in,wonders/weiyangPalace.jpg,census/cardYields.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census,landHeld,land,Explicit stand-in,wonders/greatWall.jpg,census/landHeld.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
-Census,wondersHeld,wonders,Explicit stand-in,wonders/statueOfZeus.jpg,census/wondersHeld.jpg (16:9 with centre crop),src/ui/censusPaintings.ts
 Wager,score,Empire score,Explicit stand-in,beliefs/cathedralsOfTheSky.jpg,wagers/score.jpg,src/ui/wagerPaintings.ts
 Wager,sixYields,Total yields,Explicit stand-in,beliefs/goddessOfTheHarvest.jpg,wagers/sixYields.jpg,src/ui/wagerPaintings.ts
 Wager,scienceCulture,Science and culture gained,Explicit stand-in,beliefs/starReaders.jpg,wagers/scienceCulture.jpg,src/ui/wagerPaintings.ts
@@ -46,31 +13,6 @@ Wager,routeYields,Trade route yields,Explicit stand-in,beliefs/theLongRoad.jpg,w
 Wager,peopleYields,Great person yields,Explicit stand-in,beliefs/cultOfHeroes.jpg,wagers/peopleYields.jpg,src/ui/wagerPaintings.ts
 Wager,armyStrength,Total army strength,Explicit stand-in,beliefs/warriorMonks.jpg,wagers/armyStrength.jpg,src/ui/wagerPaintings.ts
 Wager offer,hermes,Hermes Trismegistus,Draft flagged in art brief,wagers/hermes.jpg,Check whether the 2:1 draft was approved,src/ui/wagerPaintings.ts + docs/plans/wager-art.md
-Faith • Rites,riteOfTheHarvest,Rite of the Harvest,Explicit stand-in,beliefs/goddessOfTheHarvest.jpg,rites/riteOfTheHarvest.jpg (square),src/ui/riteEmblems.ts
-Cabinet • Temporary,riteOfTheHarvest,Rite of the Harvest,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Faith • Rites,omenReading,Omen Reading,Explicit stand-in,beliefs/courtAugurs.jpg,rites/omenReading.jpg (square),src/ui/riteEmblems.ts
-Cabinet • Temporary,omenReading,Omen Reading,Separate rite print,denim / beacon / stars,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Cabinet • Temporary,consecrationOfTheBounds,Consecration of the Bounds,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Faith • Rites,blessingOfArms,Blessing of Arms,Explicit stand-in,beliefs/holyOrder.jpg,rites/blessingOfArms.jpg (square),src/ui/riteEmblems.ts
-Cabinet • Temporary,blessingOfArms,Blessing of Arms,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Faith • Rites,riteOfPlenty,Rite of Plenty,Explicit stand-in,beliefs/feastDays.jpg,rites/riteOfPlenty.jpg (square),src/ui/riteEmblems.ts
-Cabinet • Temporary,riteOfPlenty,Rite of Plenty,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Faith • Rites,vigilOfArms,Vigil of Arms,Explicit stand-in,beliefs/cultOfHeroes.jpg,rites/vigilOfArms.jpg (square),src/ui/riteEmblems.ts
-Cabinet • Temporary,vigilOfArms,Vigil of Arms,Separate rite print,indigo / banner / stars,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Faith • Rites,nightWatch,The Night Watch,Explicit stand-in,beliefs/starReaders.jpg,rites/nightWatch.jpg (square),src/ui/riteEmblems.ts
-Cabinet • Temporary,nightWatch,The Night Watch,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Faith • Rites,riteOfFasting,Rite of Fasting,Explicit stand-in,beliefs/theLongPrayer.jpg,rites/riteOfFasting.jpg (square),src/ui/riteEmblems.ts
-Cabinet • Temporary,riteOfFasting,Rite of Fasting,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Faith • Rites,riteOfTheSabbath,Rite of the Sabbath,Explicit stand-in,beliefs/theQuietHours.jpg,rites/riteOfTheSabbath.jpg (square),src/ui/riteEmblems.ts
-Cabinet • Temporary,riteOfTheSabbath,Rite of the Sabbath,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Great Work • boon,workEarth,Earth,Borrowed scene,beliefs/harvestBlessing.jpg,Element illustration,src/court/work.js
-Great Work • boon,workWater,Water,Borrowed scene,beliefs/riverMother.jpg,Element illustration,src/court/work.js
-Great Work • boon,workAir,Air,Borrowed scene,beliefs/cathedralsOfTheSky.jpg,Element illustration,src/court/work.js
-Great Work • boon,workMetal,Metal,Borrowed scene,beliefs/godOfTheForge.jpg,Element illustration,src/court/work.js
-Great Work • boon,workFire,Fire,Borrowed scene,beliefs/sacredFire.jpg,Element illustration,src/court/work.js
-Great Work • boon,workWood,Wood,Borrowed scene,beliefs/spiritsOfTheWood.jpg,Element illustration,src/court/work.js
-Great Work,locked,The fifth age,Borrowed scene,beliefs/starReaders.jpg,Stage illustration,src/court/work.js
-Great Work,projection,Defend the city,Borrowed scene,beliefs/templeSpires.jpg,Stage illustration,src/court/work.js
 Research • charter shelf / Compendium,liturgy,Liturgy,Fallback stamp,wayfinding,Unique 24-unit SVG stamp,mockups/court-rooms/engravings.js
 Research • charter shelf / Compendium,recordKeeping,Record-Keeping,Fallback stamp,wayfinding,Unique 24-unit SVG stamp,mockups/court-rooms/engravings.js
 Research • charter shelf / Compendium,smelting,Smelting,Fallback stamp,wayfinding,Unique 24-unit SVG stamp,mockups/court-rooms/engravings.js

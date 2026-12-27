@@ -9,6 +9,7 @@ import { wonderPaintingUrl } from '../../src/ui/wonderPaintings';
 import { greatPersonPaintingUrl } from '../../src/ui/greatPersonPaintings';
 import { governmentPaintingUrl } from '../../src/ui/governmentPaintings';
 import { beliefPictureUrl } from '../../src/ui/beliefPictures';
+import { riteEmblem } from '../../src/ui/riteEmblems';
 import { wonderNote } from './wonderNote';
 import { paymentFor } from './cardPayments';
 import { plateFor } from './orderPrints';
@@ -25,7 +26,8 @@ const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const paints = {
   wonder: wonderPaintingUrl,
   legacy: greatPersonPaintingUrl,
-  timed: greatPersonPaintingUrl,
+  // A timed effect comes from a great person or from a rite.
+  timed: (card) => greatPersonPaintingUrl(card) ?? riteEmblem(card).picture,
   government: governmentPaintingUrl,
   belief: beliefPictureUrl,
 };

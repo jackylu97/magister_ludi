@@ -2,9 +2,7 @@
 
 **v302 review snapshot** based on `4b0c643a`, including the new Tier III cards and the payout rendering fix in the tutorial worktree. This is a review of what players see, including the small decks, standard decks and the separate Compendium page. The [3D model inventory](model-inventory.md) covers the pieces on the board.
 
-**Start with the triumphs.** All 18 awards hide an empty picture space.
-
-**Update, 2026-12-27.** The first batch of splash art is in the game: the four Great People, the three fifth-age paintings, The Nine Muses, 11 discoveries and all 26 independent towns. The 13 other small-deck beliefs now find their paintings. Those rows have left the tables below and `art-needs.csv`. The other CSV files still show the snapshot. The prompts for the next batch are in [splash-art-batch-2-2026-12-27.md](splash-art-batch-2-2026-12-27.md).
+**Update, 2026-12-27.** The first batch of splash art is in the game: the four Great People, the three fifth-age paintings, The Nine Muses, 11 discoveries and all 26 independent towns. The 13 other small-deck beliefs now find their paintings. Those rows have left the tables below and `art-needs.csv`. The other CSV files still show the snapshot. The second batch is in the game too: 18 triumphs, eight rites, eight Great Work pictures and 15 census views ([splash-art-batch-2-2026-12-27.md](splash-art-batch-2-2026-12-27.md)). The largest group still without its own art is the wagers.
 
 ## Finding an item
 
@@ -23,7 +21,6 @@ A row in these lists is a place to review. Several places can share a single fix
 
 | Where | What happens | Suggested action |
 | --- | --- | --- |
-| Triumphs | All 18 records omit `art`. The modal hides the reserved figure. First in the Census may also appear as text on the Census scroll. | Choose whether each award needs a full illustration or whether a few scenes can serve related awards. The [modal](../../src/ui/triumphModal.ts) already accepts URLs. |
 | Research and Compendium | All 22 charter technologies share Wayfinding's stamp. All 56 regular technologies have dedicated drawings. The book also gives Wayfinding to the independent towns shelf and all 10 town entries because `stamps.town` is absent. | Add 22 stamp paths in [engravings.js](../../mockups/court-rooms/engravings.js) and a deliberate town mark in [library.js](../../mockups/court-rooms/library.js). |
 | Map city banners | [cityMarks.ts](../../src/art/cityMarks.ts) explicitly calls the trading post's market stall a placeholder. | Replace the `post` path. The progress ring and existing badge placement can stay. |
 
@@ -31,14 +28,12 @@ The Great Person spend ceremony always uses a family emblem in [greatPersonCerem
 
 ## Borrowed paintings
 
-**Star Readers** is the clearest example. Besides the belief itself it illustrates a science and culture wager, Night Watch, Star Tablets, the locked Great Work and the Compendium's turn overview. **Harvest Blessing** also represents improved land, a grain cache, Earth and the yields overview. Replacing the source image changes every one of those uses.
+**Star Readers** is the clearest example. Besides the belief itself it illustrates a science and culture wager and the Compendium's turn overview. **Harvest Blessing** also represents improved land and the yields overview. Replacing the source image changes every one of those uses.
 
 | Screen | Current artwork and scope |
 | --- | --- |
-| Census and Ledger | All 15 [Census paintings](../../src/ui/censusPaintings.ts) explicitly borrow wonders. The [Ledger's window](../../mockups/court-rooms/countingRoom.js) uses the same lookup for food, production, gold, science, culture and faith. One set of replacements covers both. See the [Census briefs](census-art.md). |
 | Wager and offer | All 13 [metrics](../../src/ui/wagerPaintings.ts) borrow belief art. [The 3D panels](../../src/court/milestones.js) use the same pictures. Hermes has a separate 2:1 file. The [brief](wager-art.md) calls it a draft, while `standIn: false` records that it is in the correct folder. Check final approval before replacing it. |
-| Faith | Eight of nine [rite tablets](../../src/ui/riteEmblems.ts) explicitly borrow beliefs. Consecration of the Bounds retains a former belief's painting under its own ID. Its source belief has left the game. The Great Rite's flat fallback borrows The Eternal Flame, but [faith.css](../../mockups/court-rooms/faith.css) hides that image under the live 3D altar. |
-| Great Work | [work.js](../../src/court/work.js) uses Star Readers for the locked state and Temple Spires for Projection. The six boon buttons borrow Harvest Blessing, River Mother, Cathedrals of the Sky, God of the Forge, Sacred Fire and Spirits of the Wood, respectively for earth, water, air, metal, fire and wood. |
+| Faith | The Great Rite's flat fallback borrows The Eternal Flame, but [faith.css](../../mockups/court-rooms/faith.css) hides that image under the live 3D altar. |
 | Compendium frontispieces | Four introductory and 11 concept entries intentionally borrow related images, eight beliefs and seven wonders. The book's first-steps spread repeats the introduction's three gameplay screenshots. Keep that continuity unless the introduction changes. |
 
 ## Orders, Doctrines and the Cabinet
@@ -61,7 +56,7 @@ A practical first pass would assign one consistent subject per card in [orderPri
 | --- | --- |
 | Draft | [draftFaces.ts](../../src/ui/draftFaces.ts) guesses a motif. Only this renderer supplies that guess. |
 | Council and collection | [cardStudy.js](../../mockups/court-rooms/cardStudy.js) keeps a suit device on the deck landscape. A generic card can use the lozenge seal. |
-| Cabinet | [synergy.js](../../mockups/court-rooms/synergy.js) gives [cabinetCards.js](../../mockups/court-rooms/cabinetCards.js) a landscape without a central emblem, so it paints initials. This includes the leader's 32 abilities across all 16 leaders, 11 of 19 additional buildings in the Wonders drawer and seven of nine timed rites. The other eight buildings and two rites have chosen prints. All 34 actual wonders are painted. |
+| Cabinet | [synergy.js](../../mockups/court-rooms/synergy.js) gives [cabinetCards.js](../../mockups/court-rooms/cabinetCards.js) a landscape without a central emblem, so it paints initials. This includes the leader's 32 abilities across all 16 leaders, 11 of 19 additional buildings in the Wonders drawer. The other eight buildings have chosen prints. The timed rites show their paintings. All 34 actual wonders are painted. |
 | Compendium | The 547 standard Orders without recipes have the suit device. The 111 Doctrines without recipes have a landscape and no matching suit mark. Those counts include retired rows in the book. Small-deck-only IDs do not have separate pages. |
 | One-time payouts | Of 76 Orders with direct yield-grant riders, 74 have only a landscape in [payoutShow.ts](../../src/ui/payoutShow.ts) because the [payout CSS](../../src/ui/payoutShow.css) hides the old device. The count covers potential sources. A given game shows only the payouts it triggers. |
 

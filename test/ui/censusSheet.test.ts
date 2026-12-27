@@ -160,7 +160,7 @@ describe('the census page', () => {
 
   it('shows the picture for its kind of census', () => {
     const { state, record } = board(1);
-    expect(censusPage(state, 0, record)!.picture.url).toBe('/art/splash/wonders/houseOfWisdom.jpg');
+    expect(censusPage(state, 0, record)!.picture.url).toBe('/art/splash/census/science.jpg');
   });
 
   it('skips a census measured on a figure this build no longer knows', () => {

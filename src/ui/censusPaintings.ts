@@ -4,21 +4,14 @@
  *
  * The user asked for "a splash for each type of census" (`docs/flags.md`, "The
  * Ledger and the Census: the user's comments on the mock-ups (2026-11-27)").
- * No painting exists yet. Until one does, each kind borrows the wonder
- * painting the approved design chose for it. The prompts for the fifteen
- * paintings are in `docs/plans/census-art.md`.
+ * Every kind has its own painting in `public/art/splash/census/`, named by the
+ * kind's id and made by `scripts/splashArt.py census` (16:9). The Ledger's window
+ * shows the same pictures. The prompts are in
+ * `docs/plans/splash-art-batch-2-2026-12-27.md`.
  *
- * How a painting drops in
- * -----------------------
- * The scroll asks this table for a picture and never names a file. When the
- * user's painting for a kind arrives:
- * 1. put it in `public/art/splash/census/`, named by the kind's id, for
- *    example `science.jpg` (16:9, at most 1600 wide);
- * 2. change that kind's row here to `{ file: 'science.jpg', position: …,
- *    standIn: false }`.
- * `test/ui/censusPaintings.test.ts` holds the table to both folders: a
- * stand-in must be a wonder painting the game has, and an own painting must be
- * in the census folder.
+ * A new kind can borrow a wonder painting until it has its own: name the wonder's
+ * file and set `standIn` to `true`. `test/ui/censusPaintings.test.ts` holds the
+ * table to both folders.
  *
  * The head shows a wide band cut from the middle of the 16:9 painting (about
  * 16 by 4.3), so the subject must sit in the middle band. `position` is the CSS
@@ -41,29 +34,26 @@ export interface CensusPainting {
 /** The folder the census's own paintings load from (a path under `public/`). */
 export const CENSUS_PAINTINGS_PATH = '/art/splash/census/';
 
-/** Where the approved design cut the band from a wonder painting. */
-const WONDER_BAND = 'center 38%';
-
-/** One row for each kind of census. The stand-ins are the approved design's. */
+/**
+ * One row for each kind of census. Each `position` keeps the subject in the band
+ * and above the words, which cover the band's lower half.
+ */
 export const CENSUS_PAINTINGS: Readonly<Record<CensusStat, CensusPainting>> = {
-  technologies: { file: 'greatLibrary.jpg', position: WONDER_BAND, standIn: true },
-  science: { file: 'houseOfWisdom.jpg', position: WONDER_BAND, standIn: true },
-  culture: { file: 'theatreOfDionysus.jpg', position: WONDER_BAND, standIn: true },
-  food: { file: 'hangingGardens.jpg', position: WONDER_BAND, standIn: true },
-  production: { file: 'pyramids.jpg', position: WONDER_BAND, standIn: true },
-  gold: { file: 'colossus.jpg', position: WONDER_BAND, standIn: true },
-  faith: { file: 'hagiaSophia.jpg', position: WONDER_BAND, standIn: true },
-  drafts: { file: 'forbiddenCity.jpg', position: WONDER_BAND, standIn: true },
-  followers: { file: 'notreDame.jpg', position: WONDER_BAND, standIn: true },
-  cities: { file: 'wallsOfUruk.jpg', position: WONDER_BAND, standIn: true },
-  citizens: { file: 'circusMaximus.jpg', position: WONDER_BAND, standIn: true },
-  armyStrength: { file: 'terracottaArmy.jpg', position: WONDER_BAND, standIn: true },
-  // The three kinds of 2026-11-27 have no design yet. Each borrows a wonder
-  // painting near its subject: a palace for the cards, a border wall for the
-  // land, and a wonder of the old world for the wonders.
-  cardYields: { file: 'weiyangPalace.jpg', position: WONDER_BAND, standIn: true },
-  landHeld: { file: 'greatWall.jpg', position: WONDER_BAND, standIn: true },
-  wondersHeld: { file: 'statueOfZeus.jpg', position: WONDER_BAND, standIn: true },
+  technologies: { file: 'technologies.jpg', position: 'center 66%', standIn: false },
+  science: { file: 'science.jpg', position: 'center 48%', standIn: false },
+  culture: { file: 'culture.jpg', position: 'center 45%', standIn: false },
+  food: { file: 'food.jpg', position: 'center 45%', standIn: false },
+  production: { file: 'production.jpg', position: 'center 42%', standIn: false },
+  gold: { file: 'gold.jpg', position: 'center 60%', standIn: false },
+  faith: { file: 'faith.jpg', position: 'center 45%', standIn: false },
+  drafts: { file: 'drafts.jpg', position: 'center 62%', standIn: false },
+  followers: { file: 'followers.jpg', position: 'center 35%', standIn: false },
+  cities: { file: 'cities.jpg', position: 'center 55%', standIn: false },
+  citizens: { file: 'citizens.jpg', position: 'center 30%', standIn: false },
+  armyStrength: { file: 'armyStrength.jpg', position: 'center 60%', standIn: false },
+  cardYields: { file: 'cardYields.jpg', position: 'center 72%', standIn: false },
+  landHeld: { file: 'landHeld.jpg', position: 'center 25%', standIn: false },
+  wondersHeld: { file: 'wondersHeld.jpg', position: 'center 22%', standIn: false },
 };
 
 /** The picture a kind of census shows: its address and where the band is cut. */

@@ -12,6 +12,10 @@ Kinds:
   beliefs   1:1,  at most 480 px wide (shown in a round window)
   discoveries 1:1, at most 640 px wide (the cards of a ruin or a village)
   towns     3:1,  at most 1600 px wide (the independent towns)
+  triumphs  16:9, at most 960 px wide (the plate of the Triumph sheet)
+  rites     1:1,  at most 640 px wide (the tablets of the Faith sheet)
+  greatWork 1:1,  at most 640 px wide (six boons and two stages)
+  census    16:9, at most 1600 px wide (the head of the census, the Ledger's window)
   title     16:9, at most 1600 px wide (the title screen's one painting, `title.jpg`)
 
 What it does to each picture:
@@ -217,6 +221,30 @@ TOWNS = {name: name for name in (
     'khiva', 'kilwa', 'kumasi', 'kyoto', 'lalibela', 'malacca', 'nalanda', 'novgorod', 'palmyra',
     'siena', 'tlaxcala', 'toledo', 'valletta', 'visby', 'zurich',
 )} | {'antanarivo': 'antananarivo', 'mohenjodaro': 'mohenjoDaro'}
+# One painting a triumph, on a gold dawn sky. The masters' names are short forms.
+TRIUMPHS = {
+    'thirdhearth': 'thirdHearth', 'firstlight': 'firstLight', 'wonder': 'marvelRaised', 'odds': 'againstTheOdds',
+    'camp': 'campBurned', 'ruin': 'ruinRead', 'writ': 'writExtends', 'god': 'godNamed', 'greatcity': 'greatCity',
+    'farshore': 'farShore', 'taken': 'theTaken', 'fallen': 'fallenBecomeVerse', 'longroad': 'longRoad',
+    'eightluxuries': 'eightLuxuries', 'tenhearths': 'tenHearths', 'firstkeel': 'firstKeel',
+    'citymarvels': 'cityOfMarvels', 'firstcensus': 'censusLeader',
+}
+# One square picture a rite, on religion's blue ground.
+RITES = {
+    'harvest': 'riteOfTheHarvest', 'omenreading': 'omenReading', 'arms': 'blessingOfArms', 'plenty': 'riteOfPlenty',
+    'vigil': 'vigilOfArms', 'nightwatch': 'nightWatch', 'fasting': 'riteOfFasting', 'sabbath': 'riteOfTheSabbath',
+}
+# The Great Work, on a wine red ground: six boons, the closed door, and the city to defend.
+GREAT_WORK = {name: name for name in ('earth', 'water', 'air', 'metal', 'fire', 'wood', 'locked')} | {
+    'defendcity': 'projection',
+}
+# One wide view a kind of census.
+CENSUS = {name: name for name in (
+    'technologies', 'science', 'culture', 'food', 'production', 'gold', 'faith', 'followers', 'citizens',
+)} | {
+    'carddrafts': 'drafts', 'towns': 'cities', 'armystrength': 'armyStrength', 'cardyields': 'cardYields',
+    'landheld': 'landHeld', 'wondersheld': 'wondersHeld',
+}
 # The title screen's one painting.
 TITLE = {'title': 'title'}
 KINDS = {
@@ -229,11 +257,17 @@ KINDS = {
     'governments': {'names': GOVERNMENTS, 'ratio': (3, 1), 'width': 990},
     'discoveries': {'names': DISCOVERIES, 'ratio': (1, 1), 'width': 640},
     'towns': {'names': TOWNS, 'ratio': (3, 1), 'width': 1600},
+    'triumphs': {'names': TRIUMPHS, 'ratio': (16, 9), 'width': 960},
+    'rites': {'names': RITES, 'ratio': (1, 1), 'width': 640},
+    'greatWork': {'names': GREAT_WORK, 'ratio': (1, 1), 'width': 640},
+    'census': {'names': CENSUS, 'ratio': (16, 9), 'width': 1600},
     'title': {'names': TITLE, 'ratio': (16, 9), 'width': 1600},
 }
 # Borders the automatic trim cannot see (a pale strip on two sides only):
 # pixels to cut from the left, top, right and bottom of the master.
 INSETS = {
+    # Letters like a signature in the lower left corner.
+    'census/carddrafts': (0, 0, 0, 36),
     'ages/age4form_alt': (38, 0, 36, 0),
     # Leader masters with a second frame inside the paper mount, or a coloured edge.
     'leaders/alexander': (54, 54, 54, 54),

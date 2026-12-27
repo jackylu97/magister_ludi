@@ -19,6 +19,7 @@ import { techDef } from '../sim/techData';
 import { technologyOfferError } from '../sim/researchOffers';
 import { leaderDef } from '../sim/leaderData';
 import { greatWorkQueueCommand, greatWorkStepper } from '../ui/greatWorkPanel';
+import { greatWorkPaintingUrl } from '../ui/greatWorkPaintings';
 import { leaderPortraitUrl, leaderPortraitFace } from '../ui/leaderPortraits';
 import { element as el } from '../ui/dom';
 import { yieldMarkNode } from '../ui/yieldMark';
@@ -33,14 +34,6 @@ function beadBonus(beads) {
 
 const stages = GREAT_WORK.stages;
 const voices = ['production', 'science', 'culture'];
-const art = {
-  earth: 'harvestBlessing',
-  water: 'riverMother',
-  air: 'cathedralsOfTheSky',
-  metal: 'godOfTheForge',
-  fire: 'sacredFire',
-  wood: 'spiritsOfTheWood',
-};
 const number = (n) => Math.round(n).toLocaleString('en-US');
 function button(name, run, style = 'cp-button', problem) {
   const b = el('button', style, name);
@@ -217,7 +210,7 @@ export function greatWork(root, { game, draw, close }) {
     detail.replaceChildren();
     if (!progress.open)
       illustration(
-        'starReaders',
+        'locked',
         'The fifth age',
         'Any court can open the Work for everyone by researching Alchemy or taking a Tier V Order.',
       );
@@ -242,7 +235,7 @@ export function greatWork(root, { game, draw, close }) {
   function illustration(file, name, words) {
     const plate = el('div', 'aw-plate');
     const pic = el('img');
-    pic.src = '/art/splash/beliefs/' + file + '.jpg';
+    pic.src = greatWorkPaintingUrl(file);
     pic.alt = '';
     plate.append(pic, el('h3', '', name), el('p', '', words));
     detail.append(plate);
@@ -352,7 +345,7 @@ export function greatWork(root, { game, draw, close }) {
       );
       const icon = el('img');
       icon.alt = '';
-      icon.src = '/art/splash/beliefs/' + art[element] + '.jpg';
+      icon.src = greatWorkPaintingUrl(element);
       const text = el('span');
       const lines = describeGreatWorkBoon(id).map(({ text }) => stripRefs(text));
       text.append(el('b', '', name), lines.join(' · '));
@@ -368,7 +361,7 @@ export function greatWork(root, { game, draw, close }) {
     if (p) {
       const town = rows.find(({ city }) => city.id === p.cityId)?.city.name;
       illustration(
-        'templeSpires',
+        'projection',
         'Defend ' + town,
         'Hold the city until turn ' + p.endsTurn + ' to win. Losing it breaks the Projection.',
       );

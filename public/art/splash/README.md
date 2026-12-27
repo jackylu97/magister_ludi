@@ -13,10 +13,13 @@ painting shows are in `docs/splash-art.md`.
 | `people/` | One portrait a great person, written by `scripts/splashArt.py people` | 5:6 | made from the master, 720 x 864 | the person's id, for example `imhotep.jpg` |
 | `discoveries/` | One painting a discovery (the cards of a ruin or a village), on a saffron ground, written by `scripts/splashArt.py discoveries` | 1:1 | made from the master, 640 x 640 | the discovery's id, for example `grainCache.jpg` |
 | `towns/` | One wide view an independent town, written by `scripts/splashArt.py towns` | 3:1 | made from the master, 1600 x 533 | the town's id, for example `kyoto.jpg` |
+| `triumphs/` | One painting a Triumph, on a gold dawn sky, written by `scripts/splashArt.py triumphs` | 16:9 | made from the master, 960 x 540 | the Triumph's id, for example `thirdHearth.jpg` |
+| `rites/` | One painting a rite, on a blue ground, written by `scripts/splashArt.py rites` | 1:1 | made from the master, 640 x 640 | the rite's id, for example `nightWatch.jpg` |
+| `greatWork/` | Six boons, `locked.jpg` and `projection.jpg`, on a wine red ground, written by `scripts/splashArt.py greatWork` | 1:1 | made from the master, 640 x 640 | the element, for example `fire.jpg` |
+| `census/` | One view a kind of census, written by `scripts/splashArt.py census`; the census shows a band of it, the Ledger all of it | 16:9 | made from the master, at most 1600 wide | the kind's id, for example `landHeld.jpg` |
 | `title/` | The title screen's painting. None yet: the page shows a stand-in | 16:9 | at most 1600 wide | `title.jpg` |
 | `world/` | The new game's world step: `world.jpg`. None yet: the step shows an engraved stand-in (`src/ui/worldStep.ts`; prompt in `docs/plans/world-step-art.md`) | 3:4 | 960 x 1280 | `world.jpg` |
 | `governments/` | One banner painting a government | 3:1 | 990 x 330 | the government's id, for example `imperium.jpg` |
-| `census/` | One painting a kind of census, for the head of the census scroll. None yet: each kind borrows a wonder painting (`src/ui/censusPaintings.ts`; prompts in `docs/plans/census-art.md`) | 16:9 | at most 1600 wide | the kind's id, for example `science.jpg` |
 | `wagers/` | Hermes's wide painting for the wager offer (`hermes.jpg`, the user's draft for now), and one painting a wager. No wager painting yet: each wager borrows a belief vignette (`src/ui/wagerPaintings.ts`; prompts in `docs/plans/wager-art.md`) | Hermes 2:1, a wager 1:1 | Hermes about 1600 wide, a wager 480 x 480 | `hermes.jpg`; the wager's id, for example `armyStrength.jpg` |
 
 - Use JPEG (quality about 85) or WebP for the files in this folder. Keep

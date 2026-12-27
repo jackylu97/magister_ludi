@@ -5875,7 +5875,7 @@ The user, about the prompts for the discovery paintings: *"should we use a diffe
 - The square paintings with one object on a plain blue ground are for religion alone: beliefs and rites.
 - Claude's choice for the discoveries is a warm saffron ground. The prompts are in `docs/plans/splash-art-batch-1-2026-12-27.md`.
 - The skies of wide scenes and portraits (wonders, governments, towns, people) stay as they are.
-- Claude's choices for the second batch: a gold dawn sky for triumphs and a wine red ground for the Great Work. The prompts are in `docs/plans/splash-art-batch-2-2026-12-27.md`.
+- Claude's choices for the second batch: a gold dawn sky for triumphs and a wine red ground for the Great Work. The prompts are in `docs/plans/splash-art-batch-2-2026-12-27.md`. All 49 paintings are in the game.
 
 ### The four open readings of the Tier IV cards (2026-12-27)
 
