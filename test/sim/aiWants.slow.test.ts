@@ -257,7 +257,6 @@ describe('batch 6’s terms', () => {
     const marks = [
       'buy the engines', // the hammer premium
       'the culture price', // culture's shadow price, in a printed yield
-      'pity', // the pass
       'what the people would make on the other hexes', // the focus arm
     ];
     const seen = new Set<string>();

@@ -208,7 +208,10 @@ function playFaithful(maxTurns: number): {
       if (unit.ownerId !== 0 || unitDef(unit.type).prophesies !== true) continue;
       dispatch(g, { type: 'plantHolySite', playerId: 0, unitId: unit.id } as Command);
     }
-    for (const rite of availableRites(g.state, 0)) {
+    // No rite before the first belief. A rite costs less than the first rung of
+    // the ladder, so a seat that starts one at every chance never banks the rung.
+    const saving = player.pantheon.rungs === 0;
+    for (const rite of saving ? [] : availableRites(g.state, 0)) {
       if (greatRiteError(g.state, 0, rite) !== null) continue;
       if (dispatch(g, { type: 'greatRite', playerId: 0, rite } as Command).ok) {
         ritesPerformed += 1;
@@ -221,7 +224,7 @@ function playFaithful(maxTurns: number): {
     // the blessing are its own seal. No building gates it — the tree taught
     // the rite, the town says it (the door C2 first built is gone, 2026-09-06).
     for (const city of g.state.cities) {
-      if (city.ownerId !== 0) continue;
+      if (city.ownerId !== 0 || saving) continue;
       let said = false;
       for (const rite of availableRites(g.state, 0)) {
         if (riteError(g.state, 0, city.id, rite) !== null) continue;

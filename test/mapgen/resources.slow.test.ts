@@ -547,7 +547,10 @@ describe('luxury placement', () => {
       }
     }
     for (const id of resourcesOfKind('luxury')) {
-      expect(`${id}: ${seen.has(id) ? 'placed' : 'never placed'}`).toBe(`${id}: placed`);
+      // Porcelain is the one luxury the map must never hold. Only the independent
+      // town of Jingdezhen gives it.
+      const wanted = id === 'porcelain' ? 'never placed' : 'placed';
+      expect(`${id}: ${seen.has(id) ? 'placed' : 'never placed'}`).toBe(`${id}: ${wanted}`);
     }
   });
 
@@ -856,7 +859,8 @@ describe('luxury placement', () => {
 describe('what the survey found', () => {
   /** Enough maps to see a distribution, few enough to stay under a second each. */
   const SWEEP = [1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
-  const LUXURIES = resourcesOfKind('luxury');
+  // Porcelain is never on the map: only the independent town of Jingdezhen gives it.
+  const LUXURIES = resourcesOfKind('luxury').filter((id) => id !== 'porcelain');
 
   /** Every luxury kind's tile count on one map, zeroes kept. */
   function luxuryCounts(map: GameMap): Map<ResourceId, number> {

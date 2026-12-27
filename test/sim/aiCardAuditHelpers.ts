@@ -16,9 +16,11 @@ import { type GameState, realPlayers } from '../../src/sim/state';
 import { type CardId, isOrderId, orderDef } from '../../src/sim/statecraftData';
 import {
   amplifierAuditPosition,
+  borrowedBonusAuditPosition,
   cardsToPrice,
   effectsOf,
   footprintsOf,
+  largeTownAuditPosition,
   meterAuditPosition,
   commerceCountsAuditPosition, rangeReachAuditPosition,
   pairedWorkAuditPosition,
@@ -50,6 +52,8 @@ export function auditPositions(snapshots: readonly string[]): GameState[] {
   positions.push(pairedWorkAuditPosition());
   positions.push(commerceCountsAuditPosition());
   positions.push(rangeReachAuditPosition());
+  positions.push(largeTownAuditPosition());
+  positions.push(borrowedBonusAuditPosition());
   return positions;
 }
 

@@ -19,9 +19,10 @@ import {
   explainCardImpact,
   foldCardImpact,
 } from '../../src/sim/cardImpact';
-import { foundCityAt, ownedTiles } from '../../src/sim/cities';
+import { claimTile, foundCityAt, ownedTiles } from '../../src/sim/cities';
 import { raiseImprovement } from '../../src/sim/map';
 import { authorityOf, happinessOf } from '../../src/sim/meters';
+import { openPact } from '../../src/sim/pacts';
 import { ALL_BELIEF_IDS, beliefDef, beliefPoolOf, isBeliefId } from '../../src/sim/religionData';
 import { renownPerTurn } from '../../src/sim/renown';
 import { discardSlates } from '../../src/sim/slate';
@@ -331,6 +332,87 @@ export function rangeReachAuditPosition(): GameState {
   sc.slots = layout.map(() => null);
   sc.orders = ['theDaughterTowns'];
   sc.slots[layout.indexOf('economic')] = { card: 'theDaughterTowns', sealedUntil: 0 };
+  bumpRevision(state);
+  return state;
+}
+
+/**
+ * Four effects that change what one large town makes now. Each pays only beside
+ * something the town already has, and the last recorded games had none of them:
+ *
+ *   - The Akritai needs a soldier beside the town, and a card that pays a
+ *     garrisoned town (Sword and Plough is seated);
+ *   - The High Towns needs a worked mountain (The Mountain Terraces is seated,
+ *     so the town may work one without the Doctrine);
+ *   - The Free Imperial Cities needs twelve citizens, a food surplus and an
+ *     empire that is not unhappy;
+ *   - a production bonus needs a matching item at the front of the queue. The
+ *     Spear Makers is held and not seated, and the town trains a warrior.
+ */
+export function largeTownAuditPosition(): GameState {
+  const state = bareState();
+  const city = foundCityAt(state, 0, at(state, 5, 5));
+  city.population = 12;
+  const mountain = at(state, 5, 4);
+  mountain.terrain = 'mountain';
+  // Eight farms, so twelve citizens leave food to spare.
+  const farms = ([[4, 5], [6, 5], [5, 6], [4, 4], [4, 6], [7, 5], [3, 5], [5, 7]] as const)
+    .map(([col, row]) => at(state, col, row));
+  for (const tile of [mountain, ...farms]) claimTile(state, city, tile);
+  for (const tile of farms) raiseImprovement(tile, 'farm', state.turn);
+  city.workedTiles = [mountain, ...farms].map(({ col, row }) => ({ col, row }));
+  addBuilding(state, city, 'granary');
+  city.queue = [{ kind: 'unit', id: 'warrior' }];
+  createUnit(state, 0, 'warrior', 6, 5);
+  const sc = state.players[0]!.statecraft;
+  sc.government = 'councilOfElders';
+  const layout = slotLayout(sc.government);
+  sc.slots = layout.map(() => null);
+  sc.orders = ['dominionSwordAndPlough', 'theMountainTerraces', 'theSpearMakers'];
+  sc.slots[layout.indexOf('economic')] = { card: 'dominionSwordAndPlough', sealedUntil: 0 };
+  sc.slots[layout.indexOf('civic')] = { card: 'theMountainTerraces', sealedUntil: 0 };
+  bumpRevision(state);
+  // An unhappy empire's growth stops, and then the town has no surplus to pay from.
+  state.players[0]!.timed = [{
+    card: 'theRoyalHousehold',
+    effect: { kind: 'happiness', amount: 5 - happinessOf(state, 0) },
+    expiresTurn: state.turn + 1,
+  }];
+  bumpRevision(state);
+  return state;
+}
+
+/**
+ * Three Doctrines that make something count as another thing, or lend another
+ * seat's bonus. Each needs a second reader that no recorded game is sure to hold:
+ *
+ *   - The Canons of the Holy Sepulchre needs a building bought with faith, and a
+ *     bonus for each faith building (this seat is patron of Armagh);
+ *   - The Peregrini needs a great person's work, and a card that counts wonders
+ *     (The Keepers of Wonders is seated);
+ *   - The Concert of Europe needs an ally who is patron of a town whose bonus
+ *     pays this seat (seat one is patron of Siena, which pays great works).
+ */
+export function borrowedBonusAuditPosition(): GameState {
+  const state = bareState(30, 9);
+  state.wars = [];
+  const home = foundCityAt(state, 0, at(state, 3, 4));
+  foundCityAt(state, 1, at(state, 13, 4));
+  addBuilding(state, home, 'market', 'faith');
+  const work = ownedTiles(state, home).find((row) => row.col !== home.col || row.row !== home.row)!;
+  raiseImprovement(work, 'academy', state.turn);
+  home.workedTiles = [{ col: work.col, row: work.row }];
+  // Only the patron is read here, so the two towns have no city on the board.
+  state.independents = (['armagh', 'siena'] as const).map((row, patron) => ({
+    seat: -1, cityId: -1, row, age: 1, patron, courts: [],
+  }));
+  openPact(state, 0, 1).alliance = 'trade';
+  const sc = state.players[0]!.statecraft;
+  sc.government = 'councilOfElders';
+  const layout = slotLayout(sc.government);
+  sc.slots = layout.map(() => null);
+  sc.orders = ['theKeepersOfWonders'];
+  sc.slots[layout.indexOf('civic')] = { card: 'theKeepersOfWonders', sealedUntil: 0 };
   bumpRevision(state);
   return state;
 }
