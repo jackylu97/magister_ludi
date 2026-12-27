@@ -409,6 +409,7 @@ function payDeclarationRiders(state: GameState, playerId: number, defending = fa
   }
   const seat = capitalCityOf(state, playerId);
   const at = seat ? { col: seat.col, row: seat.row } : undefined;
+  payout.tellUnits = true;
   for (const city of payWindfallGrants(state, player, payout, at)) {
     settleProductionWindfall(state, city);
   }

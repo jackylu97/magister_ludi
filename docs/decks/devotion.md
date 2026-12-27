@@ -1,6 +1,6 @@
 # Devotion
 
-The deck has 78 Orders of its own, 29 Orders shared with another deck, and 19 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
+The deck has 78 Orders of its own, 29 Orders shared with another deck, and 21 Doctrines. Its main rules cover rites, faith buildings, holy sites, and towns following your religion. The final rulings are in [the design pass](../plans/devotion-design-pass-2026-11-20.md).
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
@@ -155,17 +155,19 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 19 Do
 
 | Doctrine | Build | Text |
 | --- | --- | --- |
-| **The Saint Peter's Indulgence** | the purse | +1% to Great Work points sent by your towns per 150 faith you have spent. |
 | **Canossa** | the spreading faith | An empire whose capital follows your religion cannot declare war on you, and you gain 15% of its science and culture. |
-| **The Apostolic Camera** | the spreading faith | Your follower beliefs also pay you in every foreign town that follows your religion. |
+| **The Apostolic Camera** | the spreading faith | Your religion presses with twice the strength, and your missions take half as long to build. |
+| **The Holy See** | devout towns and beliefs | Your beliefs pay their yields twice. |
+| **The Commendams** | buying with faith | You may buy with faith anything that you may buy with gold. |
 | **The Two Sanctuaries** | holy ground | Hexes with a holy site have double yields, applied after every other change to the hex. |
+| **The Mandate of Heaven** | the common faith | Gain +1% science and +1% culture for each point of spare happiness and each point of spare authority. |
 
 **Orders**
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
-| **Commission: The Host Restored** | uncommon | implemented | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. | Military |
-| **The Last Offering** | uncommon | implemented | Your faith buys 50% more Great Work points. | Economic |
+| **Commission: The Host Restored** | common | implemented | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. | Military |
+| **The Last Offering** | common | implemented | Your faith buys 50% more Great Work points. | Economic |
 | **The Year of Release** | uncommon | implemented | On draft: gain faith equal to ten turns of your faith. | Civic |
 | **The Prince-Bishops** | uncommon | implemented | Your faith buildings yield twice as much. | Economic |
 | **The Great Commission** | rare | implemented | Goal: more than half the world's towns follow your religion. Reward: each town that follows your religion, at home or abroad, gives you +3 science and +3 culture. | Wildcard |

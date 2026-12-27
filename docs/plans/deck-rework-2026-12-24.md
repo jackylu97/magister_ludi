@@ -1,6 +1,6 @@
 # The deck rework, 2026-12-24
 
-Status: Tiers 0 to II, with the Doctrines of Tiers I and II, are approved and built. Later buffs changed some of their numbers, so the data files hold their live texts. Tiers III and IV are a proposal for review (revised 2026-12-26). Two Tier II cards change with them. The rules are in `docs/card-design.md`.
+Status: Tiers 0 to II, with the Doctrines of Tiers I and II, are approved and built. Later buffs changed some of their numbers, so the data files hold their live texts. Tiers III and IV were approved and are built too (`docs/plans/tier-three-build-2026-12-27.md`, `docs/plans/tier-four-build-2026-12-27.md`). Two Tier II cards change with them. The rules are in `docs/card-design.md`.
 
 The list covers every live Order of the small set. Section 10 holds the Doctrines of Tiers I and II. Section 11 holds the proposed Doctrines of Tiers III and IV. All numbers are first numbers for a playtest.
 
@@ -600,7 +600,7 @@ The four builds:
 | The Mother City <!-- id:theMotherCity --> | IV rare → IV uncommon | Your capital gains +1 production and +1 culture for each citizen in your connected towns. | Your capital gains +1 production and +1 culture for every three citizens in your connected towns. | Lower number. It rewards one build and breaks no rule, so it is an uncommon. |
 | The Water Boards <!-- id:theWaterBoards --> | IV uncommon | Your public works yield twice as much. | Public works yield twice as much in your four largest towns. | Your text, 2026-12-26. NEW SHAPE: your four largest towns. |
 | The Lustrum <!-- id:theLustrum --> | IV rare | For your cards, your towns count as having twice their citizens. | While you hold six or fewer towns, your towns count as having twice their citizens for your cards. | The first two builds must exclude each other. NEW SHAPE: a multiplier with a limit. |
-| The Municipal Charters <!-- id:theMunicipalCharters --> | IV rare | Each of your towns counts as two towns for your cards. | Your towns of 9 or fewer citizens count as two towns each for your cards. | The first two builds must exclude each other. NEW SHAPE: a multiplier with a limit. |
+| The Municipal Charters <!-- id:theMunicipalCharters --> | IV rare | Each of your towns counts as two towns for your cards. | The yields your cards give to towns of 9 or fewer citizens are 50% larger. | The first two builds must exclude each other. NEW SHAPE: a multiplier with a limit. |
 | Granary Levies <!-- id:expansionistGranaryLevies --> | 0 common | When a city grows in population, gain 15 production | When a city grows in population, gain 8 production | Lower number. It keeps its job: great cities. |
 | Sweet Water <!-- id:sweetWater --> | 0 common | Tiles beside a river or lake gain +1 food. | Tiles beside a river or lake in your capital gain +1 food. | Lower number. It keeps its job: great cities. |
 | Commission: The Dodecapolis <!-- id:commissionTheDodecapolis --> | III uncommon | Goal: hold ten towns. Reward: every town gains +3 food, +3 production and +3 culture. | Goal: hold ten towns. Reward: every town gains +2 food, +2 production and +3 culture. | Lower number. It keeps its job: new towns. |

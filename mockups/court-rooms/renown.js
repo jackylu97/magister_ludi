@@ -58,7 +58,7 @@ export function renownPage(state, seat, $, buy) {
     setYieldText(action, call.label + ' · ' + call.figure);
     action.disabled = call.disabled;
     action.title = call.note + '\n' + call.priceBreakdown;
-    action.onclick = () => buy(call.purchase);
+    action.onclick = () => buy(call.purchase, call.currency);
     page.append(action, element('p', 'quiet', call.note));
   }
   if (odds) page.append(element('h3', 'rubric', 'Odds of the next offer'), renownOddsNode(odds));

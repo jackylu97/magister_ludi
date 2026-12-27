@@ -746,10 +746,20 @@ describe('a share of the connection gold under The Contented City', () => {
   });
 });
 
-describe('The Apostolic Camera', () => {
+/**
+ * Lends The Apostolic Camera the rule it carried until 2026-12-27. The Tier IV
+ * build changed the card, and no live row carries the rule now, so these tests
+ * keep the bots' price of it.
+ */
+function lendOldCamera(): void {
+  lent.push(lendDoctrineEffects('theApostolicCamera' as DoctrineId, [{ kind: 'rule', rule: 'followerBeliefsPayAbroad' }]));
+}
+
+describe('The Apostolic Camera, its old row lent', () => {
   const CARD = 'theApostolicCamera' as DoctrineId;
 
   it('reads a seat with a religion at the towns it can still turn, at what its beliefs pay', () => {
+    lendOldCamera();
     const { state, player, towns } = board([8]);
     state.wars = [];
     const faith = religionAt(state, towns[0]!, ['choirs']);
@@ -774,6 +784,7 @@ describe('The Apostolic Camera', () => {
   });
 
   it('adds what one more town abroad pays to a lump that would turn it', () => {
+    lendOldCamera();
     const { state, player, towns } = board([8]);
     state.wars = [];
     religionAt(state, towns[0]!, ['choirs']);
@@ -820,6 +831,7 @@ describe('The Martyr’s Crown', () => {
   });
 
   it('reads the deaths a turn, times the share of a town the lump turns, times what it pays', () => {
+    lendOldCamera();
     const { state, player, towns } = board([8]);
     state.wars = [];
     religionAt(state, towns[0]!, ['choirs']);

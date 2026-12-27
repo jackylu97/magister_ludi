@@ -258,6 +258,7 @@ describe('what a building’s card says it does', () => {
     requiresReligion: 'how the row opens; the refusal line says why a town cannot start it',
     requiresSite: 'how the row opens; the refusal line says why a town cannot start it',
     worldUnlockTech: 'how the row opens; the refusal line says why a town cannot start it',
+    cardTech: 'how the row opens; the refusal line says why a town cannot start it',
     unlockedByCard: 'how the row opens; the Compendium’s opening line and the marker for an Order',
     unlockedByLeader: 'how the row opens; the refusal line says why a town cannot start it',
     grantedOnly: 'how the row is got; nothing queues it',

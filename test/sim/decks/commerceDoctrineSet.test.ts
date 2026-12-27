@@ -669,13 +669,14 @@ describe('The Estado da Índia', () => {
     expect(postSince(east, 0)).toBeUndefined();
   });
 
-  it('opens one more trade route for every two trading posts that pay', () => {
-    const { state, west, middle } = board();
+  it('opens one more trade route for every three trading posts that pay', () => {
+    const { state, west, middle, east } = board();
     const before = routeSlots(state, 0);
     hold(state, 'theEstadoDaIndia');
     post(state, west);
-    expect(routeSlots(state, 0)).toBe(before);
     post(state, middle);
+    expect(routeSlots(state, 0)).toBe(before);
+    post(state, east);
     expect(routeSlots(state, 0)).toBe(before + 1);
   });
 });

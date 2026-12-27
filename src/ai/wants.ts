@@ -216,7 +216,6 @@ import type { City, GameState, Player, Unit } from '../sim/state';
 import { isExploredBy } from '../sim/visibility';
 import {
   anyCardDef,
-  cardActionRule,
   cardPressureRule,
   cardRareWeight,
   deckUpgradeOf,
@@ -226,7 +225,7 @@ import {
   spendableGold,
   buildingRelicOffer,
 } from '../sim/statecraft';
-import { cardBuysProject, effectsOfKind } from '../sim/statecraft/evaluator';
+import { cardBuysProject, effectsOfKind, faithMayBuyHexes, faithPaysForGold } from '../sim/statecraft/evaluator';
 import { type OrderId } from '../sim/statecraftData';
 import { PROJECT_IDS, type ProjectId, projectDef } from '../sim/projectData';
 import { authorityOf } from '../sim/meters';
@@ -580,23 +579,7 @@ function purchasingPlan(
     }
   }
 
-  // **A city project a card sells** (The Choregia's Festival), at what one
-  // completion pays. A town that still holds its effect is passed over, so one
-  // town is not bought the same ten turns again and again.
-  for (const id of PROJECT_IDS) {
-    if (!cardBuysProject(state, player.id, id)) continue;
-    for (const city of towns) {
-      if (holdsProject(state, city, id)) continue;
-      const item: PurchasableProject = { kind: 'project', id };
-      const reach = reachOf(state, player, city, item, 'gold');
-      if (reach === null) continue;
-      wants.push(
-        want(`${projectDef(id).name} at ${city.name}`, 'gold', reach, city, item, [
-          nest('what one completion of it pays', explainProjectRow(id, ctx, city)),
-        ]),
-      );
-    }
-  }
+  wants.push(...projectWants(state, player, ctx, towns, 'gold'));
 
   // **The ground at the frontier** (batch 8): every hex a town of this empire
   // could buy today, priced by the sim's own ladder and appraised by what it
@@ -621,6 +604,37 @@ function purchasingPlan(
   // credit already reaches is not also a row the seat saves toward.
   for (const row of savingRows(wants, ctx, purseOf(state, player, 'gold'), inputs.goldRate)) {
     wants.push(row);
+  }
+  return wants;
+}
+
+/**
+ * **A city project a card sells** (The Choregia's Festival), at what one
+ * completion pays. A town that still holds its effect is passed over, so one
+ * town is not bought the same ten turns again and again. Both banks ask it,
+ * because The Commendams sells the same project for faith.
+ */
+function projectWants(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  towns: readonly City[],
+  currency: 'gold' | 'faith',
+): Want[] {
+  const wants: Want[] = [];
+  for (const id of PROJECT_IDS) {
+    if (!cardBuysProject(state, player.id, id)) continue;
+    for (const city of towns) {
+      if (holdsProject(state, city, id)) continue;
+      const item: PurchasableProject = { kind: 'project', id };
+      const reach = reachOf(state, player, city, item, currency);
+      if (reach === null) continue;
+      wants.push(
+        want(`${projectDef(id).name} at ${city.name}`, currency, reach, city, item, [
+          nest('what one completion of it pays', explainProjectRow(id, ctx, city)),
+        ]),
+      );
+    }
   }
   return wants;
 }
@@ -651,19 +665,24 @@ function purchasingPlan(
  * The origin town is where the price is *asked*, never who pays: the treasury
  * pays, which is `purchaseError`'s route clause one file over.
  */
-export function routeWant(state: GameState, player: Player, ctx: ValueContext): Want | null {
+export function routeWant(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  currency: 'gold' | 'faith' = 'gold',
+): Want | null {
   const offer = ctx.routes.open;
   if (offer === null) return null;
   const worth = explainCaravan(ctx);
   if (worth === null) return null;
-  const reach = reachOf(state, player, offer.from, { kind: 'route' }, 'gold');
+  const reach = reachOf(state, player, offer.from, { kind: 'route' }, currency);
   if (reach === null) return null;
   const folded = appraise([
     nest(`the route it would open — ${offer.from.name} → ${offer.to.name} by ${offer.mode}`, worth),
   ]);
   return {
     label: `a route ${offer.from.name} → ${offer.to.name} by ${offer.mode}`,
-    currency: 'gold',
+    currency,
     price: reach.price,
     worth: folded.total,
     delay: 0,
@@ -1283,11 +1302,18 @@ function faithPlan(
     }
   }
 
-  // **The hexes faith may buy** (The Temenos), as the gold book prices them.
-  if (cardActionRule(state, player.id, 'faithBuysHexes')) {
+  // **The hexes faith may buy** (The Temenos, The Commendams), as the gold book prices them.
+  if (faithMayBuyHexes(state, player.id)) {
     for (const [index, city] of towns.entries()) {
       if (!city.puppet) wants.push(...tileWants(state, ctx, city, folds.standing(index), 'faith'));
     }
+  }
+
+  // **What only gold bought before The Commendams**: a project and a route.
+  if (faithPaysForGold(state, player.id)) {
+    wants.push(...projectWants(state, player, ctx, towns, 'faith'));
+    const route = routeWant(state, player, ctx, 'faith');
+    if (route !== null) wants.push(route);
   }
 
   // **The faith ladder** (schema 71): the consecration nobody has to walk to.

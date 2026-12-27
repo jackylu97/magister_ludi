@@ -862,7 +862,13 @@ import {
 // `Player.technologyTurn`. `PlayerStatecraft.commissionsFulfilled` may hold one
 // commission more than once, and a fulfilled commission keeps no tally.
 // An earlier log replays differently. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 302;
+// Version 303. The Tier IV cards of `docs/plans/tier-four-build-2026-12-27.md` are
+// dealt. New fields: `Player.projectsHeld`, `Player.merchantLedger`,
+// `PlayerStatecraft.cardNews`, `PlayerStatecraft.queueFinishes` and
+// `OrderOffer.picksLeft`. New command: `passOrderHand`. The commands `buyRoute`,
+// `buyResearch` and `purchaseGreatPersonOffer` may name a `currency`.
+// An earlier log replays differently. Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 303;
 
 /**
  * One effect that expires on a city or a unit
@@ -1341,8 +1347,23 @@ export interface Player {
    * habit back would be an empire the card stopped paying.
    */
   goldSpent: number;
+  /**
+   * **The count The Welser House keeps** (`spendingCallsMerchants`): `from` is
+   * `goldSpent` when the rule first held, and `called` is the number of great
+   * merchants it has called since. Present only while the rule holds, so a
+   * Doctrine left and taken again starts a new count. `payMerchantLedgers`
+   * (`freshPayouts.ts`) is the only writer.
+   */
+  merchantLedger?: { from: number; called: number };
   /** City projects finished by this empire's towns. Absent before the first. An independent town's quest counts it. */
   projectsCompleted?: number;
+  /**
+   * How many times this empire has held each city project since the start of the
+   * game: a project a town finished, and one a great person's act held in a
+   * town, once for each town. Written by `announceProjectHeld` alone. Absent
+   * before the first. The Annals of the School reads it.
+   */
+  projectsHeld?: Partial<Record<ProjectId, number>>;
   /**
    * Independent towns' quests completed in this game, over every town. Absent
    * before the first. Written by `runQuest` alone, and nothing lowers it.

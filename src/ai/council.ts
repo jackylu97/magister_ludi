@@ -634,6 +634,8 @@ export function reformDecision(state: GameState, player: Player): BotDecision | 
 export function orderDecision(state: GameState, player: Player, getContext: () => ValueContext): BotDecision {
   const playerId = player.id;
   const reform = reformDecision(state, player);
+  // The Estates General: a half-taken hand comes back here for its second card,
+  // because the bot is asked again while an offer waits. A Reform is refused then.
   if (reform !== null) return reform;
   const offer = player.statecraft.pendingOrder;
   if (offer === undefined) {

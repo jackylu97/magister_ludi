@@ -331,10 +331,10 @@ describe('the Expansionist deck, as entered', () => {
 
 describe('the Expansionist deck — the sheet', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
-    expect(sheetDoctrines('expansionist').length).toBe(19);
+    expect(sheetDoctrines('expansionist').length).toBe(18);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('expansionist').filter((row) => row.band === band).length),
-    ).toEqual([4, 5, 4, 6]);
+    ).toEqual([4, 5, 4, 5]);
     expectSheetDoctrinesMatchData('expansionist');
   });
 

@@ -5876,3 +5876,21 @@ The user, about the prompts for the discovery paintings: *"should we use a diffe
 - Claude's choice for the discoveries is a warm saffron ground. The prompts are in `docs/plans/splash-art-batch-1-2026-12-27.md`.
 - The skies of wide scenes and portraits (wonders, governments, towns, people) stay as they are.
 - Claude's choices for the second batch: a gold dawn sky for triumphs and a wine red ground for the Great Work. The prompts are in `docs/plans/splash-art-batch-2-2026-12-27.md`.
+
+### The four open readings of the Tier IV cards (2026-12-27)
+
+The user, about the readings in `docs/plans/tier-four-build-2026-12-27.md`: *"your determinations seem good"*. So the recommended reading of each of the four decisions stands (The Estates General, The Commendams, The House of Salomon, and The Factors with The Bishops' Granges).
+
+The user on the play server: *"lets save it for when all the code changes are done"*. It is updated once, after Tier IV.
+
+### The Municipal Charters pays small towns more (2026-12-27)
+
+The user asked how much support the card has. Only cards that count towns read it, and it does nothing for the cards that pay each small town. Claude proposed a new version, and the user said: *"ok, yeah lets use that version."*
+
+- **Text:** "The yields your cards give to towns of 9 or fewer citizens are 50% larger." The approved draft said "bonuses". Claude changed that word to "yields", because happiness, authority and strength do not change.
+- **Cards:** your Orders and Doctrines, and the rewards of commissions. Not wonders, beliefs or great people.
+- **What grows:** flat yields that a card pays to the town itself. Yields on hexes and trade routes do not grow, and neither do percentages.
+- **Citizens:** real citizens, so The Lustrum does not change which towns are small.
+- **The old rule** (`townsCountTwice`, each town counts as two) goes.
+
+The user keeps The Lustrum. The Commendams needs no new screen: a choice of gold or faith where a trade route is bought, and a faith price beside each gold price.

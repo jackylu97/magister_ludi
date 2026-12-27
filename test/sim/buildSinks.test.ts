@@ -433,7 +433,7 @@ describe('a building is priced by its size and its column', () => {
       // A `oncePerEmpire` row carries a third line about the realm and is read
       // by its own case below; everything else is the two lines.
       if (def.oncePerEmpire === true) continue;
-      const gate = BUILDING_UNLOCK_TECH.get(id) ?? def.worldUnlockTech;
+      const gate = BUILDING_UNLOCK_TECH.get(id) ?? def.worldUnlockTech ?? def.cardTech;
       // A row no technology unlocks carries its own column — a charter's
       // building takes the first column of the age its pool opens in, rather
       // than being priced as Æra I whatever opens it.

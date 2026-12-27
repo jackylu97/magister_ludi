@@ -426,6 +426,7 @@ function choosesFromAnOffer(command: Command): boolean {
     case 'adoptGovernment':
     case 'chooseDoctrine':
     case 'skipDoctrineOffer':
+    case 'passOrderHand':
     case 'chooseBelief':
     case 'chooseGreatPerson':
       return true;

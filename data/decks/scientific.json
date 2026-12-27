@@ -157,7 +157,7 @@
       "flavor": "The members sent their papers to one another by post.",
       "text": "On draft: choose two great scholars.",
       "band": 4,
-      "rarity": "rare",
+      "rarity": "uncommon",
       "type": "civic",
       "effects": [],
       "onDraft": [
@@ -1795,7 +1795,7 @@
       "band": 4,
       "line": "none",
       "flavor": "The bastions cover one another along the wall.",
-      "text": "Your towns gain +10 defence. Your units gain +4 strength inside your borders and lose 4 strength outside them.",
+      "text": "Your towns gain +10 defence. Your units gain +4 strength inside your borders.",
       "effects": [
         {
           "kind": "cityStat",
@@ -1808,14 +1808,6 @@
           "side": "both",
           "when": {
             "test": "ownTerritory"
-          }
-        },
-        {
-          "kind": "combatLine",
-          "amount": -4,
-          "side": "both",
-          "when": {
-            "test": "foreignTerritory"
           }
         }
       ]
@@ -2095,21 +2087,20 @@
       "band": 4,
       "line": "none",
       "flavor": "The emperor's alchemists work late in the castle, and the empire waits.",
-      "text": "Your capital gains production equal to 10% of your empire's science.",
+      "text": "When you complete a technology, every town that works an Academy celebrates a Symposium.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "city",
-          "basis": "share",
-          "to": "production",
-          "from": "science",
-          "fromEmpire": true,
-          "percent": 10,
+          "kind": "rule",
+          "rule": "techStartsSymposium",
           "scope": {
-            "test": "capital"
+            "test": "workingImprovement",
+            "improvements": [
+              "academy"
+            ]
           }
         }
-      ]
+      ],
+      "note": "The town gains what a Symposium gives it for its turns, and the turns start again with each technology. It pays no science at once, and no card counts it as a Symposium held."
     },
     "thePlatonicAcademy": {
       "name": "The Platonic Academy",
@@ -2175,7 +2166,8 @@
           }
         }
       ],
-      "note": "Only your Orders, Doctrines and beliefs count the second town. Wonders, governments, leaders, great people, luxuries and building sites still mean your true capital. The largest town is read again each time, so another town can take its place, and the older town keeps a tie. Neither capital grows more slowly. A one-time gift still lands in your true capital. The palace and authority do not change."
+      "note": "Only your Orders, Doctrines and beliefs count the second town. Wonders, governments, leaders, great people, luxuries and building sites still mean your true capital. The largest town is read again each time, so another town can take its place, and the older town keeps a tie. Neither capital grows more slowly. A one-time gift still lands in your true capital. The palace and authority do not change.",
+      "retired": true
     },
     "thePinakes": {
       "name": "The Pinakes",
@@ -2236,6 +2228,31 @@
         }
       ],
       "note": "The unit appears in your capital and costs no upkeep. A technology that you already know gives nothing. A technology that unlocks two units gives you both."
+    },
+    "theHouseOfSalomon": {
+      "name": "The House of Salomon",
+      "decks": [
+        "scientific"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The founders wrote that the house existed to learn the causes of things, and then they asked for a very large budget.",
+      "text": "Unlocks three wonders that only you can build: The Athanor of Prague, The Gallery of Inventors and The Deep Caves.",
+      "effects": [
+        {
+          "kind": "unlocksBuilding",
+          "building": "theAthanorOfPrague"
+        },
+        {
+          "kind": "unlocksBuilding",
+          "building": "theGalleryOfInventors"
+        },
+        {
+          "kind": "unlocksBuilding",
+          "building": "theDeepCaves"
+        }
+      ],
+      "note": "You also need the technology Scholarship. If another empire holds this Doctrine, the first to finish a wonder keeps it."
     }
   }
 }

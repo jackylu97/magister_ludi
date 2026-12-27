@@ -128,6 +128,7 @@ import {
   type SiegeReport,
   type WallShotReport,
   healCities,
+  runBorderWounds,
   runWallGuns,
 } from "./combat";
 import { type PillageReport, raidFromTheSea } from "./improvements";
@@ -967,9 +968,11 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     // all turn.
     //
     // The guns on the walls shoot first (The Wall Guns), so a town is healed
-    // after its own shot and a unit is hit before it rests.
+    // after its own shot and a unit is hit before it rests. Then the borders
+    // wound the enemies still inside them (The Pré Carré).
     run: (state, report) => {
       runWallGuns(state, report);
+      runBorderWounds(state, report);
       healCities(state, report);
     },
   },

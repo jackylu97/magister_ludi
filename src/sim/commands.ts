@@ -76,6 +76,7 @@ import {
   type CompletionGrantReport,
   type ConsecrationReport,
   type ProjectCompletionReport,
+  projectReports,
   type StarvationReport,
   type WonderCompletion,
   assignableTiles,
@@ -201,6 +202,7 @@ import {
   playerById,
   reaimProduction,
   removeUnit,
+  buyWithFaith,
   buyWithGold,
   unitById,
   wakeUnit,
@@ -229,6 +231,9 @@ import {
   settleDoctrineChoice,
   settleDoctrineSkip,
   settleOrderChoice,
+  orderPassError,
+  pruneOrderHand,
+  settleOrderPass,
   settleCouncilFit,
   slotOrderAt,
   slotOrderError,
@@ -619,6 +624,8 @@ interface DequeueResearchCommand extends PlayerCommand {
  */
 interface BuyResearchCommand extends PlayerCommand {
   type: 'buyResearch';
+  /** The bank that pays. Absent means gold. Faith needs The Commendams. */
+  currency?: 'gold' | 'faith';
 }
 
 /**
@@ -1127,6 +1134,14 @@ interface SkipDoctrineOfferCommand extends PlayerCommand {
 }
 
 /**
+ * **Leaves the rest of an Order hand** after the first of two cards (The Estates
+ * General). It costs nothing and gives nothing.
+ */
+interface PassOrderHandCommand extends PlayerCommand {
+  type: 'passOrderHand';
+}
+
+/**
  * Buys a thing outright, out of a named bank, in one of this player's cities.
  *
  * **One transaction, two banks** (ledger Entry XXIX; Entry XXVIII is the augur
@@ -1396,6 +1411,11 @@ interface ChooseGreatPersonCommand extends PlayerCommand {
 interface PurchaseGreatPersonOfferCommand extends PlayerCommand {
   type: 'purchaseGreatPersonOffer';
   buys: 'gold' | 'faith' | 'scholarDraft';
+  /**
+   * The bank that pays for the `gold` recruitment. Absent means the purchase's
+   * own bank. Faith needs The Commendams.
+   */
+  currency?: 'gold' | 'faith';
 }
 
 /**
@@ -1519,6 +1539,8 @@ interface BuyRouteCommand extends PlayerCommand {
    * (land where a land path exists, else sea).
    */
   mode?: RouteMode;
+  /** The bank that pays. Absent means gold. Faith needs The Commendams. */
+  currency?: 'gold' | 'faith';
 }
 
 /**
@@ -1790,6 +1812,7 @@ export type Command =
   | AdoptGovernmentCommand
   | ChooseDoctrineCommand
   | SkipDoctrineOfferCommand
+  | PassOrderHandCommand
   | PurchaseItemCommand
   | ContributeCommand
   | ChooseBeliefCommand
@@ -3061,10 +3084,10 @@ function applyBuyResearch(state: GameState, command: BuyResearchCommand): Comman
     return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot buy research`);
   }
 
-  const problem = researchPurchaseError(state, actor.id);
+  const problem = researchPurchaseError(state, actor.id, command.currency);
   if (problem) return fail(problem);
 
-  buyResearchAt(state, actor);
+  buyResearchAt(state, actor, command.currency);
   return ok();
 }
 
@@ -3357,7 +3380,7 @@ function applyChopFeature(state: GameState, command: ChopFeatureCommand): Comman
     done.flatMap((completed) => completed.grants ?? []),
   );
   // A city project the timber finished, with what it paid (2026-12-20).
-  const projects = done.flatMap((completed) => (completed.project ? [completed.project] : []));
+  const projects = done.flatMap((completed) => (completed.project ? projectReports(completed.project) : []));
   if (result.ok && projects.length > 0) result.projects = projects;
   return result;
 }
@@ -3511,12 +3534,29 @@ function applyChooseOrder(state: GameState, command: ChooseOrderCommand): Comman
   // Register; the triage's reading 11), read before the pick removes the
   // hand. Absent on a free hand.
   const price = actor.statecraft.pendingOrder?.price;
-  const taken = settleOrderChoice(actor, command.optionIndex);
+  const taken = settleOrderChoice(state, actor, command.optionIndex);
   // **The card is settled as a pick** (Magisterial batch MG14): what drafting
   // it hands over, the law dropped for a charter, and the draft moment last,
   // with the hand's price. `settleCardTaken` (`cities.ts`) is the one tail,
   // which The Cabinet of Curiosities' card goes through too.
   if (taken) settleCardTaken(state, actor, taken, price);
+  // The Estates General keeps the hand open for a second card. No other hand
+  // opens until it closes.
+  pruneOrderHand(actor);
+  openWaitingOrderOffer(state, actor);
+  return ok();
+}
+
+/** Leaves the rest of a half-taken hand. See `PassOrderHandCommand`. */
+function applyPassOrderHand(state: GameState, command: PassOrderHandCommand): CommandResult {
+  const actor = resolveActor(state, command.playerId);
+  if (typeof actor === 'string') return fail(actor);
+  if (hasEndedTurn(state, actor.id)) {
+    return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot leave an Order hand`);
+  }
+  const problem = orderPassError(state, actor.id);
+  if (problem) return fail(problem);
+  settleOrderPass(actor);
   openWaitingOrderOffer(state, actor);
   return ok();
 }
@@ -3858,7 +3898,7 @@ function applyPurchaseItem(state: GameState, command: PurchaseItemCommand): Comm
   const project = readPurchasableProject(command.item);
   if (project !== null) {
     const done = ok();
-    if (done.ok) done.projects = [purchaseProjectAt(state, actor, city, project.id)];
+    if (done.ok) done.projects = projectReports(purchaseProjectAt(state, actor, city, project.id, command.currency));
     return done;
   }
   // Routes have their own command. Every other accepted purchase has a delivery.
@@ -3920,7 +3960,7 @@ function applyContribute(state: GameState, command: ContributeCommand): CommandR
   );
   const consecrations = done.flatMap((completed) => (completed.consecration ? [completed.consecration] : []));
   if (result.ok && consecrations.length > 0) result.consecrations = consecrations;
-  const projects = done.flatMap((completed) => (completed.project ? [completed.project] : []));
+  const projects = done.flatMap((completed) => (completed.project ? projectReports(completed.project) : []));
   if (result.ok && projects.length > 0) result.projects = projects;
   return result;
 }
@@ -4189,10 +4229,10 @@ function applyPurchaseGreatPersonOffer(
     return fail(`Player ${actor.id} has ended turn ${state.turn} and cannot call anybody`);
   }
 
-  const problem = greatPersonPurchaseError(state, actor.id, command.buys);
+  const problem = greatPersonPurchaseError(state, actor.id, command.buys, command.currency);
   if (problem) return fail(problem);
 
-  purchaseGreatPersonOfferAt(state, actor, command.buys);
+  purchaseGreatPersonOfferAt(state, actor, command.buys, command.currency);
   return ok();
 }
 
@@ -4390,6 +4430,8 @@ function applyBuyRoute(state: GameState, command: BuyRouteCommand): CommandResul
   );
   if (problem) return fail(problem);
 
+  // An older log names no bank, and gold paid then.
+  const currency = command.currency ?? 'gold';
   // **The purse, in the words every other purchase is refused in.** The town it
   // is asked of is the origin, which `routeStartable` has just established is
   // this seat's; nothing about the *town* is being asked, only about the
@@ -4399,7 +4441,7 @@ function applyBuyRoute(state: GameState, command: BuyRouteCommand): CommandResul
     actor.id,
     command.fromCityId,
     { kind: 'route' },
-    'gold',
+    currency,
   );
   if (unaffordable) return fail(unaffordable);
 
@@ -4422,7 +4464,7 @@ function applyBuyRoute(state: GameState, command: BuyRouteCommand): CommandResul
   // screen printed (`explainRoutePrice`), so the figure on the button is the
   // figure the treasury loses. It names the origin, as the purse's check above
   // does, or a rider on the road would pass the check and never be charged.
-  const price = routePrice(state, actor.id, command.fromCityId);
+  const price = routePrice(state, actor.id, command.fromCityId, currency);
   // **The almoner's ledger** — the coin itself, exactly as `purchaseItemAt`
   // records it, because this is coin leaving the treasury for a thing and a
   // card that counts spending has no business asking which verb spent it. Both
@@ -4432,11 +4474,16 @@ function applyBuyRoute(state: GameState, command: BuyRouteCommand): CommandResul
   // slotted Order is watching for it. A piece appearing on the board is
   // `createUnit`'s own announcement. A hire is a purchase with gold, so it goes
   // through `buyWithGold`, which writes that moment too (batch R1).
-  buyWithGold(state, actor, price);
-  recordScalingOccasion(state, actor.id, 'goldSpent', price);
+  // Faith goes through its own seam, and writes no record of gold.
+  if (currency === 'faith') {
+    buyWithFaith(state, actor, price);
+  } else {
+    buyWithGold(state, actor, price);
+    recordScalingOccasion(state, actor.id, 'goldSpent', price);
+  }
 
   const gates = getTileAt(state.map, from.col, from.row)!;
-  const born = realiseItem(state, from, { kind: 'unit', id: type, tile: gates }, { bought: 'gold' });
+  const born = realiseItem(state, from, { kind: 'unit', id: type, tile: gates }, { bought: currency });
   const unit = unitById(state, born.unitId!)!;
   const arrival = arriveOnTile(state, unit, gates);
   // The piece is new, so what its owner can see changed with it — one recompute
@@ -4444,7 +4491,11 @@ function applyBuyRoute(state: GameState, command: BuyRouteCommand): CommandResul
   recomputeVisibility(state, actor.id);
 
   startRouteAt(state, unit, from, to, mode);
-  payOccasionRiders(state, actor, 'purchase', from, { gold: price, townId: from.id, actor: type });
+  payOccasionRiders(state, actor, 'purchase', from, {
+    ...(currency === 'faith' ? { faith: price } : { gold: price }),
+    townId: from.id,
+    actor: type,
+  });
   return ok(isEmptyArrival(arrival) ? undefined : [arrival]);
 }
 
@@ -4958,6 +5009,7 @@ function orderedUnitId(command: Command): number | undefined {
     // Passing on a Doctrine offer is about the empire's law, exactly as a
     // pick is: nothing on the board wakes.
     case 'skipDoctrineOffer':
+    case 'passOrderHand':
     // Buying a piece names a *type*, and taking a god names an offer; neither is
     // an order to anything standing on the board.
     case 'purchaseItem':
@@ -5083,6 +5135,7 @@ export const COMMAND_CLOCKS: Record<CommandType, CommandClock> = {
   adoptGovernment: 'economy',
   chooseDoctrine: 'economy',
   skipDoctrineOffer: 'economy',
+  passOrderHand: 'economy',
   purchaseItem: 'economy',
   contribute: 'economy',
   chooseBelief: 'economy',
@@ -5355,6 +5408,8 @@ function runCommand(state: GameState, command: Command): CommandResult {
       return applyChooseDoctrine(state, command);
     case 'skipDoctrineOffer':
       return applySkipDoctrineOffer(state, command);
+    case 'passOrderHand':
+      return applyPassOrderHand(state, command);
     case 'purchaseItem':
       return applyPurchaseItem(state, command);
     case 'contribute':

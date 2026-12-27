@@ -834,7 +834,14 @@ function queueOpening(kind: 'unit' | 'building', id: UnitTypeId | BuildingId): C
   if ((unit ?? building)?.awaitsTech === true) {
     return { text: 'Unlocked by nothing yet: no technology reaches this, and nobody can build it.' };
   }
-  if ((unit ?? building)?.unlockedByCard === true) return openedByCard(kind, id, gate);
+  if ((unit ?? building)?.unlockedByCard === true) {
+    const door = openedByCard(kind, id, gate);
+    // The card is not enough for a row that also needs a technology
+    // (`BuildingDef.cardTech`, the wonders of The House of Salomon).
+    const needs = building?.cardTech;
+    if (needs === undefined || cardThatOpens(kind, id) === null) return door;
+    return { ...door, text: `${door.text.replace(', not by any technology.', '.')} You also need ${techRef(needs)}.` };
+  }
   if ((unit ?? building)?.unlockedByLeader === true) return openedByLeader(kind, id);
   // A row that arrives by an act rather than a queue still credits the node
   // that names it — the Town Charter is Colonial Charters' gift, and the tree's
@@ -1368,6 +1375,8 @@ function scopeWords(site: CityScope): string {
       return `a city of ${figure(site.value)} or more citizens`;
     case 'populationAtMost':
       return `a city of ${figure(site.value)} or fewer citizens`;
+    case 'amongLargest':
+      return `one of your ${figure(site.most)} largest cities`;
     case 'adjacentImprovement':
       return `a city next to ${withArticle(improvementDef(site.improvement).name)}`;
     case 'holding':

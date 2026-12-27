@@ -258,7 +258,9 @@ function originScope(seat: SeatScope, state: GameState, probe: Unit, from: City)
   const known = seat.origins.get(where);
   if (known !== undefined) return known;
   const base = moveProfile(state, probe);
-  const keepable = stacksFreely(unitDef(probe.type).category) && !base.naval && base.closed === undefined && base.slowGround === undefined;
+  const keepable = stacksFreely(unitDef(probe.type).category) && !base.naval && base.closed === undefined && base.slowGround === undefined &&
+    // The Grenzers: the ground's print does not hold who owns a hex.
+    base.ownGround === undefined;
   const print = keepable
     ? `${where}|${base.embarks ? 1 : 0}${base.ocean ? 1 : 0}|${base.full}|${base.roadStep ?? ''}|` +
       `${base.freeLanding === true ? 1 : 0}${base.ignoresZoc === true ? 1 : 0}${base.ignoresWoods === true ? 1 : 0}`

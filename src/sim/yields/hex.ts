@@ -603,6 +603,19 @@ export function explainTileYield(
   // percentage can be paid off exactly what they pay and nothing else. See the
   // percentage pass at the foot of this function.
   const worksFrom = list.length;
+  // **A mountain that is a manufactory** (The High Towns, 2026-12-27): the row's
+  // yield and its renewals, each a line under the card's name. The lines stand
+  // among the works, so a card that raises a manufactory's yields raises them.
+  const mountain = tile.terrain === 'mountain' ? ctx?.ground?.mountainWork : undefined;
+  if (mountain !== undefined && improvement === undefined) {
+    const def = improvementDef(mountain.improvement);
+    const source = `${mountain.source} · ${def.name}`;
+    list.push({ ...entryOf(source, 'add', improvementYield(mountain.improvement)), card: mountain.card });
+    for (const upgrade of def.upgrades ?? []) {
+      if (!ctx!.techs.includes(upgrade.tech)) continue;
+      list.push({ ...entryOf(`${source} · ${techDef(upgrade.tech).name}`, 'add', readTileYield(upgrade.add)), card: mountain.card });
+    }
+  }
   if (improvement !== undefined) {
     const def = improvementDef(improvement);
     // **A work that yields as another** (The Polders, Expansionist batch E4)
@@ -808,7 +821,8 @@ export function explainTileYield(
       faith: clampTakeBack('faith', line.faith * helpings),
     };
     if (line.ownYieldOnly) {
-      const native = improvement === undefined ? emptyTileYield() : improvementYield(improvement);
+      const work = improvement ?? mountain?.improvement;
+      const native = work === undefined ? emptyTileYield() : improvementYield(work);
       for (const voice of TILE_YIELD_KEYS) {
         if (native[voice] <= 0) clamped[voice] = 0;
       }

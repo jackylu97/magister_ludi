@@ -163,11 +163,11 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 
 | Doctrine | Build | Ability |
 | --- | --- | --- |
-| **The Estado da Índia** | far trade | A trade route establishes your trading post in each town it passes. For every two trading posts you hold, you may run one more trade route. |
+| **The Estado da Índia** | far trade | A trade route establishes your trading post in each town it passes. For every three trading posts you hold, you may run one more trade route. |
 | **The Longitude Prize** | engine | You may pay gold to finish the technology you are researching, at 4 gold for each science still needed. |
 | **The Haciendas** | goods | An improved luxury hex also gains the yields of the best hex beside it. |
 | **The Sea Ban** | home market | Your domestic routes pay twice as much. You cannot send trade routes to other empires. |
-| **The Opera del Duomo** | engine | Your gold buys 100% more Great Work points. |
+| **The Welser House** | gold | Each time you have spent 5,000 gold, gain a great merchant. |
 
 **Orders:**
 
@@ -252,7 +252,7 @@ Gold and faith purchases use the same calculation. Add the applicable buying pow
 
 The November 24 review retired Foreign Procurement, The Wayside Inns, The Epibatai and The Monte di Pietà.
 
-The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired the Doctrine The New Exchange.
+The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired the Doctrine The New Exchange. The Tier IV build of 2026-12-27 (`docs/plans/tier-four-build-2026-12-27.md`) retired the Doctrine The Opera del Duomo and added The Welser House.
 
 The Doctrine build list of 2026-12-16 (`docs/plans/commerce-doctrines-build-2026-12-16.md`) retired three Doctrines. Each data row keeps its text and effects:
 

@@ -383,6 +383,10 @@ export function unlockDataProblems(): string[] {
         `building "${building}" pays bead "${String(grant.bead)}", which is not a grant row`,
       );
     }
+    const needs = buildingDef(building).cardTech;
+    if (needs !== undefined && !isTechId(needs)) {
+      problems.push(`building "${building}" needs "${String(needs)}", which is not a tech`);
+    }
     const world = buildingDef(building).worldUnlockTech;
     if (world !== undefined && !isTechId(world)) {
       problems.push(

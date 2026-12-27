@@ -129,6 +129,8 @@ describe("the bead catalogue", () => {
       "theWagerOfThePurse",
       // Aqua Regia's two capture beads and The Brazen Head's joined on 2026-11-27.
       "brokenProjection", "beadMultiplication", "beadPanacea", "beadNavyRoyal", "beadAquaRegia", "beadRivalCapital", "beadBrazenHead", "beadRoyalArt", "beadSolveEtCoagula", "beadEmperorsAlchemists", "beadEmeraldTablet", "beadGreenLion", "beadTheatreOfTheWorld",
+      // The Athanor of Prague, one of the wonders of The House of Salomon.
+      "beadAthanorOfPrague",
     ]);
 
   });

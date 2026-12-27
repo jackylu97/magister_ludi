@@ -162,8 +162,8 @@ function racing(state: GameState, city: City, hammers = buildingProductionCost(W
 // --- the roster -------------------------------------------------------------
 
 describe('the wonder roster', () => {
-  it('has 34 active wonders and keeps the retired Water Clock', () => {
-    expect(WONDER_IDS).toHaveLength(34);
+  it('has 37 active wonders and keeps the retired Water Clock', () => {
+    expect(WONDER_IDS).toHaveLength(37);
     expect(WONDER_IDS).toContain(WONDER);
     for (const id of WONDER_IDS) expect(buildingDef(id).placeholder, id).toBeUndefined();
     // The flag is the only marker. Nothing anywhere compares an id against a
@@ -643,7 +643,7 @@ describe('the ratified roster', () => {
     const doc = Object.values(files)[0] as string;
     const rows = doc.split('\n').filter((line) => line.startsWith('| `'));
     const expected = WONDER_IDS.map((id) => {
-      const tech = TECH_IDS.find((node) => techDef(node).unlocks.buildings?.includes(id))!;
+      const tech = buildingDef(id).cardTech ?? TECH_IDS.find((node) => techDef(node).unlocks.buildings?.includes(id))!;
       const def = techDef(tech);
       return `| \`${id}\` | ${buildingDef(id).name} | ${def.age} | ${def.name} |`;
     });
@@ -659,7 +659,10 @@ describe('the ratified roster', () => {
       }
     }
     for (const id of WONDER_IDS) {
-      expect(homes.get(id), id).toHaveLength(1);
+      // The wonders of The House of Salomon name their technology on the row, and
+      // the tree does not list them, because it opens them to nobody without the card.
+      if (buildingDef(id).cardTech === undefined) expect(homes.get(id), id).toHaveLength(1);
+      else expect(homes.get(id), id).toBeUndefined();
     }
   });
 

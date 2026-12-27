@@ -1,4 +1,4 @@
-import { settleCardPayouts } from './cardPayouts';
+import { logCardNews, logCardPayout, settleCardPayouts } from './cardPayouts';
 import { grantTechnologyChoice } from './researchOffers';
 import { foldEmpireRates } from './yields/empire';
 import { anyCardDef } from './statecraft/evaluator';
@@ -181,7 +181,7 @@ import {
   type HexMarkRule,
   RULES,
 } from './rulesData';
-import { cardActionRule, cardAmplifier, cardAmplifierFlat, cardRallyRange, cardGarrisonSeats, cardMeterFlag, cardCityRuleAt, cardFoundingRider, cardRulePercent, cityHasFreshwater, forgetTheLaw, cardPurchaseRiders, foldCardRulePercent, payWindfallGrants, onDraftPayout, spendableGold, tileConditionHolds, tileConditionAsks, type WindfallOccasionFacts, type WindfallPayout, windfallPayout,
+import { cardActionRule, effectsOfKind, faithMayBuyHexes, cardAmplifier, cardAmplifierFlat, cardRallyRange, cardGarrisonSeats, cardMeterFlag, cardCityRuleAt, cardFoundingRider, cardRulePercent, cityHasFreshwater, forgetTheLaw, cardPurchaseRiders, foldCardRulePercent, payWindfallGrants, onDraftPayout, spendableGold, tileConditionHolds, tileConditionAsks, type WindfallOccasionFacts, type WindfallPayout, windfallPayout,
 // Bot batch BP7: a wonder that opens a chair for whoever holds it.
 countsWondersForChairs } from './statecraft/evaluator';
 import {
@@ -213,7 +213,7 @@ import {
 // Dominion batch D8, from the evaluator for the same reason: the rule that
 // stops an empire founding cities (The Soldiers' Share), and the law's
 // percentages on a unit's cost (The Servian Reforms).
-import { cardBehaviorRule, cardLevyAftermaths, cardProjectBurstPercent, cardRangedRule, cardUnitCostLines, cityScopeAdmits, connectedTownsInRange } from './statecraft/evaluator';
+import { cardBehaviorRule, cardCapitalIds, cardLevyAftermaths, cardScopeOpensBuilding, cityBeliefUnlocksBuilding, townsUnderRule, cardProjectBurstPercent, cardRangedRule, cardUnitCostLines, cityScopeAdmits, connectedTownsInRange } from './statecraft/evaluator';
 import { lawIsCut } from './statecraft/evaluator';
 // The New Exchange: may this town raise a second copy of a building.
 import { secondBuildingCopyOpen } from './statecraft/evaluator';
@@ -264,6 +264,7 @@ import {
   unitById,
   wonderClaim,
   isIndependentSeat,
+  cityReligion,
 } from './state';
 // **Re-exported, not re-implemented.** `capitalCityOf` and `tileOwnerField` are
 // pure readings of `state.cities` and `state.tileOwner`, so they moved beside
@@ -3317,6 +3318,15 @@ function chooseCitizens(
  *  40. The trading posts a great merchant's act opens (`greatPersonActAt`, The
  *      Levant Company). A post pays cards and can connect a town, so every town
  *      of the empire is re-seated once after the last post.
+ *  41. A technology that starts a Symposium's effect (The Court of Rudolf II).
+ *      `settleResearch` (`tech.ts`) stamps each town the rule reaches and
+ *      re-seats it, for entry 39's reason.
+ *  42. A building the capital finished, raised in other towns
+ *      (`shareCapitalBuilding`, The Inward Roads). Each town that gains it is
+ *      re-seated, for entry 3's reason.
+ *  43. A Projection begun ends the empire's pacts (`beginProjection`,
+ *      `greatWork.ts`). Every town of both sides is re-seated, for entry 37's
+ *      reason.
  *
  * `assignCitizens` therefore has exactly two callers in the simulation: this,
  * and `collectYields` — the phase that owns it. `test/sim/cities.test.ts`
@@ -4267,7 +4277,7 @@ function unitCostColumn(type: UnitTypeId): ColumnPrice {
 function buildingCostColumn(id: BuildingId): ColumnPrice {
   const def = buildingDef(id);
   return columnPrice(
-    priceColumn(BUILDING_UNLOCK_TECH.get(id) ?? def.worldUnlockTech, def.column),
+    priceColumn(BUILDING_UNLOCK_TECH.get(id) ?? def.worldUnlockTech ?? def.cardTech, def.column),
   );
 }
 
@@ -5610,6 +5620,43 @@ function planDraftCompletion(state: GameState, city: City): DraftCompletionPlan 
   return plan?.kind === 'building' || plan?.kind === 'unit' ? plan : null;
 }
 
+/**
+ * **What The Registan would finish in this town**: the front item, a city
+ * project included. `null` for a puppet, an empty queue, a wonder, the Magnum
+ * Opus, the Great Work project, or a unit with no free hex.
+ */
+function planFrontFinish(state: GameState, city: City): Exclude<ProductionPlan, { kind: 'drop' }> | null {
+  if (city.queue[0]?.kind !== 'project') return planDraftCompletion(state, city);
+  if (city.puppet === true) return null;
+  const plan = planQueueItem(state, city, Infinity, 0);
+  return plan === null || plan.kind === 'drop' ? null : plan;
+}
+
+/** The production The Registan would save on this town's front item. */
+export function frontFinishHammers(state: GameState, city: City): number {
+  const plan = planFrontFinish(state, city);
+  return plan === null ? 0 : Math.max(0, plan.cost - city.hammerBasket);
+}
+
+/**
+ * **Finishes this town's front item for a card** (The Registan). The production
+ * it still needed is written down as that card's payout, so the player is shown
+ * what the card paid and what it finished (`cardPayouts.ts`).
+ */
+export function finishFrontItem(state: GameState, player: Player, town: City, card: string): void {
+  const plan = planFrontFinish(state, town);
+  if (plan === null) return;
+  logCardPayout(state, player, {
+    card,
+    yield: 'production',
+    amount: Math.max(0, plan.cost - town.hammerBasket),
+    at: { col: town.col, row: town.row },
+    townId: town.id,
+  });
+  town.hammerBasket = Math.max(town.hammerBasket, plan.cost);
+  settleProductionWindfall(state, town, plan);
+}
+
 /** Hammers the draft would save on this town's front item, if it can finish. */
 export function draftCompletionHammers(state: GameState, city: City): number {
   const plan = planDraftCompletion(state, city);
@@ -5678,6 +5725,16 @@ export interface ProjectCompletionReport {
   renown: { family: Family | null; amount: number };
   /** The turn the effect ends (absolute), or `null` when the row hangs none. */
   expiresTurn: number | null;
+  /**
+   * The other project this one also counted as (The Academy of Secrets), with
+   * what it paid. Reporters list it as a second project (`projectReports`).
+   */
+  also?: ProjectCompletionReport;
+}
+
+/** One completion's reports: the project, and the one it also counted as. */
+export function projectReports(report: ProjectCompletionReport): ProjectCompletionReport[] {
+  return report.also === undefined ? [report] : [report, report.also];
 }
 
 /**
@@ -5814,30 +5871,45 @@ export function completeProject(
   /** False for a project that was bought (The Choregia): no production settlement is running. */
   settling = true,
 ): ProjectCompletionReport {
-  const def = projectDef(id);
-  const expiresTurn = stampProjectEffect(state, city, id);
-  const burst = projectBurstHere(state, city.ownerId, id, cost);
-  const renown = projectRenownFor(id, cost, RULES.production.projects.renownShare);
-  const builder = playerById(state, city.ownerId);
-  if (builder) builder.projectsCompleted = (builder.projectsCompleted ?? 0) + 1;
-  if (burst !== null) bankProjectBurst(state, city, burst, settling);
   const player = playerById(state, city.ownerId);
-  if (player && renown.amount !== 0) {
-    settleRenownWindfall(state, player, [{ family: renown.family, amount: renown.amount }]);
+  // **The Academy of Secrets**: a Festival counts as a Symposium too, and a
+  // Symposium as a Festival. One completion, and the second project pays all
+  // that the first pays, from the same cost. The list is decided once, here,
+  // and nothing below completes a project, so the two cannot call each other.
+  const twin = countsAsProject(state, city.ownerId, id);
+  const held = (twin === undefined ? [id] : [id, twin]).map((project) => ({
+    project,
+    expiresTurn: stampProjectEffect(state, city, project),
+    burst: projectBurstHere(state, city.ownerId, project, cost),
+    renown: projectRenownFor(project, cost, RULES.production.projects.renownShare),
+  }));
+  if (player) player.projectsCompleted = (player.projectsCompleted ?? 0) + 1;
+  for (const { burst } of held) if (burst !== null) bankProjectBurst(state, city, burst, settling);
+  for (const { renown } of held) {
+    if (player && renown.amount !== 0) {
+      settleRenownWindfall(state, player, [{ family: renown.family, amount: renown.amount }]);
+    }
   }
   refreshCityDerived(state, city);
-  announceProjectHeld(state, city, id, cost, true);
-  return {
+  for (const { project } of held) announceProjectHeld(state, city, project, cost, true);
+  const [report, also] = held.map(({ project, burst, renown, expiresTurn }): ProjectCompletionReport => ({
     cityId: city.id,
     cityName: city.name,
     playerId: city.ownerId,
-    project: id,
-    name: def.name,
+    project,
+    name: projectDef(project).name,
     cost,
     burst,
     renown,
     expiresTurn,
-  };
+  }));
+  return also === undefined ? report! : { ...report!, also };
+}
+
+/** The project a finished Festival or Symposium also counts as (`festivalsAndSymposiums`). */
+export function countsAsProject(state: GameState, playerId: number, id: ProjectId): ProjectId | undefined {
+  const twin: ProjectId | undefined = id === 'festival' ? 'symposium' : id === 'symposium' ? 'festival' : undefined;
+  return twin !== undefined && cardBehaviorRule(state, playerId, 'festivalsAndSymposiums') ? twin : undefined;
 }
 
 /**
@@ -5932,6 +6004,9 @@ function announceProjectHeld(
   const player = playerById(state, city.ownerId);
   if (!player) return;
   const at = { col: city.col, row: city.row };
+  const held = (player.projectsHeld ??= {});
+  held[id] = (held[id] ?? 0) + 1;
+  bumpEconomy(state);
   recordScalingOccasion(state, player.id, 'projectHeld', 1, { project: id, cityId: city.id });
   const payout = windfallPayout(state, player.id, 'projectHeld', 0, 0, {
     project: id,
@@ -6028,8 +6103,9 @@ export function projectEffectTurns(state: GameState, playerId: number): number {
  * 2026-12-20). Its earlier entries are taken off first, so completing it again
  * while it runs starts its turns again. Different projects add up.
  *
- * Two callers: a finished project (`completeProject`) and a great person's
- * act that holds one (`holdProject`). Both hang the same effect, so a built
+ * Three callers: a finished project (`completeProject`), a great person's
+ * act that holds one (`holdProject`), and a technology under The Court of
+ * Rudolf II (`settleResearch`, `tech.ts`). All hang the same effect, so a built
  * Festival and an artist's Festival do not stack either. Each caller re-seats
  * the town.
  */
@@ -6536,6 +6612,9 @@ export function realiseItem(
       building: item.id,
       firsts,
     });
+    if (added && (options.fromProduction || options.bought !== undefined)) {
+      shareCapitalBuilding(state, city, item.id);
+    }
     // **The finish line**, last and after the grants (design ledger Entry
     // LVIII). The order is the rule: the row's golden bead is one of those
     // grants, so a close that ran first would settle the race on a tally one
@@ -6940,6 +7019,56 @@ function consecrateBuilding(
 }
 
 /**
+ * **A building the capital finished also goes up in other towns** (The Inward
+ * Roads, `capitalSharesBuildings`). `realiseItem` calls it for a building that
+ * was built or bought.
+ *
+ * - Wonders, empire buildings and the Magnum Opus are not shared.
+ * - A town keeps the row's own conditions on the ground and the religion
+ *   (`requiresSite`, `requiresReligion`, `followingOnly`), because `buildError`
+ *   would refuse the building there.
+ * - The building goes up through `addBuilding`, not through `realiseItem`. So
+ *   the town pays no completion reward, no other building follows, and one
+ *   building in the capital can never start another. The first-of-its-kind
+ *   ledger is still written, as it is for every way a building arrives.
+ * - A copy waiting in a town's queue is dropped by the planner, and its
+ *   production stays in the basket.
+ */
+function shareCapitalBuilding(state: GameState, from: City, id: BuildingId): void {
+  if (!cardCapitalIds(state, from.ownerId).includes(from.id)) return;
+  const def = buildingDef(id);
+  if (isWonder(id) || isEmpireBuilding(id) || def.oncePerEmpire === true || def.endsTheGame === true) return;
+  const gained: City[] = [];
+  for (const town of townsUnderRule(state, from.ownerId, 'capitalSharesBuildings')) {
+    if (town.id === from.id || town.buildings.includes(id)) continue;
+    if (def.requiresReligion === true && cityReligion(town) === null) continue;
+    if (def.requiresSite !== undefined && !cityScopeAdmits(state, town, def.requiresSite)) continue;
+    if (
+      def.followingOnly === true &&
+      !cityBeliefUnlocksBuilding(state, town, id) &&
+      !cardScopeOpensBuilding(state, town.ownerId, id, town)
+    ) {
+      continue;
+    }
+    if (!addBuilding(state, town, id)) continue;
+    consecrateBuilding(state, town, id);
+    markFirst(state, town.ownerId, 'buildingInCity', firstKey(town.id, id));
+    gained.push(town);
+  }
+  if (gained.length === 0) return;
+  // The reason `realiseItem` gives: the law and the meters read the shelves.
+  forgetTheLaw(state);
+  bumpEconomy(state);
+  const owner = playerById(state, from.ownerId);
+  if (owner !== undefined && buildingOpensChairs(id)) refitSlots(state, owner);
+  const card = effectsOfKind(state, from.ownerId, 'rule').find(({ effect }) => effect.rule === 'capitalSharesBuildings')?.card;
+  if (owner !== undefined && card !== undefined) {
+    logCardNews(state, owner, card, { kind: 'building', building: id, townIds: gained.map((town) => town.id) });
+  }
+  for (const town of gained) refreshCityDerived(state, town);
+}
+
+/**
  * Hands over what a finished building grants, once. See `CompletionGrant`.
  *
  * Every arm goes through the seam that already owns its bucket, and none of them
@@ -6966,7 +7095,7 @@ function payCompletionGrants(
   city: City,
   building: BuildingId,
 ): CompletionGrantReport[] {
-  return payGrants(state, city, buildingDef(building).onComplete ?? []);
+  return payGrants(state, city, buildingDef(building).onComplete ?? [], building);
 }
 
 /**
@@ -6986,6 +7115,8 @@ export function payGrants(
   state: GameState,
   city: City,
   grants: readonly CompletionGrant[],
+  /** The building that grants, named on the lines of a counted yield. */
+  building?: BuildingId,
 ): CompletionGrantReport[] {
   if (grants.length === 0) return [];
   const player = playerById(state, city.ownerId);
@@ -7092,6 +7223,14 @@ export function payGrants(
       // which, the unit arm's discipline above.
       const named = openFreeRung(state, player);
       reports.push({ grant: 'faithRung', name: 'a god', done: named });
+      continue;
+    }
+    if (grant.grant === 'windfall') {
+      // Counted now: the wonder stands, and nothing of this grant is paid yet.
+      const payout = onDraftPayout(state, player.id, building ?? ('' as CardId), [grant]);
+      const paid = payout.grants.reduce((sum, entry) => sum + (entry.amount ?? 0), 0);
+      if (!windfallPayoutIsEmpty(payout)) deliverWindfall(state, player, payout);
+      reports.push({ grant: 'windfall', name: `${paid} ${grant.yield}`, done: paid > 0 });
       continue;
     }
     // A Doctrine draft, through the helper a commission's Doctrine offer uses
@@ -7502,10 +7641,11 @@ export function payImmediateGrants(state: GameState, player: Player, id: CardId,
  *   4. last, the draft moment (`payCardDrafted`), so its riders read the law
  *      the card left.
  *
- * Two callers: the pick of an Order hand (`applyChooseOrder`, `commands.ts`),
- * which passes the price of the hand, and the card The Cabinet of Curiosities
- * draws (`raiseOnDraft`), which passes none, because a card a grant hands
- * over came from no hand (the triage's reading 37). The card must already be
+ * Three callers: the pick of an Order hand (`applyChooseOrder`, `commands.ts`),
+ * which passes the price of the hand, the card The Cabinet of Curiosities
+ * draws (`raiseOnDraft`) and the card The Devshirme takes from a captured town's
+ * former owner (`payWindfallGrants`). The last two pass none, because a card a
+ * grant hands over came from no hand (the triage's reading 37). The card must already be
  * in the collection (`settleOrderChoice` or `addToCollection`).
  */
 export function settleCardTaken(
@@ -7835,7 +7975,7 @@ export function advanceProduction(state: GameState, report?: TurnReport): void {
       if (done.consecration) report?.consecrations.push(done.consecration);
       // And what a finished city project paid, for the same reason: news to its
       // owner alone, and gone the moment the resolution is over.
-      if (done.project) report?.projects.push(done.project);
+      if (done.project) report?.projects.push(...projectReports(done.project));
     }
   }
 }
@@ -8305,7 +8445,7 @@ export function tilePurchaseGate(
   cell: Cell,
   currency: TileCurrency = 'gold',
 ): TilePurchaseGateAnswer {
-  if (currency === 'faith' && !cardActionRule(state, playerId, 'faithBuysHexes')) {
+  if (currency === 'faith' && !faithMayBuyHexes(state, playerId)) {
     return { refusal: 'Hexes are bought with gold, not faith', shortfall: null };
   }
   const town = tileTownClauses(state, playerId, cityId);

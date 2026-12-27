@@ -153,6 +153,7 @@ import {
 import {
   cardGoldContributionLines,
   cardBuysProject,
+  faithPaysForGold,
   cardPurchaseScopeRefuses,
   isRaisingWonderOrOpus,
   secondBuildingCopyOpen,
@@ -416,18 +417,21 @@ export function explainPurchaseCost(
   // has somewhere to land. The fold is `explainRoutePrice`'s, so there is still
   // one implementation of what a route costs.
   if (item.kind === 'route') {
-    if (currency !== 'gold') return null;
-    const lines = explainRoutePrice(state, playerId, cityId);
-    return lines === null ? null : { currency: 'gold', lines, total: foldUnitCost(lines) };
+    const bank = goldOrFaith(state, playerId, currency);
+    if (bank === null) return null;
+    const lines = explainRoutePrice(state, playerId, cityId, bank);
+    return lines === null ? null : { currency: bank, lines, total: foldUnitCost(lines) };
   }
   // **A city project** (The Choregia): its cost by age at the ordinary gold rate.
   if (item.kind === 'project') {
-    if (currency !== 'gold' || !cardBuysProject(state, playerId, item.id)) return null;
+    if (!cardBuysProject(state, playerId, item.id)) return null;
+    if (currency !== 'gold' && !(currency === 'faith' && faithPaysForGold(state, playerId))) return null;
+    // Under The Commendams the faith price is the gold price, rate included.
     const cost = projectCost(state, playerId, item.id);
     const rate = hammerRate('gold');
     const lines: UnitCostLine[] = [
       { source: projectDef(item.id).name, amount: cost },
-      { source: `×${rate} in gold`, amount: Math.floor(cost * rate) - cost },
+      { source: `×${rate} in ${currency}`, amount: Math.floor(cost * rate) - cost },
     ];
     applyRiders(state, playerId, cityId, item, currency, lines);
     return { currency, lines, total: foldUnitCost(lines) };
@@ -437,7 +441,7 @@ export function explainPurchaseCost(
   // asked once here, for both tables, before either shape is priced. A building
   // that names one falls through to the conversion below, which is the whole of
   // the difference: the roster's spec carries a figure and a building's does not.
-  if (bank !== undefined && bank !== currency) return null;
+  if (bank !== undefined && bank !== currency && !paysGoldRowInFaith(state, playerId, bank, currency)) return null;
   // **Culture buys one row, under one card** (Magnificence, Magisterial batch
   // MG11; the triage's reading 36): the world wonder at the front of this
   // town's queue, while the empire holds `cultureBuysWonders`. Anything else
@@ -490,7 +494,7 @@ export function explainPurchaseCost(
       }
     }
     applyRiders(state, playerId, cityId, item, currency, lines);
-    return { currency: bank, lines, total: foldUnitCost(lines) };
+    return { currency, lines, total: foldUnitCost(lines) };
   }
 
   // The treasury's bank, **the faith bank a Reliquary opens in this town**
@@ -567,6 +571,8 @@ export function explainRoutePrice(
   state: GameState,
   playerId: number,
   cityId?: number,
+  /** Faith under The Commendams: the same lines, with the riders on a purchase in faith. */
+  currency: 'gold' | 'faith' = 'gold',
 ): UnitCostLine[] | null {
   if (caravanTypeFor(state, playerId) === null) return null;
   const trade = RULES.trade;
@@ -584,7 +590,7 @@ export function explainRoutePrice(
   // here rather than one function up: this is the fold a route's price is, and a
   // rider applied outside it would be a second multiplication the fold could not
   // see.
-  applyRiders(state, playerId, cityId, { kind: 'route' }, 'gold', lines);
+  applyRiders(state, playerId, cityId, { kind: 'route' }, currency, lines);
   return lines;
 }
 
@@ -601,9 +607,33 @@ export function explainRoutePrice(
  * `cityId` is the town the caravan sets out from, which the reducer names when it
  * charges. See `explainRoutePrice`.
  */
-export function routePrice(state: GameState, playerId: number, cityId?: number): number {
-  const lines = explainRoutePrice(state, playerId, cityId);
+export function routePrice(
+  state: GameState,
+  playerId: number,
+  cityId?: number,
+  currency: 'gold' | 'faith' = 'gold',
+): number {
+  const lines = explainRoutePrice(state, playerId, cityId, currency);
   return lines === null ? 0 : foldUnitCost(lines);
+}
+
+/** The bank that may pay for a trade route or a project: gold, or faith under The Commendams. */
+function goldOrFaith(state: GameState, playerId: number, currency: unknown): 'gold' | 'faith' | null {
+  if (currency === 'gold') return 'gold';
+  return currency === 'faith' && faithPaysForGold(state, playerId) ? 'faith' : null;
+}
+
+/**
+ * **May faith pay for a row that names gold as its bank?** The Company Guard and
+ * The Navy Royal, under The Commendams. A row that names faith is not changed.
+ */
+function paysGoldRowInFaith(
+  state: GameState,
+  playerId: number,
+  bank: PurchaseCurrency,
+  currency: PurchaseCurrency,
+): boolean {
+  return bank === 'gold' && currency === 'faith' && faithPaysForGold(state, playerId);
 }
 
 /**
@@ -677,9 +707,13 @@ function faithBankOpen(
      */
     if (isWonder(item.id)) {
       return (
-        cityBuysWondersWithFaith(townShelf(state, city)) || faithFinishesWonder(state, city, item.id)
+        cityBuysWondersWithFaith(townShelf(state, city)) || faithFinishesWonder(state, city, item.id) ||
+        faithPaysForGold(state, city.ownerId, 'goldBuysWonders')
       );
     }
+    // The Commendams, at the ordinary faith rate. The row that ends the game is
+    // left out, as it is for the laws below.
+    if (buildingDef(item.id).endsTheGame !== true && faithPaysForGold(state, city.ownerId)) return true;
     // **The Devotion deck's laws** (`faithBuysBuildings`, scoped to the towns
     // the card names): every ordinary building, never the row that ends the game.
     // The building is handed over, because a row may open only one category
@@ -694,6 +728,7 @@ function faithBankOpen(
     return cardActionRuleAt(state, city, 'faithBuysScienceBuildings', undefined, item.id);
   }
   if (item.kind !== 'unit') return false;
+  if (faithPaysForGold(state, city.ownerId)) return true;
   // Consecrated Labor's workers in its Shrine towns (`faithBuysUnits`, with the
   // row's class asked of this piece).
   if (cardActionRuleAt(state, city, 'faithBuysUnits', item.id)) return true;
@@ -1126,13 +1161,14 @@ function clausesBeforeTheBank(
   // empire's, which is why a puppet origin is no more refused here than it is
   // by `startRoute`.
   if (isRouteItem(item)) {
-    if (currency !== 'gold') {
+    const bank = goldOrFaith(state, playerId, currency);
+    if (bank === null) {
       return `${purchasableName({ kind: 'route' })} is bought with gold, not ${String(currency)}`;
     }
-    const price = explainPurchaseCost(state, playerId, cityId, { kind: 'route' }, 'gold');
-    if (!price) return `${purchasableName({ kind: 'route' })} is not for sale in gold`;
+    const price = explainPurchaseCost(state, playerId, cityId, { kind: 'route' }, bank);
+    if (!price) return `${purchasableName({ kind: 'route' })} is not for sale in ${bank}`;
     // Only the bank is left to ask, and `purchaseGate` asks it.
-    return { player, name: purchasableName({ kind: 'route' }), bank: 'gold', price: price.total };
+    return { player, name: purchasableName({ kind: 'route' }), bank, price: price.total };
   }
   // **A puppet spends nothing** (ruled 2026-09-03, Civ V's rule; schema 58).
   // Asked before the item is even read, because it is not about what is for
@@ -1151,12 +1187,13 @@ function clausesBeforeTheBank(
   const project = readPurchasableProject(item);
   if (project !== null && cardBuysProject(state, playerId, project.id)) {
     const name = purchasableName(project);
-    if (currency !== 'gold') return `${name} is bought with gold, not ${String(currency)}`;
+    const bank = goldOrFaith(state, playerId, currency);
+    if (bank === null) return `${name} is bought with gold, not ${String(currency)}`;
     const blocked = buildError(state, playerId, 'project', project.id, city);
     if (blocked !== null) return blocked;
-    const price = explainPurchaseCost(state, playerId, cityId, project, 'gold');
-    if (!price) return `${name} is not for sale in gold`;
-    return { player, name, bank: 'gold', price: price.total };
+    const price = explainPurchaseCost(state, playerId, cityId, project, bank);
+    if (!price) return `${name} is not for sale in ${bank}`;
+    return { player, name, bank, price: price.total };
   }
 
   const bought = readPurchasableItem(item);
@@ -1211,7 +1248,8 @@ function clausesBeforeTheBank(
     !(
       currency === 'faith' &&
       (cityBuysWondersWithFaith(townShelf(state, city)) ||
-        faithFinishesWonder(state, city, bought.id))
+        faithFinishesWonder(state, city, bought.id) ||
+        faithPaysForGold(state, playerId, 'goldBuysWonders'))
     ) &&
     !(currency === 'gold' && cardActionRule(state, playerId, 'goldBuysWonders'))
   ) {
@@ -1261,7 +1299,7 @@ function clausesBeforeTheBank(
   }
 
   const bank = rosterBank(bought);
-  if (bank !== undefined && bank !== currency) {
+  if (bank !== undefined && bank !== currency && !paysGoldRowInFaith(state, playerId, bank, currency)) {
     // Said out loud rather than left as a silent refusal: a client asking to buy
     // an augur with gold is asking for something the table does not sell, and is
     // told which bank the thing is priced in.
@@ -1688,13 +1726,21 @@ export function purchaseProjectAt(
   player: Player,
   city: City,
   id: ProjectId,
+  currency: PurchaseCurrency = 'gold',
 ): ProjectCompletionReport {
-  const price = explainPurchaseCost(state, player.id, city.id, { kind: 'project', id }, 'gold')!;
+  const price = explainPurchaseCost(state, player.id, city.id, { kind: 'project', id }, currency)!;
   const cost = projectCost(state, player.id, id);
-  buyWithGold(state, player, price.total);
-  recordScalingOccasion(state, player.id, 'goldSpent', price.total);
+  if (price.currency === 'faith') {
+    buyWithFaith(state, player, price.total);
+  } else {
+    buyWithGold(state, player, price.total);
+    recordScalingOccasion(state, player.id, 'goldSpent', price.total);
+  }
   const report = completeProject(state, city, id, cost, false);
-  payOccasionRiders(state, player, 'purchase', city, { gold: price.total, townId: city.id });
+  payOccasionRiders(state, player, 'purchase', city, {
+    ...(price.currency === 'faith' ? { faith: price.total } : { gold: price.total }),
+    townId: city.id,
+  });
   refreshCityDerived(state, city);
   return report;
 }

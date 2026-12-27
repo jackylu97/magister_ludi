@@ -126,7 +126,8 @@ export function trade({ play, draw, $ }) {
             draw,
             paper,
           )),
-        buyRoute: (fromCityId, toCityId, mode) => send({ type: 'buyRoute', fromCityId, toCityId, mode }),
+        buyRoute: (fromCityId, toCityId, mode, currency) =>
+          send({ type: 'buyRoute', fromCityId, toCityId, mode, ...(currency && { currency }) }),
         startRoute: (unitId, fromCityId, toCityId, mode) =>
           send({ type: 'startRoute', unitId, fromCityId, toCityId, mode }),
         cancelRoute: (unitId) => send({ type: 'cancelRoute', unitId }),

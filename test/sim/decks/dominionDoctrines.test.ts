@@ -447,7 +447,7 @@ describe('Dominion D8 — The Scourge of God', () => {
     return { state, home, raider, farms };
   }
 
-  it('gives a raider +6 strength for five turns, renewed and never stacked by a second raid', () => {
+  it('gives a raider +3 strength for five turns, renewed and never stacked by a second raid', () => {
     const { state, raider, farms } = raid();
     const other = createUnit(state, 0, 'warrior', 4, 4);
     const foe = createUnit(state, 1, 'warrior', 5, 4);
@@ -470,7 +470,7 @@ describe('Dominion D8 — The Scourge of God', () => {
     raider.col = 6;
     raider.row = 4;
     bumpRevision(state);
-    expect(line(state, raider, 5, 4, 'Scourge')).toBe(6);
+    expect(line(state, raider, 5, 4, 'Scourge')).toBe(3);
     expect(line(state, other, 5, 4, 'Scourge')).toBe(0);
     // And runs out five turns after the raid.
     state.turn += 5;
@@ -479,7 +479,7 @@ describe('Dominion D8 — The Scourge of God', () => {
     expect(foe.ownerId).toBe(1);
   });
 
-  it('doubles the capital’s production for five turns, renewed and never stacked', () => {
+  it('raises the production of the largest towns for five turns, renewed and never stacked', () => {
     const { state, home, raider, farms } = raid();
     const production = (): number => foldCity(state, home).production;
     const plain = production();
@@ -788,8 +788,8 @@ describe('batch DT1: the offer’s tiers', () => {
     expect(dominion(3)).toContain('theStrategoi');
   });
 
-  it('holds eighteen live rows across the four tiers', () => {
-    expect([1, 2, 3, 4].map((tier) => dominion(tier).length)).toEqual([5, 5, 5, 3]);
+  it('holds twenty live rows across the four tiers', () => {
+    expect([1, 2, 3, 4].map((tier) => dominion(tier).length)).toEqual([5, 5, 5, 5]);
   });
 });
 

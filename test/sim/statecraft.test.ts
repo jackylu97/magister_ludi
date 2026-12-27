@@ -56,6 +56,7 @@ import {
   type BuildingId,
   BUILDING_IDS,
   isBuildingId,
+  isWonder,
   buildingDef,
 } from "../../src/sim/buildingData";
 import {
@@ -378,8 +379,10 @@ describe("the card table", () => {
     ]);
     expect(dominionPool(GOVERNMENT_TIERS[3]!)).toEqual([
       "theLandsturm",
-      "theFortressEmpire",
       "theScourgeOfGod",
+      "thePaxOttomana",
+      "theMarshalsOfTheEmpire",
+      "theDevshirme",
     ]);
     // Religious Mandate awaits religion, a war state and the beads. It sits at
     // tier 0, which is not a live pool, so it can never be dealt.
@@ -2879,7 +2882,8 @@ describe("a charter carries the description of the building it opens", () => {
   it("finds every card that opens a building through an effect or a charter", () => {
     // The Senate Charter gives permanent access to the Assembly Hall when drafted.
     expect(OPENERS).toContainEqual({ card: "theSenateCharter", building: "assemblyHall" });
-    expect(OPENERS).toHaveLength(13);
+    // The House of Salomon opens three wonders.
+    expect(OPENERS).toHaveLength(16);
   });
 
   it("says every live clause the building’s own describer says", () => {
@@ -2893,8 +2897,9 @@ describe("a charter carries the description of the building it opens", () => {
         .filter((text) => text.includes("unlocks ") || text.includes(" may buy with ") || text.startsWith("you may build ") || text.startsWith("you may buy "));
       // A card may open several rows (The House of Worship). A retired row
       // prints no mark, and that card opens one row, so it takes the first.
+      const mark = `[[${isWonder(building) ? "wonder" : "building"}:${building}|`;
       const clause =
-        clauses.find((text) => text.includes(`[[building:${building}|`)) ?? clauses[0];
+        clauses.find((text) => text.includes(mark)) ?? clauses[0];
       expect(clause, card).toBeDefined();
       // The building is **named as a keyword**, so a reader can open its page
       // from the card and the Compendium resolves the mark to a real entry. A
@@ -2903,7 +2908,7 @@ describe("a charter carries the description of the building it opens", () => {
       if (buildingDef(building).retired === true) {
         expect(clause, card).not.toContain(`[[building:${building}|`);
       } else {
-        expect(clause, card).toContain(`[[building:${building}|`);
+        expect(clause, card).toContain(mark);
       }
       // And every live clause of the row's own description is in the sentence,
       // word for word: the card does not paraphrase the building.

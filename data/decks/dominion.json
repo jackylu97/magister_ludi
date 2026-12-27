@@ -10,7 +10,7 @@
       "line": "none",
       "rarity": "rare",
       "type": "wildcard",
-      "text": "Elite units in a garrison give twice the per-unit garrison bonuses of your other cards.",
+      "text": "Elite units pay your garrison bonuses twice.",
       "flavor": "The household soldiers ate at the same table as the king.",
       "effects": [
         {
@@ -1521,7 +1521,6 @@
     },
     "dominionTheGrandArmy": {
       "name": "The Grand Army",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1558,7 +1557,6 @@
     },
     "dominionTheAnnexedProvinces": {
       "name": "The Annexed Provinces",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1593,7 +1591,6 @@
     },
     "dominionTheMarshalate": {
       "name": "The Marshalate",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -1726,7 +1723,6 @@
     },
     "theVarangianGuard": {
       "name": "The Varangian Guard",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -2736,44 +2732,19 @@
       "band": 4,
       "line": "none",
       "flavor": "When the army has marched, the last levy of every town takes up arms.",
-      "text": "When a war begins, each city of five or more citizens raises a melee unit, at most once every twenty turns. It costs no upkeep. Melee units gain +3 strength, doubled beside a great general.",
+      "text": "Every eight turns, gain a melee unit in each of your four largest towns. They cost no upkeep.",
       "effects": [
         {
-          "kind": "windfallRider",
-          "occasion": "declareWar",
-          "grant": {
-            "unit": "bestMelee",
-            "toEveryTown": {
-              "test": "populationAtLeast",
-              "value": 5
-            }
-          },
-          "eitherSide": true,
-          "oncePerTurns": 20
-        },
-        {
-          "kind": "combatLine",
-          "amount": 3,
-          "side": "both",
-          "when": {
-            "test": "always"
-          },
-          "class": {
-            "modelClass": "melee"
-          }
-        },
-        {
-          "kind": "combatLine",
-          "amount": 3,
-          "side": "both",
-          "when": {
-            "test": "besideGreatGeneral"
-          },
-          "class": {
-            "modelClass": "melee"
+          "kind": "periodic",
+          "everyTurns": 8,
+          "unit": "bestMelee",
+          "toEveryTown": {
+            "test": "amongLargest",
+            "most": 4
           }
         }
-      ]
+      ],
+      "note": "Each unit is the best melee unit you can build. A town with no free hex in or beside it gets none."
     },
     "theMarianReforms": {
       "name": "The Marian Reforms",
@@ -2862,7 +2833,8 @@
           "within": "city",
           "max": 6
         }
-      ]
+      ],
+      "retired": true
     },
     "theSoldiersShare": {
       "name": "The Soldiers' Share",
@@ -3030,7 +3002,7 @@
       "band": 4,
       "line": "none",
       "flavor": "Where his horse has passed, the grass does not grow again.",
-      "text": "Units that have pillaged in the last five turns gain +6 strength. Pillaging gives your capital +100% production for five turns, which does not stack.",
+      "text": "Units that have pillaged in the last five turns gain +3 strength. Pillaging gives your four largest towns +50% production for five turns, which does not stack.",
       "effects": [
         {
           "kind": "windfallRider",
@@ -3041,7 +3013,7 @@
               "effects": [
                 {
                   "kind": "combatLine",
-                  "amount": 6,
+                  "amount": 3,
                   "side": "both",
                   "when": {
                     "test": "always"
@@ -3056,9 +3028,10 @@
                 {
                   "kind": "percentYields",
                   "yield": "production",
-                  "percent": 100,
+                  "percent": 50,
                   "scope": {
-                    "test": "capital"
+                    "test": "amongLargest",
+                    "most": 4
                   }
                 }
               ],
@@ -3195,6 +3168,77 @@
         }
       ],
       "note": "A commission whose goal has no number does not come back, and neither does one whose reward is a bead."
+    },
+    "thePaxOttomana": {
+      "name": "The Pax Ottomana",
+      "decks": [
+        "dominion"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The sultan's soldiers kept the roads safe for people who had fought them.",
+      "text": "While you are at war with nobody, towns you captured gain +50% to every yield.",
+      "effects": [
+        {
+          "kind": "conditionRule",
+          "when": {
+            "test": "atPeace"
+          },
+          "then": [
+            {
+              "kind": "percentYields",
+              "yield": "all",
+              "percent": 50,
+              "scope": {
+                "test": "captured"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "theMarshalsOfTheEmpire": {
+      "name": "The Marshals of the Empire",
+      "decks": [
+        "dominion"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "Twenty-six men had the baton, and most of them had started without shoes.",
+      "text": "Your great generals' aura gives +4 more strength and reaches one hex further.",
+      "effects": [
+        {
+          "kind": "effectAmplifier",
+          "target": "generalAura",
+          "amount": 4
+        },
+        {
+          "kind": "effectAmplifier",
+          "target": "generalAuraRange",
+          "amount": 1
+        }
+      ]
+    },
+    "theDevshirme": {
+      "name": "The Devshirme",
+      "decks": [
+        "dominion"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "They took the cleverest children of the conquered towns, and in thirty years those children ran the empire.",
+      "text": "When you capture a town of 12 or more citizens, gain a random card from the decks of the empire that held it.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "capture",
+          "populationAtLeast": 12,
+          "grant": {
+            "cardFromFormerOwner": true
+          }
+        }
+      ],
+      "note": "The town is counted before the capture. The card is one you do not hold, from the tier you draft from now. Independent towns and barbarians have no decks, so they give nothing."
     }
   }
 }

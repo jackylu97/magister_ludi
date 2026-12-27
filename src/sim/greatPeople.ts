@@ -115,6 +115,7 @@ import { writeEstablishedPost } from './posts';
 import { planRecruitment, renownThreshold, settleRenownWindfall } from './renown';
 import {
   cardActionRule,
+  faithPaysForGold,
   cardPurchaseRiders,
   cardAmplifier,
   cardOfferFamily,
@@ -600,17 +601,33 @@ function isOfferPurchaseId(value: unknown): value is OfferPurchaseId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(OFFER_PURCHASES, value);
 }
 
-/** What this purchase costs this empire, out of the bank its row names. */
-export function explainGreatPersonOfferPrice(state: GameState, playerId: number, purchase: OfferPurchaseId) {
+/**
+ * **What this purchase costs this empire**, out of the bank its row names, or out
+ * of `currency` when the caller names one. The gold recruitment paid in faith
+ * (The Commendams) costs the same figure.
+ */
+export function explainGreatPersonOfferPrice(
+  state: GameState,
+  playerId: number,
+  purchase: OfferPurchaseId,
+  currency: OfferCurrency = OFFER_PURCHASES[purchase].currency,
+) {
   const player = state.players[playerId]!;
   const def = OFFER_PURCHASES[purchase];
-  const base = def.price(state, player);
-  const riders = cardPurchaseRiders(state, playerId, 'greatPerson', undefined, undefined, undefined, def.currency);
+  const base = currency === def.currency
+    ? def.price(state, player)
+    : recruitmentPrice(state, player, currency, PEOPLE.offerGoldPerRenown);
+  const riders = cardPurchaseRiders(state, playerId, 'greatPerson', undefined, undefined, undefined, currency);
   return [base, ...purchaseDiscountLines(base.amount, riders)];
 }
 
-export function greatPersonOfferPrice(state: GameState, playerId: number, purchase: OfferPurchaseId): number {
-  return foldUnitCost(explainGreatPersonOfferPrice(state, playerId, purchase));
+export function greatPersonOfferPrice(
+  state: GameState,
+  playerId: number,
+  purchase: OfferPurchaseId,
+  currency?: OfferCurrency,
+): number {
+  return foldUnitCost(explainGreatPersonOfferPrice(state, playerId, purchase, currency));
 }
 
 /** Which bank this purchase charges. The interface's coin, and the refusal's. */
@@ -664,6 +681,8 @@ export function greatPersonPurchaseError(
   state: GameState,
   playerId: number,
   purchase: unknown,
+  /** The bank that pays. Absent means the purchase's own. */
+  paidIn?: OfferCurrency,
 ): string | null {
   const player = playerById(state, playerId);
   if (!player) return `No player with id ${String(playerId)}`;
@@ -673,6 +692,11 @@ export function greatPersonPurchaseError(
   const def = OFFER_PURCHASES[purchase];
   if (!cardActionRule(state, playerId, def.rule)) {
     return `${player.name}'s law does not let ${purchaseWords(purchase)} be bought with ${def.currency}`;
+  }
+  const currency = paidIn ?? def.currency;
+  if (currency !== def.currency &&
+      !(purchase === 'gold' && currency === 'faith' && faithPaysForGold(state, playerId))) {
+    return `${purchaseWords(purchase)} is bought with ${def.currency}, not ${String(currency)}`;
   }
   if (purchase === 'gold' && !hasAbility(state, playerId, 'ancestorRites')) {
     const tech = ABILITY_TECH.get('ancestorRites')!;
@@ -691,15 +715,15 @@ export function greatPersonPurchaseError(
       ? 'every great person in the world has already been called'
       : `every great ${def.family} in the world has already been called`;
   }
-  const price = greatPersonOfferPrice(state, player.id, purchase);
-  const held = def.currency === 'gold' ? player.gold : player.faithPool;
+  const price = greatPersonOfferPrice(state, player.id, purchase, currency);
+  const held = currency === 'gold' ? player.gold : player.faithPool;
   // Gold may go below zero under Letters of Credit (Commerce batch T6, the
   // triage's reading 25), through the one helper the three gold gates ask.
-  const spendable = def.currency === 'gold' ? spendableGold(state, playerId) : held;
+  const spendable = currency === 'gold' ? spendableGold(state, playerId) : held;
   if (spendable < price) {
     return spendable === held
-      ? `${player.name} needs ${price} ${def.currency} and has ${held}`
-      : `${player.name} needs ${price} ${def.currency} and may spend ${Math.floor(spendable)}, credit included`;
+      ? `${player.name} needs ${price} ${currency} and has ${held}`
+      : `${player.name} needs ${price} ${currency} and may spend ${Math.floor(spendable)}, credit included`;
   }
   return null;
 }
@@ -739,23 +763,25 @@ export function purchaseGreatPersonOfferAt(
   state: GameState,
   player: Player,
   purchase: OfferPurchaseId,
+  paidIn?: OfferCurrency,
 ): GreatPersonOffer | null {
   const def = OFFER_PURCHASES[purchase];
-  const price = greatPersonOfferPrice(state, player.id, purchase);
+  const currency = paidIn ?? def.currency;
+  const price = greatPersonOfferPrice(state, player.id, purchase, currency);
   let offer: GreatPersonOffer | null;
   if (def.ladder) {
-    chargeBank(state, player, def.currency, price);
+    chargeBank(state, player, currency, price);
     const owed = Math.max(0, renownThreshold(state, player) - player.renownPool);
     offer = settleRenownWindfall(state, player, [{ family: null, amount: owed }]);
   } else {
     offer = drawGreatPersonOffer(state, player, def.family);
     if (offer.options.length === 0) return null;
-    chargeBank(state, player, def.currency, price);
+    chargeBank(state, player, currency, price);
     player.greatPersonOffer = offer;
   }
   // Purchase rewards can grant renown. Install the bought offer before they pay.
   payOccasionRiders(state, player, 'purchase', undefined,
-    def.currency === 'gold' ? { gold: price } : { faith: price });
+    currency === 'gold' ? { gold: price } : { faith: price });
   return offer;
 }
 

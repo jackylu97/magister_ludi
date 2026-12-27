@@ -533,6 +533,8 @@ describe('the member register', () => {
     // `markFirst` is the **one** writer, in `state.ts` and nowhere else.
     expect(simSource('state.ts')).toContain('export function markFirst');
     const written = (sources.match(/markFirst\(/g) ?? []).length;
-    expect(written).toBe(FIRST_KINDS.length);
+    // One call for each ledger, and a second for `buildingInCity`: a building The
+    // Inward Roads raises in a town is written down there too (`shareCapitalBuilding`).
+    expect(written).toBe(FIRST_KINDS.length + 1);
   });
 });

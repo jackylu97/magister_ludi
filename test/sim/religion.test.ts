@@ -5074,7 +5074,8 @@ describe("the second beliefs pass", () => {
       "cities.ts",
       "commands.ts",
     ].filter((file) => /followingOnly === true/.test(simSource(file)));
-    expect(readers).toEqual(["statecraft/describers.ts", "purchase.ts"]);
+    // The Inward Roads raises a building with no purchase, so `cities.ts` asks too.
+    expect(readers).toEqual(["statecraft/describers.ts", "purchase.ts", "cities.ts"]);
 
     // And `cityBeliefUnlocksBuilding` — the town-scale half of the unlock — is
     // declared in the one evaluator and asked by the one gate.
@@ -5084,7 +5085,7 @@ describe("the second beliefs pass", () => {
     const asked = ["purchase.ts", "tech.ts", "cities.ts", "commands.ts"].filter(
       (file) => /\bcityBeliefUnlocksBuilding\(/.test(simSource(file)),
     );
-    expect(asked).toEqual(["purchase.ts"]);
+    expect(asked).toEqual(["purchase.ts", "cities.ts"]);
   });
 
   it("keeps the world-scale register whole on both sides", () => {

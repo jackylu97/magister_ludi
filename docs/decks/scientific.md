@@ -149,9 +149,9 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **The Trace Italienne** | elite army | Your towns gain +10 defence. Your units gain +4 strength inside your borders and lose 4 strength outside them. |
-| **The Court of Rudolf II** | engine | Your capital gains production equal to 10% of your empire's science. |
-| **The Two Capitals** | great cities | Your largest town besides your capital also counts as your capital for your cards. Your other towns grow 25% more slowly. |
+| **The Trace Italienne** | elite army | Your towns gain +10 defence. Your units gain +4 strength inside your borders. |
+| **The Court of Rudolf II** | engine | When you complete a technology, every town that works an Academy celebrates a Symposium. |
+| **The House of Salomon** | great scholars | Unlocks three wonders that only you can build: The Athanor of Prague, The Gallery of Inventors and The Deep Caves. |
 | **The Mustansiriya** | institutions | You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads. |
 
 **Orders:**
@@ -161,7 +161,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Great Catalogue** | common | implemented | +10% to Great Work points sent by your towns per charter you hold. | Economic |
 | **The Sappers' Charter** | uncommon | implemented | Opens Sapping for you to research. With Sapping, each hit your siege units land on a city funding the Great Work removes 5% of its owner's unfinished stage. | Military |
 | **Commission: The Sum of Knowledge** | uncommon | implemented | Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know. | Economic |
-| **The Invisible College** | rare | implemented | On draft: choose two great scholars. | Civic |
+| **The Invisible College** | uncommon | implemented | On draft: choose two great scholars. | Civic |
 | **The Queen of Cities** | rare | implemented | Towns of at least 15 citizens produce 50% more food and production. | Economic |
 | **The Collected Works** | rare | implemented | Your great scholars may act twice. | Civic |
 

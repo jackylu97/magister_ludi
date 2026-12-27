@@ -115,12 +115,12 @@
   ],
   "theConsularRoads": [
    {
-    "raw": "+5 science, +5 culture in every [[concept:connected|connected]] city with a unit standing in it",
-    "text": "+5 science, +5 culture in every connected city with a unit standing in it"
+    "raw": "+5 science, +5 culture in every [[concept:connected|connected]] city with a garrison",
+    "text": "+5 science, +5 culture in every connected city with a garrison"
    },
    {
-    "raw": "unrest ends at once in every [[concept:connected|connected]] city with a unit standing in it",
-    "text": "unrest ends at once in every connected city with a unit standing in it"
+    "raw": "unrest ends at once in every [[concept:connected|connected]] city with a garrison",
+    "text": "unrest ends at once in every connected city with a garrison"
    }
   ],
   "theUniversalMonarchy": [
@@ -135,16 +135,8 @@
   ],
   "theLandsturm": [
    {
-    "raw": "entering a war (at most once every 20 turns) grants a [[concept:grantedUnit|melee unit]] in every city of 5 or more citizens",
-    "text": "entering a war (at most once every 20 turns) grants a melee unit in every city of 5 or more citizens"
-   },
-   {
-    "raw": "+3 combat strength for [[unit:setMeleeUnits|melee units]]",
-    "text": "+3 combat strength for melee units"
-   },
-   {
-    "raw": "+3 combat strength for [[unit:setMeleeUnits|melee units]] beside a great general",
-    "text": "+3 combat strength for melee units beside a great general"
+    "raw": "every 8 turns, gain a [[concept:grantedUnit|melee unit]] in each of your four largest cities, with no upkeep",
+    "text": "every 8 turns, gain a melee unit in each of your four largest cities, with no upkeep"
    }
   ],
   "theMarianReforms": [
@@ -233,12 +225,12 @@
   ],
   "theScourgeOfGod": [
    {
-    "raw": "pillaging grants +100% production in your capital for 5 turns, restarted each time",
-    "text": "pillaging grants +100% production in your capital for 5 turns, restarted each time"
+    "raw": "pillaging grants +50% production in each of your four largest cities for 5 turns, restarted each time",
+    "text": "pillaging grants +50% production in each of your four largest cities for 5 turns, restarted each time"
    },
    {
-    "raw": "pillaging gives the unit +6 combat strength for 5 turns, restarted each time",
-    "text": "pillaging gives the unit +6 combat strength for 5 turns, restarted each time"
+    "raw": "pillaging gives the unit +3 combat strength for 5 turns, restarted each time",
+    "text": "pillaging gives the unit +3 combat strength for 5 turns, restarted each time"
    }
   ],
   "theCitizenPhalanx": [
@@ -285,6 +277,28 @@
    {
     "raw": "a commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again",
     "text": "a commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again"
+   }
+  ],
+  "thePaxOttomana": [
+   {
+    "raw": "while you are at peace: +50% all yields in every captured city",
+    "text": "while you are at peace: +50% all yields in every captured city"
+   }
+  ],
+  "theMarshalsOfTheEmpire": [
+   {
+    "raw": "your great generals' aura gives +4 more strength",
+    "text": "your great generals' aura gives +4 more strength"
+   },
+   {
+    "raw": "your great generals' aura reaches one hex further",
+    "text": "your great generals' aura reaches one hex further"
+   }
+  ],
+  "theDevshirme": [
+   {
+    "raw": "capturing a city (with 12 or more citizens) grants a random card from the decks of the empire that held it",
+    "text": "capturing a city (with 12 or more citizens) grants a random card from the decks of the empire that held it"
    }
   ],
   "boundToTheSoil": [
@@ -465,24 +479,20 @@
     "text": "your cities may work the mountains in their borders"
    },
    {
-    "raw": "+4 production on every mountain hex",
-    "text": "+4 production on every mountain hex"
-   },
-   {
-    "raw": "+1 production on every hex beside a mountain, once for each mountain",
-    "text": "+1 production on every hex beside a mountain, once for each mountain"
+    "raw": "each mountain in your borders pays the yields of a [[improvement:manufactory|Manufactory]], and your cards count it as one",
+    "text": "each mountain in your borders pays the yields of a Manufactory, and your cards count it as one"
    }
   ],
   "theMandarinate": [
    {
-    "raw": "+1% science and +1% culture per spare authority",
-    "text": "+1% science and +1% culture per spare authority"
+    "raw": "you have one more wildcard chair for each city of 25 or more citizens",
+    "text": "you have one more wildcard chair for each city of 25 or more citizens"
    }
   ],
   "theInwardRoads": [
    {
-    "raw": "+20% science and +20% culture in every [[concept:connected|connected]] city",
-    "text": "+20% science and +20% culture in every connected city"
+    "raw": "a building your capital finishes also goes up in every [[concept:connected|connected]] city of 9 or fewer citizens; wonders and [[building:setEmpireBuildings|empire buildings]] are excepted",
+    "text": "a building your capital finishes also goes up in every connected city of 9 or fewer citizens; wonders and empire buildings are excepted"
    }
   ],
   "theKarumOfKanesh": [
@@ -613,8 +623,8 @@
     "text": "a trade route opens your trading post in each town it passes"
    },
    {
-    "raw": "+1 trade route per 2 cities holding your trading post",
-    "text": "+1 trade route per 2 cities holding your trading post"
+    "raw": "+1 trade route per 3 cities holding your trading post",
+    "text": "+1 trade route per 3 cities holding your trading post"
    }
   ],
   "theLongitudePrize": [
@@ -653,6 +663,12 @@
    {
     "raw": "Your gold buys 100% more Great Work points",
     "text": "Your gold buys 100% more Great Work points"
+   }
+  ],
+  "theWelserHouse": [
+   {
+    "raw": "each time you have spent 5000 gold, you gain a great merchant to call",
+    "text": "each time you have spent 5000 gold, you gain a great merchant to call"
    }
   ],
   "theTemenos": [
@@ -779,8 +795,12 @@
   ],
   "theApostolicCamera": [
    {
-    "raw": "your follower beliefs also pay you in every foreign city that follows your religion",
-    "text": "your follower beliefs also pay you in every foreign city that follows your religion"
+    "raw": "your religion presses with twice the strength",
+    "text": "your religion presses with twice the strength"
+   },
+   {
+    "raw": "your missions take half as long to open",
+    "text": "your missions take half as long to open"
    }
   ],
   "theTwoSanctuaries": [
@@ -815,6 +835,28 @@
     "text": "one of your missions opening (in a foreign city) grants culture equal to 15 times the city's population"
    }
   ],
+  "theMandateOfHeaven": [
+   {
+    "raw": "+1% science and +1% culture per point of spare happiness",
+    "text": "+1% science and +1% culture per point of spare happiness"
+   },
+   {
+    "raw": "+1% science and +1% culture per point of spare authority",
+    "text": "+1% science and +1% culture per point of spare authority"
+   }
+  ],
+  "theHolySee": [
+   {
+    "raw": "your beliefs pay their yields twice",
+    "text": "your beliefs pay their yields twice"
+   }
+  ],
+  "theCommendams": [
+   {
+    "raw": "you may buy with faith anything that you may buy with gold",
+    "text": "you may buy with faith anything that you may buy with gold"
+   }
+  ],
   "theHippodamianPlan": [
    {
     "raw": "-30% happiness demanded per citizen, in every city of 10 or more citizens",
@@ -833,10 +875,6 @@
    {
     "raw": "+4 combat strength inside your territory",
     "text": "+4 combat strength inside your territory"
-   },
-   {
-    "raw": "-4 combat strength outside your territory",
-    "text": "-4 combat strength outside your territory"
    }
   ],
   "thePythagoreanBrotherhood": [
@@ -927,8 +965,8 @@
   ],
   "theCourtOfRudolf": [
    {
-    "raw": "your capital gains production equal to 10% of your empire's science",
-    "text": "your capital gains production equal to 10% of your empire's science"
+    "raw": "completing a technology starts a Symposium in every city working an [[improvement:academy|Academy]]",
+    "text": "completing a technology starts a Symposium in every city working an Academy"
    }
   ],
   "thePlatonicAcademy": [
@@ -973,6 +1011,20 @@
    {
     "raw": "completing a technology grants one of each [[unit:setMilitaryUnits|military unit]] it unlocks in your capital",
     "text": "completing a technology grants one of each military unit it unlocks in your capital"
+   }
+  ],
+  "theHouseOfSalomon": [
+   {
+    "raw": "unlocks [[wonder:theAthanorOfPrague|The Athanor of Prague]] — Great Work points made from science in every city with [[wonder:theAthanorOfPrague|The Athanor of Prague]] count twice; on completion, a glass bead is yours; +2 renown per turn, favouring scholars; +10 renown the turn it is finished",
+    "text": "unlocks The Athanor of Prague — Great Work points made from science in every city with The Athanor of Prague count twice; on completion, a glass bead is yours; +2 renown per turn, favouring scholars; +10 renown the turn it is finished"
+   },
+   {
+    "raw": "unlocks [[wonder:theGalleryOfInventors|The Gallery of Inventors]] — on completion, gain 300 culture for each great scholar you have gained this game; +2 renown per turn, favouring scholars; +10 renown the turn it is finished",
+    "text": "unlocks The Gallery of Inventors — on completion, gain 300 culture for each great scholar you have gained this game; +2 renown per turn, favouring scholars; +10 renown the turn it is finished"
+   },
+   {
+    "raw": "unlocks [[wonder:theDeepCaves|The Deep Caves]] — every city with [[wonder:theDeepCaves|The Deep Caves]] gains gold equal to the science of each worked hex with an [[improvement:academy|Academy]]; +2 renown per turn, favouring scholars; +10 renown the turn it is finished",
+    "text": "unlocks The Deep Caves — every city with The Deep Caves gains gold equal to the science of each worked hex with an Academy; +2 renown per turn, favouring scholars; +10 renown the turn it is finished"
    }
   ],
   "magisterialTheSteleofDeeds": [
@@ -1126,6 +1178,30 @@
     "raw": "when you complete a quest for an independent city you are the patron of, the city joins your empire",
     "text": "when you complete a quest for an independent city you are the patron of, the city joins your empire"
    }
+  ],
+  "thePeaceOfWestphalia": [
+   {
+    "raw": "+2% of every yield in your capital per envoy you have",
+    "text": "+2% of every yield in your capital per envoy you have"
+   }
+  ],
+  "theImmortalsDoctrine": [
+   {
+    "raw": "the legacy of each great person you have spent counts twice",
+    "text": "the legacy of each great person you have spent counts twice"
+   }
+  ],
+  "theConcertOfEurope": [
+   {
+    "raw": "you also gain the patron bonus of every independent city whose patron is your ally",
+    "text": "you also gain the patron bonus of every independent city whose patron is your ally"
+   }
+  ],
+  "theEstatesGeneral": [
+   {
+    "raw": "you take two cards from each Order hand",
+    "text": "you take two cards from each Order hand"
+   }
   ]
  },
  "order": {
@@ -1171,8 +1247,8 @@
   ],
   "dominionSwordAndPlough": [
    {
-    "raw": "+2 production, +1 culture in every city with a unit standing in it",
-    "text": "+2 production, +1 culture in every city with a unit standing in it"
+    "raw": "+2 production, +1 culture in every city with a garrison",
+    "text": "+2 production, +1 culture in every city with a garrison"
    }
   ],
   "theGrainTribute": [
@@ -2493,8 +2569,8 @@
     "text": "+2 food, +2 production on every trade route between two of your own cities"
    },
    {
-    "raw": "+2 food, +2 production on every trade route between two of your own cities and that ends in a city with a unit standing in it",
-    "text": "+2 food, +2 production on every trade route between two of your own cities and that ends in a city with a unit standing in it"
+    "raw": "+2 food, +2 production on every trade route between two of your own cities and that ends in a city with a garrison",
+    "text": "+2 food, +2 production on every trade route between two of your own cities and that ends in a city with a garrison"
    }
   ],
   "theCommonRoad": [
@@ -3151,8 +3227,8 @@
   ],
   "theTwoSwords": [
    {
-    "raw": "+1 happiness per spare authority",
-    "text": "+1 happiness per spare authority"
+    "raw": "+1 happiness per point of spare authority",
+    "text": "+1 happiness per point of spare authority"
    }
   ],
   "theSoldiersOfGod": [
@@ -3169,8 +3245,8 @@
   ],
   "theCommanderOfTheFaithful": [
    {
-    "raw": "+3 faith and +3 culture per spare authority",
-    "text": "+3 faith and +3 culture per spare authority"
+    "raw": "+3 faith and +3 culture per point of spare authority",
+    "text": "+3 faith and +3 culture per point of spare authority"
    }
   ],
   "theFetials": [
@@ -3273,8 +3349,8 @@
     "text": "+2 faith in your capital"
    },
    {
-    "raw": "+1 faith in your capital per spare authority",
-    "text": "+1 faith in your capital per spare authority"
+    "raw": "+1 faith in your capital per point of spare authority",
+    "text": "+1 faith in your capital per point of spare authority"
    }
   ],
   "theWaysideShrines": [
@@ -3665,8 +3741,8 @@
   ],
   "thePatriarchate": [
    {
-    "raw": "+2 production and +2 science in your holy city per spare authority",
-    "text": "+2 production and +2 science in your holy city per spare authority"
+    "raw": "+2 production and +2 science in your holy city per point of spare authority",
+    "text": "+2 production and +2 science in your holy city per point of spare authority"
    }
   ],
   "theOblates": [
@@ -4491,8 +4567,8 @@
     "text": "+2 authority capacity"
    },
    {
-    "raw": "+1 culture in your capital per spare authority",
-    "text": "+1 culture in your capital per spare authority"
+    "raw": "+1 culture in your capital per point of spare authority",
+    "text": "+1 culture in your capital per point of spare authority"
    }
   ],
   "theWorkshopAtOlympia": [
@@ -4877,8 +4953,8 @@
   ],
   "theMissiDominici": [
    {
-    "raw": "+1 science and +1 culture in every city per spare authority",
-    "text": "+1 science and +1 culture in every city per spare authority"
+    "raw": "+1 science and +1 culture in every city per point of spare authority",
+    "text": "+1 science and +1 culture in every city per point of spare authority"
    }
   ],
   "theFieldMass": [
@@ -4979,8 +5055,8 @@
   ],
   "examinationsOfState": [
    {
-    "raw": "+1 science and +1 culture in every city with a unit standing in it per 3 citizens there",
-    "text": "+1 science and +1 culture in every city with a unit standing in it per 3 citizens there"
+    "raw": "+1 science and +1 culture in every city with a garrison per 3 citizens there",
+    "text": "+1 science and +1 culture in every city with a garrison per 3 citizens there"
    }
   ],
   "marketGardens": [
@@ -5595,8 +5671,8 @@
   ],
   "theSutlers": [
    {
-    "raw": "+1 gold in every city with a unit standing in it per citizen there",
-    "text": "+1 gold in every city with a unit standing in it per citizen there"
+    "raw": "+1 gold in every city with a garrison per citizen there",
+    "text": "+1 gold in every city with a garrison per citizen there"
    }
   ],
   "theArmyContractors": [
@@ -6441,8 +6517,8 @@
   ],
   "greatWall": [
    {
-    "raw": "+3 production and +3 culture in every city with a unit standing in it",
-    "text": "+3 production and +3 culture in every city with a unit standing in it"
+    "raw": "+3 production and +3 culture in every city with a garrison",
+    "text": "+3 production and +3 culture in every city with a garrison"
    },
    {
     "raw": "enemy units in your territory have -1 movement, to a minimum of one",
@@ -6541,6 +6617,28 @@
    {
     "raw": "on completion, the technology you are researching is finished",
     "text": "on completion, the technology you are researching is finished"
+   }
+  ],
+  "theAthanorOfPrague": [
+   {
+    "raw": "Great Work points made from science in every city with [[wonder:theAthanorOfPrague|The Athanor of Prague]] count twice",
+    "text": "Great Work points made from science in every city with The Athanor of Prague count twice"
+   },
+   {
+    "raw": "on completion, a glass bead is yours",
+    "text": "on completion, a glass bead is yours"
+   }
+  ],
+  "theGalleryOfInventors": [
+   {
+    "raw": "on completion, gain 300 culture for each great scholar you have gained this game",
+    "text": "on completion, gain 300 culture for each great scholar you have gained this game"
+   }
+  ],
+  "theDeepCaves": [
+   {
+    "raw": "every city with [[wonder:theDeepCaves|The Deep Caves]] gains gold equal to the science of each worked hex with an [[improvement:academy|Academy]]",
+    "text": "every city with The Deep Caves gains gold equal to the science of each worked hex with an Academy"
    }
   ],
   "forbiddenCity": [
@@ -7573,12 +7671,12 @@
     "text": "+3 authority capacity"
    },
    {
-    "raw": "+1 happiness per spare authority",
-    "text": "+1 happiness per spare authority"
+    "raw": "+1 happiness per point of spare authority",
+    "text": "+1 happiness per point of spare authority"
    },
    {
-    "raw": "+5 gold per spare authority",
-    "text": "+5 gold per spare authority"
+    "raw": "+5 gold per point of spare authority",
+    "text": "+5 gold per point of spare authority"
    }
   ],
   "cosimoDeMedici": [
@@ -7693,8 +7791,8 @@
     "text": "+3 combat strength inside your territory"
    },
    {
-    "raw": "+2 faith in every city with a unit standing in it",
-    "text": "+2 faith in every city with a unit standing in it"
+    "raw": "+2 faith in every city with a garrison",
+    "text": "+2 faith in every city with a garrison"
    }
   ],
   "sunTzu": [
@@ -7755,8 +7853,8 @@
     "text": "+3 combat strength for units with a ranged attack"
    },
    {
-    "raw": "+2 food in every city with a unit standing in it",
-    "text": "+2 food in every city with a unit standing in it"
+    "raw": "+2 food in every city with a garrison",
+    "text": "+2 food in every city with a garrison"
    }
   ],
   "trungTrac": [
@@ -7831,8 +7929,8 @@
     "text": "+3 authority capacity"
    },
    {
-    "raw": "+2 science per spare authority",
-    "text": "+2 science per spare authority"
+    "raw": "+2 science per point of spare authority",
+    "text": "+2 science per point of spare authority"
    }
   ],
   "brahmagupta": [
@@ -7979,8 +8077,8 @@
     "text": "every city: +5 city defence"
    },
    {
-    "raw": "+2 culture in every city with a unit standing in it",
-    "text": "+2 culture in every city with a unit standing in it"
+    "raw": "+2 culture in every city with a garrison",
+    "text": "+2 culture in every city with a garrison"
    }
   ],
   "thutmoseTheSculptor": [
@@ -8390,8 +8488,8 @@
   ],
   "qinShiHuang": [
    {
-    "raw": "+25% production toward wonders and +25% production toward buildings, in every city with a unit standing in it",
-    "text": "+25% production toward wonders and +25% production toward buildings, in every city with a unit standing in it"
+    "raw": "+25% production toward wonders and +25% production toward buildings, in every city with a garrison",
+    "text": "+25% production toward wonders and +25% production toward buildings, in every city with a garrison"
    },
    {
     "raw": "+1 production in every city per 3 citizens there",
@@ -8628,8 +8726,8 @@
   ],
   "greatWorksOfQin": [
    {
-    "raw": "+25% production toward wonders and +25% production toward buildings, in every city with a unit standing in it",
-    "text": "+25% production toward wonders and +25% production toward buildings, in every city with a unit standing in it"
+    "raw": "+25% production toward wonders and +25% production toward buildings, in every city with a garrison",
+    "text": "+25% production toward wonders and +25% production toward buildings, in every city with a garrison"
    }
   ],
   "registeredHouseholds": [
@@ -8825,7 +8923,8 @@
   "beadEmperorsAlchemists": [],
   "beadEmeraldTablet": [],
   "beadGreenLion": [],
-  "beadTheatreOfTheWorld": []
+  "beadTheatreOfTheWorld": [],
+  "beadAthanorOfPrague": []
  },
  "resource": {
   "copper": [

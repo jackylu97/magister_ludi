@@ -201,6 +201,9 @@ describe('the Doctrine data model', () => {
       'theAkritai',
       'theAkinji',
       'theProrogation',
+      'thePaxOttomana',
+      'theMarshalsOfTheEmpire',
+      'theDevshirme',
     ];
     expect(DECK_FILE_DOCTRINES.dominion).toEqual(dominion);
     expect(fromDecks).toEqual(expect.arrayContaining(dominion));
@@ -227,6 +230,15 @@ describe('the Doctrine data model', () => {
       'allRoadsLeadToRome' as DoctrineId,
       'theBourgs' as DoctrineId,
       'theCarroccio' as DoctrineId,
+      // Retired by the Tier IV build of 2026-12-27.
+      'theOperaDelDuomo' as DoctrineId,
+      'theTwoCapitals' as DoctrineId,
+      'thePhysiocrats' as DoctrineId,
+      'theFortressEmpire' as DoctrineId,
+      'theSaintPetersIndulgence' as DoctrineId,
+      'theUnionOfLublin' as DoctrineId,
+      'theKitabkhana' as DoctrineId,
+      'theGobelins' as DoctrineId,
     ];
     for (const id of fromDecks) {
       expect(STATECRAFT.doctrines[id], id).toBeDefined();
@@ -261,11 +273,11 @@ describe('the Doctrine data model', () => {
     ]);
   });
 
-  it('sits Dominion’s live rows at the tiers the deck rework and the Tier III build left them (5, 5, 5, 3)', () => {
+  it('sits Dominion’s live rows at the tiers the deck rework and the builds of Tiers III and IV left them (5, 5, 5, 5)', () => {
     expect(TIER_ONE).toEqual([STEPPE, MARIAN, SHARE, 'theLegionWorkshops', 'theCursusHonorum']);
     expect(TIER_TWO).toEqual([CONSULAR, SHANG, PLUNDER, 'theMagistriMilitum', 'theAkritai']);
     expect(TIER_THREE).toEqual([MONARCHY, STRATEGOI, COMBINED, 'theAkinji', 'theProrogation']);
-    expect(TIER_FOUR).toEqual([LANDSTURM, FORTRESS, SCOURGE]);
+    expect(TIER_FOUR).toEqual([LANDSTURM, SCOURGE, 'thePaxOttomana', 'theMarshalsOfTheEmpire', 'theDevshirme']);
   });
 
   it('pools a tier’s live Doctrines alone', () => {

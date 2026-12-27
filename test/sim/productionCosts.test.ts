@@ -110,7 +110,7 @@ describe('the rows carry a size and never a price', () => {
     // the fold's own floor, silently — so the fault is caught here, by name.
     for (const id of BUILDING_IDS) {
       const def = buildingDef(id);
-      if (BUILDING_UNLOCK_TECH.has(id) || def.worldUnlockTech !== undefined) continue;
+      if (BUILDING_UNLOCK_TECH.has(id) || def.worldUnlockTech !== undefined || def.cardTech !== undefined) continue;
       expect(def.column, `building "${id}" is opened by nothing and names no column`).toBeGreaterThan(0);
     }
     for (const id of UNIT_TYPE_IDS) {
@@ -271,7 +271,7 @@ describe('the production-costs doc mirrors the data', () => {
   }
 
   const columnOfBuilding = (id: (typeof BUILDING_IDS)[number]): number => {
-    const gate = BUILDING_UNLOCK_TECH.get(id) ?? buildingDef(id).worldUnlockTech;
+    const gate = BUILDING_UNLOCK_TECH.get(id) ?? buildingDef(id).worldUnlockTech ?? buildingDef(id).cardTech;
     return gate === undefined ? (buildingDef(id).column ?? 1) : Math.max(1, techColumn(gate));
   };
   const columnOfUnit = (id: (typeof UNIT_TYPE_IDS)[number]): number => {

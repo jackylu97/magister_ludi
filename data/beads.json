@@ -117,6 +117,12 @@
       "family": "culture",
       "source": "The Theatre of the World",
       "text": "Gain a bead."
+    },
+    "beadAthanorOfPrague": {
+      "name": "The Athanor of Prague",
+      "family": "science",
+      "source": "The Athanor of Prague",
+      "text": "Gain a bead."
     }
   }
 }

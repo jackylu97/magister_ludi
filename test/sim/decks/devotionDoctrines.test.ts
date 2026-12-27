@@ -120,11 +120,13 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theRitesOfZhou', 1],
   ['theSerapeum', 1],
   ['thePaean', 1],
-  ['theSaintPetersIndulgence', 4],
   ['theTemenos', 1],
   ['theHouseOfWorship', 3],
   ['theStationalMasses', 3],
   ['theApostolicCamera', 4],
+  ['theMandateOfHeaven', 4],
+  ['theHolySee', 4],
+  ['theCommendams', 4],
   ['theSevenCouncils', 2],
   ['theEanna', 1],
   ['theInexhaustibleTreasury', 2],
@@ -215,6 +217,10 @@ describe('Devotion’s rows', () => {
       expect(def.retired, id).toBeUndefined();
       expect(poolDoctrines(def.tier), id).toContain(id);
     }
+    // Retired by the Tier IV build of 2026-12-27. The row stays, for saves.
+    const indulgence = doctrineDef('theSaintPetersIndulgence' as DoctrineId);
+    expect(indulgence.retired).toBe(true);
+    expect(poolDoctrines(indulgence.tier)).not.toContain('theSaintPetersIndulgence');
     expect(DECK_FILE_DOCTRINES.devotion.filter(id => !doctrineDef(id).retired).sort()).toEqual(ROWS.map(([id]) => id).sort());
   });
 
@@ -1942,8 +1948,15 @@ describe('The House of Worship (batch DT15)', () => {
   });
 });
 
-describe('The Apostolic Camera (batch DT15)', () => {
+/**
+ * The rule the card carried until 2026-12-27, when the Tier IV build gave the
+ * card a new text. No live row carries it now, so the row is lent it here.
+ */
+describe('The Apostolic Camera (batch DT15), its old row lent', () => {
   const CARD = 'theApostolicCamera';
+  beforeEach(() => {
+    lent.push(lendDoctrineEffects(CARD as DoctrineId, [{ kind: 'rule', rule: 'followerBeliefsPayAbroad' }]));
+  });
 
   /**
    * Seat 0 holds a religion in its town. Seat 1 has two towns that follow it, one with

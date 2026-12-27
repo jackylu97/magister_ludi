@@ -10,9 +10,9 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | Tier I | 17 | 0 | 0 | 17 | 4 built |
 | Tier II | 24 | 0 | 0 | 24 | 5 built |
 | Tier III | 22 | 0 | 0 | 22 | 4 built |
-| Tier IV | 7 | 0 | 0 | 7 | 6 built |
+| Tier IV | 7 | 0 | 0 | 7 | 5 built |
 | Tier V | 1 | 0 | 0 | 1 | none |
-| All | 82 | 0 | 0 | 82 | 19 built |
+| All | 82 | 0 | 0 | 82 | 18 built |
 | Shared | 23 | 0 | 0 | 23 |  |
 
 | Tier | Military | Economic | Civic | Wildcard |
@@ -159,12 +159,11 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **The Physiocrats** | improvement | Every improved tile gains +2 food, +2 production and +2 gold. |
 | **The Hydraulic Empire** | tall: waterworks | Worked tiles with fresh water gain +1 food and +1 production for each public work in their town. |
 | **The Cathedral Lodges** | tall: great works | Manufactories and the hexes beside them pay twice their yields. |
-| **The High Towns** | wide: highlands | Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it. |
-| **The Mandarinate** | wide: well-ordered realm | Each point of spare authority gives +1% science and culture. |
-| **The Inward Roads** | wide: road network | Connected towns gain +20% science and culture. |
+| **The High Towns** | wide: highlands | Your towns may work mountains. Each mountain pays the yields of a manufactory. |
+| **The Mandarinate** | wide: well-ordered realm | You have one more Wildcard chair for each town of 25 or more citizens. |
+| **The Inward Roads** | wide: road network | When your capital finishes a building, every connected town of 9 or fewer citizens gains that building. |
 
 **Orders**
 
@@ -172,10 +171,10 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 |---|---|---|---|---|
 | **The Water Boards** | uncommon | implemented | Your public works yield twice as much. | Economic |
 | **The Mother City** | rare | implemented | Your capital gains +1 production and +1 culture for each citizen in your connected towns. | Civic |
-| **The Keeps** | rare | implemented | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. | Economic |
+| **The Keeps** | uncommon | implemented | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. | Economic |
 | **Commission: The Measure of the Land** | uncommon | implemented | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. | Civic |
 | **The Domesday Survey** | uncommon | implemented | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. | Wildcard |
-| **The Imperial Highways** | uncommon | implemented | +3% to Great Work points sent by your towns per connected town (at most +45%). | Economic |
+| **The Imperial Highways** | common | implemented | +3% to Great Work points sent by your towns per connected town (at most +45%). | Economic |
 | **The Age of Improvement** | rare | implemented | The bonuses your cards give to improved tiles are doubled. This includes Doctrines, wonders and great people. | Wildcard |
 
 ## Tier V
@@ -214,7 +213,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 ## Retired rows
 
-The build of 2026-12-18 (`docs/plans/expansionist-build-2026-12-18.md`) retired five Doctrines: The Highland Clans, The Censors, The Contented City, The Curator of Waters and Human Sacrifice. The same build moved Empire Without End to Tier II. The new Orders of that build are in the small set (`data/smallSet.json`), so these tables do not list them. The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired the Doctrine All Roads Lead to Rome.
+The build of 2026-12-18 (`docs/plans/expansionist-build-2026-12-18.md`) retired five Doctrines: The Highland Clans, The Censors, The Contented City, The Curator of Waters and Human Sacrifice. The same build moved Empire Without End to Tier II. The new Orders of that build are in the small set (`data/smallSet.json`), so these tables do not list them. The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired the Doctrine All Roads Lead to Rome. The Tier IV build of 2026-12-27 (`docs/plans/tier-four-build-2026-12-27.md`) retired the Doctrine The Physiocrats.
 
 The November 24 review retired The Tinkers' Guild, The Great Migration and The Theodosian Walls.
 

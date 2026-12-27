@@ -1,6 +1,6 @@
 # Building the deck rework, Tier IV
 
-Status: triage, 2026-12-27. Nothing here is built.
+Status, 2026-12-27: Groups 1 to 6 are built. The build uses the recommended reading of each of the four decisions, unless the user rules otherwise.
 
 - **The spec** is `docs/plans/deck-rework-2026-12-24.md`. If this file and the spec disagree about a card, the spec wins. The user's words in `docs/flags.md` win over both.
 - **In scope:** every Tier IV Order and Doctrine that the Tier III build did not finish.
@@ -189,7 +189,7 @@ Build the new scope first. Add a `CityScope` `{test: "amongLargest", count: 4}` 
 | The Hall of Worthies | Scientific, IV uncommon, Civic | Science buildings yield twice as much in your four largest towns. | `theHallOfWorthies` in `smallSet.json`: "Your science buildings yield twice as much." | Edit in place. Add `scope: amongLargest 4` to the `buildingYieldPercent`. |
 | The Water Boards | Expansionist, IV uncommon, Economic | Public works yield twice as much in your four largest towns. | `theWaterBoards` in `expansionist.json`: "Your public works yield twice as much." | New row `smallTheWaterBoards` with `replaces`. Add `scope: amongLargest 4`. |
 | The Arte di Calimala | Commerce, IV rare to IV uncommon, Economic | Your gold buildings count twice for your cards in your four largest towns. | `theArteDiCalimala` in `smallSet.json`: "Your gold buildings count twice for your cards." | Edit in place. `goldBuildingsCountTwice` has no scope. Read a `scope` in `countsAsBuildings` (`evaluator.ts`), then add `amongLargest 4`. `rarity: uncommon`. |
-| The Municipal Charters | Expansionist, IV rare, Civic | Your towns of 9 or fewer citizens count as two towns each for your cards. | `theMunicipalCharters` in `smallSet.json`: "Each of your towns counts as two towns for your cards." | Edit in place. `cardTownWeight` answers one number for the empire, and its callers multiply a finished total. Make it a weight for one town, with a `scope`, and add the weights in each caller: about eight places in `evaluator.ts`, and one in `commissions.ts`. Then `scope: populationAtMost 9` with `trueSize: true`, or the weight and The Lustrum read each other in a loop. |
+| The Municipal Charters | Expansionist, IV rare, Civic | The yields your cards give to towns of 9 or fewer citizens are 50% larger. | `theMunicipalCharters` in `smallSet.json`: "Each of your towns counts as two towns for your cards." | Redesigned by the user on 2026-12-27; see "The Municipal Charters pays small towns more" in `docs/flags.md`. Edit in place. Retire the rule `townsCountTwice` and `cardTownWeight` with its callers. |
 | The Jubilee Year | Devotion, IV rare, Civic | Your rites pay three times in towns of 9 or fewer citizens. | `theJubileeYear` in `smallSet.json`: "Your rites pay twice." | Edit in place. `metaRule ritesCountTwice` has no scope. Add one, and read it in `buildCityLocalEffects` for the town in hand. Then `value: 3`, `scope: populationAtMost 9`. |
 | The Ommegang | Magisterial and Devotion (shared), IV uncommon, Civic | Rites pay twice in celebrating towns. | none | New row `theOmmegang`. The same scope: `value: 2`, `scope: celebrating`. Build it with The Jubilee Year. |
 | The Society of Arts | Scientific, IV uncommon, Economic | Buildings that your charters unlock yield twice as much. | none | New row `theSocietyOfArts`. Add `buildingFilter: charterUnlocked` to `buildingYieldPercent`, read in `buildingMatchesYieldPercent`. The filter exists for `productionBonus` (The Statute of Monopolies). `percent: 100`. |
@@ -292,8 +292,8 @@ Each text can be read in two ways. The first reading is the recommended one. The
 - *The Foreign Correspondents*: "trade with" means a trade route or a live deal (`tradingPartnerSeats`). With a learning alliance, +30% and +25% add to +55%.
 
 **Expansionist**
-- *The Lustrum*: "six or fewer towns" uses the count of towns for cards (`cityCountAtMost` does this today). So with The Municipal Charters, four small towns count as eight, and The Lustrum stops. The user wants the two builds to exclude each other.
-- *The Municipal Charters*: 9 or fewer real citizens. Only counts of your own towns change.
+- *The Lustrum*: "six or fewer towns" uses the count of towns for cards (`cityCountAtMost` does this today). The Municipal Charters no longer changes that count.
+- *The Municipal Charters*: redesigned. The readings are in `docs/flags.md`.
 - *The Great Theatres* and every other text with a number of citizens: with The Lustrum, a town of 6 counts as 12 (`populationAtLeast` reads the size for cards today). *Your four largest towns* does not change, because all towns double.
 - *The Pré Carré*: units at war with you and barbarians, on a hex you own, at the end of the turn. It may kill, and a kill pays kill rewards, as for The Wall Guns.
 - *The High Towns*: every worked mountain in your borders. Your cards for manufactories pay it. The Cathedral Lodges ("Manufactories and the hexes beside them pay twice their yields.") then pays the mountains and the hexes beside them. One Doctrine draft can give you both, so watch it.

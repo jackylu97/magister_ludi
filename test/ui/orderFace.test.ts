@@ -95,8 +95,11 @@ const LIVE_CARDS: readonly OrderFaceCardId[] = [
  * beside it, one in each town, and the fish weir's sea resource. The small
  * set deals the two works as two cards (The Fish Weirs, The Orchards), which
  * fit. The full-deck card waits for the user's decision.
+ *
+ * The House of Salomon joined it in the Tier IV build of 2026-12-27. It opens
+ * three wonders and the face says what each one does. The face scrolls.
  */
-const TOO_LONG: readonly string[] = ['theFishTraps'];
+const TOO_LONG: readonly string[] = ['theFishTraps', 'theHouseOfSalomon'];
 
 describe('the first figure, the red ink and the initial', () => {
   it('lifts the first figure the describers print, with the yield word after it', () => {

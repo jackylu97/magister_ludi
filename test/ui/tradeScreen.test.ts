@@ -415,12 +415,12 @@ describe('Send', () => {
   it('dispatches the command it named, through the two options main.ts wires to controls', () => {
     const screen = uiSource('tradeScreen.ts');
     expect(screen).toContain('options.startRoute(command.unitId, command.fromCityId, command.toCityId, command.mode);');
-    expect(screen).toContain('options.buyRoute(command.fromCityId, command.toCityId, command.mode);');
+    expect(screen).toContain('options.buyRoute(command.fromCityId, command.toCityId, command.mode, command.currency);');
     // The screen stays open after a send (the user, 2026-11-18).
     const send = between(screen, '  function send(): void {', '  function cancel(');
     expect(send).toContain('draw();');
     expect(send).not.toContain('close()');
-    expect(uiSource('main.ts')).toContain('controls.buyRouteOf(fromCityId, toCityId, mode);');
+    expect(uiSource('main.ts')).toContain('controls.buyRouteOf(fromCityId, toCityId, mode, currency);');
     expect(uiSource('main.ts')).toContain('controls.startRouteFrom(unitId, fromCityId, toCityId, mode);');
   });
 });

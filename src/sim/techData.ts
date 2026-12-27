@@ -891,7 +891,7 @@ export const BUILDING_UNLOCK_TECH: ReadonlyMap<BuildingId, TechId> = invert(
 
 /** The age of the technology that unlocks a building, if it has one. */
 export function buildingTechAge(id: BuildingId): TechAge | undefined {
-  const tech = BUILDING_UNLOCK_TECH.get(id);
+  const tech = BUILDING_UNLOCK_TECH.get(id) ?? buildingDef(id).cardTech;
   return tech === undefined ? undefined : techDef(tech).age;
 }
 

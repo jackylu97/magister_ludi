@@ -132,7 +132,6 @@
         }
       ],
       "name": "The Prince-Bishops",
-      "small": true,
       "text": "Your faith buildings yield twice as much.",
       "rarity": "uncommon",
       "type": "economic",
@@ -1127,7 +1126,6 @@
     },
     "theDoctorsOfTheChurch": {
       "name": "The Doctors of the Church",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1154,7 +1152,7 @@
       ],
       "band": 4,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "economic",
       "flavor": "What the faithful gave was counted twice: once in the treasury and once in the stone.",
       "text": "Your faith buys 50% more Great Work points.",
@@ -1168,7 +1166,6 @@
     },
     "theGreatCommission": {
       "name": "The Great Commission",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -1333,7 +1330,7 @@
       ],
       "band": 4,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "military",
       "flavor": "They came in carried and went out marching.",
       "text": "Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns.",
@@ -2437,7 +2434,8 @@
           "count": "faithSpent",
           "per": 150
         }
-      ]
+      ],
+      "retired": true
     },
     "theSevenCouncils": {
       "name": "The Seven Councils",
@@ -2559,13 +2557,20 @@
       "line": "none",
       "needsReligion": true,
       "flavor": "The dues of every parish know the way to Rome.",
-      "text": "Your follower beliefs also pay you in every foreign town that follows your religion.",
+      "text": "Your religion presses with twice the strength, and your missions take half as long to build.",
       "effects": [
         {
-          "kind": "rule",
-          "rule": "followerBeliefsPayAbroad"
+          "kind": "pressureRule",
+          "rule": "pressurePercent",
+          "delta": 100
+        },
+        {
+          "kind": "pressureRule",
+          "rule": "missionOpenPercent",
+          "delta": -50
         }
-      ]
+      ],
+      "note": "Missions that you have already sent open on the turn they were given."
     },
     "theTwoSanctuaries": {
       "name": "The Two Sanctuaries",
@@ -2675,6 +2680,89 @@
         }
       ],
       "note": "The citizens are counted on the turn the mission opens. Each mission pays once."
+    },
+    "theMandateOfHeaven": {
+      "name": "The Mandate of Heaven",
+      "decks": [
+        "devotion"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The harvest was good, so the emperor was the right one.",
+      "text": "Gain +1% science and +1% culture for each point of spare happiness and each point of spare authority.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "happinessSurplus",
+          "to": "science",
+          "percent": 1,
+          "stage": "empire"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "happinessSurplus",
+          "to": "culture",
+          "percent": 1,
+          "stage": "empire"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "authoritySurplus",
+          "to": "science",
+          "percent": 1,
+          "stage": "empire"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "count",
+          "count": "authoritySurplus",
+          "to": "culture",
+          "percent": 1,
+          "stage": "empire"
+        }
+      ]
+    },
+    "theHolySee": {
+      "name": "The Holy See",
+      "decks": [
+        "devotion"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The chair is older than the church built around it.",
+      "text": "Your beliefs pay their yields twice.",
+      "effects": [
+        {
+          "kind": "metaRule",
+          "rule": "beliefYieldsCountTwice",
+          "value": 2
+        }
+      ],
+      "note": "This covers your gods and every belief of your religion. Only yields are paid twice. Happiness, authority and strength do not change."
+    },
+    "theCommendams": {
+      "name": "The Commendams",
+      "decks": [
+        "devotion"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The abbot had never seen his abbey, but he knew to the coin what it paid.",
+      "text": "You may buy with faith anything that you may buy with gold.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "faithBuysAsGold"
+        }
+      ],
+      "note": "Units and buildings cost their usual faith price. Hexes, trade routes and everything else cost as much faith as they cost gold. Wonders, city projects, great people and technologies need another card that lets you buy them with gold."
     }
   }
 }

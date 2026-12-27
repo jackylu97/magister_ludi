@@ -11,6 +11,9 @@
  * the fresh payouts left at the end of a command or a phase are exactly the
  * ones a trigger did not settle.
  *
+ * Two other payments wait for the same moment: the queue items The Registan
+ * finishes, and The Welser House's great merchants.
+ *
  * Two callers: `applyCommand`, after an accepted command, and
  * `runEndOfTurnPhases`, after each phase. Both are outside every completion, so
  * a production settlement started here never runs inside another one. That is
@@ -18,9 +21,11 @@
  */
 
 import { settleCardPayouts } from './cardPayouts';
-import { settleGrowthWindfall, settleProductionWindfall } from './cities';
+import { finishFrontItem, settleGrowthWindfall, settleProductionWindfall } from './cities';
+import { grantOrQueueGreatPersonOffer } from './greatPeople';
 import { type GameState, type Player, cityById, realPlayers } from './state';
 import { settleCultureWindfall } from './statecraft/draft';
+import { cardMerchantPrice } from './statecraft/evaluator';
 import { settleResearchWindfall } from './tech';
 
 /**
@@ -34,7 +39,51 @@ const MOST_STEPS = 200;
 export function settleFreshPayouts(state: GameState): void {
   for (const player of realPlayers(state)) {
     for (let step = 0; step < MOST_STEPS; step++) {
-      if (!settleOneFresh(state, player)) break;
+      if (!settleOneFresh(state, player) && !settleOneQueue(state, player)) break;
+    }
+  }
+  payMerchantLedgers(state);
+}
+
+/**
+ * **Finishes the next item The Registan owes** (`PlayerStatecraft.queueFinishes`).
+ * False when none is left. It runs here for the reason in the module's
+ * docblock: the technology may have landed inside a production settlement.
+ *
+ * What a town finishes can complete another technology (a Symposium's science),
+ * and that technology adds the towns again. The chain ends, because each step
+ * takes one item off a queue and nothing puts one on.
+ */
+function settleOneQueue(state: GameState, player: Player): boolean {
+  const waiting = player.statecraft.queueFinishes;
+  const next = waiting?.shift();
+  if (next === undefined) return false;
+  if (waiting!.length === 0) delete player.statecraft.queueFinishes;
+  const town = cityById(state, next.townId);
+  if (town !== undefined && town.ownerId === player.id) finishFrontItem(state, player, town, next.card);
+  return true;
+}
+
+/**
+ * **A great merchant for each `value` gold spent** (The Welser House,
+ * `cardMerchantPrice`). `Player.goldSpent` is the running total, so this reads
+ * it after every command and phase, and no caller that spends gold needs to
+ * announce anything. One large purchase can call several merchants. An offer
+ * that finds another waiting is queued behind it.
+ *
+ * Calling a merchant spends no gold, so it cannot start itself again.
+ */
+function payMerchantLedgers(state: GameState): void {
+  for (const player of realPlayers(state)) {
+    const price = cardMerchantPrice(state, player.id);
+    if (price === null) {
+      if (player.merchantLedger !== undefined) delete player.merchantLedger;
+      continue;
+    }
+    const ledger = (player.merchantLedger ??= { from: player.goldSpent, called: 0 });
+    while (player.goldSpent - ledger.from >= price * (ledger.called + 1)) {
+      ledger.called += 1;
+      grantOrQueueGreatPersonOffer(state, player, 'merchant');
     }
   }
 }

@@ -393,7 +393,8 @@
       "lostRaceShare": 0.25,
       "claimedHexShare": 0.5,
       "workFundingShare": 0.5,
-      "workBesideShare": 0.3
+      "workBesideShare": 0.3,
+      "secondPickShare": 0.5
     },
     "citizenLevy": {
       "priorShare": 0.25,

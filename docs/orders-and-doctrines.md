@@ -203,7 +203,9 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
   Human Sacrifice. The deck rework of 2026-12-24 retired six more: The Hippodamian Plan, The
   Citizen Phalanx, Centurions, The Capitulary of Herstal, The Stele of Deeds and The Barmakids. The
   Tier III build of 2026-12-27 retired four more: The New Exchange, All Roads Lead to Rome, The
-  Bourgs and The Carroccio.
+  Bourgs and The Carroccio. The Tier IV build of the same day retired eight: The Opera del Duomo,
+  The Two Capitals, The Physiocrats, The Fortress Empire, The Saint Peter's Indulgence, The Union of
+  Lublin, The Kitabkhana and The Gobelins.
 
 | Doctrine | Decks | Tier | Offered with | Effect |
 |---|---|---|---|---|
@@ -222,9 +224,11 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Strategoi | Dominion | III | tier 3 | +30% renown. Citadel yields and your great generals' strength aura are doubled. |
 | The Akinji | Dominion | III | tier 3 | Your units pillage every enemy hex they enter, at no cost in movement. |
 | The Prorogation | Dominion | III | tier 3 | A commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again. |
-| The Landsturm | Dominion | IV | tier 4 | When a war begins, each city of five or more citizens raises a melee unit, at most once every twenty turns. It costs no upkeep. Melee units gain +3 strength, doubled beside a great general. |
-| The Fortress Empire | Dominion | IV | tier 4 | Units gain +5 strength when fortified. Each city gains +5% science and production for each fortified military unit inside its borders, at most +30%. |
-| The Scourge of God | Dominion | IV | tier 4 | Units that have pillaged in the last five turns gain +6 strength. Pillaging gives your capital +100% production for five turns, which does not stack. |
+| The Landsturm | Dominion | IV | tier 4 | Every eight turns, gain a melee unit in each of your four largest towns. They cost no upkeep. |
+| The Pax Ottomana | Dominion | IV | tier 4 | While you are at war with nobody, towns you captured gain +50% to every yield. |
+| The Marshals of the Empire | Dominion | IV | tier 4 | Your great generals' aura gives +4 more strength and reaches one hex further. |
+| The Devshirme | Dominion | IV | tier 4 | When you capture a town of 12 or more citizens, gain a random card from the decks of the empire that held it. |
+| The Scourge of God | Dominion | IV | tier 4 | Units that have pillaged in the last five turns gain +3 strength. Pillaging gives your four largest towns +50% production for five turns, which does not stack. |
 | Bound to the Soil | Expansionist | I | tier 1 | Workers gain +1 charge. Unique improvements gain +2 food and +3 production. |
 | The Gift of the River | Expansionist | I | tier 1 | Worked tiles beside a river gain +1 food and +1 production. |
 | The Commanderies | Expansionist | I | tier 1 | Each of your towns costs 1 less authority, minimum one. Your borders grow 30% more slowly. |
@@ -238,12 +242,11 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Builder Kings | Expansionist | III | tier 3 | When a great engineer rushes a build, every connected town within six hexes gains the same production. |
 | The Planted Towns | Expansionist | III | tier 3 | Your towns of 9 or fewer citizens cost no authority. |
 | The Free Imperial Cities | Expansionist | III | tier 3 | Your towns of 12 or more citizens gain production equal to half their spare food. |
-| The Physiocrats | Expansionist | IV | tier 4 | Every improved tile gains +2 food, +2 production and +2 gold. |
 | The Hydraulic Empire | Expansionist | IV | tier 4 | Worked tiles with fresh water gain +1 food and +1 production for each public work in their town. |
 | The Cathedral Lodges | Expansionist | IV | tier 4 | Manufactories and the hexes beside them pay twice their yields. |
-| The High Towns | Expansionist | IV | tier 4 | Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it. |
-| The Mandarinate | Expansionist | IV | tier 4 | Each point of spare authority gives +1% science and culture. |
-| The Inward Roads | Expansionist | IV | tier 4 | Connected towns gain +20% science and culture. |
+| The High Towns | Expansionist | IV | tier 4 | Your towns may work mountains. Each mountain pays the yields of a manufactory. |
+| The Mandarinate | Expansionist | IV | tier 4 | You have one more Wildcard chair for each town of 25 or more citizens. |
+| The Inward Roads | Expansionist | IV | tier 4 | When your capital finishes a building, every connected town of 9 or fewer citizens gains that building. |
 | The Karum of Kanesh | Commerce | I | tier 1 | For every two trading posts you hold, you may run one more trade route. |
 | The Apoikia | Commerce | I | tier 1 | Your other towns gain +100% production toward gold buildings your capital holds. |
 | The Trapezitai | Commerce | I | tier 1 | You may spend gold you do not have, up to 100 gold for each gold building you hold. Your income pays the debt first. |
@@ -258,11 +261,11 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Casa de Contratación | Commerce | III | tier 3 | Your capital also gains the yields of your best improved hex of each different luxury. |
 | The Levant Company | Commerce | III | tier 3 | When one of your great merchants acts, you gain a trading post in every town within ten hexes of them. |
 | The Bardi and Peruzzi | Commerce | III | tier 3 | Gain science and culture equal to 15% of your gold income. |
-| The Estado da Índia | Commerce | IV | tier 4 | A trade route establishes your trading post in each town it passes. For every two trading posts you hold, you may run one more trade route. |
+| The Estado da Índia | Commerce | IV | tier 4 | A trade route establishes your trading post in each town it passes. For every three trading posts you hold, you may run one more trade route. |
 | The Longitude Prize | Commerce | IV | tier 4 | You may pay gold to finish the technology you are researching, at 4 gold for each science still needed. |
 | The Haciendas | Commerce | IV | tier 4 | An improved luxury hex also gains the yields of the best hex beside it. |
 | The Sea Ban | Commerce | IV | tier 4 | Your domestic routes pay twice as much. You cannot send trade routes to other empires. |
-| The Opera del Duomo | Commerce | IV | tier 4 | Your gold buys 100% more Great Work points. |
+| The Welser House | Commerce | IV | tier 4 | Each time you have spent 5,000 gold, gain a great merchant. |
 | The Pythagorean Brotherhood | Scientific | I | tier 1 | The first time you complete each different building, gain science equal to its production cost. |
 | The Removal to Xianyang | Scientific | I | tier 1 | Your towns grow 30% faster. Settlers cost twice as much. |
 | The Workshops of Syracuse | Scientific | I | tier 1 | Your military units gain +5 combat strength. They cost 50% more to build and to buy. |
@@ -276,10 +279,10 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Directorate of Arms | Scientific | III | tier 3 | Your units gain +5 strength while no empire you have met knows the technology that unlocks them. |
 | The Universitas | Scientific | III | tier 3 | Science buildings in your towns of twelve or more citizens produce twice their yields. In your smaller towns they produce half. |
 | The Volley Fire | Scientific | III | tier 3 | Your archer line may attack twice a turn. These units take twice as much damage when they defend. |
-| The Court of Rudolf II | Scientific | IV | tier 4 | Your capital gains production equal to 10% of your empire's science. |
+| The Court of Rudolf II | Scientific | IV | tier 4 | When you complete a technology, every town that works an Academy celebrates a Symposium. |
+| The House of Salomon | Scientific | IV | tier 4 | Unlocks three wonders that only you can build: The Athanor of Prague, The Gallery of Inventors and The Deep Caves. |
 | The Platonic Academy | Scientific | III | tier 3 | Your great people of every family found an Academy as their work, in place of their own. |
 | The Statute of Monopolies | Scientific | III | tier 3 | +100% production toward Symposiums and toward buildings that your charters unlock. |
-| The Two Capitals | Scientific | IV | tier 4 | Your largest town besides your capital also counts as your capital for your cards. Your other towns grow 25% more slowly. |
 | The Arthashastra | Magisterial | I | tier 1 | You have one more Wildcard chair. The card seated in it counts twice. |
 | The Hospitium | Magisterial | I | tier 1 | The third card in each of your Order hands comes from a deck you do not hold. |
 | The Choregia | Magisterial | I | tier 1 | Your towns may buy Festivals with gold. |
@@ -296,10 +299,11 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | The Joyous Entries | Magisterial | III | tier 3 | Your towns that work a great-person work always celebrate a Festival. |
 | The Bâtiments du Roi | Magisterial | III | tier 3 | Your capital also builds the second item in its queue, at half speed. |
 | The Bureau of Tributaries | Magisterial | III | tier 3 | When you complete a quest for an independent town, one other independent town you have met also gives you an envoy. The town is random. |
-| The Union of Lublin | Magisterial | IV | tier 4 | You also gain the abilities of the other two governments of your tier. |
-| The Kitabkhana | Magisterial | IV | tier 4 | Spending a great person grants 200 renown for each age you have reached. |
-| The Gobelins | Magisterial | IV | tier 4 | +10% to Great Work points sent by your towns per hex carrying a great person's work in your borders (at most +50%). |
 | The Escorial | Magisterial | IV | tier 4 | Completing a wonder gives you a free great-person draft. |
+| The Peace of Westphalia | Magisterial | IV | tier 4 | Your capital gains +2% to every yield for each envoy you have. |
+| The Concert of Europe | Magisterial | IV | tier 4 | You also gain the patron bonus of every independent town whose patron is your ally. |
+| The Estates General | Magisterial | IV | tier 4 | Take two cards from each Order hand. |
+| The Immortals | Magisterial | IV | tier 4 | The legacies of your great people count twice. |
 | The Rites of Zhou | Devotion | I | tier 1 | When your capital completes a rite, gain 3 free rerolls. Each time one of your towns completes a rite, gain 10 renown. |
 | The Serapeum | Devotion | I | tier 1 | Each of your gods gives twice its effects. |
 | The Paean | Devotion | I | tier 1 | Your military units gain +1 strength for every god and belief you hold. |
@@ -312,14 +316,16 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 | Canossa | Devotion | IV | tier 4 | An empire whose capital follows your religion cannot declare war on you, and you gain 15% of its science and culture. |
 | The Canons of the Holy Sepulchre | Devotion | III | tier 3 | Buildings you buy with faith count as faith buildings for your cards. |
 | The Martyr's Crown | Devotion | III | tier 3 | Each of your units that dies in battle presses your religion on every town within three hexes. |
-| The Saint Peter's Indulgence | Devotion | IV | tier 4 | +1% to Great Work points sent by your towns per 150 faith you have spent. |
 | The House of Worship | Devotion | III | tier 3 | Your devout towns may hold all four faith houses: the Mosque, the Wat, the Gurdwara and the Dar-e Mehr. Each is bought with faith. Buildings that supply faith give +1 science and +1 culture. |
 | The Stational Masses | Devotion | III | tier 3 | When a town starts a rite, it gains one citizen. |
-| The Apostolic Camera | Devotion | IV | tier 4 | Your follower beliefs also pay you in every foreign town that follows your religion. |
+| The Apostolic Camera | Devotion | IV | tier 4 | Your religion presses with twice the strength, and your missions take half as long to build. |
+| The Holy See | Devotion | IV | tier 4 | Your beliefs pay their yields twice. |
+| The Commendams | Devotion | IV | tier 4 | You may buy with faith anything that you may buy with gold. |
 | The Two Sanctuaries | Devotion | IV | tier 4 | Hexes with a holy site have double yields, applied after every other change to the hex. |
+| The Mandate of Heaven | Devotion | IV | tier 4 | Gain +1% science and +1% culture for each point of spare happiness and each point of spare authority. |
 | The Temenos | Devotion | I | tier 1 | You may buy hexes with faith. Each hex you buy with faith gains +1 faith. |
 | The Eanna | Devotion | I | tier 1 | Towns with a Shrine may buy production and gold buildings with faith. |
-| The Trace Italienne | Scientific | IV | tier 4 | Your towns gain +10 defence. Your units gain +4 strength inside your borders and lose 4 strength outside them. |
+| The Trace Italienne | Scientific | IV | tier 4 | Your towns gain +10 defence. Your units gain +4 strength inside your borders. |
 | The Mustansiriya | Scientific | IV | tier 4 | You may build more than one copy of an empire building, in a city with an Academy. +50% production toward empire buildings, except buildings that grant beads. |
 
 ## Decks
@@ -387,7 +393,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Tagmata | 3 | ● | S | Veteran and Elite units gain +5 strength. |
 | The Bakufu | 3 | ◆ | P | A town with a citadel gains +25% production, science and culture. |
 | The Sacred Band | 3 | ○ | S | When one of your Elite units dies, gain a melee unit in your capital. It starts as a Veteran. |
-| The Huscarls | 4 | ○ | S | Elite units in a garrison give twice the per-unit garrison bonuses of your other cards. |
+| The Huscarls | 4 | ○ | S | Elite units pay your garrison bonuses twice. |
 | Pax Romana | 3 | ○ | S | Towns you capture are pacified at once, and each gains +5 food and +5 production for good. |
 | The Mural Crown | 3 | ◆ | S | Gaining a great person grants 200 science and culture for each great general you have gained. |
 | Valhalla | 3 | ○ | S | When one of your units dies, gain 15 culture for each Monument and each Shrine in your empire. |
@@ -514,8 +520,8 @@ across the seven files. Ids are internal; the names in these tables are the card
 | Commission: The Measure of the Land | 4 | ◆ | S | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. |
 | The Mother City | 4 | ○ | P | Your capital gains +1 production and +1 culture for each citizen in your connected towns. |
 | The Domesday Survey | 4 | ◆ | S | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. |
-| The Imperial Highways | 4 | ◆ | S | +3% to Great Work points sent by your towns per connected town (at most +45%). |
-| The Keeps | 4 | ○ | S | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. |
+| The Imperial Highways | 4 | ● | S | +3% to Great Work points sent by your towns per connected town (at most +45%). |
+| The Keeps | 4 | ◆ | S | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. |
 | The Kermis | 2 | ● | P | Each town gains +1 food and +1 production for every three points of spare happiness. |
 | The Centuriation | 1 | ◆ | S | Your gold buys 100% more hexes. |
 | Commission: The Green Lion | 5 | ● | S | Goal: hold 3 towns of 25 or more citizens. Reward: a bead, and +2 citizens in every town. |
@@ -639,12 +645,12 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Holy Inquisition | 3 | ◆ | S | Rival religions press your towns 80% less. |
 | The Offered Stones | 3 | ◆ | P | +4 culture for each building you have bought with faith. |
 | The Doctors of the Church | 4 | ○ | E | Follower beliefs pay 150% more in your towns. |
-| The Last Offering | 4 | ◆ | S | Your faith buys 50% more Great Work points. |
+| The Last Offering | 4 | ● | S | Your faith buys 50% more Great Work points. |
 | The Great Commission | 4 | ○ | S | Goal: more than half the world's towns follow your religion. Reward: each town that follows your religion, at home or abroad, gives you +3 science and +3 culture. |
 | The Chapter Houses | 3 | ● | P | Every town with a Cathedral gains +2 science and +2 culture for each Cathedral you hold, at most +12 of each. |
 | The Conversion of Kings | 3 | ○ | S | Goal: convert a rival's capital. Reward: a Prophet and 1,000 culture. |
 | The Pious Masons | 3 | ○ | S | Towns with a Cathedral may buy a half-built wonder with faith. |
-| Commission: The Host Restored | 4 | ◆ | S | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. |
+| Commission: The Host Restored | 4 | ● | S | Goal: keep a rite in eight towns at once. Reward: your units heal an additional 20 in your towns. |
 | The Deaconries | 2 | ● | P | Devout towns gain +1 happiness for every three citizens. |
 | The Martyrology | 1 | ◆ | P | Gains +2 faith and +2 culture each time one of your units dies in battle or one of your towns spends a citizen. |
 | The Consecration Feast | 3 | ● | S | Finishing or buying a faith building grants its town food and culture equal to ten times its population. |
@@ -755,7 +761,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Clay Map | 0 | ◆ | S | Scouts gain +1 sight and receive double bonuses from discoveries. |
 | The Laboratories | 3 | ● | P | Science buildings give +10% production. |
 | The Barber-Surgeons | 2 | ◆ | S | Your units gain +10 health after killing a unit. |
-| The Invisible College | 4 | ○ | S | On draft: choose two great scholars. |
+| The Invisible College | 4 | ◆ | S | On draft: choose two great scholars. |
 | The House of Life | 0 | ○ | P | Your capital gains science equal to half its production. |
 | The Collected Works | 4 | ○ | P | Your great scholars may act twice. |
 | The Alfonsine Tables | 2 | ○ | S | On draft: complete the technology you are researching. −30% gold for fifteen turns. |
@@ -830,7 +836,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The Immortals | 4 | ○ | S | The legacies of your great people count twice. |
 | Commission: The Ideal City | 4 | ○ | S | Goal: have one town hold two wonders and work two great-person works. Reward: that town's culture, science and production are doubled. |
 | The Grand Retrospective | 4 | ○ | S | On draft: gain 40 culture, science and production for each wonder, great-person work and Order you hold. |
-| The Processional Way | 4 | ○ | S | Hexes beside two or more great-person works give +10 culture and +10 science. |
+| The Processional Way | 4 | ◆ | S | Hexes beside two or more great-person works give +10 culture and +10 science. |
 | The Pull of the Masters | 4 | ○ | S | Each turn, each great-person work takes one unworked hex beside it from a rival town. |
 | The Heralds | 0 | ● | S | Founding a town grants 30 culture. |
 | The Quarry Gangs | 0 | ● | S | Quarries give +1 production and +1 culture. |
@@ -965,7 +971,7 @@ across the seven files. Ids are internal; the names in these tables are the card
 | The General Summons | 3 | ◆ | S | On draft: your capital raises up to three melee units. They cost no upkeep. |
 | The Old Patterns | 3 | ● | S | Towns build buildings of earlier ages 40% faster. Your gold buys 40% more buildings of earlier ages. |
 | The Old Foundations | 3 | ● | S | Buildings of the first two ages cost no gold upkeep. |
-| The Long Memory | 4 | ○ | S | Your scalers gain twice as much each time. |
+| The Long Memory | 4 | ◆ | S | Your scalers gain twice as much each time. |
 | The Office of Works | 3 | ● | S | On draft: gain a great engineer draft. |
 | The Grand Design | 4 | ◆ | P | +1 production in your capital per 2 citizens in your empire. |
 | The Last Walls | 4 | ● | S | Every city holding your Projection: +15 city defence. |

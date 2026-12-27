@@ -284,6 +284,9 @@ reading for a once-per-empire row.
 | `greatMosqueOfDjenne` | The Great Mosque of Djenné | wonder | 8 | 860 |
 | `notreDame` | Notre-Dame | wonder | 9 | 1127 |
 | `houseOfWisdom` | The House of Wisdom | wonder | 9 | 1127 |
+| `theAthanorOfPrague` | The Athanor of Prague | wonder | 9 | 1127 |
+| `theGalleryOfInventors` | The Gallery of Inventors | wonder | 9 | 1127 |
+| `theDeepCaves` | The Deep Caves | wonder | 9 | 1127 |
 | `forbiddenCity` | The Forbidden City | wonder | 7 | 657 |
 | `alhambra` | The Alhambra | wonder | 11 | 1934 |
 | `machuPicchu` | Machu Picchu | wonder | 8 | 860 |

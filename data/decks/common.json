@@ -2342,7 +2342,6 @@
     },
     "theGoodYears": {
       "name": "The Good Years",
-      "small": true,
       "decks": [],
       "band": 4,
       "line": "none",
@@ -2417,7 +2416,7 @@
       "decks": [],
       "band": 4,
       "line": "none",
-      "rarity": "rare",
+      "rarity": "uncommon",
       "type": "wildcard",
       "flavor": "The clerk read the old list before he drew up the new one.",
       "text": "Your scalers gain twice as much each time.",

@@ -1029,8 +1029,11 @@ export function settleReroll(
   // the culture the seat paid is still what the hand cost. A free hand had no
   // price and its redraw has none.
   const price = sc.pendingOrder?.price;
+  // A hand that already gave one of two cards still owes only the rest.
+  const picksLeft = sc.pendingOrder?.picksLeft;
   sc.pendingOrder = drawOrderOffer(state, player, true);
   if (price !== undefined) sc.pendingOrder.price = price;
+  if (picksLeft !== undefined) sc.pendingOrder.picksLeft = picksLeft;
   keepRerollHistory();
   finish(paid);
   bumpEconomy(state);
@@ -4220,9 +4223,22 @@ function pressureWalk(
     let subtotal = 0;
     for (let i = before; i < lines.length; i++) subtotal += lines[i]!.amount;
     if (subtotal === 0) continue;
+    // **The holder's percentage on all of it** (`pressurePercent`, The Apostolic
+    // Camera), once, on the sum of the lines above and before what the town lets
+    // through. Its own line, so the list still sums to the total.
+    const stronger = cardPressureRule(state, founder, 'pressurePercent');
+    const share = (amount: number): number => Math.floor((amount * (100 + stronger)) / 100);
+    if (stronger !== 0) {
+      const extra = share(subtotal) - subtotal;
+      if (extra !== 0) {
+        lines.push({ religion: religion.id, source: STRONGER_LINE, amount: extra });
+        parts?.push({ religion: religion.id, source: STRONGER_LINE, amount: extra, fromCityId: null, from: null });
+      }
+      subtotal += extra;
+    }
     // The part of the subtotal each far-reaching kind of line brought, for a
     // card that weakens only those (`CardPressureRuleEffect.sources`).
-    const far: FarPressure = { road: fromRoads, route: fromRoutes, mission: fromMissions };
+    const far: FarPressure = { road: share(fromRoads), route: share(fromRoutes), mission: share(fromMissions) };
     const resisted = rivalShare(state, city, religion, subtotal, far);
     if (resisted !== subtotal) {
       lines.push({ religion: religion.id, source: RESISTED_LINE, amount: resisted - subtotal });
@@ -4254,6 +4270,12 @@ const ALTAR: BuildingId = 'altar';
  */
 export const RESISTED_LINE = 'Resisted';
 export const ALTAR_LINE = 'Altar';
+/**
+ * The label of the line `explainPressure` adds for a card that raises everything
+ * a religion presses (`pressurePercent`). It names no card, because every
+ * empire that can see the town reads it.
+ */
+export const STRONGER_LINE = 'Stronger religion';
 
 /**
  * The fold of `explainPressure`, by religion id — one entry per religion in

@@ -304,7 +304,8 @@ function isRoadStep(from: Tile, to: Tile, mover?: MoveProfile): boolean {
 
 /** City centers join roads without creating a road mark or maintenance charge. */
 function pavedForMovement(tile: Tile, mover?: MoveProfile): boolean {
-  return tile.road !== undefined || mover?.cityTiles?.has(tile) === true;
+  // The Grenzers: a hex the mover's empire owns counts as paved for it.
+  return tile.road !== undefined || mover?.cityTiles?.has(tile) === true || mover?.ownGround?.has(tile) === true;
 }
 
 /**
@@ -602,6 +603,18 @@ export interface MoveProfile {
    * highlight prices what the march will spend. Absent without the card.
    */
   burnsRoads?: BurntGround;
+  /**
+   * **The land this mover's empire owns, when it counts as road** (The
+   * Grenzers). Read by `pavedForMovement`, so a step between two such hexes, or
+   * between one and a road, is a road step for every reader of `stepCost`.
+   * Absent without the card.
+   */
+  ownGround?: OwnGround;
+}
+
+/** The hexes that count as road for one mover. See `MoveProfile.ownGround`. */
+interface OwnGround {
+  has(tile: Tile): boolean;
 }
 
 /** The toll of enemy land, for one mover and one sweep. See `MoveProfile.slowGround`. */
@@ -777,6 +790,20 @@ function burntGroundFor(state: GameState, unit: Unit, def: UnitDef): BurntGround
   };
 }
 
+/**
+ * **The empire's own land as road** (The Grenzers), or `undefined` without the
+ * card. Dry land only: a road does not cross water. The owner field is built
+ * once for the sweep.
+ */
+function ownGroundFor(state: GameState, unit: Unit): OwnGround | undefined {
+  if (!cardBehaviorRule(state, unit.ownerId, 'bordersAreRoads')) return undefined;
+  const field = tileOwnerField(state);
+  const { map } = state;
+  return {
+    has: (tile) => !isWaterTerrain(tile.terrain) && field.at(tileIndex(map, tile.col, tile.row)) === unit.ownerId,
+  };
+}
+
 export function moveProfile(state: GameState, unit: Unit): MoveProfile {
   const def = unitDef(unit.type);
   const owner = playerById(state, unit.ownerId);
@@ -795,9 +822,11 @@ export function moveProfile(state: GameState, unit: Unit): MoveProfile {
   // when they bind this mover, for the same reason.
   const slow = slowGroundFor(state, unit);
   const burnt = burntGroundFor(state, unit, def);
+  const own = ownGroundFor(state, unit);
   const enemyLand = {
     ...(slow === undefined ? {} : { slowGround: slow }),
     ...(burnt === undefined ? {} : { burnsRoads: burnt }),
+    ...(own === undefined ? {} : { ownGround: own }),
   };
   // A ship is answered first and separately, because the two abilities are not
   // degrees of one thing: a hull does not embark onto the water, it is refused

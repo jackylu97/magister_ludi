@@ -24,7 +24,7 @@
  * are still checked here by seating them directly.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
@@ -57,7 +57,8 @@ import {
   stripRefs,
   windfallPayout,
 } from '../../../src/sim/statecraft';
-import { type DoctrineId, type OrderId } from '../../../src/sim/statecraftData';
+import { type CardEffect, type DoctrineId, type OrderId } from '../../../src/sim/statecraftData';
+import { lendDoctrineEffects } from '../statecraftHelpers';
 
 import { fullMovement } from '../../../src/sim/units';
 import { resetVisibility } from '../../../src/sim/visibility';
@@ -199,9 +200,28 @@ describe('Dominion D5 — units gained', () => {
   });
 });
 
+/**
+ * The Landsturm's effects before the Tier IV build of 2026-12-27, lent to the two
+ * tests of the old text so that the shapes keep their coverage. The new effect is
+ * tested in `tierFourStage4.test.ts`.
+ */
+const OLD_LANDSTURM: readonly CardEffect[] = [
+  {
+    kind: 'windfallRider', occasion: 'declareWar', eitherSide: true, oncePerTurns: 20,
+    grant: { unit: 'bestMelee', toEveryTown: { test: 'populationAtLeast', value: 5 } },
+  },
+  { kind: 'combatLine', amount: 3, side: 'both', when: { test: 'always' }, class: { modelClass: 'melee' } },
+  { kind: 'combatLine', amount: 3, side: 'both', when: { test: 'besideGreatGeneral' }, class: { modelClass: 'melee' } },
+];
+const lent: (() => void)[] = [];
+afterEach(() => {
+  while (lent.length > 0) lent.pop()!();
+});
+
 describe('Dominion D5 — new moments', () => {
 
-  it('The Landsturm raises a unit in each town of five or more when another empire declares war', () => {
+  it('The Landsturm raises a unit in each town of five or more when another empire declares war (the row before 2026-12-27)', () => {
+    lent.push(lendDoctrineEffects('theLandsturm', OLD_LANDSTURM));
     const state = flat(false);
     const capital = foundCityAt(state, 0, at(state, 1, 1))!;
     const big = foundCityAt(state, 0, at(state, 6, 4))!;
@@ -221,7 +241,8 @@ describe('Dominion D5 — new moments', () => {
     expect(windfallPayout(state, 0, 'declareWar').units.length).toBeGreaterThan(0);
   });
 
-  it('The Landsturm gives melee units +3 strength, doubled beside a great general', () => {
+  it('The Landsturm gives melee units +3 strength, doubled beside a great general (the row before 2026-12-27)', () => {
+    lent.push(lendDoctrineEffects('theLandsturm', OLD_LANDSTURM));
     const state = flat();
     hold(state, 0, 'theLandsturm');
     const line = (unit: Unit, col: number, row: number): number => {
@@ -408,7 +429,7 @@ describe('Dominion D5 — words and the bot', () => {
     expect(words('valhalla')).toContain('+15 culture for each Monument');
     expect(words('theSwordOfState')).toContain('a melee unit joins you in your capital');
     expect(words('theNewCode')).toContain('at most once every 10 turns');
-    expect(words('theLandsturm')).toContain('beside a great general');
+    expect(words('theLandsturm')).toBe('every 8 turns, gain a melee unit in each of your four largest cities, with no upkeep');
     for (const id of [...ORDERS, 'theLandsturm']) {
       for (const clause of describeCard(id as OrderId)) {
         expect(stripRefs(clause.text), id).not.toContain('[[');

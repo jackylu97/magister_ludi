@@ -21,9 +21,9 @@ The generic Orders, by tier: name, rarity, status, ability and type. They belong
 | Tier I | 10 | 0 | 0 | 10 | 6 | 2 | 2 |
 | Tier II | 8 | 0 | 0 | 8 | 4 | 2 | 2 |
 | Tier III | 7 | 0 | 0 | 7 | 5 | 2 | 0 |
-| Tier IV | 5 | 0 | 0 | 5 | 1 | 1 | 3 |
+| Tier IV | 5 | 0 | 0 | 5 | 1 | 2 | 2 |
 | Tier V | 3 | 0 | 0 | 3 | 3 | 0 | 0 |
-| **All** | **42** | **0** | **0** | **42** | **27** | **7** | **8** |
+| **All** | **42** | **0** | **0** | **42** | **27** | **8** | **7** |
 
 **By type** (the chair a card fits):
 
@@ -100,7 +100,7 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 | **The Grand Design** | uncommon | implemented | +1 production in your capital per 2 citizens in your empire. | Economic |  | G4-1 |
 | **The Last Walls** | common | implemented | Every city holding your Projection: +15 city defence. | Military |  | G4-2 |
 | **The Great Raising** | rare | implemented | On draft: every town finishes what it is building. Not wonders. | Wildcard | Boon | G4-3 |
-| **The Long Memory** | rare | implemented | Your scalers gain twice as much each time. | Wildcard |  | G3-8 |
+| **The Long Memory** | uncommon | implemented | Your scalers gain twice as much each time. | Wildcard |  | G3-8 |
 | **The Good Years** | rare | implemented | Your bonus from spare happiness is doubled. | Civic |  | G3-1 |
 
 ## Tier V

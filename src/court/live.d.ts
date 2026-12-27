@@ -6,7 +6,7 @@ export interface CourtGame {
   send(command: Command): CommandResult;
   signal: AbortSignal;
   doctrine(): void;
-  recruit(purchase?: Extract<Command, { type: 'purchaseGreatPersonOffer' }>['buys']): void;
+  recruit(purchase?: Extract<Command, { type: 'purchaseGreatPersonOffer' }>['buys'], currency?: 'faith'): void;
   history(): void;
   scores(): void;
   abacus(): void;

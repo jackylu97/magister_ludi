@@ -365,8 +365,8 @@ describe('Dominion D4: the words', () => {
     expect(said('paxRomana').join(' ')).toMatch(/permanently.*food.*production/);
     expect(said('dominionTheProconsuls')).toEqual(['Commission', 'Goal: have 5 captured cities, at the same time. Reward: +20% production and +20% gold in every captured city']);
     expect(said('theConsularRoads')).toEqual([
-      '+5 science, +5 culture in every connected city with a unit standing in it',
-      'unrest ends at once in every connected city with a unit standing in it',
+      '+5 science, +5 culture in every connected city with a garrison',
+      'unrest ends at once in every connected city with a garrison',
     ]);
     expect(said('theUniversalMonarchy')).toEqual([
       'the authority a captured city costs is 0',

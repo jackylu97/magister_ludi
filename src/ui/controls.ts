@@ -1028,6 +1028,9 @@ function grantSentence(report: CompletionGrantReport): string {
     const then = report.then !== undefined && report.then.length > 0 ? `, then ${listWords(report.then)}` : '';
     return report.done ? `${report.name} is understood${then}` : 'nothing was being researched';
   }
+  if (report.grant === 'bead') return report.done ? 'a glass bead is yours' : 'no glass bead was given';
+  // The name is the figure and the yield: "900 culture" (The Gallery of Inventors).
+  if (report.grant === 'windfall') return report.done ? `you gain ${report.name}` : 'it had nothing to count';
   if (report.grant === 'faithRung') {
     // The failure arm names no cause, the unit arm's discipline: `done: false`
     // covers a hand already waiting, a pantheon with no place open and an empty
@@ -2516,7 +2519,7 @@ export interface GameControls {
    * piece for a caller to name. `startRouteFrom` above stays for a cart that is
    * already standing.
    */
-  buyRouteOf(fromCityId: number, toCityId: number, mode?: RouteMode): void;
+  buyRouteOf(fromCityId: number, toCityId: number, mode?: RouteMode, currency?: 'faith'): void;
   cancelRouteOf(unitId: number): void;
 
   /**
@@ -3566,7 +3569,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   }
 
   /**
-   * **The guns on a town's walls** (The Wall Guns). One line for each shot that
+   * **The guns on a town's walls** (The Wall Guns), and the damage enemies take
+   * inside the borders (The Pré Carré). One line for each shot that
    * this seat fired or that hit one of this seat's units, read off the turn's
    * own report (`CommandResult.wallShots`, `endTurn` alone).
    */
@@ -3581,6 +3585,13 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       const unit = unitDef(shot.unitType).name;
       const whose = own ? `an enemy ${unit}` : `your ${unit}`;
       const took = shot.killed ? 'destroyed' : `−${shot.damage}`;
+      if (shot.border === true) {
+        const where = own ? 'inside your borders' : `inside the borders of ${cityDisplayName(state, city)}`;
+        announce(`✶ ${own ? 'An' : 'Your'} ${own ? `enemy ${unit}` : unit} took damage ${where} · ${took}`, {
+          cell: { col: shot.col, row: shot.row },
+        });
+        continue;
+      }
       announce(`✶ The walls of ${cityDisplayName(state, city)} shot ${whose} · ${took}`, {
         cell: { col: shot.col, row: shot.row },
       });
@@ -4510,7 +4521,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
    * and the panel say one sentence — and it is anchored at the origin, which is
    * where the new cart is standing.
    */
-  function buyRouteOf(fromCityId: number, toCityId: number, mode?: RouteMode): void {
+  function buyRouteOf(fromCityId: number, toCityId: number, mode?: RouteMode, currency?: 'faith'): void {
     const { state } = getGame();
     if (!canOrder()) {
       reject(`You have ended turn ${state.turn}`);
@@ -4525,6 +4536,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       // Spread rather than assigned, so a caller that names no mode sends the
       // command shape the reducer's own default decides on.
       ...(mode === undefined ? {} : { mode }),
+      ...(currency === undefined ? {} : { currency }),
     });
     if (!result.ok) {
       reject(result.error);

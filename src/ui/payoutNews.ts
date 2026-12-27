@@ -28,12 +28,15 @@
  * in the "more" line and gets no card of its own.
  */
 
-import type { CardPayout } from '../sim/cardPayouts';
+import { buildingDef } from '../sim/buildingData';
+import type { CardNews, CardPayout } from '../sim/cardPayouts';
 import type { CityYieldKey } from '../sim/resourceData';
 import { CITY_YIELD_KEYS } from '../sim/resourceData';
 import { type City, type GameState, cityById, playerById } from '../sim/state';
 import { type CardId, type OrderId, cardDef, isDoctrineId, isGovernmentId, isOrderId } from '../sim/statecraftData';
 import { type PayoutEvent, type PayoutPlace, type PayoutPoint, type PayoutShow, type ScalerTick, createPayoutShow } from './payoutShow';
+import { pluralUnitName } from '../sim/tech';
+import { listWords } from './faithReading';
 import type { CellRef } from './mapView';
 import { scalerGainedFace } from './scalerValue';
 
@@ -48,6 +51,23 @@ export interface PayoutNewsOptions {
   projectTown(col: number, row: number): PayoutPoint | null;
   /** Moves the camera to a hex. */
   panTo(col: number, row: number): void;
+  /** Says one line to this seat: a toast and a line of the chronicle. */
+  tell(text: string, at?: CellRef): void;
+}
+
+/**
+ * One line for one gift of a card that is not a yield (`CardNews`): "The Inward
+ * Roads: Library built in 5 towns." Up to three towns are named.
+ */
+export function cardNewsText(state: GameState, news: CardNews): string {
+  const by = cardDef(news.card as CardId).name;
+  const { gift } = news;
+  if (gift.kind === 'card') return `${by}: you gain the Order ${cardDef(gift.order).name}.`;
+  const towns = gift.townIds.map((id) => cityById(state, id)?.name).filter((name) => name !== undefined);
+  const where = towns.length > 3 ? `${towns.length} towns` : listWords(towns);
+  if (gift.kind === 'building') return `${by}: ${buildingDef(gift.building).name} built in ${where}.`;
+  const units = gift.units.map(({ type, count }) => `${count} ${pluralUnitName(type, count)}`);
+  return `${by}: you gain ${listWords(units)} in ${where}.`;
 }
 
 export interface PayoutNews {
@@ -173,6 +193,13 @@ export function createPayoutNews(options: PayoutNewsOptions): PayoutNews {
     // A seat seen for the first time has nothing to catch up on.
     const from = shown.get(seat) ?? last;
     shown.set(seat, last);
+    // The gifts that are not yields are said at once, one line each. A summary
+    // of the turn needs no card and no camera move.
+    for (const news of sc?.cardNews ?? []) {
+      if (news.seq <= from) continue;
+      const town = news.gift.kind === 'card' ? undefined : cityById(options.state(), news.gift.townIds[0]!);
+      options.tell(cardNewsText(options.state(), news), town && { col: town.col, row: town.row });
+    }
     return (sc?.payouts ?? []).filter((record) => record.seq > from);
   }
 

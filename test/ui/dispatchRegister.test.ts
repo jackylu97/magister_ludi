@@ -97,6 +97,8 @@ describe('the page dispatches in exactly one place', () => {
         'adoptGovernment',
         'chooseDoctrine',
         'skipDoctrineOffer',
+        // The rest of a hand that gave the first of two cards (The Estates General).
+        'passOrderHand',
         // The ruin or the village, and the belief a prophet bought.
         'chooseDiscovery',
         'chooseBelief',

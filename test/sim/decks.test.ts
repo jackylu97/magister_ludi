@@ -244,6 +244,15 @@ const RETIRED_DECK_DOCTRINES: readonly DoctrineId[] = [
   'allRoadsLeadToRome' as DoctrineId,
   'theBourgs' as DoctrineId,
   'theCarroccio' as DoctrineId,
+  // Retired by the Tier IV build of 2026-12-27.
+  'theOperaDelDuomo' as DoctrineId,
+  'theTwoCapitals' as DoctrineId,
+  'thePhysiocrats' as DoctrineId,
+  'theFortressEmpire' as DoctrineId,
+  'theSaintPetersIndulgence' as DoctrineId,
+  'theUnionOfLublin' as DoctrineId,
+  'theKitabkhana' as DoctrineId,
+  'theGobelins' as DoctrineId,
 ];
 
 describe('the schema, as landed', () => {

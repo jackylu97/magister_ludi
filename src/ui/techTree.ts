@@ -195,7 +195,7 @@ import {
 import { type TechGift, techGifts } from '../sim/techUnlocks';
 import { isInUnitLine, unitDef } from '../sim/unitData';
 import { orderDef } from '../sim/statecraftData';
-import { describeTraitLines, EMPIRE_BUILDING_WORDS } from '../sim/statecraft';
+import { describeTraitLines, EMPIRE_BUILDING_WORDS, faithPaysForGold } from '../sim/statecraft';
 import {
   charterOpening,
   charterSealNode,
@@ -1809,46 +1809,53 @@ export function createTechTree(options: TechTreeOptions): TechTree {
    * back to the chart — which is why this is called *before* `layoutField` runs.
    */
   /**
-   * **The button that pays gold to finish the current research**, under The
+   * **The buttons that pay gold or faith to finish the current research**, under The
    * Longitude Prize (the `goldBuysResearch` rule, the Commerce Doctrines of
    * 2026-12-16). Built once and put in the head, before the close button.
    * Shown only while the seat holds the rule and is researching something.
    * Its label prints the price (`explainResearchPurchase`), and it is
    * disabled with the reducer's own sentence (`researchPurchaseError`) when
-   * the treasury cannot pay.
+   * the bank cannot pay. The faith button shows only under The Commendams.
    */
-  const buyButton = document.createElement('button');
-  buyButton.type = 'button';
-  buyButton.className = 'tech-buy';
-  buyButton.hidden = true;
-  closeButton.before(buyButton);
-  buyButton.addEventListener(
-    'click',
-    () => {
-      const { playerId } = passNow();
-      const result = send({ type: 'buyResearch', playerId });
-      if (!result.ok) {
-        refuse(result.error);
-        return;
-      }
-      render();
-      onChanged();
-    },
-    { signal: options.signal },
-  );
+  const buyButtons = (['gold', 'faith'] as const).map((currency) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tech-buy';
+    button.hidden = true;
+    closeButton.before(button);
+    button.addEventListener(
+      'click',
+      () => {
+        const { playerId } = passNow();
+        // Gold is the command's default, so only faith is named.
+        const result = send({ type: 'buyResearch', playerId, ...(currency === 'faith' ? { currency } : {}) });
+        if (!result.ok) {
+          refuse(result.error);
+          return;
+        }
+        render();
+        onChanged();
+      },
+      { signal: options.signal },
+    );
+    return { currency, button };
+  });
 
   function renderBuyButton(): void {
     const { state, playerId, player, ended } = passNow();
     const price = player === undefined ? null : explainResearchPurchase(state, player);
-    buyButton.hidden = price === null || price.science <= 0;
-    if (price === null || buyButton.hidden) return;
-    buyButton.textContent = `Finish ${techDef(price.techId).name} · ${price.gold} gold`;
-    const blocked = ended
-      ? `You have ended turn ${state.turn}`
-      : researchPurchaseError(state, playerId);
-    buyButton.disabled = blocked !== null;
-    buyButton.title =
-      blocked ?? `${price.card}: pay ${price.gold} gold for the ${price.science} science ${techDef(price.techId).name} still needs`;
+    for (const { currency, button } of buyButtons) {
+      button.hidden = price === null || price.science <= 0 ||
+        (currency === 'faith' && !faithPaysForGold(state, playerId, 'goldBuysResearch'));
+      if (price === null || button.hidden) continue;
+      button.textContent = `Finish ${techDef(price.techId).name} · ${price.gold} ${currency}`;
+      const blocked = ended
+        ? `You have ended turn ${state.turn}`
+        : researchPurchaseError(state, playerId, currency);
+      button.disabled = blocked !== null;
+      button.title =
+        blocked ?? `${price.card}: pay ${price.gold} ${currency} for the ${price.science} science ${techDef(price.techId).name} still needs`;
+    }
   }
 
   function renderPlanStrip(): void {

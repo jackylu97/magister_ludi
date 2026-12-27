@@ -277,7 +277,7 @@ const VALUE_SOURCE = (
 describe('the sheet', () => {
   it('carries the score.magisterial group, and a bounds row for every knob in it', () => {
     expect(Object.keys(MAGISTERIAL).sort()).toEqual(
-      ['claimedHexShare', 'lostRaceShare', 'workFundingShare', 'wonderFrontShare', 'workBesideShare'].sort(),
+      ['claimedHexShare', 'lostRaceShare', 'workFundingShare', 'wonderFrontShare', 'workBesideShare', 'secondPickShare'].sort(),
     );
     const bounds = boundsJson as Record<string, { min: number; max: number }>;
     for (const [knob, value] of Object.entries(MAGISTERIAL)) {

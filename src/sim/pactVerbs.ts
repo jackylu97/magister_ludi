@@ -17,6 +17,7 @@ import {
   pactProposal,
 } from './pacts';
 import { RULES } from './rulesData';
+import { bumpEconomy } from './slate';
 import { type GameState, playerById } from './state';
 import { recomputeVisibilityFor } from './visibility';
 import { atWar } from './wars';
@@ -92,6 +93,9 @@ export function answerPactAt(state: GameState, playerId: number, byId: number, a
 function agree(state: GameState, x: number, y: number, ask: PactAsk): void {
   const pact = pactBetween(state, x, y) ?? openPact(state, x, y);
   if (ask !== 'friendship') pact.alliance = ask;
+  // The Concert of Europe puts an ally's patron bonuses on the list of live
+  // effects, so the kept list is stale from this line on.
+  bumpEconomy(state);
   dropPactProposals(state, x, y);
   recomputeVisibilityFor(state, [x, y]);
   for (const city of state.cities) if (city.ownerId === x || city.ownerId === y) refreshCityDerived(state, city);

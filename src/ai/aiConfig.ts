@@ -2075,6 +2075,8 @@ export interface AiConfig {
        * does not choose a work's hex for its neighbours.
        */
       workBesideShare: number;
+      /** What the second card of an Order hand is worth, as a share of the hand (The Estates General). */
+      secondPickShare: number;
     };
     /**
      * **The citizen levy** (the bot levy batch, the user's answer of

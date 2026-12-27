@@ -9,7 +9,7 @@ import { seatPeople } from './leaderData';
 import { type AllianceType, allyBy } from './pacts';
 import { RULES } from './rulesData';
 import type { GameState } from './state';
-import { countTilesInBorders } from './statecraft/evaluator';
+import { alliancePayTimes, countTilesInBorders } from './statecraft/evaluator';
 import { routesBetween } from './trade';
 
 export interface AlliancePayLine {
@@ -18,7 +18,11 @@ export interface AlliancePayLine {
   culture: number;
 }
 
-/** What this alliance would pay `playerId` each turn with `otherId` as the partner. */
+/**
+ * What this alliance would pay `playerId` each turn with `otherId` as the
+ * partner, twice over under The Grand Alliance. Each side's own cards decide
+ * what that side is paid.
+ */
 export function allianceGain(
   state: GameState,
   playerId: number,
@@ -26,13 +30,14 @@ export function allianceGain(
   type: AllianceType,
 ): { gold: number; culture: number; count: number } {
   const rules = RULES.pacts;
+  const times = alliancePayTimes(state, playerId);
   if (type === 'trade') {
     const count = routesBetween(state, playerId, otherId).length;
-    return { gold: count * rules.tradeGoldPerRoute, culture: 0, count };
+    return { gold: count * rules.tradeGoldPerRoute * times, culture: 0, count };
   }
   if (type === 'culture') {
     const count = countTilesInBorders(state, otherId, { test: 'greatWork' });
-    return { gold: 0, culture: count * rules.culturePerWork, count };
+    return { gold: 0, culture: count * rules.culturePerWork * times, count };
   }
   return { gold: 0, culture: 0, count: 0 };
 }

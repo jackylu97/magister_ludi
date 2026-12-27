@@ -20,6 +20,7 @@ import {
   settleProductionWindfall,
   tileOwnerPlayerId,
 } from './cities';
+import { envoysIn } from './independents';
 import { authorityOf } from './meters';
 import { planRecruitment } from './renown';
 import { hasAbility } from './tech';
@@ -66,7 +67,6 @@ import {
 // through the index, the build warns of a circular import between chunks.
 import { refitSlots } from './statecraft/council';
 import {
-  cardTownWeight,
   countCitiesAdmitted,
   publicWorksInTown,
   countTilesInBorders,
@@ -128,8 +128,7 @@ export function commissionFigure(
     case 'publicWorks':
       return citiesOf(state, playerId).reduce((sum, city) => sum + publicWorksInTown(state, city), 0);
     case 'townsHeld':
-      // Each town counts as two under The Municipal Charters.
-      return citiesOf(state, playerId).length * cardTownWeight(state, playerId);
+      return citiesOf(state, playerId).length;
     case 'treasury':
       return player.gold;
     case 'empirePopulation':
@@ -214,6 +213,9 @@ export function commissionFigure(
       }
       return held;
     }
+    // The Guarantor Powers: the envoys in every independent town, now.
+    case 'envoys':
+      return (state.independents ?? []).reduce((sum, town) => sum + envoysIn(state, town, playerId), 0);
     case 'empiresMet': {
       // Commission: The First Embassy. `realPlayers`, so neither the wild nor
       // an independent town is an empire met.

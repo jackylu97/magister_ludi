@@ -904,6 +904,8 @@ describe('the Commerce deck: the sheet of record', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
     // Nineteen rows since the Doctrine build list of 2026-12-16. The Tier III
     // build of 2026-12-27 retired The New Exchange and added The Levant Company.
+    // The Tier IV build of the same day retired The Opera del Duomo
+    // and added The Welser House.
     expect(sheetDoctrines('commerce').length).toBe(19);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('commerce').filter((row) => row.band === band).length),

@@ -151,18 +151,19 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theAttalidBequest', 1],
   ['theCouncilOfTen', 3],
   ['scutage', 3],
-  ['theUnionOfLublin', 4],
   ['theChoregia', 1],
   ['thePericleanWorks', 1],
   ['theMagnaura', 2],
   ['thePeregrini', 2],
-  ['theKitabkhana', 4],
-  ['theGobelins', 4],
   ['theEscorial', 4],
+  ['theConcertOfEurope', 4],
+  ['thePeaceOfWestphalia', 4],
+  ['theImmortalsDoctrine', 4],
+  ['theEstatesGeneral', 4],
 ];
 
-/** The rows the Tier III build of 2026-12-27 retired. Each keeps its row, for saves. */
-const RETIRED = ['theBourgs', 'theCarroccio'] as const;
+/** The rows the builds of Tiers III and IV of 2026-12-27 retired. Each keeps its row, for saves. */
+const RETIRED = ['theBourgs', 'theCarroccio', 'theUnionOfLublin', 'theKitabkhana', 'theGobelins'] as const;
 
 function seat(state: GameState, id = 0): Player {
   return playerById(state, id)!;

@@ -126,14 +126,14 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theLongitudePrize', 4],
   ['theHaciendas', 4],
   ['theSeaBan', 4],
-  ['theOperaDelDuomo', 4],
+  ['theWelserHouse', 4],
 ];
 
 /**
- * The rows the build list of 2026-12-16 and the Tier III build of 2026-12-27
- * retired. They keep their effects for old saves.
+ * The rows the build list of 2026-12-16 and the builds of Tiers III and
+ * IV of 2026-12-27 retired. They keep their effects for old saves.
  */
-const RETIRED = ['theDelianLeague', 'theTurnpikeTrusts', 'thePeaceOfLodi', 'theNewExchange'] as const;
+const RETIRED = ['theDelianLeague', 'theTurnpikeTrusts', 'thePeaceOfLodi', 'theNewExchange', 'theOperaDelDuomo'] as const;
 
 /**
  * The effects of the rows the build list of 2026-12-16 rewrote, as they were. A
@@ -276,7 +276,7 @@ describe('batch DT3: Commerce’s rows', () => {
     expect(DECK_FILE_DOCTRINES.commerce.filter(id => !doctrineDef(id).retired).sort()).toEqual(ROWS.map(([id]) => id).sort());
   });
 
-  it('keeps the four retired rows, out of every pool', () => {
+  it('keeps the five retired rows, out of every pool', () => {
     for (const id of RETIRED) {
       const def = doctrineDef(id as DoctrineId);
       expect(def.retired, id).toBe(true);

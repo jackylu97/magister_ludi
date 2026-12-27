@@ -150,3 +150,6 @@ Cabinet • Sejong the Great,royalLectures,The Royal Lectures,Monogram,Initials 
 Cabinet • Ibn Battuta,guestAtEveryCourt,A Guest at Every Court,Monogram,Initials on wheat / valley,Optional crest or ability illustration,src/ui/inPlayPieces.ts + mockups/court-rooms/synergy.js
 Cabinet • Ibn Battuta,theRihla,The Rihla,Monogram,Initials on wheat / valley,Optional crest or ability illustration,src/ui/inPlayPieces.ts + mockups/court-rooms/synergy.js
 City banner,post,Trading post,Explicit placeholder,Market stall under awning,Final post glyph,src/art/cityMarks.ts
+Wonder plate,theAthanorOfPrague,The Athanor of Prague,Fallback glyph,✶ glyph,Wonder painting,src/ui/wonderPaintings.ts
+Wonder plate,theGalleryOfInventors,The Gallery of Inventors,Fallback glyph,✶ glyph,Wonder painting,src/ui/wonderPaintings.ts
+Wonder plate,theDeepCaves,The Deep Caves,Fallback glyph,✶ glyph,Wonder painting,src/ui/wonderPaintings.ts

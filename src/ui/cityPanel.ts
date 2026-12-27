@@ -108,7 +108,7 @@ import {
 } from '../sim/buildingData';
 import { queueItemKey, wonderClaim } from '../sim/state';
 import {
-  cardActionRule,
+  faithMayBuyHexes,
   cardBuildsEverywhere,
   cardCityStat,
   cityScopeAdmits,
@@ -4008,9 +4008,9 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     const refusal = ended ? null : tileBuyingError(state, localPlayerId(), city.id);
     const blocker = ended ? `You have ended turn ${state.turn}` : refusal;
     // One button for each bank that buys hexes: gold, and faith under The
-    // Temenos. With both on show each names its bank.
+    // Temenos or The Commendams. With both on show each names its bank.
     const banks: TileCurrency[] = ['gold'];
-    if (cardActionRule(state, localPlayerId(), 'faithBuysHexes')) banks.push('faith');
+    if (faithMayBuyHexes(state, localPlayerId())) banks.push('faith');
     for (const bank of banks) {
       const on = active && buyBank() === bank;
       const offer = banks.length === 1 ? 'Buy tiles' : `Buy tiles with ${bank}`;

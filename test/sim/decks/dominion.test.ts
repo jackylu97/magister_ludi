@@ -514,12 +514,14 @@ describe('the Dominion deck — its Doctrines', () => {
     for (const deck of SORTED_DECKS) expectSheetDoctrinesMatchData(deck);
   });
 
+  // 113 since the Tier IV build of 2026-12-27 retired eight and added seven (114 before).
   // 105 since the Tier III build of 2026-12-27 retired four, and 108 since its
   // group 2 added three.
+  // 115 since group 4 of the Tier IV build added The Welser House and The Devshirme.
   // 110 since its group 3 added The Joyous Entries and The Bâtiments du Roi.
   // 109 since the deck rework of 2026-12-24 retired six and added thirteen.
   // 102 since the Expansionist build of 2026-12-18 retired five and added four (103 before).
-  it('lists exactly the live rows on all six sheets, 114 in all', () => {
+  it('lists exactly the live rows on all six sheets, 118 in all', () => {
     let all = 0;
     for (const deck of SORTED_DECKS) {
       const live = DECK_FILE_DOCTRINES[deck].filter((id) => doctrineDef(id).retired !== true);
@@ -527,7 +529,7 @@ describe('the Dominion deck — its Doctrines', () => {
       expect(names, deck).toEqual(live.map((id) => doctrineDef(id).name).sort());
       all += names.length;
     }
-    expect(all).toBe(114);
+    expect(all).toBe(118);
   });
 
   it('builds the whole table: every sheet row has a data row, and the counts match', () => {
@@ -541,7 +543,7 @@ describe('the Dominion deck — its Doctrines', () => {
     }
     expect(counted('\\*\\*All\\*\\*')).toBe(String(SHEET.length));
     // The deck rework of 2026-12-24, with the two of Tier III it added on 2026-12-27.
-    expect([1, 2, 3, 4].map((band) => SHEET.filter((row) => row.band === band).length)).toEqual([5, 5, 5, 3]);
+    expect([1, 2, 3, 4].map((band) => SHEET.filter((row) => row.band === band).length)).toEqual([5, 5, 5, 5]);
   });
 
 

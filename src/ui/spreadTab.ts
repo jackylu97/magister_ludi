@@ -58,6 +58,7 @@ import {
   MISSION_LINE,
   RESISTED_LINE,
   ALTAR_LINE,
+  STRONGER_LINE,
   explainPressureBySource,
   foldPressureBySource,
   foundReligionError,
@@ -470,7 +471,7 @@ export function spreadWorld(state: GameState, seat: number): SpreadWorld {
       >();
       const extras: { source: string; amount: number }[] = [];
       for (const part of own) {
-        if (part.source === RESISTED_LINE || part.source === ALTAR_LINE) {
+        if (part.source === RESISTED_LINE || part.source === ALTAR_LINE || part.source === STRONGER_LINE) {
           extras.push({ source: part.source, amount: part.amount });
           continue;
         }

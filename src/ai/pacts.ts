@@ -16,7 +16,7 @@
 import { allianceGain } from '../sim/alliancePay';
 import { greatWorkOpen, greatWorkProgress } from '../sim/greatWork';
 import { seatName, seatPeople } from '../sim/leaderData';
-import { missionPay, missionsOf } from '../sim/missions';
+import { faithAllianceMultiple, missionPay, missionsOf } from '../sim/missions';
 import {
   ALLIANCE_NAME,
   ALLIANCE_TYPES,
@@ -31,6 +31,7 @@ import {
 import { answerPactError, noticeError, proposePactError } from '../sim/pactVerbs';
 import { readEmpireRates } from '../sim/readings';
 import { RULES } from '../sim/rulesData';
+import { alliancePayTimes } from '../sim/statecraft/evaluator';
 import { type GameState, type Player, playerById } from '../sim/state';
 import { type AiConfig, aiConfigFor } from './aiConfig';
 import type { BotDecision } from './decision';
@@ -46,7 +47,7 @@ function allianceWorth(state: GameState, player: Player, other: Player, type: Al
     }
     case 'learning': {
       const teaches = other.techsResearched.some((tech) => !player.techsResearched.includes(tech));
-      return teaches ? ((readEmpireRates(state, player.id).sciencePerTurn ?? 0) * RULES.pacts.learningSciencePercent) / 100 : 0;
+      return teaches ? ((readEmpireRates(state, player.id).sciencePerTurn ?? 0) * RULES.pacts.learningSciencePercent * alliancePayTimes(state, player.id)) / 100 : 0;
     }
     case 'faith': {
       let paid = 0;
@@ -55,7 +56,7 @@ function allianceWorth(state: GameState, player: Player, other: Player, type: Al
         const pay = missionPay(state, city, mission);
         paid += pay.faith + pay.culture;
       }
-      return paid * (RULES.pacts.faithMissionMultiple - 1);
+      return paid * (faithAllianceMultiple(state, player.id) - 1);
     }
     case 'defence':
       return ai.pacts.defenceWorth;

@@ -597,6 +597,17 @@ export type CityScope =
    */
   | { test: 'populationAtMost'; value: number; trueSize?: true }
   /**
+   * The town is **one of its owner's `most` largest towns** by citizens (the
+   * Tier IV cards of 2026-12-27: The Hall of Worthies, The Water Boards, The
+   * Arte di Calimala). On a tie the older town is the larger one, as in
+   * `secondCapitalCity`. An empire with `most` towns or fewer has them all in.
+   *
+   * It reads the real sizes and stores nothing, so when a town passes another
+   * the bonus moves in the same turn. The Lustrum doubles every town alike and
+   * so cannot change the order.
+   */
+  | { test: 'amongLargest'; most: number }
+  /**
    * A hex **touching the town's own** carries this improvement — The Pilgrim's
    * Purse, whose money is made by standing next door to the shrine.
    *
@@ -1234,7 +1245,12 @@ export type CityScope =
    * carries its marvel to its captor, and the scope moves with it the turn the
    * town changes hands.
    */
-  | { test: 'hasWonder' }
+  /**
+   * `age` asks for a wonder of that age, which is the age of the technology
+   * that opens it (The Registan). A great person's work that counts as a wonder
+   * (`worksAreWonders`) has no age, so it never meets a row with `age`.
+   */
+  | { test: 'hasWonder'; age?: TechAge }
   /**
    * **No rite is running in this town.** The Rites Commonwealth used it for
    * its penalty until batch R1 removed the penalty (the user, 2026-10-25:
@@ -2347,6 +2363,19 @@ export type CountKind =
    * counts the kinds, and this counts the copies.
    */
   | 'extraLuxuryCopies'
+  /**
+   * **The copies of the one luxury this empire holds most of** (The Plantation
+   * Isles). Each kind is counted as the other luxury counts read it
+   * (`countedLuxuryCopies`), and the largest number is the answer.
+   */
+  | 'mostHeldLuxuryCopies'
+  /**
+   * **How many times this empire has held one city project** since the start of
+   * the game (`Player.projectsHeld`, The Annals of the School). The row's
+   * `project` names it. A `projectHeld` tally starts when its card is seated,
+   * and this count does not.
+   */
+  | 'projectsHeld'
   /** Improved bonus-resource tiles the empire controls. */
   | 'improvedBonusResources'
   /**
@@ -3198,6 +3227,13 @@ export type CountKind =
    * road is in hand (`cardRouteYieldLines`), and `countOf` answers 0.
    */
   | 'routeGarrisons'
+  /**
+   * **The citizens of the town a trade route goes to** (The Leipzig Fairs).
+   * Like `routeGarrisons` it is answered only where a road is in hand
+   * (`cardRouteYieldLines`), and `countOf` answers 0. A domestic route counts
+   * too, and there The Lustrum doubles the citizens.
+   */
+  | 'destinationCitizens'
   /**
    * **Towns this empire took rather than founded** — Imperium's, whose whole
    * subject is the realm built by conquest.
@@ -4970,7 +5006,14 @@ export type ActionRuleId =
    * usual gold price of its production cost. Read in `projectForSale`
    * (`purchase.ts`).
    */
-  | 'goldBuysProject';
+  | 'goldBuysProject'
+  /**
+   * **Faith buys what gold buys** (The Commendams). Units, buildings, hexes and
+   * trade routes always. Wonders, city projects, great people and technologies
+   * only while another rule lets this empire buy them with gold. Read through
+   * `faithPaysForGold` (`statecraft/evaluator.ts`).
+   */
+  | 'faithBuysAsGold';
 
 /**
  * Something about the world that stops being true — or starts.
@@ -5017,15 +5060,8 @@ export type BehaviorRuleId =
   | 'garrisonFromBeside'
   | 'treasuryCountsTwice'
   | 'faithfulTownsCountAsConnected'
-  // The Expansionist build of 2026-12-18. The first three change what a card
+  // The Expansionist build of 2026-12-18. The first two change what a card
   // counts; none changes what a town or a citizen costs.
-  /**
-   * **Each town counts as two towns** for this empire's cards (The Municipal
-   * Charters): the town counts, the commission goals that count towns, the
-   * empire conditions on the number of towns, and a gain paid for each town.
-   * Read through `cardTownWeight`.
-   */
-  | 'townsCountTwice'
   /**
    * **Each town counts as having twice its citizens** for this empire's cards
    * (The Lustrum): the citizen counts and the size tests of a scope, except a
@@ -5743,14 +5779,119 @@ export type BehaviorRuleId =
    * by `explainFoodCarried` (`cities.ts`), a list on the growth channel beside
    * `foldCity`.
    */
-  | 'routesCarrySurplus';
+  | 'routesCarrySurplus'
+  /**
+   * **More science toward a technology that an empire this one trades with
+   * already knows** (The Foreign Correspondents). `percent` is the extra. Read
+   * by `explainTechCost` beside the learning alliance's own percentage: the two
+   * are added and the price is divided once. "Trades with" is a trade route or
+   * a live deal (`tradingPartnerSeats`).
+   */
+  | 'partnerTechScience'
+  /**
+   * **This empire's alliances pay it twice** (The Grand Alliance). Read through
+   * `alliancePayTimes` for the gold and culture of an alliance
+   * (`allianceGain`), the extra science of a learning alliance
+   * (`explainTechCost`) and the extra pay of missions in a faith ally's towns
+   * (`faithAllianceMultiple`). A defence alliance pays nothing.
+   */
+  | 'alliancesPayTwice'
+  /**
+   * **The patron bonus of each independent town whose patron is an ally**, paid
+   * to this empire too (The Concert of Europe). Read in the last source of
+   * `buildLiveEffects`, off the list built so far. It reads the stored patron
+   * of each town, so two allies who both hold the rule never read each other.
+   */
+  | 'alliesPatronBonuses'
+  /**
+   * **A mountain in this empire's borders is a manufactory** for its yields and
+   * for its cards (The High Towns). The hex fold pays the row's yields with its
+   * renewals (`GroundFacts.mountainWork`), and the tile test `improvement`
+   * admits the mountain where a card names the manufactory (`worksStandInFor`).
+   * It is still unimproved ground, and no other test changes.
+   */
+  | 'mountainsAreManufactories'
+  /**
+   * **A technology completed starts a Symposium's effect in each town the row's
+   * `scope` admits** (The Court of Rudolf II). Read in `settleResearch`
+   * (`tech.ts`), which calls `stampProjectEffect` for each town. Nothing else
+   * of the project is paid, and the town has not held it (`projectsHeld`).
+   */
+  | 'techStartsSymposium'
+  /**
+   * **A Festival that a town finishes also counts as a Symposium, and a
+   * Symposium as a Festival** (The Academy of Secrets). Read in
+   * `completeProject` (`cities.ts`), which pays both projects in one step. A
+   * great person's act (`holdProject`) does not ask it.
+   */
+  | 'festivalsAndSymposiums'
+  /**
+   * **A great merchant each time this empire has spent `value` gold** (The
+   * Welser House), counted from the day the rule first held
+   * (`Player.merchantLedger`). Read by `payMerchantLedgers`
+   * (`freshPayouts.ts`), after every command and every phase, so the purchase
+   * that reaches the figure is complete before the offer opens.
+   */
+  | 'spendingCallsMerchants'
+  /**
+   * **A building the capital finishes also goes up in each town the row's
+   * `scope` admits** (The Inward Roads). Read in `realiseItem` (`cities.ts`).
+   * Wonders, empire buildings and the Great Work are left out, and the towns
+   * that gain the building pay no completion reward.
+   */
+  | 'capitalSharesBuildings'
+  /**
+   * **An enemy unit that ends a turn inside this empire's borders takes `value`
+   * damage** (The Pré Carré). An enemy is a barbarian or an empire at war with
+   * this one. `runBorderWounds` (`combat.ts`) is the one reader.
+   */
+  | 'bordersWound'
+  /**
+   * **Every land hex this empire owns counts as a road for its own units** (The
+   * Grenzers). `moveProfile` (`pathfind.ts`) reads the rule once for each
+   * sweep, and `stepCost` prices the step. `Tile.road` and the upkeep of roads
+   * do not change.
+   */
+  | 'bordersAreRoads'
+  /**
+   * **While an empire is at war with the holder, each of its towns that follows
+   * the holder's religion makes `percent` production** (The Excommunications).
+   * Held by one empire and read in another's towns: `cityYieldPercents`
+   * (`yields/town.ts`), through `cardExcommunicationOn`.
+   */
+  | 'faithfulEnemiesSlow'
+  /**
+   * **This empire takes `value` cards from each Order hand** (The Estates
+   * General). `settleOrderChoice` (`statecraft/draft.ts`) keeps the hand open
+   * until they are taken, through `cardPicksPerHand`.
+   */
+  | 'picksPerHand';
 
 /** A rule of **Statecraft itself** that a card rewrites. Entry XV.b's metaRule. */
 export type MetaRuleId =
   // The small playtest set: the lasting rewards of fulfilled commissions, and
   // the effects of a town's rites, are each read this many times.
   | 'commissionsCountTwice'
+  /**
+   * The value is the count. A row's `scope` limits the rule to the towns it
+   * admits (The Jubilee Year's small towns, The Ommegang's celebrating towns).
+   * When two rows hold in one town, the larger count applies and they do not
+   * add up.
+   */
   | 'ritesCountTwice'
+  /**
+   * **How many times this empire's beliefs pay their yields** (The Holy See).
+   * It reaches each belief of the empire: its gods, and the follower and
+   * enhancer beliefs of each religion it holds the holy city of. Only the
+   * clauses that pay a yield are read again (`yieldClausesOf`), so happiness,
+   * authority, strength and pressure stay as printed.
+   *
+   * The extra reading is pushed under the card that asks for it, as an
+   * amplifier's rise is. So it does not raise, and is not raised by, The
+   * Doctors of the Church: the two add up. Only a source walked before the
+   * gods can hold it. The Holy See is a Doctrine.
+   */
+  | 'beliefYieldsCountTwice'
   | 'sealTurns'
   /**
    * **How many times this empire's Orders' turn effects happen** (Dominion
@@ -6046,7 +6187,12 @@ export type AmplifierTarget =
    * great general gained, at most +5. The step is added to the rule book's
    * figure before the share, so The Strategoi doubles it too (reading 22).
    */
-  | 'generalAura';
+  | 'generalAura'
+  /**
+   * **How far a great general's aura reaches**, in hexes (The Marshals of the
+   * Empire). Only the flat step (`amount`) is read, in `generalAuraLines`.
+   */
+  | 'generalAuraRange';
 
 /**
  * A rule about how an offer *pays*, as against how big it is.
@@ -6836,6 +6982,27 @@ export interface WindfallGrantSpec {
   /** The minimum starting rank of a unit this grant raises. */
   unitRank?: RankId;
   /**
+   * **How many of the unit the grant raises in each town it names** (The
+   * Guarantor Powers' two), one when absent. `perCount` multiplies it: two for
+   * each independent town this empire is the patron of. Read for `bestMelee`,
+   * `bestRanged` and `bestSiege`.
+   */
+  unitCount?: number;
+  /**
+   * **Each town the scope admits finishes the front item of its queue** (The
+   * Registan), a city project included and a wonder left out. Read on the
+   * `tech` occasion only. `payWindfallGrants` notes the towns
+   * (`PlayerStatecraft.queueFinishes`), and `settleFreshPayouts`
+   * (`freshPayouts.ts`) finishes them, outside every completion.
+   */
+  completeQueues?: CityScope;
+  /**
+   * **A random Order from the decks of the empire that held the captured town**
+   * (The Devshirme). Drawn from `state.rng` in `windfallPayout`
+   * (`drawFormerOwnerCard`, `statecraft/draft.ts`) and settled as a draft pick.
+   */
+  cardFromFormerOwner?: true;
+  /**
    * **Every one of this empire's pieces is healed whole** — The Empire's "taking
    * a city with a wonder in it heals all your units".
    *
@@ -7613,6 +7780,9 @@ export interface CardPaysEffect extends CardYieldBag {
    * The hex's own condition — `where: 'hex'`, and required there. The one field
    * that reaches into `explainTileYield`, and therefore the one that has to obey
    * rule 5 at the hex.
+   *
+   * At `where: 'city'` with `basis: 'share'` (The Deep Caves) it says which of the
+   * town's worked hexes the share reads, in place of the whole town.
    */
   on?: TileCondition;
   /**
@@ -7852,7 +8022,12 @@ interface CardPercentYieldsEffect {
  * lets the ratified great-person legacies say "+30%⚙ toward wonders" as a data
  * row. Nothing supplies one yet.
  */
-export type CardGreatWorkBonusEffect = { kind: 'greatWorkBonus'; currency?: 'gold' | 'faith' } & Pick<CardProductionBonusEffect, 'percent' | 'scope' | 'count' | 'admits' | 'tile' | 'per' | 'max'>;
+export type CardGreatWorkBonusEffect = {
+  kind: 'greatWorkBonus';
+  currency?: 'gold' | 'faith';
+  /** Only points that a town makes from this yield (The Athanor of Prague). */
+  from?: 'production' | 'science' | 'culture';
+} & Pick<CardProductionBonusEffect, 'percent' | 'scope' | 'count' | 'admits' | 'tile' | 'per' | 'max'>;
 
 interface CardProductionBonusEffect {
   /** Match the yield a building supplies when the city builds it. */
@@ -8316,6 +8491,12 @@ interface CardUnitStatEffect {
    * Veteran too.
    */
   rank?: RankId;
+  /**
+   * **A `heal` that a unit gets even if it moved or attacked** (The
+   * Commissariat). Read by `explainUnitHeal` (`healing.ts`), outside the test of
+   * whether the unit rested, so a rested unit gets it once and not twice.
+   */
+  always?: true;
 }
 
 /**
@@ -8587,6 +8768,13 @@ export interface CardWindfallRiderEffect {
   oncePerBuildingKind?: true;
   /** Pay this declaration rider to the defending empire as well. */
   eitherSide?: true;
+  /** Pay this declaration rider to the defending empire only (The Guarantor Powers). */
+  whenDefending?: true;
+  /**
+   * Only when the town the moment names has at least this many citizens (The
+   * Devshirme). A capture counts the citizens before the town changes hands.
+   */
+  populationAtLeast?: number;
   buildingSupplies?: CityYieldKey;
   kind: 'windfallRider';
   occasion: WindfallOccasion;
@@ -8877,6 +9065,12 @@ export interface CardWindfallRiderEffect {
    * `WindfallOccasionFacts.fallen`, which only the `kill` occasion carries.
    */
   fallenUnbuilt?: true;
+  /**
+   * The rider fires only when the unit that acted is **one this empire bought**
+   * (`Unit.bought`, The Condottieri). Read off `WindfallOccasionFacts.actorBought`. A
+   * captured unit loses the mark, so it does not count.
+   */
+  bought?: true;
   /**
    * The rider fires only when the unit the occasion is about is **one no
    * empire this one has met can build** (Scientific batch S3, Greek Fire; the
@@ -9259,8 +9453,13 @@ interface CardRouteRiderEffect {
 interface CardSlotRiderEffect {
   kind: 'slotRider';
   slot?: ChairType;
-  /** One group of chairs for each `per` of these. `alliances` is The Heqin's. */
-  count?: 'wonders' | 'alliances';
+  /**
+   * One group of chairs for each `per` of these. `alliances` is The Heqin's.
+   * `citiesAdmitted` is The Mandarinate's: each town that `admits` lets in.
+   */
+  count?: 'wonders' | 'alliances' | 'citiesAdmitted';
+  /** Which towns a `citiesAdmitted` rider counts. */
+  admits?: CityScope;
   per?: number;
   max?: number;
   /**
@@ -9723,6 +9922,8 @@ interface CardMetaRuleEffect {
   kind: 'metaRule';
   rule: MetaRuleId;
   value: number;
+  /** Which towns the rule holds in. Read by `ritesCountTwice` only. Absent means every town. */
+  scope?: CityScope;
 }
 
 /**
@@ -10401,6 +10602,18 @@ export type PressureRuleId =
   | 'templeOwnPercent'
   /** Turns more, or fewer, before a new mission of this empire opens. */
   | 'missionOpenTurns'
+  /**
+   * A percentage on the turns a new mission takes to open, taken after
+   * `missionOpenTurns` and rounded up (The Apostolic Camera's −50).
+   */
+  | 'missionOpenPercent'
+  /**
+   * **A percentage on everything this empire's religion presses on a town**
+   * (The Apostolic Camera): holy sites, towns, roads, trade routes, missions and
+   * wonders. Applied once, to their sum, in `pressureWalk`. Pressure pressed
+   * at once (`pressLump`) does not change.
+   */
+  | 'pressurePercent'
   /** Whole percent more pressure from this empire's missions in foreign towns. */
   | 'foreignMissionPercent'
   /** Faith more from each mission that pays. */
@@ -10597,8 +10810,12 @@ interface CardYieldAmplifierEffect {
    * "the bonuses your cards give to improved tiles are doubled. Includes great
    * people and wonders and doctrines." It does not raise a hex's own yield or
    * the yield of a great-person work itself, because no card pays those.
+   * `townCards` selects the flat yields that Orders and Doctrines pay to a town
+   * itself, a commission's lasting reward included: The Municipal Charters (the
+   * user's version of 2026-12-27, `docs/flags.md`). It does not raise a hex, a
+   * trade route, a percentage, happiness, authority or strength.
    */
-  reads?: 'followerBeliefs' | 'buildingOrders' | 'capitalCards' | 'purchaseOrders' | 'allCards';
+  reads?: 'followerBeliefs' | 'buildingOrders' | 'capitalCards' | 'purchaseOrders' | 'allCards' | 'townCards';
   /**
    * **Only on hexes where this holds** (Expansionist batch E3, The Age of
    * Improvement's improved hexes).
@@ -10659,6 +10876,12 @@ interface CardYieldAmplifierEffect {
 export interface CardBuildingYieldPercentEffect {
   kind: 'buildingYieldPercent';
   publicWork?: true;
+  /**
+   * Only the buildings that one of this empire's charters opens, by name or
+   * through its technology (`charterOpensBuilding`): The Society of Arts. The
+   * same word a `productionBonus` uses for them.
+   */
+  buildingFilter?: 'charterUnlocked';
   /** The share, in whole percent. */
   percent: number;
   /** Which buildings, by what the row is *for*. Absent means any. */
@@ -10851,9 +11074,18 @@ export interface CardPeriodicEffect {
   everyTurns: number;
   /**
    * Which bank the boon lands in. `'renown'` was a bank too until batch TT1,
-   * when Chronology's renown, its only row, was cut.
+   * when Chronology's renown, its only row, was cut. Absent when the boon is a
+   * unit.
    */
-  pays: CityYieldKey | 'freeRerolls';
+  pays?: CityYieldKey | 'freeRerolls';
+  /**
+   * **The boon is a unit** (The Landsturm): the best melee unit this empire can
+   * build, one in each town `toEveryTown` admits. It costs no upkeep. Never with
+   * `pays`.
+   */
+  unit?: 'bestMelee';
+  /** The towns that gain `unit`. */
+  toEveryTown?: true | CityScope;
   /** The flat figure, or what one helping of `count` pays. Default one. */
   amount?: number;
   /** …or the figure is this count's answer. See `CountKind`. */
@@ -11375,6 +11607,8 @@ export type CommissionFigure =
    */
   /** The other empires this one has met. An independent town is not an empire. */
   | 'empiresMet'
+  /** This empire's envoys in every independent town, added up (The Guarantor Powers). */
+  | 'envoys'
   | 'garrisonedTowns'
   /**
    * **This empire's units standing in its own towns** (Commission: The Border
@@ -11534,6 +11768,7 @@ export const COMMISSION_FIGURES: readonly CommissionFigure[] = [
   'oneTownWorkedHexes',
   'originalCapitalsHeld',
   'empiresMet',
+  'envoys',
   'garrisonedTowns',
   'garrisonedUnits',
   'unitsAbroad',

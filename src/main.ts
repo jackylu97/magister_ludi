@@ -181,6 +181,7 @@ import { dressTitlePainting } from './ui/titlePainting';
 import {
   type NotificationAction,
   type NotificationLog,
+  type NotificationEntry,
   createNotificationLog,
 } from './ui/notifications';
 import { type NotificationsPanel, createNotificationsPanel } from './ui/notificationsPanel';
@@ -250,6 +251,7 @@ import {
   chairLayoutUnder,
   describeCard,
   deckUpgradeOf,
+  cardPicksPerHand,
   deckUpgradePrice,
   draftCostAfterReform,
   explainOfferSize,
@@ -3713,6 +3715,8 @@ async function boot(initial: Game | null): Promise<void> {
     const next = nextTierOf(game.state, player);
     // A free hand can open while the seat already pays for its next tier.
     if (next === null || deckUpgradeOf(game.state, player) !== null) return {};
+    // A hand that already gave a card buys no upgrade. Its other answer is to close it.
+    if (player.statecraft.pendingOrder?.picksLeft !== undefined) return {};
     const cost = deckUpgradePrice(next);
     const blocked = reformError(game.state, seat);
     const after = draftCostAfterReform(game.state, player);
@@ -3784,7 +3788,19 @@ async function boot(initial: Game | null): Promise<void> {
           note: tutorial.orderNote(game.state, seat),
           kind: 'order',
           eyebrow: 'The Council',
-          title: 'Choose an Order',
+          title: offer.picksLeft === undefined ? 'Choose an Order' : 'Take one more Order',
+          ...(offer.picksLeft === undefined && cardPicksPerHand(game.state, seat) > 1 && options.length > 1
+            ? { note: 'You take two cards from each hand. You pay for the hand once.' }
+            : {}),
+          // A half-taken hand (The Estates General) can be left as it is.
+          ...(offer.picksLeft === undefined ? {} : {
+            note: 'You may take one more card from this hand.',
+            pass: {
+              label: 'Take no more',
+              figure: 'Close the hand',
+              note: 'Close this hand and leave the other cards. It costs nothing.',
+            },
+          }),
           options,
           back: () => offerBackNode('sun'),
           widening: wideningLines('order'),
@@ -3811,7 +3827,12 @@ async function boot(initial: Game | null): Promise<void> {
           // re-showing it to a seat that cannot answer is the loop the bug was.
           if (!hasEndedTurn(game.state, seat)) showStatecraftOffer();
         },
-        undefined,
+        () => {
+          const result = send({ type: 'passOrderHand', playerId: seat });
+          if (!result.ok) controls.guide(`☞ ${result.error}`);
+          statecraft?.refresh();
+          if (!hasEndedTurn(game.state, seat)) showStatecraftOffer();
+        },
         (currency) => rerollOffer(seat, showStatecraftOffer, currency),
         () => reformSeat(seat),
       );
@@ -4998,6 +5019,12 @@ async function boot(initial: Game | null): Promise<void> {
     project: (col, row) => renderer.projectCell?.(col, row) ?? null,
     projectTown: (col, row) => renderer.projectCityBanner?.(col, row) ?? renderer.projectCell?.(col, row) ?? null,
     panTo: (col, row) => renderer.panToCells?.([{ col, row }], true),
+    tell: (text, cell) => {
+      const entry: NotificationEntry = { turn: game.state.turn, text, ...(cell === undefined ? {} : { action: { kind: 'pan', cell } }) };
+      notificationLog.push(controls.localPlayerId(), entry);
+      toasts?.show(entry);
+      notifications?.refresh();
+    },
   });
   payoutNews.reset();
   gameDisposers.push(() => {
@@ -5177,12 +5204,13 @@ async function boot(initial: Game | null): Promise<void> {
     ranker.dispose();
     if (suggestionRanker === ranker) suggestionRanker = null;
   });
-  function recruit(purchase?: Parameters<import('./court/live').CourtGame['recruit']>[0]): void {
+  function recruit(...[purchase, currency]: Parameters<import('./court/live').CourtGame['recruit']>): void {
     if (purchase) {
       const result = send({
         type: 'purchaseGreatPersonOffer',
         playerId: controls.localPlayerId(),
         buys: purchase,
+        ...(currency === undefined ? {} : { currency }),
       });
       if (!result.ok) {
         controls.guide(`☞ ${result.error}`);
@@ -5428,8 +5456,8 @@ async function boot(initial: Game | null): Promise<void> {
     trigger: quickRoutesButton,
     getState: () => game.state,
     getPlayerId: () => controls.localPlayerId(),
-    buyRoute: (fromCityId, toCityId, mode) => {
-      controls.buyRouteOf(fromCityId, toCityId, mode);
+    buyRoute: (fromCityId, toCityId, mode, currency) => {
+      controls.buyRouteOf(fromCityId, toCityId, mode, currency);
       updatePanel(null, renderer.getHover());
     },
     // R4's half of the same button: the cart this seat already owns, sent by the

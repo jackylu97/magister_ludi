@@ -9,8 +9,7 @@
  * - the one-in-each-town limit, raised to two by The Master Builders, and the
  *   outpost counted for its nearest town;
  * - counts within a range, and Empire Without End's longer reach;
- * - The Municipal Charters (a town counts twice) and The Lustrum (a citizen
- *   counts twice);
+ * - The Lustrum (a citizen counts twice);
  * - the citizen relief of The Vici and Bread and Circuses;
  * - The Same Track, The Staple Towns, The Roman Plan and The Colonial Charters;
  * - production paid to connected neighbours (The Corvée Doctrine and The
@@ -45,7 +44,6 @@ import { connectedCities, postGold } from '../../../src/sim/routes';
 import { type City, type GameState, type Player, addBuilding, bumpRevision, createUnit, playerById } from '../../../src/sim/state';
 import {
   cardTownSize,
-  cardTownWeight,
   cityScopeAdmits,
   countOf,
   explainCardCityYields,
@@ -65,7 +63,6 @@ import {
 } from '../../../src/sim/statecraftData';
 import { cityContext, explainTileYield } from '../../../src/sim/yields/hex';
 import { at, bareState } from '../improvementHelpers';
-import { lendDoctrineEffects } from '../statecraftHelpers';
 
 /** The Orders the build added to the small set. */
 const NEW_ORDERS: readonly string[] = [
@@ -398,49 +395,6 @@ describe('The Water Tribunal', () => {
     addBuilding(state, city, 'cistern');
     bumpRevision(state);
     expect(paid()).toBe(true);
-  });
-});
-
-describe('The Municipal Charters', () => {
-  it('counts each town twice for the town counts and the town-count conditions', () => {
-    const state = bareState(30, 10);
-    for (const col of [3, 9, 15, 21]) town(state, col, 5, 2);
-    const cities: CardPaysEffect = { kind: 'pays', where: 'empire', basis: 'count', count: 'cities', to: 'gold', amount: 1 };
-    expect(cardTownWeight(state, 0)).toBe(1);
-    expect(countOf(state, 0, 'theMunicipalCharters' as OrderId, cities)).toBe(4);
-    slot(state, 'theRomanPeace');
-    const peace = (): number =>
-      explainHappiness(state, 0).filter((line) => line.source.includes('The Roman Peace')).length;
-    expect(peace()).toBe(0);
-    slot(state, 'theMunicipalCharters');
-    expect(cardTownWeight(state, 0)).toBe(2);
-    expect(countOf(state, 0, 'theMunicipalCharters' as OrderId, cities)).toBe(8);
-    // Eight towns now, so The Roman Peace holds.
-    expect(peace()).toBeGreaterThan(0);
-  });
-
-  it('doubles a per-town authority gain and leaves a per-town cost alone', () => {
-    const { state } = realm();
-    const sum = (needle: string): number =>
-      explainAuthority(state, 0)
-        .filter((line) => line.source.includes(needle))
-        .reduce((total, line) => total + line.value, 0);
-    slot(state, 'theRoyalPost');
-    // The capital and the joined town are connected; the third town is not.
-    const once = sum('The Royal Post');
-    expect(once).toBe(2);
-    lent.push(lendDoctrineEffects('boundToTheSoil' as DoctrineId, [{ kind: 'happiness', amount: -1, per: 'city' }]));
-    hold(state, 'boundToTheSoil');
-    const happinessOnce = explainHappiness(state, 0)
-      .filter((line) => line.source.includes('Bound to the Soil'))
-      .reduce((total, line) => total + line.value, 0);
-    slot(state, 'theMunicipalCharters');
-    expect(sum('The Royal Post')).toBe(4);
-    expect(
-      explainHappiness(state, 0)
-        .filter((line) => line.source.includes('Bound to the Soil'))
-        .reduce((total, line) => total + line.value, 0),
-    ).toBe(happinessOnce);
   });
 });
 

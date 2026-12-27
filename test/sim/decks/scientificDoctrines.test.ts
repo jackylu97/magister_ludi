@@ -138,10 +138,10 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theVolleyFire', 3],
   ['theKulliye', 4],
   ['theCourtOfRudolf', 4],
+  ['theHouseOfSalomon', 4],
   ['theTraceItalienne', 4],
   ['thePlatonicAcademy', 3],
   ['theStatuteOfMonopolies', 3],
-  ['theTwoCapitals', 4],
 ];
 
 /** Lent rows, put back after each test, so a failed test cannot leak one into the next. */
@@ -241,6 +241,10 @@ describe('batch DT3: Scientific’s rows', () => {
       expect(def.retired, id).toBeUndefined();
       expect(poolDoctrines(def.tier), id).toContain(id);
     }
+    // Retired by the Tier IV build of 2026-12-27. The row stays, for saves.
+    const capitals = doctrineDef('theTwoCapitals' as DoctrineId);
+    expect(capitals.retired).toBe(true);
+    expect(poolDoctrines(capitals.tier)).not.toContain('theTwoCapitals');
     expect(DECK_FILE_DOCTRINES.scientific.filter((id) => !doctrineDef(id).retired).sort()).toEqual(ROWS.map(([id]) => id).sort());
   });
 
@@ -1054,8 +1058,13 @@ describe('The Külliye (batch DT6)', () => {
   });
 });
 
-describe('The Court of Rudolf II', () => {
+describe('The Court of Rudolf II before 2026-12-27', () => {
+  // The row's text changed in the Tier IV build. Its new effect is tested in
+  // `tierFourStage4.test.ts`. The old effects are lent, to keep the shape covered.
   it('pays the Opus builder a tenth of the science from both towns', () => {
+    lend('theCourtOfRudolf', [
+      { kind: 'pays', where: 'city', basis: 'share', to: 'production', from: 'science', fromEmpire: true, percent: 10, scope: { test: 'capital' } },
+    ]);
     const state = bareState(30, 12);
     const builder = town(state, 5, 5, 10);
     const other = town(state, 17, 5, 10);
@@ -2232,14 +2241,15 @@ describe('The Academy of Gondishapur, its old row lent', () => {
     ] as CardEffect[]));
   });
 
-  const BEAD_ROWS = BUILDING_IDS.filter(grantsABead);
+  // The Athanor of Prague is a wonder of The House of Salomon, not an empire building.
+  const BEAD_ROWS = BUILDING_IDS.filter((id) => grantsABead(id) && buildingDef(id).empireBuilding === true);
 
   it('finds the Magnum Opus, The Navy Royal and The Brazen Head by their bead grant', () => {
     // The three alchemy buildings of 2026-11-27 (The Alembic, Uraniborg, The
     // Book of Fires) took the place of the three bead works and grant no bead.
     // The Brazen Head (Automata, the age V build) joined by its grant.
     expect([...BEAD_ROWS].sort()).toEqual(['theBrazenHead', 'theMagnumOpus', 'theNavyRoyal'].sort());
-    for (const id of BEAD_ROWS) expect(buildingDef(id).empireBuilding, id).toBe(true);
+    expect(BUILDING_IDS.filter(grantsABead).filter((id) => !BEAD_ROWS.includes(id))).toEqual(['theAthanorOfPrague']);
   });
 
   it('gives +15% science in a town holding an empire building, and nothing elsewhere', () => {

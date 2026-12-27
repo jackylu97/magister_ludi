@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { logCardPayout, settleCardPayouts } from '../../src/sim/cardPayouts';
-import { ORDER_IDS } from '../../src/sim/statecraftData';
-import { createPayoutNews } from '../../src/ui/payoutNews';
+import { type CardGift, logCardNews, logCardPayout, settleCardPayouts } from '../../src/sim/cardPayouts';
+import { type OrderId, ORDER_IDS } from '../../src/sim/statecraftData';
+import { cardNewsText, createPayoutNews } from '../../src/ui/payoutNews';
 import type { PayoutShow } from '../../src/ui/payoutShow';
 import { woodedWorker } from '../sim/improvementHelpers';
 
@@ -24,12 +24,14 @@ function fixture() {
   const { state, city } = woodedWorker();
   const player = state.players[0]!;
   const panTo = vi.fn();
+  const tell = vi.fn();
   const news = createPayoutNews({
     state: () => state,
     seat: () => player.id,
     project: () => null,
     projectTown: () => null,
     panTo,
+    tell,
   });
   news.reset();
   function pay(entry: Parameters<typeof logCardPayout>[2]) {
@@ -39,7 +41,7 @@ function fixture() {
     pay({ card: ORDER_IDS[0]!, yield: 'production', amount: 10, at: { col: 2, row: 3 }, townId: city.id });
     settleCardPayouts(player, 'production', city.id, { kind: 'build', name: 'Granary' });
   }
-  return { news, pay, finishBuild, panTo, city };
+  return { news, tell, state, player, pay, finishBuild, panTo, city };
 }
 
 describe('camera focus for card payouts', () => {
@@ -55,6 +57,21 @@ describe('camera focus for card payouts', () => {
     expect(play.mock.calls[0]?.[0].map((event) => event.amount)).toEqual([17, 10]);
     expect(panTo).not.toHaveBeenCalled();
     expect(news.afterHandOver(1900)).toBeUndefined();
+  });
+
+  it('says each gift to its owner once, and to no other seat', () => {
+    const { news, tell, state, player, city } = fixture();
+    const other = createPayoutNews({
+      state: () => state, seat: () => 1, project: () => null, projectTown: () => null, panTo: vi.fn(), tell: vi.fn(),
+    });
+    other.reset();
+    logCardNews(state, player, 'theLandsturm', { kind: 'units', units: [{ type: 'warrior', count: 1 }], townIds: [city.id] });
+    news.afterHandOver(0);
+    news.afterHandOver(0);
+    expect(tell).toHaveBeenCalledTimes(1);
+    expect(tell).toHaveBeenCalledWith(`The Landsturm: you gain 1 Warrior in ${city.name}.`, { col: city.col, row: city.row });
+    expect(state.players[1]?.statecraft.cardNews).toBeUndefined();
+    expect(play).not.toHaveBeenCalled();
   });
 
   it('skips cards without a location and uses a town even if it finished nothing', () => {
@@ -85,5 +102,19 @@ describe('camera focus for card payouts', () => {
     vi.runAllTimers();
     expect(panTo).toHaveBeenCalledTimes(1);
     expect(panTo).toHaveBeenCalledWith(city.col, city.row);
+  });
+});
+
+describe('what a card gave that is not a yield', () => {
+  const news = (card: string, gift: CardGift) => ({ seq: 1, turn: 1, card, gift });
+  it('is one short line, and names up to three towns', () => {
+    const { state, city } = fixture();
+    const four = [city.id, city.id, city.id, city.id];
+    expect(cardNewsText(state, news('theInwardRoads', { kind: 'building', building: 'library', townIds: [city.id] })))
+      .toBe(`The Inward Roads: Library built in ${city.name}.`);
+    expect(cardNewsText(state, news('theLandsturm', { kind: 'units', units: [{ type: 'warrior', count: 4 }], townIds: four })))
+      .toBe('The Landsturm: you gain 4 Warriors in 4 towns.');
+    expect(cardNewsText(state, news('theDevshirme', { kind: 'card', order: 'smallTheFirstCaravan' as OrderId })))
+      .toBe('The Devshirme: you gain the Order The First Caravan.');
   });
 });

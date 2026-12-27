@@ -364,9 +364,10 @@ const BUILT_READERS: Record<string, { reads: number; why: string }> = {
     reads: 1,
     why: 'one of a kind: the empire walk, which may not ask the law it is building',
   },
+  'cities.ts › shareCapitalBuilding': { reads: 1, why: 'built: a town that has built the building gains no second one (The Inward Roads)' },
   'statecraft/evaluator.ts › cityScopeAdmits': {
-    reads: 2,
-    why: 'one of a kind: `hasWonder` and `hasEmpireBuilding`',
+    reads: 3,
+    why: 'one of a kind: `hasWonder`, with and without an age, and `hasEmpireBuilding`',
   },
   'statecraft/evaluator.ts › ghostWorksInTown': { reads: 1, why: 'one of a kind: each built wonder counts as a great work' },
   'statecraft/evaluator.ts › wonderWorkYieldLines': { reads: 1, why: 'one of a kind: the yield lists are per built wonder' },

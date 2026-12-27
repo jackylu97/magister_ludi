@@ -322,6 +322,8 @@ import {
   settleProductionWindfall,
   settleRanksEarned,
   unitProductionCost,
+  tileOwnerCityId,
+  tileOwnerPlayerId,
 } from './cities';
 import { blocksLineOfSight, hasLineOfSight } from './los';
 import {
@@ -358,6 +360,7 @@ import {
   payWindfallGrants,
   windfallPayout,
   windfallPayoutIsEmpty,
+  cardBorderWound,
 } from './statecraft/evaluator';
 import { recordScalingOccasion, settleCultureWindfall } from './statecraft/draft';
 import {
@@ -1371,7 +1374,8 @@ export function generalAuraLines(state: GameState, unit: Unit): CombatStrengthLi
   if (!isCombatant(unitDef(unit.type))) return [];
   const here = getTileAt(state.map, unit.col, unit.row);
   if (!here) return [];
-  const range = RULES.greatPeople.generalAuraRange;
+  // The Marshals of the Empire's reach is one hex longer.
+  const range = RULES.greatPeople.generalAuraRange + cardAmplifierFlat(state, unit.ownerId, 'generalAuraRange');
   const eye = tileHex(here);
   for (const other of state.units) {
     if (other.ownerId !== unit.ownerId) continue;
@@ -3473,7 +3477,11 @@ function payBattleRiders(
   // (`TallyOccasion`'s `unitKilled`).
   if (occasion === 'kill') recordScalingOccasion(state, playerId, 'unitKilled');
   if (occasion === 'death') recordScalingOccasion(state, playerId, 'unitLost');
-  const payout = windfallPayout(state, playerId, occasion, 0, 0, facts);
+  // The unit that struck a killing blow is in hand here, so this is where the
+  // payout learns whether it was bought (The Condottieri).
+  const told: WindfallOccasionFacts =
+    occasion === 'kill' && healed?.bought === true ? { ...facts, actorBought: true } : facts;
+  const payout = windfallPayout(state, playerId, occasion, 0, 0, told);
   if (payout.heal > 0 && healed) {
     // Capped at the **piece's** maximum, like every other heal in the game
     // (`unitMaxHp`): a bloodied victory patches a column up, it does not make it
@@ -4182,6 +4190,11 @@ export interface WallShotReport {
   damage: number;
   /** True when the shot killed the unit. */
   killed: boolean;
+  /**
+   * True for the damage an enemy takes inside the borders (The Pré Carré), which
+   * is no shot. `cityId` is then the town that owns the hex.
+   */
+  border?: true;
 }
 
 /**
@@ -4238,24 +4251,84 @@ export function runWallGuns(state: GameState, report?: { wallShots: WallShotRepo
       if (!isBarbarian(state, unit.ownerId)) wakeInTrench(unit);
       continue;
     }
-    removeUnit(state, unit.id);
+    killWithoutAttacker(state, unit, tile, city.ownerId);
     anyKilled = true;
-    tallyFall(state, city.ownerId, unit.ownerId);
-    recordWarLoss(state, unit.ownerId, city.ownerId, 'unit');
-    payBattleRiders(state, unit.ownerId, 'death', tile, {
-      actor: unit.type,
-      rank: rankOf(unit) ?? undefined,
-      unitCost: unit.freeUpkeep ? 0 : unitProductionCost(state, unit.ownerId, unit.type),
-      strength: fallenStrength(unit),
-      defending: true,
+  }
+  if (anyKilled) updateElimination(state);
+}
+
+/**
+ * **A unit killed by an empire and by no unit of it**: a shot from a wall (The
+ * Wall Guns) or the borders (The Pré Carré). The piece leaves the board, the
+ * kill is counted, and both sides' cards are paid. The caller asks
+ * `updateElimination` after its last kill.
+ */
+function killWithoutAttacker(state: GameState, unit: Unit, tile: Tile, killerId: number): void {
+  removeUnit(state, unit.id);
+  tallyFall(state, killerId, unit.ownerId);
+  recordWarLoss(state, unit.ownerId, killerId, 'unit');
+  payBattleRiders(state, unit.ownerId, 'death', tile, {
+    actor: unit.type,
+    rank: rankOf(unit) ?? undefined,
+    unitCost: unit.freeUpkeep ? 0 : unitProductionCost(state, unit.ownerId, unit.type),
+    strength: fallenStrength(unit),
+    defending: true,
+  });
+  // No `actor`: no unit struck the blow, so a card that names a unit pays nothing.
+  payBattleRiders(state, killerId, 'kill', tile, {
+    vsBarbarians: isBarbarian(state, unit.ownerId),
+    rivalId: unit.ownerId,
+    strength: fallenStrength(unit),
+    fallen: unit.type,
+  });
+}
+
+/**
+ * **Each enemy unit inside the borders of an empire with the rule takes damage**
+ * (`bordersWound`, The Pré Carré). It runs after the walls shoot and before
+ * anything heals.
+ *
+ * An enemy is a barbarian or a unit of an empire at war with the hex's owner.
+ * Civilians are included: the card says units. The damage is the row's figure,
+ * with no roll and no defence, so it reads no randomness. A kill pays as a kill
+ * by a wall does. The list of units is copied first, because a kill or a card it
+ * pays can change `state.units`; a unit that is gone by its turn is left out.
+ */
+export function runBorderWounds(state: GameState, report?: { wallShots: WallShotReport[] }): void {
+  const wounds = new Map<number, number>();
+  for (const player of realPlayers(state)) {
+    const wound = cardBorderWound(state, player.id);
+    if (wound !== null) wounds.set(player.id, wound.damage);
+  }
+  if (wounds.size === 0) return;
+  let anyKilled = false;
+  for (const unit of [...state.units]) {
+    if (!state.units.includes(unit)) continue;
+    const holder = tileOwnerPlayerId(state, unit.col, unit.row);
+    if (holder === null || holder === unit.ownerId) continue;
+    const harm = wounds.get(holder);
+    if (harm === undefined || !atWar(state, holder, unit.ownerId)) continue;
+    const tile = getTileAt(state.map, unit.col, unit.row);
+    if (!tile) continue;
+    const standing = unitHp(unit, unitHealthBonus(state, unit.ownerId));
+    const damage = Math.min(standing, harm);
+    unit.hp = standing - damage;
+    const killed = unit.hp <= 0;
+    report?.wallShots.push({
+      cityId: tileOwnerCityId(state, unit.col, unit.row) ?? -1,
+      ownerId: holder,
+      unitId: unit.id,
+      unitType: unit.type,
+      unitOwnerId: unit.ownerId,
+      col: unit.col,
+      row: unit.row,
+      damage,
+      killed,
+      border: true,
     });
-    // No `actor`: a town is not a unit, so a card that names a unit pays nothing.
-    payBattleRiders(state, city.ownerId, 'kill', tile, {
-      vsBarbarians: isBarbarian(state, unit.ownerId),
-      rivalId: unit.ownerId,
-      strength: fallenStrength(unit),
-      fallen: unit.type,
-    });
+    if (!killed) continue;
+    killWithoutAttacker(state, unit, tile, holder);
+    anyKilled = true;
   }
   if (anyKilled) updateElimination(state);
 }

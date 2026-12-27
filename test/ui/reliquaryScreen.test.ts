@@ -693,7 +693,7 @@ describe('the calls at the foot', () => {
 
   it('dispatches nothing itself — the screen names the verb, main makes the command', () => {
     const screen = source('reliquaryScreen.ts');
-    expect(screen).toContain('options.onCall?.(call.purchase)');
+    expect(screen).toContain('options.onCall?.(call.purchase, call.currency)');
     expect(screen).not.toContain('dispatch(');
     const main = source('main.ts');
     const site = main.indexOf("type: 'purchaseGreatPersonOffer'");

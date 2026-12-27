@@ -87,7 +87,8 @@ import {
 } from '../sim/cities';
 import { explainEmpireIncomeShares } from '../sim/yields/empire';
 import { foldCity } from '../sim/yields/town';
-import { anyCardDef, cardSurplusCarrier, describeCard, liveEffects, spendableGold } from '../sim/statecraft';
+import { routePrice } from '../sim/purchase';
+import { anyCardDef, cardSurplusCarrier, describeCard, faithPaysForGold, liveEffects, spendableGold } from '../sim/statecraft';
 import type { CardId } from '../sim/statecraftData';
 import { hasMetSeat } from '../sim/diplomacy';
 import { getTileAt, offsetToAxial, tileIndex, wrappedDistance } from '../sim/map';
@@ -548,6 +549,11 @@ export interface TradeContext {
    * refuses a hire the reducer would take (Letters of Credit, batch T6).
    */
   spendable: number;
+  /**
+   * The faith price of a hire and the faith to pay it with, when faith may pay
+   * (The Commendams). `null` for every other seat, and then no choice is drawn.
+   */
+  faith: { price: number; spendable: number } | null;
   /** The running routes, their paths, and the roads they will lay. */
   network: RouteNetwork;
   /** Ids of this seat's towns that a running route is connecting (`RouteNetwork.connecting`). */
@@ -577,6 +583,9 @@ export function tradeContext(state: GameState, seat: number): TradeContext {
     rows,
     gold: playerById(state, seat)?.gold ?? 0,
     spendable: spendableGold(state, seat),
+    faith: faithPaysForGold(state, seat)
+      ? { price: routePrice(state, seat, undefined, 'faith'), spendable: playerById(state, seat)?.faithPool ?? 0 }
+      : null,
     network,
     connecting: new Set(network.connecting),
     centres: new Set(state.cities.map((city) => tileIndex(state.map, city.col, city.row))),
@@ -1047,10 +1056,23 @@ export function buyCommandFor(
   ctx: TradeContext,
   row: RouteReadingRow,
   mode: RouteMode,
-): { fromCityId: number; toCityId: number; mode: RouteMode } | null {
+  bank: RouteBank = 'gold',
+): { fromCityId: number; toCityId: number; mode: RouteMode; currency?: 'faith' } | null {
   if (!row.modes.includes(mode)) return null;
+  if (bank === 'faith') {
+    if (ctx.faith === null || ctx.faith.spendable < ctx.faith.price) return null;
+    return { fromCityId: row.from.id, toCityId: row.to.id, mode, currency: 'faith' };
+  }
   if (ctx.spendable < ctx.reading.price) return null;
   return { fromCityId: row.from.id, toCityId: row.to.id, mode };
+}
+
+/** What a hire is paid with. Gold, unless a card lets faith pay and the player chose it. */
+export type RouteBank = 'gold' | 'faith';
+
+/** The price of a hire in one bank. */
+export function hirePrice(ctx: TradeContext, bank: RouteBank): number {
+  return bank === 'faith' && ctx.faith !== null ? ctx.faith.price : ctx.reading.price;
 }
 
 /**
@@ -1062,12 +1084,13 @@ export function buyCommandFor(
  */
 type SendCommand =
   | { kind: 'send'; unitId: number; fromCityId: number; toCityId: number; mode: RouteMode }
-  | { kind: 'hire'; fromCityId: number; toCityId: number; mode: RouteMode };
+  | { kind: 'hire'; fromCityId: number; toCityId: number; mode: RouteMode; currency?: 'faith' };
 
 export function sendCommandFor(
   ctx: TradeContext,
   row: RouteReadingRow,
   mode: RouteMode,
+  bank: RouteBank = 'gold',
 ): SendCommand | null {
   if (!row.modes.includes(mode)) return null;
   // The first idle caravan, in id order, so two clients send the same one.
@@ -1075,7 +1098,7 @@ export function sendCommandFor(
   if (cart !== undefined) {
     return { kind: 'send', unitId: cart, fromCityId: row.from.id, toCityId: row.to.id, mode };
   }
-  const hire = buyCommandFor(ctx, row, mode);
+  const hire = buyCommandFor(ctx, row, mode, bank);
   return hire === null ? null : { kind: 'hire', ...hire };
 }
 
@@ -1083,10 +1106,10 @@ export function sendCommandFor(
  * The Send button's two lines. **The price of a hire is on the button and
  * nowhere else** (the user, 2026-11-26: "it should show on the button").
  */
-export function sendWords(ctx: TradeContext): { verb: string; small: string } {
+export function sendWords(ctx: TradeContext, bank: RouteBank = 'gold'): { verb: string; small: string } {
   if (!ctx.slotFree) return { verb: 'Send', small: 'no route free' };
   if (ctx.idleCarts.length > 0) return { verb: 'Send', small: 'the idle caravan' };
-  return { verb: 'Hire and send', small: `${figure(ctx.reading.price)} gold` };
+  return { verb: 'Hire and send', small: `${figure(hirePrice(ctx, bank))} ${bank}` };
 }
 
 /** What a mode is called. */
@@ -1446,7 +1469,7 @@ interface TradeScreenOptions {
   getState: () => GameState;
   getPlayerId: () => number;
   /** Hires and sends a route in one command (`buyRoute`). The screen never changes state itself. */
-  buyRoute: (fromCityId: number, toCityId: number, mode: RouteMode) => void;
+  buyRoute: (fromCityId: number, toCityId: number, mode: RouteMode, currency?: 'faith') => void;
   /** Sends a caravan this seat already owns (`startRoute`, R4). */
   startRoute: (unitId: number, fromCityId: number, toCityId: number, mode: RouteMode) => void;
   /** Ends a route now and frees the slot. The caravan stands idle. */
@@ -1535,6 +1558,10 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
   let shownList: string | null = null;
   /** True while the chosen route is the one the screen picked for an idle caravan, not the player. */
   let picked = false;
+  /** What the player last chose to pay a hire with. Read through `bankOf`. */
+  let payWith: RouteBank = 'gold';
+  /** The bank of the next hire: the choice, while the seat still has one. */
+  const bankOf = (ctx: TradeContext): RouteBank => (ctx.faith === null ? 'gold' : payWith);
   /** The chart's last framing (`chartFocus`): the chart moves only when this changes. */
   let framedKey: string | null = null;
   // Preserve a player's pan and zoom across a run of route previews.
@@ -1648,13 +1675,13 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     if (!ctx || chosen === null || !ctx.slotFree) return;
     const row = rowBetween(ctx, chosen.from, chosen.to);
     if (row === undefined) return;
-    const command = sendCommandFor(ctx, row, chosen.mode);
+    const command = sendCommandFor(ctx, row, chosen.mode, bankOf(ctx));
     if (command === null) return;
     const before = countRunningRoutes(ctx.state, ctx.seat);
     if (command.kind === 'send') {
       options.startRoute(command.unitId, command.fromCityId, command.toCityId, command.mode);
     } else {
-      options.buyRoute(command.fromCityId, command.toCityId, command.mode);
+      options.buyRoute(command.fromCityId, command.toCityId, command.mode, command.currency);
     }
     // The screen stays open (the user, 2026-11-18: "oftentimes i want to
     // purchase multiple"); the camera goes to the origin for when it closes.
@@ -1968,8 +1995,31 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     road.append(sentenceNode('cv-d-paves', roadSentence(ctx, row, chosen.mode)));
     card.append(road);
 
-    const command = sendCommandFor(ctx, row, chosen.mode);
-    const words = sendWords(ctx);
+    // The Commendams: a choice of gold or faith, each with its price. An idle
+    // caravan costs nothing, so there is nothing to choose then.
+    if (ctx.faith !== null && ctx.slotFree && ctx.idleCarts.length === 0) {
+      const seg = element('span', 'cv-seg cv-pay');
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', 'Pay with gold or with faith');
+      for (const bank of ['gold', 'faith'] as const) {
+        const node = button('');
+        setYieldText(node, `${figure(hirePrice(ctx, bank))}${YIELD_GLYPH[bank]}`);
+        node.setAttribute('aria-label', `Pay ${figure(hirePrice(ctx, bank))} ${bank}`);
+        node.setAttribute('aria-pressed', String(bank === bankOf(ctx)));
+        node.dataset.key = `pay:${bank}`;
+        node.addEventListener('click', () => {
+          payWith = bank;
+          draw();
+        });
+        seg.append(node);
+      }
+      const pay = element('p', 'cv-d-road');
+      pay.append(seg);
+      card.append(pay);
+    }
+
+    const command = sendCommandFor(ctx, row, chosen.mode, bankOf(ctx));
+    const words = sendWords(ctx, bankOf(ctx));
     const go = button('cv-send');
     go.dataset.key = 'send';
     go.append(element('span', 'cv-send-verb', words.verb), element('small', 'cv-send-small', words.small));
@@ -1984,7 +2034,7 @@ export function createTradeScreen(options: TradeScreenOptions): TradeScreen {
     const can = ctx.slotFree && command !== null;
     go.disabled = !can;
     if (!ctx.slotFree) go.title = NO_ROUTE_CAPACITY;
-    else if (command === null) go.title = `The hire costs ${figure(ctx.reading.price)} gold`;
+    else if (command === null) go.title = `The hire costs ${figure(hirePrice(ctx, bankOf(ctx)))} ${bankOf(ctx)}`;
     else
       go.title =
         command.kind === 'send'

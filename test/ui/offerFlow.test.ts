@@ -396,7 +396,9 @@ describe('the pass beside its twin', () => {
     // The user, 2026-12-23: "Pass can be removed". Reform is the other answer.
     const offer = offerSource('showStatecraftOffer');
     const doctrine = offer.indexOf('if (sc.pendingDoctrine !== undefined)');
-    expect(offer.slice(0, doctrine)).not.toContain('pass:');
+    // The one exception is a hand that already gave a card (The Estates General).
+    expect(offer.slice(0, doctrine)).toContain('...(offer.picksLeft === undefined ? {} : {');
+    expect(offer.slice(0, doctrine).match(/pass: \{/g)).toHaveLength(1);
     expect(offer.slice(doctrine)).toContain("label: 'Pass'");
     expect(MAIN).not.toContain('skipOrderOffer');
   });

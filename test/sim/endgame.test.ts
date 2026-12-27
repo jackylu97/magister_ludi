@@ -424,11 +424,11 @@ describe('the three alchemy buildings pay what their rows say', () => {
 // --- a bead from a building --------------------------------------------------
 
 describe('a bead-paying build pays through the beads system', () => {
-  it('is two rows since the age V build: one bought and one built', () => {
+  it('is three rows: one bought, one built, and a wonder of The House of Salomon', () => {
     // The Navy Royal is bought. The Brazen Head (Automata) is built, and it pays
     // its bead through the same grant. The three bead buildings of the age IV
     // build became the alchemy buildings above, which pay no bead.
-    expect(BEAD_PAYERS).toEqual(['theNavyRoyal', 'theBrazenHead']);
+    expect([...BEAD_PAYERS].sort()).toEqual(['theAthanorOfPrague', 'theBrazenHead', 'theNavyRoyal']);
     expect(buildingDef('theNavyRoyal').purchaseOnly).toBe(true);
     expect(buildingDef('theBrazenHead').purchaseOnly).toBeUndefined();
   });

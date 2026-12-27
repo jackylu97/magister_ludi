@@ -5378,7 +5378,7 @@ function readBankSpend(
     if (route !== undefined) {
       const refusal =
         routeStartable(state, player.id, route.fromCityId, route.toCityId, route.mode) ??
-        purchaseError(state, player.id, route.fromCityId, { kind: 'route' }, 'gold');
+        purchaseError(state, player.id, route.fromCityId, { kind: 'route' }, best.want.currency);
       if (refusal !== null) {
         best.candidate.rejected = refusal;
         continue;
@@ -5565,10 +5565,11 @@ function routeDecision(
       fromCityId: route.fromCityId,
       toCityId: route.toCityId,
       mode: route.mode,
+      ...(best.currency === 'faith' ? { currency: 'faith' as const } : {}),
     },
     subject: from.name,
     summary:
-      `Hires a caravan for ${from.name} → ${to.name} by ${route.mode} at ${best.price} gold — ` +
+      `Hires a caravan for ${from.name} → ${to.name} by ${route.mode} at ${best.price} ${best.currency} — ` +
       `${round1(worthPerCoin(best))} a coin, ` +
       (bar === null
         ? 'and this empire has nothing it would rather hold for.'

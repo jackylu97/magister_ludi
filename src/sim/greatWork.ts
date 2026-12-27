@@ -8,7 +8,7 @@ import { purchaseDiscountLines, type PurchaseModifier } from './purchaseDiscount
 import { recordScalingOccasion } from './statecraft/draft';
 /** Great Work funding and choices. Commands validate before calling these writers. */
 import { type City, type GameState, type Player, type QueueItem, buyWithGold, buyWithFaith, capitalCityOf, cityById, playerById, realPlayers } from './state';
-import { type CityYields, bestMeleeFor, bestOfClassFor, spawnTileFor, payImmediateGrants } from './cities';
+import { type CityYields, bestMeleeFor, bestOfClassFor, refreshCityDerived, spawnTileFor, payImmediateGrants } from './cities';
 import type { Tile } from './map';
 import { awardBeadGrant, closeTheGreatWork } from './beads';
 import { projectDef } from './projectData';
@@ -78,7 +78,7 @@ export function explainGreatWorkContribution(
     } else {
       let percent = 0;
       let running = base;
-      for (const bonus of [...beadWorkBonus(state, city.ownerId), ...cardGreatWorkBonuses(state, city)]) {
+      for (const bonus of [...beadWorkBonus(state, city.ownerId), ...cardGreatWorkBonuses(state, city, undefined, selected)]) {
         percent += bonus.percent;
         const total = Math.max(0, Math.floor(base * (100 + percent) / 100));
         lines.push({ source: bonus.source, yield: selected, amount: 0, points: total - running });
@@ -225,9 +225,13 @@ export function projectionError(state: GameState, playerId: number, cityId: numb
 export function beginProjection(state: GameState, player: Player, cityId: number): void {
   const endsTurn = state.turn + GREAT_WORK.projectionTurns;
   workOf(player).projection = { cityId, startedTurn: state.turn, endsTurn };
-  endPactsOf(state, player.id);
+  const parted = endPactsOf(state, player.id);
   (state.greatWorkEvents ??= []).push({ kind: 'projectionBegun', playerId: player.id, turn: state.turn, cityId, endsTurn });
   bumpEconomy(state);
+  // An alliance paid both sides (The Concert of Europe among others), so every
+  // town of an empire that lost one is re-seated, as when a pact runs out.
+  const seats = new Set(parted.flatMap((pact) => [pact.a, pact.b]));
+  for (const city of state.cities) if (seats.has(city.ownerId)) refreshCityDerived(state, city);
 }
 
 /** An ownership change ends Projection immediately, including a change followed by recapture. */

@@ -21,8 +21,8 @@
  *      labelled line of its own, so the fold is the health the unit gains.
  *
  * `unitHealRefusal` explains why the resting lines do not apply. Healing rites
- * can still heal a unit that moved or attacked. They keep their existing range
- * and full-health cap.
+ * and a card's `always` heal (The Commissariat) can still heal a unit that moved,
+ * attacked or stands abroad under `noHealAbroad`. Both keep the full-health cap.
  *
  * The siege reading uses the same field as city healing. Its memo expires on
  * every command and phase, because moving an enemy can change the siege.
@@ -108,6 +108,9 @@ export function explainUnitHeal(state: GameState, unit: Unit): UnitHealLine[] {
     }
     lines.push(...explainCardUnitStat(state, unit, 'heal'), ...keepHealLines(state, unit));
   }
+  // The heal a card gives at any time (The Commissariat's `always` rows). Read
+  // outside the test above, so a unit that rested gets it once.
+  lines.push(...explainCardUnitStat(state, unit, 'heal', undefined, true));
   if (sources.length) {
     const here = tileHex(getTileAt(state.map, unit.col, unit.row)!);
     for (const source of sources) {

@@ -97,7 +97,7 @@ import type { TechId } from './techData';
 // the same breath — which is the documented exception to the cycle rule: nothing
 // is evaluated at load time, so neither module can come out empty.
 import type { CityYieldKey } from './resourceData';
-import type { CardEffect, CityScope, TileCondition, UnitFilter } from './statecraftData';
+import type { CardEffect, CityScope, OnDraftWindfall, TileCondition, UnitFilter } from './statecraftData';
 // Type-only for `TechId`'s reason: `unitData.ts` imports nothing from here.
 import type { UnitTypeId } from './unitData';
 // Type-only for the same reason, and one table over: `improvementData.ts` names
@@ -322,7 +322,13 @@ export type CompletionGrant =
    * an unanswered hand keeps the one it has and the report says the grant did not
    * land, because a second offer dealt on the first would destroy it.
    */
-  | { grant: 'faithRung' };
+  | { grant: 'faithRung' }
+  /**
+   * **A yield paid once** (The Gallery of Inventors), once for each thing
+   * `perCount` counts. An on-draft windfall in every respect: `onDraftPayout`
+   * composes it and `deliverWindfall` pays it, so no percentage changes it.
+   */
+  | OnDraftWindfall;
 
 export type BuildingId = keyof typeof buildingsJson.buildings;
 
@@ -827,6 +833,13 @@ export interface BuildingDef {
    * card is what arrives.
    */
   unlockedByCard?: boolean;
+  /**
+   * **A technology that a card's row needs as well as the card** (the three
+   * wonders of The House of Salomon). The row stands on no node, so no other
+   * empire sees it in the tree. It sets the row's column, its price and its
+   * age. Read in `isUnlocked` and `buildError` (`tech.ts`).
+   */
+  cardTech?: TechId;
   /**
    * Nothing in the tech tree opens this row and **a leader's deck does** — the
    * fourteen unique buildings of `data/leaders.json` (batch L2a).

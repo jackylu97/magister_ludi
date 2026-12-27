@@ -26,7 +26,6 @@
     },
     "theWaterBoards": {
       "name": "The Water Boards",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -1806,7 +1805,6 @@
     },
     "theAgeOfImprovement": {
       "name": "The Age of Improvement",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2028,7 +2026,6 @@
     },
     "theMotherCity": {
       "name": "The Mother City",
-      "small": true,
       "decks": [
         "expansionist"
       ],
@@ -2132,7 +2129,7 @@
       ],
       "band": 4,
       "line": "none",
-      "rarity": "uncommon",
+      "rarity": "common",
       "type": "economic",
       "flavor": "Every road in the empire leads to the great work.",
       "text": "+3% to Great Work points sent by your towns per connected town (at most +45%).",
@@ -2156,7 +2153,7 @@
       ],
       "band": 4,
       "line": "none",
-      "rarity": "rare",
+      "rarity": "uncommon",
       "type": "economic",
       "flavor": "A tower, a well and a wall, and the valley around them answers to all three.",
       "text": "Workers may build one Keep in each town. A Keep gains the yields of every tile around it.",
@@ -2775,7 +2772,8 @@
             "test": "improved"
           }
         }
-      ]
+      ],
+      "retired": true
     },
     "theHydraulicEmpire": {
       "name": "The Hydraulic Empire",
@@ -2842,31 +2840,18 @@
       "band": 4,
       "line": "none",
       "flavor": "Terraces climb where the map says nothing can grow.",
-      "text": "Your towns may work mountains. Mountains gain +4 production, and each gives +1 production to the hexes beside it.",
+      "text": "Your towns may work mountains. Each mountain pays the yields of a manufactory.",
       "effects": [
         {
           "kind": "rule",
           "rule": "workMountains"
         },
         {
-          "kind": "pays",
-          "where": "hex",
-          "production": 4,
-          "on": {
-            "test": "terrain",
-            "terrain": "mountain"
-          }
-        },
-        {
-          "kind": "pays",
-          "where": "hex",
-          "production": 1,
-          "perAdjacentMountain": true,
-          "on": {
-            "test": "adjacentMountain"
-          }
+          "kind": "rule",
+          "rule": "mountainsAreManufactories"
         }
-      ]
+      ],
+      "note": "Only mountains in your borders count. Your other cards count each of them as a manufactory."
     },
     "theMandarinate": {
       "name": "The Mandarinate",
@@ -2875,28 +2860,21 @@
       ],
       "band": 4,
       "line": "none",
-      "flavor": "A quiet province leaves the examiner time to read.",
-      "text": "Each point of spare authority gives +1% science and culture.",
+      "flavor": "The examination took three days, and the desk took thirty years.",
+      "text": "You have one more Wildcard chair for each town of 25 or more citizens.",
       "effects": [
         {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "count": "authoritySurplus",
-          "to": "science",
-          "percent": 1,
-          "stage": "empire"
-        },
-        {
-          "kind": "pays",
-          "where": "empire",
-          "basis": "count",
-          "count": "authoritySurplus",
-          "to": "culture",
-          "percent": 1,
-          "stage": "empire"
+          "kind": "slotRider",
+          "slot": "wildcard",
+          "count": "citiesAdmitted",
+          "admits": {
+            "test": "populationAtLeast",
+            "value": 25
+          },
+          "extra": 1
         }
-      ]
+      ],
+      "note": "If a town falls below 25 citizens, its chair closes and the card in it returns to your collection."
     },
     "theInwardRoads": {
       "name": "The Inward Roads",
@@ -2906,25 +2884,26 @@
       "band": 4,
       "line": "none",
       "flavor": "The king's runners carry everything on these roads except a merchant.",
-      "text": "Connected towns gain +20% science and culture.",
+      "text": "When your capital finishes a building, every connected town of 9 or fewer citizens gains that building.",
       "effects": [
         {
-          "kind": "percentYields",
-          "yield": "science",
-          "percent": 20,
+          "kind": "rule",
+          "rule": "capitalSharesBuildings",
           "scope": {
-            "test": "connected"
-          }
-        },
-        {
-          "kind": "percentYields",
-          "yield": "culture",
-          "percent": 20,
-          "scope": {
-            "test": "connected"
+            "test": "all",
+            "of": [
+              {
+                "test": "connected"
+              },
+              {
+                "test": "populationAtMost",
+                "value": 9
+              }
+            ]
           }
         }
-      ]
+      ],
+      "note": "A building you buy in the capital counts. Wonders, empire buildings and the Great Work are not shared. A town must have the ground or the religion that the building needs, and it pays no reward for finishing it."
     }
   }
 }

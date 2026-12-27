@@ -284,7 +284,9 @@ describe('the seams of the card-drafted moment', () => {
     const raise = /export function payImmediateGrants\([\s\S]*?\n\}/.exec(cities)?.[0] ?? '';
     expect(raise).toContain('settleCardTaken(state, player, addToCollection(player, drawn))');
     expect(cities.split('settleCardTaken(')).toHaveLength(3);
-    expect(filesWith('settleCardTaken(')).toEqual(['cities.ts', 'commands.ts']);
+    // The third caller is the card of a captured town's former owner (The
+    // Devshirme), paid by `payWindfallGrants` with no price.
+    expect(filesWith('settleCardTaken(')).toEqual(['cities.ts', 'commands.ts', 'statecraft/evaluator.ts']);
     // In draft.ts the only call is the definition itself.
     const draft = code(SIM['../../../src/sim/statecraft/draft.ts']!);
     expect(draft.split('payCardDrafted(')).toHaveLength(2);

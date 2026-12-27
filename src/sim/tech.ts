@@ -414,6 +414,7 @@ import {
   settleProductionWindfall,
   turnsToFill,
   type CityYields,
+  stampProjectEffect,
 } from './cities';
 import {
   foldCity,
@@ -466,7 +467,7 @@ import type { CityScope, FirstKind } from './statecraftData';
 // Value imports from two runtime leaves (the JSON tables and their readers):
 // the charter gate asks the card rows which technologies a charter opens, and
 // the ability fold asks the rite table which ability a chartered rite is.
-import { isOrderId } from './statecraftData';
+import { DOCTRINE_IDS, doctrineDef, isOrderId } from './statecraftData';
 import { riteAbility } from './religionData';
 import {
   cardHoldingRule,
@@ -482,6 +483,7 @@ import {
   payWindfallGrants,
   spendableGold,
   windfallPayout,
+  townsUnderRule,
 } from './statecraft/evaluator';
 import {
   cityScopeWords,
@@ -492,7 +494,7 @@ import {
   stripRefs,
 } from './statecraft/describers';
 import { recordScalingOccasion, settleCultureWindfall } from './statecraft/draft';
-import { cardBehaviorRule } from './statecraft/evaluator';
+import { cardBehaviorRule, faithPaysForGold } from './statecraft/evaluator';
 // Scientific batch S9, from the evaluator for the same reason: the piece's
 // own rules on an upgrade (The Field Refits, The Model Army), and the figures
 // of the Opus and prototype rules.
@@ -509,7 +511,7 @@ import {
 // holds anything at all.
 import { techCountsFor, windfallPayoutIsEmpty } from './statecraft/evaluator';
 // Batch DT8, for the same reason: The Court of Rudolf II's lines on a price.
-import { cardTechPriceLines } from './statecraft/evaluator';
+import { alliancePayTimes, cardPartnerScience, cardTechPriceLines } from './statecraft/evaluator';
 import {
   type City,
   type GameState,
@@ -519,6 +521,7 @@ import {
   aimResearchAt,
   bankTowardTech,
   bankedTowardTech,
+  buyWithFaith,
   buyWithGold,
   cityById,
   cityReligion,
@@ -774,7 +777,11 @@ function unlockedFor(
     if (gatingTech(kind, id) === null) return false;
   }
   if (kind === 'building' && isBuildingId(id) && buildingDef(id).unlockedByCard === true) {
-    if (cardUnlocksBuilding(state, playerId, id, city)) return true;
+    // A row that needs a technology as well (`BuildingDef.cardTech`) waits for it.
+    if (cardUnlocksBuilding(state, playerId, id, city)) {
+      const needs = buildingDef(id).cardTech;
+      return needs === undefined || hasTech(state, playerId, needs);
+    }
     // **A card stands in front of the tree's gate, never in place of it**
     // (2026-09-04): should a row ever be named by a node *and* handed over by a
     // card, the card is a way in **early** and the node still opens it in its
@@ -1405,6 +1412,13 @@ export function buildError(
       buildingDef(id).unlockedByCard === true &&
       gate === null
     ) {
+      const needs = buildingDef(id).cardTech;
+      if (needs !== undefined && cardUnlocksBuilding(state, playerId, id, city)) {
+        return `${itemName(kind, id)} needs ${techDef(needs).name}`;
+      }
+      const opener = DOCTRINE_IDS.find((card) =>
+        doctrineDef(card).effects.some((effect) => effect.kind === 'unlocksBuilding' && effect.building === id));
+      if (opener !== undefined) return `${itemName(kind, id)} needs the Doctrine ${doctrineDef(opener).name}`;
       return `${itemName(kind, id)} needs the Order that opens it in one of your slots`;
     }
     // **A row a figure opens says so too** (batch L2a; L6a's words), and this one
@@ -2246,14 +2260,26 @@ export function explainTechCost(state: GameState, player: Player, tech: TechId):
     lines.push({ source: `${card.source} ${label}%`, amount: total - running });
     running = total;
   }
-  // **The learning alliance**: more science toward a technology the ally knows.
+  // **More science toward a technology another empire knows**: the learning
+  // alliance, and The Foreign Correspondents for an empire this one trades with.
   // The pool is one figure for every technology, so the extra science is counted
-  // here, as less science still to pay.
+  // here, as less science still to pay. The percentages are added before the one
+  // division, and each line shows what its own percentage takes off.
+  const helps = cardPartnerScience(state, player.id, tech);
   const ally = allyBy(state, player.id, 'learning');
   if (ally !== undefined && playerById(state, ally)?.techsResearched.includes(tech) === true) {
-    const percent = RULES.pacts.learningSciencePercent;
-    const total = Math.max(1, Math.ceil((running * 100) / (100 + percent)));
-    lines.push({ source: `Learning alliance: +${percent}% science`, amount: total - running });
+    helps.unshift({
+      source: 'Learning alliance',
+      percent: RULES.pacts.learningSciencePercent * alliancePayTimes(state, player.id),
+    });
+  }
+  const unhelped = running;
+  let science = 0;
+  for (const help of helps) {
+    science += help.percent;
+    const total = Math.max(1, Math.ceil((unhelped * 100) / (100 + science)));
+    lines.push({ source: `${help.source}: +${help.percent}% science`, amount: total - running });
+    running = total;
   }
   return lines;
 }
@@ -2458,6 +2484,12 @@ export function settleResearch(state: GameState, player: Player): ResearchComple
     }
     settleCultureWindfall(state, player);
   }
+  // **The Court of Rudolf II** (`techStartsSymposium`): a Symposium's effect in
+  // each town the rule reaches. Last, so the towns are read as the technology
+  // and its riders left them. Entry 41 of `refreshCityDerived`'s register.
+  const celebrating = townsUnderRule(state, player.id, 'techStartsSymposium');
+  for (const town of celebrating) stampProjectEffect(state, town, 'symposium');
+  for (const town of celebrating) refreshCityDerived(state, town);
   return { player, techId: plan.techId, name: techDef(plan.techId).name, cost: plan.cost };
 }
 
@@ -2564,19 +2596,27 @@ export function explainResearchPurchase(
  * Trapezitai's credit lets the treasury go below zero here as it does at a
  * town's counter.
  */
-export function researchPurchaseError(state: GameState, playerId: number): string | null {
+export function researchPurchaseError(
+  state: GameState,
+  playerId: number,
+  /** Faith pays the same figure under The Commendams. */
+  currency: 'gold' | 'faith' = 'gold',
+): string | null {
   const player = playerById(state, playerId);
   if (!player) return `No player with id ${String(playerId)}`;
   if (cardHoldingRule(state, playerId, 'goldBuysResearch') === null) {
     return `${player.name} holds no card that lets gold buy research`;
   }
+  if (currency !== 'gold' && !(currency === 'faith' && faithPaysForGold(state, playerId, 'goldBuysResearch'))) {
+    return `Research is bought with gold, not ${String(currency)}`;
+  }
   const price = explainResearchPurchase(state, player);
   if (price === null) return `${player.name} is not researching anything`;
   const name = techDef(price.techId).name;
   if (price.science <= 0) return `${name} needs no more science`;
-  const purse = spendableGold(state, playerId);
+  const purse = currency === 'faith' ? Math.floor(player.faithPool) : spendableGold(state, playerId);
   if (purse < price.gold) {
-    return `Finishing ${name} costs ${price.gold} gold, and ${player.name} can spend ${Math.max(0, purse)}`;
+    return `Finishing ${name} costs ${price.gold} ${currency}, and ${player.name} can spend ${Math.max(0, purse)}`;
   }
   return null;
 }
@@ -2593,11 +2633,16 @@ export function researchPurchaseError(state: GameState, playerId: number): strin
  * on science and culture does not count it. Returns the technologies that
  * landed.
  */
-export function buyResearchAt(state: GameState, player: Player): ResearchCompletion[] {
+export function buyResearchAt(
+  state: GameState,
+  player: Player,
+  currency: 'gold' | 'faith' = 'gold',
+): ResearchCompletion[] {
   const price = explainResearchPurchase(state, player);
   if (price === null || price.science <= 0) return [];
-  buyWithGold(state, player, price.gold);
-  payOccasionRiders(state, player, 'purchase', undefined, { gold: price.gold });
+  if (currency === 'faith') buyWithFaith(state, player, price.gold);
+  else buyWithGold(state, player, price.gold);
+  payOccasionRiders(state, player, 'purchase', undefined, currency === 'faith' ? { faith: price.gold } : { gold: price.gold });
   // The riders may have paid science and settled the node already.
   if (player.researching !== price.techId) return [];
   const cost = foldTechCost(explainTechCost(state, player, price.techId));
@@ -3177,7 +3222,7 @@ export function researchSince(
 }
 
 /** Read irregular plurals from the roster before applying the common suffixes. */
-function pluralUnitName(type: UnitTypeId, count: number): string {
+export function pluralUnitName(type: UnitTypeId, count: number): string {
   const { name, plural } = unitDef(type);
   if (count === 1) return name;
   if (plural) return plural;

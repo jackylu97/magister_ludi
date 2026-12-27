@@ -56,6 +56,7 @@ import {
   cardProduction,
   cardYieldConversions,
   unitMatches,
+  cardExcommunicationOn,
 } from '../statecraft/evaluator';
 import { type City, type GameState, type QueueItem, capitalCityOf, playerById } from '../state';
 import { TILE_YIELD_KEYS, type TileYield, emptyTileYield, readTileYield } from '../terrainData';
@@ -1080,6 +1081,20 @@ export function cityYieldPercents(
       percent: line.percent,
       stage: line.stage,
       card: line.card,
+    });
+  }
+  // The Excommunications: a rival at war with this empire, whose religion the
+  // town follows. At the empire stage, because the card halves what the town
+  // makes: beside the town's own percentages, a -50% would only cancel some of
+  // them.
+  const excommunicated = cardExcommunicationOn(state, city);
+  if (excommunicated !== null && excommunicated.percent !== 0) {
+    list.push({
+      source: excommunicated.source,
+      yield: 'production',
+      percent: excommunicated.percent,
+      stage: 'empire',
+      card: excommunicated.card,
     });
   }
   // And the arrears, at the foot — see `empirePercents`, which is where the two

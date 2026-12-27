@@ -447,6 +447,8 @@ describe('docs/yields.md mirrors the sequence the sim runs', () => {
     'combatLine',
     'conditionRule',
     'effectAmplifier',
+    // It pays Great Work points, which are no yield of a town.
+    'greatWorkBonus',
     // A door, not a yield (batch B1): a card opening an ability a technology
     // opens. Read by `hasAbility` alone.
     'happiness',

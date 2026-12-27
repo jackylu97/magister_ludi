@@ -11,7 +11,7 @@
 import { yieldElement } from './yieldMark';
 import { allianceGain } from '../sim/alliancePay';
 import { seatName, seatPeople } from '../sim/leaderData';
-import { missionPay, missionsOf } from '../sim/missions';
+import { faithAllianceMultiple, missionPay, missionsOf } from '../sim/missions';
 import {
   ALLIANCE_NAME,
   ALLIANCE_TYPES,
@@ -142,14 +142,14 @@ function gainToday(state: GameState, seat: number, otherId: number, type: Allian
     case 'faith': {
       const paid = (by: number, to: number): string => {
         const total = { faith: 0, culture: 0 };
-        const now = allyBy(state, by, 'faith') === to ? RULES.pacts.faithMissionMultiple : 1;
+        const now = allyBy(state, by, 'faith') === to ? faithAllianceMultiple(state, by) : 1;
         for (const { city, mission } of missionsOf(state, by)) {
           if (city.ownerId !== to) continue;
           const pay = missionPay(state, city, mission);
           total.faith += pay.faith / now;
           total.culture += pay.culture / now;
         }
-        const more = RULES.pacts.faithMissionMultiple - 1;
+        const more = faithAllianceMultiple(state, by) - 1;
         return `+${total.faith * more}${YIELD_GLYPH.faith} +${total.culture * more}${YIELD_GLYPH.culture}`;
       };
       return both(paid(seat, otherId), paid(otherId, seat));

@@ -364,7 +364,8 @@ describe('the register of the places that record a loss', () => {
       'combat.ts#applyCombat',
       // A town taken by force.
       'combat.ts#captureCity',
-      'combat.ts#runWallGuns',
+      // A unit killed by a wall's gun or by a border that wounds (The Pré Carré).
+      'combat.ts#killWithoutAttacker',
     ]);
   });
 

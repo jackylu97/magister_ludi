@@ -276,7 +276,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Hanno the Navigator | Merchant | ◆ strong | The Fair in every city | Customs House (+4 gold) | +2 gold in every coastal city · founding a city grants +60 gold |  |
 | Fan Li | Merchant | ○ situational | The Fair in every city | Customs House (+4 gold) | You gain 17.65% buying power on buildings |  |
 | Harkhuf | Merchant | ○ situational | The Fair in every city | Customs House (+4 gold) | +2 gold per unique luxury |  |
-| Fu Hao | General | ◆ strong | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +3 combat strength inside your territory · +2 faith in every city with a unit standing in it |  |
+| Fu Hao | General | ◆ strong | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +3 combat strength inside your territory · +2 faith in every city with a garrison |  |
 | Sun Tzu | General | ◆ strong | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | military units: +1 sight · +4 combat strength against a wounded unit |  |
 | Hippocrates | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | +15% food surplus stored toward growth |  |
 | Anaximander | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | +1 science per foreign city you have sighted |  |
@@ -286,7 +286,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Hesiod | Artist | ◆ strong | The Festival in every city | Landmark (+4 culture) | +1 food and +1 culture in every city per public work standing there |  |
 | Aesop | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | when spent, gain 3 free rerolls · when spent, open 1 free Order draft |  |
 | Exekias | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +2 culture on every trade route you send |  |
-| Telesilla | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | every city: +5 city defence · +2 culture in every city with a unit standing in it |  |
+| Telesilla | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | every city: +5 city defence · +2 culture in every city with a garrison |  |
 | Thutmose the Sculptor | Artist | ◆ strong | The Festival in every city | Landmark (+4 culture) | +2 culture on every hex with a Quarry |  |
 | Artachaees | Engineer | ○ situational | 60 production × age and The Harvest Feast | Manufactory (+4 production) | all units: +1 movement while embarked · +1 production in every coastal city |  |
 | Ineni | Engineer | ○ situational | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +1 production on every hex with a Quarry |  |
@@ -335,7 +335,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Wang Xizhi | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +1 culture per building in your cities that supplies science |  |
 | Cai Yan | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +4 culture per great person called by another empire |  |
 | Julius Caesar | General | ● defining | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | capturing a city grants +200 gold · capturing a city grants +200 culture |  |
-| Zhuge Liang | General | ◆ strong | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +3 combat strength for units with a ranged attack · +2 food in every city with a unit standing in it |  |
+| Zhuge Liang | General | ◆ strong | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +3 combat strength for units with a ranged attack · +2 food in every city with a garrison |  |
 | Trưng Trắc | General | ○ situational | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +6 combat strength when defending against an empire with more cities than you |  |
 | Lü Buwei | Merchant | ◆ strong | The Fair in every city | Customs House (+4 gold) | +2 authority capacity · gain culture equal to 10% of your gold gained per turn |  |
 | Cai Lun | Engineer | ◆ strong | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +2 science in every city per Library there · +1 culture in every city per Library there |  |
@@ -391,7 +391,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Taqī al-Dīn | Engineer | ◆ strong | 60 production × age and The Harvest Feast | Manufactory (+4 production) | +3 science in every city with a Workshop |  |
 | Jakob Fugger | Merchant | ● defining | The Fair in every city | Customs House (+4 gold) | +20% gold in every city · -1 authority capacity per 3 cities you hold · You gain 11.11% buying power on all units and buildings |  |
 | Willem Beukelszoon | Merchant | ◆ strong | The Fair in every city | Customs House (+4 gold) | the works on every hex with a Fishing Boat pay +100% | proposed name (fold-in 2026-09-09) — yours to change |
-| Gracia Mendes Nasi | Merchant | ◆ strong | The Fair in every city | Customs House (+4 gold) | +3 authority capacity · +1 happiness per spare authority · +5 gold per spare authority |  |
+| Gracia Mendes Nasi | Merchant | ◆ strong | The Fair in every city | Customs House (+4 gold) | +3 authority capacity · +1 happiness per point of spare authority · +5 gold per point of spare authority |  |
 | Jacques Cœur | Merchant | ○ situational | The Fair in every city | Customs House (+4 gold) | +1 culture per 100 gold you have spent buying (at most +60 culture) |  |
 | Nzinga of Ndongo | General | ○ situational | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +5 combat strength when defending in forest · +5 combat strength when defending in jungle |  |
 | Yi Sun-sin | General | ○ situational | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +3 food in every coastal city · +3 combat strength for ships |  |
@@ -401,7 +401,7 @@ The 157 people below can appear in offers. Three retired rows remain in the data
 | Ferdowsi | Artist | ○ situational | The Festival in every city | Landmark (+4 culture) | +4 culture on every hex carrying a great person's work |  |
 | Michelangelo | Artist | ◆ strong | The Festival in every city | Landmark (+4 culture) | +3 culture on every hex with a Quarry · +15% production toward wonders |  |
 | Ibn al-Haytham | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | your Libraries pay +100%, counted after every other bonus on them |  |
-| Ibn Khaldun | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | +3 authority capacity · +2 science per spare authority |  |
+| Ibn Khaldun | Scholar | ◆ strong | The Symposium in every city | Academy (+4 science) | +3 authority capacity · +2 science per point of spare authority |  |
 | Brahmagupta | Scholar | ○ situational | The Symposium in every city | Academy (+4 science) | +1 gold in every city per building there that supplies science |  |
 | Belisarius | General | ◆ strong | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +4 combat strength when attacking cities · capturing a city grants a melee unit |  |
 | Gajah Mada | General | ● defining | Heal units within 2 hexes and give them +3 strength for 5 turns | Citadel (+3 production, +8 defence, claims nearby hexes) | +4 combat strength for military units · while you are at peace: -3 happiness |  |

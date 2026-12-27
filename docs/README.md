@@ -228,10 +228,11 @@ Reference: **`docs/yields.md`**, the sequence of record · code: `src/sim/yields
     town's own and the towns within that many hexes. The `townRangeReach`
     rule (Empire Without End) adds to every range, the `nearCapital` scope
     included (`townRangeReach`, `townsInRange` in `statecraft/evaluator.ts`).
-  - **A town counts twice** under The Municipal Charters (`townsCountTwice`,
-    `cardTownWeight`): the town counts, the town-count conditions, the
-    `townsHeld` commission figure, and per-town authority, happiness and
-    renown gains. A per-town cost is not doubled.
+  - **Small towns are paid more** under The Municipal Charters
+    (`cardYieldAmplifier` with `reads: 'townCards'`): in a town of 9 or fewer
+    real citizens, the flat yields that Orders, Doctrines and commission rewards
+    pay to a town are 50% larger. The extra is its own labelled line. Hexes,
+    routes, percentages, happiness, authority and strength do not grow.
   - **A citizen counts twice** under The Lustrum (`citizensCountTwice`,
     `cardTownSize`): the population counts and the population scopes. A scope
     with `trueSize` reads the real size.
@@ -1278,6 +1279,65 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   - An amplifier can raise a great general's aura (`generalAura`, read in
     `generalAuraLines`), and a hex row can take a share of everything the hex
     pays (`wholePercent`, the hex's last line; see `docs/yields.md`).
+    `generalAuraRange` makes the aura reach further.
+- **The rules of the Tier IV build** (groups 2 to 6, 2026-12-27):
+  - The scope `amongLargest` admits this many of the owner's towns, the largest
+    first by real citizens. An equal size goes to the older town.
+  - `metaRule` takes a `scope`. Two rows on one town do not add up; the larger
+    count applies (The Jubilee Year, The Ommegang).
+  - `beliefYieldsCountTwice` (The Holy See) reads the yield clauses of every
+    belief of the empire again (`yieldClausesOf`). Happiness, authority and
+    strength are not read again.
+  - The counts `mostHeldLuxuryCopies`, `projectsHeld` (off
+    `Player.projectsHeld`, saved) and `destinationCitizens` (on a route only).
+  - `partnerTechScience` (The Foreign Correspondents) and the learning alliance
+    add their percentages before `explainTechCost` divides once.
+  - `alliancesPayTwice` (The Grand Alliance) doubles what an alliance adds, so a
+    mission in a faith ally's town pays three times (`faithAllianceMultiple`).
+  - `alliesPatronBonuses` (The Concert of Europe) reads the stored patron of
+    each town, so two allies who both hold it do not loop.
+  - A `slotRider` can count towns (`count: 'citiesAdmitted'` with `admits`).
+  - `pressurePercent` and `missionOpenPercent` (The Apostolic Camera): the first
+    raises the sum of a religion's lines once, before the town resists, and does
+    not reach pressure pressed at once (`pressLump`).
+  - `techStartsSymposium` (The Court of Rudolf II) stamps a Symposium's effect in
+    `settleResearch`. The town has not held a project, so nothing else is paid.
+  - The grant `completeQueues` (The Registan) writes the towns to
+    `PlayerStatecraft.queueFinishes`. `settleFreshPayouts` finishes the items
+    after the command or phase, so no settlement runs inside another.
+  - `festivalsAndSymposiums` (The Academy of Secrets) makes `completeProject` pay
+    two projects. The second report is `ProjectCompletionReport.also`.
+  - `spendingCallsMerchants` (The Welser House) reads `Player.goldSpent` against
+    `Player.merchantLedger` (saved), in `payMerchantLedgers`.
+  - `capitalSharesBuildings` (The Inward Roads) raises the building with
+    `addBuilding`, so the towns pay no completion reward and the chain is one step.
+  - The grant `cardFromFormerOwner` (The Devshirme) draws from `state.rng` when
+    the payout is composed (`drawFormerOwnerCard`).
+  - A `periodic` can raise a unit in place of a yield (The Landsturm), and a grant
+    can raise `unitCount` units for each item it counts (The Guarantor Powers).
+  - A `heal` with `always` is read outside the test of rest (The Commissariat).
+  - `bordersWound` (The Pré Carré) runs after the wall guns (`runBorderWounds`)
+    and reports on `TurnReport.wallShots` with `border: true`.
+  - `bordersAreRoads` (The Grenzers) is `MoveProfile.ownGround`, read by
+    `pavedForMovement`, so every reader of `stepCost` sees the same road.
+  - `faithfulEnemiesSlow` (The Excommunications) is a line of
+    `cityYieldPercents` in the enemy's town, at the empire stage, so it halves
+    all that the town makes.
+  - `picksPerHand` (The Estates General) keeps the Order hand open:
+    `OrderOffer.picksLeft` (saved) counts the cards still to take. The price is
+    paid and raised once, a deck upgrade is refused after the first card, and
+    `passOrderHand` closes the hand.
+  - `faithBuysAsGold` (The Commendams) is read by `faithPaysForGold`. Units,
+    buildings, hexes and routes are open to faith at once. Wonders, projects,
+    research and great-person offers need the rule that sells them for gold.
+    `buyRoute`, `buyResearch` and `purchaseGreatPersonOffer` take an optional
+    `currency`; absent means gold.
+  - `BuildingDef.cardTech` is a technology that a card-opened building also
+    needs. It gives the row its age and cost column, and the tree does not list
+    the row (the three wonders of The House of Salomon).
+  - `logCardNews` records a card, buildings or units that a card gave
+    (`PlayerStatecraft.cardNews`, saved for two turns). `payoutNews.ts` says one
+    line for each to its owner: a toast and a line of the chronicle.
 - **Five small automatic rules** (Dominion batch D12):
   - **The sight gate.** The three resource tile tests (`hasResource`,
     `resourceKind`, `resource`) answer only for a resource the asking empire
@@ -1664,6 +1724,9 @@ Reference: **`docs/trade.md`** and **`docs/luxuries.md`**.
   - `capitalTakesBestLuxuryHexes` (The Casa de Contratación): the capital
     gains the yields of the best improved hex of each luxury
     (`capitalLuxuryHexLines`, a step-3 card line).
+  - `mountainsAreManufactories` (The High Towns): each mountain in the borders
+    pays a Manufactory's yields and counts as one for the owner's cards
+    (`GroundFacts.mountainWork`, `worksStandInFor`).
   - `luxuryHexesCopyBestNeighbour` (The Haciendas): an improved luxury hex adds
     the yields of the best hex beside it (`GroundFacts.haciendas`, read in the
     hex fold after the card lines).

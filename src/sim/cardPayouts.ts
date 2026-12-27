@@ -27,10 +27,13 @@
  * A leaf: types from the state modules, and `realPlayers` for the sweep.
  */
 
+import type { BuildingId } from './buildingData';
 import type { CityYields } from './cities';
 import type { CityYieldKey } from './resourceData';
 import { CITY_YIELD_KEYS } from './resourceData';
 import { type GameState, type Player, realPlayers } from './state';
+import type { OrderId } from './statecraftData';
+import type { UnitTypeId } from './unitData';
 
 /** What a one-time payout finished. */
 export type PayoutFinish =
@@ -58,6 +61,33 @@ export interface CardPayout {
   /** Paid, and its bucket not settled since. */
   fresh?: true;
   finished?: PayoutFinish;
+}
+
+/**
+ * **What a card gave once that is not a yield**: a card (The Devshirme),
+ * buildings in other towns (The Inward Roads) or units (The Landsturm,
+ * Commission: The Guarantor Powers). One entry for one event, however many towns
+ * it touched. The screen says each one to its owner alone. No rule reads it.
+ */
+export type CardGift =
+  | { kind: 'card'; order: OrderId }
+  | { kind: 'building'; building: BuildingId; townIds: number[] }
+  | { kind: 'units'; units: { type: UnitTypeId; count: number }[]; townIds: number[] };
+
+export interface CardNews {
+  /** From the same count as `CardPayout.seq`, so the screen keeps one place in both lists. */
+  seq: number;
+  turn: number;
+  card: string;
+  gift: CardGift;
+}
+
+/** Records one gift of a card, for the screen. */
+export function logCardNews(state: GameState, player: Player, card: string, gift: CardGift): void {
+  const sc = player.statecraft;
+  const seq = (sc.payoutSeq ?? 0) + 1;
+  sc.payoutSeq = seq;
+  (sc.cardNews ??= []).push({ seq, turn: state.turn, card, gift });
 }
 
 /** A tally row: a card and what it paid, voice by voice. */
@@ -138,6 +168,11 @@ export function settleCardPayouts(player: Player, key: CityYieldKey, townId: num
 export function pruneCardPayouts(state: GameState): void {
   for (const player of realPlayers(state)) {
     const sc = player.statecraft;
+    if (sc.cardNews !== undefined) {
+      const news = sc.cardNews.filter((record) => record.turn >= state.turn);
+      if (news.length === 0) delete sc.cardNews;
+      else sc.cardNews = news;
+    }
     if (sc.payouts === undefined) continue;
     const kept = sc.payouts.filter((record) => record.turn >= state.turn);
     for (const record of kept) delete record.fresh;

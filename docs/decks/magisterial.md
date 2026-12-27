@@ -27,7 +27,7 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
   - **(was …)** names the data row that a renamed card takes over.
 - **Type:** the last column says which chair the card fits: **Military**, **Economic**, **Civic** or **Wildcard** (`docs/plans/doctrines-governments-chairs.md`, section 4). Since batch MG1 the types are in the data. A Magisterial card fits only a chair of its own type or a Wildcard chair, except while The Mixed Constitution is seated: then every card you hold fits every chair (batch MG12). A card in a Wildcard chair still counts as its own type. The sync test checks this column for every row in the data, the shared table's included.
 - **Charters:** The Senate Charter opens the Assembly Hall when you draft it. It takes no chair.
-- **Doctrines:** 20 (six at Tier I, five at Tier II, five at Tier III and four at Tier IV), all dealt, after your comments of 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired The Bourgs and The Carroccio, and added The Joyous Entries and The Bâtiments du Roi in their place. A Doctrine is held for the whole game and takes no chair. Each tier's Doctrine table sits above its Orders, and the Build column names the theme that each is written for. `docs/plans/doctrines-build-triage.md` gives the batch that built each one. The reasons and pairs are in `docs/plans/magisterial-doctrines.md`.
+- **Doctrines:** 21 (six at Tier I, five at Tier II, five at Tier III and five at Tier IV), all dealt, after your comments of 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired The Bourgs and The Carroccio, and added The Joyous Entries and The Bâtiments du Roi in their place. The Tier IV build of 2026-12-27 (`docs/plans/tier-four-build-2026-12-27.md`) retired The Union of Lublin, The Kitabkhana and The Gobelins, and added The Peace of Westphalia, The Immortals, The Concert of Europe and The Estates General. A Doctrine is held for the whole game and takes no chair. Each tier's Doctrine table sits above its Orders, and the Build column names the theme that each is written for. `docs/plans/doctrines-build-triage.md` gives the batch that built each one. The reasons and pairs are in `docs/plans/magisterial-doctrines.md`.
 - **The old sheet** (61 cards, in the old format, last reviewed 2026-10-07) is in git history: `git show 7d4064dc:docs/decks/magisterial.md`.
 
 | Tier | Implemented | Modify | Add | All |
@@ -180,10 +180,11 @@ Tiers III and IV have no Military cards. Earlier tiers and the partner deck supp
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **The Union of Lublin** | council | You also gain the abilities of the other two governments of your tier. |
-| **The Kitabkhana** | patrons | Spending a great person grants 200 renown for each age you have reached. |
-| **The Gobelins** | landscape | +10% to Great Work points sent by your towns per hex carrying a great person's work in your borders (at most +50%). |
 | **The Escorial** | monuments | Completing a wonder gives you a free great-person draft. |
+| **The Peace of Westphalia** | the court | Your capital gains +2% to every yield for each envoy you have. |
+| **The Concert of Europe** | the court | You also gain the patron bonus of every independent town whose patron is your ally. |
+| **The Immortals** | great artists | The legacies of your great people count twice. |
+| **The Estates General** | the draft | Take two cards from each Order hand. |
 
 **Orders:**
 
@@ -192,7 +193,7 @@ Tiers III and IV have no Military cards. Earlier tiers and the partner deck supp
 | **The Privy Council** | rare | implemented | The cards in your Wildcard chairs pay their yields twice. | Wildcard |
 | **The Immortals** | rare | implemented | The legacies of your great people count twice. | Civic |
 | **The Last Commission** | rare | implemented | Spending a great person (at most once a turn, only while a city funds the Great Work) adds 150 Great Work points for each age you have reached. | Economic |
-| **The Processional Way** | rare | implemented | Hexes beside two or more great-person works give +10 culture and +10 science. | Civic |
+| **The Processional Way** | uncommon | implemented | Hexes beside two or more great-person works give +10 culture and +10 science. | Civic |
 | **The Pull of the Masters** | rare | implemented | Each turn, each great-person work takes one unworked hex beside it from a rival town. | Economic |
 | **Commission: The Ideal City** | rare | implemented | Goal: have one town hold two wonders and work two great-person works. Reward: that town's culture, science and production are doubled. | Wildcard |
 | **The Universal Library** | rare | implemented | +2% to Great Work points sent by your towns per Order you hold, seated or not (at most +40%). | Economic |

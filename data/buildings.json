@@ -1624,6 +1624,111 @@
         "perTurn": 2
       }
     },
+    "theAthanorOfPrague": {
+      "name": "The Athanor of Prague",
+      "category": "science",
+      "wonder": true,
+      "size": "wonder",
+      "unlockedByCard": true,
+      "cardTech": "education",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "onComplete": [
+        {
+          "grant": "bead",
+          "bead": "beadAthanorOfPrague"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "greatWorkBonus",
+          "percent": 100,
+          "from": "science",
+          "scope": {
+            "test": "hasBuilding",
+            "building": "theAthanorOfPrague"
+          }
+        }
+      ],
+      "renown": {
+        "family": "scholar",
+        "onComplete": 10,
+        "perTurn": 2
+      },
+      "note": "Only points this city makes from science count twice. Points you buy with gold or faith do not."
+    },
+    "theGalleryOfInventors": {
+      "name": "The Gallery of Inventors",
+      "category": "culture",
+      "wonder": true,
+      "size": "wonder",
+      "unlockedByCard": true,
+      "cardTech": "education",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "onComplete": [
+        {
+          "grant": "windfall",
+          "yield": "culture",
+          "amount": 300,
+          "perCount": {
+            "count": "greatPeopleGained",
+            "family": "scholar"
+          }
+        }
+      ],
+      "renown": {
+        "family": "scholar",
+        "onComplete": 10,
+        "perTurn": 2
+      }
+    },
+    "theDeepCaves": {
+      "name": "The Deep Caves",
+      "category": "gold",
+      "wonder": true,
+      "size": "wonder",
+      "unlockedByCard": true,
+      "cardTech": "education",
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "sciencePerPop": 0,
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "share",
+          "from": "science",
+          "to": "gold",
+          "percent": 100,
+          "on": {
+            "test": "improvement",
+            "improvement": "academy"
+          },
+          "scope": {
+            "test": "hasBuilding",
+            "building": "theDeepCaves"
+          }
+        }
+      ],
+      "renown": {
+        "family": "scholar",
+        "onComplete": 10,
+        "perTurn": 2
+      },
+      "note": "Only the Academy hexes that this city works count."
+    },
     "forbiddenCity": {
       "name": "The Forbidden City",
       "category": "culture",

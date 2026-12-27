@@ -1068,7 +1068,6 @@
     },
     "moneyAtWork": {
       "name": "Money at Work",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -1130,7 +1129,6 @@
     },
     "theWorldsFair": {
       "name": "The World's Fair",
-      "small": true,
       "decks": [
         "commerce"
       ],
@@ -2820,7 +2818,7 @@
       "band": 4,
       "line": "none",
       "flavor": "A fort at every harbour mouth, and a customs house behind every fort.",
-      "text": "A trade route establishes your trading post in each town it passes. For every two trading posts you hold, you may run one more trade route.",
+      "text": "A trade route establishes your trading post in each town it passes. For every three trading posts you hold, you may run one more trade route.",
       "effects": [
         {
           "kind": "rule",
@@ -2829,7 +2827,7 @@
         {
           "kind": "routeRider",
           "count": "allPostCities",
-          "per": 2
+          "per": 3
         }
       ]
     },
@@ -2957,7 +2955,26 @@
           "currency": "gold",
           "percent": 100
         }
-      ]
+      ],
+      "retired": true
+    },
+    "theWelserHouse": {
+      "name": "The Welser House",
+      "decks": [
+        "commerce"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "They lent to the emperor, and the emperor paid them with a coast he had never seen.",
+      "text": "Each time you have spent 5,000 gold, gain a great merchant.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "spendingCallsMerchants",
+          "value": 5000
+        }
+      ],
+      "note": "The count starts when you take this Doctrine. Gold you give in a deal and gold you pay in upkeep are not spent."
     }
   }
 }

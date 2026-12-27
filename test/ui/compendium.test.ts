@@ -1420,7 +1420,8 @@ describe('what opens a thing', () => {
       if (def.retired === true) continue;
       const line = openingOf(entryOf(buildingEntryId(id)));
       const gate = gatingTech('building', id) ?? def.worldUnlockTech ?? null;
-      expect(techsNamed(line), id).toEqual([...linkedGate(gate), ...earlyOpeners(id)]);
+      // A wonder of The House of Salomon needs a card and a technology.
+      expect(techsNamed(line), id).toEqual([...linkedGate(gate ?? def.cardTech), ...earlyOpeners(id)]);
       if (gate !== null) expect(line, id).toContain(techDef(gate).name);
     }
     for (const id of IMPROVEMENT_IDS) {
@@ -1502,7 +1503,8 @@ describe('what opens a thing', () => {
               : effect.kind === 'unlocksUnit'
                 ? gatingTech('unit', effect.unit)
                 : null;
-          expect(line, target).toContain(gate === null ? 'not by any technology' : 'or by researching');
+          const needs = effect.kind === 'unlocksBuilding' ? buildingDef(effect.building).cardTech : undefined;
+          expect(line, target).toContain(needs !== undefined ? 'You also need' : gate === null ? 'not by any technology' : 'or by researching');
           named += 1;
         }
       }

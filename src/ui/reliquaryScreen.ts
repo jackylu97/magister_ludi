@@ -106,6 +106,7 @@ import {
   greatPersonPurchaseError,
   greatPersonPurchaseOpen,
 } from '../sim/greatPeople';
+import { faithPaysForGold } from '../sim/statecraft';
 import { YIELD_GLYPH, figure, signedMeterFigure } from './figures';
 import { setYieldText } from './yieldMark';
 import { cardStampNode, landCardStamp } from './cardStamp';
@@ -342,6 +343,8 @@ export function reliquaryFamilyCount(index: number, total: number, family: Famil
  */
 interface ReliquaryCall {
   purchase: OfferPurchaseId;
+  /** `faith` when faith pays for the call that gold usually buys (The Commendams). Absent otherwise. */
+  currency?: 'faith';
   /** The button's words. "Call a name". */
   label: string;
   /**
@@ -401,17 +404,22 @@ export function reliquaryCalls(state: GameState, playerId: number): ReliquaryCal
   for (const purchase of OFFER_PURCHASE_IDS) {
     if (!greatPersonPurchaseOpen(state, playerId, purchase)) continue;
     const words = CALL_WORDS[purchase];
-    const glyph = YIELD_GLYPH[greatPersonOfferBank(purchase)];
-    const problem = greatPersonPurchaseError(state, playerId, purchase);
-    const price = explainGreatPersonOfferPrice(state, playerId, purchase);
-    calls.push({
-      purchase,
-      label: words.verb,
-      figure: `${foldUnitCost(price)}${glyph}`,
-      priceBreakdown: price.map(line => `${line.source}: ${line.amount}`).join('\n'),
-      note: problem ?? words.note,
-      disabled: problem !== null,
-    });
+    const push = (currency?: 'faith'): void => {
+      const glyph = YIELD_GLYPH[currency ?? greatPersonOfferBank(purchase)];
+      const problem = greatPersonPurchaseError(state, playerId, purchase, currency);
+      const price = explainGreatPersonOfferPrice(state, playerId, purchase, currency);
+      calls.push({
+        purchase,
+        ...(currency === undefined ? {} : { currency }),
+        label: words.verb,
+        figure: `${foldUnitCost(price)}${glyph}`,
+        priceBreakdown: price.map(line => `${line.source}: ${line.amount}`).join('\n'),
+        note: problem ?? words.note,
+        disabled: problem !== null,
+      });
+    };
+    push();
+    if (purchase === 'gold' && faithPaysForGold(state, playerId)) push('faith');
   }
   return calls;
 }
@@ -456,7 +464,7 @@ interface ReliquaryScreenOptions {
    * discipline one sheet over: a screen names the verb and `main.ts` is the only
    * place a command is constructed.
    */
-  onCall?: (purchase: OfferPurchaseId) => void;
+  onCall?: (purchase: OfferPurchaseId, currency?: 'faith') => void;
 }
 
 /**
@@ -898,7 +906,7 @@ export function createReliquaryScreen(options: ReliquaryScreenOptions): Reliquar
       button.append(figure);
       button.title = `${call.note}\n${call.priceBreakdown}`;
       button.disabled = call.disabled;
-      button.addEventListener('click', () => options.onCall?.(call.purchase));
+      button.addEventListener('click', () => options.onCall?.(call.purchase, call.currency));
       line.append(button);
       // The note is what the call *does*, or — on a refused call, which is what
       // `disabled` means here — the reducer's sentence about what the bank has

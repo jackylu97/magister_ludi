@@ -23,6 +23,8 @@ Solomon’s Temple increases renown earned each turn and keeps its extra great-p
 
 The three wonders about trade routes each give 2 trade routes: the Colossus, Machu Picchu and the Great Stelae of Aksum (the ruling of 2026-11-27, `docs/flags.md`, part G).
 
+The House of Salomon, a Tier IV Doctrine of Scientific, opens three wonders: The Athanor of Prague, The Gallery of Inventors and The Deep Caves. Only an empire that holds the Doctrine can build them, and it must also know Scholarship (`BuildingDef.cardTech`). The first to finish one keeps it. The Athanor gives a bead, and the Great Work points that its city makes from science count twice. The Gallery pays 300 culture on completion for each great scholar gained. The Deep Caves pay gold equal to the science of each Academy hex that its city works.
+
 The Forbidden City adds a Wildcard chair. The Alhambra adds a Military chair. Capture transfers the chair to the new owner. Losing a chair moves its Order to an available chair that accepts it, or returns it to the collection.
 
 | Row | Wonder | Age | Technology |
@@ -50,6 +52,9 @@ The Forbidden City adds a Wildcard chair. The Alhambra adds a Military chair. Ca
 | `greatMosqueOfDjenne` | The Great Mosque of Djenné | 3 | Guildhalls |
 | `notreDame` | Notre-Dame | 4 | Castellany |
 | `houseOfWisdom` | The House of Wisdom | 4 | Scholarship |
+| `theAthanorOfPrague` | The Athanor of Prague | 4 | Scholarship |
+| `theGalleryOfInventors` | The Gallery of Inventors | 4 | Scholarship |
+| `theDeepCaves` | The Deep Caves | 4 | Scholarship |
 | `forbiddenCity` | The Forbidden City | 3 | Satrapies |
 | `alhambra` | The Alhambra | 4 | Militant Orders |
 | `machuPicchu` | Machu Picchu | 3 | Daughter Cities |

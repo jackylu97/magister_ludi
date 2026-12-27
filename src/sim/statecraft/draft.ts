@@ -21,7 +21,7 @@
 import { greatWorkOpen } from '../greatWorkGate';
 import { humanOrderRarity } from '../difficulty';
 
-import type { AgeTally, CardPayout, PaidRow } from '../cardPayouts';
+import type { AgeTally, CardNews, CardPayout, PaidRow } from '../cardPayouts';
 import { settleCardPayouts } from '../cardPayouts';
 import type { CityYields } from '../cities';
 import { nextFloat } from '../rng';
@@ -77,6 +77,7 @@ import { type TechAge, highestAge } from '../techData';
 import {
   cardActionRule,
   cardOfferRule,
+  cardPicksPerHand,
   cardRareWeight,
   cardRarityPoints,
   cardRulePercent,
@@ -287,8 +288,9 @@ export interface SlottedOrder {
  * something the player was actually dealt.
  *
  * The other answer to a hand is a Reform (`reformAt`), which is a command of its
- * own and not an index. There is no way to pass on a hand: the user removed
- * Pass on 2026-12-23, because Reform does the same job.
+ * own and not an index. There is no way to pass on a whole hand: the user removed
+ * Pass on 2026-12-23, because Reform does the same job. A hand that already gave
+ * one of two cards can be left (`passOrderHand`, The Estates General).
  */
 export interface OrderOffer {
   /** The new cards, in draw order. */
@@ -312,6 +314,12 @@ export interface OrderOffer {
    * fact, so The Accessions Register pays from it.
    */
   price?: number;
+  /**
+   * **The cards still to take from this hand** (The Estates General,
+   * `cardPicksPerHand`). Written by the first pick, when the hand stays open,
+   * and kept by a reroll. Absent on a hand that nobody has picked from.
+   */
+  picksLeft?: number;
 }
 
 /**
@@ -561,8 +569,16 @@ export interface PlayerStatecraft {
   grantTallies?: PaidRow[];
   /** The one-time payouts of this turn and the turn before, for the screen (`cardPayouts.ts`). */
   payouts?: CardPayout[];
+  /** The cards, buildings and units that cards gave this turn and the turn before, for the screen. */
+  cardNews?: CardNews[];
   /** The number of the last payout recorded. It only grows. */
   payoutSeq?: number;
+  /**
+   * The towns whose front queue item a card finishes (The Registan), with the
+   * card. Written by `payWindfallGrants` and emptied by `settleFreshPayouts`
+   * before the same command or phase ends, so a save holds none.
+   */
+  queueFinishes?: { card: string; townId: number }[];
   /** Both tallies as they stood when each age was entered (`markAgeTally`). */
   ageTallies?: AgeTally[];
   /** Lifetime payments from the other sources on the score sheet. */
@@ -1088,6 +1104,23 @@ export function foreignCardBag(
  */
 export function drawForeignCard(state: GameState, player: Player): OrderId | undefined {
   return drawRarityFirst(state, foreignCardBag(state, player), 0, humanOrderRarity(state, player));
+}
+
+/**
+ * **One Order from the decks of the empire that held a captured town** (The
+ * Devshirme), drawn from `state.rng` rarity first at the seat's own odds, as
+ * `drawForeignCard` draws. The bag is every live row of either deck of that
+ * empire that the seat could be dealt now (`dealGateFor`), a deck the seat holds
+ * too included. The wild and an independent town have no decks. An empty bag
+ * gives `undefined` and uses no randomness.
+ */
+export function drawFormerOwnerCard(state: GameState, player: Player, formerOwner: number): OrderId | undefined {
+  const decks = realPlayers(state).find((seat) => seat.id === formerOwner)?.decks ?? [];
+  if (decks.length === 0) return undefined;
+  const dealt = dealGateFor(state, player, player.statecraft.tier);
+  const live = (state.smallDecks === true ? [...ORDER_IDS, ...SMALL_SET_ORDER_IDS] : ORDER_IDS).filter((id) => orderIsDealt(id));
+  const bag = live.filter((id) => orderDef(id).decks.some((deck) => decks.includes(deck)) && dealt(id));
+  return drawRarityFirst(state, bag, 0, humanOrderRarity(state, player));
 }
 
 // --- the draw ---------------------------------------------------------------
@@ -1771,6 +1804,8 @@ export function reformError(state: GameState, playerId: number): string | null {
   if (player.statecraft.pendingOrder === undefined && !draftExhausted(state, player)) {
     return 'You can upgrade your decks when you have an Order hand to answer.';
   }
+  // The upgrade costs the hand, and this hand has already given a card.
+  if (player.statecraft.pendingOrder?.picksLeft !== undefined) return 'You have already taken a card from this hand.';
   return null;
 }
 
@@ -1894,7 +1929,8 @@ export interface OrderChoice {
 }
 
 /**
- * Takes one option and clears the offer. Validates nothing — the rule is
+ * Takes one option and clears the offer, or keeps the hand open for one more card
+ * (`cardPicksPerHand`). Validates nothing — the rule is
  * `orderChoiceError`'s and the command asks it first. `settleDiscovery`'s shape
  * exactly, and the mechanism rather than the rule.
  *
@@ -1913,15 +1949,57 @@ export interface OrderChoice {
  * held out of the bag), so there is no second-copy case to answer — which is
  * the levelling ruling read from this end: a draft can only ever widen.
  */
-export function settleOrderChoice(player: Player, optionIndex: number): OrderChoice | null {
+export function settleOrderChoice(state: GameState, player: Player, optionIndex: number): OrderChoice | null {
   const sc = player.statecraft;
   const offer = sc.pendingOrder;
   if (!offer) return null;
   const id = offer.options[optionIndex];
   if (id === undefined || !isOrderId(id)) return null;
 
-  delete sc.pendingOrder;
+  // **A second card from the same hand** (The Estates General). The hand stays,
+  // without the card just taken. The first pick reads the rule and writes the
+  // count, so a hand that is half taken does not change under the player.
+  const left = (offer.picksLeft ?? cardPicksPerHand(state, player.id)) - 1;
+  const options = offer.options.filter((_, index) => index !== optionIndex);
+  if (left > 0 && options.length > 0) {
+    offer.options = options;
+    offer.picksLeft = left;
+  } else {
+    delete sc.pendingOrder;
+  }
   return addToCollection(player, id);
+}
+
+/**
+ * Drops from a half-taken hand each card the seat came to hold another way, and
+ * closes the hand when none is left. The card just taken can hand over another
+ * card (`foreignCard`), and one card cannot be held twice.
+ */
+export function pruneOrderHand(player: Player): void {
+  const sc = player.statecraft;
+  const offer = sc.pendingOrder;
+  if (offer?.picksLeft === undefined) return;
+  offer.options = offer.options.filter((id) => !sc.orders.includes(id));
+  if (offer.options.length === 0) delete sc.pendingOrder;
+}
+
+/**
+ * Why this player cannot leave the rest of the hand, or `null` when they can.
+ * Only a hand that already gave a card can be left (The Estates General). A new
+ * hand is answered with a card or a deck upgrade.
+ */
+export function orderPassError(state: GameState, playerId: number): string | null {
+  const player = playerById(state, playerId);
+  if (!player) return `No player with id ${String(playerId)}`;
+  const offer = player.statecraft.pendingOrder;
+  if (!offer) return `${player.name} has no Order hand to leave`;
+  if (offer.picksLeft === undefined) return 'Take a card from this hand first.';
+  return null;
+}
+
+/** Closes a half-taken hand. The rule is `orderPassError`'s. */
+export function settleOrderPass(player: Player): void {
+  delete player.statecraft.pendingOrder;
 }
 
 /**

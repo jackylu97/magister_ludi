@@ -15,7 +15,7 @@
 import { allyBy } from './pacts';
 import { RULES } from './rulesData';
 import { type City, type GameState, type Mission, type ReligionId, cityReligion } from './state';
-import { cardPressureRule } from './statecraft/evaluator';
+import { alliancePayTimes, cardPressureRule } from './statecraft/evaluator';
 import { atWar } from './wars';
 
 /** The mission of this religion in this town, open or not. A town holds at most one of each religion. */
@@ -40,7 +40,10 @@ export function missionTurnsLeft(state: GameState, mission: Mission): number {
  * already waiting.
  */
 export function missionOpenTurns(state: GameState, playerId: number): number {
-  return Math.max(1, RULES.religion.missionOpenTurns + cardPressureRule(state, playerId, 'missionOpenTurns'));
+  const left = RULES.religion.missionOpenTurns + cardPressureRule(state, playerId, 'missionOpenTurns');
+  // The Apostolic Camera's half, of what the other cards leave.
+  const percent = 100 + cardPressureRule(state, playerId, 'missionOpenPercent');
+  return Math.max(1, Math.ceil((left * percent) / 100));
 }
 
 /**
@@ -50,6 +53,15 @@ export function missionOpenTurns(state: GameState, playerId: number): number {
 export function missionPressure(state: GameState, playerId: number, city: City): number {
   const percent = city.ownerId === playerId ? 0 : cardPressureRule(state, playerId, 'foreignMissionPercent');
   return Math.max(0, Math.floor((RULES.religion.missionStrength * (100 + percent)) / 100));
+}
+
+/**
+ * **How many times a mission in a faith ally's town pays this empire.** The
+ * alliance adds a part to the mission's own pay, and The Grand Alliance doubles
+ * that part, so a mission that pays twice then pays three times.
+ */
+export function faithAllianceMultiple(state: GameState, playerId: number): number {
+  return 1 + (RULES.pacts.faithMissionMultiple - 1) * alliancePayTimes(state, playerId);
 }
 
 /** What one mission pays its sender in a turn. */
@@ -71,7 +83,7 @@ export function missionWage(state: GameState, playerId: number, city: City): Mis
     cardPressureRule(state, playerId, 'missionFaith') +
     Math.floor(city.population / Math.max(1, rules.missionCitizensPerFaith));
   // A faith alliance with the town's owner.
-  const times = allyBy(state, playerId, 'faith') === city.ownerId ? RULES.pacts.faithMissionMultiple : 1;
+  const times = allyBy(state, playerId, 'faith') === city.ownerId ? faithAllianceMultiple(state, playerId) : 1;
   return { faith: faith * times, culture: rules.missionCulture * times };
 }
 

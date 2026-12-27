@@ -20,8 +20,8 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier I | 20 | 0 | 0 | 20 | 5 |
 | Tier II | 26 | 0 | 0 | 26 | 5 |
 | Tier III | 19 | 0 | 0 | 19 | 5 |
-| Tier IV | 13 | 0 | 0 | 13 | 3 |
-| **All** | **88** | **0** | **0** | **88** | **18** |
+| Tier IV | 13 | 0 | 0 | 13 | 5 |
+| **All** | **88** | **0** | **0** | **88** | **20** |
 | Shared | 27 | 0 | 0 | 27 |  |
 
 **By type** (the chair a card fits):
@@ -175,9 +175,11 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **The Fortress Empire** | drilled legions | Units gain +5 strength when fortified. Each city gains +5% science and production for each fortified military unit inside its borders, at most +30%. |
-| **The Scourge of God** | steppe raiders | Units that have pillaged in the last five turns gain +6 strength. Pillaging gives your capital +100% production for five turns, which does not stack. |
-| **The Landsturm** | endless host | When a war begins, each city of five or more citizens raises a melee unit, at most once every twenty turns. It costs no upkeep. Melee units gain +3 strength, doubled beside a great general. |
+| **The Scourge of God** | steppe raiders | Units that have pillaged in the last five turns gain +3 strength. Pillaging gives your four largest towns +50% production for five turns, which does not stack. |
+| **The Landsturm** | endless host | Every eight turns, gain a melee unit in each of your four largest towns. They cost no upkeep. |
+| **The Pax Ottomana** | conquest | While you are at war with nobody, towns you captured gain +50% to every yield. |
+| **The Marshals of the Empire** | the great captains | Your great generals' aura gives +4 more strength and reaches one hex further. |
+| **The Devshirme** | conquest | When you capture a town of 12 or more citizens, gain a random card from the decks of the empire that held it. |
 
 **Orders:**
 
@@ -194,7 +196,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 | **Commission: The Proconsuls** | uncommon | implemented | Goal: hold five captured towns. Reward: captured towns gain +20% production and +20% gold. | Economic |
 | **Commission: The Grand Campaign** | uncommon | implemented | Goal: capture three cities. Reward: a great general, and science and culture equal to forty times their population. | Wildcard |
 | **The Glorious Dead** | rare | implemented | Losing a unit grants production equal to half its cost in your capital. | Civic |
-| **The Huscarls** | rare | implemented | Elite units in a garrison give twice the per-unit garrison bonuses of your other cards. | Wildcard |
+| **The Huscarls** | rare | implemented | Elite units pay your garrison bonuses twice. | Wildcard |
 | **The Companion Cavalry** | rare | implemented | A unit of yours that kills a unit regains its movement and may attack again. | Military |
 
 ## Tier V

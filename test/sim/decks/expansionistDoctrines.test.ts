@@ -129,7 +129,6 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theBuilderKings', 3],
   ['thePlantedTowns', 3],
   ['theFreeImperialCities', 3],
-  ['thePhysiocrats', 4],
   ['theHydraulicEmpire', 4],
   ['theCathedralLodges', 4],
   ['theHighTowns', 4],
@@ -138,7 +137,7 @@ const ROWS: readonly (readonly [string, number])[] = [
 ];
 
 /** The rows the builds of 2026-12-18 and 2026-12-27 retired. Each keeps its row, for saves. */
-const RETIRED: readonly string[] = ['theHighlandClans', 'theCensors', 'theContentedCity', 'theCuratorOfWaters', 'humanSacrifice', 'allRoadsLeadToRome'];
+const RETIRED: readonly string[] = ['theHighlandClans', 'theCensors', 'theContentedCity', 'theCuratorOfWaters', 'humanSacrifice', 'allRoadsLeadToRome', 'thePhysiocrats'];
 
 /**
  * The effects of the rows the build of 2026-12-18 changed, as they stood
@@ -146,6 +145,12 @@ const RETIRED: readonly string[] = ['theHighlandClans', 'theCensors', 'theConten
  * their coverage.
  */
 const BEFORE: Record<string, CardEffect[]> = {
+  // The row below changed in the Tier IV build of 2026-12-27.
+  theHighTowns: [
+    { kind: 'rule', rule: 'workMountains' },
+    { kind: 'pays', where: 'hex', production: 4, on: { test: 'terrain', terrain: 'mountain' } },
+    { kind: 'pays', where: 'hex', production: 1, perAdjacentMountain: true, on: { test: 'adjacentMountain' } },
+  ],
   boundToTheSoil: [
     { kind: 'unitStat', stat: 'charges', amount: 1, class: { type: 'worker' } },
     { kind: 'pays', where: 'hex', on: { test: 'improvement', improvement: 'farm' }, food: 1, production: 1 },
@@ -854,14 +859,16 @@ describe('The High Towns', () => {
     expect(cardCityRuleAt(state, theirs, 'workMountains')).toBe(false);
   });
 
-  it('pays +4 production on a lone mountain', () => {
+  it('pays +4 production on a lone mountain (the row before 2026-12-27)', () => {
+    asBefore('theHighTowns');
     const { state, city } = peaks([[5, 4]]);
     const before = hexPays(state, city, 5, 4);
     hold(state, 'theHighTowns');
     expect(hexPays(state, city, 5, 4)).toEqual({ ...before, production: before.production + 4 });
   });
 
-  it('pays each hex +1 production for each mountain beside it, so +2 beside two', () => {
+  it('pays each hex +1 production for each mountain beside it, so +2 beside two (the row before 2026-12-27)', () => {
+    asBefore('theHighTowns');
     const { state, city } = peaks([[5, 4]]);
     const peak = at(state, 5, 4);
     const beside = tileNeighbors(state.map, peak).filter((tile) => tile.terrain !== 'mountain' && tile !== at(state, 5, 5));
@@ -894,7 +901,8 @@ describe('The High Towns', () => {
     expect(named.length).toBe(1);
   });
 
-  it('pays a mountain beside another mountain for both lines', () => {
+  it('pays a mountain beside another mountain for both lines (the row before 2026-12-27)', () => {
+    asBefore('theHighTowns');
     const { state, city } = peaks([
       [5, 4],
       [6, 4],
@@ -981,7 +989,9 @@ describe('The Mandarinate', () => {
   });
 
 
-  it('gives +1% science and +1% culture for each point of spare authority, at the empire stage', () => {
+  it('gives +1% science and +1% culture for each point of spare authority, at the empire stage (the row before 2026-12-27)', () => {
+    const spareRow = { kind: 'pays', where: 'empire', basis: 'count', count: 'authoritySurplus', percent: 1, stage: 'empire' } as const;
+    lend('theMandarinate', [{ ...spareRow, to: 'science' }, { ...spareRow, to: 'culture' }]);
     const state = bareState(24, 10);
     const city = town(state, 5, 5, 4);
     town(state, 16, 5, 4);
@@ -1290,7 +1300,8 @@ describe('The Inward Roads (batch DT7)', () => {
       .reduce((sum, line) => sum + line.percent, 0);
   }
 
-  it('gives +20% science and culture to a connected town and the capital, and no other town', () => {
+  it('gives +20% science and culture to a connected town and the capital, and no other town (the row before 2026-12-27)', () => {
+    asBefore('theInwardRoads');
     const { state, capital, joined, apart, abroad } = board();
     hold(state, 'theInwardRoads');
     // The capital is a connected town (the ruling of 2026-12-19).
@@ -1331,7 +1342,7 @@ describe('The Inward Roads (batch DT7)', () => {
     bumpRevision(state);
     const player = seat(state);
     const ctx = valueContext(state, player);
-    const percents = doctrineDef('theInwardRoads' as DoctrineId).effects.filter((effect) => effect.kind !== 'rule');
+    const percents = BEFORE.theInwardRoads!.filter((effect) => effect.kind !== 'rule');
     expect(scoreEffects(percents, ctx)).toBeGreaterThan(0);
   });
 });

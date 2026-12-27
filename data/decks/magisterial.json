@@ -48,7 +48,6 @@
     },
     "magisterialTheNineJewels": {
       "name": "The Nine Jewels",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1115,7 +1114,6 @@
     },
     "thePolymathsStudy": {
       "name": "The Polymath's Study",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1300,7 +1298,6 @@
     },
     "theImmortals": {
       "name": "The Immortals",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1412,7 +1409,6 @@
     },
     "magisterialTheIdealCity": {
       "name": "Commission: The Ideal City",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1494,7 +1490,6 @@
     },
     "theDivineProportion": {
       "name": "The Divine Proportion",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -1718,7 +1713,7 @@
         "magisterial"
       ],
       "band": 4,
-      "rarity": "rare",
+      "rarity": "uncommon",
       "type": "civic",
       "line": "none",
       "flavor": "The road from the Ishtar Gate ran straight through Babylon, between walls of blue glazed brick and rows of striding lions.",
@@ -1760,7 +1755,6 @@
     },
     "theSecondSummons": {
       "name": "The Second Summons",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -2291,7 +2285,8 @@
           "value": 1
         }
       ],
-      "note": "Your chairs are still your own government's. If you adopt a government of a new tier, you gain the abilities of the other governments of that tier instead."
+      "note": "Your chairs are still your own government's. If you adopt a government of a new tier, you gain the abilities of the other governments of that tier instead.",
+      "retired": true
     },
     "theKitabkhana": {
       "name": "The Kitabkhana",
@@ -2311,7 +2306,8 @@
             "renown": 200
           }
         }
-      ]
+      ],
+      "retired": true
     },
     "theGobelins": {
       "name": "The Gobelins",
@@ -2332,7 +2328,8 @@
           },
           "max": 5
         }
-      ]
+      ],
+      "retired": true
     },
     "theEscorial": {
       "name": "The Escorial",
@@ -2484,6 +2481,143 @@
           "rule": "questsJoinPatronTown"
         }
       ]
+    },
+    "thePeaceOfWestphalia": {
+      "name": "The Peace of Westphalia",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The envoys took five years to agree, and six months of that was about who sat where.",
+      "text": "Your capital gains +2% to every yield for each envoy you have.",
+      "effects": [
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "envoys",
+          "to": "food",
+          "percent": 2,
+          "stage": "city",
+          "scope": {
+            "test": "capital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "envoys",
+          "to": "production",
+          "percent": 2,
+          "stage": "city",
+          "scope": {
+            "test": "capital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "envoys",
+          "to": "gold",
+          "percent": 2,
+          "stage": "city",
+          "scope": {
+            "test": "capital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "envoys",
+          "to": "science",
+          "percent": 2,
+          "stage": "city",
+          "scope": {
+            "test": "capital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "envoys",
+          "to": "culture",
+          "percent": 2,
+          "stage": "city",
+          "scope": {
+            "test": "capital"
+          }
+        },
+        {
+          "kind": "pays",
+          "where": "city",
+          "basis": "count",
+          "count": "envoys",
+          "to": "faith",
+          "percent": 2,
+          "stage": "city",
+          "scope": {
+            "test": "capital"
+          }
+        }
+      ]
+    },
+    "theImmortalsDoctrine": {
+      "name": "The Immortals",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The ranks never thinned: each guard who fell was replaced before dawn.",
+      "text": "The legacies of your great people count twice.",
+      "effects": [
+        {
+          "kind": "metaRule",
+          "rule": "legaciesCountTwice",
+          "value": 2
+        }
+      ],
+      "note": "A legacy you have lost counts for nothing. A legacy that only allows something gains nothing from counting twice. The cards that count your great people, or their families, still count each person once."
+    },
+    "theConcertOfEurope": {
+      "name": "The Concert of Europe",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "Five powers agreed to hold a meeting before each war, and it worked for a while.",
+      "text": "You also gain the patron bonus of every independent town whose patron is your ally.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "alliesPatronBonuses"
+        }
+      ],
+      "note": "Any kind of alliance counts. You do not gain a bonus that your ally borrows from another empire."
+    },
+    "theEstatesGeneral": {
+      "name": "The Estates General",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 4,
+      "line": "none",
+      "flavor": "The clergy, the nobles and the towns each brought a list, and for once two of the lists were granted.",
+      "text": "Take two cards from each Order hand.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "picksPerHand",
+          "value": 2
+        }
+      ],
+      "note": "You pay for the hand once, and the price of the next hand rises once. After the first card you may close the hand. You cannot upgrade your decks with a hand that has given you a card."
     }
   }
 }
