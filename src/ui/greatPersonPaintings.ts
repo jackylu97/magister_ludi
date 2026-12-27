@@ -5,7 +5,7 @@
  * `public/art/splash/people/`, named by the person's row id and made from the
  * full-size masters by `scripts/splashArt.py people`
  * (`public/art/splash/README.md`). The first twenty arrived on 2026-11-19, and
- * 133 more on 2026-11-21. A master's file name is often not the row id; the
+ * 133 more on 2026-11-21, and the last four on 2026-12-27. A master's file name is often not the row id; the
  * script's `PEOPLE` table maps one to the other. A
  * person with no portrait shows their family's emblem in the window
  * (`greatPersonPicture` in `greatPersonCard.ts`).
@@ -35,6 +35,7 @@ export const GREAT_PERSON_PAINTINGS: readonly string[] = [
   'assurIdi',
   'auvaiyar',
   'banZhao',
+  'basho',
   'baudhayana',
   'belisarius',
   'benjaminOfTudela',
@@ -71,6 +72,7 @@ export const GREAT_PERSON_PAINTINGS: readonly string[] = [
   'gajahMada',
   'graciaMendesNasi',
   'guoShoujing',
+  'gustavusAdolphus',
   'gutenberg',
   'hanXin',
   'hannibal',
@@ -141,6 +143,7 @@ export const GREAT_PERSON_PAINTINGS: readonly string[] = [
   'sinuhe',
   'solon',
   'sophocles',
+  'sorJuana',
   'sostratus',
   'spartacus',
   'suSong',
@@ -159,6 +162,7 @@ export const GREAT_PERSON_PAINTINGS: readonly string[] = [
   'tomyris',
   'trungTrac',
   'tychoBrahe',
+  'vaucanson',
   'villardDeHonnecourt',
   'virgil',
   'vitruvius',

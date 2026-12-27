@@ -15,6 +15,7 @@ import { meterMarkDataUri } from '../art/meterMarks';
 import { element as el } from './dom';
 import { leaderPortraitFace, leaderPortraitUrl } from './leaderPortraits';
 import { pactView } from './pactCard';
+import { townPaintingUrl } from './townPaintings';
 import { metTowns, questWords } from './townSheet';
 import { yieldTextNodes } from './yieldMark';
 import './foreignCourts.css';
@@ -315,6 +316,7 @@ export function relationsPage(
   return page;
 }
 
+/** Borrowed views for a town with no painting of its own. */
 const skylines = [
   'merchantLeague',
   'aristocracy',
@@ -364,7 +366,9 @@ export function townRecords(state: GameState, seat: number) {
       reward,
       active: !!quest,
       yield: independentDef(town.row).yield,
-      skyline: '/art/splash/governments/' + skylines[town.seat % skylines.length] + '.jpg',
+      skyline:
+        townPaintingUrl(town.row) ??
+        '/art/splash/governments/' + skylines[town.seat % skylines.length] + '.jpg',
       patronName:
         patron === null
           ? 'No patron'

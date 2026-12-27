@@ -1,8 +1,8 @@
 /**
- * The age paintings: three sets of four, and which set a game shows.
+ * The age paintings: three sets of five, and which set a game shows.
  *
  * The user made three sets of age paintings, landscapes (`form`), still lifes
- * (`still`) and abstracts (`abstract`), one painting for each of the four ages
+ * (`still`) and abstracts (`abstract`), one painting for each of the five ages
  * (`docs/plans/ui-critique-2026-10-16.md`, "The age paintings: three sets, one
  * a game"). The files are 16:9 JPEGs in `public/art/splash/ages/`, named by
  * the set and the age (`form2.jpg`), made by `scripts/splashArt.py ages`.
@@ -34,14 +34,17 @@ export const AGE_PAINTINGS: readonly string[] = [
   'abstract2',
   'abstract3',
   'abstract4',
+  'abstract5',
   'form1',
   'form2',
   'form3',
   'form4',
+  'form5',
   'still1',
   'still2',
   'still3',
   'still4',
+  'still5',
 ];
 
 /** The folder the page loads the paintings from (a path under `public/`). */

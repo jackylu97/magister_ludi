@@ -1,25 +1,4 @@
 Screen,ID,Display name,Reason,Current art or fallback,Next step,Evidence
-Small decks • draft / Faith / Cabinet,smallStarReaders,Star Readers,No ID match,Draft armillary / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/starReaders.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallAncestorWorship,Ancestor Worship,No ID match,Draft beacon / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/ancestorWorship.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallLadyOfTheHunt,Lady of the Hunt,No ID match,Draft sun / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/ladyOfTheHunt.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallSpiritsOfTheWood,The Nine Muses,Different subject,Draft sun / wheat / valley / rare • Faith belief mark • Cabinet initials,New square painting. Replaces Spirits of the Wood.,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallRiverMother,River Mother,No ID match,Draft pitcher / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/riverMother.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallLordOfTheSea,Lord of the Sea,No ID match,Draft beacon / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/lordOfTheSea.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallRitesOfBlood,Rites of Blood,No ID match,Draft sun / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/ritesOfBlood.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallSacredFire,Sacred Fire,No ID match,Draft blades / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/sacredFire.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallLordOfTheHoard,The Stone Hoard,No ID match,Draft sun / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/lordOfTheHoard.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallCultOfHeroes,Cult of Heroes,No ID match,Draft sun / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/cultOfHeroes.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallWarriorMonks,Warrior Monks,No ID match,Draft blades / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/warriorMonks.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallHarvestBlessing,Harvest Blessing,No ID match,Draft grain / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/harvestBlessing.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallCommonTable,Common Table,No ID match,Draft sun / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/commonTable.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Small decks • draft / Faith / Cabinet,smallTheEternalFlame,The Eternal Flame,No ID match,Draft sun / wheat / valley / rare • Faith belief mark • Cabinet initials,Use beliefs/theEternalFlame.jpg,data/smallSetBeliefs.json + src/ui/beliefPictures.ts
-Recruitment / legacy / Reliquary / book,basho,Bashō,Missing portrait,Draft and Cabinet quill / vine / water / rare • Reliquary initials • family procession • book greatPerson badge,people/basho.jpg (5:6),src/ui/greatPersonPaintings.ts
-Recruitment / legacy / Reliquary / book,sorJuana,Sor Juana,Missing portrait,Draft and Cabinet codex / indigo / stars / rare • Reliquary initials • family procession • book greatPerson badge,people/sorJuana.jpg (5:6),src/ui/greatPersonPaintings.ts
-Recruitment / legacy / Reliquary / book,vaucanson,Vaucanson,Missing portrait,Draft and Cabinet armillary / denim / valley / rare • Reliquary initials • family forge • book greatPerson badge,people/vaucanson.jpg (5:6),src/ui/greatPersonPaintings.ts
-Recruitment / legacy / Reliquary / book,gustavusAdolphus,Gustavus Adolphus,Missing portrait,Draft and Cabinet blades / ember / crags / rare • Reliquary initials • family hunt • book greatPerson badge,people/gustavusAdolphus.jpg (5:6),src/ui/greatPersonPaintings.ts
-New age,form5,Age V • form,Missing painting,Lapis page,ages/form5.jpg (16:9),src/ui/agePaintings.ts
-New age,still5,Age V • still,Missing painting,Lapis page,ages/still5.jpg (16:9),src/ui/agePaintings.ts
-New age,abstract5,Age V • abstract,Missing painting,Lapis page,ages/abstract5.jpg (16:9),src/ui/agePaintings.ts
 Triumph,thirdHearth,The Third Hearth,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
 Triumph,firstLight,First Light of the Æra,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
 Triumph,marvelRaised,A Marvel Raised,Empty art field,Hidden image slot,Triumph illustration and art URL,src/ui/triumphModal.ts
@@ -84,17 +63,6 @@ Faith • Rites,riteOfFasting,Rite of Fasting,Explicit stand-in,beliefs/theLongP
 Cabinet • Temporary,riteOfFasting,Rite of Fasting,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
 Faith • Rites,riteOfTheSabbath,Rite of the Sabbath,Explicit stand-in,beliefs/theQuietHours.jpg,rites/riteOfTheSabbath.jpg (square),src/ui/riteEmblems.ts
 Cabinet • Temporary,riteOfTheSabbath,Rite of the Sabbath,Monogram,Initials on wheat / valley,Consider sharing Faith art after the rite has its own,mockups/court-rooms/synergy.js
-Discovery offer,grainCache,Grain cache,Borrowed scene,beliefs/harvestBlessing.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,masonsHoard,Masons' hoard,Borrowed scene,beliefs/godOfTheForge.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,starTablets,Star tablets,Borrowed scene,beliefs/starReaders.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,forgottenHymns,Forgotten hymns,Borrowed scene,beliefs/choirs.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,relicsOfTheOldFaith,Relics of the old faith,Borrowed scene,beliefs/reliquaries.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,aGuideOffersService,A guide offers service,Borrowed scene,beliefs/theLongRoad.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,laborersJoinYou,Laborers join you,Borrowed scene,beliefs/guildOfTheFaithful.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,tradersHoard,Traders' hoard,Borrowed scene,beliefs/patronOfMerchants.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,derelictHull,A derelict hull,Borrowed scene,beliefs/lordOfTheSea.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,drownedTemple,A drowned temple,Borrowed scene,beliefs/templeSpires.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
-Discovery offer,pilotsCharts,A dead pilot's charts,Borrowed scene,beliefs/oracleOfTheCrossroads.jpg,Illustrate this find or use a dedicated set of discovery scenes,src/ui/draftFaces.ts
 Great Work • boon,workEarth,Earth,Borrowed scene,beliefs/harvestBlessing.jpg,Element illustration,src/court/work.js
 Great Work • boon,workWater,Water,Borrowed scene,beliefs/riverMother.jpg,Element illustration,src/court/work.js
 Great Work • boon,workAir,Air,Borrowed scene,beliefs/cathedralsOfTheSky.jpg,Element illustration,src/court/work.js
@@ -103,16 +71,6 @@ Great Work • boon,workFire,Fire,Borrowed scene,beliefs/sacredFire.jpg,Element 
 Great Work • boon,workWood,Wood,Borrowed scene,beliefs/spiritsOfTheWood.jpg,Element illustration,src/court/work.js
 Great Work,locked,The fifth age,Borrowed scene,beliefs/starReaders.jpg,Stage illustration,src/court/work.js
 Great Work,projection,Defend the city,Borrowed scene,beliefs/templeSpires.jpg,Stage illustration,src/court/work.js
-Independent towns,ragusa,Ragusa,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,malacca,Malacca,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,kilwa,Kilwa,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,chinguetti,Chinguetti,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,khiva,Khiva,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,siena,Siena,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,kyoto,Kyoto,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,varanasi,Varanasi,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,echternach,Echternach,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
-Independent towns,toledo,Toledo,Seat-based reuse,Government skyline • seat modulo 12,Stable town-specific skyline,src/ui/foreignCourts.ts
 Research • charter shelf / Compendium,liturgy,Liturgy,Fallback stamp,wayfinding,Unique 24-unit SVG stamp,mockups/court-rooms/engravings.js
 Research • charter shelf / Compendium,recordKeeping,Record-Keeping,Fallback stamp,wayfinding,Unique 24-unit SVG stamp,mockups/court-rooms/engravings.js
 Research • charter shelf / Compendium,smelting,Smelting,Fallback stamp,wayfinding,Unique 24-unit SVG stamp,mockups/court-rooms/engravings.js

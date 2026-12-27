@@ -36,19 +36,8 @@ interface DraftPrint {
   lines: readonly CardClause[];
 }
 
-const discoveryArt: Record<string, string> = {
-  grainCache: 'harvestBlessing',
-  masonsHoard: 'godOfTheForge',
-  starTablets: 'starReaders',
-  forgottenHymns: 'choirs',
-  relicsOfTheOldFaith: 'reliquaries',
-  aGuideOffersService: 'theLongRoad',
-  laborersJoinYou: 'guildOfTheFaithful',
-  tradersHoard: 'patronOfMerchants',
-  derelictHull: 'lordOfTheSea',
-  drownedTemple: 'templeSpires',
-  pilotsCharts: 'oracleOfTheCrossroads',
-};
+/** Every discovery has a painting, named by its row id (`test/ui/townPaintings.test.ts`). */
+export const DISCOVERY_PAINTINGS_PATH = '/art/splash/discoveries/';
 
 export function recruitmentPrint(id: GreatPersonId): DraftPrint {
   const person = greatPersonCard(id);
@@ -76,7 +65,7 @@ export function discoveryPrint(gift: ReturnType<typeof explainDiscoveryOffer>[nu
   return {
     title: gift.name,
     label: gift.yield ?? 'Unit',
-    image: beliefPictureUrl(discoveryArt[gift.id]),
+    image: DISCOVERY_PAINTINGS_PATH + gift.id + '.jpg',
     lines: [
       { text: value },
       ...(gift.completes

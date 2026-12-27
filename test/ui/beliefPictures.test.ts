@@ -25,7 +25,8 @@ describe('the belief pictures', () => {
   it('names each picture once, in order, and only a row the table knows', () => {
     expect(new Set(BELIEF_PICTURES).size).toBe(BELIEF_PICTURES.length);
     expect([...BELIEF_PICTURES]).toEqual([...BELIEF_PICTURES].sort());
-    for (const id of BELIEF_PICTURES) expect(ALL_BELIEF_IDS as readonly string[]).toContain(id);
+    const known: readonly string[] = [...ALL_BELIEF_IDS, ...SMALL_SET_BELIEF_IDS];
+    for (const id of BELIEF_PICTURES) expect(known).toContain(id);
   });
 
   it('loads them from the folder under public', () => {
@@ -33,12 +34,12 @@ describe('the belief pictures', () => {
     expect(beliefPictureUrl('nobodyAtAll')).toBeNull();
   });
 
-  it('shows the picture of the replaced belief for the small set, except where the subject is new', () => {
+  it('shows the picture of the replaced belief for the small set, except where a belief has its own', () => {
     expect(SMALL_SET_BELIEF_IDS.length).toBeGreaterThan(0);
     for (const id of SMALL_SET_BELIEF_IDS) {
-      const expected = id === 'smallSpiritsOfTheWood' ? null : beliefPictureUrl(beliefDef(id).replaces!);
-      expect(beliefPictureUrl(id), id).toBe(expected);
-      if (id !== 'smallSpiritsOfTheWood') expect(expected, id).not.toBeNull();
+      const own = BELIEF_PICTURES.includes(id);
+      const shown = own ? id : beliefDef(id).replaces!;
+      expect(beliefPictureUrl(id), id).toBe(`${BELIEF_PICTURES_PATH}${shown}.jpg`);
     }
   });
 

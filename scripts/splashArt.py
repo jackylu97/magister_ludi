@@ -7,9 +7,11 @@ Writes  public/art/splash/<kind>/<row id>.jpg
 Kinds:
   wonders   16:9, at most 1600 px wide
   people    5:6,  at most 720 px wide (great people's portraits)
-  ages      16:9, at most 1600 px wide (three sets of four: form, still, abstract)
+  ages      16:9, at most 1600 px wide (three sets of five: form, still, abstract)
   endings   16:9, at most 1600 px wide (win and loss)
   beliefs   1:1,  at most 480 px wide (shown in a round window)
+  discoveries 1:1, at most 640 px wide (the cards of a ruin or a village)
+  towns     3:1,  at most 1600 px wide (the independent towns)
   title     16:9, at most 1600 px wide (the title screen's one painting, `title.jpg`)
 
 What it does to each picture:
@@ -131,6 +133,8 @@ PEOPLE = {
     'wangxizhi': 'wangXizhi', 'widowqing': 'widowQing', 'yarhai': 'yarhai',
     'yisunsin': 'yiSunSin', 'zhangheng': 'zhangHeng', 'zhengguo': 'zhengGuo',
     'zhugeliang': 'zhugeLiang', 'zizka': 'janZizka',
+    # The last four (2026-12-27). `jacques` is Jacques de Vaucanson; Jacques Coeur is `coeur`.
+    'sorjuana': 'sorJuana', 'jacques': 'vaucanson', 'gustavus': 'gustavusAdolphus',
 }
 # One painting an age in each of three sets. A game shows one set throughout.
 AGES = {
@@ -138,6 +142,7 @@ AGES = {
     'age1still': 'still1', 'age2still': 'still2', 'age3still': 'still3', 'age4still': 'still4',
     'age1abstract': 'abstract1', 'age2abstract': 'abstract2', 'age3abstract': 'abstract3',
     'age4abstract': 'abstract4',
+    'age5landscape': 'form5', 'age5still': 'still5', 'age5abstract': 'abstract5',
 }
 # The two paintings of the ending page: the local player wins, or another seat does.
 ENDINGS = {'ending_win': 'win', 'ending_loss_alt': 'loss'}
@@ -196,7 +201,22 @@ BELIEFS = {
     'pilgrimscoin': 'pilgrimsCoin', 'pulseofbells': 'thePulseOfBells',
     'sacredcartography': 'sacredCartography', 'scriptoria': 'theScriptoria',
     'worldchurch': 'worldChurch',
+    # The Nine Muses of the small set (2026-12-27); `muses` above is an older belief.
+    'ninemuses': 'smallSpiritsOfTheWood',
 }
+# One square picture a discovery, on a saffron ground: blue belongs to religion.
+DISCOVERIES = {
+    'grain': 'grainCache', 'mason': 'masonsHoard', 'starchart': 'starTablets',
+    'hymn': 'forgottenHymns', 'relic': 'relicsOfTheOldFaith', 'guide': 'aGuideOffersService',
+    'alborers': 'laborersJoinYou', 'traders': 'tradersHoard', 'hull': 'derelictHull',
+    'temple': 'drownedTemple', 'pilot': 'pilotsCharts',
+}
+# One wide view an independent town. Most masters carry the row id itself.
+TOWNS = {name: name for name in (
+    'akkad', 'antwerp', 'armagh', 'bologna', 'bruges', 'ferrara', 'hattusa', 'ife', 'jingdezhen',
+    'khiva', 'kilwa', 'kumasi', 'kyoto', 'lalibela', 'malacca', 'nalanda', 'novgorod', 'palmyra',
+    'siena', 'tlaxcala', 'toledo', 'valletta', 'visby', 'zurich',
+)} | {'antanarivo': 'antananarivo', 'mohenjodaro': 'mohenjoDaro'}
 # The title screen's one painting.
 TITLE = {'title': 'title'}
 KINDS = {
@@ -207,6 +227,8 @@ KINDS = {
     'people': {'names': PEOPLE, 'ratio': (5, 6), 'width': 720},
     'leaders': {'names': LEADERS, 'ratio': (3, 4), 'width': 720},
     'governments': {'names': GOVERNMENTS, 'ratio': (3, 1), 'width': 990},
+    'discoveries': {'names': DISCOVERIES, 'ratio': (1, 1), 'width': 640},
+    'towns': {'names': TOWNS, 'ratio': (3, 1), 'width': 1600},
     'title': {'names': TITLE, 'ratio': (16, 9), 'width': 1600},
 }
 # Borders the automatic trim cannot see (a pale strip on two sides only):

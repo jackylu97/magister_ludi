@@ -5,7 +5,7 @@ The user, 2026-12-27: *"i want to start filling in all the splash art that needs
 - The list of gaps comes from `docs/plans/ux-art-inventory.md`.
 - The style tails are those of `docs/plans/splash-art-prompts-2026-11-21.md`, with the user's words "gouache painting, illustrated tarot" added.
 - Use the same `--sref` and style values as for the earlier paintings. No file records them.
-- `scripts/splashArt.py` does not know the kinds `discoveries` and `towns` yet, and the game does not look for them. Add both when the first pictures arrive.
+- All 45 paintings arrived on 2026-12-27 and are in the game. The next batch is `docs/plans/splash-art-batch-2-2026-12-27.md`.
 - Older prompts for the later groups: `docs/plans/splash-art-prompts-2026-11-21.md`, `docs/plans/census-art.md`, `docs/plans/wager-art.md`.
 
 ## Priority

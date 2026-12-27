@@ -55,6 +55,7 @@ export const BELIEF_PICTURES: readonly string[] = [
   'ritesOfBlood',
   'riverMother',
   'sacredFire',
+  'smallSpiritsOfTheWood',
   'spiritsOfTheWood',
   'starReaders',
   'templeSpires',
@@ -77,17 +78,15 @@ export const BELIEF_PICTURES_PATH = '/art/splash/beliefs/';
 
 const PAINTED = new Set(BELIEF_PICTURES);
 
-/** A small-set belief whose subject is new, so the picture of the row it replaces does not fit it. */
-const NEW_SUBJECTS: ReadonlySet<string> = new Set(['smallSpiritsOfTheWood']);
-
 /**
  * The small-set beliefs that show the picture of the row they replace. They are
- * the same subject under a new id (`data/smallSetBeliefs.json`).
+ * the same subject under a new id (`data/smallSetBeliefs.json`). A belief with a
+ * picture of its own, such as The Nine Muses, shows that one.
  */
 const SAME_SUBJECT: ReadonlyMap<string, string> = new Map(
   SMALL_SET_BELIEF_IDS.flatMap((id) => {
     const live = beliefDef(id).replaces;
-    return live === undefined || NEW_SUBJECTS.has(id) ? [] : [[id, live] as const];
+    return live === undefined ? [] : [[id, live] as const];
   }),
 );
 

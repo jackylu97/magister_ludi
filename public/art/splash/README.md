@@ -7,10 +7,12 @@ painting shows are in `docs/splash-art.md`.
 |---|---|---|---|---|
 | `wonders/` | One painting a wonder, written by `scripts/splashArt.py` | 16:9 | made from the master, at most 1600 wide | the wonder's id, for example `greatSphinx.jpg` |
 | `leaders/` | One portrait a leader | 3:4 | 960 x 1280 | the leader's id, for example `pachacuti.jpg` |
-| `ages/` | Three sets of four age paintings (`form`, `still`, `abstract`), written by `scripts/splashArt.py ages`; a game shows one set | 16:9 | made from the master, at most 1600 wide | the set and the age, for example `form2.jpg` |
+| `ages/` | Three sets of five age paintings (`form`, `still`, `abstract`), written by `scripts/splashArt.py ages`; a game shows one set | 16:9 | made from the master, at most 1600 wide | the set and the age, for example `form2.jpg` |
 | `endings/` | The ending page's painting: `win.jpg` and `loss.jpg`, written by `scripts/splashArt.py endings` | 16:9 | made from the master, at most 1600 wide | `win.jpg`, `loss.jpg` |
 | `beliefs/` | One vignette a belief, written by `scripts/splashArt.py beliefs` | 1:1 | made from the master, 480 x 480 | the belief's id, for example `sacredFire.jpg` |
 | `people/` | One portrait a great person, written by `scripts/splashArt.py people` | 5:6 | made from the master, 720 x 864 | the person's id, for example `imhotep.jpg` |
+| `discoveries/` | One painting a discovery (the cards of a ruin or a village), on a saffron ground, written by `scripts/splashArt.py discoveries` | 1:1 | made from the master, 640 x 640 | the discovery's id, for example `grainCache.jpg` |
+| `towns/` | One wide view an independent town, written by `scripts/splashArt.py towns` | 3:1 | made from the master, 1600 x 533 | the town's id, for example `kyoto.jpg` |
 | `title/` | The title screen's painting. None yet: the page shows a stand-in | 16:9 | at most 1600 wide | `title.jpg` |
 | `world/` | The new game's world step: `world.jpg`. None yet: the step shows an engraved stand-in (`src/ui/worldStep.ts`; prompt in `docs/plans/world-step-art.md`) | 3:4 | 960 x 1280 | `world.jpg` |
 | `governments/` | One banner painting a government | 3:1 | 990 x 330 | the government's id, for example `imperium.jpg` |

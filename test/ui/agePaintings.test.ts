@@ -19,7 +19,7 @@ const FILES = Object.keys(import.meta.glob('../../public/art/splash/ages/*.jpg',
 
 describe('the age paintings', () => {
   it('lists exactly the paintings in the folder', () => {
-    expect(FILES.length).toBe(12);
+    expect(FILES.length).toBe(15);
     expect([...AGE_PAINTINGS].sort()).toEqual(FILES);
   });
 
@@ -31,7 +31,7 @@ describe('the age paintings', () => {
   it('has a painting for every age in every set, so every game has a whole set', () => {
     expect([...AGE_PAINTING_SETS]).toEqual(['form', 'still', 'abstract']);
     for (const set of AGE_PAINTING_SETS) {
-      for (const age of [1, 2, 3, 4]) expect(agePaintingUrl(set, age), `${set}${age}`).toBe(`/art/splash/ages/${set}${age}.jpg`);
+      for (const age of [1, 2, 3, 4, 5]) expect(agePaintingUrl(set, age), `${set}${age}`).toBe(`/art/splash/ages/${set}${age}.jpg`);
     }
   });
 
@@ -41,7 +41,7 @@ describe('the age paintings', () => {
 
   it('answers no painting for an age the folder has none for, so the plate falls back to the lapis page', () => {
     expect(agePaintingUrl('form', 0)).toBeNull();
-    expect(agePaintingUrl('still', 5)).toBeNull();
+    expect(agePaintingUrl('still', 6)).toBeNull();
   });
 });
 
