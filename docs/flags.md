@@ -5823,3 +5823,13 @@ The user, 2026-12-26: *"should it show an icon if the city _is_ connected or _is
 - The Pilgrim Roads still makes towns that follow your religion count as connected, for cards only.
 - Card texts that say "joined to your capital by road" say "connected" now.
 - Claude's readings: a war or a blockade stops the gold of a post, as before, but does not disconnect a town. The connection gold and the gold of a post at home are one line in the treasury, with the same total.
+
+### More independent towns (2026-12-27)
+
+The user, 2026-12-27, in a page comment: *"I think 1 independent town per civ in the game is too few, it should be around 1.5-1.75x"*.
+
+- Ruled: a game has about 1.5 to 1.75 independent towns for each empire.
+- Claude's reading: 1.6 for each empire, rounded to the nearest whole town. Four empires get 6 towns, six get 10 and eight get 13.
+- `data/independents.json` has ten towns, and a game can have 12 empires. So the sheet needs ten more towns, each with a patron bonus. Claude proposes these before the build.
+- Every new map changes, and older saves do not replay. So this is built together with the Tier III cards, which also change the save version.
+- Not built.
