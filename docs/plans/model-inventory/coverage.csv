@@ -1,0 +1,480 @@
+Category,ID,Display name,Context or gate,Status,Normal model,Alternative path,Notes,Source
+Improvement,millPond,Mill Pond,small expansionist / theMillPonds,Placeholder,Polder dyke in river blue (polderDyke),Plain board / polderDyke,,src/render3d/board3d.ts
+Improvement,waystation,Waystation,small commerce / theWaystations,Placeholder,Outpost hut and flag in timber (outpostFlag),Plain board / outpostFlag,,src/render3d/board3d.ts
+Improvement,forestGarden,Forest Garden,Tended / no card,No active unlock,Plantation trellises (trellisRows),Plain board / trellisRows,,src/render3d/board3d.ts
+Improvement,burnedCountry,Burned Country,Tended / no card,No active unlock,Farm furrows in dark timber (furrowRows),Plain board / furrowRows,,src/render3d/board3d.ts
+Improvement,floatingGardens,Floating Gardens,Old saves,Retired,Farm furrows (furrowRows),Plain board / furrowRows,,src/render3d/board3d.ts
+Improvement,cliffMonastery,Cliff Monastery,devotion / theCliffMonasteries,Dedicated GLB,art/terrain-study/charter-studies/cliff-monastery.glb,Plain board / standingStones,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,stoneCircle,Stone Circle,devotion / theMegaliths,Dedicated GLB,art/terrain-study/charter-studies/stone-circle.glb,Plain board / landmarkStele,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,fishTraps,Fish Weir,small expansionist / theFishWeirs + expansionist / theFishTraps,Dedicated GLB,art/terrain-study/charter-studies/fish-traps.glb,Plain board / fishingBoat,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,wildOrchard,Orchard,small expansionist / theOrchards + expansionist / theFishTraps,Dedicated GLB,art/terrain-study/charter-studies/wild-orchard.glb,Plain board / trellisRows,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,townKeep,Keep,expansionist / theKeeps,Dedicated GLB,art/terrain-study/charter-studies/town-keep.glb,Plain board / keepTower,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,polder,Polder,expansionist / thePolders and smallThePolders,Dedicated GLB,art/terrain-study/charter-studies/polder.glb,Plain board / polderDyke,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,outpost,Outpost,expansionist / outposts,Dedicated GLB,art/terrain-study/charter-studies/outpost.glb,Plain board / outpostFlag,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,nazcaLines,Nazca Lines,expansionist / theDesertAndTheSnow,Dedicated GLB,art/terrain-study/charter-studies/nazca-lines.glb,Plain board / furrowRows,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,inuksuk,Inuksuk,expansionist / theDesertAndTheSnow,Dedicated GLB,art/terrain-study/charter-studies/inuksuk.glb,Plain board / landmarkStele,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,totemPole,Totem Pole,expansionist / theTotemPoles,Dedicated GLB,art/terrain-study/charter-studies/totem-pole.glb,Plain board / landmarkStele,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,stepwell,Stepwell,expansionist / theStepwells,Dedicated GLB,art/terrain-study/charter-studies/stepwell.glb,Plain board / mineHead,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,hillfort,Hillfort,common / theHillforts,Dedicated GLB,art/terrain-study/charter-studies/hillfort.glb,Plain board / keepTower,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,baray,Baray,expansionist / theBarays,Dedicated GLB,art/terrain-study/charter-studies/baray.glb,Plain board / polderDyke,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,smelter,Smelter,scientific / theSmeltersCharter / smelting,Dedicated GLB,art/terrain-study/charter-studies/smelter.glb,Plain board / manufactoryHall,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,farm,Farm,standard,Dedicated composition,Field with age-specific store and crops,Plain board / furrowRows,,src/terrainStudy/settlementArt.js
+Improvement,terraces,Terraces,leader / pachacuti,Dedicated geometry,Stepped terrace surface and farmstead,Plain board / furrowRows,,src/render3d/terraceFarmGeometry.ts
+Improvement,mine,Mine,standard,Dedicated GLB,art/terrain-study/countryside-studies/mine.glb,Plain board / mineHead,,src/render3d/approvedWorkCatalog.ts
+Improvement,pasture,Pasture,standard,Dedicated composition,Fence with shelter or stable,Plain board / fenceRing,,src/terrainStudy/settlementArt.js
+Improvement,camp,Camp,standard,Dedicated GLB,art/terrain-study/countryside-studies/camp.glb,Plain board / campTent,,src/render3d/approvedWorkCatalog.ts
+Improvement,quarry,Quarry,standard,Dedicated GLB,art/terrain-study/countryside-studies/quarry.glb,Plain board / quarrySteps,,src/render3d/approvedWorkCatalog.ts
+Improvement,fishingBoats,Fishing Boat,standard,Dedicated composition,fishing-boat,Plain board / fishingBoat,,src/terrainStudy/settlementArt.js
+Improvement,plantation,Plantation,standard,Dedicated composition,"Beds with age-specific store, vineyard.glb on wine, cotton.glb on cotton",Plain board / trellisRows,,src/terrainStudy/settlementArt.js
+Improvement,lumbermill,Lumbermill,standard,Dedicated composition,"Lumber camp, sawmill or saw hall",Plain board / sawPit,,src/terrainStudy/settlementArt.js
+Improvement,academy,Academy,Great Person / scholar,Dedicated GLB,ns-academy,Plain board / academyHall,,src/terrainStudy/northStarAssets.js
+Improvement,landmark,Landmark,Great Person / artist,Dedicated GLB,ns-landmark,Plain board / landmarkStele,,src/terrainStudy/northStarAssets.js
+Improvement,manufactory,Manufactory,Great Person / engineer,Dedicated GLB,ns-manufactory,Plain board / manufactoryHall,,src/terrainStudy/northStarAssets.js
+Improvement,customsHouse,Customs House,Great Person / merchant,Dedicated GLB,ns-customs-house,Plain board / customsWarehouse,,src/terrainStudy/northStarAssets.js
+Improvement,citadel,Citadel,Great Person / general,Dedicated GLB,ns-citadel,Plain board / citadelRing,,src/terrainStudy/northStarAssets.js
+Improvement,holySite,Holy Site,Prophet,Dedicated GLB,ns-holy-site,Plain board / standingStones,,src/terrainStudy/northStarAssets.js
+Improvement,physicGarden,Physic Garden,common / theHerbalistsCharter / herbals,Dedicated GLB,art/terrain-study/charter-studies/physic-garden.glb,Plain board / fenceRing,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,qanat,Qanat,scientific / theSurveyorsCharter / surveying,Dedicated GLB,art/terrain-study/charter-studies/qanat.glb,Plain board / mineHead,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,paradiseGarden,The Paradise Garden,leader / cyrusTheGreat,Dedicated GLB,art/terrain-study/improvement-studies/paradise-garden.glb,Plain board / fenceRing,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Unit figure,warrior,Warrior,tech / agriculture,Dedicated figure,court-1.bundle / warrior,Plain board / melee | missing court bundle / warrior | embarked / transport,"Height in bundle 1.04631, current recipe 1.07769",art/terrain-study/court-figures/infantry/warrior.glb
+Unit figure,scout,Scout,tech / agriculture,Dedicated figure,court-1.bundle / scout,Plain board / scout | missing court bundle / scout | embarked / transport,"Height in bundle 1.05446, current recipe 1.08581",art/terrain-study/court-figures/foot/scout.glb
+Unit figure,settler,Settler,tech / agriculture,Dedicated figure,court-1.bundle / settler,Plain board / settler | missing court bundle / settler | embarked / transport,"Height in bundle 1.12831, current recipe 1.16345",art/terrain-study/court-figures/court/settler.glb
+Unit figure,worker,Worker,tech / agriculture,Dedicated figure,court-1.bundle / worker,Plain board / worker | missing court bundle / worker | embarked / transport,"Height in bundle 1.10376, current recipe 1.14338",art/terrain-study/court-figures/court/worker.glb
+Unit figure,trader,Trader,tech / currency,Dedicated figure,court-1.bundle / trader,Plain board / trader | missing court bundle / trader | embarked / transport,"Height in bundle 0.95796, current recipe 0.99472",art/terrain-study/court-figures/court/trader.glb
+Unit figure,archer,Slinger,tech / fletching,Dedicated figure,court-1.bundle / archer,Plain board / ranged | missing court bundle / archer | embarked / transport,"Height in bundle 1.03970, current recipe 1.07112",art/terrain-study/court-figures/foot/archer.glb
+Unit figure,bowman,Archer,tech / siegecraft,Dedicated figure,court-1.bundle / bowman,Plain board / ranged | missing court bundle / bowman | embarked / transport,"Height in bundle 1.03363, current recipe 1.06915",art/terrain-study/court-figures/foot/bowman.glb
+Unit figure,spearman,Spearman,tech / bronzeWorking,Dedicated figure,court-1.bundle / spearman,Plain board / melee | missing court bundle / spearman | embarked / transport,,art/terrain-study/court-figures/foot/spearman.glb
+Unit figure,horseman,Horseman,tech / theCataphract,Dedicated figure,court-1.bundle / horseman,Plain board / mounted | missing court bundle / horseman | embarked / transport,"Height in bundle 1.07997, current recipe 1.11252",art/terrain-study/court-figures/mounted/horseman.glb
+Unit figure,chariot,War Chariot,tech / theWheel,Dedicated figure,court-1.bundle / chariot,Plain board / mounted | missing court bundle / chariot | embarked / transport,"Height in bundle 1.61767, current recipe 1.64930",art/terrain-study/court-figures/mounted/chariot.glb
+Unit figure,chariotArcher,Chariot Archer,tech / theWheel,Dedicated figure,court-1.bundle / chariotArcher,Plain board / mountedRanged | missing court bundle / chariotArcher | embarked / transport,"Height in bundle 1.29379, current recipe 1.32604",art/terrain-study/court-figures/mounted/chariotArcher.glb
+Unit figure,swordsman,Swordsman,tech / bronzePanoply,Dedicated figure,court-1.bundle / swordsman,Plain board / melee | missing court bundle / swordsman | embarked / transport,"Height in bundle 1.05728, current recipe 1.08862",art/terrain-study/court-figures/infantry/swordsman.glb
+Unit figure,conscript,Conscript,dominion / theMusterCharter,Dedicated figure,court-1.bundle / conscript,Plain board / melee | missing court bundle / conscript | embarked / transport,"Height in bundle 1.05196, current recipe 1.08349",art/terrain-study/court-figures/infantry/conscript.glb
+Unit figure,catapult,Catapult,tech / mathematics,Dedicated figure,court-1.bundle / catapult,Plain board / siege | missing court bundle / catapult | embarked / transport,"Height in bundle 1.01615, current recipe 1.06834",art/terrain-study/court-figures/court/catapult.glb
+Unit figure,compositeBowman,Composite Bowman,tech / mathematics,Dedicated figure,court-1.bundle / compositeBowman,Plain board / ranged | missing court bundle / compositeBowman | embarked / transport,"Height in bundle 1.05509, current recipe 1.08647",art/terrain-study/court-figures/foot/compositeBowman.glb
+Unit figure,pikeman,Pikeman,tech / feudalism,Dedicated figure,court-1.bundle / pikeman,Plain board / melee | missing court bundle / pikeman | embarked / transport,,art/terrain-study/court-figures/foot/pikeman.glb
+Unit figure,crossbowman,Crossbowman,tech / machinery,Dedicated figure,court-1.bundle / crossbowman,Plain board / ranged | missing court bundle / crossbowman | embarked / transport,"Height in bundle 1.05716, current recipe 1.08850",art/terrain-study/court-figures/foot/crossbowman.glb
+Unit figure,knight,Knight,tech / militantOrders,Dedicated figure,court-1.bundle / knight,Plain board / mounted | missing court bundle / knight | embarked / transport,"Height in bundle 1.41162, current recipe 1.44576",art/terrain-study/court-figures/mounted/knight.glb
+Unit figure,longswordsman,Man-at-Arms,tech / steel,Dedicated figure,court-1.bundle / longswordsman,Plain board / melee | missing court bundle / longswordsman | embarked / transport,"Height in bundle 1.06096, current recipe 1.09269",art/terrain-study/court-figures/infantry/longswordsman.glb
+Unit figure,trebuchet,Trebuchet,tech / physics,Dedicated figure,court-1.bundle / trebuchet,Plain board / siege | missing court bundle / trebuchet | embarked / transport,,art/terrain-study/court-figures/court/trebuchet.glb
+Unit figure,trireme,Trireme,tech / sailing,Distinct ship,addNaval / trireme,Plain board / navalLight,,src/terrainStudy/navalUnitModels.js
+Unit figure,bireme,Bireme,tech / wayfinding,Distinct ship,addNaval / bireme,Plain board / navalLight2,,src/terrainStudy/navalUnitModels.js
+Unit figure,galley,Galley,tech / shipwrights,Distinct ship,addNaval / galley,Plain board / navalLight3,,src/terrainStudy/navalUnitModels.js
+Unit figure,caravel,Caravel,tech / theAstrolabe,Distinct ship,addNaval / caravel,Plain board / navalLight4,,src/terrainStudy/navalUnitModels.js
+Unit figure,corvette,Corvette,tech / theArtOfNavigation,Distinct ship,addNaval / corvette,Plain board / navalLight5,,src/terrainStudy/navalUnitModels.js
+Unit figure,warGalley,War Galley,tech / wayfinding,Distinct ship,addNaval / warGalley,Plain board / navalHeavy,,src/terrainStudy/navalUnitModels.js
+Unit figure,towerShip,Tower Ship,tech / shipwrights,Distinct ship,addNaval / towerShip,Plain board / navalHeavy3,,src/terrainStudy/navalUnitModels.js
+Unit figure,carrack,Carrack,tech / theAstrolabe,Distinct ship,addNaval / carrack,Plain board / navalHeavy4,,src/terrainStudy/navalUnitModels.js
+Unit figure,shipOfTheLine,Ship of the Line,tech / theArtOfNavigation,Distinct ship,addNaval / shipOfTheLine,Plain board / navalHeavy5,,src/terrainStudy/navalUnitModels.js
+Unit figure,fireShip,Fire Ship,tech / shipwrights,Distinct ship,addNaval / fireShip,Plain board / navalRanged,,src/terrainStudy/navalUnitModels.js
+Unit figure,gunGalley,Gun Galley,tech / theAstrolabe,Distinct ship,addNaval / gunGalley,Plain board / navalRanged4,,src/terrainStudy/navalUnitModels.js
+Unit figure,frigate,Frigate,tech / theArtOfNavigation,Distinct ship,addNaval / frigate,Plain board / navalRanged5,,src/terrainStudy/navalUnitModels.js
+Unit figure,prophet,Prophet,tech / theHighTemple,Dedicated figure,court-1.bundle / prophet,Plain board / prophet | missing court bundle / prophet | embarked / transport,"Height in bundle 1.15258, current recipe 1.18399",art/terrain-study/court-figures/court/prophet.glb
+Unit figure,apostle,Apostle,tech / theology,Dedicated figure,court-1.bundle / apostle,Plain board / apostle | missing court bundle / apostle | embarked / transport,"Height in bundle 1.12452, current recipe 1.12563",art/terrain-study/court-figures/court/apostle.glb
+Unit figure,inquisitor,Inquisitor,tech / theHolyOffice,Dedicated figure,court-1.bundle / inquisitor,Plain board / worker | missing court bundle / inquisitor | embarked / transport,,art/terrain-study/court-figures/court/inquisitor.glb
+Unit figure,greatPerson:scholar,Great Person,scholar,Family figure,court-1.bundle / greatPerson:scholar,Plain board / settler | missing court bundle / greatPerson:scholar | embarked / transport,"Height in bundle 1.06184, current recipe 1.09318",art/terrain-study/court-figures/court/greatPerson.glb
+Unit figure,greatPerson:artist,Great Person,artist,Family figure,court-1.bundle / greatPerson:artist,Plain board / settler | missing court bundle / greatPerson:artist | embarked / transport,"Height in bundle 1.05743, current recipe 1.08879",art/terrain-study/court-figures/court/greatPersonArtist.glb
+Unit figure,greatPerson:engineer,Great Person,engineer,Family figure,court-1.bundle / greatPerson:engineer,Plain board / settler | missing court bundle / greatPerson:engineer | embarked / transport,"Height in bundle 1.05897, current recipe 1.09039",art/terrain-study/court-figures/court/greatPersonEngineer.glb
+Unit figure,greatPerson:merchant,Great Person,merchant,Family figure,court-1.bundle / greatPerson:merchant,Plain board / settler | missing court bundle / greatPerson:merchant | embarked / transport,"Height in bundle 1.06112, current recipe 1.09248",art/terrain-study/court-figures/court/greatPersonMerchant.glb
+Unit figure,greatPerson:general,Great Person,general,Family figure,court-1.bundle / greatPerson:general,Plain board / settler | missing court bundle / greatPerson:general | embarked / transport,"Height in bundle 1.05781, current recipe 1.08926",art/terrain-study/court-figures/court/greatPersonGeneral.glb
+Unit figure,phalanx,Spear Guard,tech / bronzePanoply,Dedicated figure,court-1.bundle / phalanx,Plain board / phalanx | missing court bundle / phalanx | embarked / transport,,art/terrain-study/court-figures/foot/phalanx.glb
+Unit figure,legionary,Heavy Swordsman,tech / ironWorking,Dedicated figure,court-1.bundle / legionary,Plain board / legionary | missing court bundle / legionary | embarked / transport,"Height in bundle 1.17409, current recipe 1.20547",art/terrain-study/court-figures/infantry/legionary.glb
+Unit figure,horseArcher,Horse Archer,tech / theCataphract,Dedicated figure,court-1.bundle / horseArcher,Plain board / horseArcher | missing court bundle / horseArcher | embarked / transport,"Height in bundle 1.16669, current recipe 1.19840",art/terrain-study/court-figures/mounted/horseArcher.glb
+Unit figure,cataphract,Cataphract,leader / justinian,Dedicated figure,court-1.bundle / cataphract,Plain board / cataphract | missing court bundle / cataphract | embarked / transport,,art/terrain-study/court-figures/mounted/cataphract.glb
+Unit figure,spearWall,Phalanx,tech / ironWorking,Dedicated figure,court-1.bundle / spearWall,Plain board / spearWall | missing court bundle / spearWall | embarked / transport,,art/terrain-study/court-figures/foot/spearWall.glb
+Unit figure,warElephant,War Elephant,tech / theCataphract,Dedicated figure,court-1.bundle / warElephant,Plain board / warElephant | missing court bundle / warElephant | embarked / transport,"Height in bundle 1.44816, current recipe 1.47952",art/terrain-study/court-figures/mounted/warElephant.glb
+Unit figure,fireLance,The Fire Lance,tech / alchemy,Dedicated figure,court-1.bundle / fireLance,Plain board / melee | missing court bundle / fireLance | embarked / transport,,art/terrain-study/court-figures/infantry/fireLance.glb
+Unit figure,knightsTemplar,Knights Templar,belief / holyOrder,Dedicated figure,court-1.bundle / knightsTemplar,Plain board / mounted | missing court bundle / knightsTemplar | embarked / transport,"Height in bundle 1.20282, current recipe 1.25871",art/terrain-study/court-figures/mounted/knightsTemplar.glb
+Unit figure,numidianCavalry,Numidian Cavalry,commerce / numidianCavalryCharter,Dedicated figure,court-1.bundle / numidianCavalry,Plain board / mounted | missing court bundle / numidianCavalry | embarked / transport,"Height in bundle 1.16866, current recipe 1.22838",art/terrain-study/court-figures/mounted/numidianCavalry.glb
+Unit figure,companyGuard,Company Guard,common / theCharteredCompany,Dedicated figure,court-1.bundle / companyGuard,Plain board / melee | missing court bundle / companyGuard | embarked / transport,"Height in bundle 1.08786, current recipe 1.11921",art/terrain-study/court-figures/infantry/companyGuard.glb
+Unit figure,slinger,Highland Slinger,leader / pachacuti,Dedicated figure,court-1.bundle / slinger,Plain board / ranged | missing court bundle / slinger | embarked / transport,"Height in bundle 1.06837, current recipe 1.09973",art/terrain-study/court-figures/foot/slinger.glb
+Unit figure,xiongnuHorseArcher,Keshig,leader / genghisKhan,Dedicated figure,court-1.bundle / xiongnuHorseArcher,Plain board / mountedRanged | missing court bundle / xiongnuHorseArcher | embarked / transport,"Height in bundle 1.16989, current recipe 1.20139",art/terrain-study/court-figures/mounted/xiongnuHorseArcher.glb
+Unit figure,camelArcher,Camel Archer,leader / harunAlRashid,Dedicated figure,court-1.bundle / camelArcher,Plain board / mountedRanged | missing court bundle / camelArcher | embarked / transport,"Height in bundle 1.17180, current recipe 1.20318",art/terrain-study/court-figures/mounted/camelArcher.glb
+Unit figure,gendarme,The Gendarme,leader / joan,Dedicated figure,court-1.bundle / gendarme,Plain board / mounted | missing court bundle / gendarme | embarked / transport,"Height in bundle 1.41162, current recipe 1.44576",art/terrain-study/court-figures/mounted/gendarme.glb
+Unit figure,mandekalu,The Mandekalu,leader / mansaMusa,Dedicated figure,court-1.bundle / mandekalu,Plain board / mounted | missing court bundle / mandekalu | embarked / transport,"Height in bundle 1.13552, current recipe 1.18094",art/terrain-study/court-figures/mounted/mandekalu.glb
+Unit figure,eagleWarrior,The Eagle Warrior,leader / nezahualcoyotl,Dedicated figure,court-1.bundle / eagleWarrior,Plain board / melee | missing court bundle / eagleWarrior | embarked / transport,"Height in bundle 1.28003, current recipe 1.31184",art/terrain-study/court-figures/infantry/eagleWarrior.glb
+Unit figure,alexandrianGalley,The Alexandrian Galley,leader / cleopatra,Distinct ship,addNaval / alexandrianGalley,Plain board / navalLight3,,src/terrainStudy/navalUnitModels.js
+Unit figure,rihlaCaravan,The Rihla Caravan,leader / ibnBattutaOfTangier,Dedicated figure,court-1.bundle / rihlaCaravan,Plain board / trader | missing court bundle / rihlaCaravan | embarked / transport,"Height in bundle 1.13296, current recipe 1.16766",art/terrain-study/court-figures/court/rihlaCaravan.glb
+Unit figure,hypaspist,Hypaspist,leader / alexanderTheGreat,Dedicated figure,court-1.bundle / hypaspist,Plain board / melee | missing court bundle / hypaspist | embarked / transport,"Height in bundle 1.16281, current recipe 1.19465",art/terrain-study/court-figures/infantry/hypaspist.glb
+Unit figure,janissary,Janissary,leader / mehmedTheConqueror,Dedicated figure,court-1.bundle / janissary,Plain board / melee | missing court bundle / janissary | embarked / transport,"Height in bundle 1.17805, current recipe 1.21065",art/terrain-study/court-figures/infantry/janissary.glb
+Unit figure,qinCrossbowman,Qin Crossbowman,leader / qinShiHuang,Dedicated figure,court-1.bundle / qinCrossbowman,Plain board / ranged | missing court bundle / qinCrossbowman | embarked / transport,"Height in bundle 1.12600, current recipe 1.15736",art/terrain-study/court-figures/foot/qinCrossbowman.glb
+Unit figure,ballistaElephant,Ballista Elephant,leader / jayavarmanVII,Dedicated figure,court-1.bundle / ballistaElephant,Plain board / warElephant | missing court bundle / siegeElephant | embarked / transport,"Height in bundle 1.23110, current recipe 1.26672",art/terrain-study/court-figures/mounted/ballistaElephant.glb
+Unit figure,sparabara,Sparabara,leader / cyrusTheGreat,Dedicated figure,court-1.bundle / sparabara,Plain board / phalanx | missing court bundle / sparabara | embarked / transport,,art/terrain-study/court-figures/foot/sparabara.glb
+Unit figure,condottiere,Condottiere,leader / lorenzoDeMedici,Dedicated figure,court-1.bundle / condottiere,Plain board / melee | missing court bundle / condottiere | embarked / transport,"Height in bundle 1.28840, current recipe 1.32002",art/terrain-study/court-figures/infantry/condottiere.glb
+Unit figure,hwacha,Hwacha,leader / sejongTheGreat,Dedicated figure,court-1.bundle / hwacha,Plain board / siege | missing court bundle / hwacha | embarked / transport,"Height in bundle 1.07092, current recipe 1.10232",art/terrain-study/court-figures/court/hwacha.glb
+Unit figure,basilisk,Basilisk,tech / aquaRegia,Dedicated figure,court-1.bundle / basilisk,Plain board / siege | missing court bundle / trebuchet | embarked / transport,"Height in bundle 0.75230, current recipe 0.78717",art/terrain-study/court-figures/court/basilisk.glb
+Unit figure,arquebusier,Arquebusier,tech / aquaRegia,Dedicated figure,court-1.bundle / arquebusier,Plain board / melee | missing court bundle / fireLance | embarked / transport,"Height in bundle 1.20525, current recipe 1.24215",art/terrain-study/court-figures/infantry/arquebusier.glb
+Unit figure,leonardosKnight,Leonardo's Knight,tech / automata,Dedicated figure,court-1.bundle / leonardosKnight,Plain board / mounted | missing court bundle / knight | embarked / transport,"Height in bundle 1.15489, current recipe 1.18863",art/terrain-study/court-figures/mounted/leonardosKnight.glb
+Great Person,imhotep,Imhotep,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,ahmes,Ahmes,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,kidinnu,Kidinnu,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,enheduanna,Enheduanna,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,homer,Homer,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,sinLeqiUnninni,Sin-lēqi-unninni,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,ilimilku,Ilimilku,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,senenmut,Senenmut,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,amenhotepSonOfHapu,Amenhotep son of Hapu,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,bezalel,Bezalel,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,eaNasir,Ea-nāṣir,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,kushim,Kushim,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,assurIdi,Aššur-idī,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,lamassi,Lamassī,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,ahmoseSonOfEbana,Ahmose son of Ebana,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,piyamaradu,Piyamaradu,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,sinuhe,Sinuhe,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,deborah,Deborah,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,sappho,Sappho,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,epicurus,Omar Khayyam,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,aristotle,Aristotle,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,hemiunu,Hemiunu,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,ptahhotep,Ptahhotep,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,archimedes,Archimedes,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,hypatia,Hypatia,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,zhangHeng,Zhang Heng,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,eratosthenes,Eratosthenes,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,quYuan,Qu Yuan,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,simaQian,Sima Qian,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,phidias,Phidias,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,liBing,Li Bing,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,heroOfAlexandria,Amanitore,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,vitruvius,Vitruvius,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,eupalinos,Pushyagupta,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,zhangQian,Zhang Qian,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,nanaivandak,Nanaivandak,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,hippalus,Zoskales,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,crassus,Crassus,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,pytheas,Jang Bogo,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,hannibal,Hannibal,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,hanXin,Han Xin,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,gaiusMarius,Gaius Marius,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,boudica,Boudica,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,spartacus,Spartacus,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,ibnSina,Ibn Sīnā,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,alKhwarizmi,al-Khwārizmī,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,maimonides,Maimonides,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,rogerBacon,Roger Bacon,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,aryabhata,Āryabhaṭa,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,murasakiShikibu,Murasaki Shikibu,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,rumi,Rūmī,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,seiShonagon,Sei Shōnagon,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,alJazari,al-Jazarī,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,suSong,Su Song,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,villardDeHonnecourt,Villard de Honnecourt,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,benjaminOfTudela,Benjamin of Tudela,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,ibnBattuta,Ibn Jubayr,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,marcoPolo,Marco Polo,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,francescoDatini,Francesco Datini,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,subutai,Subutai,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,tomoeGozen,Tomoe Gozen,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,janZizka,Jan Žižka,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,elCid,El Cid,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,mimarSinan,Mimar Sinan,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,paracelsus,Paracelsus,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,tychoBrahe,Tycho Brahe,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,johnDee,John Dee,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,copernicus,Copernicus,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,christineDePizan,Christine de Pizan,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,durer,Dürer,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,basho,Bashō,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,sorJuana,Sor Juana,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,leonardo,Leonardo,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,taqiAlDin,Taqī al-Dīn,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,vaucanson,Vaucanson,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,jakobFugger,Jakob Fugger,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,willemBeukelszoon,Willem Beukelszoon,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,graciaMendesNasi,Gracia Mendes Nasi,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,cosimoDeMedici,Jacques Cœur,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,gustavusAdolphus,Gustavus Adolphus,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,nzingaOfNdongo,Nzinga of Ndongo,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,yiSunSin,Yi Sun-sin,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,lautaro,Lautaro,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,thales,Thales of Miletus,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,tapputi,Tapputi,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,panini,Pāṇini,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,luBan,Lu Ban,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,theodorusOfSamos,Anacharsis,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,hanno,Hanno the Navigator,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,fanLi,Fan Li,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,harkhuf,Harkhuf,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,fuHao,Fu Hao,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,sunTzu,Sun Tzu,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,virgil,Virgil,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,kalidasa,Kālidāsa,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,wangXizhi,Wang Xizhi,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,caiYan,Cai Yan,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,juliusCaesar,Julius Caesar,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,zhugeLiang,Zhuge Liang,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,trungTrac,Trưng Trắc,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,luBuwei,Lü Buwei,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,caiLun,Cai Lun,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,mariaHebraea,Maria Hebraea,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,liBai,Li Bai,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,dante,Dante Alighieri,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,ferdowsi,Ferdowsi,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,michelangelo,Michelangelo,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,ibnAlHaytham,Ibn al-Haytham,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,ibnKhaldun,Ibn Khaldun,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,brahmagupta,Brahmagupta,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,belisarius,Belisarius,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,gajahMada,Gajah Mada,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,amina,Amina of Zazzau,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,tlacaelel,Tlacaelel,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,gutenberg,Johannes Gutenberg,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,jangYeongSil,Jang Yeong-sil,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,ibnMajid,Aḥmad ibn Mājid,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,fatimaAlFihri,Fatima al-Fihri,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,hippocrates,Hippocrates,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,anaximander,Anaximander,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,baudhayana,Baudhāyana,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,peseshet,Peseshet,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,solon,Solon,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,hesiod,Hesiod,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,aesop,Aesop,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,exekias,Exekias,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,telesilla,Telesilla,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,thutmoseTheSculptor,Thutmose the Sculptor,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,mandrocles,Artachaees,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,ineni,Ineni,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,sunshuAo,Sunshu Ao,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,colaeus,Colaeus of Samos,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,wenamun,Wenamun,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,iddinMarduk,Iddin-Marduk,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,leonidas,Leonidas,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,djehuty,Djehuty,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,artemisia,Piye,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,tomyris,Tomyris,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,euclid,Euclid,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,banZhao,Ban Zhao,scholar,Shared by profession,greatPerson:scholar,,,src/render3d/paintedUnits.ts
+Great Person,sophocles,Sophocles,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,tiruvalluvar,Tiruvalluvar,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,auvaiyar,Auvaiyar,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,heronOfAlexandria,Hero of Alexandria,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,apollodorus,Gyōki,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,sostratus,al-Hasan ibn Sulayman,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,zhengGuo,Zheng Guo,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,pasion,Anāthapiṇḍika,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,widowQing,Widow Qing of Ba,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,yarhai,Marcus Ulpius Yarhai,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,sangHongyang,Sang Hongyang,merchant,Shared by profession,greatPerson:merchant,,,src/render3d/paintedUnits.ts
+Great Person,moduChanyu,Modu Chanyu,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,chanakya,Chanakya,general,Shared by profession,greatPerson:general,,,src/render3d/paintedUnits.ts
+Great Person,liQingzhao,Li Qingzhao,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,hildegardOfBingen,Hildegard of Bingen,artist,Shared by profession,greatPerson:artist,,,src/render3d/paintedUnits.ts
+Great Person,brunelleschi,Filippo Brunelleschi,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Great Person,guoShoujing,Guo Shoujing,engineer,Shared by profession,greatPerson:engineer,,,src/render3d/paintedUnits.ts
+Resource,wheat,Wheat,crop,Distinct resource,crop / wheat,,,src/terrainStudy/cropModels.js
+Resource,cattle,Cattle,animal,Distinct resource,ns-cattle variants,,,src/terrainStudy/northStarAssets.js
+Resource,deer,Deer,animal,Distinct resource,ns-deer variants,,,src/terrainStudy/northStarAssets.js
+Resource,fish,Fish,marine,Distinct resource,marine / fish,,,src/terrainStudy/resourceModels.js
+Resource,stone,Stone,ore,Distinct resource,ore / stone,,,src/terrainStudy/resourceModels.js
+Resource,rice,Rice,crop,Distinct resource,crop / rice,,,src/terrainStudy/cropModels.js
+Resource,maize,Maize,crop,Distinct resource,crop / maize,,,src/terrainStudy/cropModels.js
+Resource,bananas,Bananas,shrub,Distinct resource,shrub / bananas,,,src/terrainStudy/resourceModels.js
+Resource,copper,Copper,ore,Distinct resource,ore / copper,,,src/terrainStudy/resourceModels.js
+Resource,tin,Tin,ore,Distinct resource,ore / tin,,,src/terrainStudy/resourceModels.js
+Resource,clay,Clay,ore,Distinct resource,ore / clay,,,src/terrainStudy/resourceModels.js
+Resource,reeds,Reeds,crop,Distinct resource,crop / reeds,,,src/terrainStudy/cropModels.js
+Resource,crabs,Crabs,marine,Distinct resource,marine / crabs,,,src/terrainStudy/resourceModels.js
+Resource,bison,Bison,animal,Distinct resource,ns-bison variants,,,src/terrainStudy/northStarAssets.js
+Resource,obsidian,Obsidian,ore,Distinct resource,ore / obsidian,,,src/terrainStudy/resourceModels.js
+Resource,horses,Horses,animal,Distinct resource,ns-horse variants,,,src/terrainStudy/northStarAssets.js
+Resource,camels,Camels,animal,Distinct resource,ns-camel variants,,,src/terrainStudy/northStarAssets.js
+Resource,iron,Iron,ore,Distinct resource,ore / iron,,,src/terrainStudy/resourceModels.js
+Resource,niter,Niter,ore,Distinct resource,ore / niter,,,src/terrainStudy/resourceModels.js
+Resource,gems,Gems,ore,Distinct resource,ore / gems,,,src/terrainStudy/resourceModels.js
+Resource,silk,Silk,shrub,Recoloured silhouette,shrub / silk,,"Same shape as incense, olives, honey",src/terrainStudy/resourceModels.js
+Resource,wine,Wine,shrub,Distinct resource,shrub / wine,,,src/terrainStudy/resourceModels.js
+Resource,spices,Spices,shrub,Recoloured silhouette,shrub / spices,,"Same shape as dyes, coffee",src/terrainStudy/resourceModels.js
+Resource,salt,Salt,ore,Distinct resource,ore / salt,,,src/terrainStudy/resourceModels.js
+Resource,incense,Incense,shrub,Recoloured silhouette,shrub / incense,,"Same shape as silk, olives, honey",src/terrainStudy/resourceModels.js
+Resource,jade,Jade,ore,Distinct resource,ore / jade,,,src/terrainStudy/resourceModels.js
+Resource,marble,Marble,ore,Distinct resource,ore / marble,,,src/terrainStudy/resourceModels.js
+Resource,furs,Furs,animal,Distinct resource,beaver,,,src/terrainStudy/northStarAssets.js
+Resource,dyes,Dyes,shrub,Recoloured silhouette,shrub / dyes,,"Same shape as spices, coffee",src/terrainStudy/resourceModels.js
+Resource,ivory,Ivory,animal,Distinct resource,ns-elephant variants,,,src/terrainStudy/northStarAssets.js
+Resource,amber,Amber,ore,Distinct resource,ore / amber,,,src/terrainStudy/resourceModels.js
+Resource,tea,Tea,shrub,Distinct resource,shrub / tea,,,src/terrainStudy/resourceModels.js
+Resource,coffee,Coffee,shrub,Recoloured silhouette,shrub / coffee,,"Same shape as spices, dyes",src/terrainStudy/resourceModels.js
+Resource,cotton,Cotton,shrub,Distinct resource,shrub / cotton,,,src/terrainStudy/resourceModels.js
+Resource,sugar,Sugar,shrub,Distinct resource,shrub / sugar,,,src/terrainStudy/resourceModels.js
+Resource,olives,Olives,shrub,Recoloured silhouette,shrub / olives,,"Same shape as silk, incense, honey",src/terrainStudy/resourceModels.js
+Resource,lapis,Lapis Lazuli,ore,Distinct resource,ore / lapis,,,src/terrainStudy/resourceModels.js
+Resource,silver,Silver,ore,Distinct resource,ore / silver,,,src/terrainStudy/resourceModels.js
+Resource,gold,Gold,ore,Distinct resource,ore / gold,,,src/terrainStudy/resourceModels.js
+Resource,honey,Honey,shrub,Recoloured silhouette,shrub / honey,,"Same shape as silk, incense, olives",src/terrainStudy/resourceModels.js
+Resource,pearls,Pearls,marine,Recoloured silhouette,marine / pearls,,Same shape as tyrian,src/terrainStudy/resourceModels.js
+Resource,coral,Coral,marine,Distinct resource,marine / coral,,,src/terrainStudy/resourceModels.js
+Resource,whales,Whales,marine,Distinct resource,marine / whales,,,src/terrainStudy/resourceModels.js
+Resource,tyrian,Tyrian Murex,marine,Recoloured silhouette,marine / tyrian,,Same shape as pearls,src/terrainStudy/resourceModels.js
+Resource,richOre,Rich Ore,ore,Distinct resource,ore / richOre,,,src/terrainStudy/resourceModels.js
+Building,greatArchive,Great Archive,building,Town feature,ns-great-archive,,,src/render3d/paintedCities.ts
+Building,schoolOfMieza,The School of Mieza,leader / alexanderTheGreat,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,hallOfWorthies,The Hall of Worthies,leader / sejongTheGreat,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,basilica,The Basilica,leader / justinian,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,bottega,The Bottega,leader / lorenzoDeMedici,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,houseOfFire,The House of Fire,leader / jayavarmanVII,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,kulliye,The Külliye,leader / mehmedTheConqueror,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,relayYam,The Yam,leader / genghisKhan,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,monument,Monument,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,granary,Granary,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,well,Well,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,kiln,Kiln,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,shrine,Shrine,building,Town feature,monument-obelisk from tier II,,,src/render3d/paintedCities.ts
+Building,barracks,Barracks,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,stable,Stable,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,palisade,Palisade,building,Town feature,"Tier II stakes, stone walls from tier III",,,src/render3d/paintedCities.ts
+Building,stoneWalls,Stone Walls,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,tabletHouse,Tablet House,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,library,Library,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,altar,Altar,building,Shared town feature,monument-ziggurat or obelisk from tier III,,,src/render3d/paintedCities.ts
+Building,temple,Temple,building,Shared town feature,monument-ziggurat or obelisk from tier III,,,src/render3d/paintedCities.ts
+Building,market,Market,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,aqueduct,Aqueduct,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,workshop,Workshop,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,watermill,Watermill,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,festivalCourt,Festival Court,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,theater,Theater,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,gymnasium,Gymnasium,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,guildHall,Guild Hall,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,university,University,card-gated,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,cathedral,Cathedral,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,armoury,Armoury,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Wonder,theOracle,The Oracle,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,stonehenge,Stonehenge,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,pyramids,The Pyramids,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,hangingGardens,The Hanging Gardens,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,wallsOfUruk,The Walls of Uruk,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,greatZiggurat,The Great Ziggurat,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,greatLighthouse,The Great Lighthouse,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,templeOfArtemis,The Temple of Artemis,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,greatLibrary,The Great Library,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,colossus,The Colossus,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,petra,Petra,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,circusMaximus,The Circus Maximus,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,terracottaArmy,The Terracotta Army,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,greatWall,The Great Wall,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,theatreOfDionysus,The Theatre of Dionysus,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,mausoleum,The Mausoleum,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,statueOfZeus,The Statue of Zeus,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,chichenItza,Chichen Itza,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,hagiaSophia,Hagia Sophia,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,angkorWat,Angkor Wat,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,greatMosqueOfDjenne,The Great Mosque of Djenné,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,notreDame,Notre-Dame,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,houseOfWisdom,The House of Wisdom,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,forbiddenCity,The Forbidden City,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,alhambra,The Alhambra,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,machuPicchu,Machu Picchu,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Building,gildedHall,Gilded Hall,commerce / theGoldsmithsCharter,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,hallOfDeeds,Hall of Deeds,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,bazaar,Bazaar,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,harbour,Harbour,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,forum,Forum,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,courthouse,Courthouse,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,shipyard,Shipyard,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,castle,Castle,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,forge,Forge,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,caravanserai,Caravanserai,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,printingHouse,Printing House,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,garden,Garden,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,publicBath,Public Bath,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,bimaristan,Bimaristan,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,lighthouse,Lighthouse,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,townCharter,Town Charter,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,bank,Bank,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,bourse,Bourse,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,alchemicalSociety,The Alchemical Society,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,theAlembic,The Alembic,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,uraniborg,Uraniborg,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,theBookOfFires,The Book of Fires,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,theMagnumOpus,The Magnum Opus,building,Retired,Existing city composition,,,src/render3d/cities3d.ts
+Building,specularium,Glasshouse,building,Town feature,ns-glasshouse,,,src/render3d/paintedCities.ts
+Building,mouseion,Mouseion,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,aldinePress,Aldine Press,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,tophane,Tophane,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,chapel,Chapel,devotion / theChantries,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,scriptorium,Scriptorium,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,assayHouse,Assay House,card-gated,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,houseOfMeasures,House of Measures,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,cistern,Cistern,common / commonCisternWorks,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,assemblyHall,Assembly Hall,magisterial / theSenateCharter,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,viziersHall,The Vizier's Hall,magisterial / toolmakersCharter,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,smithy,Smithy,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,warHall,War Hall,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,coinworks,Coinworks,commerce / mintCharter,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,almshouse,Almshouse,devotion / almshouseCharter,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,orrery,Orrery,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,assizeCourt,Assize Court,magisterial / justicesCharter,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,plantationHouse,Plantation House,commerce / thePlantersCharter,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,relic,Relic,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,heroicEpic,Heroic Epic,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,imperialThrone,Imperial Throne,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,highTemple,High Temple,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,theConsistory,The Consistory,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,mosque,Mosque,card-gated,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,wat,Wat,card-gated,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,gurdwara,Gurdwara,card-gated,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,darEMehr,Dar-e Mehr,card-gated,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,postStation,The Commandery,leader / qinShiHuang,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,houseOfLearning,The House of Learning,leader / harunAlRashid,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,sainteChapelle,The Sainte-Chapelle,leader / joan,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,sankoreMadrasa,The Sankore Madrasa,leader / mansaMusa,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,tetzcotzinco,The Tetzcotzinco,leader / nezahualcoyotl,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,museion,The Museion,leader / cleopatra,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,funduq,The Funduq,leader / ibnBattutaOfTangier,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,cathedralSchool,Cathedral School,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,palaestra,Palaestra,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,bastion,Bastion,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Wonder,greatSphinx,The Great Sphinx,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,templeOfThoth,The Temple of Thoth,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,pyramidOfTheSun,The Pyramid of the Sun,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,solomonsTemple,Solomon's Temple,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,ironPillar,The Iron Pillar,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,libraryOfAshurbanipal,The Library of Ashurbanipal,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,weiyangPalace,The Weiyang Palace,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Wonder,greatStelaeOfAksum,The Great Stelae of Aksum,world wonder,Shared by town tier,"sun-gate (I-II), lantern-tower (III), meridian-dial (IV+)",,,src/render3d/wonderLandmarks.ts
+Building,athanor,Athanor,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,theNavyRoyal,The Navy Royal,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Building,theBrazenHead,The Brazen Head,building,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Project,harvestFeast,The Harvest Feast,project,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Project,fair,The Fair,project,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Project,symposium,The Symposium,project,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Project,festival,The Festival,project,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Project,procession,The Procession,project,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Project,greatWork,The Great Work,project,No individual map piece,Existing city composition,,,src/render3d/cities3d.ts
+Site,ruins,Ancient ruins,map,Dedicated composition,"arch, column, fragment",,,src/terrainStudy/siteLayout.js
+Site,village,Tribal village,map,Dedicated composition,"longhouse, hut",,,src/terrainStudy/siteLayout.js
+Site,antiquity,Buried antiquities,map,Dedicated composition,"antiquity, ruin fragment",,,src/terrainStudy/siteLayout.js
+Site,wreck,Sea wreck,map,Dedicated composition,wreck,,,src/terrainStudy/siteLayout.js
+Site,barbarianCamp,Barbarian camp,map,Dedicated composition,"raider tent, watchtower",,,src/terrainStudy/siteLayout.js
+Independent town,ragusa,Ragusa,Independent Towns,Dedicated composition,architecture / ragusa,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,malacca,Malacca,Independent Towns,Dedicated composition,architecture / malacca,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,kilwa,Kilwa,Independent Towns,Dedicated composition,architecture / kilwa,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,chinguetti,Chinguetti,Independent Towns,Dedicated composition,architecture / chinguetti,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,khiva,Khiva,Independent Towns,Dedicated composition,architecture / khiva,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,siena,Siena,Independent Towns,Dedicated composition,architecture / siena,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,kyoto,Kyoto,Independent Towns,Dedicated composition,architecture / kyoto,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,varanasi,Varanasi,Independent Towns,Dedicated composition,architecture / varanasi,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,echternach,Echternach,Independent Towns,Dedicated composition,architecture / echternach,,Uses the common city kit on the map,src/court/townModels.js
+Independent town,toledo,Toledo,Independent Towns,Dedicated composition,architecture / toledo,,Uses the common city kit on the map,src/court/townModels.js
+Leader,alexanderTheGreat,Alexander the Great,Diplomacy and Relations,Portrait relief,portraitCarving / alexanderTheGreat,,"Unit hypaspist, building schoolOfMieza",src/ui/diplomacyPortraits.ts
+Leader,genghisKhan,Genghis Khan,Diplomacy and Relations,Portrait relief,portraitCarving / genghisKhan,,"Unit xiongnuHorseArcher, building relayYam",src/ui/diplomacyPortraits.ts
+Leader,joan,Joan of Arc,Diplomacy and Relations,Portrait relief,portraitCarving / joan,,"Unit gendarme, building sainteChapelle",src/ui/diplomacyPortraits.ts
+Leader,mehmedTheConqueror,Mehmed the Conqueror,Diplomacy and Relations,Portrait relief,portraitCarving / mehmedTheConqueror,,"Unit janissary, building kulliye",src/ui/diplomacyPortraits.ts
+Leader,qinShiHuang,Qin Shi Huang,Diplomacy and Relations,Portrait relief,portraitCarving / qinShiHuang,,"Unit qinCrossbowman, building postStation",src/ui/diplomacyPortraits.ts
+Leader,pachacuti,Pachacuti,Diplomacy and Relations,Portrait relief,portraitCarving / pachacuti,,"Unit slinger, improvement terraces",src/ui/diplomacyPortraits.ts
+Leader,jayavarmanVII,Jayavarman VII,Diplomacy and Relations,Portrait relief,portraitCarving / jayavarmanVII,,"Unit ballistaElephant, building houseOfFire",src/ui/diplomacyPortraits.ts
+Leader,nezahualcoyotl,Nezahualcoyotl,Diplomacy and Relations,Portrait relief,portraitCarving / nezahualcoyotl,,"Unit eagleWarrior, building tetzcotzinco",src/ui/diplomacyPortraits.ts
+Leader,cyrusTheGreat,Cyrus the Great,Diplomacy and Relations,Portrait relief,portraitCarving / cyrusTheGreat,,"Unit sparabara, improvement paradiseGarden",src/ui/diplomacyPortraits.ts
+Leader,mansaMusa,Mansa Musa,Diplomacy and Relations,Portrait relief,portraitCarving / mansaMusa,,"Unit mandekalu, building sankoreMadrasa",src/ui/diplomacyPortraits.ts
+Leader,cleopatra,Cleopatra,Diplomacy and Relations,Portrait relief,portraitCarving / cleopatra,,"Unit alexandrianGalley, building museion",src/ui/diplomacyPortraits.ts
+Leader,lorenzoDeMedici,Lorenzo de' Medici,Diplomacy and Relations,Portrait relief,portraitCarving / lorenzoDeMedici,,"Unit condottiere, building bottega",src/ui/diplomacyPortraits.ts
+Leader,harunAlRashid,Harun al-Rashid,Diplomacy and Relations,Portrait relief,portraitCarving / harunAlRashid,,"Unit camelArcher, building houseOfLearning",src/ui/diplomacyPortraits.ts
+Leader,justinian,Justinian,Diplomacy and Relations,Portrait relief,portraitCarving / justinian,,"Unit cataphract, building basilica",src/ui/diplomacyPortraits.ts
+Leader,sejongTheGreat,Sejong the Great,Diplomacy and Relations,Portrait relief,portraitCarving / sejongTheGreat,,"Unit hwacha, building hallOfWorthies",src/ui/diplomacyPortraits.ts
+Leader,ibnBattutaOfTangier,Ibn Battuta,Diplomacy and Relations,Portrait relief,portraitCarving / ibnBattutaOfTangier,,"Unit rihlaCaravan, building funduq",src/ui/diplomacyPortraits.ts
+Deck,dominion,Warfare,Choose leader,Deck emblem,pennant,,,mockups/court-rooms/leaderWheel.js
+Deck,expansionist,Expansion,Choose leader,Deck emblem,harvest,,,mockups/court-rooms/leaderWheel.js
+Deck,commerce,Trade,Choose leader,Deck emblem,ship,,,mockups/court-rooms/leaderWheel.js
+Deck,magisterial,Culture,Choose leader,Deck emblem,crown,,,mockups/court-rooms/leaderWheel.js
+Deck,scientific,Science,Choose leader,Deck emblem,armillary,,,mockups/court-rooms/leaderWheel.js
+Deck,devotion,Faith,Choose leader,Deck emblem,chalice,,,mockups/court-rooms/leaderWheel.js

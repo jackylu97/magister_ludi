@@ -1,0 +1,1456 @@
+Section,Entry,Name,In-game treatment,In-game art or stamp ID,Standalone mark input
+intro,intro:pamphlet,First steps,Shelf stamp and screenshots,education + first-move / first-orders / first-winning,glyph ❦
+intro,intro:howToPlay,How to play,Thematic reuse,wonders/hangingGardens.jpg,glyph ❧
+intro,intro:goal,How to win,Thematic reuse,wonders/greatSphinx.jpg,glyph ✶
+intro,intro:aTurn,"A turn, in order",Thematic reuse,beliefs/starReaders.jpg,glyph ⟳
+intro,intro:readingTheSheet,Reading the numbers,Thematic reuse,beliefs/theScriptoria.jpg,glyph ▤
+concept,concept:playingOrder,Playing an Order,Shelf stamp,divination,glyph ❧
+concept,concept:projection,Projection,Shelf stamp,divination,glyph ✶
+concept,concept:diplomacy,Diplomacy and relations,Shelf stamp,divination,glyph ⚑
+concept,concept:yields,Yields,Thematic reuse,beliefs/harvestBlessing.jpg,glyph ⚙
+concept,concept:supplies,Supplies,Shelf stamp,divination,glyph ⊕
+concept,concept:cities,Cities and borders,Thematic reuse,wonders/wallsOfUruk.jpg,glyph ⌂
+concept,concept:connected,Connected,Shelf stamp,divination,glyph ⊶
+concept,concept:meters,Happiness and authority,Shelf stamp,divination,glyph ☺
+concept,concept:technology,Technology,Thematic reuse,wonders/houseOfWisdom.jpg,glyph ✦
+concept,concept:statecraft,Statecraft,Shelf stamp,divination,glyph ♠
+concept,concept:grantedUnit,Granted unit,Shelf stamp,divination,glyph ⚔
+concept,concept:commission,Commission,Shelf stamp,divination,glyph ◎
+concept,concept:charter,Charter,Shelf stamp,divination,glyph ◇
+concept,concept:scaler,Scaler,Shelf stamp,divination,glyph △
+concept,concept:boon,Boon,Shelf stamp,divination,glyph ✧
+concept,concept:faithHouse,Faith house,Shelf stamp,divination,glyph ∩
+concept,concept:religion,Faith and religion,Thematic reuse,beliefs/sacredFire.jpg,glyph 🕯
+concept,concept:foundingReligion,Founding a religion,Thematic reuse,beliefs/apostles.jpg,glyph 🕯
+concept,concept:mission,Missions,Shelf stamp,divination,glyph ✝
+concept,concept:friendship,Friendship and alliances,Shelf stamp,divination,glyph ⚭
+concept,concept:trade,Trade and roads,Thematic reuse,beliefs/patronOfMerchants.jpg,glyph ⇄
+concept,concept:wonders,Wonders,Thematic reuse,wonders/greatLighthouse.jpg,glyph ✶
+concept,concept:empireBuilding,Empire buildings,Shelf stamp,divination,glyph ▣
+concept,concept:greatPeople,Great people and Triumphs,Thematic reuse,beliefs/cultOfHeroes.jpg,glyph ✦
+concept,concept:combat,Combat and movement,Thematic reuse,wonders/terracottaArmy.jpg,glyph ⚔
+concept,concept:siege,Siege,Thematic reuse,wonders/greatWall.jpg,glyph ⛺
+concept,concept:fog,Fog of war,Shelf stamp,divination,glyph 🧭
+concept,concept:resources,Resources and improvements,Thematic reuse,beliefs/theOpenKitchen.jpg,glyph ◆
+concept,concept:unrest,Conquered cities and unrest,Shelf stamp,divination,glyph ⚑
+concept,concept:ranks,Unit ranks,Shelf stamp,divination,glyph ⌃
+unit,unit:about,About units,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setRangedAttackUnits,Units with a ranged attack,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setFiringShips,Ships that fire at a distance,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setLightWarships,Light warships,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setHeavyWarships,Heavy warships,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setMountedArchers,Mounted archers,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setMilitaryUnits,Military units,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setCivilianUnits,Civilian units,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setReligiousUnits,Religious units,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setMeleeUnits,Melee units,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setRangedUnits,Ranged units,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setMountedUnits,Mounted units,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setSiegeUnits,Siege units,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setScouts,Scouts,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:setShips,Ships,Shelf stamp,bronzePanoply,glyph ⚔
+unit,unit:warrior,Warrior,Unit or work icon,badge warrior,badge warrior
+unit,unit:scout,Scout,Unit or work icon,badge scout,badge scout
+unit,unit:settler,Settler,Unit or work icon,badge settler,badge settler
+unit,unit:worker,Worker,Unit or work icon,badge worker,badge worker
+unit,unit:trader,Trader,Unit or work icon,badge trader,badge trader
+unit,unit:archer,Slinger,Unit or work icon,badge ranged,badge ranged
+unit,unit:bowman,Archer,Unit or work icon,badge bowman,badge bowman
+unit,unit:spearman,Spearman,Unit or work icon,badge spear,badge spear
+unit,unit:horseman,Horseman,Unit or work icon,badge mounted,badge mounted
+unit,unit:chariot,War Chariot,Unit or work icon,badge chariot,badge chariot
+unit,unit:chariotArcher,Chariot Archer,Unit or work icon,badge mountedRanged,badge mountedRanged
+unit,unit:swordsman,Swordsman,Unit or work icon,badge melee,badge melee
+unit,unit:catapult,Catapult,Unit or work icon,badge siege,badge siege
+unit,unit:compositeBowman,Composite Bowman,Unit or work icon,badge compositeBowman,badge compositeBowman
+unit,unit:pikeman,Pikeman,Unit or work icon,badge pikeman,badge pikeman
+unit,unit:crossbowman,Crossbowman,Unit or work icon,badge crossbowman,badge crossbowman
+unit,unit:knight,Knight,Unit or work icon,badge knight,badge knight
+unit,unit:longswordsman,Man-at-Arms,Unit or work icon,badge longswordsman,badge longswordsman
+unit,unit:trebuchet,Trebuchet,Unit or work icon,badge trebuchet,badge trebuchet
+unit,unit:trireme,Trireme,Unit or work icon,badge naval1Chevrons,badge naval1Chevrons
+unit,unit:bireme,Bireme,Unit or work icon,badge naval2Chevrons,badge naval2Chevrons
+unit,unit:galley,Galley,Unit or work icon,badge naval3Chevrons,badge naval3Chevrons
+unit,unit:caravel,Caravel,Unit or work icon,badge naval4Chevrons,badge naval4Chevrons
+unit,unit:corvette,Corvette,Unit or work icon,badge naval5Chevrons,badge naval5Chevrons
+unit,unit:warGalley,War Galley,Unit or work icon,badge naval2Rook,badge naval2Rook
+unit,unit:towerShip,Tower Ship,Unit or work icon,badge naval3Rook,badge naval3Rook
+unit,unit:carrack,Carrack,Unit or work icon,badge naval4Rook,badge naval4Rook
+unit,unit:shipOfTheLine,Ship of the Line,Unit or work icon,badge naval5Rook,badge naval5Rook
+unit,unit:fireShip,Fire Ship,Unit or work icon,badge naval3Crosshair,badge naval3Crosshair
+unit,unit:gunGalley,Gun Galley,Unit or work icon,badge naval4Crosshair,badge naval4Crosshair
+unit,unit:frigate,Frigate,Unit or work icon,badge naval5Crosshair,badge naval5Crosshair
+unit,unit:prophet,Prophet,Unit or work icon,badge prophet,badge prophet
+unit,unit:apostle,Apostle,Unit or work icon,badge religious,badge religious
+unit,unit:inquisitor,Inquisitor,Unit or work icon,badge inquisitor,badge inquisitor
+unit,unit:greatPerson,Great Person,Unit or work icon,badge greatPerson,badge greatPerson
+unit,unit:phalanx,Spear Guard,Unit or work icon,badge phalanx,badge phalanx
+unit,unit:legionary,Heavy Swordsman,Unit or work icon,badge legionary,badge legionary
+unit,unit:horseArcher,Horse Archer,Unit or work icon,badge horseArcher,badge horseArcher
+unit,unit:spearWall,Phalanx,Unit or work icon,badge spearWall,badge spearWall
+unit,unit:warElephant,War Elephant,Unit or work icon,badge warElephant,badge warElephant
+unit,unit:fireLance,The Fire Lance,Unit or work icon,badge fireLance,badge fireLance
+unit,unit:basilisk,Basilisk,Unit or work icon,badge basilisk,badge basilisk
+unit,unit:arquebusier,Arquebusier,Unit or work icon,badge arquebusier,badge arquebusier
+unit,unit:leonardosKnight,Leonardo's Knight,Unit or work icon,badge leonardosKnight,badge leonardosKnight
+unit,unit:cataphract,Cataphract,Unit or work icon,badge cataphract,badge cataphract
+unit,unit:slinger,Highland Slinger,Unit or work icon,badge slinger,badge slinger
+unit,unit:xiongnuHorseArcher,Keshig,Unit or work icon,badge xiongnuHorseArcher,badge xiongnuHorseArcher
+unit,unit:camelArcher,Camel Archer,Unit or work icon,badge camelArcher,badge camelArcher
+unit,unit:gendarme,The Gendarme,Unit or work icon,badge gendarme,badge gendarme
+unit,unit:mandekalu,The Mandekalu,Unit or work icon,badge mandekalu,badge mandekalu
+unit,unit:eagleWarrior,The Eagle Warrior,Unit or work icon,badge eagleWarrior,badge eagleWarrior
+unit,unit:alexandrianGalley,The Alexandrian Galley,Unit or work icon,badge alexandrianGalley,badge alexandrianGalley
+unit,unit:rihlaCaravan,The Rihla Caravan,Unit or work icon,badge rihlaCaravan,badge rihlaCaravan
+unit,unit:hypaspist,Hypaspist,Unit or work icon,badge hypaspist,badge hypaspist
+unit,unit:janissary,Janissary,Unit or work icon,badge janissary,badge janissary
+unit,unit:qinCrossbowman,Qin Crossbowman,Unit or work icon,badge qinCrossbowman,badge qinCrossbowman
+unit,unit:ballistaElephant,Ballista Elephant,Unit or work icon,badge ballistaElephant,badge ballistaElephant
+unit,unit:sparabara,Sparabara,Unit or work icon,badge sparabara,badge sparabara
+unit,unit:condottiere,Condottiere,Unit or work icon,badge condottiere,badge condottiere
+unit,unit:hwacha,Hwacha,Unit or work icon,badge hwacha,badge hwacha
+unit,unit:conscript,Conscript,Unit or work icon,badge conscript,badge conscript
+unit,unit:knightsTemplar,Knights Templar,Unit or work icon,badge knightsTemplar,badge knightsTemplar
+unit,unit:numidianCavalry,Numidian Cavalry,Unit or work icon,badge numidianCavalry,badge numidianCavalry
+unit,unit:companyGuard,Company Guard,Unit or work icon,badge companyGuard,badge companyGuard
+building,building:about,About buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setPublicWorks,Public works,Shelf stamp,stonecraft,glyph ▣
+building,building:setEmpireBuildings,Empire buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setFortifications,Fortifications,Shelf stamp,stonecraft,glyph ▣
+building,building:setFaithHouses,Faith houses,Shelf stamp,stonecraft,glyph ▣
+building,building:setFoodBuildings,Food buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setProductionBuildings,Production buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setGoldBuildings,Gold buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setScienceBuildings,Science buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setCultureBuildings,Culture buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setFaithBuildings,Faith buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setMilitaryBuildings,Military buildings,Shelf stamp,stonecraft,glyph ▣
+building,building:setSuppliesFood,Buildings that supply food,Shelf stamp,stonecraft,glyph ▣
+building,building:setSuppliesProduction,Buildings that supply production,Shelf stamp,stonecraft,glyph ▣
+building,building:setSuppliesGold,Buildings that supply gold,Shelf stamp,stonecraft,glyph ▣
+building,building:setSuppliesScience,Buildings that supply science,Shelf stamp,stonecraft,glyph ▣
+building,building:setSuppliesCulture,Buildings that supply culture,Shelf stamp,stonecraft,glyph ▣
+building,building:setSuppliesFaith,Buildings that supply faith,Shelf stamp,stonecraft,glyph ▣
+building,building:granary,Granary,Shelf stamp,stonecraft,glyph ▣
+building,building:well,Well,Shelf stamp,stonecraft,glyph ▣
+building,building:aqueduct,Aqueduct,Shelf stamp,stonecraft,glyph ▣
+building,building:publicBath,Public Bath,Shelf stamp,stonecraft,glyph ▣
+building,building:bimaristan,Bimaristan,Shelf stamp,stonecraft,glyph ▣
+building,building:townCharter,Town Charter,Shelf stamp,stonecraft,glyph ▣
+building,building:specularium,Glasshouse,Unit or work icon,sprites/charters/specularium.svg,sprites/charters/specularium.svg
+building,building:cistern,Cistern,Shelf stamp,stonecraft,glyph ▣
+building,building:bottega,The Bottega,Shelf stamp,stonecraft,glyph ▣
+building,building:kiln,Kiln,Shelf stamp,stonecraft,glyph ▣
+building,building:workshop,Workshop,Shelf stamp,stonecraft,glyph ▣
+building,building:watermill,Watermill,Shelf stamp,stonecraft,glyph ▣
+building,building:forge,Forge,Shelf stamp,stonecraft,glyph ▣
+building,building:alchemicalSociety,The Alchemical Society,Shelf stamp,stonecraft,glyph ▣
+building,building:viziersHall,The Vizier's Hall,Shelf stamp,stonecraft,glyph ▣
+building,building:smithy,Smithy,Shelf stamp,stonecraft,glyph ▣
+building,building:postStation,The Commandery,Shelf stamp,stonecraft,glyph ▣
+building,building:athanor,Athanor,Shelf stamp,stonecraft,glyph ▣
+building,building:market,Market,Shelf stamp,stonecraft,glyph ▣
+building,building:guildHall,Guild Hall,Shelf stamp,stonecraft,glyph ▣
+building,building:gildedHall,Gilded Hall,Shelf stamp,stonecraft,glyph ▣
+building,building:bazaar,Bazaar,Shelf stamp,stonecraft,glyph ▣
+building,building:harbour,Harbour,Shelf stamp,stonecraft,glyph ▣
+building,building:caravanserai,Caravanserai,Shelf stamp,stonecraft,glyph ▣
+building,building:lighthouse,Lighthouse,Shelf stamp,stonecraft,glyph ▣
+building,building:bank,Bank,Shelf stamp,stonecraft,glyph ▣
+building,building:bourse,Bourse,Shelf stamp,stonecraft,glyph ▣
+building,building:houseOfMeasures,House of Measures,Shelf stamp,stonecraft,glyph ▣
+building,building:coinworks,Coinworks,Shelf stamp,stonecraft,glyph ▣
+building,building:plantationHouse,Plantation House,Shelf stamp,stonecraft,glyph ▣
+building,building:funduq,The Funduq,Shelf stamp,stonecraft,glyph ▣
+building,building:theNavyRoyal,The Navy Royal,Shelf stamp,stonecraft,glyph ▣
+building,building:greatArchive,Great Archive,Unit or work icon,sprites/charters/greatArchive.svg,sprites/charters/greatArchive.svg
+building,building:hallOfWorthies,The Hall of Worthies,Shelf stamp,stonecraft,glyph ▣
+building,building:kulliye,The Külliye,Shelf stamp,stonecraft,glyph ▣
+building,building:tabletHouse,Tablet House,Shelf stamp,stonecraft,glyph ▣
+building,building:library,Library,Shelf stamp,stonecraft,glyph ▣
+building,building:gymnasium,Gymnasium,Shelf stamp,stonecraft,glyph ▣
+building,building:university,University,Shelf stamp,stonecraft,glyph ▣
+building,building:theAlembic,The Alembic,Shelf stamp,stonecraft,glyph ▣
+building,building:uraniborg,Uraniborg,Shelf stamp,stonecraft,glyph ▣
+building,building:scriptorium,Scriptorium,Shelf stamp,stonecraft,glyph ▣
+building,building:orrery,Orrery,Shelf stamp,stonecraft,glyph ▣
+building,building:houseOfLearning,The House of Learning,Shelf stamp,stonecraft,glyph ▣
+building,building:sankoreMadrasa,The Sankore Madrasa,Shelf stamp,stonecraft,glyph ▣
+building,building:museion,The Museion,Shelf stamp,stonecraft,glyph ▣
+building,building:palaestra,Palaestra,Shelf stamp,stonecraft,glyph ▣
+building,building:theBrazenHead,The Brazen Head,Shelf stamp,stonecraft,glyph ▣
+building,building:monument,Monument,Shelf stamp,stonecraft,glyph ▣
+building,building:festivalCourt,Festival Court,Shelf stamp,stonecraft,glyph ▣
+building,building:theater,Theater,Shelf stamp,stonecraft,glyph ▣
+building,building:hallOfDeeds,Hall of Deeds,Shelf stamp,stonecraft,glyph ▣
+building,building:forum,Forum,Shelf stamp,stonecraft,glyph ▣
+building,building:courthouse,Courthouse,Shelf stamp,stonecraft,glyph ▣
+building,building:printingHouse,Printing House,Shelf stamp,stonecraft,glyph ▣
+building,building:garden,Garden,Shelf stamp,stonecraft,glyph ▣
+building,building:mouseion,Mouseion,Shelf stamp,stonecraft,glyph ▣
+building,building:aldinePress,Aldine Press,Shelf stamp,stonecraft,glyph ▣
+building,building:assemblyHall,Assembly Hall,Shelf stamp,stonecraft,glyph ▣
+building,building:assizeCourt,Assize Court,Shelf stamp,stonecraft,glyph ▣
+building,building:heroicEpic,Heroic Epic,Shelf stamp,stonecraft,glyph ▣
+building,building:imperialThrone,Imperial Throne,Shelf stamp,stonecraft,glyph ▣
+building,building:tetzcotzinco,The Tetzcotzinco,Shelf stamp,stonecraft,glyph ▣
+building,building:basilica,The Basilica,Shelf stamp,stonecraft,glyph ▣
+building,building:houseOfFire,The House of Fire,Shelf stamp,stonecraft,glyph ▣
+building,building:shrine,Shrine,Shelf stamp,stonecraft,glyph ▣
+building,building:altar,Altar,Shelf stamp,stonecraft,glyph ▣
+building,building:temple,Temple,Shelf stamp,stonecraft,glyph ▣
+building,building:cathedral,Cathedral,Shelf stamp,stonecraft,glyph ▣
+building,building:chapel,Chapel,Shelf stamp,stonecraft,glyph ▣
+building,building:almshouse,Almshouse,Shelf stamp,stonecraft,glyph ▣
+building,building:relic,Relic,Shelf stamp,stonecraft,glyph ▣
+building,building:highTemple,High Temple,Shelf stamp,stonecraft,glyph ▣
+building,building:theConsistory,The Consistory,Shelf stamp,stonecraft,glyph ▣
+building,building:mosque,Mosque,Shelf stamp,stonecraft,glyph ▣
+building,building:wat,Wat,Shelf stamp,stonecraft,glyph ▣
+building,building:gurdwara,Gurdwara,Shelf stamp,stonecraft,glyph ▣
+building,building:darEMehr,Dar-e Mehr,Shelf stamp,stonecraft,glyph ▣
+building,building:sainteChapelle,The Sainte-Chapelle,Shelf stamp,stonecraft,glyph ▣
+building,building:cathedralSchool,Cathedral School,Shelf stamp,stonecraft,glyph ▣
+building,building:schoolOfMieza,The School of Mieza,Shelf stamp,stonecraft,glyph ▣
+building,building:relayYam,The Yam,Shelf stamp,stonecraft,glyph ▣
+building,building:barracks,Barracks,Shelf stamp,stonecraft,glyph ▣
+building,building:stable,Stable,Shelf stamp,stonecraft,glyph ▣
+building,building:palisade,Palisade,Shelf stamp,stonecraft,glyph ▣
+building,building:stoneWalls,Stone Walls,Shelf stamp,stonecraft,glyph ▣
+building,building:armoury,Armoury,Shelf stamp,stonecraft,glyph ▣
+building,building:shipyard,Shipyard,Shelf stamp,stonecraft,glyph ▣
+building,building:castle,Castle,Shelf stamp,stonecraft,glyph ▣
+building,building:theBookOfFires,The Book of Fires,Shelf stamp,stonecraft,glyph ▣
+building,building:tophane,Tophane,Shelf stamp,stonecraft,glyph ▣
+building,building:warHall,War Hall,Shelf stamp,stonecraft,glyph ▣
+building,building:bastion,Bastion,Shelf stamp,stonecraft,glyph ▣
+building,building:assayHouse,Assay House,Shelf stamp,stonecraft,glyph ▣
+wonder,wonder:about,About wonders,Shelf stamp,banking,glyph ✶
+wonder,wonder:theOracle,The Oracle,Dedicated,wonders/theOracle.jpg,glyph ✶
+wonder,wonder:stonehenge,Stonehenge,Dedicated,wonders/stonehenge.jpg,glyph ✶
+wonder,wonder:pyramids,The Pyramids,Dedicated,wonders/pyramids.jpg,glyph ✶
+wonder,wonder:hangingGardens,The Hanging Gardens,Dedicated,wonders/hangingGardens.jpg,glyph ✶
+wonder,wonder:wallsOfUruk,The Walls of Uruk,Dedicated,wonders/wallsOfUruk.jpg,glyph ✶
+wonder,wonder:greatZiggurat,The Great Ziggurat,Dedicated,wonders/greatZiggurat.jpg,glyph ✶
+wonder,wonder:greatLighthouse,The Great Lighthouse,Dedicated,wonders/greatLighthouse.jpg,glyph ✶
+wonder,wonder:templeOfArtemis,The Temple of Artemis,Dedicated,wonders/templeOfArtemis.jpg,glyph ✶
+wonder,wonder:greatLibrary,The Great Library,Dedicated,wonders/greatLibrary.jpg,glyph ✶
+wonder,wonder:colossus,The Colossus,Dedicated,wonders/colossus.jpg,glyph ✶
+wonder,wonder:petra,Petra,Dedicated,wonders/petra.jpg,glyph ✶
+wonder,wonder:circusMaximus,The Circus Maximus,Dedicated,wonders/circusMaximus.jpg,glyph ✶
+wonder,wonder:terracottaArmy,The Terracotta Army,Dedicated,wonders/terracottaArmy.jpg,glyph ✶
+wonder,wonder:greatWall,The Great Wall,Dedicated,wonders/greatWall.jpg,glyph ✶
+wonder,wonder:theatreOfDionysus,The Theatre of Dionysus,Dedicated,wonders/theatreOfDionysus.jpg,glyph ✶
+wonder,wonder:mausoleum,The Mausoleum,Dedicated,wonders/mausoleum.jpg,glyph ✶
+wonder,wonder:statueOfZeus,The Statue of Zeus,Dedicated,wonders/statueOfZeus.jpg,glyph ✶
+wonder,wonder:chichenItza,Chichen Itza,Dedicated,wonders/chichenItza.jpg,glyph ✶
+wonder,wonder:hagiaSophia,Hagia Sophia,Dedicated,wonders/hagiaSophia.jpg,glyph ✶
+wonder,wonder:angkorWat,Angkor Wat,Dedicated,wonders/angkorWat.jpg,glyph ✶
+wonder,wonder:greatMosqueOfDjenne,The Great Mosque of Djenné,Dedicated,wonders/greatMosqueOfDjenne.jpg,glyph ✶
+wonder,wonder:notreDame,Notre-Dame,Dedicated,wonders/notreDame.jpg,glyph ✶
+wonder,wonder:houseOfWisdom,The House of Wisdom,Dedicated,wonders/houseOfWisdom.jpg,glyph ✶
+wonder,wonder:forbiddenCity,The Forbidden City,Dedicated,wonders/forbiddenCity.jpg,glyph ✶
+wonder,wonder:alhambra,The Alhambra,Dedicated,wonders/alhambra.jpg,glyph ✶
+wonder,wonder:machuPicchu,Machu Picchu,Dedicated,wonders/machuPicchu.jpg,glyph ✶
+wonder,wonder:greatSphinx,The Great Sphinx,Dedicated,wonders/greatSphinx.jpg,glyph ✶
+wonder,wonder:templeOfThoth,The Temple of Thoth,Dedicated,wonders/templeOfThoth.jpg,glyph ✶
+wonder,wonder:pyramidOfTheSun,The Pyramid of the Sun,Dedicated,wonders/pyramidOfTheSun.jpg,glyph ✶
+wonder,wonder:solomonsTemple,Solomon's Temple,Dedicated,wonders/solomonsTemple.jpg,glyph ✶
+wonder,wonder:ironPillar,The Iron Pillar,Dedicated,wonders/ironPillar.jpg,glyph ✶
+wonder,wonder:libraryOfAshurbanipal,The Library of Ashurbanipal,Dedicated,wonders/libraryOfAshurbanipal.jpg,glyph ✶
+wonder,wonder:weiyangPalace,The Weiyang Palace,Dedicated,wonders/weiyangPalace.jpg,glyph ✶
+wonder,wonder:greatStelaeOfAksum,The Great Stelae of Aksum,Dedicated,wonders/greatStelaeOfAksum.jpg,glyph ✶
+project,project:about,About projects,Shelf stamp,mathematics,glyph ↻
+project,project:harvestFeast,The Harvest Feast,Shelf stamp,mathematics,glyph ↻
+project,project:fair,The Fair,Shelf stamp,mathematics,glyph ↻
+project,project:symposium,The Symposium,Shelf stamp,mathematics,glyph ↻
+project,project:festival,The Festival,Shelf stamp,mathematics,glyph ↻
+project,project:procession,The Procession,Shelf stamp,mathematics,glyph ↻
+project,project:greatWork,The Great Work,Shelf stamp,mathematics,glyph ↻
+improvement,improvement:about,About improvements,Shelf stamp,agriculture,glyph ⛏
+improvement,improvement:setGreatPersonWorks,Great person’s works,Shelf stamp,agriculture,glyph ⛏
+improvement,improvement:setUniqueImprovements,Unique improvements,Shelf stamp,agriculture,glyph ⛏
+improvement,improvement:smelter,Smelter,Unit or work icon,sprites/charters/smelter.svg,sprites/charters/smelter.svg
+improvement,improvement:farm,Farm,Shelf stamp,agriculture,glyph 🌱
+improvement,improvement:mine,Mine,Shelf stamp,agriculture,glyph ⛏️
+improvement,improvement:pasture,Pasture,Shelf stamp,agriculture,glyph 🐑
+improvement,improvement:camp,Camp,Shelf stamp,agriculture,glyph ⛺
+improvement,improvement:quarry,Quarry,Shelf stamp,agriculture,glyph 🧱
+improvement,improvement:fishingBoats,Fishing Boat,Shelf stamp,agriculture,glyph 🛥️
+improvement,improvement:plantation,Plantation,Shelf stamp,agriculture,glyph 🌿
+improvement,improvement:lumbermill,Lumbermill,Shelf stamp,agriculture,glyph 🪵
+improvement,improvement:physicGarden,Physic Garden,Shelf stamp,agriculture,glyph 🪴
+improvement,improvement:qanat,Qanat,Shelf stamp,agriculture,glyph 💧
+improvement,improvement:terraces,Terraces,Shelf stamp,agriculture,glyph 🌱
+improvement,improvement:paradiseGarden,The Paradise Garden,Shelf stamp,agriculture,glyph 🌿
+improvement,improvement:cliffMonastery,Cliff Monastery,Unit or work icon,sprites/charters/cliffMonastery.svg,sprites/charters/cliffMonastery.svg
+improvement,improvement:stoneCircle,Stone Circle,Unit or work icon,sprites/charters/stoneCircle.svg,sprites/charters/stoneCircle.svg
+improvement,improvement:forestGarden,Forest Garden,Shelf stamp,agriculture,glyph 🌳
+improvement,improvement:fishTraps,Fish Weir,Shelf stamp,agriculture,glyph 🐟
+improvement,improvement:wildOrchard,Orchard,Shelf stamp,agriculture,glyph 🍎
+improvement,improvement:burnedCountry,Burned Country,Shelf stamp,agriculture,glyph 🔥
+improvement,improvement:townKeep,Keep,Shelf stamp,agriculture,glyph 🏰
+improvement,improvement:polder,Polder,Shelf stamp,agriculture,glyph 🌾
+improvement,improvement:outpost,Outpost,Shelf stamp,agriculture,glyph 🚩
+improvement,improvement:millPond,Mill Pond,Shelf stamp,agriculture,glyph 💧
+improvement,improvement:nazcaLines,Nazca Lines,Shelf stamp,agriculture,glyph 〰️
+improvement,improvement:inuksuk,Inuksuk,Shelf stamp,agriculture,glyph 🪨
+improvement,improvement:totemPole,Totem Pole,Shelf stamp,agriculture,glyph 🪵
+improvement,improvement:stepwell,Stepwell,Shelf stamp,agriculture,glyph 🪜
+improvement,improvement:hillfort,Hillfort,Shelf stamp,agriculture,glyph 🏯
+improvement,improvement:baray,Baray,Shelf stamp,agriculture,glyph 🟦
+improvement,improvement:waystation,Waystation,Shelf stamp,agriculture,glyph 🛖
+improvement,improvement:academy,Academy,Shelf stamp,agriculture,glyph 📜
+improvement,improvement:landmark,Landmark,Shelf stamp,agriculture,glyph 🗿
+improvement,improvement:manufactory,Manufactory,Shelf stamp,agriculture,glyph 🏭
+improvement,improvement:customsHouse,Customs House,Shelf stamp,agriculture,glyph 🏦
+improvement,improvement:citadel,Citadel,Shelf stamp,agriculture,glyph 🛡️
+improvement,improvement:holySite,Holy Site,Shelf stamp,agriculture,glyph 🕯️
+resource,resource:about,About resources,Shelf stamp,currency,glyph ◆
+resource,resource:wheat,Wheat,Resource or suit icon,resource wheat,resource wheat
+resource,resource:cattle,Cattle,Resource or suit icon,resource cattle,resource cattle
+resource,resource:deer,Deer,Resource or suit icon,resource deer,resource deer
+resource,resource:fish,Fish,Resource or suit icon,resource fish,resource fish
+resource,resource:stone,Stone,Resource or suit icon,resource stone,resource stone
+resource,resource:rice,Rice,Resource or suit icon,resource rice,resource rice
+resource,resource:maize,Maize,Resource or suit icon,resource maize,resource maize
+resource,resource:bananas,Bananas,Resource or suit icon,resource bananas,resource bananas
+resource,resource:copper,Copper,Resource or suit icon,resource copper,resource copper
+resource,resource:tin,Tin,Resource or suit icon,resource tin,resource tin
+resource,resource:clay,Clay,Resource or suit icon,resource clay,resource clay
+resource,resource:reeds,Reeds,Resource or suit icon,resource reeds,resource reeds
+resource,resource:crabs,Crabs,Resource or suit icon,resource crabs,resource crabs
+resource,resource:bison,Bison,Resource or suit icon,resource bison,resource bison
+resource,resource:obsidian,Obsidian,Resource or suit icon,resource obsidian,resource obsidian
+resource,resource:horses,Horses,Resource or suit icon,resource horses,resource horses
+resource,resource:camels,Camels,Resource or suit icon,resource camels,resource camels
+resource,resource:iron,Iron,Resource or suit icon,resource iron,resource iron
+resource,resource:niter,Niter,Resource or suit icon,resource niter,resource niter
+resource,resource:gems,Gems,Resource or suit icon,resource gems,resource gems
+resource,resource:silk,Silk,Resource or suit icon,resource silk,resource silk
+resource,resource:wine,Wine,Resource or suit icon,resource wine,resource wine
+resource,resource:spices,Spices,Resource or suit icon,resource spices,resource spices
+resource,resource:salt,Salt,Resource or suit icon,resource salt,resource salt
+resource,resource:incense,Incense,Resource or suit icon,resource incense,resource incense
+resource,resource:jade,Jade,Resource or suit icon,resource jade,resource jade
+resource,resource:marble,Marble,Resource or suit icon,resource marble,resource marble
+resource,resource:furs,Furs,Resource or suit icon,resource furs,resource furs
+resource,resource:dyes,Dyes,Resource or suit icon,resource dyes,resource dyes
+resource,resource:ivory,Ivory,Resource or suit icon,resource ivory,resource ivory
+resource,resource:amber,Amber,Resource or suit icon,resource amber,resource amber
+resource,resource:tea,Tea,Resource or suit icon,resource tea,resource tea
+resource,resource:coffee,Coffee,Resource or suit icon,resource coffee,resource coffee
+resource,resource:cotton,Cotton,Resource or suit icon,resource cotton,resource cotton
+resource,resource:sugar,Sugar,Resource or suit icon,resource sugar,resource sugar
+resource,resource:olives,Olives,Resource or suit icon,resource olives,resource olives
+resource,resource:lapis,Lapis Lazuli,Resource or suit icon,resource lapis,resource lapis
+resource,resource:silver,Silver,Resource or suit icon,resource silver,resource silver
+resource,resource:gold,Gold,Resource or suit icon,resource gold,resource gold
+resource,resource:honey,Honey,Resource or suit icon,resource honey,resource honey
+resource,resource:pearls,Pearls,Resource or suit icon,resource pearls,resource pearls
+resource,resource:coral,Coral,Resource or suit icon,resource coral,resource coral
+resource,resource:whales,Whales,Resource or suit icon,resource whales,resource whales
+resource,resource:tyrian,Tyrian Murex,Resource or suit icon,resource tyrian,resource tyrian
+resource,resource:richOre,Rich Ore,Resource or suit icon,resource richOre,resource richOre
+tech,tech:about,About technologies,Shelf stamp,theAstrolabe,glyph ✦
+tech,tech:agriculture,Agriculture,Tech stamp,agriculture,glyph 🌾
+tech,tech:husbandry,Husbandry,Tech stamp,husbandry,glyph 🐄
+tech,tech:fletching,Fletching,Tech stamp,fletching,glyph 🏹
+tech,tech:sailing,Sailing,Tech stamp,sailing,glyph ⛵
+tech,tech:mining,Mining,Tech stamp,mining,glyph ⛏
+tech,tech:earthenware,Pottery,Tech stamp,earthenware,glyph ⚱
+tech,tech:bronzeWorking,Bronzeworking,Tech stamp,bronzeWorking,glyph ⚔
+tech,tech:stonecraft,Stonecraft,Tech stamp,stonecraft,glyph 🧱
+tech,tech:calendar,Calendar,Tech stamp,calendar,glyph 🌙
+tech,tech:divination,Divination,Tech stamp,divination,glyph 🔮
+tech,tech:letters,Writing,Tech stamp,letters,glyph 📜
+tech,tech:theWheel,The Wheel,Tech stamp,theWheel,glyph ☸
+tech,tech:siegecraft,Siegecraft,Tech stamp,siegecraft,glyph 🎯
+tech,tech:irrigation,Irrigation,Tech stamp,irrigation,glyph 💧
+tech,tech:wayfinding,Wayfinding,Tech stamp,wayfinding,glyph 🧭
+tech,tech:epicPoetry,Epic Poetry,Tech stamp,epicPoetry,glyph 🎼
+tech,tech:currency,Currency,Tech stamp,currency,glyph 💰
+tech,tech:kingship,Code of Laws,Tech stamp,kingship,glyph 👑
+tech,tech:theLongCount,Chronology,Tech stamp,theLongCount,glyph 📿
+tech,tech:theHighTemple,The High Temple,Tech stamp,theHighTemple,glyph 🕌
+tech,tech:bronzePanoply,Bronze Panoply,Tech stamp,bronzePanoply,glyph 🛡
+tech,tech:stateWorkforce,State Workforce,Tech stamp,stateWorkforce,glyph 🏗
+tech,tech:shipwrights,Shipwrights,Tech stamp,shipwrights,glyph 🛠
+tech,tech:philosophy,Rhetoric,Tech stamp,philosophy,glyph 🦉
+tech,tech:artisanry,Guildhalls,Tech stamp,artisanry,glyph 🔨
+tech,tech:mathematics,Mathematics,Tech stamp,mathematics,glyph 📐
+tech,tech:theImperialPost,Satrapies,Tech stamp,theImperialPost,glyph 📯
+tech,tech:theExaminationHall,The Civil Service,Tech stamp,theExaminationHall,glyph 🏛
+tech,tech:colonialCharters,Daughter Cities,Tech stamp,colonialCharters,glyph 📋
+tech,tech:theology,Theology,Tech stamp,theology,glyph ⛪
+tech,tech:ironWorking,Iron Working,Tech stamp,ironWorking,glyph ⚒
+tech,tech:horology,Horology,Tech stamp,horology,glyph ⏳
+tech,tech:engineering,Engineering,Tech stamp,engineering,glyph 🔩
+tech,tech:theCataphract,The Saddle,Tech stamp,theCataphract,glyph 🐎
+tech,tech:silkRoad,The Silk Road,Tech stamp,silkRoad,glyph 🐪
+tech,tech:paperMoney,Paper Money,Tech stamp,paperMoney,glyph 🧾
+tech,tech:education,Scholarship,Tech stamp,education,glyph 🎓
+tech,tech:prospecting,Cartography,Tech stamp,prospecting,glyph 🗺
+tech,tech:banking,The Counting Houses,Tech stamp,banking,glyph 🏦
+tech,tech:machinery,Machinery,Tech stamp,machinery,glyph 🔧
+tech,tech:theAstrolabe,The Astrolabe,Tech stamp,theAstrolabe,glyph 🌐
+tech,tech:theSilkRoad,The Golden Roads,Tech stamp,theSilkRoad,glyph 🧵
+tech,tech:feudalism,Castellany,Tech stamp,feudalism,glyph 🏰
+tech,tech:theHolyOffice,The Holy Office,Tech stamp,theHolyOffice,glyph 🕊
+tech,tech:steel,Steel,Tech stamp,steel,glyph 🗡
+tech,tech:alchemy,Alchemy,Tech stamp,alchemy,glyph ⚗
+tech,tech:movableType,Movable Type,Tech stamp,movableType,glyph 🔠
+tech,tech:physics,Natural Philosophy,Tech stamp,physics,glyph ☄
+tech,tech:militantOrders,Militant Orders,Tech stamp,militantOrders,glyph 🐴
+tech,tech:theSecretFire,The Secret Fire,Tech stamp,theSecretFire,glyph ♨
+tech,tech:theShewStone,The Shew-Stone,Tech stamp,theShewStone,glyph ◈
+tech,tech:thePanacea,The Panacea,Tech stamp,thePanacea,glyph ✣
+tech,tech:theArtOfNavigation,The Art of Navigation,Tech stamp,theArtOfNavigation,glyph ⚓
+tech,tech:aquaRegia,Aqua Regia,Tech stamp,aquaRegia,glyph ▽
+tech,tech:automata,Automata,Tech stamp,automata,glyph ♞
+tech,tech:multiplication,Multiplication,Tech stamp,multiplication,glyph ∞
+tech,tech:astronomy,Astronomy,Fallback stamp,wayfinding,glyph ✶
+tech,tech:smelting,Smelting,Fallback stamp,wayfinding,glyph ⚒️
+tech,tech:herbals,Herbals,Fallback stamp,wayfinding,glyph 🌿
+tech,tech:casting,Casting,Fallback stamp,wayfinding,glyph 🔔
+tech,tech:surveying,Surveying,Fallback stamp,wayfinding,glyph 📏
+tech,tech:cataloguing,Cataloguing,Fallback stamp,wayfinding,glyph 🗂
+tech,tech:optics,Glassmaking,Fallback stamp,wayfinding,glyph 🔭
+tech,tech:scholasticism,Scholasticism,Fallback stamp,wayfinding,glyph 📖
+tech,tech:physicalTraining,Physical Training,Fallback stamp,wayfinding,glyph 🤸
+tech,tech:improvedTools,Improved Tools,Fallback stamp,wayfinding,glyph 🪓
+tech,tech:weightsAndMeasures,Weights and Measures,Fallback stamp,wayfinding,glyph ⚖
+tech,tech:liturgy,Liturgy,Fallback stamp,wayfinding,glyph ✛
+tech,tech:recordKeeping,Record-Keeping,Fallback stamp,wayfinding,glyph 📚
+tech,tech:fortificationWorks,Fortification,Fallback stamp,wayfinding,glyph 🏯
+tech,tech:papermaking,Papermaking,Fallback stamp,wayfinding,glyph 📄
+tech,tech:printing,Printing,Fallback stamp,wayfinding,glyph 🖨
+tech,tech:mechanics,Mechanics,Fallback stamp,wayfinding,glyph ⚙
+tech,tech:instrumentMaking,Instrument-Making,Fallback stamp,wayfinding,glyph 🧰
+tech,tech:ciphers,Ciphers,Fallback stamp,wayfinding,glyph 🔑
+tech,tech:gunfounding,Gunfounding,Fallback stamp,wayfinding,glyph 💣
+tech,tech:chemistry,Chemistry,Fallback stamp,wayfinding,glyph 🧪
+tech,tech:sapping,Sapping,Fallback stamp,wayfinding,glyph 🪏
+rule,rule:about,About named rules,Shelf stamp,theExaminationHall,glyph §
+rule,rule:theSilkRoad,The Golden Roads,Shelf stamp,theExaminationHall,glyph §
+rule,rule:theShewStone,The Shew-Stone,Shelf stamp,theExaminationHall,glyph §
+rule,rule:thePanacea,The Panacea,Shelf stamp,theExaminationHall,glyph §
+rule,rule:multiplication,Multiplication,Shelf stamp,theExaminationHall,glyph §
+order,order:about,About Orders,Shelf stamp,theImperialPost,glyph ❧
+order,order:dominionBloodedSpears,Blooded Spears,Shared print,suit swords / ember / crags / common,suit swords
+order,order:bloodBrothers,Blood Brothers,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionTheHorseHerds,The Horse Herds,Shared print,suit swords / ember / crags / common,suit swords
+order,order:dominionSwordAndPlough,Sword and Plough,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theGrainTribute,The Grain Tribute,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theBardsPraise,The Bards' Praise,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theOutriders,The Outriders,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theCapturedArms,The Captured Arms,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theSpearMakers,The Spear Makers,Shared print,suit swords / ember / crags / common,suit swords
+order,order:dominionTheVerSacrum,The Ver Sacrum,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionClearTheFrontier,Commission: Clear the Frontier,Chosen print,banner / ember / crags / common,suit swords
+order,order:theGatheringHost,The Gathering Host,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:drillManuals,The Training Cadre,Shared print,suit swords / ember / crags / common,suit swords
+order,order:dominionTheQuartermasters,The Quartermasters,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theWarHallSchools,Honours of the Legion,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:thePacifiedMarches,The Pacified Marches,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:warFoundries,War Foundries,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:songsOfTheFallen,Songs of the Fallen,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionHorseLords,Horse Lords,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionTheGeneralStaff,The General Staff,Shared print,suit swords / ember / crags / common,suit swords
+order,order:martialLaw,Martial Law,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theSwiftRiders,The Swift Riders,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theCaptiveCraftsmen,The Captive Craftsmen,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theCastleDemesne,The Castle Demesne,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheFirstProvince,Commission: The First Province,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theNaadam,The Naadam,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theUpstarts,The Upstarts,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheFoederati,The Foederati,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theMusterCharter,The Muster Charter,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theSoldiersHouseholds,The Soldiers' Households,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:siegeWorks,Siege Works,Shared print,suit swords / ember / crags / common,suit swords
+order,order:conqueredArchives,Conquered Archives,Shared print,suit swords / ember / crags / common,suit swords
+order,order:stockpiles,Stockpiles,Shared print,suit swords / ember / crags / common,suit swords
+order,order:spoilsOfWar,Spoils of War,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionHegemony,Hegemony,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:masterBowyers,Master Bowyers,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionTheCitadelWorks,Commission: The Citadel Works,Shared print,suit swords / ember / crags / common,suit swords
+order,order:dominionTakeTheCity,Commission: Take the City,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theSerriedRanks,The Serried Ranks,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:theVeteransRoll,The Veterans' Roll,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theTactica,The Tactica,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:spearWonLand,Spear-won Land,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theLongbowmen,The Longbowmen,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theDrillMasters,The Drill Masters,Shared print,suit swords / ember / crags / common,suit swords
+order,order:warFeedsItself,War Feeds Itself,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:theTakerOfCities,The Taker of Cities,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theOvation,The Ovation,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheBorderFortress,Commission: The Border Fortress,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheAmabutho,The Amabutho,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheFieldOfMars,The Field of Mars,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheGrassCrown,The Grass Crown,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheMeltedArms,The Melted Arms,Shared print,suit swords / ember / crags / common,suit swords
+order,order:dominionTheAuxilia,The Auxilia,Shared print,suit swords / ember / crags / common,suit swords
+order,order:dominionTheDecisiveBattle,Commission: The Decisive Battle,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theLoyalProvinces,The Loyal Provinces,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theVictorsWorks,The Victor's Works,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theSacredBand,The Sacred Band,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:standingGarrisons,Standing Garrisons,Shared print,suit swords / ember / crags / common,suit swords
+order,order:totalWar,Total War,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionAVictorsPeace,Commission: A Victor's Peace,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:theVictoryMint,Commission: The Victory Mint,Shared print,suit swords / ember / crags / common,suit swords
+order,order:upThroughTheRanks,Up Through the Ranks,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theRegimentalSchools,The Regimental Schools,Chosen print,codex / ember / crags / common,suit swords
+order,order:theTagmata,The Tagmata,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theBakufu,The Bakufu,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:paxRomana,Pax Romana,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:theMuralCrown,The Mural Crown,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:valhalla,Valhalla,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:theHorde,The Horde,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:theTributaryKings,The Tributary Kings,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheChosenMen,Commission: The Chosen Men,Shared print,suit swords / ember / crags / common,suit swords
+order,order:theLimitanei,The Limitanei,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionTheMesta,The Mesta,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheMasterOfSoldiers,The Master of Soldiers,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheCastellans,The Castellans,Chosen print,keep / ember / valley / uncommon,suit swords
+order,order:theHuscarls,The Huscarls,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionHoldTheCapitals,Commission: Hold the Capital,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionTheGrandArmy,The Grand Army,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionTheAnnexedProvinces,The Annexed Provinces,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionTheMarshalate,The Marshalate,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionCircumvallation,Circumvallation,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheProconsuls,Commission: The Proconsuls,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:dominionTheGrandCampaign,Commission: The Grand Campaign,Shared print,suit swords / ember / crags / uncommon,suit swords
+order,order:theVarangianGuard,The Varangian Guard,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:theGreatBombards,The Great Bombards,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:vaeVictis,Vae Victis,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:theGloriousDead,The Glorious Dead,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:dominionTheCompanionCavalry,The Companion Cavalry,Shared print,suit swords / ember / crags / rare,suit swords
+order,order:solveEtCoagula,Commission: Solve et Coagula,Chosen print,beacon / indigo / water / common,suit swords
+order,order:smallholdings,Smallholdings,Shared print,suit wands / vine / fields / common,suit wands
+order,order:expansionistGranaryLevies,Granary Levies,Shared print,suit wands / vine / fields / common,suit wands
+order,order:thePatientHarvest,The Patient Harvest,Shared print,suit wands / vine / fields / rare,suit wands
+order,order:theFishTraps,The Gathering Grounds,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:sweetWater,Sweet Water,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theSeedGrain,The Seed Grain,Chosen print,grain / wheat / fields / uncommon,suit wands
+order,order:theRopeStretchers,The Rope Stretchers,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theRoadHome,The Road Home,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theWoodlandBands,The Woodland Bands,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theFoundingFurrow,The Founding Furrow,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theHorrea,The Horrea,Chosen print,temple / clay / valley / uncommon,suit wands
+order,order:theBeacons,The Beacons,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theTimberYards,The Timber Yards,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theTotemPoles,The Totem Poles,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theMakersOfLand,The Makers of Land,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theDesertAndTheSnow,The Desert and the Snow,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:levyOfTheLand,Levy of the Land,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theLocalCensus,The Local Census,Shared print,suit wands / vine / fields / common,suit wands
+order,order:darkEarth,Dark Earth,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theThreeSisters,The Three Sisters,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theHardCountry,The Hard Country,Shared print,suit wands / vine / fields / common,suit wands
+order,order:outposts,Outposts,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theRoadTowns,The Road Towns,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theGrainCensus,The Grain Census,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:commissionBreakTheSod,Commission: Break the Sod,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theLandHunger,The Land Hunger,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theAediles,The Aediles,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theCenturiation,The Centuriation,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theFyrd,The Fyrd,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theStepwells,The Stepwells,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theMansiones,The Mansiones,Shared print,suit wands / vine / fields / common,suit wands
+order,order:commissionBreadAndWater,Commission: Bread and Water,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:commissionTheReclaimedLands,Commission: The Reclaimed Lands,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theSevenFatYears,The Seven Fat Years,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theThermae,The Thermae,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theWatercourses,The Watercourses,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theHighlands,The Highlands,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theCoast,The Coast,Shared print,suit wands / vine / fields / common,suit wands
+order,order:provincialCouncils,Provincial Councils,Shared print,suit wands / vine / fields / common,suit wands
+order,order:expansionistTheGrainDole,The Grain Dole,Shared print,suit wands / vine / fields / common,suit wands
+order,order:expansionistTheWaterworks,The Waterworks,Chosen print,arches / lake / water / common,suit wands
+order,order:expansionistTheBreadbasket,The Breadbasket,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:veteranColonies,Veteran Colonies,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theHedgerows,The Hedgerows,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theGreatHouseholds,The Great Households,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theHarbourCities,The Harbour Cities,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theTerracesOfMoray,The Terraces of Moray,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theColonists,The Colonists,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theBookOfSettlements,The Book of Settlements,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theGreatColonies,The Great Colonies,Shared print,suit wands / vine / fields / rare,suit wands
+order,order:theStakedClaims,The Staked Claims,Shared print,suit wands / vine / fields / rare,suit wands
+order,order:theKermis,The Kermis,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theThousandVillages,The Thousand Villages,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theMountainSluices,The Mountain Sluices,Chosen print,keep / lake / crags / uncommon,suit wands
+order,order:theCadastre,The Cadastre,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theBarays,The Barays,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theEngineersYards,Commission: The Engineers' Yards,Shared print,suit wands / vine / fields / common,suit wands
+order,order:seasonalLevies,Seasonal Levies,Shared print,suit wands / vine / fields / common,suit wands
+order,order:thePolders,The Polders,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:aCourtOfEngineers,A Court of Engineers,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:oldWorkings,Old Workings,Chosen print,beacon / wheat / crags / common,suit wands
+order,order:theMegalopolis,The Megalopolis,Shared print,suit wands / vine / fields / rare,suit wands
+order,order:plenty,Plenty,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theMillWheels,The Mill Wheels,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theQuitrents,The Quitrents,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theMita,The Mit'a,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theFreedomOfTheCity,Commission: The Freedom of the City,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theMountainTerraces,The Mountain Terraces,Chosen print,grain / wheat / crags / uncommon,suit wands
+order,order:theSovereignWrit,The Sovereign Writ,Shared print,suit wands / vine / fields / rare,suit wands
+order,order:theImperialRoads,The Imperial Roads,Shared print,suit wands / vine / fields / rare,suit wands
+order,order:theCapitolia,The Capitolia,Shared print,suit wands / vine / fields / common,suit wands
+order,order:theCorvee,The Corvée,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:thePhilosophersPeaks,The Philosophers' Peaks,Chosen print,beacon / lake / crags / common,suit wands
+order,order:theGeneralLevy,The General Levy,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theWaterBoards,The Water Boards,Chosen print,arches / denim / water / uncommon,suit wands
+order,order:theAgeOfImprovement,The Age of Improvement,Chosen print,sun / wheat / fields / rare,suit wands
+order,order:theMeasureOfTheLand,Commission: The Measure of the Land,Chosen print,scales / vine / fields / uncommon,suit wands
+order,order:theMotherCity,The Mother City,Shared print,suit wands / vine / fields / rare,suit wands
+order,order:theDomesdaySurvey,The Domesday Survey,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theImperialHighways,The Imperial Highways,Shared print,suit wands / vine / fields / uncommon,suit wands
+order,order:theKeeps,The Keeps,Chosen print,keep / denim / valley / rare,suit wands
+order,order:theGreenLion,Commission: The Green Lion,Chosen print,sun / vine / stars / common,suit wands
+order,order:commerceOpenMarket,The Open Market,Shared print,suit coins / lake / water / rare,suit coins
+order,order:commerceSaltTithes,Salt Tithes,Shared print,suit coins / lake / water / common,suit coins
+order,order:travellersLetters,Travellers' Letters,Shared print,suit coins / lake / water / common,suit coins
+order,order:thePathfindersCompany,The Pathfinders' Company,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theMineralTrade,The Mineral Trade,Shared print,suit coins / lake / water / common,suit coins
+order,order:landSpeculation,Land Speculation,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theNestEgg,The Nest Egg,Shared print,suit coins / lake / water / common,suit coins
+order,order:theFirstCaravan,The First Caravan,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:marketDay,Market Day,Shared print,suit coins / lake / water / common,suit coins
+order,order:theEmporia,The Emporia,Shared print,suit coins / lake / water / common,suit coins
+order,order:theFishingFleets,The Fishing Fleets,Shared print,suit coins / lake / water / common,suit coins
+order,order:theProvisionTrade,The Provision Trade,Shared print,suit coins / lake / water / common,suit coins
+order,order:thePeriplus,The Periplus,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:thePalaceStores,The Palace Stores,Shared print,suit coins / lake / water / rare,suit coins
+order,order:thePottersQuarter,The Potters' Quarter,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:civicReceipts,Civic Receipts,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:provisioningContracts,Provisioning Contracts,Shared print,suit coins / lake / water / common,suit coins
+order,order:thePlantersCharter,The Planters' Charter,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theMarketWrit,The Market Writ,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:commercialEducation,Commercial Education,Shared print,suit coins / lake / water / common,suit coins
+order,order:financedIndustry,Financed Industry,Shared print,suit coins / lake / water / rare,suit coins
+order,order:exportGuilds,Export Guilds,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theStapleRight,The Staple Right,Shared print,suit coins / lake / water / common,suit coins
+order,order:theGrainBanks,The Grain Banks,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theMarketHalls,The Market Halls,Shared print,suit coins / lake / water / common,suit coins
+order,order:lettersOfCredit,Letters of Credit,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theStrongbox,The Strongbox,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theEstateLands,The Estate Lands,Shared print,suit coins / lake / water / common,suit coins
+order,order:theSaltPans,The Salt Pans,Shared print,suit coins / lake / water / common,suit coins
+order,order:theDyeWorks,The Dye Works,Shared print,suit coins / lake / water / common,suit coins
+order,order:theSlipways,The Slipways,Shared print,suit coins / lake / water / common,suit coins
+order,order:theGarumWorks,The Garum Works,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theTenThousand,The Ten Thousand,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:commissionTheTradeMission,Commission: The Trade Mission,Chosen print,scales / lake / water / uncommon,suit coins
+order,order:privatePatronage,Private Patronage,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theCommonRoad,The Common Road,Chosen print,road / clay / valley / common,suit coins
+order,order:theFactorsHouses,The Factors' Houses,Shared print,suit coins / lake / water / common,suit coins
+order,order:theTreatyPorts,The Treaty Ports,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theHomeMarket,The Home Market,Shared print,suit coins / lake / water / common,suit coins
+order,order:theExchange,The Exchange,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theCustomsHouses,Commission: The Customs Houses,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:cornerTheMarket,Corner the Market,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:housesOfAccount,Houses of Account,Shared print,suit coins / lake / water / common,suit coins
+order,order:theSpiceExchange,The Spice Exchange,Shared print,suit coins / lake / water / rare,suit coins
+order,order:namesInStone,Names in Stone,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theTeaHorseRoad,The Tea Horse Road,Shared print,suit coins / lake / water / common,suit coins
+order,order:theTiraz,The Tiraz,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theBondedWarehouses,The Bonded Warehouses,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theMerchantConsuls,The Merchant Consuls,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theWeighHouse,The Weigh House,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theSeaLords,The Sea Lords,Shared print,suit coins / lake / water / rare,suit coins
+order,order:mintCharter,The Mint Charter,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theKontor,The Kontor,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theReturnLeg,The Return Leg,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theScholarsRoads,The Scholars' Roads,Shared print,suit coins / lake / water / common,suit coins
+order,order:theEndowment,The Endowment,Shared print,suit coins / lake / water / common,suit coins
+order,order:merchantPrinces,Merchant Princes,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theCharteredMetropolis,The Chartered Metropolis,Chosen print,arches / ember / valley / uncommon,suit coins
+order,order:theGildedScaffold,The Gilded Scaffold,Shared print,suit coins / lake / water / rare,suit coins
+order,order:aCourtOfMerchants,A Court of Merchants,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theStrongroom,The Strongroom,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:numidianCavalryCharter,Numidian Cavalry,Chosen print,banner / wheat / valley / uncommon,suit coins
+order,order:aGuildCommission,A Guild Commission,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theMonopoly,The Monopoly,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theGrainBarges,The Grain Barges,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theCapitulations,The Capitulations,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theClothHalls,The Cloth Halls,Shared print,suit coins / lake / water / common,suit coins
+order,order:theLatifundia,The Latifundia,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theStatoDaMar,The Stato da Mar,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:commissionTheHarbourLeague,Commission: The Harbour League,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theFreePorts,The Free Ports,Shared print,suit coins / lake / water / common,suit coins
+order,order:theCompanyOfTheStaple,The Company of the Staple,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theHerringFleets,The Herring Fleets,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theWoodenWalls,The Wooden Walls,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theStipendium,Commission: The Stipendium,Shared print,suit coins / lake / water / common,suit coins
+order,order:theFeitorias,The Feitorias,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theGoldsmithsCharter,The Goldsmiths' Charter,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:theMoneyLenders,The Money Lenders,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theWorldsExchange,The World's Exchange,Shared print,suit coins / lake / water / uncommon,suit coins
+order,order:moneyAtWork,Money at Work,Shared print,suit coins / lake / water / rare,suit coins
+order,order:boughtAndPaidFor,Bought and Paid For,Chosen print,scales / indigo / stars / rare,suit coins
+order,order:theWorldsFair,The World's Fair,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theGreatLoan,The Great Loan,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theCasaDaIndia,The Casa da Índia,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theDoubleEntry,The Double Entry,Shared print,suit coins / lake / water / rare,suit coins
+order,order:theEmperorsAlchemists,Commission: The Emperor's Alchemists,Chosen print,scales / denim / stars / common,suit coins
+order,order:theHealerPriests,The Healer-Priests,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theMegaliths,The Megaliths,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:layOfferings,Lay Offerings,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theCalling,The Calling,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theTitheBarns,The Tithe Barns,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theRoyalCult,The Royal Cult,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theHouseholdGods,The Household Gods,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theFirstOffering,The First Offering,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theZealots,The Zealots,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theHallowedGround,The Hallowed Ground,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theChantries,The Chantries,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:devotionFirstRites,First Rites,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theFoundingVows,The Founding Vows,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theWaysideShrines,The Temple Workshops,Shared print,suit cups / clay / valley / common,suit cups
+order,order:consecratedLabor,Consecrated Labor,Shared print,suit cups / clay / valley / common,suit cups
+order,order:devotionTheQuietHours,The Octave,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theFast,The Fast,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theCreed,The Creed,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theRitesCommonwealth,The Rites Commonwealth,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:theVotiveGifts,The Votive Gifts,Shared print,suit cups / clay / valley / common,suit cups
+order,order:thePilgrimStaff,The Pilgrim Staff,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theMartyrology,The Martyrology,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theGiftsOfTheFaithful,The Gifts of the Faithful,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theRogations,The Rogations,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theTempleStorehouses,The Temple Storehouses,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theOblates,The Oblates,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theTempleHerds,The Temple Herds,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theFetials,The Fetials,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theVigilOfArms,The Vigil of Arms,Chosen print,banner / indigo / stars / uncommon,suit cups
+order,order:theCliffMonasteries,The Cliff Monasteries,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theLivingHymnal,The Living Hymnal,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theMission,The Mission,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theSecondProphet,The Second Prophet,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theOldHolyPlaces,The Old Holy Places,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:templeEstates,Temple Estates,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theSpiritualHost,The Spiritual Host,Shared print,suit cups / clay / valley / common,suit cups
+order,order:missionHouses,Mission Houses,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theSettledFaith,The Settled Faith,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theDeaconries,The Deaconries,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theBookOfLife,The Book of Life,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theOfferingChests,The Offering Chests,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:theSabbathLaws,The Sabbath Laws,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theParishes,Commission: The Parishes,Shared print,suit cups / clay / valley / common,suit cups
+order,order:commissionTheStateChurch,Commission: The State Church,Chosen print,temple / clay / valley / uncommon,suit cups
+order,order:pentecost,Pentecost,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:theAnchorites,The Anchorites,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theDoubleFeast,The Double Feast,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:thePatriarchate,The Patriarchate,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:commissionTheAnointing,Commission: The Anointing,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theDefendersOfTheFaith,The Defenders of the Faith,Shared print,suit cups / clay / valley / common,suit cups
+order,order:thePoorTables,The Poor Tables,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theTwoSwords,The Two Swords,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theSoldiersOfGod,The Soldiers of God,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theCommanderOfTheFaithful,The Commander of the Faithful,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theCallToPrayer,The Call to Prayer,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theNamingFeasts,The Naming Feasts,Chosen print,cup / clay / garland / uncommon,suit cups
+order,order:theCathedralWorks,The Cathedral Works,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theHolyInquisition,The Holy Inquisition,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:fabricFund,The Fabric Fund,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theOfferedStones,The Offered Stones,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theChapterHouses,The Chapter Houses,Shared print,suit cups / clay / valley / common,suit cups
+order,order:theConversionOfKings,The Conversion of Kings,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:thePiousMasons,The Pious Masons,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:theConsecrationFeast,The Consecration Feast,Shared print,suit cups / clay / valley / common,suit cups
+order,order:thePilgrimTowns,The Pilgrim Towns,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:thePsalter,The Psalter,Chosen print,codex / indigo / stars / uncommon,suit cups
+order,order:theMassBaptisms,Commission: The Mass Baptisms,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theCaliphate,The Caliphate,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:theTurningOfSwords,The Turning of Swords,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:almshouseCharter,The Almoners' Charter,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:thePrinceBishops,The Prince-Bishops,Chosen print,keep / indigo / crags / uncommon,suit cups
+order,order:theYearOfRelease,The Year of Release,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theDoctorsOfTheChurch,The Doctors of the Church,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:theLastOffering,The Last Offering,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theGreatCommission,The Great Commission,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:theInterdict,The Interdict,Shared print,suit cups / clay / valley / rare,suit cups
+order,order:theHostRestored,Commission: The Host Restored,Shared print,suit cups / clay / valley / uncommon,suit cups
+order,order:theEmeraldTablet,Commission: The Emerald Tablet,Chosen print,book / vine / stars / common,suit cups
+order,order:theClayMap,The Clay Map,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theHouseOfLife,The House of Life,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theSmeltersCharter,The Smelters' Charter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theProspectorsNotes,The Prospectors' Notes,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theRoyalWorkshops,The Royal Workshops,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theWarManuals,The War Manuals,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theCuratorsOfWorks,The Curators of Works,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theScribes,The Scribes,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theApprentices,The Apprentices,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theReadingRooms,The Reading Rooms,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theOldLearning,Commission: The Old Learning,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theReformOfTheCalendar,The Reform of the Calendar,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:scientificTheAlmanac,The Almanac,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:scientificTheScribesHall,The Scribes' Hall,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theGlassmakersCharter,The Glassmakers' Charter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theBronzeFoundersCharter,The Bronze-Founders' Charter,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theSurveyorsCharter,The Surveyors' Charter,Chosen print,road / lake / crags / common,suit spheres
+order,order:theLibrariansCharter,The Librarians' Charter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theSecretArts,The Secret Arts,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theEdgeOfTheSword,The Edge of the Sword,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theSkyWatchers,The Sky Watchers,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theAstronomicalDiaries,The Astronomical Diaries,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theScholarsFame,The Scholars' Fame,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theCharterRolls,The Charter Rolls,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theRoyalTutors,The Royal Tutors,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theRoyalEstates,The Royal Estates,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theFreeCities,The Free Cities,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theDedications,The Dedications,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theBarberSurgeons,The Barber-Surgeons,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theAlfonsineTables,The Alfonsine Tables,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theOrdinanceCompanies,The Ordinance Companies,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theArchivistsCharter,The Archivists' Charter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theOldAcademy,The Old Academy,Chosen print,book / denim / stars / common,suit spheres
+order,order:theMechanistsCharter,The Mechanists' Charter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:thePaperMakersCharter,The Paper-Makers' Charter,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:thePrintersCharter,The Printers' Charter,Chosen print,quill / ember / stars / uncommon,suit spheres
+order,order:theTranslationMovement,The Translation Movement,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theFoundingGift,The Lecture Halls,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theLatinQuarter,The Latin Quarter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theRoyalCharterCommission,The Royal Charter Commission,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theRollOfScholars,The Roll of Scholars,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:thePalaceSchools,The Palace Schools,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theRoundCity,The Round City,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theCityArchitects,The City Architects,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theInvitations,The Invitations,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theStrategikon,The Strategikon,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theArmouryPatterns,The Armoury Patterns,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theCityBenefactors,The City Benefactors,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theWanderingScholars,The Wandering Scholars,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theGardenOfEpicurus,The Garden of Epicurus,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theLaboratories,The Laboratories,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theAlchemistsCharter,The Alchemists' Charter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theSecondSeat,The Second Seat,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theGunfoundersCharter,The Gunfounders' Charter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theNizamiyya,The Nizamiyya,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theJourneymen,The Journeymen,Chosen print,road / vine / crags / common,suit spheres
+order,order:theDoctorate,The Doctorate,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theRoyalAcademies,The Royal Academies,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theHumanists,The Humanists,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theLynxEyedAcademy,The Lynx-Eyed Academy,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theClosedBook,The Closed Book,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:stargazersCharter,The Instrument-Makers' Charter,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theInvisibleCollege,The Invisible College,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theCollectedWorks,The Collected Works,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theSumOfKnowledge,Commission: The Sum of Knowledge,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theGreatCatalogue,The Great Catalogue,Shared print,suit spheres / denim / stars / common,suit spheres
+order,order:theQueenOfCities,The Queen of Cities,Shared print,suit spheres / denim / stars / rare,suit spheres
+order,order:theBreachingBatteries,The Sappers' Charter,Shared print,suit spheres / denim / stars / uncommon,suit spheres
+order,order:theBookOfSecrets,The Book of Secrets,Chosen print,book / indigo / stars / common,suit spheres
+order,order:magisterialTheHeralds,The Heralds,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:magisterialTheQuarryGangs,The Quarry Gangs,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:magisterialTheTwelveTables,The Twelve Tables,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theTempleOfTheMuses,The Temple of the Muses,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:thePrytaneion,The Prytaneion,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:thePolemarch,The Polemarch,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:theCornerstone,The Cornerstone,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:theSecondReading,The Second Reading,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialTheFriendsofKhufu,The Friends of Khufu,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:civicGranaries,Civic Granaries,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:magisterialTheLaureate,The Laureate,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theWorkingCourt,The Working Court,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theNomarchs,The Nomarchs,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theWorkshopAtOlympia,The Workshop at Olympia,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:theOverseersOfWorks,The Overseers of Works,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theKeepersOfWonders,The Keepers of Wonders,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:theCeremonialGuard,The Ceremonial Guard,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:theUnveiling,The Unveiling,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theEncyclopedia,The Encyclopedia,Chosen print,book / denim / stars / uncommon,suit crowns
+order,order:magisterialTheEighthWonder,Commission: The Eighth Wonder,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialTheRollOfTheSenate,Commission: The Roll of the Senate,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theWanderingMuse,The Wandering Muse,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theLandmarkBounds,The Landmark Bounds,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:thePanegyric,The Panegyric,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theAnteroom,The Anteroom,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialTheHallofHeroes,The Hall of Heroes,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:magisterialTheLawgiver,The Lawgiver,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:magisterialTheSpiritWay,The Spirit Way,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theLearnedPatron,The Learned Patron,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:theSenateCharter,The Senate Charter,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theGoldenAge,The Golden Age,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theHonouredDead,The Honoured Dead,Chosen print,temple / indigo / stars / uncommon,suit crowns
+order,order:thePrefects,The Prefects,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theSymposium,The Symposium,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:lettersPatent,Letters Patent,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialTheQuarterOfMasters,The Quarter of Masters,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:theSevenSights,The Seven Sights,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theAccessionsRegister,The Accessions Register,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theSedFestival,The Sed Festival,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:thePandects,The Pandects,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialTheGoldenBull,Commission: The Golden Bull,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialThePatronsGallery,Commission: The Patron's Gallery,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theEnviousEye,Commission: The Envious Eye,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theGrandVizier,The Grand Vizier,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theMixedConstitution,The Mixed Constitution,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theRevisedEdition,The Revised Edition,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theWorkersTown,The Workers' Town,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:toolmakersCharter,The Vizierate,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialTheDivan,The Divan,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theMastersDomain,The Masters' Domain,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:theWonderCommonwealth,The Wonder Commonwealth,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theBoule,The Boule,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialTheWonderOfTheAge,Commission: The Wonder of the Age,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:officialsByMerit,Officials by Merit,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:magnificence,Magnificence,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theUniversalGenius,The Universal Genius,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theCabinetOfCuriosities,The Cabinet of Curiosities,Shared print,suit crowns / indigo / stars / common,suit crowns
+order,order:magisterialTheParadiseGarden,Commission: The Paradise Garden,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:theChangingCouncil,The Changing Council,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:justicesCharter,The Justices' Charter,Shared print,suit crowns / indigo / stars / uncommon,suit crowns
+order,order:magisterialTheNineJewels,The Nine Jewels,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theLastCommission,The Last Commission,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:thePrivyCouncil,The Privy Council,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theUniversalLibrary,The Universal Library,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:thePolymathsStudy,The Polymath's Study,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theImmortals,The Immortals,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:magisterialTheIdealCity,Commission: The Ideal City,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theDivineProportion,The Divine Proportion,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theGrandRetrospective,The Grand Retrospective,Chosen print,book / lake / stars / rare,suit crowns
+order,order:theProcessionalWay,The Processional Way,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:thePullOfTheMasters,The Pull of the Masters,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theSecondSummons,The Second Summons,Shared print,suit crowns / indigo / stars / rare,suit crowns
+order,order:theTheatreOfTheWorld,Commission: The Theatre of the World,Chosen print,arches / clay / garland / common,suit crowns
+order,order:theHerbalistsCharter,The Herbalists' Charter,Shared print,suit wands + spheres / vine / fields / common,suit wands + spheres
+order,order:commonRitesOfPassage,Rites of Passage,Shared print,suit swords + cups / ember / crags / common,suit swords + cups
+order,order:theCountryFair,The Country Fair,Shared print,suit wands + coins / vine / fields / common,suit wands + coins
+order,order:sacredGroves,Sacred Groves,Shared print,suit wands + cups / vine / fields / uncommon,suit wands + cups
+order,order:illuminatedTreatises,Illuminated Treatises,Shared print,suit spheres + crowns / denim / stars / common,suit spheres + crowns
+order,order:theFrontierMilitia,The Frontier Militia,Shared print,suit swords + wands / ember / crags / common,suit swords + wands
+order,order:theMountainObservatories,The Mountain Observatories,Shared print,suit wands + spheres / vine / fields / common,suit wands + spheres
+order,order:theMerchantShrines,The Merchant Shrines,Shared print,suit coins + cups / lake / water / common,suit coins + cups
+order,order:theHolySpring,The Holy Spring,Shared print,suit wands + cups / vine / fields / common,suit wands + cups
+order,order:theSpiritsOfPlace,The Ambarvalia,Shared print,suit wands + cups / vine / fields / common,suit wands + cups
+order,order:theHearthFire,The Hearth Fire,Shared print,suit cups + wands / clay / valley / uncommon,suit cups + wands
+order,order:theObserversCharter,The Observers' Charter,Shared print,suit cups + spheres / clay / valley / uncommon,suit cups + spheres
+order,order:theFoundersSchools,The Founders' Schools,Shared print,suit wands + spheres / vine / fields / uncommon,suit wands + spheres
+order,order:theSacredHost,The Sacred Host,Shared print,suit swords + cups / ember / crags / uncommon,suit swords + cups
+order,order:fieldAcademies,Field Academies,Shared print,suit swords + spheres / ember / crags / uncommon,suit swords + spheres
+order,order:gardenCities,Garden Cities,Shared print,suit wands + crowns / vine / fields / uncommon,suit wands + crowns
+order,order:theExchangeOfDiscoveries,The Exchange of Discoveries,Shared print,suit coins + spheres / lake / water / uncommon,suit coins + spheres
+order,order:theMonasteryLibraries,The Monastery Libraries,Shared print,suit cups + spheres / clay / valley / common,suit cups + spheres
+order,order:theBarbarianFrontier,The Barbarian Frontier,Shared print,suit swords + wands / ember / crags / uncommon,suit swords + wands
+order,order:theOriflamme,The Oriflamme,Shared print,suit swords + cups / ember / crags / uncommon,suit swords + cups
+order,order:theMusterOfTheFields,The Muster of the Fields,Shared print,suit swords + wands / ember / crags / uncommon,suit swords + wands
+order,order:theSwordOfState,The Sword of State,Shared print,suit swords + crowns / ember / crags / common,suit swords + crowns
+order,order:theFarmingGarrisons,The Farming Garrisons,Chosen print,keep / vine / fields / common,suit swords + wands
+order,order:scientificTheAssay,The Assay,Shared print,suit wands + spheres / vine / fields / common,suit wands + spheres
+order,order:dominionTheStandingArmy,The Standing Army,Shared print,suit swords + coins / ember / crags / uncommon,suit swords + coins
+order,order:theArtDealers,The Art Dealers,Shared print,suit coins + crowns / lake / water / common,suit coins + crowns
+order,order:thePriestAstronomers,The Priest-Astronomers,Shared print,suit cups + spheres / clay / valley / common,suit cups + spheres
+order,order:thePaintedChapels,The Painted Chapels,Shared print,suit cups + crowns / clay / valley / uncommon,suit cups + crowns
+order,order:theShrineGuards,The Shrine Guards,Shared print,suit swords + cups / ember / crags / common,suit swords + cups
+order,order:theBlessedForges,The Blessed Forges,Shared print,suit cups + spheres / clay / valley / uncommon,suit cups + spheres
+order,order:theFoundersStores,The Founders' Stores,Shared print,suit wands + coins / vine / fields / uncommon,suit wands + coins
+order,order:theIncenseRoad,The Incense Road,Shared print,suit coins + cups / lake / water / common,suit coins + cups
+order,order:theVotiveAccounts,The Votive Accounts,Shared print,suit coins + cups / lake / water / uncommon,suit coins + cups
+order,order:thePatentTrade,The Patent Trade,Shared print,suit coins + spheres / lake / water / uncommon,suit coins + spheres
+order,order:theMissiDominici,The Missi Dominici,Shared print,suit swords + wands / ember / crags / uncommon,suit swords + wands
+order,order:theTempleBaths,The Temple Baths,Chosen print,arches / lake / water / common,suit cups + wands
+order,order:theLodgeBooks,The Lodge Books,Shared print,suit crowns + spheres / indigo / stars / rare,suit crowns + spheres
+order,order:theHillforts,The Hillforts,Shared print,suit wands + swords / vine / fields / uncommon,suit wands + swords
+order,order:examinationsOfState,Examinations of State,Shared print,suit swords + crowns / ember / crags / rare,suit swords + crowns
+order,order:marketGardens,Market Gardens,Shared print,suit wands + coins / vine / fields / common,suit wands + coins
+order,order:theProvincialFair,The Provincial Fair,Shared print,suit wands + coins / vine / fields / uncommon,suit wands + coins
+order,order:pilgrimMarkets,Pilgrim Markets,Shared print,suit coins + cups / lake / water / uncommon,suit coins + cups
+order,order:commonTheTithe,The Tithe,Shared print,suit coins + cups / lake / water / rare,suit coins + cups
+order,order:theCloister,The Cloister,Shared print,suit cups + spheres / clay / valley / rare,suit cups + spheres
+order,order:sacredCommissions,Sacred Commissions,Shared print,suit cups + crowns / clay / valley / uncommon,suit cups + crowns
+order,order:theCrusaderOrders,The Crusader Orders,Shared print,suit swords + cups / ember / crags / uncommon,suit swords + cups
+order,order:theMerchantNavigators,The Merchant Navigators,Shared print,suit coins + spheres / lake / water / common,suit coins + spheres
+order,order:gardenProvinces,Garden Provinces,Shared print,suit wands + crowns / vine / fields / common,suit wands + crowns
+order,order:lootedArt,Looted Art,Shared print,suit swords + crowns / ember / crags / uncommon,suit swords + crowns
+order,order:scientificTheSoldierScholars,The Soldier-Scholars,Shared print,suit swords + spheres / ember / crags / uncommon,suit swords + spheres
+order,order:theBrokersRedraw,The Brokers' Redraw,Shared print,suit coins + crowns / lake / water / rare,suit coins + crowns
+order,order:theFestivalCalendar,The Festival Calendar,Shared print,suit cups + crowns / clay / valley / uncommon,suit cups + crowns
+order,order:theSchoolmensCharter,The Schoolmen's Charter,Shared print,suit cups + spheres / clay / valley / uncommon,suit cups + spheres
+order,order:theSutlers,The Sutlers,Shared print,suit swords + coins / ember / crags / uncommon,suit swords + coins
+order,order:theArmyContractors,The Army Contractors,Shared print,suit swords + coins / ember / crags / uncommon,suit swords + coins
+order,order:theGrainMerchants,The Grain Merchants,Shared print,suit wands + coins / vine / fields / uncommon,suit wands + coins
+order,order:theLeagueOfCities,The League of Cities,Shared print,suit coins + crowns / lake / water / rare,suit coins + crowns
+order,order:thePatronsLedger,The Patrons' Ledger,Shared print,suit coins + crowns / lake / water / uncommon,suit coins + crowns
+order,order:thePatronsQuarter,The Patrons' Quarter,Shared print,suit coins + crowns / lake / water / uncommon,suit coins + crowns
+order,order:commissionTheApocrypha,Commission: The Apocrypha,Shared print,suit cups + crowns / clay / valley / uncommon,suit cups + crowns
+order,order:theCastingOfLots,The Casting of Lots,Shared print,suit cups + crowns / clay / valley / uncommon,suit cups + crowns
+order,order:magisterialTheHanlinAcademy,The Hanlin Academy,Shared print,suit spheres + crowns / denim / stars / uncommon,suit spheres + crowns
+order,order:theUniversityRoads,The University Roads,Shared print,suit coins + spheres / lake / water / common,suit coins + spheres
+order,order:theFieldMass,The Field Mass,Shared print,suit cups + swords / clay / valley / uncommon,suit cups + swords
+order,order:lettersOfMarque,Letters of Marque,Shared print,suit swords + coins / ember / crags / rare,suit swords + coins
+order,order:theSculptedLandscape,The Sculpted Landscape,Shared print,suit wands + crowns / vine / fields / uncommon,suit wands + crowns
+order,order:sacredPatronage,Sacred Patronage,Shared print,suit cups + crowns / clay / valley / rare,suit cups + crowns
+order,order:commonTheHouseOfWisdom,The House of Wisdom,Shared print,suit spheres + crowns / denim / stars / uncommon,suit spheres + crowns
+order,order:professionalSoldiers,Professional Soldiers,Shared print,suit swords + coins / ember / crags / uncommon,suit swords + coins
+order,order:theCharteredCompany,The Chartered Company,Shared print,suit swords + coins / ember / crags / uncommon,suit swords + coins
+order,order:mercenaryContracts,Mercenary Contracts,Shared print,suit swords + coins / ember / crags / uncommon,suit swords + coins
+order,order:carriedOffScholars,Carried-Off Scholars,Shared print,suit swords + spheres / ember / crags / uncommon,suit swords + spheres
+order,order:theNewCode,The New Code,Shared print,suit swords + crowns / ember / crags / rare,suit swords + crowns
+order,order:theMonasticUniversity,The Monastic University,Shared print,suit cups + spheres / clay / valley / rare,suit cups + spheres
+order,order:theRoyalPatents,The Royal Patents,Shared print,suit coins + spheres / lake / water / uncommon,suit coins + spheres
+order,order:theProvincialCaravans,The Provincial Caravans,Shared print,suit swords + coins / ember / crags / uncommon,suit swords + coins
+order,order:theNationalExhibition,The National Exhibition,Shared print,suit spheres + crowns / denim / stars / rare,suit spheres + crowns
+order,order:thePalaceSchool,The Palace School,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theRoyalHousehold,The Royal Household,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theHomeFields,The Home Fields,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:firstFruitsFeasts,First Fruits Feasts,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theMarchmen,The Marchmen,Chosen print,banner / ember / crags / common,suit seal
+order,order:commonFarRunners,Far Runners,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theThreshingFloor,The Threshing Floor,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:lightKit,Light Kit,Shared print,suit seal / wheat / valley / rare,suit seal
+order,order:theWagonTrains,The Wagon Trains,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:commonFestivals,Common Festivals,Chosen print,cup / lake / garland / common,suit seal
+order,order:theHallOfFame,The Hall of Fame,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:commonCisternWorks,Cistern Works,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theBrickKilns,The Brick Kilns,Chosen print,arches / wheat / valley / uncommon,suit seal
+order,order:theLandRegister,Commission: The Land Register,Shared print,suit seal / wheat / valley / uncommon,suit seal
+order,order:theLiturgies,The Liturgies,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theFoundersRights,The Founders' Rights,Shared print,suit seal / wheat / valley / rare,suit seal
+order,order:theCapitalsExample,The Capital's Example,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theBuildersLodge,The Builders' Lodge,Shared print,suit seal / wheat / valley / rare,suit seal
+order,order:theGildedCountry,The Gilded Country,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:thePublicPeace,The Public Peace,Chosen print,dove / wheat / valley / common,suit seal
+order,order:theTownWatch,The Town Watch,Chosen print,keep / indigo / valley / common,suit seal
+order,order:theLearnedEmbassy,The Learned Embassy,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theRoyalAnnals,The Royal Annals,Shared print,suit seal / wheat / valley / uncommon,suit seal
+order,order:theBuildingProgramme,Commission: The Building Programme,Shared print,suit seal / wheat / valley / uncommon,suit seal
+order,order:localClerks,Local Clerks,Chosen print,quill / denim / valley / common,suit seal
+order,order:theSummerPalace,The Summer Palace,Shared print,suit seal / wheat / valley / rare,suit seal
+order,order:thePersonalUnion,The Personal Union,Shared print,suit seal / wheat / valley / rare,suit seal
+order,order:theMasterPlan,Commission: The Master Plan,Shared print,suit seal / wheat / valley / uncommon,suit seal
+order,order:theGeneralSummons,The General Summons,Shared print,suit seal / wheat / valley / uncommon,suit seal
+order,order:theOfficeOfWorks,The Office of Works,Chosen print,scales / denim / water / common,suit seal
+order,order:theSettledRealm,The Settled Realm,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:cityWatches,City Watches,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theOldPatterns,The Old Patterns,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theOldFoundations,The Old Foundations,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theGrandDesign,The Grand Design,Shared print,suit seal / wheat / valley / uncommon,suit seal
+order,order:theLastWalls,The Last Walls,Shared print,suit seal / wheat / valley / common,suit seal
+order,order:theGoodYears,The Good Years,Shared print,suit seal / wheat / valley / rare,suit seal
+order,order:theLongMemory,The Long Memory,Shared print,suit seal / wheat / valley / rare,suit seal
+order,order:theGreatRaising,The Great Raising,Shared print,suit seal / wheat / valley / rare,suit seal
+order,order:theRoyalArt,Commission: The Royal Art,Chosen print,cup / indigo / stars / common,suit seal
+order,order:thePeacocksTail,The Peacock's Tail,Chosen print,quill / lake / stars / common,suit seal
+order,order:theBlackSun,The Black Sun,Chosen print,sun / ember / stars / common,suit seal
+doctrine,doctrine:about,About Doctrines,Shelf stamp,letters,glyph ✦
+doctrine,doctrine:theSteppeConfederacy,The Steppe Confederacy,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theConsularRoads,The Consular Roads,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theUniversalMonarchy,The Universal Monarchy,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theLandsturm,The Landsturm,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theMarianReforms,The Marian Reforms,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theLawsOfLordShang,The Laws of Lord Shang,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theFortressEmpire,The Fortress Empire,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theSoldiersShare,The Soldiers' Share,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:centurions,Centurions,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:thePlunderEconomy,The Plunder Economy,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theStrategoi,The Strategoi,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:combinedArms,Combined Arms,Chosen print,blades / ember / crags / rare,glyph ✦
+doctrine,doctrine:theScourgeOfGod,The Scourge of God,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theCitizenPhalanx,The Citizen Phalanx,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theLegionWorkshops,The Legion Workshops,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theCursusHonorum,The Cursus Honorum,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theMagistriMilitum,The Magistri Militum,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:theAkritai,The Akritai,Shared print,no centre / ember / crags / rare,glyph ✦
+doctrine,doctrine:boundToTheSoil,Bound to the Soil,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theGiftOfTheRiver,The Gift of the River,Chosen print,pitcher / lake / water / rare,glyph ✦
+doctrine,doctrine:theHighlandClans,The Highland Clans,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theCommanderies,The Commanderies,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theOfficeOfWorksDoctrine,The Ministry of Works,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theGeorgics,The Georgics,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:synoecism,Synoecism,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theCuratorOfWaters,The Curator of Waters,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:humanSacrifice,Human Sacrifice,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theCensors,The Censors,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:cropRotation,Crop Rotation,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theContentedCity,The Contented City,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theBuilderKings,The Builder Kings,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:empireWithoutEnd,Empire Without End,Chosen print,keep / vine / fields / rare,glyph ✦
+doctrine,doctrine:theRoyalRoad,The Royal Road,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theCorveeDoctrine,The Corvée,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:allRoadsLeadToRome,All Roads Lead to Rome,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:thePlantedTowns,The Planted Towns,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theFreeImperialCities,The Free Imperial Cities,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:thePhysiocrats,The Physiocrats,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theHydraulicEmpire,The Hydraulic Empire,Chosen print,arches / lake / water / rare,glyph ✦
+doctrine,doctrine:theCathedralLodges,The Cathedral Lodges,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theHighTowns,The High Towns,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theMandarinate,The Mandarinate,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theInwardRoads,The Inward Roads,Shared print,no centre / vine / fields / rare,glyph ✦
+doctrine,doctrine:theKarumOfKanesh,The Karum of Kanesh,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theApoikia,The Apoikia,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theTrapezitai,The Trapezitai,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theLaurionLeases,The Laurion Leases,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theDelianLeague,The Delian League,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theForbiddenSilks,The Forbidden Silks,Chosen print,moth / clay / stars / rare,glyph ✦
+doctrine,doctrine:theTreasuryOfPersepolis,The Treasury of Persepolis,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theFlyingMoney,The Flying Money,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theSogdianColonies,The Sogdian Colonies,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theGrandCanal,The Grand Canal,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theColleganza,The Colleganza,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theMuda,The Muda,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theNewExchange,The New Exchange,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theCasaDeContratacion,The Casa de Contratación,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theYearAndADay,The Bardi and Peruzzi,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theTurnpikeTrusts,The Turnpike Trusts,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theEstadoDaIndia,The Estado da Índia,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theLongitudePrize,The Longitude Prize,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theHaciendas,The Haciendas,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theSeaBan,The Sea Ban,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:thePeaceOfLodi,The Peace of Lodi,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theOperaDelDuomo,The Opera del Duomo,Shared print,no centre / lake / water / rare,glyph ✦
+doctrine,doctrine:theTemenos,The Temenos,Chosen print,temple / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theRitesOfZhou,The Rites of Zhou,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theSerapeum,The Serapeum,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:thePaean,The Paean,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theCapitularyOfHerstal,The Capitulary of Herstal,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:thePatrimonyOfPeter,The Patrimony of Peter,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theRibats,The Ribats,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theImarets,The Imarets,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:canossa,Canossa,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theCanonsOfTheHolySepulchre,The Canons of the Holy Sepulchre,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theMartyrsCrown,The Martyr's Crown,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theSaintPetersIndulgence,The Saint Peter's Indulgence,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theSevenCouncils,The Seven Councils,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theHouseOfWorship,The House of Worship,Chosen print,dome / clay / valley / rare,glyph ✦
+doctrine,doctrine:theApostolicCamera,The Apostolic Camera,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theTwoSanctuaries,The Two Sanctuaries,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theEanna,The Eanna,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theInexhaustibleTreasury,The Inexhaustible Treasury,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theNestorianMissions,The Nestorian Missions,Shared print,no centre / clay / valley / rare,glyph ✦
+doctrine,doctrine:theHippodamianPlan,The Hippodamian Plan,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theTraceItalienne,The Trace Italienne,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:thePythagoreanBrotherhood,The Pythagorean Brotherhood,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theRemovalToXianyang,The Removal to Xianyang,Chosen print,road / clay / valley / rare,glyph ✦
+doctrine,doctrine:theWorkshopsOfSyracuse,The Workshops of Syracuse,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:thePeripateticSchool,The Peripatetic School,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theJixianAcademy,The Jixian Academy,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theAcademyOfGondishapur,The Academy of Gondishapur,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:thePandidakterion,The Pandidakterion,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theDirectorateOfArms,The Directorate of Arms,Chosen print,armillary / denim / stars / rare,glyph ✦
+doctrine,doctrine:theUniversitas,The Universitas,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theVolleyFire,The Volley Fire,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theKulliye,The Mustansiriya,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theCourtOfRudolf,The Court of Rudolf II,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:thePlatonicAcademy,The Platonic Academy,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theTwoCapitals,The Two Capitals,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:thePinakes,The Pinakes,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theGroveOfAcademus,The Grove of Academus,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:theGreekFire,The Greek Fire,Shared print,no centre / denim / stars / rare,glyph ✦
+doctrine,doctrine:magisterialTheSteleofDeeds,The Stele of Deeds,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theArthashastra,The Arthashastra,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theHospitium,The Hospitium,Chosen print,book / lake / stars / rare,glyph ✦
+doctrine,doctrine:theChoregia,The Choregia,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:thePericleanWorks,The Periclean Works,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theMagnaura,The Magnaura,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theJinshi,The Jinshi,Chosen print,scroll / denim / crags / rare,glyph ✦
+doctrine,doctrine:thePeregrini,The Peregrini,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theBarmakids,The Barmakids,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theCouncilOfTen,The Council of Ten,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:scutage,Scutage,Chosen print,scales / ember / valley / rare,glyph ✦
+doctrine,doctrine:theBourgs,The Bourgs,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theCarroccio,The Carroccio,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theUnionOfLublin,The Union of Lublin,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theKitabkhana,The Kitabkhana,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theGobelins,The Gobelins,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theEscorial,The Escorial,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theAmphictyony,The Amphictyony,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theNewRome,The New Rome,Shared print,no centre / indigo / stars / rare,glyph ✦
+doctrine,doctrine:theHeqin,The Heqin,Shared print,no centre / indigo / stars / rare,glyph ✦
+belief,belief:about,About beliefs,Shelf stamp,theHighTemple,glyph ◈
+belief,belief:goddessOfTheHarvest,Goddess of the Harvest,Dedicated,beliefs/goddessOfTheHarvest.jpg,glyph 🌾
+belief,belief:keeperOfTheHearth,Keeper of the Hearth,Dedicated,beliefs/keeperOfTheHearth.jpg,glyph 🌾
+belief,belief:starReaders,Star Readers,Dedicated,beliefs/starReaders.jpg,glyph ✶
+belief,belief:ancestorWorship,Ancestor Worship,Dedicated,beliefs/ancestorWorship.jpg,glyph ⛰
+belief,belief:ladyOfTheHunt,Lady of the Hunt,Dedicated,beliefs/ladyOfTheHunt.jpg,glyph 🌲
+belief,belief:spiritsOfTheWood,Spirits of the Wood,Dedicated,beliefs/spiritsOfTheWood.jpg,glyph 🌲
+belief,belief:riverMother,River Mother,Dedicated,beliefs/riverMother.jpg,glyph 🌊
+belief,belief:lordOfTheSea,Lord of the Sea,Dedicated,beliefs/lordOfTheSea.jpg,glyph 🌊
+belief,belief:godOfTheForge,God of the Forge,Dedicated,beliefs/godOfTheForge.jpg,glyph ⚒
+belief,belief:ritesOfBlood,Rites of Blood,Dedicated,beliefs/ritesOfBlood.jpg,glyph ⚒
+belief,belief:oracleOfTheCrossroads,Oracle of the Crossroads,Dedicated,beliefs/oracleOfTheCrossroads.jpg,glyph 🧭
+belief,belief:sacredFire,Sacred Fire,Dedicated,beliefs/sacredFire.jpg,glyph ◈
+belief,belief:desertFathers,The Hermits,Dedicated,beliefs/desertFathers.jpg,glyph ☀
+belief,belief:lordOfTheHoard,The Stone Hoard,Dedicated,beliefs/lordOfTheHoard.jpg,glyph ⛰
+belief,belief:courtAugurs,The Vigil,Dedicated,beliefs/courtAugurs.jpg,glyph ◈
+belief,belief:vineyardRites,Vineyard Rites,Dedicated,beliefs/vineyardRites.jpg,glyph 🌾
+belief,belief:cultOfHeroes,Cult of Heroes,Dedicated,beliefs/cultOfHeroes.jpg,glyph ◈
+belief,belief:herdGods,Herd Gods,Dedicated,beliefs/herdGods.jpg,glyph 🌲
+belief,belief:patronOfMerchants,Patron of Merchants,Dedicated,beliefs/patronOfMerchants.jpg,glyph 🧭
+belief,belief:cathedralsOfTheSky,Cathedrals of the Sky,Dedicated,beliefs/cathedralsOfTheSky.jpg,glyph ✶
+belief,belief:feastDays,Feast Days,Dedicated,beliefs/feastDays.jpg,glyph 🌾
+belief,belief:choirs,Choirs,Dedicated,beliefs/choirs.jpg,glyph ◈
+belief,belief:theQuietHours,The Quiet Hours,Dedicated,beliefs/theQuietHours.jpg,glyph ❄
+belief,belief:warriorMonks,Warrior Monks,Dedicated,beliefs/warriorMonks.jpg,glyph ⚒
+belief,belief:harvestBlessing,Harvest Blessing,Dedicated,beliefs/harvestBlessing.jpg,glyph 🌾
+belief,belief:guildOfTheFaithful,Guild of the Faithful,Dedicated,beliefs/guildOfTheFaithful.jpg,glyph ⛰
+belief,belief:commonTable,Common Table,Dedicated,beliefs/commonTable.jpg,glyph 🌾
+belief,belief:minarets,Minarets,Dedicated,beliefs/minarets.jpg,glyph ✶
+belief,belief:templeSpires,Temple Spires,Dedicated,beliefs/templeSpires.jpg,glyph 🌾
+belief,belief:theOpenKitchen,The Open Kitchen,Dedicated,beliefs/theOpenKitchen.jpg,glyph 🌾
+belief,belief:theEternalFlame,The Eternal Flame,Dedicated,beliefs/theEternalFlame.jpg,glyph ☀
+belief,belief:theAlmsBox,The Alms Box,Dedicated,beliefs/theAlmsBox.jpg,glyph ◈
+belief,belief:reliquaries,Reliquaries,Dedicated,beliefs/reliquaries.jpg,glyph ⛰
+belief,belief:inquisition,Inquisition,Dedicated,beliefs/inquisition.jpg,glyph ⚒
+belief,belief:theLongRoad,The Long Road,Dedicated,beliefs/theLongRoad.jpg,glyph 🧭
+belief,belief:itinerantPreachers,Itinerant Preachers,Dedicated,beliefs/itinerantPreachers.jpg,glyph 🧭
+belief,belief:thePulseOfBells,The Pulse of Bells,Dedicated,beliefs/thePulseOfBells.jpg,glyph ✶
+belief,belief:ecclesia,Ecclesia,Dedicated,beliefs/ecclesia.jpg,glyph ⛰
+belief,belief:apostles,Apostles,Dedicated,beliefs/apostles.jpg,glyph ◈
+belief,belief:holyOrder,Holy Order,Dedicated,beliefs/holyOrder.jpg,glyph ⚒
+belief,belief:congregation,Congregation,Dedicated,beliefs/congregation.jpg,glyph 🌾
+belief,belief:worldChurch,World Church,Dedicated,beliefs/worldChurch.jpg,glyph ◈
+belief,belief:theLongPrayer,The Long Prayer,Dedicated,beliefs/theLongPrayer.jpg,glyph ☀
+belief,belief:theCrusade,The Crusade,Dedicated,beliefs/theCrusade.jpg,glyph ⚒
+belief,belief:marvelsOfTheFaith,Marvels of the Faith,Dedicated,beliefs/marvelsOfTheFaith.jpg,glyph ◈
+belief,belief:theScriptoria,The Scriptoria,Dedicated,beliefs/theScriptoria.jpg,glyph ✶
+belief,belief:scholarsCrypt,The Scholars' Crypt,Shelf stamp,theHighTemple,glyph ☩
+belief,belief:choirLoft,The Choir Loft,Shelf stamp,theHighTemple,glyph ☩
+belief,belief:treasuryOfRelics,The Treasury of Relics,Shelf stamp,theHighTemple,glyph ☩
+belief,belief:masonsChapel,The Masons' Chapel,Shelf stamp,theHighTemple,glyph ☩
+belief,belief:eternalFlame,The Eternal Flame,Shelf stamp,theHighTemple,glyph ☩
+rite,rite:about,About rites,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:vigilOfArms,Vigil of Arms,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:nightWatch,The Night Watch,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:riteOfTheHarvest,Rite of the Harvest,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:omenReading,Omen Reading,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:consecrationOfTheBounds,Consecration of the Bounds,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:blessingOfArms,Blessing of Arms,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:riteOfPlenty,Rite of Plenty,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:riteOfFasting,Rite of Fasting,Shelf stamp,theSecretFire,glyph ☩
+rite,rite:riteOfTheSabbath,Rite of the Sabbath,Shelf stamp,theSecretFire,glyph ☩
+greatPerson,greatPerson:about,About great people,Shelf stamp,epicPoetry,glyph ★
+greatPerson,greatPerson:families,Great-person families,Unit or work icon,badge greatPerson,badge greatPerson
+greatPerson,greatPerson:imhotep,Imhotep,Dedicated,people/imhotep.jpg,badge greatPerson
+greatPerson,greatPerson:ahmes,Ahmes,Dedicated,people/ahmes.jpg,badge greatPerson
+greatPerson,greatPerson:kidinnu,Kidinnu,Dedicated,people/kidinnu.jpg,badge greatPerson
+greatPerson,greatPerson:enheduanna,Enheduanna,Dedicated,people/enheduanna.jpg,badge greatPerson
+greatPerson,greatPerson:homer,Homer,Dedicated,people/homer.jpg,badge greatPerson
+greatPerson,greatPerson:sinLeqiUnninni,Sin-lēqi-unninni,Dedicated,people/sinLeqiUnninni.jpg,badge greatPerson
+greatPerson,greatPerson:ilimilku,Ilimilku,Dedicated,people/ilimilku.jpg,badge greatPerson
+greatPerson,greatPerson:senenmut,Senenmut,Dedicated,people/senenmut.jpg,badge greatPerson
+greatPerson,greatPerson:amenhotepSonOfHapu,Amenhotep son of Hapu,Dedicated,people/amenhotepSonOfHapu.jpg,badge greatPerson
+greatPerson,greatPerson:bezalel,Bezalel,Dedicated,people/bezalel.jpg,badge greatPerson
+greatPerson,greatPerson:eaNasir,Ea-nāṣir,Dedicated,people/eaNasir.jpg,badge greatPerson
+greatPerson,greatPerson:kushim,Kushim,Dedicated,people/kushim.jpg,badge greatPerson
+greatPerson,greatPerson:assurIdi,Aššur-idī,Dedicated,people/assurIdi.jpg,badge greatPerson
+greatPerson,greatPerson:lamassi,Lamassī,Dedicated,people/lamassi.jpg,badge greatPerson
+greatPerson,greatPerson:ahmoseSonOfEbana,Ahmose son of Ebana,Dedicated,people/ahmoseSonOfEbana.jpg,badge greatPerson
+greatPerson,greatPerson:piyamaradu,Piyamaradu,Dedicated,people/piyamaradu.jpg,badge greatPerson
+greatPerson,greatPerson:sinuhe,Sinuhe,Dedicated,people/sinuhe.jpg,badge greatPerson
+greatPerson,greatPerson:deborah,Deborah,Dedicated,people/deborah.jpg,badge greatPerson
+greatPerson,greatPerson:sappho,Sappho,Dedicated,people/sappho.jpg,badge greatPerson
+greatPerson,greatPerson:epicurus,Omar Khayyam,Dedicated,people/epicurus.jpg,badge greatPerson
+greatPerson,greatPerson:aristotle,Aristotle,Dedicated,people/aristotle.jpg,badge greatPerson
+greatPerson,greatPerson:hemiunu,Hemiunu,Dedicated,people/hemiunu.jpg,badge greatPerson
+greatPerson,greatPerson:ptahhotep,Ptahhotep,Dedicated,people/ptahhotep.jpg,badge greatPerson
+greatPerson,greatPerson:archimedes,Archimedes,Dedicated,people/archimedes.jpg,badge greatPerson
+greatPerson,greatPerson:hypatia,Hypatia,Dedicated,people/hypatia.jpg,badge greatPerson
+greatPerson,greatPerson:zhangHeng,Zhang Heng,Dedicated,people/zhangHeng.jpg,badge greatPerson
+greatPerson,greatPerson:eratosthenes,Eratosthenes,Dedicated,people/eratosthenes.jpg,badge greatPerson
+greatPerson,greatPerson:quYuan,Qu Yuan,Dedicated,people/quYuan.jpg,badge greatPerson
+greatPerson,greatPerson:simaQian,Sima Qian,Dedicated,people/simaQian.jpg,badge greatPerson
+greatPerson,greatPerson:phidias,Phidias,Dedicated,people/phidias.jpg,badge greatPerson
+greatPerson,greatPerson:liBing,Li Bing,Dedicated,people/liBing.jpg,badge greatPerson
+greatPerson,greatPerson:heroOfAlexandria,Amanitore,Dedicated,people/heroOfAlexandria.jpg,badge greatPerson
+greatPerson,greatPerson:vitruvius,Vitruvius,Dedicated,people/vitruvius.jpg,badge greatPerson
+greatPerson,greatPerson:eupalinos,Pushyagupta,Dedicated,people/eupalinos.jpg,badge greatPerson
+greatPerson,greatPerson:zhangQian,Zhang Qian,Dedicated,people/zhangQian.jpg,badge greatPerson
+greatPerson,greatPerson:nanaivandak,Nanaivandak,Dedicated,people/nanaivandak.jpg,badge greatPerson
+greatPerson,greatPerson:hippalus,Zoskales,Dedicated,people/hippalus.jpg,badge greatPerson
+greatPerson,greatPerson:crassus,Crassus,Dedicated,people/crassus.jpg,badge greatPerson
+greatPerson,greatPerson:pytheas,Jang Bogo,Dedicated,people/pytheas.jpg,badge greatPerson
+greatPerson,greatPerson:hannibal,Hannibal,Dedicated,people/hannibal.jpg,badge greatPerson
+greatPerson,greatPerson:hanXin,Han Xin,Dedicated,people/hanXin.jpg,badge greatPerson
+greatPerson,greatPerson:gaiusMarius,Gaius Marius,Dedicated,people/gaiusMarius.jpg,badge greatPerson
+greatPerson,greatPerson:boudica,Boudica,Dedicated,people/boudica.jpg,badge greatPerson
+greatPerson,greatPerson:spartacus,Spartacus,Dedicated,people/spartacus.jpg,badge greatPerson
+greatPerson,greatPerson:ibnSina,Ibn Sīnā,Dedicated,people/ibnSina.jpg,badge greatPerson
+greatPerson,greatPerson:alKhwarizmi,al-Khwārizmī,Dedicated,people/alKhwarizmi.jpg,badge greatPerson
+greatPerson,greatPerson:maimonides,Maimonides,Dedicated,people/maimonides.jpg,badge greatPerson
+greatPerson,greatPerson:rogerBacon,Roger Bacon,Dedicated,people/rogerBacon.jpg,badge greatPerson
+greatPerson,greatPerson:aryabhata,Āryabhaṭa,Dedicated,people/aryabhata.jpg,badge greatPerson
+greatPerson,greatPerson:murasakiShikibu,Murasaki Shikibu,Dedicated,people/murasakiShikibu.jpg,badge greatPerson
+greatPerson,greatPerson:rumi,Rūmī,Dedicated,people/rumi.jpg,badge greatPerson
+greatPerson,greatPerson:seiShonagon,Sei Shōnagon,Dedicated,people/seiShonagon.jpg,badge greatPerson
+greatPerson,greatPerson:alJazari,al-Jazarī,Dedicated,people/alJazari.jpg,badge greatPerson
+greatPerson,greatPerson:suSong,Su Song,Dedicated,people/suSong.jpg,badge greatPerson
+greatPerson,greatPerson:villardDeHonnecourt,Villard de Honnecourt,Dedicated,people/villardDeHonnecourt.jpg,badge greatPerson
+greatPerson,greatPerson:benjaminOfTudela,Benjamin of Tudela,Dedicated,people/benjaminOfTudela.jpg,badge greatPerson
+greatPerson,greatPerson:ibnBattuta,Ibn Jubayr,Dedicated,people/ibnBattuta.jpg,badge greatPerson
+greatPerson,greatPerson:marcoPolo,Marco Polo,Dedicated,people/marcoPolo.jpg,badge greatPerson
+greatPerson,greatPerson:francescoDatini,Francesco Datini,Dedicated,people/francescoDatini.jpg,badge greatPerson
+greatPerson,greatPerson:subutai,Subutai,Dedicated,people/subutai.jpg,badge greatPerson
+greatPerson,greatPerson:tomoeGozen,Tomoe Gozen,Dedicated,people/tomoeGozen.jpg,badge greatPerson
+greatPerson,greatPerson:janZizka,Jan Žižka,Dedicated,people/janZizka.jpg,badge greatPerson
+greatPerson,greatPerson:elCid,El Cid,Dedicated,people/elCid.jpg,badge greatPerson
+greatPerson,greatPerson:mimarSinan,Mimar Sinan,Dedicated,people/mimarSinan.jpg,badge greatPerson
+greatPerson,greatPerson:paracelsus,Paracelsus,Dedicated,people/paracelsus.jpg,badge greatPerson
+greatPerson,greatPerson:tychoBrahe,Tycho Brahe,Dedicated,people/tychoBrahe.jpg,badge greatPerson
+greatPerson,greatPerson:johnDee,John Dee,Dedicated,people/johnDee.jpg,badge greatPerson
+greatPerson,greatPerson:copernicus,Copernicus,Dedicated,people/copernicus.jpg,badge greatPerson
+greatPerson,greatPerson:christineDePizan,Christine de Pizan,Dedicated,people/christineDePizan.jpg,badge greatPerson
+greatPerson,greatPerson:durer,Dürer,Dedicated,people/durer.jpg,badge greatPerson
+greatPerson,greatPerson:basho,Bashō,Missing portrait,badge greatPerson,badge greatPerson
+greatPerson,greatPerson:sorJuana,Sor Juana,Missing portrait,badge greatPerson,badge greatPerson
+greatPerson,greatPerson:leonardo,Leonardo,Dedicated,people/leonardo.jpg,badge greatPerson
+greatPerson,greatPerson:taqiAlDin,Taqī al-Dīn,Dedicated,people/taqiAlDin.jpg,badge greatPerson
+greatPerson,greatPerson:vaucanson,Vaucanson,Missing portrait,badge greatPerson,badge greatPerson
+greatPerson,greatPerson:jakobFugger,Jakob Fugger,Dedicated,people/jakobFugger.jpg,badge greatPerson
+greatPerson,greatPerson:willemBeukelszoon,Willem Beukelszoon,Dedicated,people/willemBeukelszoon.jpg,badge greatPerson
+greatPerson,greatPerson:graciaMendesNasi,Gracia Mendes Nasi,Dedicated,people/graciaMendesNasi.jpg,badge greatPerson
+greatPerson,greatPerson:cosimoDeMedici,Jacques Cœur,Dedicated,people/cosimoDeMedici.jpg,badge greatPerson
+greatPerson,greatPerson:gustavusAdolphus,Gustavus Adolphus,Missing portrait,badge greatPerson,badge greatPerson
+greatPerson,greatPerson:nzingaOfNdongo,Nzinga of Ndongo,Dedicated,people/nzingaOfNdongo.jpg,badge greatPerson
+greatPerson,greatPerson:yiSunSin,Yi Sun-sin,Dedicated,people/yiSunSin.jpg,badge greatPerson
+greatPerson,greatPerson:lautaro,Lautaro,Dedicated,people/lautaro.jpg,badge greatPerson
+greatPerson,greatPerson:thales,Thales of Miletus,Dedicated,people/thales.jpg,badge greatPerson
+greatPerson,greatPerson:tapputi,Tapputi,Dedicated,people/tapputi.jpg,badge greatPerson
+greatPerson,greatPerson:panini,Pāṇini,Dedicated,people/panini.jpg,badge greatPerson
+greatPerson,greatPerson:luBan,Lu Ban,Dedicated,people/luBan.jpg,badge greatPerson
+greatPerson,greatPerson:theodorusOfSamos,Anacharsis,Dedicated,people/theodorusOfSamos.jpg,badge greatPerson
+greatPerson,greatPerson:hanno,Hanno the Navigator,Dedicated,people/hanno.jpg,badge greatPerson
+greatPerson,greatPerson:fanLi,Fan Li,Dedicated,people/fanLi.jpg,badge greatPerson
+greatPerson,greatPerson:harkhuf,Harkhuf,Dedicated,people/harkhuf.jpg,badge greatPerson
+greatPerson,greatPerson:fuHao,Fu Hao,Dedicated,people/fuHao.jpg,badge greatPerson
+greatPerson,greatPerson:sunTzu,Sun Tzu,Dedicated,people/sunTzu.jpg,badge greatPerson
+greatPerson,greatPerson:virgil,Virgil,Dedicated,people/virgil.jpg,badge greatPerson
+greatPerson,greatPerson:kalidasa,Kālidāsa,Dedicated,people/kalidasa.jpg,badge greatPerson
+greatPerson,greatPerson:wangXizhi,Wang Xizhi,Dedicated,people/wangXizhi.jpg,badge greatPerson
+greatPerson,greatPerson:caiYan,Cai Yan,Dedicated,people/caiYan.jpg,badge greatPerson
+greatPerson,greatPerson:juliusCaesar,Julius Caesar,Dedicated,people/juliusCaesar.jpg,badge greatPerson
+greatPerson,greatPerson:zhugeLiang,Zhuge Liang,Dedicated,people/zhugeLiang.jpg,badge greatPerson
+greatPerson,greatPerson:trungTrac,Trưng Trắc,Dedicated,people/trungTrac.jpg,badge greatPerson
+greatPerson,greatPerson:luBuwei,Lü Buwei,Dedicated,people/luBuwei.jpg,badge greatPerson
+greatPerson,greatPerson:caiLun,Cai Lun,Dedicated,people/caiLun.jpg,badge greatPerson
+greatPerson,greatPerson:mariaHebraea,Maria Hebraea,Dedicated,people/mariaHebraea.jpg,badge greatPerson
+greatPerson,greatPerson:liBai,Li Bai,Dedicated,people/liBai.jpg,badge greatPerson
+greatPerson,greatPerson:dante,Dante Alighieri,Dedicated,people/dante.jpg,badge greatPerson
+greatPerson,greatPerson:ferdowsi,Ferdowsi,Dedicated,people/ferdowsi.jpg,badge greatPerson
+greatPerson,greatPerson:michelangelo,Michelangelo,Dedicated,people/michelangelo.jpg,badge greatPerson
+greatPerson,greatPerson:ibnAlHaytham,Ibn al-Haytham,Dedicated,people/ibnAlHaytham.jpg,badge greatPerson
+greatPerson,greatPerson:ibnKhaldun,Ibn Khaldun,Dedicated,people/ibnKhaldun.jpg,badge greatPerson
+greatPerson,greatPerson:brahmagupta,Brahmagupta,Dedicated,people/brahmagupta.jpg,badge greatPerson
+greatPerson,greatPerson:belisarius,Belisarius,Dedicated,people/belisarius.jpg,badge greatPerson
+greatPerson,greatPerson:gajahMada,Gajah Mada,Dedicated,people/gajahMada.jpg,badge greatPerson
+greatPerson,greatPerson:amina,Amina of Zazzau,Dedicated,people/amina.jpg,badge greatPerson
+greatPerson,greatPerson:tlacaelel,Tlacaelel,Dedicated,people/tlacaelel.jpg,badge greatPerson
+greatPerson,greatPerson:gutenberg,Johannes Gutenberg,Dedicated,people/gutenberg.jpg,badge greatPerson
+greatPerson,greatPerson:jangYeongSil,Jang Yeong-sil,Dedicated,people/jangYeongSil.jpg,badge greatPerson
+greatPerson,greatPerson:ibnMajid,Aḥmad ibn Mājid,Dedicated,people/ibnMajid.jpg,badge greatPerson
+greatPerson,greatPerson:fatimaAlFihri,Fatima al-Fihri,Dedicated,people/fatimaAlFihri.jpg,badge greatPerson
+greatPerson,greatPerson:hippocrates,Hippocrates,Dedicated,people/hippocrates.jpg,badge greatPerson
+greatPerson,greatPerson:anaximander,Anaximander,Dedicated,people/anaximander.jpg,badge greatPerson
+greatPerson,greatPerson:baudhayana,Baudhāyana,Dedicated,people/baudhayana.jpg,badge greatPerson
+greatPerson,greatPerson:peseshet,Peseshet,Dedicated,people/peseshet.jpg,badge greatPerson
+greatPerson,greatPerson:solon,Solon,Dedicated,people/solon.jpg,badge greatPerson
+greatPerson,greatPerson:hesiod,Hesiod,Dedicated,people/hesiod.jpg,badge greatPerson
+greatPerson,greatPerson:aesop,Aesop,Dedicated,people/aesop.jpg,badge greatPerson
+greatPerson,greatPerson:exekias,Exekias,Dedicated,people/exekias.jpg,badge greatPerson
+greatPerson,greatPerson:telesilla,Telesilla,Dedicated,people/telesilla.jpg,badge greatPerson
+greatPerson,greatPerson:thutmoseTheSculptor,Thutmose the Sculptor,Dedicated,people/thutmoseTheSculptor.jpg,badge greatPerson
+greatPerson,greatPerson:mandrocles,Artachaees,Dedicated,people/mandrocles.jpg,badge greatPerson
+greatPerson,greatPerson:ineni,Ineni,Dedicated,people/ineni.jpg,badge greatPerson
+greatPerson,greatPerson:sunshuAo,Sunshu Ao,Dedicated,people/sunshuAo.jpg,badge greatPerson
+greatPerson,greatPerson:colaeus,Colaeus of Samos,Dedicated,people/colaeus.jpg,badge greatPerson
+greatPerson,greatPerson:wenamun,Wenamun,Dedicated,people/wenamun.jpg,badge greatPerson
+greatPerson,greatPerson:iddinMarduk,Iddin-Marduk,Dedicated,people/iddinMarduk.jpg,badge greatPerson
+greatPerson,greatPerson:leonidas,Leonidas,Dedicated,people/leonidas.jpg,badge greatPerson
+greatPerson,greatPerson:djehuty,Djehuty,Dedicated,people/djehuty.jpg,badge greatPerson
+greatPerson,greatPerson:artemisia,Piye,Dedicated,people/artemisia.jpg,badge greatPerson
+greatPerson,greatPerson:tomyris,Tomyris,Dedicated,people/tomyris.jpg,badge greatPerson
+greatPerson,greatPerson:euclid,Euclid,Dedicated,people/euclid.jpg,badge greatPerson
+greatPerson,greatPerson:banZhao,Ban Zhao,Dedicated,people/banZhao.jpg,badge greatPerson
+greatPerson,greatPerson:sophocles,Sophocles,Dedicated,people/sophocles.jpg,badge greatPerson
+greatPerson,greatPerson:tiruvalluvar,Tiruvalluvar,Dedicated,people/tiruvalluvar.jpg,badge greatPerson
+greatPerson,greatPerson:auvaiyar,Auvaiyar,Dedicated,people/auvaiyar.jpg,badge greatPerson
+greatPerson,greatPerson:heronOfAlexandria,Hero of Alexandria,Dedicated,people/heronOfAlexandria.jpg,badge greatPerson
+greatPerson,greatPerson:apollodorus,Gyōki,Dedicated,people/apollodorus.jpg,badge greatPerson
+greatPerson,greatPerson:sostratus,al-Hasan ibn Sulayman,Dedicated,people/sostratus.jpg,badge greatPerson
+greatPerson,greatPerson:zhengGuo,Zheng Guo,Dedicated,people/zhengGuo.jpg,badge greatPerson
+greatPerson,greatPerson:pasion,Anāthapiṇḍika,Dedicated,people/pasion.jpg,badge greatPerson
+greatPerson,greatPerson:widowQing,Widow Qing of Ba,Dedicated,people/widowQing.jpg,badge greatPerson
+greatPerson,greatPerson:yarhai,Marcus Ulpius Yarhai,Dedicated,people/yarhai.jpg,badge greatPerson
+greatPerson,greatPerson:sangHongyang,Sang Hongyang,Dedicated,people/sangHongyang.jpg,badge greatPerson
+greatPerson,greatPerson:moduChanyu,Modu Chanyu,Dedicated,people/moduChanyu.jpg,badge greatPerson
+greatPerson,greatPerson:chanakya,Chanakya,Dedicated,people/chanakya.jpg,badge greatPerson
+greatPerson,greatPerson:liQingzhao,Li Qingzhao,Dedicated,people/liQingzhao.jpg,badge greatPerson
+greatPerson,greatPerson:hildegardOfBingen,Hildegard of Bingen,Dedicated,people/hildegardOfBingen.jpg,badge greatPerson
+greatPerson,greatPerson:brunelleschi,Filippo Brunelleschi,Dedicated,people/brunelleschi.jpg,badge greatPerson
+greatPerson,greatPerson:guoShoujing,Guo Shoujing,Dedicated,people/guoShoujing.jpg,badge greatPerson
+triumph,triumph:about,About Triumphs,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:thirdHearth,The Third Hearth,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:firstLight,First Light of the Æra,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:marvelRaised,A Marvel Raised,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:againstTheOdds,Against the Odds,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:campBurned,The Camp Burned,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:ruinRead,A Ruin Read,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:writExtends,The Writ Extends,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:godNamed,A God Named,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:greatCity,The Great City,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:farShore,The Far Shore,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:theTaken,The Taken,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:fallenBecomeVerse,The Fallen Become Verse,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:longRoad,The Long Road,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:eightLuxuries,The Eight Luxuries,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:tenHearths,The Ten Hearths,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:firstKeel,The First Keel,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:cityOfMarvels,The City of Marvels,Shelf stamp,militantOrders,glyph ✵
+triumph,triumph:censusLeader,First in the Census,Shelf stamp,militantOrders,glyph ✵
+bead,bead:about,About beads,Shelf stamp,theShewStone,glyph ◉
+bead,bead:rules,The rules of the race,Shelf stamp,theShewStone,glyph ◉
+bead,bead:theGoldenBead,The Golden Bead,Shelf stamp,theShewStone,glyph ❧
+bead,bead:theWagerOfArms,The Wager of Arms,Shelf stamp,theShewStone,glyph ⚔
+bead,bead:theWagerOfTheMuse,The Wager of the Muse,Shelf stamp,theShewStone,glyph ❧
+bead,bead:theWagerOfTheLamp,The Wager of the Lamp,Shelf stamp,theShewStone,glyph ✦
+bead,bead:theWagerOfThePurse,The Wager of the Purse,Shelf stamp,theShewStone,glyph ⇄
+bead,bead:brokenProjection,Projection interrupted,Shelf stamp,theShewStone,glyph ⚔
+bead,bead:beadMultiplication,Multiplication,Shelf stamp,theShewStone,glyph ✦
+bead,bead:beadPanacea,The Panacea,Shelf stamp,theShewStone,glyph ✦
+bead,bead:beadNavyRoyal,The Navy Royal,Shelf stamp,theShewStone,glyph ⇄
+bead,bead:beadAquaRegia,Aqua Regia,Shelf stamp,theShewStone,glyph ⚔
+bead,bead:beadRivalCapital,A Rival Capital,Shelf stamp,theShewStone,glyph ⚔
+bead,bead:beadBrazenHead,The Brazen Head,Shelf stamp,theShewStone,glyph ✦
+bead,bead:beadRoyalArt,The Royal Art,Shelf stamp,theShewStone,glyph ✦
+bead,bead:beadSolveEtCoagula,Solve et Coagula,Shelf stamp,theShewStone,glyph ⚔
+bead,bead:beadEmperorsAlchemists,The Emperor’s Alchemists,Shelf stamp,theShewStone,glyph ⇄
+bead,bead:beadEmeraldTablet,The Emerald Tablet,Shelf stamp,theShewStone,glyph ✦
+bead,bead:beadGreenLion,The Green Lion,Shelf stamp,theShewStone,glyph ✦
+bead,bead:beadTheatreOfTheWorld,The Theatre of the World,Shelf stamp,theShewStone,glyph ❧
+wager,wager:about,About wagers,Shelf stamp,theLongCount,glyph ◈
+leader,leader:about,About leaders,Shelf stamp,kingship,glyph ♛
+leader,leader:alexanderTheGreat,Alexander the Great,Dedicated,leaders/alexanderTheGreat.jpg,glyph ♛
+leader,leader:genghisKhan,Genghis Khan,Dedicated,leaders/genghisKhan.jpg,glyph ♛
+leader,leader:joan,Joan of Arc,Dedicated,leaders/joan.jpg,glyph ♛
+leader,leader:mehmedTheConqueror,Mehmed the Conqueror,Dedicated,leaders/mehmedTheConqueror.jpg,glyph ♛
+leader,leader:qinShiHuang,Qin Shi Huang,Dedicated,leaders/qinShiHuang.jpg,glyph ♛
+leader,leader:pachacuti,Pachacuti,Dedicated,leaders/pachacuti.jpg,glyph ♛
+leader,leader:jayavarmanVII,Jayavarman VII,Dedicated,leaders/jayavarmanVII.jpg,glyph ♛
+leader,leader:nezahualcoyotl,Nezahualcoyotl,Dedicated,leaders/nezahualcoyotl.jpg,glyph ♛
+leader,leader:cyrusTheGreat,Cyrus the Great,Dedicated,leaders/cyrusTheGreat.jpg,glyph ♛
+leader,leader:mansaMusa,Mansa Musa,Dedicated,leaders/mansaMusa.jpg,glyph ♛
+leader,leader:cleopatra,Cleopatra,Dedicated,leaders/cleopatra.jpg,glyph ♛
+leader,leader:lorenzoDeMedici,Lorenzo de' Medici,Dedicated,leaders/lorenzoDeMedici.jpg,glyph ♛
+leader,leader:harunAlRashid,Harun al-Rashid,Dedicated,leaders/harunAlRashid.jpg,glyph ♛
+leader,leader:justinian,Justinian,Dedicated,leaders/justinian.jpg,glyph ♛
+leader,leader:sejongTheGreat,Sejong the Great,Dedicated,leaders/sejongTheGreat.jpg,glyph ♛
+leader,leader:ibnBattutaOfTangier,Ibn Battuta,Dedicated,leaders/ibnBattutaOfTangier.jpg,glyph ♛
+town,town:about,About independent towns,Fallback stamp,wayfinding,glyph ⌂
+town,town:ragusa,Ragusa,Fallback stamp,wayfinding,glyph 💰
+town,town:malacca,Malacca,Fallback stamp,wayfinding,glyph 💰
+town,town:kilwa,Kilwa,Fallback stamp,wayfinding,glyph 💰
+town,town:chinguetti,Chinguetti,Fallback stamp,wayfinding,glyph 🔬
+town,town:khiva,Khiva,Fallback stamp,wayfinding,glyph 🔬
+town,town:siena,Siena,Fallback stamp,wayfinding,glyph 🎭
+town,town:kyoto,Kyoto,Fallback stamp,wayfinding,glyph 🎭
+town,town:varanasi,Varanasi,Fallback stamp,wayfinding,glyph 🕯
+town,town:echternach,Echternach,Fallback stamp,wayfinding,glyph 🕯
+town,town:toledo,Toledo,Fallback stamp,wayfinding,glyph ⚙
+meter,meter:about,About the meters,Shelf stamp,horology,glyph ⚖
+meter,meter:happiness,Happiness,Shelf stamp,horology,glyph ☺
+meter,meter:authority,Authority,Shelf stamp,horology,glyph ⚖
+meter,meter:growth,Growth,Shelf stamp,horology,glyph 🌾
+trade,trade:about,About trade,Shelf stamp,sailing,glyph ⇄
+trade,trade:routes,Trade routes,Unit or work icon,badge trader,badge trader
+trade,trade:connections,Connected towns,Shelf stamp,sailing,glyph 💰
+trade,trade:roads,Roads,Shelf stamp,sailing,glyph ⌇

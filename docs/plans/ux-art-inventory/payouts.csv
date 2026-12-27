@@ -1,0 +1,113 @@
+ID,Name,Kind,Occasion,Yield,Payout screen at snapshot
+theBardsPraise,The Bards' Praise,Order,kill,culture,Landscape only
+theOutriders,The Outriders,Order,camp,production,Landscape only
+theWarHallSchools,Honours of the Legion,Order,rankEarned,science,Landscape only
+theWarHallSchools,Honours of the Legion,Order,rankEarned,culture,Landscape only
+songsOfTheFallen,Songs of the Fallen,Order,kill,science,Landscape only
+songsOfTheFallen,Songs of the Fallen,Order,kill,culture,Landscape only
+songsOfTheFallen,Songs of the Fallen,Order,death,science,Landscape only
+songsOfTheFallen,Songs of the Fallen,Order,death,culture,Landscape only
+spoilsOfWar,Spoils of War,Order,pillage,culture,Landscape only
+spoilsOfWar,Spoils of War,Order,pillageTrader,culture,Landscape only
+paxRomana,Pax Romana,Order,capture,food,Landscape only
+paxRomana,Pax Romana,Order,capture,production,Landscape only
+theMuralCrown,The Mural Crown,Order,greatPersonGained,science,Landscape only
+theMuralCrown,The Mural Crown,Order,greatPersonGained,culture,Landscape only
+valhalla,Valhalla,Order,death,culture,Landscape only
+valhalla,Valhalla,Order,death,culture,Landscape only
+theGloriousDead,The Glorious Dead,Order,death,production,Landscape only
+dominionTheMeltedArms,The Melted Arms,Order,kill,production,Landscape only
+thePlunderEconomy,The Plunder Economy,Doctrine,pillage,production,Default sun
+thePilgrimStaff,The Pilgrim Staff,Order,faithSpent,culture,Landscape only
+fabricFund,The Fabric Fund,Order,purchase,production,Landscape only
+theConsecrationFeast,The Consecration Feast,Order,buildingCompletion,food,Landscape only
+theConsecrationFeast,The Consecration Feast,Order,buildingCompletion,culture,Landscape only
+thePsalter,The Psalter,Order,rite,science,Chosen print
+thePsalter,The Psalter,Order,rite,culture,Chosen print
+theInexhaustibleTreasury,The Inexhaustible Treasury,Doctrine,faithSpent,gold,Default sun
+theNestorianMissions,The Nestorian Missions,Doctrine,missionOpened,science,Default sun
+theNestorianMissions,The Nestorian Missions,Doctrine,missionOpened,culture,Default sun
+commonRitesOfPassage,Rites of Passage,Order,unitCompletion,faith,Landscape only
+theSacredHost,The Sacred Host,Order,kill,faith,Landscape only
+fieldAcademies,Field Academies,Order,kill,science,Landscape only
+illuminatedTreatises,Illuminated Treatises,Order,tech,culture,Landscape only
+firstFruitsFeasts,First Fruits Feasts,Order,improvementBuilt,culture,Landscape only
+carriedOffScholars,Carried-Off Scholars,Order,capture,science,Landscape only
+lootedArt,Looted Art,Order,capture,culture,Landscape only
+theArmyContractors,The Army Contractors,Order,purchase,production,Landscape only
+theRoyalPatents,The Royal Patents,Order,tech,gold,Landscape only
+landSpeculation,Land Speculation,Order,hexClaimed,culture,Landscape only
+civicReceipts,Civic Receipts,Order,purchase,culture,Landscape only
+civicReceipts,Civic Receipts,Order,purchase,culture,Landscape only
+theEndowment,The Endowment,Order,purchase,science,Landscape only
+theEndowment,The Endowment,Order,purchase,science,Landscape only
+theGrainBanks,The Grain Banks,Order,growth,gold,Landscape only
+magisterialTheHeralds,The Heralds,Order,found,culture,Landscape only
+theLastCommission,The Last Commission,Order,greatPersonSpent,production,Landscape only
+theOverseersOfWorks,The Overseers of Works,Order,greatPersonGained,production,Landscape only
+theAccessionsRegister,The Accessions Register,Order,cardDrafted,production,Landscape only
+theWorkersTown,The Workers' Town,Order,citizenSpent,culture,Landscape only
+expansionistGranaryLevies,Granary Levies,Order,growth,production,Landscape only
+theFoundingFurrow,The Founding Furrow,Order,found,culture,Landscape only
+theFoundingFurrow,The Founding Furrow,Order,capture,culture,Landscape only
+theTerracesOfMoray,The Terraces of Moray,Order,levy,science,Landscape only
+plenty,Plenty,Order,growth,production,Landscape only
+theProspectorsNotes,The Prospectors' Notes,Order,improvementBuilt,production,Landscape only
+theProspectorsNotes,The Prospectors' Notes,Order,improvementBuilt,production,Landscape only
+theRoyalWorkshops,The Royal Workshops,Order,tech,production,Landscape only
+theSkyWatchers,The Sky Watchers,Order,tech,faith,Landscape only
+theJourneymen,The Journeymen,Order,tech,production,Chosen print
+theDedications,The Dedications,Order,buildingCompletion,culture,Landscape only
+theDoctorate,The Doctorate,Order,greatPersonGained,culture,Landscape only
+theArmouryPatterns,The Armoury Patterns,Order,kill,science,Landscape only
+theApprentices,The Apprentices,Order,buildingCompletion,science,Landscape only
+thePythagoreanBrotherhood,The Pythagorean Brotherhood,Doctrine,buildingCompletion,science,Default sun
+theJixianAcademy,The Jixian Academy,Doctrine,tech,culture,Default sun
+theFeastOfDedication,The Feast of Dedication,Small Order,completion,faith,Landscape only
+theKnightlyVows,The Knightly Vows,Small Order,rankEarned,faith,Landscape only
+thePublicBenefactors,The Public Benefactors,Small Order,purchase,culture,Landscape only
+thePublicBenefactors,The Public Benefactors,Small Order,purchase,culture,Landscape only
+theLaurels,The Laurels,Small Order,greatPersonGained,culture,Landscape only
+theRansoms,The Ransoms,Small Order,kill,gold,Landscape only
+theFoundationDeposits,The Foundation Deposits,Small Order,buildingCompletion,culture,Landscape only
+theRoadsideAltars,The Roadside Altars,Small Order,discovery,faith,Landscape only
+theRoadsideAltars,The Roadside Altars,Small Order,discovery,gold,Landscape only
+theThankOfferings,The Thank-Offerings,Small Order,growth,faith,Landscape only
+theThankOfferings,The Thank-Offerings,Small Order,growth,science,Landscape only
+theHarvestHomes,The Harvest Homes,Small Order,growth,culture,Landscape only
+theDedicationGames,The Dedication Games,Small Order,completion,culture,Landscape only
+smallCivicReceipts,Civic Receipts,Small Order,purchase,science,Landscape only
+smallCivicReceipts,Civic Receipts,Small Order,purchase,science,Landscape only
+smallCivicReceipts,Civic Receipts,Small Order,purchase,culture,Landscape only
+smallCivicReceipts,Civic Receipts,Small Order,purchase,culture,Landscape only
+theBillsOfExchange,The Bills of Exchange,Small Order,purchase,gold,Landscape only
+smallExpansionistGranaryLevies,Granary Levies,Small Order,growth,production,Landscape only
+smallTheBardsPraise,The Bards' Praise,Small Order,kill,culture,Landscape only
+smallTheWarHallSchools,Honours of the Legion,Small Order,rankEarned,science,Landscape only
+smallTheWarHallSchools,Honours of the Legion,Small Order,rankEarned,culture,Landscape only
+smallTheOutriders,The Outriders,Small Order,camp,production,Landscape only
+smallTheAccessionsRegister,The Accessions Register,Small Order,cardDrafted,production,Landscape only
+smallMagisterialTheHeralds,The Heralds,Small Order,found,culture,Landscape only
+smallFieldAcademies,Field Academies,Small Order,unitCompletion,science,Landscape only
+theBargainTables,The Bargain Tables,Small Order,purchase,culture,Landscape only
+theBargainTables,The Bargain Tables,Small Order,purchase,culture,Landscape only
+theStallRents,The Stall Rents,Small Order,buildingCompletion,gold,Landscape only
+theStallRents,The Stall Rents,Small Order,buildingCompletion,science,Landscape only
+theClearingOfTheGroves,The Clearing of the Groves,Small Order,improvementBuilt,gold,Landscape only
+theClearingOfTheGroves,The Clearing of the Groves,Small Order,improvementBuilt,culture,Landscape only
+theQuartermastersContracts,The Quartermasters' Contracts,Small Order,purchase,food,Landscape only
+theQuartermastersContracts,The Quartermasters' Contracts,Small Order,purchase,production,Landscape only
+theCountingBoards,The Counting Boards,Small Order,tech,production,Landscape only
+theFieldNotes,The Field Notes,Small Order,improvementBuilt,science,Landscape only
+theReedPens,The Reed Pens,Small Order,cardDrafted,production,Landscape only
+theCrownedPoets,The Crowned Poets,Small Order,projectHeld,culture,Landscape only
+theCourtGifts,The Court Gifts,Small Order,questCompleted,culture,Landscape only
+theCourtGifts,The Court Gifts,Small Order,questCompleted,gold,Landscape only
+theProvisioners,The Provisioners,Small Order,purchase,food,Landscape only
+theBurntFields,The Burnt Fields,Small Order,pillage,science,Landscape only
+theBurntFields,The Burnt Fields,Small Order,pillage,gold,Landscape only
+theRazzia,The Razzia,Small Order,kill,science,Landscape only
+theRazzia,The Razzia,Small Order,kill,production,Landscape only
+smallTheDoctorate,The Doctorate,Small Order,greatPersonGained,culture,Landscape only
+warChief,War Chief,Government,kill,science,governments/warChief.jpg
+warChief,War Chief,Government,kill,culture,governments/warChief.jpg
