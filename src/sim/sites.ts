@@ -63,6 +63,7 @@ import { RULES } from './rulesData';
 import { slateMemo } from './slate';
 import type { TileYield } from './terrainData';
 import { unitDef } from './unitData';
+import { isRested } from './units';
 import { isExploredBy } from './visibility';
 import { isCoastal } from './water';
 import { improvementDef } from './improvementData';
@@ -413,10 +414,17 @@ export function rankSites(state: GameState, playerId: number): SiteCandidate[] {
     const tile = getTileAt(state.map, city.col, city.row);
     if (tile !== undefined) anchors.push(tile);
   }
+  // The generator has already compared complete starting areas. Re-scoring the
+  // capital using just the visible part of its ring often favours a neighbour.
+  // Prefer that start until the settler moves. Still use the normal visibility,
+  // legality and camp checks, and never reveal anything from the unseen ring.
+  const opening = state.turn === 1 && anchors.length === 0;
+  let start: Tile | undefined;
   for (const unit of state.units) {
     if (unit.ownerId !== playerId) continue;
     if (!unitDef(unit.type).foundsCity) continue;
     const tile = getTileAt(state.map, unit.col, unit.row);
+    if (opening && isRested(unit, state)) start = tile;
     if (tile !== undefined) anchors.push(tile);
   }
   // Neighbouring sites share ground. This map lasts for one ranking by one player.
@@ -429,6 +437,7 @@ export function rankSites(state: GameState, playerId: number): SiteCandidate[] {
   };
   const looked = new Set<number>();
   const candidates: SiteCandidate[] = [];
+  const chosen: SiteCandidate[] = [];
   for (const anchor of anchors) {
     for (const tile of mapRange(state.map, tileHex(anchor), Math.max(0, knobs.searchRadius))) {
       const at = tileIndex(state.map, tile.col, tile.row);
@@ -438,8 +447,9 @@ export function rankSites(state: GameState, playerId: number): SiteCandidate[] {
       if (foundingErrorAt(state, playerId, tile) !== null) continue;
       if (camps[at] === 0) continue;
       const reading = appraiseSite(state, playerId, tile, camps, ringYields, chartedGround);
-      if (reading.total < knobs.scoreFloor) continue;
-      candidates.push({ col: tile.col, row: tile.row, reading });
+      const candidate = { col: tile.col, row: tile.row, reading };
+      if (tile === start) chosen.push(candidate);
+      else if (reading.total >= knobs.scoreFloor) candidates.push(candidate);
     }
   }
   // Best first, then by tile index — both facts about the board rather than
@@ -449,7 +459,6 @@ export function rankSites(state: GameState, playerId: number): SiteCandidate[] {
       b.reading.total - a.reading.total ||
       tileIndex(state.map, a.col, a.row) - tileIndex(state.map, b.col, b.row),
   );
-  const chosen: SiteCandidate[] = [];
   for (const candidate of candidates) {
     if (chosen.length >= RULES.ui.recommendedSites) break;
     const here = offsetToAxial(candidate.col, candidate.row);

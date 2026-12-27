@@ -634,7 +634,10 @@
          changes the numbers in. Filled by src/ui/toasts.ts; polite live region,
          because a toast is exactly the kind of thing a screen reader should
          read out without stealing focus. -->
-    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    <div class="toasts">
+      <aside id="work-bulletin" aria-label="Great Work news" hidden></aside>
+      <div id="toasts" role="status" aria-live="polite"></div>
+    </div>
 
     <!-- The meters' breakdown cards, hung under the *left* end of the bar for
          the same reason the column below hangs under the right: a card opens
@@ -774,7 +777,7 @@
              to somebody else gets the whole of it back. -->
         <div class="row">
           <button id="menu-tutorial" class="btn btn-quiet" type="button">
-            Show the tutorial again
+            Replay tutorial
           </button>
         </div>
 

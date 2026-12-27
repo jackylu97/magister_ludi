@@ -1,0 +1,111 @@
+/* All three examples use the same crop in the opening and the book. */
+.first-dialog {
+  width:min(660px,92vw); max-height:92dvh; padding:0; border:1px solid #af8847;
+  border-radius:6px; background:#fffaf0; color:#1b2139; box-shadow:0 10px 50px #0a0c2459;
+  text-align:center; font: 15px/1.45 var(--face-ui);
+}
+.first-dialog::backdrop { background:rgb(13 22 47 / .57); }
+.first-book { position:relative; color:#201f32; text-align:center; font: 15px/1.45 var(--face-ui); }
+.first-book .guide-picture { display:block; width:100%; aspect-ratio:2.3; object-fit:cover; }
+.first-book .fb-content h3 { margin:22px 12px 10px; font:normal clamp(24px,2.5vw,32px)/1.1 var(--face-display); color:#1d2137; }
+.first-book .fb-content p { margin:4px 20px; font:inherit; text-wrap:balance; }
+.first-book .fb-actions { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:4px; padding:14px 4%; border-top:1px solid #dbceb5; margin:20px 0 0; }
+.first-book .fb-actions button,.first-dialog .fb-play {
+  font:600 14px var(--face-ui); border:1px solid #b9bac4; color:#214884; padding:9px 16px;
+  background:none; border-radius:3px; cursor:pointer; box-shadow:none;
+}
+.first-book .fb-actions .fb-back { justify-self:start; }
+.first-book .fb-actions .fb-next { justify-self:end; background:#224e94; color:#fff; border-color:#143368; }
+.first-book .fb-actions button:disabled { opacity:.37; cursor:default; }
+.first-book .fb-actions button:enabled:hover { background:#e7ebf4; color:#16386c; }
+.first-dialog .fb-actions { position:relative; grid-template-columns:1fr auto auto; gap:12px; }
+.first-dialog .fb-actions .fb-play { padding:6px 0; border:0; font-size:13px; justify-self:start; }
+.first-dialog .fb-play:hover { text-decoration:underline; }
+.first-dialog .fb-actions .fb-back { justify-self:end; }
+.first-dialog .fb-dots { position:absolute; left:50%; transform:translateX(-50%); }
+.first-dialog .fb-back:disabled { visibility:hidden; }
+@media (max-width:540px) {
+  .first-dialog .fb-dots { display:none; }
+  .first-dialog .fb-actions { gap:6px; }
+  .first-book .fb-actions button { padding:8px; }
+}
+.fb-dots { display:flex; }
+.first-book .fb-dots button { border:none; padding:9px; }
+.fb-dots button::before { content:""; display:block; width:7px; height:7px; background:#bcb19c; transform:rotate(45deg); }
+.fb-dots button[aria-current=true]::before { background:#ad3a22; }
+.cmp-pamphlet .first-book { font-size:14px; }
+.cmp-pamphlet .fb-content h3 { font-size:21px; margin-top:10px; }
+.cmp-pamphlet .fb-actions { margin-top:10px; padding:8px 0; }
+.cmp-pamphlet .fb-actions button { padding:6px 8px; font-size:13px; }
+#landing.painted #setup .game-guidance { display:flex; gap:9px; align-items:center; }
+.game-guidance select {
+  background:#fffaf3; color:#203d76; border:1px solid #96a5c1; border-radius:3px; padding:7px; font:600 14px var(--face-ui);
+}
+#setup .cp-foot:has([data-mode=hot][aria-pressed=true]) .game-guidance { display:none!important; }
+@media (max-width:980px) { #setup .cp-foot { flex-wrap:wrap; } #setup .game-guidance label { font-size:0; } }
+
+
+.guide-callout,.guide-outline { position:fixed; box-sizing:border-box; z-index:600; pointer-events:none; }
+.guide-callout[hidden],.guide-outline[hidden] { display:none!important; }
+.guide-callout {
+  pointer-events:auto; width:min(256px,92vw); padding:12px 14px 9px; border:1px solid #1c3155; border-radius:5px;
+  color:#191f34; background:#fffaf0; box-shadow:0 4px 14px #101b354d; font:600 15px/1.32 var(--face-ui);
+}
+.guide-callout.in-room { width:min(230px,90vw); background:#19294c; border-color:#edc278; color:#fff6e2; }
+.guide-outline { border:2px solid #ffdc74; border-radius:5px; box-shadow:0 0 0 2px #163667,0 2px 9px #19244e5c; }
+.guide-links { display:flex; align-items:center; gap:12px; margin-top:8px; border-top:1px solid #9186735e; padding-top:5px; }
+.guide-links button { white-space:nowrap; font:600 12px var(--face-ui); padding:3px 0; margin:0; border:0; background:none; color:#224d91; cursor:pointer; }
+.in-room .guide-links button { color:#f7d18d; }
+.guide-links button:hover { text-decoration:underline; }
+.guide-links .guide-dismiss { margin-left:auto; color:inherit; font-weight:500; }
+#orders #statecraft-overlay .council-band .orders-changes.guide-chairs {
+  display:block; color:#ffdf9a; line-height:1.17; width:auto; max-width:23ch; white-space:normal; font:600 13px var(--face-ui);
+}
+#statecraft-overlay .guide-hand:not(.is-held) .order-face { outline:2px solid #ffdc80; outline-offset:3px; }
+/* A small ink pointer means "look here". Gold outlines only mark actions. */
+.guide-callout[data-point]::after {
+  --guide-offset:calc(clamp(14px, var(--guide-pointer, 50%), 100% - 14px) - 8px);
+  content:""; position:absolute; width:12px; height:12px; pointer-events:none;
+  background:#1a3966; border:2px solid #fff7db; transform:rotate(45deg);
+  box-shadow:0 1px 4px #101a354d;
+}
+.guide-callout[data-point=left]::after { left:-17px; top:var(--guide-offset); }
+.guide-callout[data-point=right]::after { right:-17px; top:var(--guide-offset); }
+.guide-callout[data-point=down]::after { bottom:-17px; left:var(--guide-offset); }
+.guide-callout[data-point=up]::after { top:-17px; left:var(--guide-offset); }
+#tech-overlay #tech-chart .tech-node.guided-choice,
+#city-panel .city-buildable.guided-choice {
+  outline:2px solid #ffdc74; outline-offset:1px; box-shadow:0 0 0 4px #173869;
+}
+body:has(#city-panel:not([hidden])):has(.info-card:not([hidden]):not([style*="display: none"])) .guide-callout { visibility:hidden; }
+
+.first-dialog .kwc { text-align:left; }
+.first-dialog.guide-ruins {
+  width:min(350px,90vw);
+  padding:24px;
+  text-wrap:pretty;
+}
+.guide-ruins::backdrop { background:rgb(9 16 42 / .45); }
+.guide-ruins h3 { margin:0; font:normal 28px/1.15 var(--face-display); }
+.guide-ruins p { margin:12px 0; }
+.guide-ruins button {
+  margin-top:5px;
+  padding:9px 20px;
+  font:600 14px var(--face-ui);
+  background:#194588;
+  border:1px solid #153768;
+  color:#fffaf0;
+  border-radius:3px;
+  cursor:pointer;
+}
+.guide-ruins button:hover { background:#10316b; }
+@media (prefers-reduced-motion:no-preference) {
+  .guide-outline,
+  #tech-overlay #tech-chart .tech-node.guided-choice,
+  #city-panel .city-buildable.guided-choice {
+    animation:guide-breathe 2.3s ease-in-out 3;
+  }
+  @keyframes guide-breathe {
+    50% { box-shadow:0 0 0 3px #173869,0 0 0 6px #ffdc7452; }
+  }
+}

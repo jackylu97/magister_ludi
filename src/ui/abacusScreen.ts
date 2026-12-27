@@ -203,6 +203,7 @@ export function abacusPageReading(state: GameState, seat: number): AbacusPageRea
 // --- the screen ---------------------------------------------------------------------
 
 export interface AbacusScreen {
+  showWork(): void;
   readonly isOpen: boolean;
   open(): void;
   close(): void;
@@ -553,6 +554,11 @@ export function createAbacusScreen(options: AbacusScreenOptions): AbacusScreen {
       return open;
     },
     open: () => setOpen(true),
+    showWork() {
+      workOpen = true;
+      drawPage();
+      options.body?.querySelector('#abacus-work')?.scrollIntoView({ block: 'nearest' });
+    },
     close: () => setOpen(false),
     toggle: () => setOpen(!open),
     // **Two halves, and only one of them is lazy.** The 3D frame is marked

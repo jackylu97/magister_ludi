@@ -1509,7 +1509,7 @@ export function statecraftPause(state: GameState, playerId: number): StatecraftP
  */
 export function statecraftPauseNotice(kind: StatecraftPause): string {
   return kind === 'government'
-    ? '☞ A new government is available — press C to swear it, or End Turn again to go on.'
+    ? '☞ A new government is available — press C to review it, or End Turn again to go on.'
     : '☞ A new Order is available — press C to put it in a slot, or End Turn again to go on.';
 }
 
@@ -7597,7 +7597,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     const player = playerById(getGame().state, localPlayerId);
     if (!player || player.statecraft.drafts === 0) return;
     statecraftDraftAnnounced = true;
-    announce('Your first Order awaits — open the Statecraft.', { openStatecraft: true });
+    announce('Open Statecraft to choose your first Order.', { openStatecraft: true });
   }
 
   /**

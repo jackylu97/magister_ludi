@@ -161,7 +161,7 @@ export function renderGreatWorkPanel(state: GameState, playerId: number, send: (
   }
   if (progress.stages === GREAT_WORK.stages.length && !progress.projection) {
     root.append(element('h4', undefined, 'Begin Projection'));
-    root.append(element('p', undefined, `Choose a city to defend for ${GREAT_WORK.projectionTurns} turns. Projection requires all stage boons.`));
+    root.append(element('p', undefined, `Choose a city to defend for ${GREAT_WORK.projectionTurns} turns. Starting Projection ends all your friendships. If the city changes hands, the countdown stops.`));
     const choices = element('div', 'great-work-actions');
     for (const city of citiesOf(state, playerId)) {
       choices.append(button(city.name, { type: 'beginProjection', playerId, cityId: city.id }, projectionError(state, playerId, city.id)));

@@ -119,8 +119,8 @@ export const SHELF_INTROS: Partial<Record<CompendiumSectionId, CompendiumEntry>>
     'Each entry below gives the cost of a wonder, where it can be built, every effect it has, and the technology that unlocks it.',
   ]),
   project: lead('project', 'About projects', '↻', [
-    'A project turns a city’s production into gold, science or culture. It is a choice for a city that has little left worth building.',
-    'A project never finishes. Each time the city puts in its cost, the project pays once and starts again. Anything else you add to the build queue goes in front of it, so a project only uses production that nothing else wants.',
+    'An ordinary project uses city production. It leaves the queue when it finishes. It pays once, can earn renown and starts a temporary celebration in the city.',
+    'Check the celebration badge on the city banner for time left. Repeating the same project renews the effect. The [[project:greatWork|Great Work]] has separate funding rules.',
     'Each entry below gives the cost of a project, what it pays each time, and the technology that unlocks it.',
   ]),
   improvement: lead('improvement', 'About improvements', '⛏', [
@@ -154,12 +154,12 @@ export const SHELF_INTROS: Partial<Record<CompendiumSectionId, CompendiumEntry>>
     'An Order is a card that gives your empire a bonus while it sits in a chair of your government. Culture earns Orders: when you have saved enough, a draft opens.',
     `Draft: the game offers a hand of Orders. Take one, or upgrade your decks. After you research ${LONG_COUNT} you can also pay faith for a new hand. That price rises each time, and it starts over with each new government.`,
     'Chairs: an Order works only while it is in a chair. Each chair and each card has a type: Military, Economic, Civic or Wildcard. A card fits a chair of its own type or a Wildcard chair, and a Wildcard card fits only a Wildcard chair. A card from a deck with no types yet fits any chair. A newly seated Order is locked for a few turns.',
-    'Deck upgrades: the other answer to a hand. You take no card and move to the next tier. You choose one of its governments, and from then on you draft only its Orders. Each upgrade costs a large sum of culture, and a higher tier costs more. While you pay it, your culture buys no Order hands, and you cannot stop. A draft costs a little more after each hand in a tier, and much more after an upgrade. Your tier can be at most one above the age of your research: in Age II you can upgrade to Tier III, but not to Tier IV.',
-    'Governments: a deck upgrade offers three governments. Adoption opens a [[doctrine:about|Doctrine]] draft. A government sets how many chairs you have and their types. When you adopt a new one, each Order keeps its chair if the chair is still there and still fits. The others move to free chairs that fit them. An Order that fits no chair goes back to your collection.',
+    'Upgrade decks instead of taking an Order to start paying for the next tier. Each tier has a fixed culture cost. Banked culture counts toward it. Regular drafts pause until you finish paying and you cannot cancel. Your decks can go one tier above your research age.',
+    'When an upgrade offers a government, you can choose one now or decide later. Tier V has no new government. Adoption opens a [[doctrine:about|Doctrine]] draft. A government sets how many chairs you have and their types. When you adopt a new one, each Order keeps its chair if the chair is still there and still fits. The others move to free chairs that fit them. An Order that fits no chair goes back to your collection.',
     'The last governments: each government of the last tier makes the cards of one type stronger. While it is your government, the yields, percentages and strengths of a seated card of that type rise by the share the government names. Costs, rules, happiness, authority and renown do not rise.',
     'Decks: each card is in a deck: Dominion, Expansionist, Commerce, Devotion, Scientific or Magisterial. Your [[leader:about|leader]] has two decks. You are offered the cards of those two decks, the cards that one of them shares with another deck, and the cards of no deck. One leader draws from all six. This shelf has a heading for each deck.',
     'Bands: each card has a band: early, middle, late, advanced or final. Your tier decides the band you are offered, and only that band. A deck upgrade opens the next one. The cards you hold stay yours.',
-    'The held-back hand: at a few drafts you are also dealt a free hand of the cards your decks hold back. It waits until you open it, and a pass costs nothing.',
+    'Small decks limits which cards can appear. Your hand size stays the same. See [[concept:playingOrder|Playing an Order]] for how to use a card.',
     'Keywords: [[concept:commission|Commission]], [[concept:charter|Charter]], [[concept:scaler|Scaler]] and [[concept:boon|Boon]] are printed first on a card, and each has a page. A Charter and a Boon take no chair.',
     'Words on cards: authority limits how many cities you can govern, and authority capacity is its ceiling. Border expansion is how fast a city claims its next hex. Leftover production is what is left in a city when a thing is finished. A unique luxury is one kind of luxury you have improved, however many copies you hold. A fortification level is one turn a unit has stayed dug in, up to a cap.',
     'Cards you cannot draw: a card marked not dealt yet has a rule the game cannot do yet. A withdrawn card is out of the game, and an empire that took one keeps it. The withdrawn cards are under the last heading.',
@@ -225,8 +225,8 @@ export const SHELF_INTROS: Partial<Record<CompendiumSectionId, CompendiumEntry>>
     'The pages below spell out every number the game actually uses for the three, read live from its data.',
   ]),
   trade: lead('trade', 'About trade', '⇄', [
-    'Trade turns the distance between your cities into income. You hire a route with gold on the Trade screen — pick a pair of towns and pay for it — and a caravan appears in the town it sets out from and takes to the road at once. The route pays the town it arrives at every turn until it runs out, and how much it pays depends on the buildings in the town it left, so routes are worth running out of your best-built city.',
-    'The trader lays road on every hex it walks over on the way. Roads are permanent, belong to everyone, and make units move faster. A route also opens your trading post at both of its towns. When the post is established it stays, and your own town with it is connected: it pays gold every turn, whether or not a trade route is running.',
+    'Open Routes to hire a caravan. Compare the income on each side before you send it. A route has no fixed end date. You can cancel it after its first arrival.',
+    'Only land routes pave roads. A route opens trading posts at both ends. An established post survives cancellation. See [[concept:connected|Connected towns]].',
     'The pages below spell out what a route pays, what a connected town is worth, and what roads cost to keep.',
   ]),
 };

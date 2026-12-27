@@ -76,7 +76,8 @@
 import { seatName, seatPeople } from '../sim/leaderData';
 import { type ScoreLine, explainScore, foldScore, opusBuildingId } from '../sim/score';
 import { buildingDef } from '../sim/buildingData';
-import { type City, type GameState, citiesOf, playerById, realPlayers } from '../sim/state';
+import { projectionCity } from './workRace';
+import { type City, type GameState, citiesOf, cityById, playerById, realPlayers } from '../sim/state';
 import { courtMarkDataUri } from '../art/courtMarks';
 import { heraldryFor, heraldryMarkDataUri } from '../art/heraldryMarks';
 import { inPlayMarkDataUri } from '../art/inPlayMarks';
@@ -332,15 +333,20 @@ export function opusCity(state: GameState, winnerId: number | null): City | null
   return state.cities.find(holds) ?? null;
 }
 
-/**
- * **Was the game closed by the Opus?** Only finishing the Magnum Opus mints the
- * golden bead, and it goes onto the builder's rod (`beadMarks.ts`'s
- * `isGoldenBead`). A game won any other way leaves the winner without one.
- */
+// Projection closes the Work without building a wonder or granting a
+// golden bead. A player can also win by conquest while still defending.
+function completedProjection(state: GameState) {
+  const winner = state.winnerId;
+  if (winner === null) return;
+  const projection = playerById(state, winner)?.work?.projection;
+  if (projection && state.turn >= projection.endsTurn &&
+      cityById(state, projection.cityId)?.ownerId === winner) return projection;
+  return undefined;
+}
+
 export function wonByOpus(state: GameState): boolean {
-  const winnerId = state.winnerId;
-  if (winnerId === null) return false;
-  return (playerById(state, winnerId)?.beads ?? []).some(isGoldenBead);
+  if (state.winnerId === null) return false;
+  return !!completedProjection(state) || (playerById(state, state.winnerId)?.beads ?? []).some(isGoldenBead);
 }
 
 /** "Al-Ma’mun of the Abbasids", or the one name for a seat with no figure at its table. */
@@ -389,6 +395,18 @@ export function victoryHead(state: GameState, playerId: number, verb: 'finished'
   const mine = winnerId === playerId;
   const who = mine ? 'You' : seatTitle(state, winnerId);
   const whose = mine ? 'The game is yours.' : 'The game is theirs.';
+  const projection = completedProjection(state);
+  if (projection) {
+    const city = projectionCity(state, playerId, winnerId, projection);
+    return {
+      won: true,
+      parts: [
+        { text: `${who} held ${city ?? 'the city'} through Projection and completed ` },
+        { text: 'the Great Work', work: true },
+        { text: '.' },
+      ],
+    };
+  }
   if (!wonByOpus(state)) {
     return {
       won: true,

@@ -3426,6 +3426,25 @@ export class Renderer3D implements MapView {
    * the radius is projected rather than assumed.
    */
   pickUnitBadge(screenX: number, screenY: number, playerId: number): number | null {
+    const targets = this.localBadgeTargets(playerId);
+    if (!targets) return null;
+    return pickBadge(targets, screenX, screenY, (point) => this.projectPoint(point), this.badgeRimOffset());
+  }
+
+  /** The guide points at the same flag that receives the click, even on a stack. */
+  projectUnitBadge(unitId: number, playerId: number) {
+    const a = this.localBadgeTargets(playerId)?.find((target) => target.unitId === unitId);
+    if (!a) return null;
+    // badgeAnchors includes both neighbouring copies of the world. The
+    // first match can be a full map-width away from the visible flag.
+    const centre = this.projectWrappedPoint(a);
+    if (!centre.onScreen) return null;
+    const rim = this.badgeRimOffset();
+    const edge = this.projectWrappedPoint({ x: a.x + rim.x, y: a.y + rim.y, z: a.z + rim.z });
+    return { x: centre.x, y: centre.y, radius: Math.hypot(centre.x - edge.x, centre.y - edge.y) };
+  }
+
+  private localBadgeTargets(playerId: number) {
     // No atlas yet means no badges are drawn, and a target nobody can see is
     // not a target: until the icons rasterise, a click is the tile contract.
     if (!this.state || !this.badges || this.unitBadgesVisible === false) return null;
@@ -3438,13 +3457,7 @@ export class Renderer3D implements MapView {
       );
       this.badgeTargets = { playerId, anchors };
     }
-    return pickBadge(
-      this.badgeTargets.anchors,
-      screenX,
-      screenY,
-      (point) => this.projectPoint(point),
-      this.badgeRimOffset(),
-    );
+    return this.badgeTargets.anchors;
   }
 
   /**

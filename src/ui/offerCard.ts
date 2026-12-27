@@ -1284,7 +1284,7 @@ export function createOfferCard(
    * card or button sees it.
    */
   function onRevealPress(event: Event): void {
-    if (!revealing) return;
+    if (!revealing || container.querySelector('dialog[open]')) return;
     event.preventDefault();
     event.stopPropagation();
     finishReveal();
@@ -1479,7 +1479,7 @@ export function createOfferCard(
    * map. During the reveal any other key only turns the cards up.
    */
   function onKeyDown(event: KeyboardEvent): void {
-    if (container.hidden) return;
+    if (container.hidden || container.querySelector('dialog[open]')) return;
     // A key during the reveal turns every card up and does nothing else, so it
     // can never also choose or take one. Its keyup is swallowed too, because a
     // button presses on Space's keyup. Escape still puts the sheet away, which

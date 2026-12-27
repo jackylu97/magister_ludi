@@ -1351,6 +1351,7 @@ export function paintGarrisonRow(
   for (const piece of row.pieces) {
     const seat = document.createElement('span');
     seat.className = 'city-banner-piece';
+    seat.dataset.piece = String(piece.unitId);
     seat.classList.toggle('is-selected', piece.selected);
     seat.classList.toggle('is-wild', piece.wild);
     seat.classList.toggle('is-spent', piece.spent);

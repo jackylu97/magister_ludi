@@ -1,4 +1,4 @@
-import { compendiumGroups, compendiumSections, DEFAULT_ENTRY, filterSections } from '../../src/ui/compendium';
+import { compendiumGroups, compendiumSections, DEFAULT_ENTRY, filterSections, guideMatch } from '../../src/ui/compendium';
 import { splitDescriptor } from '../../src/ui/keywords';
 import { yieldTextNodes } from '../../src/ui/yieldMark';
 import { renderPamphletBody } from '../../src/ui/pamphlet';
@@ -119,10 +119,13 @@ function searchResults(sections, term) {
   const results = filterSections(sections, term);
   const title = term.toLowerCase();
   const exact = results.flatMap((s) => s.entries.filter((entry) => entry.name.toLowerCase() === title));
-  if (!exact.length) return results;
+  const guide = guideMatch(term);
+  const related = results.flatMap((s) => s.entries.filter((entry) => entry.id === guide && !exact.includes(entry)));
+  if (!exact.length && !related.length) return results;
   return [
-    { name: 'Exact title', entries: exact },
-    ...results.map((s) => ({ name: s.name, entries: s.entries.filter((entry) => !exact.includes(entry)) })),
+    ...(exact.length ? [{ name: 'Exact title', entries: exact }] : []),
+    ...(related.length ? [{ name: 'Guide', entries: related }] : []),
+    ...results.map((s) => ({ name: s.name, entries: s.entries.filter((entry) => !exact.includes(entry) && !related.includes(entry)) })),
   ];
 }
 
@@ -372,7 +375,15 @@ export function compendium(root, { play, liveEntry }) {
               : clause.deferred || clause.note
                 ? 'note'
                 : '';
-        prose.append(words(el(entry.written ? 'p' : 'li', cls), clause.text));
+        // Several reference shelves already start each section with a short
+        // label. Lift it into a heading without changing the indexed wording.
+        const prefix = entry.written && prose.childElementCount && !clause.heading
+          ? clause.text.match(/^([A-Z][a-zA-Z ]{1,32}): (.+)$/)
+          : null;
+        const heading = clause.heading ?? prefix?.[1];
+        if (heading) prose.append(el('h4', '', heading));
+        const body = prefix ? prefix[2][0].toUpperCase() + prefix[2].slice(1) : clause.text;
+        prose.append(words(el(entry.written ? 'p' : 'li', cls), body));
       }
       article.append(prose);
       if (entry.written && entry.clauses.length > 1 && prose.textContent.length > 580) {

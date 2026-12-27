@@ -1,3 +1,4 @@
+import { greatWorkOpen } from '../sim/greatWorkGate';
 /**
  * The city screen: what a city makes, how fast it is growing, and what it is
  * building next.
@@ -3428,6 +3429,12 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     head.append(element('span', 'info-card-kind', 'city project'));
     box.append(head);
 
+    if (isGreatWorkProject(id)) {
+      box.append(element('p', 'info-card-state', greatWorkOpen(state)
+        ? 'This city pauses normal production while funding the Great Work. Manage funding on the Abacus.'
+        : 'Opens for everyone when any empire learns Alchemy or takes a Tier V Order.'));
+      return box;
+    }
     const cost = projectCost(state, city.ownerId, id);
     const figures = element('div', 'info-card-figures');
     figures.append(element('span', 'info-card-cost', `${cost}${HAMMER}`));
@@ -4842,6 +4849,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       const cost = unitProductionCost(state, city.ownerId, id);
       const item: QueueItem = { kind: 'unit', id };
       const button = element('button', 'city-buildable');
+      button.dataset.unit = id;
       button.type = 'button';
       button.disabled = !row.enabled;
       button.setAttribute(
@@ -4950,6 +4958,10 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
         figures,
         burst === null ? `${cost}${HAMMER}` : `${cost}${HAMMER} → ${burst.amount}${YIELD_GLYPH[burst.yield]}`,
       );
+      if (isGreatWorkProject(id)) {
+        figures.textContent = greatWorkOpen(state) ? 'Fund' : 'Opens in Age V';
+        button.setAttribute('aria-label', `${def.name} · ${figures.textContent}`);
+      }
       button.append(figures);
       bindRowCard(button, () => itemCard(city, { kind: 'project', id }, city.queue.length));
       button.addEventListener('click', () => add({ kind: 'project', id }));

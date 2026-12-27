@@ -402,6 +402,9 @@
   padding: 0 13px 0;
   overflow: hidden;
 }
+:root .city-mode .city-town:not(:has(.city-folds)) {
+  padding-bottom: 10px;
+}
 :root .city-mode .city-work {
   padding: 0 11px 11px;
   overflow: hidden;

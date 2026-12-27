@@ -613,7 +613,7 @@ describe('the wiring', () => {
     expect(controls).toContain('onCommand?.(command, result)');
 
     const main = source('main.ts');
-    expect(main).toContain('createTutorial({');
+    expect(main).toContain('createFirstGameGuide({');
     expect(main).toContain('storage: saveStorage,');
     expect(main).toContain('onCommand: (command, result) =>');
     expect(main).toContain("tutorial.note({ kind: 'command', command: command.type })");
@@ -826,7 +826,7 @@ describe('the meter notes', () => {
 });
 
 /**
- * The pamphlet (`src/ui/pamphlet.ts`): the five-minute read shown once, before
+ * The pamphlet (`src/ui/pamphlet.ts`): the illustrated guide shown once, before
  * the tutorial's first step, and a Compendium page forever after. What is held
  * here is the pure half — the table, the prose rules, the memory and the
  * first-run decision — plus the wiring pins that keep the ordering in
@@ -837,7 +837,7 @@ describe('the pamphlet', () => {
   it('gives every page a unique id, a title and words to say', () => {
     const ids = PAMPHLET_PAGES.map((page) => page.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(PAMPHLET_PAGES.length).toBeGreaterThan(5);
+    expect(ids).toEqual(['move','orders','winning']);
     for (const page of PAMPHLET_PAGES) {
       expect(page.title.length, page.id).toBeGreaterThan(0);
       expect(page.lines.length, page.id).toBeGreaterThan(0);
@@ -864,51 +864,17 @@ describe('the pamphlet', () => {
     }
   });
 
-  it('carries the ruled contents', () => {
-    // The spec's own headline items (docs/pamphlet.md), each pinned on one
-    // phrase distinctive enough to survive a wording pass: selection, orders,
-    // the tree, the draft, the win, the meters, the checklist.
-    const all = PAMPHLET_PAGES.flatMap((page) => [
-      page.title,
-      ...page.lines.map((text) => stripRefs(text)),
-    ]).join(' ');
-    expect(all).toContain('Left-click');
-    expect(all).toContain('right-click');
-    expect(all).toContain('technology tree');
-    expect(all).toContain('Statecraft');
-    // The ruling named "the Religion screen"; the interface rework renamed it
-    // Faith (2026-10-15). The page still names religion itself.
-    expect(all).toContain('Faith screen');
-    expect(all).toContain('religion');
-    expect(all).toContain('Great Work');
-    expect(all).toContain('Happiness');
-    expect(all).toContain('found a second city');
-    expect(all).toContain('End Turn');
-    expect(all).toContain('barbarian camp');
-    expect(all).toContain('Compendium');
-  });
-
-  it('leads almost every page with a screenshot under public/pamphlet', () => {
-    // Re-ruled 2026-09-03: the heroes are photographs of the real game, marks
-    // baked into the captures (the shot list's "mark" column). The files land
-    // after the fact, so what the table owes is the address and the caption
-    // the frame degrades to while a file is missing.
-    let panels = 0;
-    for (const page of PAMPHLET_PAGES) {
-      if (page.panel === undefined) continue;
-      panels += 1;
-      expect(page.panel.image, page.id).toMatch(/^\/pamphlet\/[a-z-]+\.png$/);
-      expect(page.panel.caption.length, page.id).toBeGreaterThan(10);
+  it('covers movement, playing cards and the route from wagers to victory in three scenes', () => {
+    const all = PAMPHLET_PAGES.flatMap(page => page.lines.map(text => stripRefs(text))).join(' ');
+    for (const term of ['right-click','press M','Statecraft','chair','confirm','wagers','beads','Great Work','Projection']) {
+      expect(all).toContain(term);
     }
-    expect(panels).toBeGreaterThanOrEqual(PAMPHLET_PAGES.length - 1);
-    // One file per hero: two pages sharing an address would rot together.
-    const images = PAMPHLET_PAGES.flatMap((p) => (p.panel ? [p.panel.image] : []));
-    expect(new Set(images).size).toBe(images.length);
+    expect(all.split(/\s+/).length).toBeLessThan(90);
   });
 
   it('keeps rule 7 in every sentence, refs stripped first', () => {
     for (const page of PAMPHLET_PAGES) {
-      const lines = [page.title, ...(page.panel ? [page.panel.caption] : [])];
+      const lines = [page.title];
       for (const text of page.lines) {
         // A line may *carry* a keyword mark — the printer resolves it — but a
         // stray bracket would reach the screen as plumbing.
@@ -933,26 +899,20 @@ describe('the pamphlet', () => {
     expect(pageStep(0, 1, count)).toBe(1);
     expect(pageStep(count - 1, 1, count)).toBe(count - 1);
     expect(pageStep(count - 1, -1, count)).toBe(count - 2);
-    expect(pageStep(3, 0, count)).toBe(3);
+    expect(pageStep(3, 0, count)).toBe(count - 1);
     // Degenerate shelves answer rather than throw.
     expect(pageStep(0, 1, 0)).toBe(0);
     expect(pageStep(99, 1, count)).toBe(count - 1);
   });
 
-  it('builds the pager off the table: one page, one dot, both steps through pageStep', () => {
+  it('builds the pager from just the scenes selected by the player', () => {
     const text = source('ui/pamphlet.ts');
-    // One `.pamphlet-page` per table row and one dot each — the DOM is the
-    // table's length, never a second count.
-    expect(text).toContain('for (const page of PAMPHLET_PAGES)');
-    expect(text).toContain('for (const [index, page] of PAMPHLET_PAGES.entries())');
-    expect(text).toContain("dot.className = 'pamphlet-dot'");
-    // Next and back both price their move through the one clamp.
-    expect(text).toContain('show(pageStep(current, -1, sheets.length))');
-    expect(text).toContain('show(pageStep(current, 1, sheets.length))');
-    expect(text).toContain('back.disabled = current === 0');
-    expect(text).toContain('next.disabled = current === sheets.length - 1');
-    // And the position is DOM state alone: the only storage writes in the
-    // module are the seen-memory's.
+    expect(text).toContain('const pages = PAMPHLET_PAGES.slice(start)');
+    expect(text).toContain('const dots = pages.map(');
+    expect(text).toContain('show(pageStep(current, -1, pages.length))');
+    expect(text).toContain('show(pageStep(current, 1, pages.length))');
+    expect(text).toContain('back.disabled = index === 0');
+    expect(text).toContain('next.disabled = last && !play');
     expect(text.match(/storage\.setItem/g)).toHaveLength(1);
   });
 
@@ -989,7 +949,7 @@ describe('the pamphlet', () => {
     // first coach card can only ever rise after the pamphlet is put away.
     expect(main).toContain('createPamphletOverlay({ storage: saveStorage, root: document.body })');
     expect(main).toContain('shouldShowPamphlet(pamphlet.seen(), tutorial.enabled())');
-    expect(main).toContain('pamphlet.show(() => tutorial.begin())');
+    expect(main).toContain("pamphlet.show(() => tutorial.begin(), tutorial.mode() === 'civ')");
     // Both new-game sites, boot and adoptGame, go through it after the age I
     // opening plate: `openNewGame` holds it, and the plate's close runs it
     // (2026-11-19, the age plate build). A loaded save takes
@@ -1006,19 +966,15 @@ describe('the pamphlet', () => {
     // shows the pamphlet twice; `onDone` is what raises the tutorial.
     expect(text).toMatch(/function dismiss\(\): void \{\s*writePamphletSeen\(storage\);/);
     // Escape is a dismissal too — same path, same memory, same hand-over.
-    expect(text).toMatch(/event\.key !== 'Escape'[\s\S]{0,500}dismiss\(\);/);
-    // Every line goes through `setDescriptorText` — the one printer that
-    // resolves a keyword mark — so a `[[` can never reach a reader raw.
-    expect(text).toContain('setDescriptorText(line, text)');
-    // And the missing-file path is designed: the image removes itself and the
-    // frame shows the caption; no broken-image glyph, ever.
-    expect(text).toContain("img.addEventListener('error'");
+    expect(text).toMatch(/dialog\.oncancel.*dismiss\(\);/);
+    expect(text).toContain('setDescriptorText(line, text, { linked: !play })');
+    expect(text).toContain('picture.src = lessonPictures[page.id].src');
   });
 
-  it('tells the reader where it lives afterwards', () => {
-    const text = source('ui/pamphlet.ts');
-    expect(text).toContain('stays in the Compendium');
-    // And the address it means is the entry the book actually shelves.
+  it('keeps a single reference book alongside the replayable introduction', () => {
+    expect(source('ui/firstGame.ts')).not.toContain('guide-library');
+    expect(source('main.ts')).not.toContain('help-guide');
+    expect(source('main.ts')).toContain("requireElement('help-compendium')");
     expect(PAMPHLET_ENTRY_ID).toBe('intro:pamphlet');
   });
 });

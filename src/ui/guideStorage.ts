@@ -93,6 +93,8 @@ export type RunWalkthrough = 'running' | 'skipped' | 'none';
 export interface RunProgress {
   readonly key: string;
   readonly walkthrough: RunWalkthrough;
+  /** Optional first Order bookmark. The run key matches a prefix of the saved log. */
+  readonly placement?: { readonly length: number; readonly card: string };
 }
 
 export interface GuideMemory {
@@ -186,6 +188,10 @@ export function startRun(memory: GuideMemory, key: string, walkthrough: RunWalkt
     runs: newestLast(memory.runs, { key, walkthrough }),
     runsStarted: memory.runsStarted + 1,
   };
+}
+
+export function bookmarkPlacement(memory: GuideMemory, key: string, length: number, card: string): GuideMemory {
+  return {...memory, runs:newestLast(memory.runs, {key,walkthrough:'running',placement:{length,card}})};
 }
 
 /**
@@ -337,7 +343,11 @@ function runsOf(value: unknown): RunProgress[] {
     if (row === null || !isKey(row.key)) continue;
     const walkthrough = RUN_STATES.find((state) => state === row.walkthrough);
     if (walkthrough === undefined) continue;
-    runs = newestLast(runs, { key: row.key, walkthrough });
+    const placement = recordOf(row.placement);
+    const length = wholeNumberOf(placement?.length);
+    runs = newestLast(runs, { key: row.key, walkthrough,
+      ...(length > 0 && isKey(placement?.card) ? {placement:{length,card:placement.card}} : {}),
+    });
   }
   return runs;
 }

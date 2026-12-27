@@ -71,7 +71,7 @@
   height: min(76vh, 65vw, 1130px);
   position: relative;
   color: var(--text);
-  font: 400 clamp(17px, min(1.5vw, 2.6vh), 27px)/1.38 var(--face-ui);
+  font: 400 clamp(14px, min(1.15vw, 1.95vh), 19px)/1.45 var(--face-ui);
 }
 .lib-leaf {
   padding: min(4.2%, 5vh) 4.8% min(3.9%, 4.8vh);
@@ -481,7 +481,7 @@
   transform: scaleX(-1);
 }
 #compendium .lib-plate h3 {
-  font: 400 clamp(32px, min(5.6cqw, 9.3cqh), 72px)/1.04 var(--face-display);
+  font: 400 clamp(28px, min(4.6cqw, 8cqh), 58px)/1.04 var(--face-display);
   color: var(--text);
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -611,14 +611,21 @@
   width: 61%;
   height: 61%;
 }
+#compendium .lib-prose h4 {
+  color: var(--rubric);
+  font: 600 1.19em/1.16 var(--face-display);
+  margin: .7em 0 .18em;
+  text-wrap: balance;
+}
+#compendium .lib-prose h4:first-child { margin-top: 0; }
 #compendium .lib-prose p {
-  margin-bottom: 0.8em;
+  margin-bottom: 0.55em;
 }
 .lib-plate.has-lead > p:last-child::first-letter,
 .lib-plate:not(.has-lead) + .lib-text .lib-prose > p:first-child::first-letter {
   float: left;
   color: var(--rubric);
-  font: 500 3.2em/0.85 var(--face-display);
+  font: 500 2.55em/0.85 var(--face-display);
   padding-right: 5px;
   padding-top: 6px;
 }

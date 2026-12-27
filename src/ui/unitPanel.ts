@@ -342,6 +342,7 @@ export interface UnitPanel {
 
 /** One row of the actions list. Everything a future verb will need. */
 interface UnitAction {
+  improvement?: ImprovementId;
   preview?: () => readonly ActionPreviewCell[];
   /**
    * Set on a row whose click pins its preview on the map instead of doing a
@@ -1057,6 +1058,7 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
         }
         actions.push({
           label,
+          improvement: option.id,
           blocked: option.blocked,
           hint: improvementHint(option),
           preview: improvementDef(option.id).showBuildSites
@@ -1495,6 +1497,8 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
       }
       button.append(label);
       if (action.note) button.append(element('span', 'unit-action-note', action.note));
+      if (action.improvement) button.dataset.improvement = action.improvement;
+      if (action.key) button.dataset.shortcut = action.key;
       if (action.key) button.append(element('kbd', 'unit-action-key', action.key));
       // Keep disabled reasons and live instructions in the same floating label.
       if (action.blocked !== null) {

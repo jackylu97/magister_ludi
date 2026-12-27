@@ -16,10 +16,14 @@ export declare const createChart: typeof import('../ui/caravanChart').createCara
 export function mountCourt(options: {
   game(): CourtGame | undefined;
   storage: Pick<Storage, 'getItem' | 'setItem'> | null;
+  guidance: {
+    mode(): import('../ui/guideModel').GuideMode;
+    setMode(value: import('../ui/guideModel').GuideMode): void;
+  };
   start(): void;
   next(): void;
   back(): void;
   load(): void;
   book(entry?: string): void;
   begin(options: GameConfig): void;
-}): Promise<void>;
+}): Promise<{ openWorkRace(): void }>;

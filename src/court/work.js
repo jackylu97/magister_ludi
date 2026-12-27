@@ -1,3 +1,4 @@
+import { projectionCity } from '../ui/workRace';
 import { capitalCityOf, citiesOf, hasEndedTurn, realPlayers } from '../sim/state';
 import { GREAT_WORK, WORK_BOONS, WORK_BOON_IDS } from '../sim/greatWorkData';
 import {
@@ -25,6 +26,10 @@ import { stripRefs } from '../sim/statecraft';
 
 import { athanor } from '../../mockups/court-rooms/athanor';
 import '../../mockups/court-rooms/work.css';
+
+function beadBonus(beads) {
+  return `${beads} ${beads === 1 ? 'bead' : 'beads'} · +${beads * GREAT_WORK.pointsPercentPerBead}%`;
+}
 
 const stages = GREAT_WORK.stages;
 const voices = ['production', 'science', 'culture'];
@@ -160,7 +165,7 @@ export function greatWork(root, { game, draw, close }) {
     const line = el('div', 'aw-totals');
     const total = el('span', '', ' / ' + number(totalPoints) + ' points');
     total.prepend(el('b', '', number(points)));
-    line.append(total, el('span', '', beads + ' beads · +' + beads * GREAT_WORK.pointsPercentPerBead + '%'));
+    line.append(total, el('span', '', beadBonus(beads)));
     const tracks = el('div', 'aw-stages');
     stages.forEach((stage, i) => {
       const segment = el('div', i < count ? 'earned' : i === count ? 'current' : '');
@@ -245,7 +250,7 @@ export function greatWork(root, { game, draw, close }) {
   function funding() {
     title('Town contributions', '+' + number(rate) + ' / turn');
     detail.append(
-      el('p', 'aw-note', 'Choose one yield per town. Building pauses until you select it again.'),
+      el('p', 'aw-note', 'Choose one yield per town. Building pauses. Select the same yield again to resume.'),
     );
     const table = el('div', 'aw-paper');
     const head = el('div', 'aw-row aw-head');
@@ -299,6 +304,7 @@ export function greatWork(root, { game, draw, close }) {
       pay.replaceChildren();
       const points = Number(input.value);
       const invalid = !points || !input.validity.valid;
+      const quantity = number(points) + (points === 1 ? ' point' : ' points');
       for (const currency of ['gold', 'faith']) {
         const problem =
           blocked ||
@@ -313,13 +319,13 @@ export function greatWork(root, { game, draw, close }) {
           () =>
             send(
               { type: 'buyGreatWorkPoints', cityId: capital.id, currency, points },
-              number(points) + ' points purchased.',
+              quantity + ' purchased.',
             ),
           'cp-button',
           problem,
         );
         b.append(amount(currency, cost));
-        b.ariaLabel = 'Pay ' + number(cost) + ' ' + currency + ' for ' + number(points) + ' points';
+        b.ariaLabel = 'Pay ' + number(cost) + ' ' + currency + ' for ' + quantity;
         pay.append(b);
       }
     }
@@ -366,6 +372,7 @@ export function greatWork(root, { game, draw, close }) {
         'Defend ' + town,
         'Hold the city until turn ' + p.endsTurn + ' to win. Losing it breaks the Projection.',
       );
+      const left = p.endsTurn - state.turn;
       const turns = el('div', 'aw-hold');
       for (let i = p.startedTurn; i < p.endsTurn; i++)
         turns.append(el('span', i < state.turn ? 'past' : '', '✦'));
@@ -374,7 +381,7 @@ export function greatWork(root, { game, draw, close }) {
         el(
           'p',
           'aw-note aw-centre',
-          'Turn ' + state.turn + ' · ' + (p.endsTurn - state.turn) + ' turns left',
+          `Turn ${state.turn} · ${left} ${left === 1 ? 'turn' : 'turns'} left`,
         ),
       );
     } else {
@@ -384,7 +391,7 @@ export function greatWork(root, { game, draw, close }) {
         el(
           'p',
           'aw-note',
-          locked || 'Choose a city to defend for ' + GREAT_WORK.projectionTurns + ' turns. Hold it to win.',
+          locked || 'Defend one city for ' + GREAT_WORK.projectionTurns + ' turns to win. Starting ends all friendships and alliances.',
         ),
       );
       if (progress.pendingBoons)
@@ -436,21 +443,26 @@ export function greatWork(root, { game, draw, close }) {
       .sort((a, b) => b.points - a.points || b.beads - a.beads);
     for (const { id, points, totalPoints, beads, projection } of seats) {
       const row = el('div', 'aw-rival');
-      const leader = state.players[id].leader;
+      const known = id === seat || player.metSeats.includes(id);
+      const leader = known && state.players[id].leader;
       const img = el('img');
-      if (leader) img.src = leaderPortraitUrl(leader);
+      img.src = (leader && leaderPortraitUrl(leader)) || '/art/splash/beliefs/templeSpires.jpg';
       img.alt = '';
       const { x, y } = leader ? leaderPortraitFace(leader) : { x: 0.5, y: 0.5 };
       img.style.objectPosition = x * 100 + '% ' + y * 100 + '%';
       const name = el(
         'div',
         '',
-        (leader ? leaderDef(leader).name : state.players[id].name) + (id === seat ? ' · You' : ''),
+        (!known ? 'Unknown rival' : leader ? leaderDef(leader).name : state.players[id].name) + (id === seat ? ' · You' : ''),
       );
       name.append(progressBar(points, totalPoints));
-      if (projection) name.append(el('small', '', 'Projection ends on turn ' + projection.endsTurn));
+      if (projection) {
+        const city = projectionCity(state, seat, id, projection);
+        const deadline = 'Projection ends on turn ' + projection.endsTurn;
+        name.append(el('small', '', city ? city + ' · ' + deadline : deadline));
+      }
       const tally = el('strong', '', number(points));
-      tally.append(el('small', '', beads + ' beads · +' + beads * GREAT_WORK.pointsPercentPerBead + '%'));
+      tally.append(el('small', '', beadBonus(beads)));
       row.append(img, name, tally);
       list.append(row);
     }
@@ -479,6 +491,10 @@ export function greatWork(root, { game, draw, close }) {
 
   return {
     show: reset,
+    showCourts() {
+      tab = 'courts';
+      showTab();
+    },
     render(renderer, t, look) {
       paint(renderer, t, look, progress, player.beads);
     },
