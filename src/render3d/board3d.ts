@@ -98,7 +98,9 @@ import {
   citadelBanner,
   citadelRing,
   keepTower,
+  millPond,
   outpostFlag,
+  waystation,
   polderDyke,
   barrowMound,
   brokenColumns,
@@ -681,10 +683,7 @@ const DRAWN_IMPROVEMENT_PROPS: Partial<
   townKeep: keepTower,
   polder: polderDyke,
   outpost: outpostFlag,
-  // **The mill pond** (The Mill Ponds, the Expansionist build of 2026-12-18).
-  // Placeholder art: the polder's dyke in river blue, a bank holding back
-  // water, until the art pass draws one.
-  millPond: polderDyke,
+  millPond,
   // **The Physic Garden** (Scientific batch S4, the Herbalists' Charter).
   // Placeholder art: the pasture's fence ring, drawn smaller and in green so it
   // reads as a hedged garden, until the art pass draws one. It is on the parts
@@ -697,9 +696,7 @@ const DRAWN_IMPROVEMENT_PROPS: Partial<
   // `flair.html` (`src/flairGallery/cityStage.ts`). Niter Beds stood here
   // until batch DS6 removed the row.
   qanat: mineHead,
-  // **The Waystation** (the Commerce notes of 2026-12-16). Placeholder art:
-  // the outpost's hut and flag in timber, until the art pass draws one.
-  waystation: outpostFlag,
+  waystation,
 };
 
 /**

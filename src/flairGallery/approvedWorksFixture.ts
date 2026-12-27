@@ -9,6 +9,8 @@ export const APPROVED_WORK_VIEWS = {
   qanat: { col: 12, row: 3, label: 'Qanat', note: 'A chain of wells follows the underground channel.' },
   townKeep: { col: 12, row: 6, label: 'Town Keep', note: 'A walled keep watches over the fields.' },
   outpost: { col: 15, row: 6, label: 'Outpost', note: 'A small watch post guards the frontier.' },
+  millPond: { col: 15, row: 12, label: 'Mill Pond', note: 'A wooden wheel dips into the pool below the millhouse.' },
+  waystation: { col: 15, row: 3, label: 'Waystation', note: 'A loaded horse waits across the road from the stable.' },
   polder: { col: 12, row: 9, label: 'Polder', note: 'Low dykes enclose reclaimed ground.' },
   physicGarden: { col: 12, row: 12, label: 'Physic Garden', note: 'Paths divide beds of medicinal herbs.' },
   smelter: { col: 3, row: 12, label: 'Smelter', note: 'Two clay furnaces stand beside the ore and fuel.' },
@@ -53,6 +55,11 @@ export function createApprovedWorksFixture() {
   }
   setRiverEdge(state.map, state.map.tiles[tileIndex(state.map, 9, 6)]!, 0);
   setRiverEdge(state.map, state.map.tiles[tileIndex(state.map, 6, 9)]!, 4);
+  const pond = APPROVED_WORK_VIEWS.millPond, station = APPROVED_WORK_VIEWS.waystation;
+  setRiverEdge(state.map, state.map.tiles[tileIndex(state.map, pond.col, pond.row)]!, 5);
+  for (let col = station.col - 1; col <= station.col + 1; col++) {
+    state.map.tiles[tileIndex(state.map, col, station.row)]!.road = 0;
+  }
   computeFreshwater(state.map);
   workGalleryPreviews.set(state.map, previews);
   return state;

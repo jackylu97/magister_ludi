@@ -5,6 +5,8 @@ export const APPROVED_WORKS = {
   outpost: { file: 'outpost', scale: 1, yaw: .10, radius: .68, fallback: 'outpost' },
   physicGarden: { file: 'physic-garden', scale: 1, yaw: -.20, radius: .76, fallback: 'physicGarden' },
   qanat: { file: 'qanat', scale: 1, yaw: -.20, radius: .76, fallback: 'qanat' },
+  millPond: { file: 'mill-pond', scale: 1, yaw: -.18, radius: .77, fallback: 'millPond' },
+  waystation: { file: 'waystation', scale: 1, yaw: 0, radius: .81, fallback: 'waystation' },
   polder: { file: 'polder', scale: 1, yaw: .05, radius: .80, fallback: 'polder' },
   smelter: { file: 'smelter', scale: .93, yaw: -.12, radius: .64, fallback: 'manufactory' },
   stoneCircle: { file: 'stone-circle', scale: 1, yaw: .05, radius: .68, fallback: 'landmark' },

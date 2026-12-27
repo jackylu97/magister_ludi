@@ -1869,6 +1869,49 @@ export function outpostFlag(size: number): BufferGeometry {
   return weld(parts);
 }
 
+/** A millhouse behind an open wheel. The blades dip just below the pond surface. */
+export function millPond(size: number): BufferGeometry {
+  const parts: BufferGeometry[] = [
+    new CylinderGeometry(.49, .51, .065, 10).scale(1, 1, .87).translate(.105, .0325, .07),
+    slabAt(.44, .42, .42, -.214, .21, -.118),
+    slabAt(.107, .66, .101, -.102, .33, -.215),
+    new TorusGeometry(.204, .024, 4, 12).translate(.019, .26, .286),
+    new CylinderGeometry(.049, .049, .28, 8).rotateX(Math.PI / 2).translate(.019, .26, .183),
+  ];
+  for (const side of [-1, 1]) {
+    parts.push(slabAt(.327, .067, .523, -.214 + side * .128, .488, -.118, -side * .626));
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = Math.PI * i / 6;
+    parts.push(slabAt(.046, .079, .144, .019 + .219 * Math.cos(a), .26 + .219 * Math.sin(a), .232, a));
+    if (i % 4 === 0) parts.push(slabAt(.41, .03, .036, .019, .26, .272, a));
+  }
+  return weld(parts).scale(size, size, size);
+}
+
+/** An open stable and a pack horse on opposite sides of the road. */
+export function waystation(size: number): BufferGeometry {
+  const parts: BufferGeometry[] = [
+    slabAt(.88, .38, .055, -.045, .19, -.435),
+    slabAt(.038, .7, .038, .512, .35, -.102),
+    slabAt(.218, .127, .025, .409, .618, -.102),
+    slabAt(.29, .122, .118, -.174, .208, .306),
+    slabAt(.089, .195, .094, -.049, .291, .306, -.414),
+    slabAt(.137, .07, .081, .032, .359, .306, -.28),
+    slabAt(.31, .107, .135, .288, .0535, .32),
+  ];
+  for (const side of [-1, 1]) {
+    parts.push(new BoxGeometry(1.027, .058, .33).rotateX(side * .57)
+      .translate(-.045, .467, -.271 + side * .127));
+    for (const leg of [-1, 1]) {
+      parts.push(slabAt(.033, .208, .033, -.174 + side * .102, .104, .306 + leg * .046));
+    }
+  }
+  for (const x of [-.46, -.183, .094, .37]) parts.push(slabAt(.045, .429, .045, x, .2145, -.103));
+  return weld(parts).scale(size, size, size);
+}
+
+
 /** The citadel's gilt banner: the pole on the parade ground, and its pennant. */
 export function citadelBanner(size: number): BufferGeometry {
   const parts: BufferGeometry[] = [];

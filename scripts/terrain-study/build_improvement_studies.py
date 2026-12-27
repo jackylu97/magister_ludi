@@ -584,7 +584,7 @@ def source_scene():
             collection.objects.link(part)
             part.parent=root
         cols = 4 if '--charter-studies' in sys.argv else 3
-        rows = 2 if '--countryside-studies' in sys.argv else cols
+        rows = (len(MODELS) + cols - 1) // cols
         root.location=((index%cols-(cols-1)/2)*1.9,((rows-1)/2-index//cols)*1.85,0)
         root.empty_display_type='PLAIN_AXES'
         root.empty_display_size=.1

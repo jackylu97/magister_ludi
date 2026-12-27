@@ -1,6 +1,6 @@
-"""The twelve infantry pieces from the unit art catalogue, in court dress."""
+"""The infantry pieces from the unit art catalogue, in court dress."""
 from math import pi, sin, cos
-from carving import V,M,pose,shift,rot,about,pin,lathe,panel,fabric,sections,sweep
+from carving import V,M,paint,pose,shift,rot,about,pin,lathe,panel,fabric,sections,sweep
 import woven_figures as woven
 import tailored_figures as court
 from travellers_figures import warrior_dress, shawl, alternate_inks
@@ -309,5 +309,61 @@ def companyGuard():
     court.wallet(.172,-.116,.971,28,1.121)
 
 
+paint('ember','EE4B19')
+paint('flame','FF9B19')
+paint('heart','FFEA8D')
+views.update(naffatun=-12)
+ranks['charter']=['naffatun']
+
+def naffatun():
+    skin='ochre'
+    outfit('naffatun',skin,hem=.505,guard='pewter',boots=True,breeches=False,
+           left=(-.165,.042,-19),right=(.153,-.049,12),slope=.054)
+    cape('field',.42,.139,.352,'device')
+    cuirass('oiled bronze','gilt edge',stepped=True)
+    pauldrons('oiled bronze','old brass',2)
+    with pose(shift(0,-.014) @ scale(1,1.21,1)):
+        court.wrap('device','wool recess',1.36,1.484,.233,slope=-.031)
+    # A pointed cap rising through two turns of linen.
+    with pose(shift(0,-.023,0) @ rot('Z',-12)):
+        woven.blank_face(skin)
+        lathe('Conical helm',[(1.64,.156,.17),(1.766,.167,.184),(1.847,.124,.132),
+              (1.922,.045,.05),(1.936,.044,.044),(1.985,.012,.012)],
+              'pewter',12,['gunmetal','pewter','pewter','old brass','gilt edge'])
+        for z,a in [(1.708,12),(1.751,-13)]:
+            with pose(about((0,0,z),rot('Y',a))):
+                lathe('Turban fold',[(z-.056,.149,.166,0,-.012),(z-.022,.193,.206,0,-.012),
+                      (z+.025,.187,.202,0,-.012),(z+.052,.158,.163,0,-.012)],
+                      'milk',13,['oat','parchment','milk'])
+        pin('Brooch',(0,-.16,1.737),(0,-.222,1.737),.041,'bright brass',8,.033)
+
+    q=hand(1,(.293,-.019,1.125),(.319,-.294,1.027),'field','cordovan',bracer='cordovan')
+    roundel(q,.294,28,colour='field',trim='device',design='petals')
+    # The throwing hand cups the foot of the jar. Keep the flame clear of the
+    # face from the steep board camera as well as from the front.
+    p=hand(-1,(-.43,.074,1.17),(-.547,-.128,1.386),'field','cordovan',
+           bracer='cordovan',grip=rot('Y',-16))
+    with pose(shift(*p) @ rot('Y',-7)):
+        lathe('Oil jar',[(.028,.079,.079),(.062,.121,.121),(.134,.169,.169),
+              (.216,.177,.177),(.25,.168,.168),(.303,.122,.122),(.329,.072,.072),
+              (.358,.063,.063),(.365,.086,.086),(.398,.086,.086),(.404,.058,.058)],
+              'clay',12,['espresso','cherry','clay','gold','clay','buff',
+                         'walnut','old brass','bright brass','soot'],caps=('cherry','soot'))
+        for side in (-1,1):
+            sweep('Jar handle',[((side*x,0,z),.018) for x,z in
+                  [(.067,.35),(.141,.347),(.17,.299),(.152,.247)]],'cherry',6)
+        pin('Pitch wick',(0,0,.4),(0,0,.475),.038,'soot')
+        # Three swept tongues form a single, windblown silhouette.
+        lathe('Outer flame',[(.422,.043,.045),(.507,.114,.096),(.595,.082,.066,-.016,0),
+              (.69,.047,.035,.027,.012),(.812,.003,.005,.007,.043)],
+              'ember',8,['ember','ember','flame','flame'])
+        lathe('Bright centre',[(.44,.026,.025,0,-.039),(.507,.068,.056,.008,-.06),
+              (.566,.049,.038,.018,-.065),(.673,.004,.006,-.019,-.054)],
+              'flame',7,['flame','heart','heart'])
+        lathe('Fork',[(.457,.034,.032,-.04,.01),(.54,.056,.048,-.082,.012),
+              (.66,.005,.006,-.123,.04)],'ember',7,['ember','flame'])
+
+
+
 # The two actual upgrade chains are together. Independent pieces on the second row.
-layout=[ranks['line']+ranks['late'][:2],ranks['variants']+ranks['late'][2:]]
+layout=[ranks['line']+ranks['late'][:2]+ranks['charter'],ranks['variants']+ranks['late'][2:]]

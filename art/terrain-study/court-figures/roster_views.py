@@ -30,6 +30,10 @@ def show(args,keys,root,proof,render,export,save,sculpt):
 
     if 'sheet' in args:
         render(proof/'sheet',*sheet(width=min(1890,300*len(sculpt.layout[0]))),3)
+    if 'export' in args and keys != list(sculpt.views):
+        # A single new piece can be delivered without rewriting the full studio scene.
+        for k in keys:export(k)
+        return
     if 'deliver' in args or 'export' in args or 'album' in args:
         assert list(sculpt.views)==keys
         assert sorted(keys)==sorted(k for group in sculpt.layout for k in group)

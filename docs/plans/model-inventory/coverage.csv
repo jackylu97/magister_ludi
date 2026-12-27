@@ -1,6 +1,6 @@
 Category,ID,Display name,Context or gate,Status,Normal model,Alternative path,Notes,Source
-Improvement,millPond,Mill Pond,small expansionist / theMillPonds,Placeholder,Polder dyke in river blue (polderDyke),Plain board / polderDyke,,src/render3d/board3d.ts
-Improvement,waystation,Waystation,small commerce / theWaystations,Placeholder,Outpost hut and flag in timber (outpostFlag),Plain board / outpostFlag,,src/render3d/board3d.ts
+Improvement,millPond,Mill Pond,small expansionist / theMillPonds,Dedicated GLB,art/terrain-study/charter-studies/mill-pond.glb,Plain board / millPond,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
+Improvement,waystation,Waystation,small commerce / theWaystations,Dedicated GLB,art/terrain-study/charter-studies/waystation.glb,Plain board / waystation,No dedicated procedural substitute while loading,src/render3d/approvedWorkCatalog.ts
 Improvement,forestGarden,Forest Garden,Tended / no card,No active unlock,Plantation trellises (trellisRows),Plain board / trellisRows,,src/render3d/board3d.ts
 Improvement,burnedCountry,Burned Country,Tended / no card,No active unlock,Farm furrows in dark timber (furrowRows),Plain board / furrowRows,,src/render3d/board3d.ts
 Improvement,floatingGardens,Floating Gardens,Old saves,Retired,Farm furrows (furrowRows),Plain board / furrowRows,,src/render3d/board3d.ts
@@ -78,6 +78,7 @@ Unit figure,greatPerson:merchant,Great Person,merchant,Family figure,court-1.bun
 Unit figure,greatPerson:general,Great Person,general,Family figure,court-1.bundle / greatPerson:general,Plain board / settler | missing court bundle / greatPerson:general | embarked / transport,"Height in bundle 1.05781, current recipe 1.08926",art/terrain-study/court-figures/court/greatPersonGeneral.glb
 Unit figure,phalanx,Spear Guard,tech / bronzePanoply,Dedicated figure,court-1.bundle / phalanx,Plain board / phalanx | missing court bundle / phalanx | embarked / transport,,art/terrain-study/court-figures/foot/phalanx.glb
 Unit figure,legionary,Heavy Swordsman,tech / ironWorking,Dedicated figure,court-1.bundle / legionary,Plain board / legionary | missing court bundle / legionary | embarked / transport,"Height in bundle 1.17409, current recipe 1.20547",art/terrain-study/court-figures/infantry/legionary.glb
+Unit figure,naffatun,Naffatun,tech / naphtha,Dedicated figure,court-1.bundle / naffatun,Plain board / melee | missing court bundle / naffatun | embarked / transport,Wrapped helmet and raised fire pot,art/terrain-study/court-figures/infantry/naffatun.glb
 Unit figure,horseArcher,Horse Archer,tech / theCataphract,Dedicated figure,court-1.bundle / horseArcher,Plain board / horseArcher | missing court bundle / horseArcher | embarked / transport,"Height in bundle 1.16669, current recipe 1.19840",art/terrain-study/court-figures/mounted/horseArcher.glb
 Unit figure,cataphract,Cataphract,leader / justinian,Dedicated figure,court-1.bundle / cataphract,Plain board / cataphract | missing court bundle / cataphract | embarked / transport,,art/terrain-study/court-figures/mounted/cataphract.glb
 Unit figure,spearWall,Phalanx,tech / ironWorking,Dedicated figure,court-1.bundle / spearWall,Plain board / spearWall | missing court bundle / spearWall | embarked / transport,,art/terrain-study/court-figures/foot/spearWall.glb

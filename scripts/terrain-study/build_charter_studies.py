@@ -1,8 +1,8 @@
-"""Alternate models for the 16 improvements unlocked by charters.
+"""Board models for improvements unlocked by charters.
 
 Run build_settlement_assets.py with -- --improvement-study --charter-studies.
 The parent recipe supplies Blender primitives, the approved palette and exports.
-No model built by this file goes into the live catalog.
+The approved work catalog selects the models used on the board.
 """
 from pathlib import Path
 from math import cos, sin, tau, pi
@@ -440,6 +440,141 @@ def revised_orchard():
         x=.053*i-.108
         leaf((x,-.365+.038*sin(i),.023),(.023,.023,.023),FLAG_LIGHT if i%2 else PEAR)
 
+
+def mill_pond():
+    # Cut a bright mill race into a broad, darker pool.
+    bank=[(-.37,-.45),(-.16,-.57),(.19,-.58),(.43,-.45),(.64,-.18),
+          (.64,.13),(.44,.41),(.19,.54),(-.19,.46),(-.37,.17)]
+    polygon_solid('Earth bank',bank,-.062,.044,DIRT)
+    for scale,z,m in [(.973,.062,MOSS),(.887,.071,WELL),(.804,.078,FRESH)]:
+        polygon_solid('Millpond',[(.12+(x-.12)*scale,y*scale) for x,y in bank],.035,z,m)
+    for x,y,w in [(.304,.19,.114),(.405,.153,.063),(.415,-.034,.149),
+                  (.245,-.31,.103),(.07,-.394,.082),(.305,-.22,.039)]:
+        course(x,y,.078,w,.017,.004,RIPPLE,0)
+    for x,y,h in [(.515,.256,.16),(.455,.318,.09),(.55,-.208,.11),(-.275,-.385,.106)]:
+        blades(x,y,.045,LEAF,h)
+    for i,(x,y) in enumerate([(.535,-.228),(.432,-.348),(.58,.098),(.345,.423),
+                              (-.24,-.364),(-.327,-.284),(.303,-.469)]):
+        rock_slab('Bank stone',x,y,.014,.095,.075,.087+.023*(i%3),SHADE if i%2 else FLINT,57+i)
+    # Timber frame with a white gable and open loft.
+    course(-.25,.168,-.057,.57,.503,.209,FLINT)
+    course(-.25,.168,.145,.503,.445,.33,CREAM)
+    for x in (-.491,-.263,-.007):
+        course(x,-.058,.148,.035,.036,.335,WOOD,0)
+    for y in (.158,.38):
+        course(.001,y,.15,.037,.037,.324,WOOD,0)
+    for z in (.15,.413):
+        course(-.25,.168,z,.527,.47,.035,WOOD,0)
+    course(-.374,-.071,.15,.123,.02,.217,DARK,0)
+    course(-.365,-.084,.151,.09,.02,.19,LARCH,0)
+    course(-.38,-.154,-.05,.203,.181,.18,SHADE)
+    course(-.38,-.242,-.04,.221,.094,.12,FLINT)
+    for y in (.065,.264):
+        course(.006,y,.234,.021,.086,.116,DARK,0)
+        course(.019,y,.218,.036,.115,.019,PINE,0)
+    roof(-.25,.17,.427,.518,.477,.214,EDGE)
+    course(-.25,-.075,.446,.103,.016,.104,DARK,0)
+    roof(-.25,.17,.458,.635,.574,.239,ROOF)
+    course(-.25,.17,.667,.065,.597,.048,RIDGE)
+    for x in (-.55,.05):
+        course(x,.17,.431,.04,.562,.035,RIDGE,0)
+    course(-.103,.307,.512,.104,.116,.205,CREAM)
+    course(-.103,.307,.706,.138,.15,.049,ROOF)
+    course(-.103,.307,.756,.075,.092,.005,DARK,0)
+    # Open spoked wheel, with two timber hoops bridged by the paddles.
+    cx,cy,cz=.007,-.192,.309
+    def radial(a,r,y):
+        return (cx+r*cos(a),y,cz+r*sin(a))
+    beam((cx,-.351,cz),(cx,.067,cz),.041,MANE,10)
+    beam((cx,-.367,cz),(cx,-.273,cz),.063,PINE,10)
+    beam((cx,-.378,cz),(cx,-.36,cz),.034,GOLD,8)
+    for i in range(12):
+        a=tau*i/12
+        for y in (-.272,-.115):
+            beam(radial(a,.219,y),radial(a+tau/12,.219,y),.023,WOOD,5)
+        if i%2==0:
+            beam(radial(a,0,-.27),radial(a,.219,-.27),.021,LARCH,5)
+        block(radial(a,.245,cy),(.033,.195,.082),PINE if i%3 else LARCH,0).rotation_euler.y=-a
+    for s in (-1,1):
+        beam((cx,-.33,cz),(cx+s*.122,-.33,.051),.022,WOOD,5)
+    for x,y,h in [(-.566,-.056,.368),(-.6,.085,.492),(.139,.443,.36)]:
+        cylinder((x,y,.078),.026,.215,WOOD,6)
+        tube([(x,y,.076),(x,y,h*.48),(x+.02,y,h)],[.056,.092,.009],CYPRESS,7)
+
+
+def pack_horse(x,y):
+    # A stocky, laden traveller at the rail.
+    def at(u,h,v=0):
+        return (x+u,y+v,h)
+    for s in (-1,1):
+        for v in (-1,1):
+            foot=.107*s+.025*v
+            tube([at(.099*s,.211,.04*v),at(.102*s,.118,.046*v),at(foot,.022,.048*v)],
+                 [.048,.023,.014],BROWN,6)
+            cylinder(at(foot,.008,.048*v),.022,.054,MANE,6)
+    leaf(at(0,.223),(.199,.104,.109),BROWN)
+    tube([at(.095,.228),at(.138,.316),at(.175,.398)],[.09,.066,.049],BROWN,8)
+    tube([at(.047,.293),at(.098,.374),at(.171,.415)],[.037,.033,.023],MANE,6)
+    tube([at(.146,.38),at(.196,.388),at(.272,.333)],[.039,.062,.036],BROWN,8)
+    beam(at(.249,.352),at(.281,.327),.039,MANE)
+    beam(at(.224,.36),at(.238,.353),.052,GOLD,8)
+    for s in (-1,1):
+        tube([at(.167,.415,.025*s),at(.161,.472,.046*s)],[.021,.004],BROWN,5)
+        leaf(at(.194,.397,.054*s),(.009,)*3,MANE)
+        block(at(-.021,.244,.089*s),(.125,.06,.107),HONEY,.014)
+        block(at(-.021,.244,.091*s),(.025,.065,.114),WOOD,0)
+    tube([at(-.136,.26),at(-.204,.201),at(-.23,.075)],[.027,.036,.013],MANE,6)
+    block(at(-.021,.291),(.159,.211,.057),FLAG,.013)
+    block(at(-.026,.327),(.115,.136,.048),WOOD,.01)
+
+
+def waystation():
+    # The stable and hitching rail flank the road, leaving the centre open.
+    course(-.046,.31,-.044,.956,.347,.117,FLINT)
+    course(-.046,.454,.061,.938,.053,.316,CREAM,0)
+    for x in (-.483,-.189,.102,.394):
+        course(x,.169,.069,.047,.054,.346,LARCH,0)
+        course(x,.169,.052,.079,.079,.078,SHADE)
+        for s in (-1,1):
+            beam((x,.167,.278),(x+s*.084,.167,.393),.017,WOOD,4)
+    for x in (-.34,-.044,.245):
+        course(x,.42,.068,.205,.021,.247,WOOD,0)
+        course(x,.411,.068,.165,.018,.22,DARK,0)
+        course(x,.179,.12,.271,.035,.091,PINE,0)
+        course(x,.175,.212,.279,.047,.026,WOOD,0)
+    course(-.045,.294,.36,1.012,.418,.047,WOOD)
+    mesh('Hipped roof',[(-.596,.049,.398),(.511,.049,.398),(.511,.548,.398),
+                        (-.596,.548,.398),(-.381,.301,.601),(.295,.301,.601)],
+         [(0,1,5,4),(1,2,5),(2,3,4,5),(3,0,4),(3,2,1,0)],TILE)
+    beam((-.416,.301,.601),(.334,.301,.601),.024,GOLD)
+    for x,t in [(-.596,-.381),(.511,.295)]:
+        for y in (.049,.548):
+            beam((x,y,.398),(t,.301,.601),.016,GLASS,5)
+    for x in (-.526,.148):
+        cylinder((x,.027,.148),.015,.39,MANE,6)
+    for i in range(7):
+        x=-.476+i*.096
+        m=EDGE if i%2 else BLOOM
+        block((x,.104,.36),(.096,.204,.017),m,0).rotation_euler.x=.415
+        course(x,.013,.27,.096,.018,.056,m,0)
+    # Roadside marker high enough to break the roof line at game zoom.
+    course(.521,.088,-.037,.122,.122,.154,SHADE)
+    pennant(.521,.088,.089,-.311,.151,.665,FLAG)
+    course(.521,.088,.101,.037,.036,.419,WOOD,0)
+    course(.521,.071,.422,.247,.033,.078,PINE)
+    beam((.479,.05,.464),(.432,.05,.46),.017,GOLD)
+    pack_horse(-.222,-.307)
+    for x in (.081,.492):
+        course(x,-.254,-.049,.037,.039,.31,WOOD,0)
+    beam((.057,-.254,.229),(.52,-.254,.229),.022,PINE)
+    tube([(.034,-.338,.34),(.059,-.32,.239),(.085,-.253,.228)],[.008]*3,MANE,5)
+    course(.284,-.381,-.04,.331,.163,.146,FLINT)
+    rim(.284,-.381,.094,.172,.091,.03,.045,CREAM)
+    course(.284,-.381,.106,.28,.128,.021,FRESH,0)
+    for x,y in [(.5,-.342),(-.483,-.17),(.43,-.498)]:
+        blades(x,y,0,MOSS,.105)
+
+
 MODELS = [
     ('town-keep', keep, 'hill'), ('outpost', outpost, 'hill'),
     ('physic-garden', physic_garden, 'grove'), ('qanat', qanat, 'dry'),
@@ -449,4 +584,5 @@ MODELS = [
     ('cliff-monastery', revised_monastery, 'hill'), ('fish-traps', revised_traps, 'water'),
     ('totem-pole', revised_totem, 'forest'), ('wild-orchard', revised_orchard, 'grove'),
     ('inuksuk', revised_inuksuk, 'tundra'), ('nazca-lines', revised_nazca, 'desert'),
+    ('mill-pond', mill_pond, 'river'), ('waystation', waystation, 'grove'),
 ]

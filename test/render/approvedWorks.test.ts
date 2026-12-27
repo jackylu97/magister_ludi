@@ -172,16 +172,18 @@ it('loads the approved exports on sight, fits them to the painted hex and remove
         expect(Math.atan2(matrix.elements[8], matrix.elements[10])).toBeCloseTo(Math.atan2(towards.x, towards.z));
       }
     }
-    const { col, row } = APPROVED_WORK_VIEWS.paradiseGarden;
-    const garden = state.map.tiles[tileIndex(map, col, row)]!;
-    garden.improvement = undefined;
-    garden.damagedImprovement = { id: 'paradiseGarden', pillagedOn: state.turn };
-    build();
-    expect(meshes('paradiseGarden')).toHaveLength(0);
-    expect(layer.entries.find(e => e.cell === tileIndex(map, col, row))?.damage).toBe('paradiseGarden');
-    garden.damagedImprovement = undefined; garden.improvement = 'paradiseGarden';
-    build();
-    expect(meshes('paradiseGarden')[0]?.geometry.name).toBe('paradiseGarden');
+    for (const id of ['paradiseGarden', 'millPond', 'waystation'] as const) {
+      const { col, row } = APPROVED_WORK_VIEWS[id];
+      const tile = state.map.tiles[tileIndex(map, col, row)]!;
+      tile.improvement = undefined;
+      tile.damagedImprovement = { id, pillagedOn: state.turn };
+      build();
+      expect(meshes(id)).toHaveLength(0);
+      expect(layer.entries.find(e => e.cell === tileIndex(map, col, row))?.damage).toBe(id);
+      tile.damagedImprovement = undefined; tile.improvement = id;
+      build();
+      expect(meshes(id)[0]?.geometry.name).toBe(id);
+    }
     expect(request).toHaveBeenCalledTimes(APPROVED_WORK_IDS.length + extra.length);
   } finally { layer.dispose(); box.dispose(); material.dispose(); }
 });

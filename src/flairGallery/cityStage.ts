@@ -809,9 +809,8 @@ export const PART_IDS = [
   'townKeep',
   'polder',
   'outpost',
-  // The mill pond (The Mill Ponds, the Expansionist build of 2026-12-18).
-  // Placeholder art: the polder's dykes in river blue.
   'millPond',
+  'waystation',
   // The Physic Garden (Scientific batch S4), opened by a charter technology.
   // Placeholder art: the pasture's fence ring, smaller and green.
   'physicGarden',
@@ -846,7 +845,8 @@ export const PART_CAPTIONS: Record<(typeof PART_IDS)[number], string> = {
     'the Keep: a square tower with a merlon on each corner, in a walled yard open on one side. Placeholder art',
   polder: 'the polder: a ring of low dykes on the water, with a drained field inside. Placeholder art',
   outpost: 'the outpost: a hut under a pointed roof, and a flag on a tall pole beside it. Placeholder art',
-  millPond: 'the mill pond: the polder’s ring of low dykes in river blue, as a bank that holds back water. Placeholder art',
+  millPond: 'a pitched millhouse with an open paddle wheel on the pond',
+  waystation: 'a stable with a roadside pennant, a horse and a trough',
   physicGarden:
     'the Physic Garden: the pasture’s fence ring, smaller and in green, as a hedged garden. Placeholder art',
   qanat: 'the Qanat: the mine’s shaft head in grey stone, as the mouth of a well. Placeholder art',
