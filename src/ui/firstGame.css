@@ -64,14 +64,15 @@
 #statecraft-overlay .guide-hand:not(.is-held) .order-face { outline:2px solid #ffdc80; outline-offset:3px; }
 /* A small ink pointer means "look here". Gold outlines only mark actions. */
 .guide-callout[data-point]::after {
+  --guide-offset:calc(clamp(14px, var(--guide-pointer, 50%), 100% - 14px) - 8px);
   content:""; position:absolute; width:12px; height:12px; pointer-events:none;
   background:#1a3966; border:2px solid #fff7db; transform:rotate(45deg);
   box-shadow:0 1px 4px #101a354d;
 }
-.guide-callout[data-point=left]::after { left:-17px; top:calc(50% - 8px); }
-.guide-callout[data-point=right]::after { right:-17px; top:calc(50% - 8px); }
-.guide-callout[data-point=down]::after { bottom:-17px; left:calc(50% - 8px); }
-.guide-callout[data-point=up]::after { top:-17px; left:calc(50% - 8px); }
+.guide-callout[data-point=left]::after { left:-17px; top:var(--guide-offset); }
+.guide-callout[data-point=right]::after { right:-17px; top:var(--guide-offset); }
+.guide-callout[data-point=down]::after { bottom:-17px; left:var(--guide-offset); }
+.guide-callout[data-point=up]::after { top:-17px; left:var(--guide-offset); }
 #tech-overlay #tech-chart .tech-node.guided-choice,
 #city-panel .city-buildable.guided-choice {
   outline:2px solid #ffdc74; outline-offset:1px; box-shadow:0 0 0 4px #173869;

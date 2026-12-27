@@ -1,20 +1,28 @@
+import { projectionCity } from './workRace';
 /** Board lessons have no commands of their own. Read resolved public events,
  * or the local seat's own figures, before linking to the full rule. */
 import type { Command, CommandResult } from '../sim/commands';
-import { cityById, unitById, type GameState, type Unit } from '../sim/state';
+import { citiesOf, cityById, foundedReligion, hasEndedTurn, isBarbarian, realPlayers, unitById, type GameState, type Unit } from '../sim/state';
 import { deckUpgradeOf, deckUpgradePrice, nextTierOf, reformError } from '../sim/statecraft';
 import { governmentsAtTier } from '../sim/statecraftData';
 import { BAND_NUMERAL } from './deckBadges';
-import { draftGlance } from './empireDrawer';
+import { draftGlance, routesDoorGate } from './empireDrawer';
 import { getTileAt } from '../sim/map';
-import { isVisibleTo } from '../sim/visibility';
+import { availableRites, isApostle, isProphet, missionaryProblem, plantHolySiteError, riteCostFor, riteError, riteTurnsFor } from '../sim/religion';
+import { riteDef } from '../sim/religionData';
+import { openMissionError } from '../sim/missionErrands';
+import { anyRouteSlotOpen, idleTraders, routeModesAvailable } from '../sim/trade';
+import { purchaseError } from '../sim/purchase';
+import { proposePactError } from '../sim/pactVerbs';
+import { buildError } from '../sim/tech';
+import { isVisibleTo, townKnownTo } from '../sim/visibility';
 import { chargesLeft } from '../sim/improvements';
 import { improvementDef } from '../sim/improvementData';
 import { authorityOf, happinessOf } from '../sim/meters';
-import { explainEnvoys } from '../sim/independents';
-import { allianceTurn, ALLIANCE_NAME, pactBetween } from '../sim/pacts';
-import { greatWorkProgress, greatWorkYield } from '../sim/greatWork';
-import { GREAT_WORK } from '../sim/greatWorkData';
+import { courtOf, explainEnvoys, townPeaceTurn } from '../sim/independents';
+import { ALLIANCE_TYPES, ALLIANCE_NAME, pactBetween } from '../sim/pacts';
+import { greatWorkProgress, greatWorkYield, greatWorkProjectError, projectionError, greatWorkBoonError } from '../sim/greatWork';
+import { GREAT_WORK, WORK_BOON_IDS, WORK_BOONS } from '../sim/greatWorkData';
 import { milestoneOffer } from '../sim/wagerMilestones';
 import { wagerMetricText, type WagerMetric } from '../sim/wagerMilestoneData';
 
@@ -36,6 +44,91 @@ export function lesson(id: string, text: string, observe: string, entry: string)
   return {id, text, observe, entry, encounter:true};
 }
 
+// A door can open well before there is anything useful behind it. Check the
+// same targets and prices the commands use. These are live, never queued.
+export const encounterIds = ['towns','enemy','allianceReady','trade','religion','work'] as const;
+export type EncounterId = typeof encounterIds[number];
+
+export function boardEncounter(state: GameState, seat: number, id: EncounterId) {
+  const player = state.players[seat];
+  if (!player || player.eliminated || state.winnerId !== null || hasEndedTurn(state, seat)) return null;
+  const cue = (text: string, target: string) => ({id, text, target, encounter:true});
+  switch (id) {
+    case 'towns': {
+      const town = state.independents?.find(t =>
+        player.metSeats.includes(t.seat) && cityById(state,t.cityId)?.ownerId===t.seat &&
+        courtOf(t,seat)?.quest && townPeaceTurn(state,t,seat)===null);
+      return town ? cue('Open Independent towns in Diplomacy to see your new quest and compare envoys.', diplomacy) : null;
+    }
+    case 'enemy': {
+      const rivals = realPlayers(state).filter(p => p.id!==seat && !p.eliminated && player.metSeats.includes(p.id));
+      if (!rivals.length) return null;
+      const canAsk = rivals.some(p => proposePactError(state,seat,p.id,'friendship')===null);
+      return cue('Open Relations in Diplomacy to see how the leaders you’ve met are connected.' +
+        (canAsk ? ' You can propose friendship under Trade.' : ''), diplomacy);
+    }
+    case 'allianceReady': {
+      const ready = realPlayers(state).some(p => {
+        if (p.id===seat || p.eliminated || !player.metSeats.includes(p.id)) return false;
+        const pact = pactBetween(state,seat,p.id);
+        return pact && !pact.alliance && ALLIANCE_TYPES.some(kind => proposePactError(state,seat,p.id,kind)===null);
+      });
+      return ready ? cue('You can propose an alliance. In Diplomacy, open Trade with a friend and choose View alliances.',diplomacy) : null;
+    }
+    case 'trade': {
+      if (routesDoorGate(state, seat) || !anyRouteSlotOpen(state,seat)) return null;
+      const idle = idleTraders(state,seat).length > 0;
+      for (const from of citiesOf(state,seat)) {
+        if (!idle && purchaseError(state,seat,from.id,{kind:'route'},'gold')) continue;
+        for (const to of state.cities) {
+          if (to.id===from.id || isBarbarian(state,to.ownerId)) continue;
+          if (to.ownerId!==seat && (!player.metSeats.includes(to.ownerId) || !townKnownTo(state,seat,to))) continue;
+          const modes = routeModesAvailable(state,seat,from.id,to.id);
+          if (!modes.length) continue;
+          const action = idle ? 'Send your idle caravan for free.' : 'Compare the hire price with income per turn.';
+          return cue(`Open Routes. ${action} ${modes.includes('land')?'Land routes also build roads.':'Sea routes don’t build roads.'}`, '#quick-routes');
+        }
+      }
+      return null;
+    }
+    case 'religion': {
+      const rites = availableRites(state,seat);
+      if (!rites.length) return null;
+      for (const city of citiesOf(state,seat)) {
+        // The first lesson should never require replacing a rite already in effect.
+        const rite = rites.find(r => riteError(state,seat,city.id,r)===null);
+        if (!rite) continue;
+        const turns = riteTurnsFor(state,seat,rite,city);
+        const effect = turns===null ? 'It takes effect at once.' : `It lasts ${turns} ${turns===1?'turn':'turns'}.`;
+        return cue(`Open Faith to perform ${riteDef(rite).name} in ${city.name} for ${riteCostFor(state,seat,city)} faith. ${effect}`, faith);
+      }
+      return null;
+    }
+    case 'work': {
+      if (greatWorkProjectError(state,seat) || greatWorkProgress(state,seat).pendingBoons) return null;
+      const cities = citiesOf(state,seat);
+      if (cities.some(c => greatWorkYield(c.queue[0]))) return null;
+      return cities.some(c => buildError(state,seat,'project','greatWork',c)===null)
+        ? cue('Open the Abacus and choose The Great Work. Under Funding, select a yield for one town. Building there will pause.',abacus)
+        : null;
+    }
+  }
+}
+
+export function ministryLesson(state: GameState, seat: number, unit: Unit): Lesson | null {
+  if (unit.ownerId!==seat || (!isProphet(unit) && !isApostle(unit)) || unit.missionTo!==undefined || hasEndedTurn(state,seat)) return null;
+  if (!foundedReligion(state,seat)) {
+    if (!isProphet(unit) || plantHolySiteError(state,seat,unit.id)) return null;
+    return lesson('prophet','You can found a religion here. Its holy site spreads your faith to nearby cities.',
+      '#unit-panel .unit-actions','concept:foundingReligion');
+  }
+  if (missionaryProblem(state,seat,unit.id)) return null;
+  if (!state.cities.some(c => openMissionError(state,seat,unit.id,c.id)===null)) return null;
+  return lesson('missionUnit','Choose Open a mission to send this unit to a town. Once open, the mission spreads your religion there every turn.',
+    '#unit-panel .unit-actions','concept:mission');
+}
+
+
 export function expansionLesson(state: GameState, seat: number, unit: Unit): Lesson | null {
   if (unit.ownerId !== seat || unit.type !== 'settler' || !state.cities.some(c => c.ownerId === seat)) return null;
   const site = getTileAt(state.map,unit.col,unit.row);
@@ -47,13 +140,11 @@ export function expansionLesson(state: GameState, seat: number, unit: Unit): Les
     '#hud-meters','concept:meters');
 }
 
-export function workerLesson(unit: Unit, available: boolean, blocked: boolean): Lesson {
+export function workerLesson(unit: Unit, hasBuild: boolean): Lesson | null {
   const n = chargesLeft(unit);
-  const tip = available ? 'Hover an improvement to compare yields before you spend a charge.'
-    : blocked ? 'Hover a dimmed improvement to see what’s missing.' : 'Move to a tile your city owns to see what you can build.';
-  return lesson('worker',`${n} ${n===1?'charge':'charges'} left. ${tip}`,
-    available ? '#unit-panel [data-improvement]:enabled' : blocked ? '#unit-panel [data-improvement]:disabled' : '#unit-panel .unit-actions',
-    'unit:worker');
+  if (unit.type!=='worker' || !hasBuild || !n) return null;
+  return lesson('worker',`${n} ${n===1?'charge':'charges'} left. Hover an improvement to compare yields before you spend a charge.`,
+    '#unit-panel [data-improvement]:enabled','unit:worker');
 }
 
 export function wagerLesson(state: GameState, seat: number): Lesson | null {
@@ -110,18 +201,21 @@ export function projectionLesson(state: GameState, seat: number, owner: number):
   if (!city || city.ownerId !== owner) return null;
   if (owner===seat) return lesson('projection',
     `Defend ${city.name} until turn ${projection.endsTurn} to win. Projection ends your friendships. Losing the city stops the countdown.`,abacus,'concept:projection');
-  const name = isVisibleTo(state,seat,city.col,city.row) ? city.name : 'the defended city';
+  const name = projectionCity(state,seat,owner,projection) ?? 'the defended city';
   return lesson('rivalProjection',`A rival can win on turn ${projection.endsTurn}. Capture ${name} before then to stop Projection.`,
     abacus,'concept:projection');
 }
 
 export function workLesson(state: GameState, seat: number): Lesson | null {
   const progress = greatWorkProgress(state,seat);
-  if (!progress.open || progress.projection) return null;
-  if (progress.pendingBoons) return lesson('stageBoon',
-    'Stage complete. Open Boons in the Great Work to choose your reward. You can choose the same element again.',abacus,work);
-  if (progress.points>=progress.totalPoints) return lesson('readyProjection',
-    `Choose a city you can defend for ${GREAT_WORK.projectionTurns} turns. Starting Projection ends every friendship and alliance.`,
+  if (!progress.open || progress.projection || hasEndedTurn(state,seat)) return null;
+  if (progress.pendingBoons) {
+    if (!WORK_BOON_IDS.some(id => greatWorkBoonError(state,seat,WORK_BOONS[id].element)===null)) return null;
+    return lesson('stageBoon',
+      'Stage complete. Open The Great Work on the Abacus and choose a reward under Boons.',abacus,work);
+  }
+  if (progress.points>=progress.totalPoints && citiesOf(state,seat).some(c => projectionError(state,seat,c.id)===null)) return lesson('readyProjection',
+    `In The Great Work, start Projection in a city you can defend for ${GREAT_WORK.projectionTurns} turns. This ends your friendships and alliances.`,
     abacus,'concept:projection');
   return null;
 }
@@ -134,7 +228,7 @@ export function actionLessons(state: GameState, seat: number, command: Command, 
   const push = (id:string, text:string, anchor:string, entry:string) => tips.push(lesson(id,text,anchor,entry));
   for (const event of result.greatWorkEvents ?? []) {
     if (event.kind==='projectionBroken' && event.playerId===seat)
-      push('projectionLost','The countdown stopped when the city fell. Your stages are safe. Choose another city to start again.',abacus,'concept:projection');
+      push('projectionLost','The city fell, stopping Projection. You keep your completed stages.',abacus,'concept:projection');
   }
   if (local) {
     switch (command.type) {
@@ -156,7 +250,7 @@ export function actionLessons(state: GameState, seat: number, command: Command, 
         push('mission','The unit travels to its destination. Once it arrives, the mission spreads your religion there every turn.',faith,'concept:mission');
         break;
       case 'proposePact':
-        push('proposedPact','Your proposal still needs an answer. Check its terms under Trade. Relations shows agreements in force.',diplomacy,'concept:friendship');
+        if (!result.pactAgreed) push('proposedPact','Your proposal still needs an answer. Check its terms under Trade. Relations shows agreements in force.',diplomacy,'concept:friendship');
         break;
       case 'setCityProduction': {
         const yieldId = greatWorkYield(command.queue[0]);
@@ -181,7 +275,7 @@ export function actionLessons(state: GameState, seat: number, command: Command, 
   if (pact && involves(pact)) {
     const active = pactBetween(state,pact.a,pact.b);
     if (active && pact.ask==='friendship') push('friends',
-      `Friends can cross borders and can’t attack each other. From turn ${allianceTurn(active)}, check View alliances under Trade.`,diplomacy,'concept:friendship');
+      'Friends can cross borders and can’t attack each other. See your friendship in Relations.',diplomacy,'concept:friendship');
     else if (active && pact.ask!=='friendship') push('alliance',
       `Your ${ALLIANCE_NAME[pact.ask]} is active. Check its benefits under Manage alliance. It renews with your friendship unless either side gives notice.`,diplomacy,'concept:friendship');
   }
@@ -192,7 +286,7 @@ export function actionLessons(state: GameState, seat: number, command: Command, 
     push('expired','A friendship ended. Its open borders and any alliance ended with it. Check Relations for current ties.',diplomacy,'concept:friendship');
   const war = result.warDeclared;
   if (war && (war.byId===seat || war.onId===seat))
-    push('war','War has begun. Check Relations for allies and enemies. Choose the other leader in Trade to propose peace.',diplomacy,'concept:diplomacy');
+    push('war','War has begun. Check Relations to see who is fighting and who is allied.',diplomacy,'concept:diplomacy');
   const peace = result.peaces?.find(p=>involves(p.peace))?.peace;
   if (peace) push('peace',`Peace agreed. Neither side can declare war again before turn ${peace.truceUntilTurn}.`,diplomacy,'concept:diplomacy');
   const bead = result.beads?.find(a=>a.playerId===seat);

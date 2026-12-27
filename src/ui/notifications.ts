@@ -81,7 +81,8 @@ export type NotificationAction =
   | { kind: 'openTech'; tech: TechId }
   // The Caravans screen. Its one sender is the line that says a trading post
   // is established (`postEstablishedText`).
-  | { kind: 'openTrade' };
+  | { kind: 'openTrade' }
+  | { kind: 'openWorkRace' };
 
 /**
  * One thing that happened, as the player is told it.

@@ -184,6 +184,8 @@ describe('a notification action', () => {
         return 'open the great person offer';
       case 'openTech':
         return `open the star chart at ${action.tech}`;
+      case 'openWorkRace':
+        return 'open All courts';
       case 'openTrade':
         return 'open the Caravans screen';
       default: {

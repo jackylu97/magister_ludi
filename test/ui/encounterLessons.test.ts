@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createGame } from '../sim/newGameHelpers';
 import { dispatch } from '../../src/sim/game';
 import { tileIndex } from '../../src/sim/map';
-import { bumpRevision } from '../../src/sim/state';
+import { bumpRevision, createUnit } from '../../src/sim/state';
 import { deckUpgradePrice, draftCost, settleDraft } from '../../src/sim/statecraft';
 import { TECH_IDS, techDef } from '../../src/sim/techData';
 import { GREAT_WORK } from '../../src/sim/greatWorkData';
@@ -96,10 +96,10 @@ describe('lessons from the board',()=>{
   });
   it('tells the owner about an actual charge and stays silent for failed and rival commands',()=>{
     const {state}=game();
-    const unit=state.units.find(u=>u.ownerId===0)!;
+    const unit=createUnit(state,0,'worker',3,4);
     unit.chargesLeft=1;
-    expect(workerLesson(unit,false,true).text).toMatch(/1 charge left.*dimmed/);
-    expect(workerLesson(unit,true,true).text).toContain('yields');
+    expect(workerLesson(unit,false)).toBeNull();
+    expect(workerLesson(unit,true)?.text).toMatch(/1 charge left.*yields/);
     const command={type:'buildImprovement',unitId:unit.id,playerId:0,improvement:'farm'} as const;
     expect(actionLessons(state,0,command,{ok:false,error:'blocked'})).toEqual([]);
     expect(actionLessons(state,1,command,{ok:true})).toEqual([]);

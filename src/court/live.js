@@ -157,7 +157,7 @@ export async function mountCourt(options) {
     }
     previousStep = step();
   }).observe(landing, { attributes: true, attributeFilter: ['data-step'] });
-  installRooms(register, context);
+  const rooms = installRooms(register, context);
   landing.append($('#landing-error'));
   landing.classList.add('painted');
   addEventListener('resize', resize);
@@ -167,4 +167,5 @@ export async function mountCourt(options) {
   document.fonts.addEventListener('loadingdone', draw);
   reduce.addEventListener('change', draw);
   sync();
+  return rooms;
 }

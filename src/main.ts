@@ -94,7 +94,7 @@ import {
 } from './ui/tileReadout';
 import { type Advice, adviceForWork, mountAdvicePanel, mountLensLegend } from './ui/advicePanel';
 import { explainDiscoveryOffer } from './sim/discoveries';
-import { unitsOnTile } from './sim/units';
+import { unitAwaitsOrders, unitsOnTile } from './sim/units';
 import {
   type LoadResult,
   AUTOSAVE_SLOT,
@@ -145,6 +145,7 @@ import {
 } from './ui/worldStep';
 import { type AbacusRow, type AbacusScreen, createAbacusScreen } from './ui/abacusScreen';
 import { defaultWagerSetup } from './sim/wagerMilestoneData';
+import { createWorkBulletin } from './ui/workBulletin';
 import { renderGreatWorkPanel } from './ui/greatWorkPanel';
 import { isGoldenBead } from './ui/beadMarks';
 import { type VictoryScreen, createVictoryScreen, wonByOpus } from './ui/victoryScreen';
@@ -1979,10 +1980,11 @@ const landing: LandingFlow = createLandingFlow({
 
 // Keep the standard landing available if the painted renderer cannot start.
 let courtChart: typeof import('./court/live').createChart | undefined;
+let openCourtRace: (() => void) | undefined;
 let liveCourt: import('./court/live').CourtGame | undefined;
 void import('./court/live')
   .then(async ({ mountCourt, createChart }) => {
-    await mountCourt({
+    const rooms = await mountCourt({
       guidance: tutorial,
       storage: saveStorage,
       game: () => liveCourt,
@@ -1996,6 +1998,7 @@ void import('./court/live')
         void beginGame();
       },
     });
+    openCourtRace = rooms.openWorkRace;
     courtChart = createChart;
   })
   .catch((error) => console.error('Court renderer unavailable', error))
@@ -3042,7 +3045,11 @@ async function boot(initial: Game | null): Promise<void> {
       // `setLocalPlayer` calls back into `updatePanel`, which rebuilds these
       // chips — including this one, mid-click. That is safe: the event has
       // already been delivered.
-      chip.addEventListener('click', () => controls.setLocalPlayer(player.id));
+      chip.addEventListener('click', () => {
+        if (player.id === controls.localPlayerId()) return;
+        controls.setLocalPlayer(player.id);
+        workBulletin.handover();
+      });
       seatsEl.append(chip);
     }
   }
@@ -4649,6 +4656,10 @@ async function boot(initial: Game | null): Promise<void> {
       }
       // What the player's own order paid plays at once. What the end of the
       // turn paid waits for the hand-over (`onTurnHandedOver`).
+      if (workBulletin.pending && (game.state.winnerId !== null ||
+          result.greatWorkEvents?.some(event => event.kind === 'projectionBroken'))) {
+        workBulletin.checkCountdowns();
+      }
       tutorial.resolved(command,result);
       if (command.playerId === controls.localPlayerId() && command.type !== 'endTurn') payoutNews?.afterOrder();
       if (game.state.players[command.playerId]?.isHuman) {
@@ -4856,6 +4867,7 @@ async function boot(initial: Game | null): Promise<void> {
       ledger?.refresh();
     },
     onTurnHandedOver: (_turn, research) => {
+      workBulletin.handover();
       scheduleBotPreparation('turn');
       // After the turn card has left, so the cards do not stand over it.
       const payout = payoutNews?.afterHandOver(TURN_CARD_MS);
@@ -4875,6 +4887,7 @@ async function boot(initial: Game | null): Promise<void> {
       return payout;
     },
     onSeatAdvanced: (playerId) => {
+      workBulletin.handover();
       const player = game.state.players[playerId];
       if (player) splash.announceSeat(seatName(game.state, playerId));
     },
@@ -4940,7 +4953,12 @@ async function boot(initial: Game | null): Promise<void> {
       case 'openTech':
         techTree?.openAt(action.tech);
         return;
-      // The trading post toast's door: the Caravans screen.
+      case 'openWorkRace':
+        workBulletin.clear();
+        abacus?.open();
+        if (openCourtRace) openCourtRace();
+        else abacus?.showWork();
+        return;
       case 'openTrade':
         trade?.open();
         return;
@@ -4988,6 +5006,19 @@ async function boot(initial: Game | null): Promise<void> {
     });
     gameDisposers.push(() => payoutDemo.dispose());
   }
+  const workBulletin = createWorkBulletin({
+    host: requireElement('work-bulletin'),
+    state: () => game.state,
+    seat: () => controls.localPlayerId(),
+    blocked: () => isInputBlocked() || controls.handOverPending() || !cityPanelEl.hidden,
+    record(seat, entry) {
+      notificationLog.push(seat, entry);
+      notifications?.refresh();
+    },
+    review: () => runAction({ kind: 'openWorkRace' }),
+    onProjection: () => tutorial.rivalProjectionAnnounced(),
+  });
+  gameDisposers.push(workBulletin.clear);
   notifications = createNotificationsPanel({
     signal,
     panel: logPopoverEl,
@@ -6194,9 +6225,10 @@ async function boot(initial: Game | null): Promise<void> {
    */
   tutorialBoard = () => {
     const unit = controls.selectedUnit();
-    return {state:game.state,seat:controls.localPlayerId(),selected:unit?.type ?? null,unit};
+    return {history:game,state:game.state,seat:controls.localPlayerId(),selected:unit?.type ?? null,unit};
   };
   tutorialWaits = () =>
+    workBulletin.pending ||
     endTurnWorking ||
     controls.handOverPending() ||
     pendingBeadNews.length > 0 ||
@@ -6226,17 +6258,11 @@ async function boot(initial: Game | null): Promise<void> {
     if (project === undefined) return null;
     const seat = controls.localPlayerId();
     const mine = game.state.units.filter((unit) => unit.ownerId === seat);
-    // Two names, because the guide asks about two different pieces. `settler` is
-    // literal; `mover` is "the other one" — the scout by preference, and
-    // otherwise anything of this seat's that is not the founder, which is what
-    // the step means by *your starting unit* both before the capital is founded
-    // and after the settler has become one.
-    const piece =
-      what === 'mover'
-        ? (mine.find((unit) => unit.type === 'scout') ??
-          mine.find((unit) => unit.type !== 'settler') ??
-          mine[0])
-        : mine.find((unit) => unit.type === what);
+    // Only ring a unit that can take the movement order the guide suggests.
+    const piece = what === 'mover'
+      ? mine.find(unit => unit.type==='scout' && unitAwaitsOrders(unit)) ??
+        mine.find(unit => unit.type!=='settler' && unitAwaitsOrders(unit))
+      : mine.find(unit => unit.type===what);
     if (piece === undefined) return null;
     const garrison = document.querySelector<HTMLElement>(`.city-banner-piece[data-piece="${piece.id}"]`);
     if (garrison?.getClientRects().length) return garrison.getBoundingClientRect();
@@ -6546,6 +6572,7 @@ async function boot(initial: Game | null): Promise<void> {
     // happens on the next open, if there ever is one.
     abacus?.refresh();
     game = replacement;
+    workBulletin.reset();
     // The turn guard is about *this* game's turns. A resumed game is very often
     // at a turn number the last one also reached, and without this its first
     // autosave would be swallowed as a duplicate.
@@ -6878,6 +6905,7 @@ async function boot(initial: Game | null): Promise<void> {
   scheduleBotPreparation('turn');
   // Restart and load keep these controls and cancel work for the previous game.
   suspendGame = () => {
+    workBulletin.clear();
     warDispatch?.clear();
     cancelPendingEndTurn();
     splash.clear();

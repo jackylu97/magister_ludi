@@ -401,7 +401,15 @@ export function installRooms(register, ctx) {
     abacus.inert = false;
     if (!abacus.hidden) abacus.querySelector('.ab-work-band')?.focus();
   }
-  register('work', mount, () => greatWork(work, { ...ctx, close }));
+  let view;
+  register('work', mount, () => (view = greatWork(work, { ...ctx, close })));
+  function openWork(courts = false) {
+    abacus.inert = true;
+    mount.hidden = work.hidden = false;
+    ctx.sync();
+    if (courts) view.showCourts();
+    work.querySelector(courts ? '[data-focus="courts"]' : 'button')?.focus();
+  }
   const describeWork = () => {
     const entry = abacus.querySelector('.ab-work-band');
     if (!entry) return;
@@ -427,10 +435,7 @@ export function installRooms(register, ctx) {
       if (!e.target.closest('.ab-work-band')) return;
       e.preventDefault();
       e.stopPropagation();
-      abacus.inert = true;
-      mount.hidden = work.hidden = false;
-      ctx.sync();
-      work.querySelector('button').focus();
+      openWork();
     },
     true,
   );
@@ -468,4 +473,5 @@ export function installRooms(register, ctx) {
       for (const el of change.addedNodes) if (el.classList?.contains('war-dispatch-overlay')) mountWar(el);
   }).observe(document.body, { childList: true });
   if ($('.war-dispatch-overlay')) mountWar($('.war-dispatch-overlay'));
+  return { openWorkRace: () => openWork(true) };
 }

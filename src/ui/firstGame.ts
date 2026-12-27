@@ -1,23 +1,25 @@
 /** Guidance reads the local player's board after an accepted action. It does
  * not select a unit, move the camera, or submit commands. */
-import { describeCard, offerSize, stripRefs } from '../sim/statecraft';
+import { describeCard, offerSize, slotOrderError, stripRefs } from '../sim/statecraft';
+import type { Game } from '../sim/game';
+import { logDigest } from './saveCheckpoints';
 import type { Command, CommandResult } from '../sim/commands';
 import {
-  actionLessons, activationText, campVisible, expansionLesson, lesson, orderAdvice, projectionLesson,
+  actionLessons, activationText, boardEncounter, campVisible, encounterIds, expansionLesson, lesson, ministryLesson, orderAdvice, projectionLesson,
   townChanges, townFacts, upgradeReceipt, wagerLesson, workerLesson, workLesson, type Lesson,
 } from './encounterLessons';
 import { currentWagerAge } from '../sim/wagerMilestoneData';
-import { realPlayers, foundedReligion, type GameState, type Unit } from '../sim/state';
-import { isBoon, isCharter, orderDef, type OrderId } from '../sim/statecraftData';
+import { realPlayers, hasEndedTurn, type GameState, type Unit } from '../sim/state';
+import { isBoon, isCharter, isOrderId, orderDef, type OrderId } from '../sim/statecraftData';
 import { END_TURN_LABELS } from './endTurnList';
-import { availableRites } from '../sim/religion';
-import { draftGlance, routesDoorGate } from './empireDrawer';
-import { greatWorkOpen } from '../sim/greatWorkGate';
-import { createGuideStore, markCompleted, markSeen, withPreferences, resetLessons, type GuideStorage } from './guideStorage';
+import { unitAwaitsOrders } from '../sim/units';
+import { draftGlance } from './empireDrawer';
+import { authorityOf, happinessOf } from '../sim/meters';
+import { bookmarkPlacement, setRunWalkthrough, createGuideStore, markCompleted, markSeen, withPreferences, resetLessons, type GuideStorage } from './guideStorage';
 import { answerGuideQuestion, type GuideMode } from './guideModel';
 import { placeCard, type Rect, type TutorialSignal } from './tutorial';
 
-interface Board { state: GameState; seat: number; selected: string | null; unit?: Unit | null }
+interface Board { history?: Pick<Game, 'config' | 'log'>; state: GameState; seat: number; selected: string | null; unit?: Unit | null }
 interface Options {
   storage: GuideStorage | null;
   boardAnchor(name: string): Rect | null;
@@ -27,7 +29,7 @@ interface Options {
 }
 
 export const references: Record<string,string> = {
-  worker: 'unit:worker', trade: 'concept:trade', diplomacy: 'concept:diplomacy', towns: 'town:about',
+  allianceReady: 'concept:friendship', worker: 'unit:worker', trade: 'concept:trade', diplomacy: 'concept:diplomacy', towns: 'town:about',
   religion: 'concept:religion', combat: 'concept:combat', enemy: 'concept:diplomacy', beads: 'wager:about',
   work: 'project:greatWork', projection: 'concept:projection', starving: 'concept:cities',
   overreach: 'concept:meters', unhappy: 'concept:meters', chooseResearch: 'concept:technology',
@@ -111,28 +113,15 @@ export function cardLesson(id: OrderId): Cue {
   return {id:'seat', text:`Open Statecraft to play ${name}.`, entry:'concept:playingOrder'};
 }
 
-const encounters = [
-  {id:'towns', text:'You found an independent town. Check its quest and compare envoys in Diplomacy.', target:'#quick-diplomacy'},
-  {id:'enemy', text:'Open Relations in Diplomacy. Choose a leader to follow their ties. Propose friendship under Trade.', target:'#quick-diplomacy'},
-  {id:'trade', text:'Compare the hire price with income per turn. Land routes build roads. Sea routes don’t.', target:'#quick-routes'},
-  {id:'religion', text:'Open Faith to see what a rite costs and how long it lasts. Rites are temporary. Beliefs last.', target:'#quick-faith'},
-  {id:'work', text:'The Great Work is open. On the Abacus, choose a city and a yield to contribute. Building there will pause.',target:'.topbar-bank.is-beads'},
-];
-
-function discovered(state: GameState, seat: number, id: string) {
-  switch (id) {
-    case 'towns': return state.independents?.some(town => state.players[seat].metSeats.includes(town.seat)) ?? false;
-    case 'enemy': return realPlayers(state).some(p => p.id !== seat && state.players[seat].metSeats.includes(p.id));
-    case 'trade': return routesDoorGate(state, seat) === null;
-    case 'religion': return availableRites(state, seat).length > 0;
-    case 'work': return greatWorkOpen(state);
-    default: return false;
-  }
+export function canTeachSeating(state: GameState, seat: number, card: OrderId): boolean {
+  const sc = state.players[seat].statecraft;
+  return !sc.pendingGovernment && !sc.pendingDoctrine &&
+    sc.slots.some((slot,index) => !slot && slotOrderError(state,seat,card,index)===null);
 }
 
 const messages: Record<string,[string,string,string]> = {
-  happinessDeficit:['unhappy','Low Happiness slows growth. Improve a luxury or choose an Order that gives Happiness.', '#hud-meters'],
-  authorityOverrun:['overreach','Low Authority stops border growth. Look for an Order that adds Authority before settling again.', '#hud-meters'],
+  happinessDeficit:['unhappy','Low Happiness slows growth. Check the meter to see what’s costing you Happiness.', '#hud-meters'],
+  authorityOverrun:['overreach','Low Authority stops border growth. Check the meter to see where your Authority goes.', '#hud-meters'],
   starved:['starving','A city lost population. Check its food and worked tiles.', '#hud-meters'],
 };
 
@@ -164,6 +153,8 @@ export function createFirstGameGuide(o: Options) {
   const book = panel.querySelector<HTMLButtonElement>('.guide-book')!;
   let active = false, opening = false, skipped = false, moved = false, startingTurn = 0;
   let firstCard: OrderId | null = null;
+  let placementKey: string | null = null;
+  let session = 0;
   let moment: Cue | null = null;
   let current: Cue | null = null;
   const known = new Set<string>();
@@ -176,7 +167,6 @@ export function createFirstGameGuide(o: Options) {
   let payingFor: number | null = null;
   let trackChosen = false;
   let frame = 0, retry = 0;
-  let watchingCouncil = false;
   const visible = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector)).find(el => {
     if (!el.getClientRects().length || el.closest('[hidden]')) return false;
     const r = el.getBoundingClientRect();
@@ -230,6 +220,11 @@ export function createFirstGameGuide(o: Options) {
     }
     if (local && command.type==='chooseWager') trackChosen = true;
     if (command.type==='endTurn' && local && current?.id==='scoreGoal') remember('scoreGoal');
+    // Doing something without the hint counts too, including through a shortcut.
+    if (local && (command.type==='performRite' || command.type==='greatRite')) remember('religion');
+    if (local && (command.type==='startRoute' || command.type==='buyRoute')) remember('trade');
+    if (local && command.type==='proposePact') remember(command.ask==='friendship' ? 'enemy' : 'allianceReady');
+    if (local && command.type==='setCityProduction' && command.queue[0]?.kind==='project' && command.queue[0].id==='greatWork') remember('work');
     if (local && command.type==='buildImprovement') remember('worker');
     if (local && command.type==='attack') remember('combat');
     if (local && command.type==='foundCity' && state.cities.filter(c=>c.ownerId===seat).length>1) remember('expansion');
@@ -260,13 +255,53 @@ export function createFirstGameGuide(o: Options) {
     refresh();
   }
 
-  function took(id: OrderId) {
+  // Use the same prefix match as save checkpoints. A later save of this
+  // game still matches. Earlier saves and different decisions do not.
+  async function bookmark(board: Board, card: OrderId, run: number) {
+    const history = board.history;
+    if (!history) return;
+    const length = history.log.length;
+    const last = history.log[length-1];
+    if (last?.type!=='chooseOrder' || last.playerId!==board.seat) return;
+    const key = await logDigest(history.config,history.log,length).catch(()=>null);
+    if (!key || run!==session || firstCard!==card || skipped || done('seatCard')) return;
+    placementKey = key;
+    store.write(bookmarkPlacement(store.read(),key,length,card));
+  }
+
+  async function restorePlacement(board: Board, run: number) {
+    const {history,seat,state} = board;
+    if (!history || !prefs().switches.walkthrough || done('seatCard')) return;
+    const sc = state.players[seat].statecraft;
+    for (const record of [...store.read().runs].reverse()) {
+      if (record.walkthrough!=='running' || !record.placement) continue;
+      const {length,card} = record.placement;
+      const choice = history.log[length-1];
+      if (choice?.type!=='chooseOrder' || choice.playerId!==seat ||
+          !isOrderId(card) || !sc.orders.includes(card) || sc.slots.some(slot=>slot?.card===card)) continue;
+      const key = await logDigest(history.config,history.log,length).catch(()=>null);
+      if (run!==session || firstCard || skipped || done('seatCard')) return;
+      if (key!==record.key) continue;
+      placementKey = key;
+      firstCard = card;
+      refresh();
+      return;
+    }
+  }
+
+  async function took(id: OrderId) {
     if (!active || skipped || !prefs().switches.walkthrough) return;
     const cue = cardLesson(id);
     if (cue.id === 'seat') {
-      if (!done('seatCard') && !firstCard) {
+      const board = o.board();
+      if (!done('seatCard') && (!firstCard || (board && canTeachSeating(board.state,board.seat,id)))) {
         firstCard = id;
-        watchingCouncil = false;
+        placementKey = null;
+        if (board) {
+          refresh();
+          await bookmark(board,id,session);
+          return;
+        }
       }
     } else if (!seen(cue.id)) {
       moment = {...cue,observe:'#drawer-culture',encounter:true};
@@ -286,7 +321,10 @@ export function createFirstGameGuide(o: Options) {
       remember(current.id);
       if (moment?.id === current.id) moment = null;
       if (receipt?.cue.id === current.id) receipt = null;
-    } else skipped = true;
+    } else {
+      skipped = true;
+      if (placementKey) store.write(setRunWalkthrough(store.read(),placementKey,'skipped'));
+    }
     hide();
     refresh();
   };
@@ -306,13 +344,23 @@ export function createFirstGameGuide(o: Options) {
     ring.hidden = !action;
     cardSize ??= {width:panel.offsetWidth,height:panel.offsetHeight};
     const pos = placeCard(rect,cardSize,{width:innerWidth,height:innerHeight},current?.observe ? 24 : 14);
+    // A note beside a top-bar item gets clamped downwards, leaving its
+    // pointer over the map. Hang it directly below that item instead.
+    if (current?.observe && rect.top < 24 && rect.top + rect.height + 36 + cardSize.height < innerHeight) {
+      pos.top = rect.top + rect.height + 24;
+      pos.left = Math.max(12,Math.min(innerWidth - cardSize.width - 12,rect.left + (rect.width - cardSize.width)/2));
+    }
     // The open sky above Agriculture leaves the choices and their unlocks clear.
     if (current?.choices === 'technology' && rect.left >= cardSize.width + 26) {
       pos.left = rect.left - cardSize.width - 14;
     }
     if (current?.observe) {
-      panel.dataset.point = pos.left >= rect.left+rect.width ? 'left'
+      const point = pos.left >= rect.left+rect.width ? 'left'
         : pos.left+cardSize.width <= rect.left ? 'right' : pos.top > rect.top ? 'up' : 'down';
+      panel.dataset.point = point;
+      const side = point==='left' || point==='right';
+      const offset = side ? rect.top + rect.height/2 - pos.top : rect.left + rect.width/2 - pos.left;
+      panel.style.setProperty('--guide-pointer', `${offset}px`);
     } else delete panel.dataset.point;
     panel.style.left=`${pos.left}px`;
     panel.style.top=`${pos.top}px`;
@@ -327,6 +375,7 @@ export function createFirstGameGuide(o: Options) {
   function show(cue: Cue) {
     const target = cue.target ? visible(cue.target) : undefined;
     const detail = cue.observe ? visible(cue.observe) : undefined;
+    if (target?.matches(':disabled, [aria-disabled="true"]')) return hide();
     if (!cue.piece && !target && !detail) { hide(); return; }
     if (current?.id !== cue.id || current.text !== cue.text) {
       cardSize = null;
@@ -389,6 +438,7 @@ export function createFirstGameGuide(o: Options) {
       if (!retry) retry = window.setTimeout(()=>{retry=0; refresh();},200);
       return hide();
     }
+    if (player.eliminated || state.winnerId!==null || hasEndedTurn(state,seat)) return hide();
     const sc = player.statecraft;
     if (visible('#menu-popover, #help-overlay, #compendium-overlay, #confirm-overlay, #saves-overlay, #inplay-overlay, #turn-splash .turn-splash:not(.is-leaving), .first-dialog[open]')) return hide();
     const walk = prefs().switches.walkthrough && !skipped;
@@ -396,9 +446,7 @@ export function createFirstGameGuide(o: Options) {
     if (offer) return hide();
     const sitting = !!firstCard && sc.slots.some(slot => slot?.card === firstCard);
     const council = visible('#statecraft-overlay');
-    if (firstCard && council && !watchingCouncil && !sitting) {
-      watchingCouncil = true;
-    }
+    const canSeat = !!firstCard && walk && !sitting && canTeachSeating(state,seat,firstCard);
     if (sitting && firstCard && walk) {
       if (!done('seatCard')) complete('seatCard');
       if (!council) {
@@ -408,11 +456,10 @@ export function createFirstGameGuide(o: Options) {
       }
     }
     if (council) {
-      if (firstCard && walk) councilHint(sitting);
+      if (walk && (sitting || canSeat)) councilHint(sitting);
       else hide();
       return;
     }
-    watchingCouncil = false;
     if (current?.encounter && (
       (current.target==='#quick-diplomacy' && visible('#diplomacy-overlay')) ||
       (current.target==='#quick-routes' && visible('#trade-overlay')) ||
@@ -424,6 +471,7 @@ export function createFirstGameGuide(o: Options) {
     const city = !!visible('#city-panel');
     const towns = state.cities.filter(t=>t.ownerId===seat);
     const units = state.units.filter(u=>u.ownerId===seat);
+    const canMove = board.unit?.ownerId===seat && unitAwaitsOrders(board.unit);
     const basic = walk && opening && mode() === 'newcomer';
     if (state.turn > startingTurn && opening) {
       opening = false;
@@ -437,27 +485,37 @@ export function createFirstGameGuide(o: Options) {
     }
     if (basic && opening) {
       const choice = openingCue({
-        hasSettler: units.some(u=>u.type==='settler'), selected,
+        hasSettler: units.some(u=>u.type==='settler'), selected: (selected==='settler' || canMove) ? selected : null,
         hasCity:towns.length>0, queued:towns.some(t=>t.queue.length>0),
         researched:!!player.researching, moved,
-        hasMover:units.some(u=>u.type!=='settler'), city, chart,
+        hasMover:units.some(u=>u.type!=='settler' && unitAwaitsOrders(u)), city, chart,
         ready: document.querySelector('#end-turn-label')?.textContent?.trim() === 'End Turn',
       });
       if (choice?.id==='foundCapital' && visible('#unit-panel [data-shortcut="B"]:disabled'))
-        choice.text = 'Check Found City to see why this site is blocked.';
+        return show({id:'foundCapital', text:'Hover Found City to see what’s stopping your Settler.', observe:choice.target});
+      if (choice?.id==='chooseProduction' && !city &&
+          visible('#end-turn-label')?.textContent?.trim()!==END_TURN_LABELS.cityProduction) {
+        return show({id:'jobs', text:'Follow the next action here.', target:'#end-turn'});
+      }
       if (choice) return show(choice);
     }
     if (chart) return hide();
     if (city) return hide();
     if (firstCard && !sc.orders.includes(firstCard)) firstCard = null;
-    if (walk && firstCard) return show({...cardLesson(firstCard),target:'#drawer-culture'});
-    if (walk && mode()==='civ' && selected && !moved && !seen('controlsNote'))
+    if (canSeat && firstCard) return show({...cardLesson(firstCard),target:'#drawer-culture'});
+    if (walk && mode()==='civ' && canMove && !moved && !seen('controlsNote'))
       return show({id:'controlsNote',text:'Right-click to move. Or press M, then click.', observe:'#unit-panel .unit-header',encounter:true});
     if (walk && !done('firstHand') && sc.pendingOrder &&
         document.querySelector('#end-turn-label')?.textContent?.trim() === END_TURN_LABELS.statecraft) {
       return show({id:'firstHand', text:'Choose your first Order.', target:'#end-turn'});
     }
     if (moment && !wantsTip(moment.id)) moment = null;
+    if (moment?.id==='unhappy' && happinessOf(state,seat)>=0) moment=null;
+    if (moment?.id==='overreach' && authorityOf(state,seat)>=0) moment=null;
+    if (moment?.id==='draftClock') {
+      const draft = draftGlance(state,player);
+      moment = draft.owed || draft.upgrading || !towns.length ? null : draftReminder(draft.turns,offerSize(state,seat,'order'));
+    }
     if (wantsTip('combat') && visible('#combat-forecast')) return show(lesson('combat',
       'Check damage on both sides before attacking. Hills and forests help the defender. Melee attacks across a river lose strength.',
       '#combat-forecast','concept:combat'));
@@ -481,14 +539,14 @@ export function createFirstGameGuide(o: Options) {
         const cue = expansionLesson(state,seat,unit);
         if (cue) return show(cue);
       }
-      if (unit.type==='worker' && wantsTip('worker')) return show(workerLesson(unit,
-        !!visible('#unit-panel [data-improvement]:enabled'),!!visible('#unit-panel [data-improvement]:disabled')));
-      if (unit.type==='prophet' && !foundedReligion(state,seat) && wantsTip('prophet')) return show(lesson('prophet',
-        'Founding uses every charge. Choose a site near your cities so your religion can spread from it.',
-        '#unit-panel .unit-actions','concept:foundingReligion'));
-      if ((unit.type==='apostle' || unit.type==='prophet') && wantsTip('missionUnit')) return show(lesson('missionUnit',
-        'A mission sends this unit to a town. Once open, it spreads your religion there every turn.',
-        '#unit-panel .unit-actions','concept:mission'));
+      if (unit.type==='worker' && wantsTip('worker')) {
+        const cue = workerLesson(unit,!!visible('#unit-panel [data-improvement]:enabled'));
+        if (cue) return show(cue);
+      }
+      if ((wantsTip('prophet') || wantsTip('missionUnit')) && visible('#unit-panel .unit-actions')) {
+        const cue = ministryLesson(state,seat,unit);
+        if (cue && wantsTip(cue.id)) return show(cue);
+      }
     }
     if (wantsTip('camp') && campVisible(state,seat)) return show(lesson('camp',
       'A barbarian camp is in sight. Keep civilians clear. A military unit can clear it for a reward.',
@@ -498,10 +556,13 @@ export function createFirstGameGuide(o: Options) {
       const cue = wagerLesson(state,seat);
       if (cue && wantsTip(cue.id)) return show(cue);
     }
-    for (const cue of encounters) {
-      if (!known.has(cue.id) && wantsTip(cue.id) && discovered(state,seat,cue.id)) {
-        return show({...cue,encounter:true});
-      }
+    for (const id of encounterIds) {
+      if (!wantsTip(id)) continue;
+      const cue = boardEncounter(state,seat,id);
+      if (!cue) { known.delete(id); continue; }
+      if (known.has(id)) continue;
+      const button = visible(cue.target);
+      if (button && !button.matches(':disabled, [aria-disabled="true"]')) return show(cue);
     }
     hide();
   }
@@ -511,27 +572,32 @@ export function createFirstGameGuide(o: Options) {
   }
 
   const observer = new MutationObserver(refresh);
+  // The yield strip fits itself after the first frame, moving the banks
+  // horizontally even when the window size stays the same.
+  const barResize = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null;
   function close() {
+    session++;
+    placementKey = null;
     active = false;
     observer.disconnect();
+    barResize?.disconnect();
     cancelAnimationFrame(frame);
     clearTimeout(retry);
     retry = frame = 0;
     firstCard = null;
     moment = null;
-    watchingCouncil = false;
     receipt = courts = null;
     trackChosen = false;
     known.clear();
     hide();
   }
-  function start(fresh:boolean) {
+  async function start(fresh:boolean) {
     close();
     const board = o.board();
     startingTurn = board?.state.turn ?? 1;
     if (!board || realPlayers(board.state).filter(p => p.isHuman).length !== 1) return;
     if (!fresh) {
-      for (const cue of encounters) if (discovered(board.state,board.seat,cue.id)) known.add(cue.id);
+      for (const id of encounterIds) if (boardEncounter(board.state,board.seat,id)) known.add(id);
     }
     courts = townFacts(board.state,board.seat);
     ranks = board.state.players[board.seat].ranksEarned ?? 0;
@@ -541,6 +607,7 @@ export function createFirstGameGuide(o: Options) {
     opening = fresh && !done('endTurn');
     skipped = moved = false;
     active = true;
+    for (const node of document.querySelectorAll('#civ-yields, #topbar-banks')) barResize?.observe(node);
     for (const node of document.querySelectorAll('[id$="-overlay"], #menu-popover, #city-panel, #unit-panel, #combat-forecast')) {
       observer.observe(node,{attributes:true,attributeFilter:['hidden']});
     }
@@ -548,6 +615,7 @@ export function createFirstGameGuide(o: Options) {
       observer.observe(node,{childList:true,subtree:true});
     }
     refresh();
+    if (!fresh) await restorePlacement(board,session);
   }
   // These controls and their listeners live for the lifetime of the page.
   window.addEventListener('resize',()=>{ cardSize = null; refresh(); });
@@ -566,6 +634,9 @@ export function createFirstGameGuide(o: Options) {
       return advice.text;
     },
     resolved, receive,
+    rivalProjectionAnnounced() {
+      if (wantsTip('rivalProjection')) remember('rivalProjection');
+    },
     hint(id: string, text: string) {
       if (!wantsTip(id)) return undefined;
       remember(id);

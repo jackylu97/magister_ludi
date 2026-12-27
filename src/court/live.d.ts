@@ -26,4 +26,4 @@ export function mountCourt(options: {
   load(): void;
   book(entry?: string): void;
   begin(options: GameConfig): void;
-}): Promise<void>;
+}): Promise<{ openWorkRace(): void }>;
