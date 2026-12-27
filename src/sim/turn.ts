@@ -126,7 +126,9 @@ import { settleFreshPayouts } from "./freshPayouts";
 import {
   type CombatOutcome,
   type SiegeReport,
+  type WallShotReport,
   healCities,
+  runWallGuns,
 } from "./combat";
 import { type PillageReport, raidFromTheSea } from "./improvements";
 import type { DisbandReport } from "./upkeep";
@@ -164,7 +166,7 @@ import { runWagers } from "./wagers";
 import { runCensus } from "./census";
 import { recordChronicle } from "./chronicle";
 import { type CommissionReport, runCommissions } from "./commissions";
-import { runIndependents } from "./independentTurns";
+import { type IndependentNews, runIndependents } from "./independentTurns";
 import type { TechAge } from "./techData";
 import { runRenown } from "./renown";
 import { advanceResearch } from "./tech";
@@ -332,6 +334,10 @@ export interface TurnReport {
    * that stops appearing here has been relieved.
    */
   sieges: SiegeReport[];
+  /** Every shot from a town's walls this resolution, in the order they were fired (The Wall Guns). */
+  wallShots: WallShotReport[];
+  /** The towns that joined an empire or sent an extra envoy (The Attalid Bequest, The Bureau of Tributaries). */
+  independentNews: IndependentNews[];
   /**
    * Every improvement the wild tore out this resolution, in the raid sweep's own
    * order (`PillageReport`).
@@ -601,6 +607,8 @@ export function emptyTurnReport(): TurnReport {
     exploreEnded: [],
     reroutes: [],
     sieges: [],
+    wallShots: [],
+    independentNews: [],
     pillages: [],
     disbanded: [],
     starved: [],
@@ -794,7 +802,7 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     // two thousand gold" reads the turn's own gold; culture paid here reaches
     // the draft below and renown reaches `renown`. See `runCommissions`.
     run: (state, report) => {
-      runIndependents(state);
+      runIndependents(state, report.independentNews);
       report.commissions.push(...runCommissions(state));
     },
   },
@@ -957,7 +965,13 @@ export const END_OF_TURN_PHASES: readonly TurnPhase[] = [
     // ring it reads is this turn's, and **before `barbarians`**, so the wild's
     // own raid this resolution is not what decides whether a town was starving
     // all turn.
-    run: healCities,
+    //
+    // The guns on the walls shoot first (The Wall Guns), so a town is healed
+    // after its own shot and a unit is hit before it rests.
+    run: (state, report) => {
+      runWallGuns(state, report);
+      healCities(state, report);
+    },
   },
   {
     name: "barbarians",
@@ -1374,6 +1388,7 @@ function rangeExplorers(state: GameState, report: TurnReport): void {
   marchExplorers(state, report, (unit, path) => {
     const result = advanceAlongPath(state, unit, path);
     collectCampBounties(report, unit, result.arrivals);
+    report.pillages.push(...result.pillages);
     return result.steps;
   });
 }
@@ -1457,6 +1472,7 @@ function spendLeftoverMovement(state: GameState, report: TurnReport): void {
     const from = { col: unit.col, row: unit.row };
     const result = advanceAlongPath(state, unit, path);
     collectCampBounties(report, unit, result.arrivals);
+    report.pillages.push(...result.pillages);
     const reroute = rerouteReport(unit, from, result);
     if (reroute !== null) report.reroutes.push(reroute);
   }

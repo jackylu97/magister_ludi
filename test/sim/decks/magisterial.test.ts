@@ -807,10 +807,10 @@ describe('the Magisterial deck: the sheet of record', () => {
 
   it('holds the Doctrine rows to the sheet’s four tables', () => {
     // What each row does is checked in `magisterialDoctrines.test.ts`.
-    expect(sheetDoctrines('magisterial').length).toBe(16);
+    expect(sheetDoctrines('magisterial').length).toBe(20);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('magisterial').filter((row) => row.band === band).length),
-    ).toEqual([5, 5, 2, 4]);
+    ).toEqual([6, 5, 5, 4]);
     expectSheetDoctrinesMatchData('magisterial');
   });
 });

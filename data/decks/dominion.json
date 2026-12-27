@@ -2150,7 +2150,6 @@
     },
     "theLimitanei": {
       "name": "The Limitanei",
-      "small": true,
       "decks": [
         "dominion"
       ],
@@ -3163,6 +3162,39 @@
         }
       ],
       "note": "A unit counts for one town: the one it stands in, or the nearest within one hex. Combat and capture do not change."
+    },
+    "theAkinji": {
+      "name": "The Akinji",
+      "decks": [
+        "dominion"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "The riders went ahead of the army and lived on what they took.",
+      "text": "Your units pillage every enemy hex they enter, at no cost in movement.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "marchPillages"
+        }
+      ]
+    },
+    "theProrogation": {
+      "name": "The Prorogation",
+      "decks": [
+        "dominion"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "The year of command ended, and the Senate told him to stay with the army.",
+      "text": "A commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "commissionsReturn"
+        }
+      ],
+      "note": "A commission whose goal has no number does not come back, and neither does one whose reward is a bead."
     }
   }
 }

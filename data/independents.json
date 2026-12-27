@@ -1,5 +1,6 @@
 {
   "rules": {
+    "townsPerEmpire": 1.6,
     "minDistance": 7,
     "preferredDistance": 10,
     "walls": "stoneWalls",
@@ -18,18 +19,12 @@
     ]
   },
   "towns": {
-    "ragusa": {
-      "name": "Ragusa",
-      "yield": "gold",
-      "text": "You may run one more trade route.",
-      "effects": [{ "kind": "routeRider", "extra": 1 }]
-    },
     "malacca": {
       "name": "Malacca",
       "yield": "gold",
-      "text": "Your harbours give +4 gold.",
+      "text": "Your harbours give +4 gold and +3 food.",
       "effects": [
-        { "kind": "pays", "where": "city", "gold": 4, "scope": { "test": "hasBuilding", "building": "harbour" } }
+        { "kind": "pays", "where": "city", "gold": 4, "food": 3, "scope": { "test": "hasBuilding", "building": "harbour" } }
       ]
     },
     "kilwa": {
@@ -38,14 +33,6 @@
       "text": "Each different luxury you hold gives +3 gold.",
       "effects": [
         { "kind": "pays", "where": "empire", "basis": "count", "to": "gold", "amount": 3, "count": "uniqueLuxuries" }
-      ]
-    },
-    "chinguetti": {
-      "name": "Chinguetti",
-      "yield": "science",
-      "text": "Your libraries give +3 science.",
-      "effects": [
-        { "kind": "pays", "where": "city", "science": 3, "scope": { "test": "hasBuilding", "building": "library" } }
       ]
     },
     "khiva": {
@@ -63,28 +50,134 @@
     "kyoto": {
       "name": "Kyoto",
       "yield": "culture",
-      "text": "Each wonder you hold gives +3 culture.",
-      "effects": [
-        { "kind": "pays", "where": "empire", "basis": "count", "to": "culture", "amount": 3, "count": "wonders" }
-      ]
-    },
-    "varanasi": {
-      "name": "Varanasi",
-      "yield": "faith",
-      "text": "Your rites last three more turns.",
-      "effects": [{ "kind": "effectAmplifier", "target": "riteDuration", "amount": 3 }]
-    },
-    "echternach": {
-      "name": "Echternach",
-      "yield": "faith",
-      "text": "Your missions give +2 faith.",
-      "effects": [{ "kind": "pressureRule", "rule": "missionFaith", "delta": 2 }]
+      "text": "You build wonders 20% faster.",
+      "effects": [{ "kind": "productionBonus", "category": "wonder", "percent": 20 }]
     },
     "toledo": {
       "name": "Toledo",
       "yield": "production",
       "text": "Units you train start with +3 strength.",
       "effects": [{ "kind": "unitStamp", "strength": 3, "class": { "category": "military" } }]
+    },
+    "mohenjoDaro": {
+      "name": "Mohenjo-Daro",
+      "yield": "production",
+      "text": "All your towns count as having fresh water.",
+      "effects": [{ "kind": "rule", "rule": "freshwater" }]
+    },
+    "jingdezhen": {
+      "name": "Jingdezhen",
+      "yield": "science",
+      "text": "You gain porcelain, a luxury found nowhere on the map.",
+      "effects": [{ "kind": "rule", "rule": "holdsLuxury", "resource": "porcelain" }]
+    },
+    "zurich": {
+      "name": "Zürich",
+      "yield": "production",
+      "text": "Your units gain twice as much experience.",
+      "effects": [{ "kind": "rulePercent", "rule": "unitExperience", "percent": 100 }]
+    },
+    "bruges": {
+      "name": "Bruges",
+      "yield": "gold",
+      "text": "Each turn, you earn interest equal to 2% of your treasury.",
+      "effects": [{ "kind": "pays", "where": "empire", "basis": "count", "to": "gold", "amount": 1, "count": "bankedGold", "per": 50 }]
+    },
+    "palmyra": {
+      "name": "Palmyra",
+      "yield": "faith",
+      "text": "Each of your trade routes gives +1 happiness.",
+      "effects": [{ "kind": "pays", "where": "empire", "basis": "count", "to": "happiness", "amount": 1, "count": "tradeRoutes" }]
+    },
+    "lalibela": {
+      "name": "Lalibela",
+      "yield": "faith",
+      "text": "Your apostles gain one more charge.",
+      "effects": [{ "kind": "unitStat", "stat": "charges", "amount": 1, "class": { "type": "apostle" } }]
+    },
+    "nalanda": {
+      "name": "Nalanda",
+      "yield": "science",
+      "text": "Completing a technology gives you one free reroll.",
+      "effects": [{ "kind": "windfallRider", "occasion": "tech", "grant": { "freeRerolls": 1 } }]
+    },
+    "ife": {
+      "name": "Ife",
+      "yield": "culture",
+      "text": "Your unique improvements and great-person works give +2 culture.",
+      "effects": [{ "kind": "pays", "where": "hex", "on": { "test": "any", "of": [{ "test": "uniqueImprovement" }, { "test": "greatWork" }] }, "culture": 2 }]
+    },
+    "tlaxcala": {
+      "name": "Tlaxcala",
+      "yield": "culture",
+      "text": "Your military units gain +1 movement while you are at war.",
+      "effects": [{ "kind": "conditionRule", "when": { "test": "atWar", "withEmpire": true }, "then": [{ "kind": "unitStat", "stat": "movement", "amount": 1, "class": { "category": "military" } }] }]
+    },
+    "valletta": {
+      "name": "Valletta",
+      "yield": "production",
+      "text": "Your towns heal twice as fast. They build defensive buildings twice as fast.",
+      "effects": [{ "kind": "rulePercent", "rule": "cityHealing", "percent": 100 }, { "kind": "productionBonus", "category": "building", "buildingFilter": "defensive", "percent": 100 }]
+    },
+    "antwerp": {
+      "name": "Antwerp",
+      "yield": "gold",
+      "text": "Your gold buildings give +2 gold.",
+      "effects": [{ "kind": "pays", "where": "city", "basis": "count", "to": "gold", "amount": 2, "count": "buildingsOfCategory", "category": "gold", "within": "city", "excludeWonders": true }]
+    },
+    "bologna": {
+      "name": "Bologna",
+      "yield": "science",
+      "text": "Your science buildings give +2 science.",
+      "effects": [{ "kind": "pays", "where": "city", "basis": "count", "to": "science", "amount": 2, "count": "buildingsOfCategory", "category": "science", "within": "city", "excludeWonders": true }]
+    },
+    "ferrara": {
+      "name": "Ferrara",
+      "yield": "culture",
+      "text": "Your culture buildings give +2 culture.",
+      "effects": [{ "kind": "pays", "where": "city", "basis": "count", "to": "culture", "amount": 2, "count": "buildingsOfCategory", "category": "culture", "within": "city", "excludeWonders": true }]
+    },
+    "armagh": {
+      "name": "Armagh",
+      "yield": "faith",
+      "text": "Your faith buildings give +2 faith.",
+      "effects": [{ "kind": "pays", "where": "city", "basis": "count", "to": "faith", "amount": 2, "count": "buildingsOfCategory", "category": "faith", "within": "city", "excludeWonders": true }]
+    },
+    "novgorod": {
+      "name": "Novgorod",
+      "yield": "production",
+      "text": "Your production buildings give +2 production.",
+      "effects": [{ "kind": "pays", "where": "city", "basis": "count", "to": "production", "amount": 2, "count": "buildingsOfCategory", "category": "production", "within": "city", "excludeWonders": true }]
+    },
+    "visby": {
+      "name": "Visby",
+      "yield": "production",
+      "text": "Coast tiles you work give +1 production.",
+      "effects": [{ "kind": "pays", "where": "hex", "on": { "test": "terrain", "terrain": "coast" }, "production": 1 }]
+    },
+    "kumasi": {
+      "name": "Kumasi",
+      "yield": "gold",
+      "text": "Your trade routes to independent towns pay +3 culture and +3 gold.",
+      "effects": [{ "kind": "pays", "where": "route", "destination": { "test": "independentTown" }, "culture": 3, "gold": 3 }]
+    },
+    "hattusa": {
+      "name": "Hattusa",
+      "yield": "science",
+      "text": "You gain one copy of each strategic resource you can see but do not hold.",
+      "effects": [{ "kind": "rule", "rule": "holdsMissingStrategics" }]
+    },
+    "akkad": {
+      "name": "Akkad",
+      "yield": "production",
+      "text": "Your melee units gain +5 strength when they attack a town.",
+      "effects": [{ "kind": "combatLine", "amount": 5, "side": "attack", "when": { "test": "vsCity" }, "class": { "modelClass": "melee" } }]
+    },
+    "antananarivo": {
+      "name": "Antananarivo",
+      "yield": "culture",
+      "text": "You gain +2 culture for each great person you have gained.",
+      "effects": [{ "kind": "pays", "where": "empire", "basis": "count", "to": "culture", "amount": 2, "count": "greatPeopleGained" }]
     }
   }
 }

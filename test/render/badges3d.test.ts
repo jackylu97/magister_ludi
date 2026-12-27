@@ -111,7 +111,7 @@ const BADGES_SOURCE = (() => {
 
 describe('every named badge cell exists (the trireme bug of 2026-08-30)', () => {
   it('resolves the full leader-expanded roster to existing atlas cells', () => {
-    expect(UNIT_TYPE_IDS).toHaveLength(64);
+    expect(UNIT_TYPE_IDS).toHaveLength(65);
     for (const type of UNIT_TYPE_IDS) {
       expect(BADGE_CELLS, `${type} has no badge in the atlas`).toContain(badgeClassFor(type));
     }
@@ -283,8 +283,8 @@ describe('the badge atlas layout', () => {
     ]);
     expect(BADGE_CELLS.slice(45)).toEqual(EXTRA_BADGE_IDS);
     const layout = badgeAtlasSize();
-    expect(layout.columns).toBe(7);
-    expect(layout.rows).toBe(10);
+    expect(layout.columns).toBe(8);
+    expect(layout.rows).toBe(9);
     // Keep both the ordinary and barbarian textures within the previous budget.
     expect(layout.width * layout.height).toBeLessThanOrEqual(4 * 12 * 256 ** 2);
     // And the twelve before them did not move: the rectangle of cell 0 is still
@@ -293,14 +293,14 @@ describe('the badge atlas layout', () => {
     expect(badgeClassFor('trader')).toBe('trader');
   });
 
-  it('gives all 64 units distinct cells, including leader and Order units', () => {
+  it('gives all 65 units distinct cells, including leader and Order units', () => {
     const worn = new Map<string, UnitTypeId>();
     for (const type of UNIT_TYPE_IDS) {
       const badge = badgeClassFor(type);
       expect(worn.get(badge), `${type} shares ${badge} with ${worn.get(badge)}`).toBeUndefined();
       worn.set(badge, type);
     }
-    expect(worn.size).toBe(64);
+    expect(worn.size).toBe(65);
     const drawings = Object.values(UNIT_BADGE_MARKS).map(mark => mark.paths[0].d);
     expect(new Set(drawings).size).toBe(drawings.length);
   });

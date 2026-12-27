@@ -389,7 +389,8 @@ function refreshRouteOrigin(
  *   · `openPost` (this function): a route opens a record at each of its ends;
  *   · `closePost`: a record that has not yet ripened is dropped when this
  *     empire's last route to the town ends;
- *   · `writeEstablishedPost` (`posts.ts`; The World's Fair and The Road Home):
+ *   · `writeEstablishedPost` (`posts.ts`; The World's Fair, The Road Home and
+ *     The Levant Company):
  *     a reward puts down a post that is established at once.
  *
  * The design (`docs/six-decks-first-cut.md`): *"A paying route that reaches its
@@ -545,7 +546,7 @@ export function runPostEstablishments(state: GameState): void {
     for (const post of [...posts]) {
       if (!seats.has(post.by)) continue;
       if (!postEstablishedThisTurn(state, post)) continue;
-      payPostEstablished(state, city, post.by);
+      payPostEstablished(state, city, post.by, true);
     }
   }
 }

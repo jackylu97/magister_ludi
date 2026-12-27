@@ -98,6 +98,7 @@ preview placement. Their individual sculpts still need art review.
 | `hwacha` | `siege` | 1 | `rocket-cart` | active |
 | `basilisk` | `siege` | 1 | `great-cannon` | technology |
 | `arquebusier` | `infantry` | 4 | `arquebus` | technology |
+| `naffatun` | `infantry` | 2 | `fire-pot` | technology |
 | `leonardosKnight` | `cavalry` | 3 | `clockwork-knight` | technology |
 
 The three `technology` rows are the age V pieces that Aqua Regia and Automata

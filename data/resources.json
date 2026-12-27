@@ -1432,6 +1432,25 @@
       "buried": true,
       "frequency": 0,
       "emoji": "🪙"
+    },
+    "porcelain": {
+      "name": "Porcelain",
+      "kind": "luxury",
+      "yields": {
+        "food": 0,
+        "production": 0,
+        "gold": 0
+      },
+      "validTerrain": [],
+      "buried": true,
+      "frequency": 0,
+      "effects": [
+        {
+          "kind": "perCityYields",
+          "culture": 1
+        }
+      ],
+      "emoji": "🍶"
     }
   }
 }

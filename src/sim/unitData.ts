@@ -723,6 +723,17 @@ export interface UnitDef {
    * still strikes once a turn and then merely has somewhere to be.
    */
   hitAndRun?: boolean;
+  /**
+   * **This melee piece may also attack from up to `range` hexes away, once every
+   * `everyTurns` turns** (the Naffatun and its fire pots).
+   *
+   * Beside its target it fights as any melee piece does. From further away it
+   * shoots with the same strength, nothing hits back, and it takes no ground.
+   * `attackKind` and `timedShotReady` (`combat.ts`) are the two readers, and
+   * `Unit.lastShotTurn` is the turn of the last shot. It is not a ranged unit
+   * (`isRanged`), so a card about ranged units does not reach it.
+   */
+  timedShot?: { range: number; everyTurns: number };
   // `laysRoad` stood here from the tree pass of 2026-08-30 (the Legionary's
   // "the road is the army") until 2026-09-07, when the user withdrew it; the
   // reason is in `layRoadUnder`'s docblock (`roads.ts`).

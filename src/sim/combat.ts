@@ -308,10 +308,13 @@ import { breakProjection, settleCaptureBeads } from './greatWork';
 import { difficultyStrength } from './difficulty';
 import { type ArrivalReport, arriveOnTile, isEmptyArrival } from './arrival';
 import { blockadedWaterAround, blockades } from './blockade';
-import { type BuildingId, BUILDING_IDS, buildingDef, isWonder } from './buildingData';
+import { type BuildingId, BUILDING_IDS, buildingDef, isFortification, isWonder } from './buildingData';
 import { type BuildingShelf, buildingCityHp, buildingCityStat } from './buildingEffects';
 // Expansionist batch E12: what a town holds, a card's grants included.
-import { townShelf } from './statecraft/evaluator';
+import { townBuildings, townShelf } from './statecraft/evaluator';
+// The Tier III cards: what a defender's own cards do to the damage it takes, the
+// towns a siege cannot reach, and the guns on a town's walls.
+import { type CardRuleLine, cardCityRuleAt, cardDamageTakenFactor, cardRangedRule } from './statecraft/evaluator';
 import {
   assignCitizens,
   cityAt,
@@ -340,7 +343,7 @@ import {
   tileMoveCost,
 } from './pathfind';
 import { siegeDamageBonus } from './statecraft/evaluator';
-import { nextFloat, nextRange } from './rng';
+import { nextFloat, nextInt, nextRange } from './rng';
 import { RULES } from './rulesData';
 import {
   type CombatSituation,
@@ -427,6 +430,9 @@ import { resourceCombatLines, unitHealthBonus } from './resourceEffects';
 import { greatPersonDef, isGreatPersonId } from './greatPeopleData';
 import { improvementDef } from './improvementData';
 import { awardOccasion } from './triumphs';
+// A function-level edge: `improvements.ts` reads this file's strike for a pillage,
+// and the advance after a win pillages through its one verb.
+import { type PillageReport, pillageOnTheMarch } from './improvements';
 import { fullMovement, hasStackingRoom, stacksFreely, unitsOnTile } from './units';
 import { DIRECTION_COUNT, hasRiverEdge, neighborInDirection } from './water';
 import { bumpEconomy } from './slate';
@@ -683,10 +689,14 @@ export function attackTargetAt(
   // attacker is optional because most readers of this function are asking a
   // question about the *hex* — "is there anything of anybody else's here" —
   // and a caller that has a piece in hand gets the piece's own answer.
-  if (waterlineError(state, attacker, target, col, row) !== null) return null;
+  const from = getTileAt(state.map, attacker.col, attacker.row);
+  const onto = getTileAt(state.map, col, row);
+  const distance = from && onto ? wrappedDistance(state.map, tileHex(from), tileHex(onto)) : 1;
+  const kind = attackKind(state, attacker, distance);
+  if (waterlineError(state, attacker, target, col, row, kind) !== null) return null;
   // **The screen** (Dominion batch D8, Combined Arms), asked here for the
   // waterline's reason: one refusal for the tint, the forecast and the reducer.
-  return screenError(state, attacker, target) === null ? target : null;
+  return screenError(state, target, kind) === null ? target : null;
 }
 
 /**
@@ -700,10 +710,10 @@ export function attackTargetAt(
  * Read of the silhouettes (`modelClass` 'siege' and 'melee'), as the card's
  * own words name them.
  */
-function screenError(state: GameState, attacker: Unit, target: AttackTarget): string | null {
+function screenError(state: GameState, target: AttackTarget, kind: CombatKind): string | null {
   const defender = target.unit;
   if (defender === null || target.city !== null) return null;
-  if (isRanged(unitDef(attacker.type))) return null;
+  if (kind === 'ranged') return null;
   const def = unitDef(defender.type);
   if (def.modelClass !== 'siege') return null;
   if (!cardBehaviorRuleFor(state, defender, 'siegeScreened')) return null;
@@ -829,6 +839,7 @@ function waterlineError(
   target: AttackTarget,
   col: number,
   row: number,
+  kind: CombatKind,
 ): string | null {
   const def = unitDef(attacker.type);
   const onto = getTileAt(state.map, col, row);
@@ -841,7 +852,7 @@ function waterlineError(
   if (from && isEmbarked(def, from) && target.unit !== null && isNaval(unitDef(target.unit.type))) {
     return `${def.name} is afloat and cannot fight a ship`;
   }
-  if (!isNaval(def) && !isRanged(def) && isWaterTerrain(onto.terrain)) {
+  if (!isNaval(def) && kind === 'melee' && isWaterTerrain(onto.terrain)) {
     return `${def.name} cannot strike at the water`;
   }
   return null;
@@ -1194,7 +1205,9 @@ export function strikeTownsNear(
     const there = getTileAt(state.map, city.col, city.row);
     if (!there) continue;
     if (wrappedDistance(state.map, tileHex(centre), tileHex(there)) > range) continue;
-    const base = curve(strength - cityWallsStrength(state, city));
+    const base =
+      curve(strength - cityWallsStrength(state, city)) *
+      cardDamageTakenFactor(state, city.ownerId, { city });
     const damage = clampDamage(
       damageAtRoll(base, nextRange(state.rng, 1 - band, 1 + band)),
       city.hp,
@@ -1600,6 +1613,12 @@ export interface CombatForecast {
    * not finish it.
    */
   cityPhase?: CityAttackPhase;
+  /**
+   * The defender's own cards that change how much damage it takes (The Truce of
+   * God, The Volley Fire), with the percentage of each. The damage figures above
+   * already hold them. Absent when no card does.
+   */
+  damageTakenLines?: { source: string; percent: number }[];
 }
 
 export type CombatPreview = ({ ok: true } & CombatForecast) | { ok: false; error: string };
@@ -1745,11 +1764,13 @@ function planCombat(
    * refusal names what is being aimed at, so there has to be something aimed at
    * first, and no strength is folded for a fight that may not happen.
    */
-  const waterline = waterlineError(state, attacker, target, tile.col, tile.row);
+  const distance = wrappedDistance(state.map, tileHex(from), tileHex(tile));
+  const kind = attackKind(state, attacker, distance);
+  const waterline = waterlineError(state, attacker, target, tile.col, tile.row, kind);
   if (waterline !== null) return { ok: false, error: waterline };
   // **The screen** (Dominion batch D8, Combined Arms), in the same place and
   // for the waterline's reason.
-  const screened = screenError(state, attacker, target);
+  const screened = screenError(state, target, kind);
   if (screened !== null) return { ok: false, error: screened };
 
   /**
@@ -1780,11 +1801,16 @@ function planCombat(
   // absence is the forecast's own answer to "is there a town here at all".
   const cityPhase = cityAttackPhase(state, tile.col, tile.row, attacker.ownerId) ?? undefined;
 
-  const kind: CombatKind = isRanged(def) ? 'ranged' : 'melee';
-
-  const distance = wrappedDistance(state.map, tileHex(from), tileHex(tile));
   if (kind === 'melee') {
     if (distance !== 1) {
+      // A piece that shot a short while ago is told when it may shoot again.
+      const shot = def.timedShot;
+      if (shot !== undefined && distance <= shot.range) {
+        return {
+          ok: false,
+          error: `${def.name} can attack from ${shot.range} hexes away again on turn ${(attacker.lastShotTurn ?? 0) + shot.everyTurns}`,
+        };
+      }
       return {
         ok: false,
         error: `${def.name} must be adjacent to attack (${distance} tiles away)`,
@@ -2157,7 +2183,9 @@ function planCombat(
     }
   }
 
-  const attackerStat = kind === 'ranged' ? def.rangedStrength! : def.combatStrength;
+  // A Naffatun shoots with the strength it fights with, so its row names no
+  // second figure.
+  const attackerStat = kind === 'ranged' ? (def.rangedStrength ?? def.combatStrength) : def.combatStrength;
   const attackerLines: CombatStrengthLine[] = [{ source: def.name, amount: attackerStat }];
   for (const line of bonuses) {
     if (line.side === 'attacker') attackerLines.push({ source: line.source, amount: line.amount });
@@ -2337,8 +2365,21 @@ function planCombat(
   // down and a beaten town walked into are all decided by arriving, not by a
   // roll. The city's would clamp to nothing anyway — it is already on the floor
   // — and saying so here is what keeps the whole band at zero on the card.
+  //
+  // **What the defender's own cards do to the damage** (The Truce of God, The
+  // Volley Fire) multiplies the base here, once. The forecast, the blow and the
+  // bots' samples all start from this figure, so they cannot disagree.
+  const damageLines: CardRuleLine[] = [];
+  const damageTaken = cardDamageTakenFactor(
+    state,
+    defenderOwnerId,
+    target.city ? { city: target.city } : { unit: target.unit!.type },
+    damageLines,
+  );
   const baseToDefender =
-    capturesUnit || plundersUnit || capturesCity ? 0 : curve(attackerStrength - defenderStrength);
+    capturesUnit || plundersUnit || capturesCity
+      ? 0
+      : curve(attackerStrength - defenderStrength) * damageTaken;
   /**
    * The defender hits back only in a melee, and only when there is something
    * there to hit back: a settler does not, and a town whose walls are already
@@ -2450,6 +2491,10 @@ function planCombat(
     capturesCity,
     capturesCityOnKill,
     cityPhase,
+    // Absent when no card changes the damage, which is almost every fight.
+    ...(damageLines.length > 0
+      ? { damageTakenLines: damageLines.map(({ source, percent }) => ({ source, percent })) }
+      : {}),
   };
 
   return {
@@ -2470,7 +2515,31 @@ function planCombat(
 /** Use the same range for attack discovery and validation, including technology and card effects. */
 export function attackRange(state: GameState, unit: Unit): number {
   const def = unitDef(unit.type);
-  return isRanged(def) ? def.range! + cardUnitStat(state, unit, 'range') : 1;
+  if (isRanged(def)) return def.range! + cardUnitStat(state, unit, 'range');
+  return timedShotReady(state, unit) ? def.timedShot!.range : 1;
+}
+
+/**
+ * **May this piece attack from a distance this turn?** Only a piece whose row
+ * has a `timedShot` ever may (the Naffatun). It is ready until it first shoots,
+ * and then again `everyTurns` turns after its last shot. A comparison against an
+ * absolute turn, so nothing counts down.
+ */
+export function timedShotReady(state: GameState, unit: Unit): boolean {
+  const shot = unitDef(unit.type).timedShot;
+  if (shot === undefined) return false;
+  return unit.lastShotTurn === undefined || state.turn >= unit.lastShotTurn + shot.everyTurns;
+}
+
+/**
+ * **Is a blow over this distance a shot or a melee attack?** A shooter always
+ * shoots. A piece with a timed shot fights hand to hand when it is beside its
+ * target, and shoots when it is further away and ready. A shot is an ordinary
+ * ranged attack: nothing hits back, and it takes no ground.
+ */
+export function attackKind(state: GameState, unit: Unit, distance: number): CombatKind {
+  if (isRanged(unitDef(unit.type))) return 'ranged';
+  return distance > 1 && timedShotReady(state, unit) ? 'ranged' : 'melee';
 }
 
 /**
@@ -2705,6 +2774,8 @@ export interface CombatOutcome {
    * its basket. Absent on every other blow, which is almost every blow.
    */
   opusLoss?: { cityId: number; hammers: number };
+  /** The enemy hex the winner pillaged as it advanced (The Akinji). Absent otherwise. */
+  pillage?: PillageReport;
 }
 
 type CombatResult = { ok: true; outcome: CombatOutcome } | { ok: false; error: string };
@@ -2743,6 +2814,10 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
   // **This attack is made** (Dominion batch D8, Weight of Numbers): written
   // after the plan, so the attack being made does not count itself.
   recordStrike(state, attacker.ownerId, strikeTargetId(target));
+  // The turns to the next shot are counted from this one (the Naffatun).
+  if (forecast.kind === 'ranged' && unitDef(attacker.type).timedShot !== undefined) {
+    attacker.lastShotTurn = state.turn;
+  }
   const band = COMBAT.rollBand;
   // Read before anything can change hands: a captured civilian and a captured
   // city both end this function owned by the attacker, and the empire that just
@@ -3198,6 +3273,9 @@ export function applyCombat(state: GameState, attackerId: number, cell: Cell): C
        */
       const takenDefender = found.captured.find((c) => c.id === forecast.defenderUnitId);
       if (takenDefender) outcome.capturedUnitId = takenDefender.id;
+      // The hex the winner enters is pillaged as any hex of a march is.
+      const burnt = pillageOnTheMarch(state, attacker, tile);
+      if (burnt !== null) outcome.pillage = burnt;
     }
   }
 
@@ -3489,13 +3567,31 @@ function payBattleRiders(
  * (batch WC2): a town handed over at a treaty table is not a war loss of its old
  * owner, so `recordWarLoss` is called from `captureCity` only.
  */
-export function handOverCity(state: GameState, city: City, ownerId: number, captured = false): void {
+export function handOverCity(
+  state: GameState,
+  city: City,
+  ownerId: number,
+  /**
+   * How the town came: taken by force, ceded in a deal, or joined of its own
+   * will (The Attalid Bequest). A town that joins is a full town of its new
+   * owner. It is not marked as captured, so it costs ordinary authority, and it
+   * is no puppet.
+   */
+  how: 'stormed' | 'ceded' | 'joined' = 'ceded',
+): void {
   const loser = city.ownerId;
-  if (loser !== ownerId) breakProjection(state, city.id, ownerId, captured);
-  const wasCapital = capitalCityOf(state, loser)?.id === city.id;
+  if (loser !== ownerId) breakProjection(state, city.id, ownerId, how === 'stormed');
+  const wasCapital = how !== 'joined' && capitalCityOf(state, loser)?.id === city.id;
   city.ownerId = ownerId;
-  city.captured = true;
-  city.puppet = true;
+  if (how === 'joined') {
+    // The independent towns are older than every capital, so without this mark
+    // the town would become the capital of the empire it joins.
+    city.joined = true;
+    delete city.puppet;
+  } else {
+    city.captured = true;
+    city.puppet = true;
+  }
   // **A town changing hands moves both empires' meters** (batch M3,
   // `slate.ts`): the ground it owns, the buildings on it, the citizens it
   // charges, and the three authority words above — captured, puppet, capital —
@@ -3532,6 +3628,23 @@ export function handOverCity(state: GameState, city: City, ownerId: number, capt
     const old = playerById(state, loser);
     if (old !== undefined && loser !== ownerId) refitSlots(state, old, 'reseat');
   }
+}
+
+/**
+ * **An independent town joins an empire in peace** (The Attalid Bequest). Its
+ * record ends first, as for a capture, so every envoy there goes and no patron
+ * outlives it. Its citizens, buildings and land stay, and its units join too (the
+ * user, 2026-12-27). They cost no upkeep, as every unit that changes sides.
+ * Nothing about a conquest happens: no unrest, no damage, no war loss, and no
+ * card pays for a capture.
+ */
+export function annexTown(state: GameState, city: City, ownerId: number): void {
+  const seat = city.ownerId;
+  // Before the record ends, because `endIndependence` removes the units left.
+  for (const unit of state.units) if (unit.ownerId === seat) captureUnit(state, unit, ownerId);
+  endIndependence(state, seat);
+  handOverCity(state, city, ownerId, 'joined');
+  recomputeVisibilityFor(state, [ownerId]);
 }
 
 /**
@@ -3599,7 +3712,7 @@ function captureCity(state: GameState, city: City, ownerId: number): void {
   // An independent town's record goes before it changes hands, so every
   // player's envoys there end and no patron outlives it.
   endIndependence(state, loser);
-  handOverCity(state, city, ownerId, true);
+  handOverCity(state, city, ownerId, 'stormed');
   // A fraction of the **new** maximum, which is the same maximum as the old one
   // — buildings survive a capture, so the walls a conqueror inherits are the
   // walls the town was defended with. Clamped afterwards anyway, because the
@@ -4031,7 +4144,9 @@ export function underSiege(state: GameState, city: City, field: SiegeField): boo
     if (field.denied[index] !== 1) return false;
     besiegers += 1;
   }
-  return besiegers > 0;
+  // **The Palladium**: a town with a wonder cannot be besieged. Asked last, so
+  // a town with an open road, which is almost every town, pays nothing for it.
+  return besiegers > 0 && !cardCityRuleAt(state, city, 'cannotBeBesieged');
 }
 
 /**
@@ -4049,6 +4164,150 @@ function enemyAtTheGate(state: GameState, city: City, field: SiegeField): boolea
     if (field.held[tileIndex(state.map, neighbour.col, neighbour.row)] === 1) return true;
   }
   return false;
+}
+
+// --- the guns on the walls ---------------------------------------------------
+
+/** One shot from a town's walls, for the turn report (The Wall Guns). */
+export interface WallShotReport {
+  cityId: number;
+  /** The empire whose town shot. */
+  ownerId: number;
+  unitId: number;
+  unitType: UnitTypeId;
+  /** The empire that owns the unit hit. */
+  unitOwnerId: number;
+  col: number;
+  row: number;
+  damage: number;
+  /** True when the shot killed the unit. */
+  killed: boolean;
+}
+
+/**
+ * **Each town with walls shoots one enemy unit** (the `wallsShoot` rule, The Wall
+ * Guns). It runs at the end of a turn, just before the towns heal.
+ *
+ * Towns are taken in `state.cities` order, so an earlier town's shot is settled
+ * before the next town picks its target. A town picks one at random among the
+ * enemy soldiers within the row's range that it can see from its own hex. Every
+ * soldier has the same chance (the user, 2026-12-27). Civilians are not shot, because an archer does not shoot them either. A soldier inside a
+ * town whose walls stand is behind those walls, so it is not a target.
+ *
+ * The shot is the ordinary damage curve: the town's strength with its walls
+ * (`cityWallsStrength`) against the soldier's defence where it stands. Each shot
+ * draws the target and then the roll from `state.rng`, and a town with no target
+ * draws nothing. Nothing hits back and nobody earns experience. A kill counts and
+ * pays as a kill by a town's counter-blow does (the user, 2026-12-27), and the
+ * empire that lost the unit is paid by its own cards for a death.
+ */
+export function runWallGuns(state: GameState, report?: { wallShots: WallShotReport[] }): void {
+  const ranges = new Map<number, number>();
+  let anyKilled = false;
+  for (const city of state.cities) {
+    let range = ranges.get(city.ownerId);
+    if (range === undefined) {
+      range = cardRangedRule(state, city.ownerId, 'wallsShoot')?.range ?? 0;
+      ranges.set(city.ownerId, range);
+    }
+    if (range <= 0) continue;
+    if (!townBuildings(state, city).some((id) => isFortification(id))) continue;
+    const target = wallTarget(state, city, range);
+    if (target === null) continue;
+    const { unit, tile } = target;
+    const band = COMBAT.rollBand;
+    const base =
+      curve(cityWallsStrength(state, city) - foldCombatStrength(wallShotDefence(state, unit, tile, city))) *
+      cardDamageTakenFactor(state, unit.ownerId, { unit: unit.type });
+    const standing = unitHp(unit, unitHealthBonus(state, unit.ownerId));
+    const damage = clampDamage(damageAtRoll(base, nextRange(state.rng, 1 - band, 1 + band)), standing, 0);
+    unit.hp = standing - damage;
+    const killed = unit.hp <= 0;
+    report?.wallShots.push({
+      cityId: city.id,
+      ownerId: city.ownerId,
+      unitId: unit.id,
+      unitType: unit.type,
+      unitOwnerId: unit.ownerId,
+      col: tile.col,
+      row: tile.row,
+      damage,
+      killed,
+    });
+    if (!killed) {
+      if (!isBarbarian(state, unit.ownerId)) wakeInTrench(unit);
+      continue;
+    }
+    removeUnit(state, unit.id);
+    anyKilled = true;
+    tallyFall(state, city.ownerId, unit.ownerId);
+    recordWarLoss(state, unit.ownerId, city.ownerId, 'unit');
+    payBattleRiders(state, unit.ownerId, 'death', tile, {
+      actor: unit.type,
+      rank: rankOf(unit) ?? undefined,
+      unitCost: unit.freeUpkeep ? 0 : unitProductionCost(state, unit.ownerId, unit.type),
+      strength: fallenStrength(unit),
+      defending: true,
+    });
+    // No `actor`: a town is not a unit, so a card that names a unit pays nothing.
+    payBattleRiders(state, city.ownerId, 'kill', tile, {
+      vsBarbarians: isBarbarian(state, unit.ownerId),
+      rivalId: unit.ownerId,
+      strength: fallenStrength(unit),
+      fallen: unit.type,
+    });
+  }
+  if (anyKilled) updateElimination(state);
+}
+
+/** The enemy soldier this town's guns shoot, drawn at random, or `null`. */
+function wallTarget(state: GameState, city: City, range: number): { unit: Unit; tile: Tile } | null {
+  const centre = getTileAt(state.map, city.col, city.row);
+  if (!centre) return null;
+  const targets: { unit: Unit; tile: Tile }[] = [];
+  for (const unit of state.units) {
+    if (unit.ownerId === city.ownerId || isCivilian(unitDef(unit.type))) continue;
+    if (!atWar(state, city.ownerId, unit.ownerId)) continue;
+    const tile = getTileAt(state.map, unit.col, unit.row);
+    if (!tile) continue;
+    const distance = wrappedDistance(state.map, tileHex(centre), tileHex(tile));
+    if (distance > range) continue;
+    if (!hasLineOfSight(state.map, centre, tile) || !isVisibleTo(state, city.ownerId, tile.col, tile.row)) continue;
+    const town = cityAt(state, tile.col, tile.row);
+    if (town && !cityBeatenDown(town)) continue;
+    targets.push({ unit, tile });
+  }
+  return targets.length === 0 ? null : targets[nextInt(state.rng, 0, targets.length)]!;
+}
+
+/**
+ * What a unit defends with against a town's guns: every line `planCombat` puts on
+ * a defending unit that does not need a unit on the other side.
+ */
+function wallShotDefence(state: GameState, unit: Unit, tile: Tile, city: City): CombatStrengthLine[] {
+  const def = unitDef(unit.type);
+  const lines: CombatStrengthLine[] = [{ source: def.name, amount: pieceStrength(unit) }];
+  lines.push(...explainTerrainDefense(tile.terrain, tile.feature, tile.hills));
+  const fortify = fortifyBonus(unit);
+  if (fortify !== 0) lines.push({ source: 'Fortified', amount: fortify });
+  const difficulty = difficultyStrength(state, unit.ownerId);
+  if (difficulty) lines.push({ source: 'Difficulty', amount: difficulty });
+  const works = tile.improvement === undefined ? 0 : (improvementDef(tile.improvement).defense ?? 0);
+  if (works !== 0) lines.push({ source: improvementDef(tile.improvement!).name, amount: works });
+  const situation: CombatSituation = {
+    unit,
+    side: 'defend',
+    tile,
+    vsBarbarians: false,
+    vsCity: false,
+    targetHp: city.hp,
+    targetMaxHp: cityMaxHp(city, townShelf(state, city), state),
+    vsOwnerId: city.ownerId,
+  };
+  for (const line of cardCombatLines(state, situation)) lines.push({ source: line.source, amount: line.amount });
+  for (const line of resourceCombatLines(state, situation)) lines.push({ source: line.source, amount: line.amount });
+  lines.push(...generalAuraLines(state, unit), ...inquisitorAuraLines(state, unit), ...seaDefenceLines(state, unit, tile));
+  return lines;
 }
 
 // --- turn phases ------------------------------------------------------------
@@ -4076,7 +4335,6 @@ function enemyAtTheGate(state: GameState, city: City, field: SiegeField): boolea
  * only by lookup, so nothing about an outcome depends on its iteration order.
  */
 export function healCities(state: GameState, report?: { sieges: SiegeReport[] }): void {
-  const amount = COMBAT.cityHealPerTurn;
   const fields = new Map<number, SiegeField>();
   for (const city of state.cities) {
     let field = fields.get(city.ownerId);
@@ -4086,7 +4344,10 @@ export function healCities(state: GameState, report?: { sieges: SiegeReport[] })
     }
     if (underSiege(state, city, field)) {
       const bonus = siegeDamageBonus(state, city);
-      const damage = Math.min(Math.floor(COMBAT.siegeDamagePerTurn * (1 + bonus / 100)), Math.max(0, city.hp - 1));
+      // The besieger's bonus first, then what the town's own cards do to the
+      // damage it takes (The Truce of God).
+      const chip = COMBAT.siegeDamagePerTurn * (1 + bonus / 100) * cardDamageTakenFactor(state, city.ownerId, { city });
+      const damage = Math.min(Math.floor(chip), Math.max(0, city.hp - 1));
       if (damage > 0) city.hp -= damage;
       report?.sieges.push({ cityId: city.id, ownerId: city.ownerId, damage });
       continue;
@@ -4100,13 +4361,22 @@ export function healCities(state: GameState, report?: { sieges: SiegeReport[] })
     // town above the floor still heals beside an enemy — its walls stand, and
     // the standing rule (one archer must not be able to hold a town at a
     // point forever) is about that town, not this one.
-    if (cityBeatenDown(city) && enemyAtTheGate(state, city, field)) continue;
+    // The Palladium's towns heal even then (the user, 2026-12-27).
+    if (
+      cityBeatenDown(city) &&
+      enemyAtTheGate(state, city, field) &&
+      !cardCityRuleAt(state, city, 'cannotBeBesieged')
+    ) {
+      continue;
+    }
     const shelf = townShelf(state, city);
     const max = cityMaxHp(city, shelf, state);
     if (city.hp >= max) {
       clampCityHp(state, city, shelf);
       continue;
     }
-    city.hp = Math.min(max, city.hp + amount);
+    // The owner's law on the rate (Valletta's patron: twice as much).
+    const rate = Math.max(0, 1 + foldCardRulePercent(cardRulePercent(state, city.ownerId, 'cityHealing', city)) / 100);
+    city.hp = Math.min(max, city.hp + Math.floor(COMBAT.cityHealPerTurn * rate));
   }
 }

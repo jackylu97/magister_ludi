@@ -165,7 +165,7 @@ describe('painted units through the production unit layer', () => {
     { name: 'accepted representatives', types: ['warrior', 'spearman', 'horseman', 'archer', 'horseArcher', 'worker', 'prophet', 'scout', 'settler', 'trader', 'greatPerson', 'warElephant'] },
     { name: 'naval hulls', types: ['trireme', 'bireme', 'galley', 'caravel', 'corvette', 'alexandrianGalley', 'warGalley', 'towerShip', 'carrack', 'shipOfTheLine', 'fireShip', 'gunGalley', 'frigate'] },
     { name: 'religious and journey variants', types: ['apostle', 'inquisitor', 'rihlaCaravan'] },
-    { name: 'leader and charter pieces', types: ['hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript'] },
+    { name: 'leader and charter pieces', types: ['hypaspist', 'janissary', 'condottiere', 'qinCrossbowman', 'sparabara', 'hwacha', 'numidianCavalry', 'companyGuard', 'ballistaElephant', 'conscript', 'naffatun'] },
     { name: 'siege engines', types: ['catapult', 'trebuchet'] },
     { name: 'mounted variants', types: ['cataphract', 'knight', 'knightsTemplar', 'gendarme', 'mandekalu', 'xiongnuHorseArcher', 'camelArcher', 'chariot', 'chariotArcher'] },
     { name: 'anti-cavalry and ranged variants', types: ['phalanx', 'spearWall', 'pikeman', 'bowman', 'compositeBowman', 'crossbowman', 'slinger'] },

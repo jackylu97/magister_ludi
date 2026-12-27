@@ -1962,8 +1962,9 @@ export interface AiConfig {
       beliefSlotShare: number;
       /**
        * **Canossa** (`faithfulPeace`): how many points of strength one met rival
-       * barred from war is worth, at the military weight and the threat. The
-       * rivals barred are read off the board, and a seat with none gains nothing.
+       * that may not declare war on this seat is worth, at the military weight and
+       * the threat. The rivals are read off the board, and a seat with none gains
+       * nothing. The card's share of their science and culture is priced apart.
        */
       faithfulPeace: number;
       /**
@@ -1989,7 +1990,9 @@ export interface AiConfig {
       /**
        * **The Confessors** (`followersShareSight`): points a turn for each town
        * of another empire that follows this seat's religion and so shares its
-       * sight. What a hex seen is worth has no reading in this currency.
+       * sight. What a hex seen is worth has no reading in this currency. The
+       * Merchant Newsletters and The Resident Ambassadors read it too, for each
+       * foreign town they show (`sharedSightWorth`).
        */
       followerSight: number;
       /**

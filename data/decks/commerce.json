@@ -2738,6 +2738,24 @@
         }
       ]
     },
+    "theLevantCompany": {
+      "name": "The Levant Company",
+      "decks": [
+        "commerce"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "The consul at Aleppo kept a warehouse, a chapel and a very long list of debts.",
+      "text": "When one of your great merchants acts, you gain a trading post in every town within ten hexes of them.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "merchantsOpenPosts",
+          "range": 10
+        }
+      ],
+      "note": "Your own towns count, and so do the towns of every other empire."
+    },
     "theYearAndADay": {
       "name": "The Bardi and Peruzzi",
       "decks": [

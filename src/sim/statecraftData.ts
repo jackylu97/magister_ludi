@@ -674,6 +674,11 @@ export type CityScope =
    */
   | { test: 'patronTown' }
   /**
+   * **An independent town**, whoever its patron is (Kumasi's trade routes). Read
+   * off `GameState.independents`, so a town that a player has captured is not one.
+   */
+  | { test: 'independentTown' }
+  /**
    * **A great general of this town's owner stands on the town's own hex**: The
    * Bakufu (Dominion batch D4). A general beside the town does not count,
    * because the card says "standing in a town". Read through `generalPresent`
@@ -1110,6 +1115,12 @@ export type CityScope =
    */
   | { test: 'holdsPost' }
   /**
+   * **The town belongs to an ally of the empire that reads the card** (The Paper
+   * Road). Any of the five alliances counts, and a friendship without one does
+   * not (`areAllies`, `pacts.ts`). A caller that names no viewer gets no.
+   */
+  | { test: 'allyTown' }
+  /**
    * **The town carries this commission's mark, set by the empire that holds it
    * now** (Expansionist batch E5, The Heartland). A commission whose reward
    * marks the town that met its goal (`CommissionReward.markTown`) writes the
@@ -1377,8 +1388,12 @@ export type EmpireCondition =
    * A gate and not a scope, which is the distinction this union keeps: war is a
    * fact about the *empire*, and the clause it opens lands wherever the clause
    * says it lands.
+   *
+   * An independent town has a seat, so a war with one is in the register and
+   * opens the clause. A row with `withEmpire` counts only a war with another
+   * empire (Tlaxcala).
    */
-  | { test: 'atWar' }
+  | { test: 'atWar'; withEmpire?: true }
   /**
    * **Nobody is shooting at you** — The Long Peace's unpaid garrisons, Reserve
    * Officers' quiet half, and The Pageants of Peace.
@@ -1452,7 +1467,14 @@ export type EmpireCondition =
    * the draft. Read through `knowsUniqueTech` (`statecraft/evaluator.ts`),
    * which the bots ask too.
    */
-  | { test: 'knowsUniqueTech' };
+  | { test: 'knowsUniqueTech' }
+  /**
+   * **This empire completed a technology this turn** (The War Academies).
+   * Reads `Player.technologyTurn`, the turn in which the newest technology
+   * counts as completed. A technology that the end of the turn completes counts
+   * for the turn that follows, because the player can act only then.
+   */
+  | { test: 'technologyThisTurn' };
 
 /**
  * When a strength line applies. The whole of `combatCardLine`'s generality.
@@ -1735,7 +1757,14 @@ export type CombatCondition =
    * six works counts (`isGreatPersonWork`, the `greatWork` tile test's
    * reading), whoever owns the hex and whoever laid the work.
    */
-  | { test: 'standingOnWork' };
+  | { test: 'standingOnWork' }
+  /**
+   * **No empire this one has met knows the technology that unlocks this side's
+   * unit** (The Directorate of Arms). Read through `unitAheadOfMet`
+   * (`rivals.ts`). It is false while the empire has met nobody, and for a unit
+   * that no technology unlocks.
+   */
+  | { test: 'aheadOfEveryMetEmpire' };
 
 /** What a strength line counts, when it counts something. */
 export type CombatScaleCount =
@@ -2312,6 +2341,12 @@ export type CountKind =
    * and a member each is what lets `COUNT_WORDS` write the words.
    */
   | 'duplicateLuxuries'
+  /**
+   * **Extra copies of luxuries** (The Damask Looms): each copy after the first
+   * of each kind, so four copies of one luxury count three. `duplicateLuxuries`
+   * counts the kinds, and this counts the copies.
+   */
+  | 'extraLuxuryCopies'
   /** Improved bonus-resource tiles the empire controls. */
   | 'improvedBonusResources'
   /**
@@ -3525,6 +3560,8 @@ export type CountKind =
   | 'envoys'
   /** **The empires this one is friends with** (`pactsOf`, The Guest-Friends). An ally is a friend too. */
   | 'friends'
+  /** **The independent towns this empire is the patron of** (`patronages`, The Tribute Bearers). */
+  | 'patronTowns'
   /**
    * **The other empires' and independent towns that hold an open mission of
    * this empire** (The Mission Gardens). A mission in a town of its own does
@@ -4211,7 +4248,29 @@ export type CardRule =
    * the price is taken once and rounded down. The draft count and the
    * tiers at which governments are offered do not change.
    */
-  | 'draftCost';
+  | 'draftCost'
+  /**
+   * **How much damage this empire's towns or units take** (The Truce of God,
+   * The Volley Fire). A row with a `scope` is about the towns it admits. A row
+   * with a `class` is about the units it admits, when they defend. The rows on
+   * one target add up, and the damage is multiplied once by the sum.
+   *
+   * Read by `cardDamageTakenFactor` (`statecraft/evaluator.ts`), which every
+   * source of damage to a defender asks: the forecast and the blow
+   * (`planCombat`), a pillager's strike on the towns nearby
+   * (`strikeTownsNear`), the guns on a town's walls (`runWallGuns`), and a
+   * siege at the end of the turn (`healCities`).
+   */
+  | 'damageTaken'
+  /**
+   * **How much experience this empire's units gain** (Zürich: +100). Read by
+   * `ranks.ts` for each amount a unit gains, from a fight or from a card. The
+   * amount is rounded down. A unit that is raised to a rank gains the rank and
+   * no more, because a rank is not an amount.
+   */
+  | 'unitExperience'
+  /** **How much health a town of this empire regains each turn** (Valletta: +100). Read by `healCities`. */
+  | 'cityHealing';
 
 /** A constant of the two meters a card may rewrite. */
 export type MeterRuleId =
@@ -4321,6 +4380,14 @@ export type MeterRuleId =
 export type ActionRuleId =
   /** A chop spends no worker charge. */
   | 'freeChop'
+  /**
+   * **Each of this empire's towns may buy one more military unit each turn**
+   * (The Recruiting Captains), beyond the one unit every town may buy. Any
+   * currency counts. `purchaseError` and `purchaseItemAt` (`purchase.ts`) are
+   * the readers, and the second purchase has a stamp of its own
+   * (`City.purchasedExtraTurn`).
+   */
+  | 'extraMilitaryPurchase'
   /**
    * **A town this empire captures is pacified at once**: Pax Romana (Dominion
    * batch D4, the triage's reading 27). Read in `captureCity` (`combat.ts`).
@@ -4733,6 +4800,10 @@ export type ActionRuleId =
    * holds, so 100 doubles the rung. Read in one place, `cardRareWeight`. The draw
    * of an Order hand takes it (`drawOrderOffer`). The card The Cabinet of
    * Curiosities grants does not, because that draw is not a hand.
+   *
+   * A row may carry `points` in place of `percent` (Officials by Merit). These
+   * are added to the seat's own table of odds, for each rarity
+   * (`orderRarityBase`, `statecraft/draft.ts`).
    */
   | 'rareWeight'
   /**
@@ -5207,6 +5278,123 @@ export type BehaviorRuleId =
    */
   | 'luxuryHexesCopyBestNeighbour'
   /**
+   * **A garrisoned town gains the yields of its best worked hex twice** (The
+   * Limitanei). `garrisonBestHexLine` (`statecraft/evaluator.ts`) finds the hex
+   * and `explainCardCityYields` pays its yields once more, as one card line of
+   * step 3. The town centre is not a worked hex.
+   */
+  | 'garrisonedBestHexTwice'
+  /**
+   * **A share of a town's food surplus is also paid as production** (The Free
+   * Imperial Cities). `percent` is the share and `scope` names the towns. The
+   * citizens keep all the food, unlike `surplusToProduction`, which moves it.
+   * Read by `surplusBuilderFor` and paid at step 14 (`explainSurplusBuilt`,
+   * `yields/town.ts`).
+   */
+  | 'foodSurplusAlsoBuilds'
+  /**
+   * **A building this empire bought with faith counts as a faith building**
+   * for its cards (The Canons of the Holy Sepulchre). A wonder does not. Read
+   * in `countsAsCategory` (`statecraft/evaluator.ts`), which every count, scope
+   * and share that asks about a town's buildings goes through. The building's
+   * own yields and its other kinds do not change.
+   */
+  | 'faithBoughtCountAsFaith'
+  /**
+   * **A town that works a great person's work always celebrates a Festival**
+   * (The Joyous Entries). Derived on each reading and never stamped: the town
+   * has the Festival's effect (`keepsFestival`), and a Festival it also held
+   * does not add a second one. No culture is paid and no Festival is counted
+   * as held.
+   */
+  | 'worksKeepFestival'
+  /**
+   * **The capital also builds the second item in its queue**, at `percent` of
+   * its production toward that item (The Bâtiments du Roi). The first item
+   * loses nothing. `secondItemProduction` (`cities.ts`) is the figure,
+   * `collectYields` banks it in `City.itemProgress`, and `advanceProduction`
+   * completes the item (`settleSecondItem`).
+   */
+  | 'capitalBuildsSecond'
+  /**
+   * **This empire always sees the land within the row's `range` of every town
+   * that holds its trading post** (The Merchant Newsletters). Read in
+   * `sightSources` (`visibility.ts`). High ground does not hide the land.
+   */
+  | 'postsSee'
+  /**
+   * **This empire sees what the units and towns of its friends and allies
+   * see** (The Resident Ambassadors). Read in `sightSources`
+   * (`visibility.ts`), which takes only each partner's own sources, so sight
+   * does not pass from one empire to a third.
+   */
+  | 'friendsShareSight'
+  /**
+   * **At the end of each turn, each of this empire's towns with walls shoots
+   * one enemy unit within the row's `range`** (The Wall Guns). `runWallGuns`
+   * (`combat.ts`) is the one reader. A town has walls when it holds a building
+   * that `isFortification` admits.
+   */
+  | 'wallsShoot'
+  /**
+   * **An enemy unit pays `value` more movement for each hex it enters inside
+   * this empire's borders** (The Border Marches). An enemy is a barbarian or
+   * an empire at war with this one. `moveProfile` (`pathfind.ts`) reads the
+   * rule once for each sweep, and `stepCost` adds the toll to the step.
+   */
+  | 'slowBorders'
+  /**
+   * **This empire's military units pillage every enemy hex they enter, at no
+   * cost in movement** (The Akinji). `pillageOnTheMarch` (`improvements.ts`)
+   * is the one reader, and it asks `pillageError`, so a hex that a unit could
+   * not pillage by order is not pillaged on the march. Leaving an enemy hex by
+   * road costs the full step, because the march burns the road
+   * (`MoveProfile.burnsRoads`).
+   */
+  | 'marchPillages'
+  /**
+   * **A commission this empire fulfils opens again with the number in its goal
+   * doubled** (The Prorogation). `commissionIsOpen` and
+   * `commissionGoalScale` (`statecraft/draft.ts`) are the two readings: the
+   * register of fulfilled commissions holds one row for each time, and the
+   * goal doubles for each row. A commission whose goal is a yes or a no
+   * (`COMMISSION_GOALS_WITHOUT_NUMBER`) does not return.
+   */
+  | 'commissionsReturn'
+  /**
+   * **When this empire completes a quest for an independent town, one other
+   * independent town it has met, at random, also gives it an envoy** (The
+   * Bureau of Tributaries). Read in `runQuest` (`independentTurns.ts`).
+   */
+  | 'questsPayAnotherTown'
+  /**
+   * **An independent town joins this empire when the empire completes a quest
+   * for it and is its patron** (The Attalid Bequest). Read in
+   * `runIndependents` (`independentTurns.ts`), and the town changes hands
+   * through `annexTown` (`combat.ts`).
+   */
+  | 'questsJoinPatronTown'
+  /**
+   * **The holder has one copy of the luxury the row names** (`resource`), which
+   * the map does not have (Jingdezhen's porcelain). The copy counts as the
+   * holder's own: it pays as any luxury does, and a deal may lend it.
+   *
+   * This rule and `holdsMissingStrategics` work only on a row of
+   * `data/independents.json`. What an empire holds is remembered between
+   * changes of the board, and it is asked for while the list of its live cards
+   * is being built. So the readers (`patronLuxuries` and `patronLendsStrategics`,
+   * `independentData.ts`) read the patronages, whose changes are announced, and
+   * not that list.
+   */
+  | 'holdsLuxury'
+  /**
+   * **The holder has one copy of each strategic resource it can see and does
+   * not hold** (Hattusa). The copy goes when the holder opens a deposit of its
+   * own or borrows a copy, and a deal may not lend it. Read in `netCopies`
+   * (`cities.ts`). See `holdsLuxury`.
+   */
+  | 'holdsMissingStrategics'
+  /**
    * **A trade route opens this empire's trading post in each town it
    * passes**: The Estado da Índia (the Commerce Doctrines of 2026-12-16). A
    * town is passed when its own hex is on the route's walk, as for The
@@ -5216,11 +5404,20 @@ export type BehaviorRuleId =
    */
   | 'routesPostInPassedTowns'
   /**
-   * **This empire and any empire whose capital follows its religion may not
-   * declare war on each other**: Canossa (batch DT7, reading 35).
+   * **When one of this empire's great merchants acts, the empire gains a
+   * trading post in every town within the row's `range` of the merchant** (The
+   * Levant Company). Towns of every owner count, this empire's own included.
+   * Read in `greatPersonActAt` (`greatPeople.ts`) through `cardRangedRule`. Each
+   * post is established at once (`writeEstablishedPost`).
+   */
+  | 'merchantsOpenPosts'
+  /**
+   * **An empire whose capital follows this empire's religion may not declare
+   * war on this empire**: Canossa (batch DT7; one way since the deck rework of
+   * 2026-12-24). This empire may still declare war on it.
    *
-   * One clause in `declareWarError` (`diplomacy.ts`), asked in both directions
-   * through `cardFaithfulPeace`. It is asked at each declaration and stores
+   * One clause in `declareWarError` (`diplomacy.ts`), asked through
+   * `cardFaithfulPeace`. It is asked at each declaration and stores
    * nothing, so a capital that turns away lifts it at once. A war already running
    * goes on.
    */
@@ -5778,6 +5975,13 @@ export type AmplifierTarget =
    * ten-turn effect does not change.
    */
   | 'projectBurst'
+  /**
+   * How many turns a **city project's effect** lasts (The Feast of the Muses).
+   * Read by `projectEffectTurns` (`cities.ts`) as the effect is stamped, so a
+   * finished project and a great person's act both last longer, and an effect
+   * that already runs keeps its end turn.
+   */
+  | 'projectDuration'
   /**
    * What **city connections** pay — Nanaivandak's road home, both halves of it.
    *
@@ -6980,10 +7184,15 @@ type PayWhere = 'city' | 'capital' | 'hex' | 'empire' | 'route';
  *
  *   · `'count'`  — so many of a counted thing buy one helping (`count`, `per`);
  *   · `'mirror'` — what the buildings of one shelf pay in `from`, paid as `to`;
- *   · `'share'`  — a share of the town's own fold of `from`, paid as `to`;
+ *   · `'share'`  — a share of the town's own fold of `from`, paid as `to`. At
+ *     `where: 'hex'` it is a share of the hex's own fold (The Book of Ingenious
+ *     Devices), rounded down for each hex;
  *   · `'rate'`   — a rate or a meter standing (`fromRate`), converted per `per`.
  */
 export type PayBasis = 'flat' | 'count' | 'mirror' | 'share' | 'rate';
+
+/** Which other empires a share is taken of. See `CardPaysEffect.fromOthers`. */
+export type ForeignGroup = 'allies' | 'faithfulCapitals';
 
 /** What one helping of a counted or converted row pays. See `CardPaysEffect.to`. */
 type PayTarget = CityYieldKey | 'happiness' | 'authority';
@@ -7199,6 +7408,22 @@ export interface CardPaysEffect extends CardYieldBag {
   from?: CityYieldKey;
   /** A town can receive a share of the whole empire's output. */
   fromEmpire?: true;
+  /**
+   * **The share is of what other empires make**, one line for each of them:
+   *
+   *   · `'allies'`: each empire this one holds an alliance of any type with
+   *     (The Congress of Princes);
+   *   · `'faithfulCapitals'`: each empire whose capital follows this empire's
+   *     religion (Canossa).
+   *
+   * A town's share reads the voice in `from` (`where: 'city'`, basis `share`),
+   * and an empire's share reads the voice in `fromRate` (`where: 'empire'`,
+   * basis `rate`). Both carry `percent`. The figure is what the other empire
+   * makes in a turn before any such share of its own, rounded down for each
+   * empire. The other empire loses nothing. Read by `foreignShares`
+   * (`statecraft/evaluator.ts`).
+   */
+  fromOthers?: ForeignGroup;
   /** The rate or meter standing read — `basis: 'rate'`. See `RateSource`. */
   fromRate?: RateSource;
   /** What `basis: 'count'` counts. See `CountKind`. */
@@ -7525,6 +7750,9 @@ export interface CardPaysEffect extends CardYieldBag {
    * in hand is therefore not refused here — the fold with both ends is where the
    * row is dropped.
    *
+   * A `share` row and a flat row both read it (the flat one since The Paiza):
+   * `CardRouteShareLine.minHexes` and `CardRouteLine.minHexes`.
+   *
    * The figure is the **lowest distance that qualifies**, so a card whose words
    * are "more than fourteen hexes apart" carries fifteen.
    */
@@ -7641,9 +7869,11 @@ interface CardProductionBonusEffect {
   /**
    * Limits the bonus to older buildings, to buildings already in the true
    * capital, or to defensive buildings (The City Engineers), which are the
-   * buildings `isFortification` names.
+   * buildings `isFortification` names. `charterUnlocked` (The Statute of
+   * Monopolies) is a building that one of this empire's charters opens, by name
+   * or through its technology (`charterOpensBuilding`).
    */
-  buildingFilter?: 'earlierAges' | 'newestAge' | 'capitalHas' | 'defensive';
+  buildingFilter?: 'earlierAges' | 'newestAge' | 'capitalHas' | 'defensive' | 'charterUnlocked';
   percent: number;
   /**
    * **The empire stage** (Dominion batch D7, The Marian Reforms' "your towns
@@ -8335,7 +8565,16 @@ export type CityRuleId =
    * A row naming a wonder or an empire building grants nothing: those are
    * read from the empire's own walk, which may not ask the law it is building.
    */
-  | 'holdsBuilding';
+  | 'holdsBuilding'
+  /**
+   * **A town the rule's scope admits cannot be besieged** (The Palladium: a
+   * town with a wonder). Read by `underSiege` (`combat.ts`), which every rule
+   * about a siege asks, so the town also loses nothing to a siege and its
+   * routes stay open. An enemy unit beside the town still stops the healing of
+   * a town that has no health left (`enemyAtTheGate`), because that is not a
+   * siege.
+   */
+  | 'cannotBeBesieged';
 
 /** A rider on a windfall. See `WindfallOccasion` for what "rider" means. */
 export interface CardWindfallRiderEffect {
@@ -8648,6 +8887,19 @@ export interface CardWindfallRiderEffect {
    * met nobody.
    */
   unbuildableByMet?: true;
+  /**
+   * **Only a rite as it starts** (The Psalter, The Stational Masses), and not the
+   * credit a kept rite gives every ten turns. The `rite` moment fires for both,
+   * and the credit carries `WindfallOccasionFacts.keptRite`. The tally field of
+   * the same name asks the same question.
+   */
+  excludeKeptRites?: true;
+  /**
+   * **Only a trading post that a trade route opened** (The Silk Caravans). The
+   * `postEstablished` moment fires for every way to gain a post, and
+   * `WindfallOccasionFacts.byRoute` marks the ones a route made.
+   */
+  byRoute?: true;
   /**
    * The rider fires only when the unit lost was **defending** — Songs of the
    * Fallen's losing half. Read off `WindfallOccasionFacts.defending`, which
@@ -9104,6 +9356,13 @@ interface CardEffectAmplifierEffect {
    * that carries it.
    */
   yieldsOnly?: true;
+  /**
+   * **The share also raises the health a pillage gives back** (The War
+   * Academies: "healing included"). Read only on the `pillageRewards` target,
+   * by `windfallPayout`, where the health every pillage gives and the health a
+   * card adds are one figure.
+   */
+  healing?: true;
 }
 
 /** A constant of the meters, replaced (`value`) or shifted (`delta`). */
@@ -9297,6 +9556,8 @@ interface CardRuleEffect {
    * nothing. Meaningless on every other member.
    */
   range?: number;
+  /** **The luxury the rule is about**. Read only by `holdsLuxury` (Jingdezhen's porcelain). */
+  resource?: ResourceId;
   /** **Which city project the rule is about**. Read only by `goldBuysProject` (The Choregia's Festival). */
   project?: ProjectId;
   /**
@@ -9337,6 +9598,12 @@ interface CardRuleEffect {
    * on every other member.
    */
   percent?: number;
+  /**
+   * **The points a `rareWeight` row adds to the odds of each rarity**
+   * (Officials by Merit: -15, +5 and +10). They move the seat's own table, which
+   * depends on the difficulty. Meaningless on every other member.
+   */
+  points?: Record<OrderRarity, number>;
   /**
    * **How many turns the rule lasts once it fires** (Scientific batch S9, The
    * Closed Book). Read by `closedBook`, when the record is written, and by
@@ -10245,6 +10512,12 @@ export interface CardUpkeepRebateEffect {
    */
   where?: 'ownTerritory' | 'foreignTerritory' | 'garrison';
   /**
+   * **Only a unit this empire bought** (`Unit.bought`, The Swiss Contracts), with
+   * gold or with faith. The mark lasts for the unit's life, so a unit bought
+   * before the card was seated counts too.
+   */
+  bought?: true;
+  /**
    * **The amount is taken once for each rank the piece holds** — The Soldiers'
    * Purse's "1 less upkeep for each rank they hold" (Dominion batch D2): once
    * for a Veteran, twice for an Elite, and not at all for a piece with no rank
@@ -11111,6 +11384,11 @@ export type CommissionFigure =
    */
   | 'garrisonedUnits'
   /**
+   * **This empire's military units outside its borders** (Commission: The Eagles
+   * Abroad). Land that nobody owns is outside.
+   */
+  | 'unitsAbroad'
+  /**
    * **The hexes this empire has revealed** since the game began (Commission:
    * The Long Patrol, the deck rework of 2026-12-24): the `revealedTiles`
    * count's walk (`revealedTileCount`). A revealed hex stays revealed, so the
@@ -11258,6 +11536,7 @@ export const COMMISSION_FIGURES: readonly CommissionFigure[] = [
   'empiresMet',
   'garrisonedTowns',
   'garrisonedUnits',
+  'unitsAbroad',
   'revealedTiles',
   'tendedTiles',
   'goldIncome',

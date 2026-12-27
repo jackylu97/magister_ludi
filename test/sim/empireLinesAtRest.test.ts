@@ -78,7 +78,7 @@ describe('the empire lines at rest (bot batch BP15)', () => {
     );
     // The phase that banks the lines asks with no books, so it folds fresh.
     const empire = SOURCES['../../src/sim/yields/empire.ts']!;
-    expect(empire).toContain('const lines = explainEmpireLines(state, player.id);');
+    expect(empire).toContain('lines: explainEmpireLines(state, player.id) }');
     expect(empire).toContain('rates: () => EmpireRates = () => foldEmpireRates(state, playerId),');
   });
 

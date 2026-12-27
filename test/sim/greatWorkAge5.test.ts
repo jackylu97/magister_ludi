@@ -77,7 +77,7 @@ describe('fifth-age research', () => {
     expect(canSeeCityQueue(state, 1, capital)).toBe(false);
     expect(visibilityAt(state, 0, rival.col, rival.row)).toBe(before);
     accepted(state, { type: 'beginProjection', playerId: 1, cityId: rival.id });
-    handOverCity(state, rival, 0, true);
+    handOverCity(state, rival, 0, 'stormed');
     expect(player.beads.filter(bead => bead.id === 'brokenProjection')).toHaveLength(2);
   });
 

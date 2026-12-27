@@ -133,6 +133,7 @@ import { RULES } from './rulesData';
 import { foldRulePercent, resourceRulePercent } from './resourceEffects';
 import {
   cardBehaviorRule,
+  cardBorderToll,
   cardBorderZoc,
   cardRulePercent,
   cardZocIgnored,
@@ -297,6 +298,7 @@ export function snapMovement(points: number): number {
  * too. Half a road is no road.
  */
 function isRoadStep(from: Tile, to: Tile, mover?: MoveProfile): boolean {
+  if (mover?.burnsRoads?.burns(from) === true) return false;
   return pavedForMovement(from, mover) && pavedForMovement(to, mover);
 }
 
@@ -586,6 +588,35 @@ export interface MoveProfile {
    * never declared anything. Absence is the fast path and it is the common one.
    */
   closed?: ClosedBorders;
+  /**
+   * **The enemy land that slows this mover** (The Border Marches): what a step
+   * onto a hex costs beyond its usual price. Absent unless an empire at war with
+   * this mover holds the card, so nearly every search pays nothing for it. Read
+   * in `stepCost` and nowhere else. See `slowGroundFor`.
+   */
+  slowGround?: SlowGround;
+  /**
+   * **The enemy hexes whose road this mover burns as it enters** (The Akinji).
+   * A road step needs both hexes paved, and the hex the mover leaves has lost
+   * its road by then. So a step out of such a hex is never a road step, and the
+   * highlight prices what the march will spend. Absent without the card.
+   */
+  burnsRoads?: BurntGround;
+}
+
+/** The toll of enemy land, for one mover and one sweep. See `MoveProfile.slowGround`. */
+interface SlowGround {
+  /** The extra movement a step onto this hex costs. `0` on most hexes. */
+  toll(tile: Tile): number;
+  /** The tolls as text, for a memo that keys a route on the mover's profile. */
+  print: string;
+}
+
+/** The hexes an army burns as it marches. See `MoveProfile.burnsRoads`. */
+interface BurntGround {
+  burns(tile: Tile): boolean;
+  /** The enemies as text, for a memo that keys a route on the mover's profile. */
+  print: string;
 }
 
 /**
@@ -693,6 +724,59 @@ function closedBordersFor(state: GameState, unit: Unit, def: UnitDef): ClosedBor
   };
 }
 
+/**
+ * **What the borders of this mover's enemies cost it** (The Border Marches), or
+ * `undefined` when no enemy holds the card.
+ *
+ * An enemy is an empire at war with the mover's owner, and every empire is an
+ * enemy of the barbarians. The cards are asked once for each enemy and the owner
+ * field is built once for the sweep, and only when a card answers.
+ */
+function slowGroundFor(state: GameState, unit: Unit): SlowGround | undefined {
+  let tolls: Map<number, number> | undefined;
+  for (const other of state.players) {
+    if (other.id === unit.ownerId || other.barbarian === true) continue;
+    const toll = cardBorderToll(state, other.id);
+    if (toll <= 0 || !atWar(state, other.id, unit.ownerId)) continue;
+    (tolls ??= new Map()).set(other.id, toll);
+  }
+  if (tolls === undefined) return undefined;
+  const found = tolls;
+  const field = tileOwnerField(state);
+  const { map } = state;
+  return {
+    toll(tile: Tile): number {
+      const holder = field.at(tileIndex(map, tile.col, tile.row));
+      return holder === null ? 0 : (found.get(holder) ?? 0);
+    },
+    print: [...found].map(([id, toll]) => `${id}:${toll}`).join(','),
+  };
+}
+
+/**
+ * **The enemy hexes this mover burns as it marches** (The Akinji), or `undefined`
+ * for a mover without the card, a civilian, or an empire at peace.
+ */
+function burntGroundFor(state: GameState, unit: Unit, def: UnitDef): BurntGround | undefined {
+  if (def.category !== 'military' || !cardBehaviorRule(state, unit.ownerId, 'marchPillages', unit.type)) {
+    return undefined;
+  }
+  const enemies = new Set<number>();
+  for (const other of state.players) {
+    if (other.id !== unit.ownerId && atWar(state, unit.ownerId, other.id)) enemies.add(other.id);
+  }
+  if (enemies.size === 0) return undefined;
+  const field = tileOwnerField(state);
+  const { map } = state;
+  return {
+    burns(tile: Tile): boolean {
+      const holder = field.at(tileIndex(map, tile.col, tile.row));
+      return holder !== null && enemies.has(holder);
+    },
+    print: [...enemies].join(','),
+  };
+}
+
 export function moveProfile(state: GameState, unit: Unit): MoveProfile {
   const def = unitDef(unit.type);
   const owner = playerById(state, unit.ownerId);
@@ -707,6 +791,14 @@ export function moveProfile(state: GameState, unit: Unit): MoveProfile {
   // of the state exactly once for the sweep. `undefined` for everything it does
   // not bind, which is the common case — see `closedBordersFor`.
   const closed = closedBordersFor(state, unit, def);
+  // The Border Marches and The Akinji, asked once for the sweep and written only
+  // when they bind this mover, for the same reason.
+  const slow = slowGroundFor(state, unit);
+  const burnt = burntGroundFor(state, unit, def);
+  const enemyLand = {
+    ...(slow === undefined ? {} : { slowGround: slow }),
+    ...(burnt === undefined ? {} : { burnsRoads: burnt }),
+  };
   // A ship is answered first and separately, because the two abilities are not
   // degrees of one thing: a hull does not embark onto the water, it is refused
   // the land. Its ports are hoisted here for the sweep, beside the embark
@@ -773,6 +865,7 @@ export function moveProfile(state: GameState, unit: Unit): MoveProfile {
       ...ignoresZoc,
       ports: navalPorts(state),
       ...(closed === undefined ? {} : { closed }),
+      ...enemyLand,
     };
   }
   // A civilian, or the explorer (user, 2026-08-29: "sailing should also allow
@@ -801,6 +894,7 @@ export function moveProfile(state: GameState, unit: Unit): MoveProfile {
     ...ignoresZoc,
     ...ignoresWoods,
     ...(closed === undefined ? {} : { closed }),
+    ...enemyLand,
   };
 }
 
@@ -2068,7 +2162,10 @@ export function stepCost(
   // Snapped for `snapMovement`'s reason: the base may be a road's third and the
   // toll is a whole point, and a sum of the two has to compare equal to itself
   // in the searches' `best` arrays.
-  return { cost: zoc ? snapMovement(base + RULES.movement.zocExtraCost) : base, zoc };
+  // The Border Marches' toll rides on top of the winning price, as the zone of
+  // control's does.
+  const extra = (zoc ? RULES.movement.zocExtraCost : 0) + (mover?.slowGround?.toll(to) ?? 0);
+  return { cost: extra === 0 ? base : snapMovement(base + extra), zoc };
 }
 
 /**

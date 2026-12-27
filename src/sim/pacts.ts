@@ -75,6 +75,11 @@ export function areFriends(state: GameState, x: number, y: number): boolean {
   return x !== y && pactBetween(state, x, y) !== undefined;
 }
 
+/** Do these two empires hold an alliance of any type? A friendship alone is not one. */
+export function areAllies(state: GameState, x: number, y: number): boolean {
+  return x !== y && pactBetween(state, x, y)?.alliance !== undefined;
+}
+
 export function partnerOf(pact: Pact, playerId: number): number {
   return pact.a === playerId ? pact.b : pact.a;
 }

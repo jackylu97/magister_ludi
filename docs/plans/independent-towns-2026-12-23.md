@@ -19,7 +19,7 @@ them, convert them, or take them. Each deck has a reason to care:
 
 ## 2. The towns
 
-1. **Number.** One for each player, placed when the map is made, at least seven hexes from every
+1. **Number.** About 1.6 for each player (section 10), placed when the map is made, at least seven hexes from every
    player's start and from each other.
 2. **What it holds.** Its own hex and the six around it. It never founds a town and
    its land never grows.
@@ -70,20 +70,23 @@ do anyway:
 
 ## 5. The towns and their bonuses
 
-Ten rows to start, so games differ. The yield is what each envoy pays. The bonus goes to the patron.
+Six of the first ten rows are left. Section 10 has twenty more. The yield is what each envoy pays. The bonus goes to the patron.
 
 | Town | Yield | The patron's bonus |
 |---|---|---|
-| Ragusa | gold | You may run one more trade route. |
-| Malacca | gold | Your harbours give +4 gold. |
+| Malacca | gold | Your harbours give +4 gold and +3 food. |
 | Kilwa | gold | Each different luxury you hold gives +3 gold. |
-| Chinguetti | science | Your libraries give +3 science. |
 | Khiva | science | Your trade routes give +3 science. |
 | Siena | culture | Your great people's works give +4 culture. |
-| Kyoto | culture | Each wonder you hold gives +3 culture. |
-| Varanasi | faith | Your rites last three more turns. |
-| Echternach | faith | Your missions give +2 faith. |
+| Kyoto | culture | You build wonders 20% faster. |
 | Toledo | production | Units you train start with +3 strength. |
+
+The user reviewed the first ten on 2026-12-27: *"cut: ragusa malacca chinquetti kyoto echternach and varanasi. Let's add in the new kyoto and malacca"*. So four towns went, and Malacca and Kyoto have new bonuses. The bonuses that went:
+- Ragusa: "You may run one more trade route."
+- Chinguetti: "Your libraries give +3 science."
+- Varanasi: "Your rites last three more turns."
+- Echternach: "Your missions give +2 faith."
+- Malacca before: "Your harbours give +4 gold." Kyoto before: "Each wonder you hold gives +3 culture."
 
 ## 6. War with a town
 
@@ -118,3 +121,63 @@ Ten rows to start, so games differ. The yield is what each envoy pays. The bonus
 1. The towns: placing, defence, trade, capture, the banner.
 2. Envoys, quests, patronage, the sheet and the list.
 3. Later, with the cards: commissions that place a strong challenge town with a prize.
+
+## 10. Twenty more towns, and more towns in each game (2026-12-27)
+
+Status: **built on `decks` (2026-12-27).** It replaced the first count in section 2 (one town for each start). Tests: `test/sim/independentTowns.test.ts`.
+
+**The user's words**
+- *"I think 1 independent town per civ in the game is too few, it should be around 1.5-1.75x"*
+- *"let's have them be similar to a tier 2/3 effect in terms of strength. [...] i dont want too many effects that are X counts as Y. Let's have them be situationally very useful, or generically somewhat strong with some synergy with builds."*
+- About the first ten below: *"these are great. Lets add like ten more to the pool, and games choose a random subset of them. Lets have a few generic ones: X buildings gain +2 yields, and a few of the interesting ones from civ 6. How about one that gives +1 production to all coast tiles?"*
+
+**How many towns a game has**
+- The number of empires times 1.6, rounded to the nearest whole number. The factor is a rule in `data/independents.json`. Four empires get 6 towns, six get 10 and eight get 13.
+- First, each start gets one town, as today. Then the starts take turns, in seat order, until the count is met. A start with no legal site is passed over. If a whole round places nothing, stop.
+- The towns come from the sheet at random, as today. No town appears twice in a game.
+
+**The first ten (approved by the user)**
+
+| Id | Town | Envoys pay | Patron bonus (exact text) |
+|---|---|---|---|
+| `mohenjoDaro` | Mohenjo-Daro | production | All your towns count as having fresh water. |
+| `jingdezhen` | Jingdezhen | science | You gain porcelain, a luxury found nowhere on the map. |
+| `zurich` | Zürich | production | Your units gain twice as much experience. |
+| `bruges` | Bruges | gold | Each turn, you earn interest equal to 2% of your treasury. |
+| `palmyra` | Palmyra | faith | Each of your trade routes gives +1 happiness. |
+| `lalibela` | Lalibela | faith | Your apostles gain one more charge. |
+| `nalanda` | Nalanda | science | Completing a technology gives you one free reroll. |
+| `ife` | Ife | culture | Your unique improvements and great-person works give +2 culture. |
+| `tlaxcala` | Tlaxcala | culture | Your military units gain +1 movement while you are at war. |
+| `valletta` | Valletta | production | Your towns heal twice as fast. They build defensive buildings twice as fast. |
+
+**The second ten (approved by the user: *"these are great. Let's add them in."*)**
+
+| Id | Town | Envoys pay | Patron bonus (exact text) |
+|---|---|---|---|
+| `antwerp` | Antwerp | gold | Your gold buildings give +2 gold. |
+| `bologna` | Bologna | science | Your science buildings give +2 science. |
+| `ferrara` | Ferrara | culture | Your culture buildings give +2 culture. |
+| `armagh` | Armagh | faith | Your faith buildings give +2 faith. |
+| `novgorod` | Novgorod | production | Your production buildings give +2 production. |
+| `visby` | Visby | production | Coast tiles you work give +1 production. |
+| `kumasi` | Kumasi | gold | Your trade routes to independent towns pay +3 culture and +3 gold. |
+| `hattusa` | Hattusa | science | You gain one copy of each strategic resource you can see but do not hold. |
+| `akkad` | Akkad | production | Your melee units gain +5 strength when they attack a town. |
+| `antananarivo` | Antananarivo | culture | You gain +2 culture for each great person you have gained. |
+
+**Readings**
+- *Jingdezhen*: porcelain is a new luxury row that map generation never places. The patron holds one copy. It gives the ordinary happiness of a luxury. Its own effect is +1 culture in each town. The patron may trade it, and a deal ends when the patron loses the copy, as for any resource.
+- *Zürich*: every source of experience, rounded down.
+- *Bruges*: interest is a line of the empire's gold, as The Money Lenders' is. A treasury below zero earns nothing.
+- *Palmyra*: only routes that run now.
+- *Lalibela*: an apostle gained while you are the patron has one more charge for good. An older apostle gains nothing.
+- *Ife*: worked hexes only. A hex that is both pays once.
+- *Tlaxcala*: a war with another empire counts. The barbarians and an independent town do not.
+- *Valletta*: it doubles the health a town regains each turn. The production bonus is +100%.
+- *The five buildings towns*: a wonder is not counted, as on the cards.
+- *Visby*: "coast tiles" means the shallow sea hexes beside land. A lake does not count.
+- *Kumasi*: any independent town, not only those you are the patron of. The route's owner is paid.
+- *Hattusa*: a strategic resource whose technology you know, and of which you hold no copy. The copy goes when you find your own. You may not trade it.
+- *Antananarivo*: every great person gained in the game, those already used included.
+- A bonus ends when you stop being the patron, as today.

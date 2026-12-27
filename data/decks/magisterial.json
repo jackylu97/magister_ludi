@@ -1196,7 +1196,6 @@
     },
     "officialsByMerit": {
       "name": "Officials by Merit",
-      "small": true,
       "decks": [
         "magisterial"
       ],
@@ -2418,6 +2417,73 @@
         }
       ],
       "note": "The chair closes when the alliance ends. The card in it moves to a free chair that fits it, or returns to your collection."
+    },
+    "theJoyousEntries": {
+      "name": "The Joyous Entries",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "The duke rode in under a painted arch, and the wine ran in the fountain.",
+      "text": "Your towns that work a great-person work always celebrate a Festival.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "worksKeepFestival"
+        }
+      ],
+      "note": "The town has the Festival's effect while a citizen works the hex. It pays no culture at once and counts as no Festival held. A Festival the town also builds does not add a second effect."
+    },
+    "theBatimentsDuRoi": {
+      "name": "The Bâtiments du Roi",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "The king's builders had two yards, and neither one was ever quiet.",
+      "text": "Your capital also builds the second item in its queue, at half speed.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "capitalBuildsSecond",
+          "percent": 50
+        }
+      ],
+      "note": "The first item loses nothing. The second item keeps its own production and can finish first."
+    },
+    "theBureauOfTributaries": {
+      "name": "The Bureau of Tributaries",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "Each embassy went home with silk, a calendar and a date to return.",
+      "text": "When you complete a quest for an independent town, one other independent town you have met also gives you an envoy. The town is random.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "questsPayAnotherTown"
+        }
+      ]
+    },
+    "theAttalidBequest": {
+      "name": "The Attalid Bequest",
+      "decks": [
+        "magisterial"
+      ],
+      "band": 1,
+      "line": "none",
+      "flavor": "The last king of Pergamon left his kingdom to Rome in his will.",
+      "text": "When you complete a quest for an independent town you are the patron of, the town and its units join your empire.",
+      "effects": [
+        {
+          "kind": "rule",
+          "rule": "questsJoinPatronTown"
+        }
+      ]
     }
   }
 }

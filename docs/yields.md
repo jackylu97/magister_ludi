@@ -171,18 +171,18 @@ moves into culture.
 |---|---|---|---|---|
 | 1 | **The centre** — `foldCentre` (`explainCentreYield`) | the base city yield, plus the town hex's own reading as an *excess* over it | additive | — |
 | 2 | **Each worked hex** — `foldTile` (`explainTileYield`) | `city.workedTiles`, each priced through the owner's `cityContext` | additive (with three shares inside it — see below) | — |
-| 3 | **The cards' city lines** — `explainCardCityYields` | city pay, including a separate line for each card and wonder when The Spirit Way gives a town a great-person work. Under The Casa de Contratación (`capitalTakesBestLuxuryHexes`), the capital's list also carries the yields of the best improved hex of each luxury (`capitalLuxuryHexLines`) | additive | — |
+| 3 | **The cards' city lines** — `explainCardCityYields` | city pay, including a separate line for each card and wonder when The Spirit Way gives a town a great-person work. Under The Casa de Contratación (`capitalTakesBestLuxuryHexes`), the capital's list also carries the yields of the best improved hex of each luxury (`capitalLuxuryHexLines`). Under The Limitanei (`garrisonedBestHexTwice`), a garrisoned town's list also carries the yields of its best worked hex once more (`garrisonBestHexLine`) | additive | — |
 | 4 | **The luxuries' city lines** — `cityResourceYields` | the empire's improved seams | additive | — |
 | 5 | **The specialists** — `citySpecialistYields` | the town's guilds (a substitution for a hex left, never a bonus) | additive | — |
 | 6 | **The routes arriving** — `cityRouteYields` | Routes pay their normal destination lines and any `payTo: 'origin'` lines in the named town. Route shares, sea bonuses and amplifiers apply before `doubleCapturedDestinationRoutes` doubles the payment to each recipient. A blockade cancels the full payment. The Return Leg (`homeRoutesPayOrigin`) copies the destination payment to the origin through `cityReturnLegYields` | additive | — |
 | 7 | **The palace** — `explainPalaceYield` | the seat of government — its coin, and since 2026-09-08 a beaker and a note; empty in every town but one | additive | — |
 | 8 | **The buildings** — `explainCityBuildings` | the town's buildings (`townBuildings`: what it built, in build order, then any a card says it holds), plus each row's per-citizen science | additive | — |
 | 9 | **The cards' building shares** — `explainCardBuildingYields` | each building's **package** (`explainBuildingPackage`): its row, plus every line a card or a luxury puts on it in this town (see below) | multiplicative *within the step*, lands as a flat | — |
-| 10 | **The conversions** — `cardYieldConversions` | the **running flats** of one voice, paid again as another | multiplicative *within the step*, lands as a flat | — |
+| 10 | **The conversions** — `cardYieldConversions` | the **running flats** of one voice, paid again as another. A row with `fromOthers` reads what other empires make instead (`foreignShares`): The Congress of Princes pays one line for each ally | multiplicative *within the step*, lands as a flat | — |
 | 11 | **The percent list** — `cityYieldPercents` (+ `productionModifiers` via `foldCityStages`) | the meter tiers, rival difficulty, the luxuries', the cards', the arrears | gathered, never applied | city and empire |
 | 12 | **The two stages** — `applyStages` (`foldCity`) | step 11's list, folded per voice by `foldStageSums` | multiplicative | city, then empire |
 | 13 | **The gates** — `explainUnrestGate`, then `explainOpusGate` (`foldCityAllocation`) | `City.unrest` stops the yields named in `rules.war.unrest.halts`. Circumvallation's `siegeProductionBlock` stops production while a rival besieges the city. Each gate returns labelled lines | holds the affected yield at zero | — |
-| 14 | **The surplus moved** — `explainSurplusMoved`, then **the production moved** — `explainProductionMoved` (`foldCity`) | a card that moves the town's food surplus into production while it builds a row the card names (The Laws of Lord Shang, Dominion batch D7), or while its owner has told it to stop growing (The Breadbasket, Expansionist batch E6): the surplus as the growth channel computes it (`channelSurplus`), one labelled line; the food basket gains none of it. A deficit is never moved, and a town whose production a gate of step 13 stops moves nothing. Then the production moved (Devotion batch DV4): while the town keeps a rite that moves its production into culture (the Rite of the Sabbath, `productionMoverFor`), all of its production after the lines above becomes culture, one labelled line, and the basket gains none of it | additive; the surplus moved adds to production, and the production moved takes it all and adds it to culture | — |
+| 14 | **The surplus moved** — `explainSurplusMoved`, then **the production moved** — `explainProductionMoved` (`foldCity`) | a card that moves the town's food surplus into production while it builds a row the card names (The Laws of Lord Shang, Dominion batch D7), or while its owner has told it to stop growing (The Breadbasket, Expansionist batch E6): the surplus as the growth channel computes it (`channelSurplus`), one labelled line; the food basket gains none of it. A deficit is never moved, and a town whose production a gate of step 13 stops moves nothing. Beside it, `explainSurplusBuilt` pays a share of the same surplus as production and leaves the food where it is (The Free Imperial Cities, `foodSurplusAlsoBuilds`), rounded down, under the same gates. Then the production moved (Devotion batch DV4): while the town keeps a rite that moves its production into culture (the Rite of the Sabbath, `productionMoverFor`), all of its production after the lines above becomes culture, one labelled line, and the basket gains none of it | additive; the surplus moved adds to production, and the production moved takes it all and adds it to culture | — |
 
 ### Inside step 2 — the hex
 
@@ -232,7 +232,11 @@ what makes the order structural rather than incidental. Its own order is
    ones over the fold with the first pass in it. The Pandidakterion and The Two
    Sanctuaries say "applied after every other change to the hex", so an Academy
    under The Nizamiyya's +50% and The Pandidakterion's doubling pays 3 times, not
-   2.5.
+   2.5;
+9. the **share of one voice paid again as another** (`TileLine.convert`, The Book
+   of Ingenious Devices) — taken off the fold of everything above it, (1) to (8),
+   and rounded down for each hex. The voice it reads stays. Two such lines read the
+   same fold, so neither reads the other.
 
 **Which Ledger class the hex line lands in** (`CityYieldLine.class`) is decided
 in `explainCity` off the hex itself, not off the fold: a card's line inside the
@@ -313,7 +317,7 @@ stage over their fold, then the banks.
 | 15 | **The luxuries' empire signatures** — `empireResourceYields` | the empire's holdings | additive | — |
 | 16 | **The caravans abroad** — `senderRouteYields` | routes this seat sent to another empire; the sea premium rides this fold too. Then the missions this seat has in other empires' towns (`explainMissionPay`, one line), and its trade and culture alliances (`explainAlliancePay`, one line each) | additive | — |
 | 17 | **The treasury's ledger** — `explainEmpireGold` | connected towns (connection gold and the posts at home), trading posts abroad, maintenance, the levy's surcharge, the charter's rebate, the treaties; every line declares itself **income** or **bill** (`TradeGoldKind`) | additive | — |
-| 18 | **The cards' empire payouts** — `explainEmpireCardYields` | the empire-scale card lines; **last**, because a rate conversion reads the rates 15–17 produced. Under The Apostolic Camera's rule (`followerBeliefsPayAbroad`), also what each follower belief's town lines pay in each foreign town that follows a religion this seat holds (`explainFollowerLinesAbroad`), one line for each belief and town, in the four voices an empire banks | additive | — |
+| 18 | **The cards' empire payouts** — `explainEmpireCardYields` | the empire-scale card lines; **last**, because a rate conversion reads the rates 15–17 produced. Under The Apostolic Camera's rule (`followerBeliefsPayAbroad`), also what each follower belief's town lines pay in each foreign town that follows a religion this seat holds (`explainFollowerLinesAbroad`), one line for each belief and town, in the four voices an empire banks. A rate row with `fromOthers` reads what other empires make (Canossa): one line for each empire whose capital follows | additive | — |
 | 19 | **The empire stage** — `stageEmpireFold`, one reconciliation line a voice. Then what a card takes of the income (`explainEmpireIncomeShares`; The Contented City, batch DT19c), one line for each row, named for the card | the additive fold of 15–18 **minus the bills** (`foldEmpireIncome`) | multiplicative | empire |
 | 20 | **The banks** — `foldEmpireLines`, in `collectYields` | the fold of 15–19, plus every town's step-14 total | — | — |
 
@@ -481,6 +485,7 @@ lands. The `where · basis` cell is blank for the kinds that are still one thing
 |---|---|---|---|
 | `pays` | hex · flat | 2 | additive; `percent`/`basePercent`/`wholePercent` are the hex's three shares, and `perAdjacentMountain` multiplies the **bag** into one line, as `perEndpointLuxury` does on a road; a stated yield threshold reads the other additive hex lines before percentages |
 | `pays` | hex · count | 2 | additive. The helpings multiply the **bag** into one line, as `perEndpointLuxury` does on a road. The count is asked of the town working the hex (`scopedCardTileLines`), so two towns pay one row differently: The Hydraulic Empire's public works, The Builder Kings' wonders |
+| `pays` | hex · share | 2 | multiplicative within the hex, last of all; lands as a flat, rounded down for each hex (The Book of Ingenious Devices) |
 | `pays` | city · flat | 3 | additive |
 | `pays` | city · count | 3, 11 | additive at 3; a helping's percentage (a row with `stage`) is gathered at 11 |
 | `pays` | capital · count | 3 | additive — once, in one town, because an empire line has no basket for a hammer. Under The Two Capitals, an Order's or a Doctrine's row pays once in each of the two towns `cardCapitalIds` names. Every other such row carries the scope `trueCapital` and stays in one town |
@@ -490,14 +495,14 @@ lands. The `where · basis` cell is blank for the kinds that are still one thing
 | `pays` | route · flat | 6, 16 | additive (arrivals at 6, the caravans abroad at 16); `crossing` narrows a row to one of the two |
 | `pays` | route · count | 6, 16 | Multiply the yield bag by the number of helpings. A route can count distance, the gap in technologies with its destination, the sender's technology lead over all known empires, or the origin's population or tiles. An explicit origin payment goes to its city at step 6 on both domestic and international routes. |
 | `buildingYieldPercent` | | 9 | multiplicative within the step; lands as a flat |
-| `pays` | city · share | 10 | multiplicative within the step; lands as a flat |
+| `pays` | city · share | 10 | multiplicative within the step; lands as a flat. With `fromOthers` the share is of what other empires make, rounded down for each of them |
 | `percentYields` | | 11, 19 | multiplicative, at whichever stage the row names; a row marked `empireIncome` also takes its share of the empire's income at 19 |
 | `productionBonus` | | 11 | multiplicative, production only; the city stage, or the empire stage for a row that names it (The Marian Reforms) |
 | `surplusToProduction` | | 14 | additive — the town's food surplus, moved into production after the gate |
 | `productionToCulture` | | 14 | additive — the town's production, moved into culture after the gates and the surplus moved (the Rite of the Sabbath) |
 | `pays` | empire · flat | 18 | additive; luxury signatures and The Encyclopedia's starting yields |
 | `pays` | empire · count | 18, 11 | additive at 18; a helping's percentage (a row with `stage`) is gathered at 11, in every town, since the count is the realm's and reads the same in each |
-| `pays` | empire · rate | 18 | additive, off this turn's own rates |
+| `pays` | empire · rate | 18 | additive, off this turn's own rates. With `fromOthers` the rate is what other empires make, before any such share of their own (`foldEmpireOutput`), rounded down for each of them |
 
 ### Kinds that move a voice but not through this sequence
 
@@ -524,9 +529,12 @@ meter, a stamp, an unlock or an offer. The `siegeProductionBlock` rule
 (Circumvallation) stops production at step 13. The `workInterdict` rule
 (The Interdict) blocks points in `explainGreatWorkContribution`, after the
 city yields have been calculated.
-Six rules pay a voice. `luxuryHexesTakeBuildingBonuses` (The Laurion Leases)
+Nine rules pay a voice. `luxuryHexesTakeBuildingBonuses` (The Laurion Leases)
 and `luxuryHexesCopyBestNeighbour` (The Haciendas) pay at step 2, inside the
-hex. `capitalTakesBestLuxuryHexes` (The Casa de Contratación) pays at step 3.
+hex. `capitalTakesBestLuxuryHexes` (The Casa de Contratación) and `garrisonedBestHexTwice` (The Limitanei) pay at
+step 3. `worksKeepFestival` (The Joyous Entries) puts the Festival's own rows on a
+town, and they pay at step 3 as a finished Festival's do. `foodSurplusAlsoBuilds`
+(The Free Imperial Cities) pays at step 14.
 At step 6, `doubleCapturedDestinationRoutes` doubles the entire route payment when the sender owns the captured destination. `homeRoutesPayOrigin` (The Return Leg, Commerce batch
 T3) pays a voice, and it pays at step 6: it copies a home route's pay to the
 town it left (`cityReturnLegYields`). `followerBeliefsPayAbroad` (The Apostolic
@@ -555,7 +563,7 @@ production, borders, the purchase of a tile — and the sequence lives under
 |---|---|
 | the hex | `explainTileYield` · `src/sim/yields/hex.ts` |
 | the town's list | `explainCity` · `src/sim/yields/town.ts` |
-| the town's total | `foldCity` → `applyStages`, then `explainUnrestGate` and `explainOpusGate`, then `explainSurplusMoved` and `explainProductionMoved` · `src/sim/yields/town.ts`, `src/sim/yields/stages.ts` |
+| the town's total | `foldCity` → `applyStages`, then `explainUnrestGate` and `explainOpusGate`, then `explainSurplusMoved`, `explainSurplusBuilt` and `explainProductionMoved` · `src/sim/yields/town.ts`, `src/sim/yields/stages.ts` |
 | the empire's list | `explainEmpireLines` · `src/sim/yields/empire.ts` |
 | the banks | `collectYields` · `src/sim/yields/empire.ts` |
 | the two stages | `applyStages`, `foldStageSums` · `src/sim/yields/stages.ts` (the old `modifiers.ts`) |
@@ -572,6 +580,11 @@ turn to prove it. `collectYields` lives with the empire's list rather than in
 phases.
 
 ## Great Work allocation
+
+The second row of a capital's queue (The Bâtiments du Roi) is not a step.
+`secondItemProduction` (`cities.ts`) folds the town at that row and takes a share of
+its production, and `collectYields` banks it in the row's own bucket. It changes no
+yield of the town.
 
 After step 14, `foldCityAllocation` applies `explainGreatWorkContribution`.
 The project sends its selected city yield to the Great Work and stops normal

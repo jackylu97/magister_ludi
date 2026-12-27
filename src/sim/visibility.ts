@@ -50,13 +50,14 @@
  * board. `test/stress.test.ts` pins both numbers.
  */
 
-import { allyBy } from './pacts';
+import { allyBy, pactsOf, partnerOf } from './pacts';
+import { cityHoldsPost } from './routes';
 import { buildingCityStat, foldBuildingCityStat } from './buildingEffects';
 import { cardCityStat, cardUnitStat, foldCityStat } from './statecraft/evaluator';
 // Expansionist batch E12: what a town holds, a card's grants included.
 // Devotion batch DV5: The Confessors' rule and the `follows` town scope it
 // asks. The same function-level edge as the line above.
-import { cardBehaviorRule, cityScopeAdmits, townShelf } from './statecraft/evaluator';
+import { cardBehaviorRule, cardRangedRule, cityScopeAdmits, townShelf } from './statecraft/evaluator';
 import { hasLineOfSight } from './los';
 import { type GameMap, type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from './map';
 import { RULES } from './rulesData';
@@ -300,6 +301,8 @@ export function foreignSoldierInSight(
 interface SightSource {
   tile: Tile;
   radius: number;
+  /** True when high ground does not hide the land in reach (The Merchant Newsletters). */
+  overHills?: true;
 }
 
 /** The town scope The Confessors asks, read with the viewer as "you". */
@@ -339,6 +342,25 @@ function ownSources(state: GameState, playerId: number): SightSource[] {
 }
 
 /**
+ * **The empires whose own sight this one shares**: its defence ally, then under
+ * The Resident Ambassadors (`friendsShareSight`) every other friend and ally, in
+ * the order the friendships were agreed. Each shares what its own units and towns
+ * see and the ground it owns, and nothing a third empire shows it.
+ */
+function sightPartners(state: GameState, playerId: number): number[] {
+  const ally = allyBy(state, playerId, 'defence');
+  const partners = ally === undefined ? [] : [ally];
+  const pacts = pactsOf(state, playerId);
+  if (pacts.length > partners.length && cardBehaviorRule(state, playerId, 'friendsShareSight')) {
+    for (const pact of pacts) {
+      const friend = partnerOf(pact, playerId);
+      if (friend !== ally) partners.push(friend);
+    }
+  }
+  return partners;
+}
+
+/**
  * Every eye this player has, in state order — units first, then cities, then
  * (under The Confessors) the other empires' towns that follow its religion.
  *
@@ -353,10 +375,18 @@ function ownSources(state: GameState, playerId: number): SightSource[] {
  */
 export function sightSources(state: GameState, playerId: number): SightSource[] {
   const sources = ownSources(state, playerId);
-  // **The defence alliance** shares what the ally's own units and towns see. What
-  // a third empire shows the ally stays with the ally.
-  const ally = allyBy(state, playerId, 'defence');
-  if (ally !== undefined) sources.push(...ownSources(state, ally));
+  // **The defence alliance**, and The Resident Ambassadors' friends and allies.
+  for (const partner of sightPartners(state, playerId)) sources.push(...ownSources(state, partner));
+  // **The Merchant Newsletters**: every town that holds an established post of this
+  // empire, whoever owns the town and in war as in peace, as the post itself does.
+  const news = cardRangedRule(state, playerId, 'postsSee');
+  if (news !== null) {
+    for (const city of state.cities) {
+      if (!cityHoldsPost(state, city, playerId)) continue;
+      const tile = getTileAt(state.map, city.col, city.row);
+      if (tile) sources.push({ tile, radius: news.range, overHills: true });
+    }
+  }
   // **The Confessors** (Devotion batch DV5, the triage's reading 22): every
   // town of another empire that follows a religion this empire is paid by
   // (the `follows` scope, with this empire as the reader) sees for it, at
@@ -483,7 +513,7 @@ function sweepSight(
       if (lit[index]) continue;
       // The endpoints are excluded from the line, so a mountain never blocks
       // itself: the ridge is seen and the ground behind it is not.
-      if (!hasLineOfSight(map, source.tile, tile)) continue;
+      if (source.overHills !== true && !hasLineOfSight(map, source.tile, tile)) continue;
       lit[index] = 1;
     }
   }
@@ -496,8 +526,8 @@ function sweepSight(
   // now, as the pass below walks the grid, and lights a hex whose town is one
   // of this empire's. The towns are a set read by membership only.
   const towns = new Set<number>();
-  const ally = allyBy(state, playerId, 'defence');
-  for (const city of state.cities) if (city.ownerId === playerId || city.ownerId === ally) towns.add(city.id);
+  const holders = [playerId, ...sightPartners(state, playerId)];
+  for (const city of state.cities) if (holders.includes(city.ownerId)) towns.add(city.id);
   if (towns.size > 0) {
     for (let index = 0; index < lit.length; index++) {
       if (lit[index]) continue;

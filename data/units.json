@@ -1424,6 +1424,26 @@
       "modelClass": "mounted",
       "glyph": "K",
       "note": "A clockwork knight. It is bought with gold and never built, needs no strategic resource, and costs nothing to keep."
+    },
+    "naffatun": {
+      "name": "Naffatun",
+      "plural": "Naffatun",
+      "category": "military",
+      "movement": 2,
+      "sight": 2,
+      "maxHp": 110,
+      "combatStrength": 45,
+      "timedShot": {
+        "range": 2,
+        "everyTurns": 5
+      },
+      "size": "line",
+      "upgradesTo": "longswordsman",
+      "modelClass": "melee",
+      "foundsCity": false,
+      "haltsGrowth": false,
+      "minCityPop": 0,
+      "glyph": "F"
     }
   }
 }

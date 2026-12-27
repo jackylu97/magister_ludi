@@ -50,8 +50,11 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * With a culture price for Tiers I and II too, and the data-only Tier III cards
  * (2026-12-27), seat 2 begins its Projection on turn 127 and wins on turn 134, so
  * the turn moved from 107 to 125 and the window is turns 125 to 129.
+ * With the rest of the Tier III cards (the same day), seat 2 wins on turn 128, so
+ * its Projection begins on turn 121, the turn moved from 125 to 119 and the
+ * window is turns 119 to 123.
  */
-export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 125 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 119 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

@@ -494,6 +494,8 @@ interface TileLinePlan {
   shares: readonly TileLine[];
   /** The lines carrying a share of everything the hex pays. */
   whole: readonly TileLine[];
+  /** The lines that pay a share of one voice of the hex as another. */
+  converts: readonly TileLine[];
 }
 
 /**
@@ -502,7 +504,7 @@ interface TileLinePlan {
  * plan wrong. Each context builds its own list, so a plan never outlives a reading.
  */
 const TILE_LINE_PLANS = new WeakMap<readonly TileLine[], TileLinePlan>();
-const NO_LINES: TileLinePlan = { plain: [], asking: [], thresholds: [], shares: [], whole: [] };
+const NO_LINES: TileLinePlan = { plain: [], asking: [], thresholds: [], shares: [], whole: [], converts: [] };
 const WHOLE_PASSES = [false, true] as const;
 const NO_PASSES = [] as const;
 
@@ -524,6 +526,7 @@ function linePlanOf(lines: readonly TileLine[] | undefined): TileLinePlan {
       thresholds,
       shares: lines.filter((line) => (line.percent ?? 0) !== 0 || (line.basePercent ?? 0) !== 0),
       whole: lines.filter((line) => (line.wholePercent ?? 0) !== 0),
+      converts: lines.filter((line) => line.convert !== undefined),
     };
     TILE_LINE_PLANS.set(lines, plan);
   }
@@ -1039,6 +1042,22 @@ export function explainTileYield(
       if (share[voice] !== 0) pays = true;
     }
     if (pays) list.push(share);
+  }
+
+  // **And last a share of one voice paid again as another** (The Book of
+  // Ingenious Devices, `TileLine.convert`): an Academy's production from its
+  // science. Taken off the fold of every entry above, so it reads the science
+  // other cards add and the shares just taken, and rounded down for each hex.
+  // Every such line reads the same fold, so two of them never read each other.
+  if (plan.converts.length > 0) {
+    const made = foldTileLines(list);
+    for (const line of plan.converts) {
+      const { from, to, percent } = line.convert!;
+      if (!tileConditionHolds(tile, line.on, paidForShare(line), besideThunk, ctx?.turn, ctx?.ground)) continue;
+      const amount = Math.floor((Math.max(0, made[from]) * percent) / 100);
+      if (amount === 0) continue;
+      list.push({ ...entryOf(line.source, 'add', { ...emptyTileYield(), [to]: amount }), card: line.card });
+    }
   }
 
   return list;

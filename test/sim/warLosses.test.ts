@@ -364,6 +364,7 @@ describe('the register of the places that record a loss', () => {
       'combat.ts#applyCombat',
       // A town taken by force.
       'combat.ts#captureCity',
+      'combat.ts#runWallGuns',
     ]);
   });
 

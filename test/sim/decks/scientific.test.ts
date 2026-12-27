@@ -484,10 +484,10 @@ const TAKEN = new Set(ORDER_IDS.map((id) => orderDef(id).name));
 describe('the Scientific deck: the sheet', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
     // What each row does is checked in `scientificDoctrines.test.ts`.
-    expect(sheetDoctrines('scientific').length).toBe(18);
+    expect(sheetDoctrines('scientific').length).toBe(19);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('scientific').filter((row) => row.band === band).length),
-    ).toEqual([5, 5, 4, 4]);
+    ).toEqual([5, 5, 5, 4]);
     expectSheetDoctrinesMatchData('scientific');
   });
 
@@ -692,8 +692,10 @@ describe('the research charters', () => {
     // The Schoolmen's Charter in the shared file (Devotion batch DV2).
     const own = CHARTER_TECH_IDS.filter((tech) => !['scholasticism', 'herbals', 'astronomy', 'navalGunnery', 'liturgy', 'medicine', 'militaryArchitecture',
       // The four charters of the small set (2026-12-24).
-      'physicalTraining', 'improvedTools', 'weightsAndMeasures', 'fortificationWorks'].includes(tech));
-    expect(CHARTER_TECH_IDS).toHaveLength(22);
+      'physicalTraining', 'improvedTools', 'weightsAndMeasures', 'fortificationWorks',
+      // Tier III of the small set (2026-12-27).
+      'naphtha'].includes(tech));
+    expect(CHARTER_TECH_IDS).toHaveLength(23);
     expect(new Set(techs)).toEqual(new Set(own));
     expect(techs).toHaveLength(own.length);
     for (const id of CHARTERS) {

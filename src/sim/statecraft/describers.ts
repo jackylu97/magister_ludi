@@ -1377,7 +1377,12 @@ export function describeCard(id: CardId): CardClause[] {
  *
  * Empty for the Great Work project, which never completes.
  */
-export function describeProjectCompletion(id: ProjectId, cost: number): CardClause[] {
+export function describeProjectCompletion(
+  id: ProjectId,
+  cost: number,
+  /** The turns the effect runs: the rule book's, or the empire's (`projectEffectTurns`). */
+  turns = Math.max(1, Math.floor(RULES.production.projects.effectTurns)),
+): CardClause[] {
   if (projectDef(id).greatWork === true) return [];
   const clauses: CardClause[] = [];
   const burst = projectBurstFor(id, cost);
@@ -1399,7 +1404,6 @@ export function describeProjectCompletion(id: ProjectId, cost: number): CardClau
     });
   }
   const effect = describeCard(id);
-  const turns = Math.max(1, Math.floor(RULES.production.projects.effectTurns));
   if (effect.length > 0) {
     clauses.push({ text: `for ${turns} turns, this city also gets:` });
     clauses.push(...effect);
@@ -2738,6 +2742,23 @@ function describePays(
     return;
   }
 
+  if (effect.fromOthers !== undefined) {
+    // Canossa and The Congress of Princes: a share of what other empires make.
+    const share = `${effect.percent}% of the ${effect.to} of`;
+    if (effect.fromOthers === 'allies') {
+      const who = effect.where === 'city' ? scopeWordsFor(subject, effect.scope) : 'you';
+      out.push({ text: `${who} ${who === 'you' ? 'gain' : 'gains'} ${share} each of your allies` });
+    } else {
+      const who = effect.where === 'city' ? `${scopeWordsFor(subject, effect.scope)} gains` : 'gain';
+      out.push({
+        text: `${who} ${share} each empire whose capital follows your religion`,
+        // Two of these stand under the rule's own clause on one face, so the face says it shorter.
+        faceText: `${who} ${share} empires whose capital follows your religion`,
+      });
+    }
+    return;
+  }
+
   if (basis === 'rate') {
     if (effect.fromRate === undefined) return;
     out.push({
@@ -2761,6 +2782,12 @@ function describePays(
   }
 
   if (basis === 'share') {
+    if (effect.where === 'hex' && effect.on !== undefined) {
+      // The Book of Ingenious Devices.
+      const share = effect.percent === 50 ? 'half its' : `${effect.percent}% of its`;
+      out.push({ text: `every ${tileConditionWords(effect.on)} gains ${effect.to} equal to ${share} ${effect.from}, rounded down` });
+      return;
+    }
     if (effect.fromEmpire) {
       out.push({ text: `${scopeWordsFor(subject, effect.scope)} gains ${effect.to} equal to ${effect.percent}% of your empire's ${effect.from}` });
       return;
@@ -3079,6 +3106,10 @@ function describeEffect(
         out.push({ text: `Towns build fortifications ${effect.percent}% faster` });
         return;
       }
+      if (effect.buildingFilter === 'charterUnlocked') {
+        out.push({ text: `${signed(effect.percent)}% production toward buildings your charters unlock` });
+        return;
+      }
       if (effect.buildingFilter === 'earlierAges') {
         out.push({ text: `Towns build buildings of earlier ages ${effect.percent}% faster` });
         return;
@@ -3189,7 +3220,10 @@ function describeEffect(
           // A rate that names towns says which, for `cityYields`' reason: an
           // unqualified "of the stored food kept when a city grows" reads as a
           // law of the realm, and Common Table is a law of one congregation.
-          (effect.scope === undefined ? '' : `, in ${cityScopeWords(effect.scope)}`),
+          // The damage a town takes names its towns itself, as its subject.
+          (effect.scope === undefined || effect.rule === 'damageTaken'
+            ? ''
+            : `, in ${cityScopeWords(effect.scope)}`),
       });
       return;
     case 'happiness':
@@ -3561,6 +3595,8 @@ function describeEffect(
       // is not a building in the card's words, so the aside is for any other
       // occasion a row might name.
       if (effect.foreignTown === true) narrowings.push('in a foreign city');
+      // The Psalter: the ten-turn credit of a kept rite is not a start.
+      if (effect.excludeKeptRites === true) narrowings.push('not again while the town keeps it');
       if (effect.exceptWonders === true && effect.occasion !== 'buildingCompletion') {
         narrowings.push('not a wonder or the Magnum Opus');
       }
@@ -3613,6 +3649,8 @@ function describeEffect(
         (effect.occasion === 'buildingCompletion' && effect.grant?.freeRerolls
           ? 'finishing or buying a building' : undefined) ??
         (effect.eitherSide && effect.occasion === 'declareWar' ? 'entering a war' : undefined) ??
+        (effect.byRoute === true && effect.occasion === 'postEstablished'
+          ? 'one of your trade routes opening a new trading post' : undefined) ??
         (effect.occasion === 'tech' && effect.charterTech === true ? 'completing a charter technology' : undefined) ??
         (effect.occasion === 'projectHeld' && effect.project !== undefined
           ? `one of your cities holding ${projectWords(effect.project)}` : undefined) ??
@@ -4369,7 +4407,16 @@ function describeEffect(
       }
       if (effect.percent !== undefined) {
         out.push({
-          text: classNarrowed(familyNarrowed(AMPLIFIER_WORDS[effect.target](effect.percent), who), effect.class),
+          text: classNarrowed(
+            familyNarrowed(
+              // The War Academies raise the healing a pillage gives as well.
+              effect.healing === true
+                ? `your units gain ${signed(effect.percent)}% yields and healing from pillaging`
+                : AMPLIFIER_WORDS[effect.target](effect.percent),
+              who,
+            ),
+            effect.class,
+          ),
         });
       }
       return;
@@ -4462,7 +4509,9 @@ function describeEffect(
       const inner: CardClause[] = [];
       for (const nested of effect.then) describeEffect(nested, inner, subject);
       out.push({
-        text: `${CONDITION_WORDS[effect.when.test]}${conditionValue(effect.when)}: ${inner
+        text: `${CONDITION_WORDS[effect.when.test]}${conditionValue(effect.when)}${
+          effect.when.test === 'atWar' && effect.when.withEmpire === true ? ' with another empire' : ''
+        }: ${inner
           .map((clause) => clause.text)
           .join('; ')}`,
       });
@@ -4838,12 +4887,13 @@ function describeEffect(
       }
       // A rank narrows the pieces (Centurions' Elite units, batch DT1), said as
       // `rankedWords` says it for the surcharge below.
-      const who =
+      const reached =
         effect.rank !== undefined
           ? rankedWords(effect.rank, effect.class ? filterWords(effect.class) : 'units')
           : effect.class
             ? filterWords(effect.class)
-            : 'all units';
+            : effect.bought === true ? 'units' : 'all units';
+      const who = effect.bought === true ? `${reached} you have bought` : reached;
       const where = WHERE_WORDS[effect.where ?? 'anywhere'];
       if (effect.free === true) {
         out.push({ text: `${who} cost no gold in maintenance${where}` });
@@ -6359,6 +6409,9 @@ function scopePhrase(scope: CityScope, into: ScopePhrase): void {
     case 'routeEndsHere':
       into.qualifiers.push(routePhrase(scope));
       return;
+    case 'allyTown':
+      into.qualifiers.push('that belongs to an ally of yours');
+      return;
     case 'holdsPost':
       // "Trading post", the words the player already sees in the city panel —
       // the design doc's "commercial post" is a design word and never reaches a
@@ -6426,6 +6479,9 @@ function scopePhrase(scope: CityScope, into: ScopePhrase): void {
     case 'patronTown':
       into.adjectives.push('independent');
       into.qualifiers.push('you are the patron of');
+      return;
+    case 'independentTown':
+      into.adjectives.push('independent');
       return;
     case 'nearCapital':
       // Empire Without End. The range printed is the row's own; the reach the
@@ -6670,6 +6726,7 @@ function grantDeliveryWords(grant: WindfallGrantSpec, opusOnly = false): string 
   }
   if (grant.toCapital === true) return ' to your capital';
   if (grant.toEveryTown === true) return ' to every city';
+  if (grant.toEveryTown !== undefined) return ` to ${cityScopeWords(grant.toEveryTown)}`;
   if (grant.toNearest !== undefined) return ` to your nearest ${eachWords(grant.toNearest)}`;
   return '';
 }
@@ -7462,7 +7519,10 @@ const RULE_WORDS: Record<CardRule, (percent: number, effect: RulePercentEffect) 
   rerollCost: (percent) =>
     percent < 0
       ? `rerolling a draft costs ${-percent}% less faith`
-      : `rerolling a draft costs ${percent}% more faith`,
+      : // A dearer reroll costs more in gold too, so the words name no bank.
+        percent === 100
+        ? 'rerolling a draft costs twice as much'
+        : `rerolling a draft costs ${percent}% more`,
   faithContribution: (percent) =>
     percent < 0
       ? `faith you give to a build buys ${-percent}% less production`
@@ -7501,6 +7561,18 @@ const RULE_WORDS: Record<CardRule, (percent: number, effect: RulePercentEffect) 
       ? `barbarian camps ${near} raise their units ${-percent}% slower`
       : `barbarian camps ${near} raise their units ${percent}% faster`;
   },
+  // The Truce of God names towns and The Volley Fire names units. A defender is
+  // the only one these cards speak of, so the words say so for the units.
+  damageTaken: (percent, { scope, class: filter }) => {
+    const much = percent === 100 ? 'twice as much' : percent > 0 ? `${percent}% more` : `${-percent}% less`;
+    const damage = percent === -50 ? 'half damage' : `${much} damage`;
+    if (filter !== undefined) return `your ${filterWords(filter)} take ${damage} when they defend`;
+    return scope === undefined ? `your cities take ${damage}` : `${cityScopeWords(scope)} takes ${damage}`;
+  },
+  // Two independent towns, Zürich and Valletta (`data/independents.json`).
+  unitExperience: (percent) =>
+    percent === 100 ? 'your units gain twice as much experience' : `your units gain ${signed(percent)}% experience`,
+  cityHealing: (percent) => (percent === 100 ? 'your cities heal twice as fast' : `your cities heal ${signed(percent)}% faster`),
   siegeDamage: (percent) => `a city under siege by your units takes ${percent}% more siege damage`,
   // The Commonplace Book (Scientific batch S0). A price, said as the saving.
   charterTechCost: (percent) =>
@@ -7605,6 +7677,7 @@ const COMBAT_WORDS: Record<CombatCondition['test'], string> = {
   // Magisterial batch MG9, The Custodians. Whose work it is does not matter,
   // so the words name no owner.
   standingOnWork: 'while standing on a great-person work',
+  aheadOfEveryMetEmpire: 'while no empire you have met knows the technology that unlocks the unit',
 };
 
 /** The `followingTerritory` line narrowed to somebody else's towns. */
@@ -8049,6 +8122,14 @@ const COUNT_WORDS: Record<CountKind, PluralWords> = {
   duplicateLuxuries: {
     one: 'luxury you hold two or more copies of',
     many: 'luxuries you hold two or more copies of',
+  },
+  patronTowns: {
+    one: 'independent city you are the patron of',
+    many: 'independent cities you are the patron of',
+  },
+  extraLuxuryCopies: {
+    one: 'extra copy of a luxury you hold',
+    many: 'extra copies of luxuries you hold',
   },
   improvedBonusResources: {
     one: 'improved bonus resource',
@@ -8715,6 +8796,10 @@ const AMPLIFIER_WORDS: Record<AmplifierTarget, (percent: number) => string> = {
   greatPersonUses: (percent) => `great people may act or build a work ${1 + Math.floor(percent / 100)} times`,
   greatPersonAct: (percent) => `a great person's act pays ${signed(percent)}%`,
   projectBurst: (percent) => `the one-time yield of a city project is ${signed(percent)}%`,
+  projectDuration: (percent) =>
+    percent === 100
+      ? 'your cities celebrate a city project for twice as long'
+      : `your cities celebrate a city project for ${signed(percent)}% turns`,
   connectionYields: (percent) => `city connections pay ${signed(percent)}%`,
   // The figure leads, for `cityRenownPercent`'s reason: "pays +100% renown"
   // reads as the whole payout rather than as the share added to it.
@@ -8779,6 +8864,7 @@ const AMPLIFIER_FLAT_WORDS: Record<AmplifierTarget, (amount: number) => string> 
   greatPersonUses: (amount) => `great people gain ${amount} additional uses`,
   greatPersonAct: (amount) => `a great person's act pays ${signed(amount)} more`,
   projectBurst: (amount) => `the one-time yield of a city project is ${signed(amount)}`,
+  projectDuration: (amount) => `your cities celebrate a city project for ${signed(amount)} turns`,
   connectionYields: (amount) => `each connected city pays ${signed(amount)} gold`,
   triumphRenown: (amount) => `every Triumph pays ${signed(amount)} more renown`,
   // A whole-ledger figure, so this reads as the table's docblock says such an
@@ -9004,6 +9090,7 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   firstEnvoyCountsTwice: 'your first envoy in each independent city counts as two',
   patronTownsSendUnits: 'each independent city you are the patron of sends you units',
   campsOnMap: 'you see every barbarian camp on the map, on unexplored ground too',
+  merchantsOpenPosts: 'when one of your great merchants acts, you gain a trading post in every city near them',
   doubleCapturedDestinationRoutes: 'your trade routes to a town you captured pay twice their normal yields',
   homeRoutesPayOrigin:
     'your trade routes between your own cities also pay the city they leave everything they pay the city they reach',
@@ -9071,8 +9158,8 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
     'your capital also gains the yields of your best improved hex of each different luxury',
   luxuryHexesCopyBestNeighbour: 'an improved hex carrying a luxury resource also gains the yields of the best hex beside it',
   routesPostInPassedTowns: 'a trade route opens your trading post in each town it passes',
-  // Canossa (batch DT7): both directions are in the sentence, as on the card.
-  faithfulPeace: 'you and an empire whose capital follows your religion cannot declare war on each other',
+  // Canossa: one way since the deck rework of 2026-12-24.
+  faithfulPeace: 'an empire whose capital follows your religion cannot declare war on you',
   // The Apostolic Camera (batch DT15).
   followerBeliefsPayAbroad: 'your follower beliefs also pay you in every foreign city that follows your religion',
   // al-Khwārizmī's second half. "Supply science" is the game term for the
@@ -9166,6 +9253,31 @@ const FLAG_RULE_WORDS: Record<CardFlagRuleId, string> = {
   // because your own towns already see for you; what the town adds is the
   // plain city sight, so the words promise nothing its owner's cards add.
   followersShareSight: 'every city of another empire that follows your religion shares its sight with you',
+  // The Tier III cards of 2026-12-27. A row's figure, where it has one, prints
+  // through `figureRuleWords`.
+  garrisonedBestHexTwice: 'a garrisoned city gains the yields of its best worked hex twice',
+  foodSurplusAlsoBuilds: 'your cities gain production from their spare food, and keep the food',
+  faithBoughtCountAsFaith: 'buildings you buy with faith count as faith buildings for your cards. A wonder does not',
+  worksKeepFestival: `a city that works a great person's work always celebrates ${projectDef('festival').name}`,
+  capitalBuildsSecond: 'your capital also builds the second item in its queue',
+  postsSee: 'you always see the land around every city that holds your trading post',
+  friendsShareSight: 'you see everything that the units and cities of your friends and allies see',
+  extraMilitaryPurchase: 'each of your cities may buy one more military unit each turn',
+  wallsShoot: 'at the end of each turn, each of your cities with walls shoots one enemy unit nearby',
+  slowBorders: 'enemy units pay more movement for each hex inside your borders',
+  marchPillages: 'your units pillage every enemy hex they enter, at no cost in movement',
+  commissionsReturn:
+    'a commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again',
+  questsPayAnotherTown:
+    'when you complete a quest for an independent city, one other independent city you have met, chosen at random, also gives you an envoy',
+  questsJoinPatronTown:
+    'when you complete a quest for an independent city you are the patron of, the city joins your empire',
+  cannotBeBesieged: 'your cities cannot be besieged',
+  // Two independent towns, Jingdezhen and Hattusa (`data/independents.json`).
+  // `figureRuleWords` names the luxury.
+  holdsLuxury: 'you hold a luxury found nowhere on the map',
+  holdsMissingStrategics:
+    'you hold one copy of each strategic resource you can see but do not hold; you cannot trade these copies',
   // Devotion batch DV7, The Interdict (`BehaviorRuleId`). Circumvallation's
   // sentence with the faith in place of the siege. Your own cities are never
   // stopped, so "rival" stays.
@@ -9234,6 +9346,9 @@ function figureRuleWords(effect: Extract<CardEffect, { kind: 'rule' }>): string 
     case 'barbarianKillsConvert':
       if (effect.percent === undefined) return null;
       return `a barbarian you kill has a ${effect.percent}% chance to join you at full health instead of dying`;
+    case 'holdsLuxury':
+      if (effect.resource === undefined) return null;
+      return `you hold one copy of ${ref('resource', effect.resource, resourceDef(effect.resource).name)}, a luxury found nowhere on the map`;
     case 'patronTownsSendUnits': {
       if (effect.turns === undefined) return null;
       const kind = effect.class === undefined ? 'unit' : filterWords(effect.class).replace(/s$/, '');
@@ -9307,7 +9422,35 @@ function figureRuleWords(effect: Extract<CardEffect, { kind: 'rule' }>): string 
       const who = effect.class === undefined ? 'your units' : `your ${filterWords(effect.class)}`;
       return `each time research upgrades one of ${who}, it gains ${signed(effect.value)} combat strength for good`;
     }
+    case 'foodSurplusAlsoBuilds':
+      if (effect.percent === undefined) return null;
+      return `${cityScopeWords(effect.scope)} gains production equal to ${effect.percent === 50 ? 'half' : `${effect.percent}% of`} its spare food, rounded down, and keeps the food`;
+    case 'capitalBuildsSecond':
+      if (effect.percent === undefined) return null;
+      return `your capital also builds the second item in its queue, at ${effect.percent === 50 ? 'half' : `${effect.percent}% of its`} speed. The first item loses nothing`;
+    case 'postsSee':
+      if (effect.range === undefined) return null;
+      return `you always see the land within ${effect.range} ${effect.range === 1 ? 'hex' : 'hexes'} of every city that holds your trading post`;
+    case 'wallsShoot':
+      if (effect.range === undefined) return null;
+      return `at the end of each turn, each of your cities with walls shoots one enemy unit within ${effect.range} ${effect.range === 1 ? 'hex' : 'hexes'}`;
+    case 'slowBorders':
+      if (effect.value === undefined) return null;
+      return `enemy units pay ${effect.value} more movement for each hex inside your borders`;
+    case 'cannotBeBesieged':
+      if (effect.scope === undefined) return null;
+      return `${cityScopeWords(effect.scope)} cannot be besieged`;
+    case 'merchantsOpenPosts':
+      if (effect.range === undefined) return null;
+      return `when one of your great merchants acts, you gain a trading post in every city within ${effect.range} hexes of them`;
     case 'rareWeight':
+      if (effect.points !== undefined) {
+        const { common, uncommon, rare } = effect.points;
+        return (
+          'uncommon and rare cards come up more often in your Order hands ' +
+          `(${signed(common)} common, ${signed(uncommon)} uncommon and ${signed(rare)} rare, in points of a hundred)`
+        );
+      }
       if (effect.percent === undefined) return null;
       return effect.percent === 100
         ? 'rare cards come up twice as often in your Order hands'
@@ -9481,6 +9624,7 @@ const CONDITION_WORDS: Record<EmpireCondition['test'], string> = {
   atWarWithOpusBuilder: 'while you are at war with an empire raising the Magnum Opus',
   rivalHoldsMoreTowns: 'while an empire you have met holds more towns than you',
   noMetEmpireAhead: 'while no empire you have met knows more technologies than you',
+  technologyThisTurn: 'on the turn you complete a technology',
   // Batch R3, The Kept Secret. Every other empire counts, met or not, and the
   // charter technologies do not, so the words say both.
   knowsUniqueTech:
@@ -9506,6 +9650,7 @@ const UNMET_CONDITION_WORDS: Record<EmpireCondition['test'], string> = {
   atWarWithOpusBuilder: 'you are not at war with an empire raising the Magnum Opus',
   rivalHoldsMoreTowns: 'no empire you have met holds more towns than you',
   noMetEmpireAhead: 'an empire you have met knows more technologies than you',
+  technologyThisTurn: 'you have not completed a technology this turn',
   knowsUniqueTech: 'another empire knows every technology you know',
 };
 
@@ -9542,7 +9687,10 @@ export function idleReasonWords(reason: CardIdleReason | null): string | null {
   let words: string;
   switch (reason.kind) {
     case 'condition':
-      words = UNMET_CONDITION_WORDS[reason.when.test];
+      words =
+        reason.when.test === 'atWar' && reason.when.withEmpire === true
+          ? 'you are not at war with another empire'
+          : UNMET_CONDITION_WORDS[reason.when.test];
       break;
     case 'noTown': {
       const town = idleTownWords(reason.scope);
@@ -9891,6 +10039,11 @@ const COMMISSION_FIGURE_WORDS: Record<
         : `have a great-person work in your borders with ${count} other great-person works or tended hexes beside it`,
     counter: 'works or tended hexes beside one work',
     noun: 'the most great-person works and tended hexes beside one of your works',
+  },
+  unitsAbroad: {
+    goal: (count) => `keep ${count} military unit${count === 1 ? '' : 's'} outside your borders at one time`,
+    counter: 'military units outside your borders',
+    noun: 'your military units outside your borders',
   },
 };
 

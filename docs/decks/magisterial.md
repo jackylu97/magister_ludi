@@ -27,7 +27,7 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
   - **(was …)** names the data row that a renamed card takes over.
 - **Type:** the last column says which chair the card fits: **Military**, **Economic**, **Civic** or **Wildcard** (`docs/plans/doctrines-governments-chairs.md`, section 4). Since batch MG1 the types are in the data. A Magisterial card fits only a chair of its own type or a Wildcard chair, except while The Mixed Constitution is seated: then every card you hold fits every chair (batch MG12). A card in a Wildcard chair still counts as its own type. The sync test checks this column for every row in the data, the shared table's included.
 - **Charters:** The Senate Charter opens the Assembly Hall when you draft it. It takes no chair.
-- **Doctrines:** 16 (five at Tier I, five at Tier II, two at Tier III and four at Tier IV), all dealt, after your comments of 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired The Bourgs and The Carroccio. A Doctrine is held for the whole game and takes no chair. Each tier's Doctrine table sits above its Orders, and the Build column names the theme that each is written for. `docs/plans/doctrines-build-triage.md` gives the batch that built each one. The reasons and pairs are in `docs/plans/magisterial-doctrines.md`.
+- **Doctrines:** 20 (six at Tier I, five at Tier II, five at Tier III and four at Tier IV), all dealt, after your comments of 2026-11-05 (`docs/plans/doctrine-review-2026-11-05.md`). The Tier III build of 2026-12-27 (`docs/plans/tier-three-build-2026-12-27.md`) retired The Bourgs and The Carroccio, and added The Joyous Entries and The Bâtiments du Roi in their place. A Doctrine is held for the whole game and takes no chair. Each tier's Doctrine table sits above its Orders, and the Build column names the theme that each is written for. `docs/plans/doctrines-build-triage.md` gives the batch that built each one. The reasons and pairs are in `docs/plans/magisterial-doctrines.md`.
 - **The old sheet** (61 cards, in the old format, last reviewed 2026-10-07) is in git history: `git show 7d4064dc:docs/decks/magisterial.md`.
 
 | Tier | Implemented | Modify | Add | All |
@@ -81,6 +81,7 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | **The Choregia** | great artists | Your towns may buy Festivals with gold. |
 | **The Periclean Works** | the great capital | Each wonder in your capital gives your capital +3 production and +3 culture. |
 | **The Amphictyony** | the court | Each quest you complete for an independent town gives your capital +3 culture and +3 production. |
+| **The Attalid Bequest** | the court | When you complete a quest for an independent town you are the patron of, the town and its units join your empire. |
 
 **Orders:**
 
@@ -149,6 +150,9 @@ The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Bo
 | Doctrine | Build | Text |
 |---|---|---|
 | **The Council of Ten** | council | You have two more Wildcard chairs. |
+| **The Joyous Entries** | great artists | Your towns that work a great-person work always celebrate a Festival. |
+| **The Bâtiments du Roi** | the great capital | Your capital also builds the second item in its queue, at half speed. |
+| **The Bureau of Tributaries** | the court | When you complete a quest for an independent town, one other independent town you have met also gives you an envoy. The town is random. |
 | **Scutage** | engine | Orders you hold but have not seated pay half their yields. You have one fewer Wildcard chair. |
 
 **Orders:**

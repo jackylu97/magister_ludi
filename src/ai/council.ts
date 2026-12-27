@@ -19,7 +19,6 @@
  * This module does not import the bot that calls it.
  */
 
-import { humanOrderRarity } from '../sim/difficulty';
 import { aiConfigFor } from './aiConfig';
 import {
   type Appraisal,
@@ -73,6 +72,7 @@ import {
   chairLayoutUnder,
   chairReadingsAt,
   expectedHandBags,
+  orderRarityBase,
   offerSize,
   windfallPayout,
   heldReligions,
@@ -678,7 +678,7 @@ function expectedNextCard(state: GameState, player: Player, ctx: ValueContext): 
     expectedHandBags(state, player),
     (id) => explainDraftCard(player, id, ctx, 'walk').total,
     cardRareWeight(state, player.id),
-    humanOrderRarity(state, player),
+    orderRarityBase(state, player),
   );
 }
 

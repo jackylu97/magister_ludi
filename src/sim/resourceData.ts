@@ -614,9 +614,10 @@ export interface ResourceDef {
   /** Relative weight in the placement draw. Not a count. */
   frequency: number;
   /**
-   * This row is **never placed on the map**. Rich Ore is the only such row. The
+   * This row is **never placed on the map**. There are two: Rich Ore, and
+   * porcelain, which the patron of Jingdezhen holds without a hex. The
    * Survey action used to dig it out from under a hill, and that action was
-   * removed on 2026-11-27, so nothing puts a buried row on a tile now. The row
+   * removed on 2026-11-27, so nothing puts a buried row on a tile now. Rich Ore
    * stays because resources have no `retired` marker.
    *
    * The scatter in `resources.ts` filters a buried row out of its table rather
@@ -994,7 +995,8 @@ function validateTable(): void {
     const def = resourceDef(id);
     const where = `resources.json: ${id}`;
     if (!kinds.includes(def.kind)) throw new Error(`${where} has unknown kind "${def.kind}"`);
-    if (def.validTerrain.length === 0) throw new Error(`${where} has no valid terrain`);
+    // A buried row stands on no hex, so it may name no ground.
+    if (def.validTerrain.length === 0 && !def.buried) throw new Error(`${where} has no valid terrain`);
     for (const terrain of def.validTerrain) {
       if (!TERRAIN_IDS.includes(terrain)) throw new Error(`${where} names unknown terrain "${terrain}"`);
     }

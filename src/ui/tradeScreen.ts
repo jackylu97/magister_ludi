@@ -381,7 +381,7 @@ export interface PostCard {
 }
 
 /** The marks in a card's effect rows that mean the card reads trading posts. */
-const POST_EFFECT = /holdsPost|[pP]ostCit|postsLend|postEstablished/;
+const POST_EFFECT = /holdsPost|[pP]ostCit|postsLend|postsSee|postEstablished|merchantsOpenPosts/;
 
 /**
  * The cards in force for this seat that read trading posts, once each, in the

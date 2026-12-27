@@ -459,6 +459,15 @@ city**. All live.
 `+1🌾 +3🪙` on tile · **+2 culture in capital** — 
 **Deferred:** Æra III ("+1 culture on all fishing boats")
 
+### Porcelain — no hex (2026-12-27)
+**+1 culture in every city**. All live.
+
+No map has it: the row is `buried`, names no terrain and pays no hex. The patron
+of the independent town Jingdezhen holds one copy
+(`docs/plans/independent-towns-2026-12-23.md`, section 10). The copy gives the
+ordinary happiness of a luxury, and the patron may trade it. A deal that lends it
+ends when the giver stops being the patron.
+
 ---
 
 ## Bonus resources

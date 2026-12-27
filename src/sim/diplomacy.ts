@@ -80,6 +80,7 @@ import {
   cancelDealsBetween,
   dealIsOngoing,
   dealsBetween,
+  lentCopiesToPlayer,
   lendsLuxuryToAnother,
   loanedCopies,
   loanedResources,
@@ -88,6 +89,7 @@ import {
   seatsMayBargain,
   termsAreEmpty,
 } from './deals';
+import { patronLendsStrategics } from './independentData';
 import { isResourceId, resourceDef } from './resourceData';
 import { RULES } from './rulesData';
 import { seatPeople } from './leaderData';
@@ -256,12 +258,9 @@ export function declareWarError(
       ? `You are friends with the ${people}. Give notice first`
       : `Your friendship with the ${people} ends after turn ${String(friendship.untilTurn)}`;
   }
-  // **Canossa binds both seats** (batch DT7, reading 35), so it is asked both ways
-  // round. It comes after "already at war", so a war already running goes on.
-  const mine = cardFaithfulPeace(state, actor.id, target.id);
-  if (mine !== null) {
-    return `You cannot declare war on the ${seatPeople(state, target.id)}: you hold ${mine} and their capital follows your religion`;
-  }
+  // **Canossa bars the empire whose capital follows**, and not its holder (the deck
+  // rework of 2026-12-24). It comes after "already at war", so a war already running
+  // goes on.
   const theirs = cardFaithfulPeace(state, target.id, actor.id);
   if (theirs !== null) {
     return `You cannot declare war on the ${seatPeople(state, target.id)}: they hold ${theirs} and your capital follows their religion`;
@@ -545,6 +544,10 @@ export function dealSideError(
       if (resourceCopies(state, giverId, id) === 0) return `The ${giver.name} have no ${name} to lend`;
       if (availableCopies(state, giverId, id) < 1) {
         return `The ${giver.name} have no ${name} to spare — every copy is already spoken for`;
+      }
+      // Hattusa's copy (`netCopies`) is neither on loan nor from the ground.
+      if (kind === 'strategic' && patronLendsStrategics(state, giverId) && !lentCopiesToPlayer(state, giverId)[id]) {
+        return `The ${giver.name} have ${name} only as the patron of a town, and that copy cannot be lent to another empire`;
       }
       return `The ${giver.name} have ${name} only on loan, and a borrowed ${kind === 'luxury' ? 'luxury' : 'strategic resource'} cannot be lent to another empire`;
     }

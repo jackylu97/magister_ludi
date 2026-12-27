@@ -37,6 +37,7 @@
  * than a clock, so deleting nothing would change no outcome.
  */
 
+import { patronLuxuryTown, patronLuxuries } from './independentData';
 import { areFriends } from './pacts';
 import { RULES } from './rulesData';
 import { type ResourceId, resourceDef } from './resourceData';
@@ -332,7 +333,21 @@ function ongoingPart(terms: DealTerms): DealTerms {
  * downstream ever compares a turn itself.
  */
 function dealIsLive(state: GameState, deal: DealState): boolean {
-  return state.turn < deal.untilTurn;
+  return state.turn < deal.untilTurn && !lendsLostLuxury(state, deal);
+}
+
+/**
+ * **Does this deal lend a patron's luxury that its giver no longer has?**
+ * (Jingdezhen's porcelain, `docs/plans/independent-towns-2026-12-23.md`,
+ * section 10.) Such a deal has ended. There is one copy of the luxury in the
+ * world, and it goes to the next patron, so a deal that ran on would leave two.
+ */
+function lendsLostLuxury(state: GameState, deal: DealState): boolean {
+  return ([deal.a, deal.b] as const).some((giver) =>
+    (sideGivenBy(deal, giver).luxuries ?? []).some(
+      (id) => patronLuxuryTown(id) !== undefined && !patronLuxuries(state, giver).includes(id),
+    ),
+  );
 }
 
 export function activeDealCount(state: GameState, playerId: number): number {

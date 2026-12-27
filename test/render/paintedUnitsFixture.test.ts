@@ -30,7 +30,7 @@ describe('painted unit review fixture', () => {
       expect(unitReviewGroup(group)).toBe(group);
       expect(state.units.map(unit => unit.type)).toEqual(Object.keys(line.views));
       const counts = {
-        roster: 11, polearm: 4, ranged: 5, cavalry: 7, mountedRanged: 4, siege: 2,
+        roster: 12, polearm: 4, ranged: 5, cavalry: 7, mountedRanged: 4, siege: 2,
         navalLight: 6, navalHeavy: 4, navalRanged: 3, faith: 3, caravans: 2,
       };
       expect(state.units).toHaveLength(counts[group]);

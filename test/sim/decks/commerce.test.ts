@@ -903,11 +903,11 @@ function checkAgainstRow(card: SheetCard, id: OrderId): void {
 describe('the Commerce deck: the sheet of record', () => {
   it('holds the Doctrine rows to the sheet’s four tables', () => {
     // Nineteen rows since the Doctrine build list of 2026-12-16. The Tier III
-    // build of 2026-12-27 retired The New Exchange.
-    expect(sheetDoctrines('commerce').length).toBe(18);
+    // build of 2026-12-27 retired The New Exchange and added The Levant Company.
+    expect(sheetDoctrines('commerce').length).toBe(19);
     expect(
       [1, 2, 3, 4].map((band) => sheetDoctrines('commerce').filter((row) => row.band === band).length),
-    ).toEqual([4, 5, 4, 5]);
+    ).toEqual([4, 5, 5, 5]);
     expectSheetDoctrinesMatchData('commerce');
   });
 

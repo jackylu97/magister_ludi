@@ -128,7 +128,7 @@ import { atWarWithAnybody, fieldSoldiersOf, garrisonAt, garrisonOwed } from './c
 // The town's and the empire's published readings, remembered on
 // the economy clock. The bot subscribes to the same source of truth the panel,
 // the top bar and the Ledger do. See `readings.ts`.
-import { readCity, readEmpire } from '../sim/readings';
+import { readCity, readCurrentTown, readEmpire, readEmpireRates } from '../sim/readings';
 import {
   buildingProductionCost,
   // Bot batch BP7: the piece The Sword of State hands over.
@@ -138,6 +138,7 @@ import {
   carriableSurplus,
   type CityYields,
   channelSurplus,
+  projectEffectTurns,
   cityResources,
   controlledResources,
   draftCompletionHammers,
@@ -197,7 +198,8 @@ import { gardenWorkFor, townWorksWorked, workFamiliesHeld } from '../sim/commiss
 // answer to "which empires know more technologies than this one". Scientific
 // batch S13 reads the mirror (The Edge of the Sword) and the gap (The
 // Translation Movement) through the same module.
-import { knowsFewerTechs, knowsMoreTechs, metRivals, techGap } from '../sim/rivals';
+import { knowsFewerTechs, knowsMoreTechs, metRivals, techGap, unitAheadOfMet } from '../sim/rivals';
+import { alliancesHeld, pactBetween } from '../sim/pacts';
 // The pair resolution and a road's own length, off the leaf every fold reads
 // them from — so an appraisal and a caravan cannot disagree about which roads
 // are running or how far apart their two towns are.
@@ -328,6 +330,7 @@ import {
   isSlotted,
   offerSize,
   rarityFirstOdds,
+  orderRarityBase,
 } from '../sim/statecraft/draft';
 import {
   chairFitFor,
@@ -343,6 +346,8 @@ import {
   cardActionRule,
   cardCollectionShare,
   cardRareWeight,
+  cardRarityPoints,
+  townRangeReach,
   cardRulePercent,
   effectsOfKind,
   garrisonedUnitIds,
@@ -360,6 +365,7 @@ import {
   // Bot batch BP3: a growth rule's surplus that a card moves into production is
   // on the books, so the stamp holds it.
   surplusMoverFor,
+  foreignGroup,
   townBuildings,
   townHoldsBuilding,
   townShelf,
@@ -404,6 +410,7 @@ import { explainGuildInflow, idleCitizens, nextGuildFamily } from '../sim/guilds
 import { canFormGuild } from '../sim/specialists';
 import {
   type CardPaysEffect,
+  type ForeignGroup,
   type CardEffect,
   type CardId,
   type RiderBuildingTest,
@@ -456,6 +463,7 @@ import {
   bankedTowardItem,
   bankedTowardTech,
   citiesOf,
+  isIndependentSeat,
   cityById,
   cityReligion,
   countFirsts,
@@ -1681,14 +1689,9 @@ export function explainProjectRow(id: ProjectId, ctx: ValueContext, city?: City)
   const citizens = town?.population ?? ctx.ai.score.nominalCount;
   const effect = explainProjectEffect(id, ctx, citizens);
   if (effect.terms.length > 0) {
-    terms.push(nest(`its effect on a town of ${citizens} for ${projectEffectTurns()} turns`, effect));
+    terms.push(nest(`its effect on a town of ${citizens} for ${projectEffectTurns(ctx.state, ctx.playerId)} turns`, effect));
   }
   return appraise(terms);
-}
-
-/** How many turns a city project's effect runs. Never below nought. */
-function projectEffectTurns(): number {
-  return Math.max(0, Math.floor(RULES.production.projects.effectTurns));
 }
 
 /**
@@ -1705,8 +1708,13 @@ function projectEffectTurns(): number {
  * project row (`explainProjectRow`) and a great person's act, which gives a town
  * a project's effect (`actProjectOf`, `explainHeldProject`).
  */
-export function explainProjectEffect(id: ProjectId, ctx: ValueContext, citizens: number): Appraisal {
-  const turns = projectEffectTurns();
+export function explainProjectEffect(
+  id: ProjectId,
+  ctx: ValueContext,
+  citizens: number,
+  /** The turns it runs for this seat, its cards included. */
+  turns = projectEffectTurns(ctx.state, ctx.playerId),
+): Appraisal {
   if (turns === 0) return appraise([]);
   let happiness = 0;
   const bag: YieldBag = {};
@@ -2019,6 +2027,14 @@ function scorePays(effect: CardPaysEffect, ctx: ValueContext, town?: City): numb
     // those books** (batch X2): the conversion is floored per town, so a clause
     // two towns of five admit converts about two fifths of the empire's rate.
     if (effect.from === undefined) return 0;
+    if (effect.fromOthers !== undefined) {
+      // One town is paid (The Congress of Princes), whatever the seat's own books say.
+      const towns = Math.min(1, townsAdmitting(ctx, effect.scope));
+      return towns * voiceWeight(ctx, effect.to as Voice) * foreignShareOf(effect.fromOthers, effect.from, effect.percent ?? 0, ctx);
+    }
+    // A hex's share of its own fold (The Book of Ingenious Devices) is read off the
+    // worked hexes, as the other shares of a hex are.
+    if (effect.where === 'hex') return valueOfYields(hexPercentShareOf(ctx, effect, town), ctx);
     const from = ratesOf(ctx)[rateKeyOf(effect.from)] ?? 0;
     if (from <= 0) return 0;
     return (
@@ -2060,6 +2076,11 @@ function scorePays(effect: CardPaysEffect, ctx: ValueContext, town?: City): numb
     // helping of the payout. `RateSource` names a field of the very reading
     // `collectYields` hands the evaluator, so nothing is estimated.
     if (effect.fromRate === undefined) return 0;
+    if (effect.fromOthers !== undefined) {
+      const from = VOICES.find((voice) => rateKeyOf(voice) === effect.fromRate);
+      if (from === undefined) return 0;
+      return voiceWeight(ctx, effect.to as Voice) * foreignShareOf(effect.fromOthers, from, effect.percent ?? 0, ctx);
+    }
     const per = effect.per === undefined || effect.per <= 0 ? 1 : effect.per;
     const rate = rateSourceValue(effect.fromRate, ctx);
     if (effect.percent !== undefined) return scorePayout({ ...effect, amount: rate * effect.percent / 100 }, ctx);
@@ -2115,7 +2136,7 @@ function scorePays(effect: CardPaysEffect, ctx: ValueContext, town?: City): numb
       const part = row.yield === 'all' ? 1 : 1 / ROUTE_VOICES;
       share += best * routes * (row.percent / 100) * part;
     }
-    return each * routes + share;
+    return each * routesPaid(effect, routes, ctx) + share;
   }
 
   // The empire once, the capital once (it *is* one town — `scorePayout`'s
@@ -2126,6 +2147,30 @@ function scorePays(effect: CardPaysEffect, ctx: ValueContext, town?: City): numb
     return valueOfYields(bagOf(effect), ctx) * capitalAdmits(ctx, effect.scope);
   }
   return valueOfYields(bagOf(effect), ctx) * townsAdmitting(ctx, effect.scope);
+}
+
+/**
+ * **How many of this seat's routes a flat route line pays.** Every route it runs,
+ * except for two narrowings the simulation can answer from the board:
+ *
+ *   · `minHexes` (The Paiza): the routes that are long enough now;
+ *   · `allyTown` (The Paper Road): the routes that reach an ally now, and at
+ *     least one for each alliance the seat holds while it has the routes,
+ *     because a seat with an ally can send a route there.
+ */
+function routesPaid(effect: CardPaysEffect, routes: number, ctx: ValueContext): number {
+  const ally = scopeAsks(effect.destination, (part) => part.test === 'allyTown');
+  if (effect.minHexes === undefined && !ally) return routes;
+  let paid = 0;
+  for (const unit of ctx.state.units) {
+    if (unit.ownerId !== ctx.playerId || !routeIsLive(ctx.state, unit)) continue;
+    const pair = routeCities(ctx.state, unit);
+    if (pair === null) continue;
+    if (effect.minHexes !== undefined && routeHexes(ctx.state, pair.from, pair.to) < effect.minHexes) continue;
+    if (ally && !cityScopeAdmits(ctx.state, pair.to, effect.destination, ctx.playerId)) continue;
+    paid += 1;
+  }
+  return ally ? Math.min(routes, Math.max(paid, alliancesHeld(ctx.state, ctx.playerId))) : paid;
 }
 
 /**
@@ -2318,6 +2363,14 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
           (unit) => unit.ownerId === ctx.playerId && holdsRank(unit, rank),
         ).length;
         return costOfUpkeep((effect.amount ?? 1) * ranked, ctx);
+      }
+      // The Swiss Contracts: the units this seat has bought, or the share of its
+      // army it usually buys (`score.commerce.boughtUnitShare`) if that is more.
+      if (effect.bought === true) {
+        const army = ctx.state.units.filter((unit) => unit.ownerId === ctx.playerId && !unit.freeUpkeep);
+        const bought = army.filter((unit) => unit.bought === true).length;
+        const units = Math.max(bought, army.length * ctx.ai.score.commerce.boughtUnitShare);
+        return costOfUpkeep((effect.amount ?? 1) * units, ctx);
       }
       return costOfUpkeep((effect.amount ?? 1) * ctx.ai.score.nominalCount, ctx);
     }
@@ -2579,6 +2632,11 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       // already carries them, and nothing when it does not. A card whose gate is
       // shut is a card doing nothing today, which is what the evaluator says.
       if (effect.when.test === 'atWar') return warIntent(ctx) * scoreEffects(effect.then, ctx);
+      // The War Academies hold only on the turn of a technology, so their clauses
+      // are worth the share of turns that complete one.
+      if (effect.when.test === 'technologyThisTurn') {
+        return Math.min(1, occasionRate('tech', ctx)) * scoreEffects(effect.then, ctx);
+      }
       return conditionIsLive(effect.when, ctx) ? scoreEffects(effect.then, ctx) : 0;
     case 'purchaseRider': {
       // **A rider on the faith bank alone** (Devotion batch DV3, The Offering
@@ -2980,6 +3038,11 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
       return faithShelfWorth(effect, ctx);
     case 'followersShareSight': // The Confessors
       return followerSightWorth(ctx);
+    case 'postsSee': // The Merchant Newsletters
+    case 'friendsShareSight': // The Resident Ambassadors
+      return sharedSightWorth(rule, ctx);
+    case 'capitalBuildsSecond': // The Bâtiments du Roi
+      return secondItemWorth(effect.percent ?? 0, ctx);
     case 'chargePrice': // The Anchorites
       return chargePriceWorth(effect, ctx);
     case 'apostlesPlantHolySites': // The Abbeys
@@ -3023,6 +3086,8 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     // Batch DT16: The Peregrini's discount. Its hex line is an ordinary `pays` row.
     case 'workCheapensPerson':
       return workCheapensPersonWorth(effect, ctx);
+    case 'merchantsOpenPosts': // The Levant Company
+      return merchantPostsWorth(effect, ctx);
 
     // --- the Doctrine rules that refuse this seat something (batch DT7) ------
     // They belong to no one deck: The Sea Ban and The Inward Roads share a rule
@@ -3113,7 +3178,14 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'pacified':
     case 'workMountains':
     case 'widerWaterReach':
+    // The Palladium and The Wall Guns, one stand-in for each town they serve.
+    case 'cannotBeBesieged':
+    case 'wallsShoot':
       return townsAdmitting(ctx, effect.scope) * stand;
+    // The Akinji: at least what this seat's raids pay it already, because every
+    // hex it marches over becomes one more raid.
+    case 'marchPillages':
+      return Math.max(stand, pillagePlunderWorth(ctx) * occasionRate('pillage', ctx));
     // The rules of the Commerce Doctrines of 2026-12-16, not priced yet. The
     // stand-in keeps each one's price finite; the bots do not press the
     // Longitude Prize's button.
@@ -3121,6 +3193,12 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'luxuryHexesTakeBuildingBonuses':
     case 'capitalTakesBestLuxuryHexes':
     case 'luxuryHexesCopyBestNeighbour':
+    // The Tier III cards of 2026-12-27 that change what a town makes or what the
+    // cards count now. The stamp reads each one exactly, as it does these.
+    case 'garrisonedBestHexTwice':
+    case 'foodSurplusAlsoBuilds':
+    case 'faithBoughtCountAsFaith':
+    case 'worksKeepFestival':
     case 'routesPostInPassedTowns':
     case 'goldBuysResearch':
     case 'secondGoldBuildings':
@@ -3143,6 +3221,16 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'goldBuysProject':
     case 'capitalCultureBuildingsCountTwice':
     case 'garrisonFromBeside':
+    // The Tier III cards of 2026-12-27 about purchases, movement, commissions and
+    // quests, not priced yet.
+    case 'extraMilitaryPurchase':
+    case 'slowBorders':
+    case 'commissionsReturn':
+    case 'questsPayAnotherTown':
+    case 'questsJoinPatronTown':
+    // Two independent towns. A patronage is priced whole (`envoys.ts`).
+    case 'holdsLuxury':
+    case 'holdsMissingStrategics':
     // The rules of the Expansionist build of 2026-12-18, not priced yet.
     case 'secondUniqueImprovements':
     case 'townsCountTwice':
@@ -4611,7 +4699,15 @@ function ruleRewriteValue(
     case 'routeRange':
       // Not priced, for `seaRouteRange`'s reason: the bot picks partners off
       // what a pair pays rather than off how far it may be sent.
+      return ctx.ai.score.unknownEffect;
     case 'rerollCost':
+      // Officials by Merit: a dearer reroll costs the seat what it adds to each
+      // reroll it makes.
+      if (share > 0) {
+        const price = explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total;
+        return 0 - explainLump({ faith: share * price }, ctx).total * occasionRate('draftRerolled', ctx);
+      }
+      return ctx.ai.score.unknownEffect;
     case 'faithContribution':
       // **Not priced yet** (the Devotion deck batch, which added both): a
       // cheaper reroll and a deeper faith contribution are worth the faith they
@@ -4635,6 +4731,24 @@ function ruleRewriteValue(
       // how often a town is taken (`occasionRate`'s capture reading), because
       // the bot does not forecast how long its towns will stay in unrest.
       return share * ctx.ai.score.unknownEffect * occasionRate('capture', ctx);
+    case 'damageTaken':
+      // **Less or more damage, read as strength** (The Truce of God, The Volley
+      // Fire). Damage grows by a fixed factor for each strength point, so a
+      // factor on the damage is a number of points. A combat line of that many
+      // points would be worth twice this, because the rule helps only a
+      // defender.
+      return (
+        (-Math.log(Math.max(0.05, 1 + share)) / RULES.combat.strengthExponent) *
+        ctx.ai.weights.military *
+        (1 + ctx.threat) *
+        0.5 *
+        (effect.class === undefined ? 1 : classShare(effect.class, ctx))
+      );
+    case 'unitExperience':
+    case 'cityHealing':
+      // Two independent towns, Zürich and Valletta. The bot prices a patronage
+      // whole (`envoys.ts`), so these are a share of the stand-in.
+      return share * ctx.ai.score.unknownEffect;
     case 'siegeDamage':
       return share * warIntent(ctx) * ctx.ai.score.dominion.siegeProductionBlock;
     case 'campMuster':
@@ -4819,6 +4933,15 @@ function scoreAmplifier(
       const id = effect.project;
       const printed = id === undefined ? null : projectBurstFor(id, projectCost(ctx.state, ctx.playerId, id));
       return printed === null ? 0 : share * printed.amount * projectHeldRate(ctx, id) * voiceWeight(ctx, printed.yield);
+    }
+    case 'projectDuration': {
+      // **The turns a longer celebration adds** (The Feast of the Muses): what one
+      // effect pays each turn in a mean town, for the turns the share adds, at the
+      // pace the seat holds projects. The mean is over the kinds of project.
+      const kinds = PROJECT_IDS.filter((id) => !isGreatWorkProject(id));
+      const citizens = Math.floor(meanPopulation(ctx));
+      const lump = kinds.reduce((sum, id) => sum + explainProjectEffect(id, ctx, citizens, RULES.production.projects.effectTurns).total, 0);
+      return share * projectHeldRate(ctx) * (lump / Math.max(1, kinds.length)) * Math.max(1, ctx.ai.score.lumpTurns);
     }
     case 'greatPersonAct':
     case 'riteDuration':
@@ -5194,7 +5317,9 @@ function conditionIsLive(
       // The register itself, which is the whole of why this reading is honest:
       // the wild is never in it, so raiders cannot open a war clause.
       for (const war of ctx.state.wars) {
-        if (war.a === ctx.playerId || war.b === ctx.playerId) return true;
+        if (war.a !== ctx.playerId && war.b !== ctx.playerId) continue;
+        const other = war.a === ctx.playerId ? war.b : war.a;
+        if (when.withEmpire !== true || !isIndependentSeat(ctx.state, other)) return true;
       }
       return false;
     }
@@ -5242,6 +5367,8 @@ function conditionIsLive(
       // Batch R3, The Kept Secret: the simulation's own reading, so the bot
       // prices the capital's shares only while the rule pays them.
       return knowsUniqueTech(ctx.state, ctx.playerId);
+    case 'technologyThisTurn':
+      return ctx.state.players[ctx.playerId]?.technologyTurn === ctx.state.turn;
     default:
       return unreadCondition(when);
   }
@@ -6248,6 +6375,9 @@ function rulePercentInBooks(rule: Extract<CardEffect, { kind: 'rulePercent' }>['
     case 'riteCost':
     case 'pacificationRate':
     case 'campMuster':
+    case 'damageTaken':
+    case 'unitExperience':
+    case 'cityHealing':
     case 'siegeDamage':
     case 'unitCost':
     case 'charterTechCost':
@@ -6301,6 +6431,7 @@ function amplifierSight(target: Extract<CardEffect, { kind: 'effectAmplifier' }>
     case 'triumphRenown':
     case 'greatPersonUses':
     case 'projectBurst':
+    case 'projectDuration':
     case 'greatPersonAct':
     case 'riteDuration':
     case 'luxuryMineCopies':
@@ -6341,6 +6472,10 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'luxuryHexesTakeBuildingBonuses':
     case 'capitalTakesBestLuxuryHexes':
     case 'luxuryHexesCopyBestNeighbour':
+    case 'garrisonedBestHexTwice':
+    case 'foodSurplusAlsoBuilds':
+    case 'faithBoughtCountAsFaith':
+    case 'worksKeepFestival':
     case 'treasuryCountsTwice':
     case 'faithfulTownsCountAsConnected':
     case 'capturedCountAsFounded':
@@ -6353,6 +6488,8 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'homeRoutesPayOrigin':
     case 'postsLendLuxuries':
     case 'postsHoldEveryLuxury':
+    case 'holdsLuxury':
+    case 'holdsMissingStrategics':
     case 'worksAreWonders':
     case 'capitalCultureBuildingsCountTwice':
     case 'garrisonFromBeside':
@@ -6399,6 +6536,10 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'routesCarrySurplus':
     case 'faithBuysBuildings':
     case 'followersShareSight':
+    case 'postsSee':
+    case 'friendsShareSight':
+    // The second row's production goes into a bucket, not into the town's yields.
+    case 'capitalBuildsSecond':
     case 'chargePrice':
     case 'apostlesPlantHolySites':
     case 'workInterdict':
@@ -6477,6 +6618,17 @@ function flagRuleSight(effect: Extract<CardEffect, { kind: 'rule' }>): StampSigh
     case 'secondUniqueImprovements':
     case 'levyPaysConnectedNeighbours':
     case 'engineerRushPaysConnectedNeighbours':
+    // A merchant's posts come when the seat uses a merchant.
+    case 'merchantsOpenPosts':
+    // The Tier III cards about war, movement, purchases, commissions and quests.
+    case 'extraMilitaryPurchase':
+    case 'wallsShoot':
+    case 'slowBorders':
+    case 'marchPillages':
+    case 'commissionsReturn':
+    case 'questsPayAnotherTown':
+    case 'questsJoinPatronTown':
+    case 'cannotBeBesieged':
       return 'none';
     default:
       return unreadFlagSight(rule);
@@ -9143,7 +9295,24 @@ function scientificLineShare(when: CombatCondition, ctx: ValueContext): number {
   let share = 1;
   if (namesCondition(when, 'vsFewerTechs')) share *= vsFewerTechsShare(ctx);
   if (namesCondition(when, 'nearLearning')) share *= knobs.nearLearning;
+  if (namesCondition(when, 'aheadOfEveryMetEmpire')) share *= aheadOfMetShare(ctx);
   return share;
+}
+
+/**
+ * **The share of this seat's army that no met empire can build** (The Directorate
+ * of Arms): its combat units that pass `unitAheadOfMet`, over all of them. A seat
+ * that has met nobody or has no army reads `score.scientific.aheadOfMet`, the
+ * share of the time the bot expects to be ahead.
+ */
+function aheadOfMetShare(ctx: ValueContext): number {
+  const army = ctx.state.units.filter(
+    (unit) => unit.ownerId === ctx.playerId && isCombatant(unitDef(unit.type)),
+  );
+  if (army.length === 0 || metRivals(ctx.state, ctx.playerId).length === 0) {
+    return ctx.ai.score.scientific.aheadOfMet;
+  }
+  return army.filter((unit) => unitAheadOfMet(ctx.state, ctx.playerId, unit.type)).length / army.length;
 }
 
 /**
@@ -10384,9 +10553,9 @@ function shutTreasuriesCost(
 
 /**
  * **Canossa**: for each met rival whose capital follows this seat's religion, a war
- * neither side may declare, at `score.devotion.faithfulPeace` of a point of strength
- * at the threat. A seat with no such rival gains nothing yet. The bot's war planner
- * asks `declareWarError`, so what the seat gives up in conquest needs no term here.
+ * that rival may not declare, at `score.devotion.faithfulPeace` of a point of
+ * strength at the threat. A seat with no such rival gains nothing yet. The bar is one
+ * way, so the seat gives up no conquest and there is nothing to take off.
  */
 function faithfulPeaceWorth(ctx: ValueContext): number {
   if (!holdsFaith(ctx)) return 0;
@@ -10757,6 +10926,10 @@ function guaranteedCount(effect: CardEffect, goals: readonly CommissionGoal[]): 
     return Math.max(0, ...goals.map((goal) => goal.kind === 'reached' && goal.figure === effect.count &&
       JSON.stringify(goal.admits ?? {}) === scope ? goal.count : 0));
   }
+  if (effect.count === 'extraLuxuryCopies') {
+    return Math.max(0, ...goals.map((goal) =>
+      goal.kind === 'reached' && goal.figure === 'luxuryCopies' ? goal.count - 1 : 0));
+  }
   if (effect.count !== 'duplicateLuxuries' && effect.count !== 'uniqueLuxuries') return 0;
   for (const goal of goals) {
     if (goal.kind === 'reached' && goal.figure === 'luxuryCopies' && goal.count >= (effect.count === 'uniqueLuxuries' ? 1 : 2)) return 1;
@@ -10792,11 +10965,14 @@ function onePostGain(population: number, ctx: ValueContext): number {
  * citizens**, summed over the seat's live riders on `postEstablished`, as a
  * per-turn figure (a lump through `explainLump`). The grant is composed in
  * `windfallPayout`'s order, as `hexRiderWorth` composes one.
+ *
+ * Its callers price posts that a reward puts down, so a rider for the posts of
+ * trade routes (The Silk Caravans, `byRoute`) is left out.
  */
 function postRiderWorth(population: number, ctx: ValueContext): number {
   let worth = 0;
   for (const { effect } of effectsOfKind(ctx.state, ctx.playerId, 'windfallRider')) {
-    if (effect.occasion !== 'postEstablished') continue;
+    if (effect.occasion !== 'postEstablished' || effect.byRoute === true) continue;
     const grant = effect.grant;
     if (grant === undefined || grant.yield === undefined || grant.amount === undefined) continue;
     const measure = grant.fromOccasion;
@@ -10811,6 +10987,36 @@ function postRiderWorth(population: number, ctx: ValueContext): number {
     worth += explainLump(bag, ctx).total;
   }
   return worth;
+}
+
+/**
+ * **The Levant Company** (`merchantsOpenPosts`): the towns within the row's range
+ * of the capital that hold no post of this seat, each at what one post is worth
+ * (`score.commerce.postWorth` and `onePostGain`) and its moment
+ * (`postRiderWorth`), times the chance that a great merchant acts within the
+ * horizon. The chance stops at one, because the first act takes most of the posts.
+ */
+function merchantPostsWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueContext): number {
+  const capital = capitalCityOf(ctx.state, ctx.playerId);
+  if (!capital) return 0;
+  const reach = (effect.range ?? 0) + townRangeReach(ctx.state, ctx.playerId);
+  const towns = ctx.state.cities.filter(
+    (city) =>
+      !cityHoldsPost(ctx.state, city, ctx.playerId) && routeHexes(ctx.state, capital, city) <= reach,
+  );
+  if (towns.length === 0) return 0;
+  const standing = ctx.state.units.some(
+    (unit) =>
+      unit.ownerId === ctx.playerId && unit.person !== undefined && isGreatPersonId(unit.person) &&
+      greatPersonDef(unit.person).family === 'merchant',
+  );
+  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const chance = standing ? 1 : Math.min(1, (personRate(ctx) * horizon) / Math.max(1, FAMILIES.length));
+  let worth = 0;
+  for (const city of towns) {
+    worth += ctx.ai.score.commerce.postWorth + onePostGain(city.population, ctx) + postRiderWorth(city.population, ctx);
+  }
+  return worth * chance;
 }
 
 /**
@@ -12737,6 +12943,50 @@ function followerSightWorth(ctx: ValueContext): number {
 }
 
 /**
+ * **The Merchant Newsletters and The Resident Ambassadors**: each foreign town that
+ * holds this seat's established post, or each town of a friend or an ally, at the
+ * price of one town that shares its sight (`score.devotion.followerSight`). The
+ * defence ally shares its sight without a card, so its towns are left out.
+ */
+function sharedSightWorth(rule: 'postsSee' | 'friendsShareSight', ctx: ValueContext): number {
+  const { state, playerId } = ctx;
+  let towns = 0;
+  for (const city of state.cities) {
+    if (city.ownerId === playerId) continue;
+    const pact = rule === 'friendsShareSight' ? pactBetween(state, playerId, city.ownerId) : undefined;
+    const seen = rule === 'postsSee' ? cityHoldsPost(state, city, playerId) : pact !== undefined && pact.alliance !== 'defence';
+    if (seen) towns += 1;
+  }
+  return towns * Math.max(0, ctx.ai.score.devotion.followerSight);
+}
+
+/**
+ * **The Bâtiments du Roi**: the share of the capital's production that also goes to
+ * the second row of its queue. The bot keeps rows behind the front there
+ * (`productionQueueFor`), so the share is read as if a second row always stands.
+ */
+function secondItemWorth(percent: number, ctx: ValueContext): number {
+  const capital = capitalCityOf(ctx.state, ctx.playerId);
+  if (capital === undefined || ctx.cities <= 0) return 0;
+  const made = Math.max(0, readCurrentTown(ctx.state, capital).total.production);
+  return ((made * percent) / 100) * voiceWeight(ctx, 'production');
+}
+
+/**
+ * **A share of what other empires make in one voice** (The Congress of Princes,
+ * Canossa), over the empires the card reads now. The simulation's own rounding: down
+ * for each empire. A seat with no ally, or no faithful capital, gains nothing yet.
+ */
+function foreignShareOf(group: ForeignGroup, voice: Voice, percent: number, ctx: ValueContext): number {
+  let sum = 0;
+  for (const other of foreignGroup(ctx.state, ctx.playerId, group)) {
+    const made = readEmpireRates(ctx.state, other.id)[rateKeyOf(voice)] ?? 0;
+    sum += Math.floor((Math.max(0, made) * percent) / 100);
+  }
+  return sum;
+}
+
+/**
  * **The Interdict** (`workInterdict`): Circumvallation's reading, one rule over
  * (`siegeProductionBlockWorth`). For each met rival raising the Magnum Opus now
  * (`opusCityOf`), `score.devotion.workInterdict` points when the town raising
@@ -13394,7 +13644,7 @@ function freshChairReading(ctx: ValueContext, empty: ChairReading): ChairReading
           bags,
           (id) => (neverSeatedError(sc, id) !== null ? 0 : explainCardEffects(id, orderDef(id).effects, ctx, 'walk').total),
           cardRareWeight(ctx.state, ctx.playerId),
-          humanOrderRarity(ctx.state, player),
+          orderRarityBase(ctx.state, player),
         );
   const reading: ChairReading = { bench, free, card, pace };
   CHAIR_WORTH_MEMO.set(ctx, reading);
@@ -13537,8 +13787,9 @@ function hospitiumWorth(ctx: ValueContext): number {
   return handRuleWorth('hospitium', ctx, (player, score) => {
     if (isRainbowSeat(player)) return 0;
     const rare = cardRareWeight(ctx.state, ctx.playerId);
-    const wider = expectedBestOrder(expectedHandBags(ctx.state, player, true), score, rare);
-    const plain = expectedBestOrder(expectedHandBags(ctx.state, player, false), score, rare);
+    const base = orderRarityBase(ctx.state, player);
+    const wider = expectedBestOrder(expectedHandBags(ctx.state, player, true), score, rare, base);
+    const plain = expectedBestOrder(expectedHandBags(ctx.state, player, false), score, rare, base);
     return wider - plain;
   });
 }
@@ -13547,16 +13798,31 @@ function hospitiumWorth(ctx: ValueContext): number {
  * **The Jinshi** (`rareWeight`, batch DT10): the best card of the next hand with this
  * row's rise on the rare rung, less the best card without it. A row the seat already
  * holds is taken out of the second reading, so the price does not change on the turn
- * the seat takes it.
+ * the seat takes it. Officials by Merit is priced the same way, by the `points` its
+ * row adds to each rarity.
  */
 function jinshiWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueContext): number {
   const percent = effect.percent ?? 0;
-  return handRuleWorth(`rare:${percent}`, ctx, (player, score) => {
+  const points = effect.points ?? { common: 0, uncommon: 0, rare: 0 };
+  const key = `rare:${percent}:${points.common}:${points.uncommon}:${points.rare}`;
+  return handRuleWorth(key, ctx, (player, score) => {
     const live = effectsOfKind(ctx.state, ctx.playerId, 'rule').some((row) => row.effect === effect);
     const others = cardRareWeight(ctx.state, ctx.playerId) - (live ? percent : 0);
+    const held = cardRarityPoints(ctx.state, ctx.playerId);
+    const without = {
+      common: held.common - (live ? points.common : 0),
+      uncommon: held.uncommon - (live ? points.uncommon : 0),
+      rare: held.rare - (live ? points.rare : 0),
+    };
+    const withRow = {
+      common: without.common + points.common,
+      uncommon: without.uncommon + points.uncommon,
+      rare: without.rare + points.rare,
+    };
     const bags = expectedHandBags(ctx.state, player);
     return (
-      expectedBestOrder(bags, score, others + percent) - expectedBestOrder(bags, score, others)
+      expectedBestOrder(bags, score, others + percent, orderRarityBase(ctx.state, player, withRow)) -
+      expectedBestOrder(bags, score, others, orderRarityBase(ctx.state, player, without))
     );
   });
 }
@@ -13617,7 +13883,8 @@ function offerRiderWorth(effect: Extract<CardEffect, { kind: 'offerRider' }>, ct
       const wider = expectedHandBags(ctx.state, player, undefined, true);
       if (wider.length === plain.length) return 0;
       const rare = cardRareWeight(ctx.state, player.id);
-      return expectedBestOrder(wider, score, rare) - expectedBestOrder(plain, score, rare);
+      const base = orderRarityBase(ctx.state, player);
+      return expectedBestOrder(wider, score, rare, base) - expectedBestOrder(plain, score, rare, base);
     });
   }
   if (effect.rule === 'additionalCommission') {
@@ -13626,7 +13893,8 @@ function offerRiderWorth(effect: Extract<CardEffect, { kind: 'offerRider' }>, ct
       const wider = expectedHandBags(ctx.state, player, undefined, undefined, true);
       if (wider.length === plain.length) return 0;
       const rare = cardRareWeight(ctx.state, player.id);
-      return expectedBestOrder(wider, score, rare) - expectedBestOrder(plain, score, rare);
+      const base = orderRarityBase(ctx.state, player);
+      return expectedBestOrder(wider, score, rare, base) - expectedBestOrder(plain, score, rare, base);
     });
   }
   if (effect.rule === 'doubleScoutDiscovery') {
@@ -14600,8 +14868,15 @@ function magisterialDraftGrantWorth(
       if (found <= 0) return 0;
       const bag: YieldBag = {};
       const rate = grant.fromRate === undefined ? 1 : rateSourceValue(grant.fromRate, ctx);
-      const towns = grant.toEveryTown === true ? citiesOf(ctx.state, ctx.playerId) : [];
-      const recipients = grant.toEveryTown !== true
+      // A scoped grant pays each town its scope admits, as the delivery does.
+      const every = grant.toEveryTown;
+      const towns =
+        every === undefined
+          ? []
+          : citiesOf(ctx.state, ctx.playerId).filter(
+              (town) => every === true || cityScopeAdmits(ctx.state, town, every, ctx.playerId),
+            );
+      const recipients = every === undefined
         ? 1
         : grant.fromTownPopulation === true
           ? towns.reduce((sum, town) => sum + town.population, 0)

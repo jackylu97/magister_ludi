@@ -54,6 +54,7 @@ export {
   cardClosedBookTurns,
   // Batch DT10: how much The Jinshi raises the rare rung of an Order hand.
   cardRareWeight,
+  cardRarityPoints,
   // Batch DT16: how much The Peregrini takes off the next great person.
   cardWorkDiscount,
   // Commerce batch T6: Letters of Credit's floor, and what an empire may spend.
@@ -101,6 +102,10 @@ export {
   // Time's count, and the harvest.
   // Batch DT18: which card has this empire's home routes carry surplus food.
   cardSurplusCarrier,
+  surplusBuilderFor,
+  keepsFestival,
+  foreignGroup,
+  countsAsCategory,
   surplusMoverFor,
   surplusRowReaches,
   // Devotion batch DV4: a rite that moves a town's production into culture.
@@ -303,6 +308,7 @@ export {
   applyCharter,
   cardRouteSlots,
   commissionFulfilledTurn,
+  commissionTimesMet,
   dealtBandOf,
   deckPoolOf,
   doctrineBagFor,
@@ -325,6 +331,7 @@ export {
   drawWithoutReplacement,
   eligibleFor,
   expectedHandBags,
+  orderRarityBase,
   explainOfferSize,
   foldOfferSize,
   foreignCardBag,

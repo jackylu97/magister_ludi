@@ -102,7 +102,8 @@ describe('Generic Orders that count finished buildings', () => {
     }
     const laterTown = foundCityAt(state, 0, at(state, 3, 10));
     expect(runCommissions(state)).toEqual([]);
-    expect(tally()).toBe(12);
+    // A fulfilled commission keeps no count (The Prorogation, 2026-12-27).
+    expect(tally()).toBe(0);
     expect(tallyOf(player.statecraft, KILNS)).toBe(20);
     const lines = explainCardEmpireYields(state, 0).filter((line) => line.card === KILNS);
     expect(foldCardYields(lines)).toMatchObject({ science: 20, gold: 20 });

@@ -53,6 +53,7 @@ import {
   publicWorkKindsInTown,
   publicWorksInTown,
   townsInRange,
+  surplusBuilderFor,
 } from '../../../src/sim/statecraft/evaluator';
 import {
   type CardEffect,
@@ -701,19 +702,21 @@ describe('The Ministry of Works', () => {
 });
 
 describe('The Free Imperial Cities', () => {
-  it('charges no authority for a town of ten or more, by its real size', () => {
+  // Its own yields are tested in `test/sim/tierThreeStage3.test.ts`.
+  it('pays a town of twelve, counts the size The Lustrum doubles, and changes no authority', () => {
     const state = bareState(24, 10);
     town(state, 3, 5, 4);
-    const big = town(state, 12, 5, 10);
+    const big = town(state, 12, 5, 12);
     const mid = town(state, 20, 5, 6);
     const writ = (city: City): number =>
       0 - explainAuthority(state, 0).find((line) => line.part === 'cost' && line.source.startsWith(city.name))!.value;
-    expect(writ(big)).toBeGreaterThan(0);
+    const before = writ(big);
     hold(state, 'theFreeImperialCities');
-    expect(writ(big)).toBe(0);
-    expect(writ(mid)).toBeGreaterThan(0);
+    expect(writ(big)).toBe(before);
+    expect(surplusBuilderFor(state, big)?.percent).toBe(50);
+    expect(surplusBuilderFor(state, mid)).toBeNull();
     slot(state, 'theLustrum');
-    expect(writ(mid)).toBeGreaterThan(0);
+    expect(surplusBuilderFor(state, mid)?.percent).toBe(50);
   });
 });
 

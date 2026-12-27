@@ -400,6 +400,7 @@ Only a seat that drafted the charter may research these. Each sits one column ri
 | Gunfounding | IV | 10 | 3250 | Machinery | The Gunfounders' Charter | — | Tophane ‡ | — |
 | Chemistry | IV | 10 | 3250 | Cartography | The Alchemists' Charter | — | — | — |
 | Sapping | IV | 10 | 3250 | Machinery | The Sappers' Charter | — | — | — |
+| Naphtha | III | 7 | 650 | Iron Working | The Naphtha-Makers' Charter | Naffatun | — | — |
 | Instrument-Making | III | 8 | 1150 | Mathematics | The Instrument-Makers' Charter | — | Orrery | — |
 
 - **Liturgy** — Holy site pressure range +6 hexes

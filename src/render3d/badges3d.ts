@@ -71,7 +71,7 @@ export const BADGE_LINES: readonly BadgeLine[] = [
   {
     line: 'Foot soldiers',
     note: 'The standard line goes from a club to crossed blades. A plain collar identifies conscripts. The Company Guard carries a double chevron.',
-    members: ['warrior', 'melee', 'legionary', 'longswordsman', 'conscript', 'companyGuard', 'hypaspist', 'eagleWarrior', 'condottiere'],
+    members: ['warrior', 'melee', 'legionary', 'longswordsman', 'conscript', 'companyGuard', 'hypaspist', 'eagleWarrior', 'condottiere', 'naffatun'],
   },
   {
     line: 'Spears',

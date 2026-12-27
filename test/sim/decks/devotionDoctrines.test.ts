@@ -123,6 +123,7 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theSaintPetersIndulgence', 4],
   ['theTemenos', 1],
   ['theHouseOfWorship', 3],
+  ['theStationalMasses', 3],
   ['theApostolicCamera', 4],
   ['theSevenCouncils', 2],
   ['theEanna', 1],
@@ -131,7 +132,7 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['thePatrimonyOfPeter', 2],
   ['theRibats', 2],
   ['theImarets', 3],
-  ['canossa', 3],
+  ['canossa', 4],
   ['theCanonsOfTheHolySepulchre', 3],
   ['theMartyrsCrown', 3],
   ['theTwoSanctuaries', 4],
@@ -489,10 +490,16 @@ describe('batch DT5: the gated rows', () => {
     const player = faithful(state);
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    for (const id of DT5_ROWS) {
+    for (const id of DT5_ROWS.filter((row) => row !== 'theCanonsOfTheHolySepulchre')) {
       const score = scoreCard(player, id as never, ctx);
       expect(score, id).toBeGreaterThan(0);
     }
+    // The Canons pays nothing on this board. It needs a building bought with faith and
+    // a card that reads the count.
+    expect(scoreCard(player, 'theCanonsOfTheHolySepulchre' as never, ctx)).toBe(0);
+    addBuilding(state, holy, 'granary', 'faith');
+    hold(state, 'theHouseOfWorship');
+    expect(scoreCard(player, 'theCanonsOfTheHolySepulchre' as never, valueContext(state, player))).toBeGreaterThan(0);
   });
 
   it('prices a town-scoped row at nothing when no town is in its reach', () => {
@@ -636,7 +643,6 @@ describe('growth in devout towns, on the old effect of The Imarets', () => {
 
 describe('The Canons of the Holy Sepulchre', () => {
   const WARRIOR = { kind: 'unit', id: 'warrior' } as const;
-  const TEMPLE = { kind: 'building', id: 'altar' } as const;
 
   /** A town with a holy site inside its borders, off its centre, and a plain town. */
   function board(): { state: GameState; holy: City; plain: City } {
@@ -656,58 +662,36 @@ describe('The Canons of the Holy Sepulchre', () => {
   const faithPrice = (state: GameState, city: City, item: PurchaseSubject): number =>
     explainPurchaseCost(state, 0, city.id, item, 'faith')!.total;
 
-  it('adds faith buying power in a town with a holy site and names its source', () => {
-    const { state, holy } = board();
-    const before = faithPrice(state, holy, WARRIOR);
+  it('changes no price', () => {
+    const { state, holy, plain } = board();
+    const before = [holy, plain].map((city) => faithPrice(state, city, WARRIOR));
+    const gold = explainPurchaseCost(state, 0, holy.id, WARRIOR, 'gold')!.total;
     hold(state, 'theCanonsOfTheHolySepulchre');
-    const price = explainPurchaseCost(state, 0, holy.id, WARRIOR, 'faith')!;
-    expect(price.total).toBe(Math.ceil(before * 5 / 7));
-    expect(price.lines.some((line) => line.source.includes('The Canons of the Holy Sepulchre'))).toBe(true);
+    expect([holy, plain].map((city) => faithPrice(state, city, WARRIOR))).toEqual(before);
+    expect(explainPurchaseCost(state, 0, holy.id, WARRIOR, 'gold')!.total).toBe(gold);
   });
 
-  it('reaches a building as well as a unit', () => {
-    const { state, holy } = board();
-    // The Gifts of the Faithful opens a religious building to faith.
-    holy.buildings.push('shrine');
-    const sc = seat(state).statecraft;
-    sc.orders.push('theGiftsOfTheFaithful' as OrderId);
-    sc.slots.push({ card: 'theGiftsOfTheFaithful' as OrderId, sealedUntil: state.turn });
-    bumpRevision(state);
-    const before = faithPrice(state, holy, TEMPLE);
-    hold(state, 'theCanonsOfTheHolySepulchre');
-    expect(faithPrice(state, holy, TEMPLE)).toBe(Math.ceil(before * 5 / 7));
-  });
-
-  it('leaves a town with no holy site at the full price', () => {
-    const { state, plain } = board();
-    const before = faithPrice(state, plain, WARRIOR);
-    hold(state, 'theCanonsOfTheHolySepulchre');
-    expect(faithPrice(state, plain, WARRIOR)).toBe(before);
-  });
-
-  it('leaves a gold price alone', () => {
-    const { state, holy } = board();
-    const before = explainPurchaseCost(state, 0, holy.id, WARRIOR, 'gold')!.total;
-    hold(state, 'theCanonsOfTheHolySepulchre');
-    expect(explainPurchaseCost(state, 0, holy.id, WARRIOR, 'gold')!.total).toBe(before);
-  });
-
-  it('charges the purse the discounted price', () => {
-    const { state, holy } = board();
-    const player = seat(state);
-    hold(state, 'theCanonsOfTheHolySepulchre');
-    const price = faithPrice(state, holy, WARRIOR);
-    const pool = player.faithPool;
-    expect(purchaseError(state, 0, holy.id, WARRIOR, 'faith')).toBeNull();
-    const result = applyCommand(state, {
-      type: 'purchaseItem',
-      playerId: 0,
-      cityId: holy.id,
-      item: WARRIOR,
-      currency: 'faith',
-    } as Command);
-    expect(result.ok, JSON.stringify(result)).toBe(true);
-    expect(player.faithPool).toBe(pool - price);
+  it('counts a building the town buys with faith, and not one it buys with gold', () => {
+    for (const currency of ['faith', 'gold'] as const) {
+      const { state, holy } = board();
+      const player = seat(state);
+      // The first card lets faith buy a science building. The Almshouses pays for each faith building.
+      for (const card of ['smallTheMonasteryLibraries', 'theAlmshouses'] as OrderId[]) {
+        player.statecraft.orders.push(card);
+        player.statecraft.slots.push({ card, sealedUntil: state.turn });
+      }
+      player.gold = 5000;
+      hold(state, 'theCanonsOfTheHolySepulchre');
+      const counted = () => explainCardCityYields(state, holy)
+        .filter((line) => line.card === ('theAlmshouses' as never))
+        .reduce((sum, line) => sum + line.food, 0);
+      const before = counted();
+      const result = applyCommand(state, {
+        type: 'purchaseItem', playerId: 0, cityId: holy.id, item: { kind: 'building', id: 'library' }, currency,
+      } as Command);
+      expect(result.ok, JSON.stringify(result)).toBe(true);
+      expect(counted() - before, currency).toBe(currency === 'faith' ? 4 : 0);
+    }
   });
 });
 
@@ -1012,20 +996,15 @@ describe('Canossa (batch DT7)', () => {
     expect(doctrineBagFor(state, withDeck(1), tier)).not.toContain('canossa');
   });
 
-  it('bars the holder from declaring on an empire whose capital follows its religion', () => {
+  it('does not bar the holder from declaring on that empire', () => {
     const { state } = board();
-    expect(declareWarError(state, 0, 1)).toBeNull();
     hold(state, 'canossa');
-    const sentence = declareWarError(state, 0, 1)!;
-    expect(sentence).toContain('Canossa');
-    expect(sentence).toContain('their capital follows your religion');
-    const before = JSON.stringify(state);
-    const result = applyCommand(state, declare(0, 1));
-    expect(result.ok ? '' : result.error).toBe(sentence);
-    expect(JSON.stringify(state)).toBe(before);
+    expect(declareWarError(state, 0, 1)).toBeNull();
+    expect(applyCommand(state, declare(0, 1)).ok).toBe(true);
+    expect(atWar(state, 0, 1)).toBe(true);
   });
 
-  it('bars that empire from declaring on the holder too', () => {
+  it('bars an empire whose capital follows the religion from declaring on the holder', () => {
     const { state } = board();
     expect(declareWarError(state, 1, 0)).toBeNull();
     hold(state, 'canossa');
@@ -1043,23 +1022,22 @@ describe('Canossa (batch DT7)', () => {
     hold(state, 'canossa');
     theirs.followers = {};
     bumpRevision(state);
-    expect(declareWarError(state, 0, 1)).toBeNull();
+    expect(declareWarError(state, 1, 0)).toBeNull();
     theirs.followers = { [faith.id + 1]: theirs.population };
     bumpRevision(state);
-    expect(declareWarError(state, 0, 1)).toBeNull();
+    expect(declareWarError(state, 1, 0)).toBeNull();
   });
 
   it('lifts at once when the capital turns away, and returns when it turns back', () => {
     const { state, theirs, faith } = board();
     hold(state, 'canossa');
-    expect(declareWarError(state, 0, 1)).not.toBeNull();
+    expect(declareWarError(state, 1, 0)).not.toBeNull();
     theirs.followers = {};
     bumpRevision(state);
-    expect(declareWarError(state, 0, 1)).toBeNull();
     expect(declareWarError(state, 1, 0)).toBeNull();
     theirs.followers = { [faith.id]: theirs.population };
     bumpRevision(state);
-    expect(declareWarError(state, 0, 1)).not.toBeNull();
+    expect(declareWarError(state, 1, 0)).not.toBeNull();
   });
 
   it('asks only of the capital, so another town following the religion does not bind', () => {
@@ -1069,7 +1047,7 @@ describe('Canossa (batch DT7)', () => {
     second.followers = { [faith.id]: second.population };
     bumpRevision(state);
     hold(state, 'canossa');
-    expect(declareWarError(state, 0, 1)).toBeNull();
+    expect(declareWarError(state, 1, 0)).toBeNull();
   });
 
   it('lets a war already running go on', () => {
@@ -1078,8 +1056,8 @@ describe('Canossa (batch DT7)', () => {
     hold(state, 'canossa');
     expect(atWar(state, 0, 1)).toBe(true);
     // The only thing the gate has to say about this pair is the war itself.
-    expect(declareWarError(state, 0, 1)).toContain('already at war');
-    expect(declareWarError(state, 0, 1)).not.toContain('Canossa');
+    expect(declareWarError(state, 1, 0)).toContain('already at war');
+    expect(declareWarError(state, 1, 0)).not.toContain('Canossa');
   });
 
   it('asks nothing of the wild', () => {
@@ -1089,7 +1067,7 @@ describe('Canossa (batch DT7)', () => {
     religionAt(state, mine);
     hold(state, 'canossa');
     const wild = state.players.find((player) => player.barbarian === true)!;
-    expect(declareWarError(state, 0, wild.id)).not.toContain('Canossa');
+    expect(declareWarError(state, wild.id, 0) ?? '').not.toContain('Canossa');
   });
 
   it('gives a seat with no religion nothing, whatever it holds', () => {
@@ -1098,7 +1076,7 @@ describe('Canossa (batch DT7)', () => {
     town(state, 5, 5, 6);
     town(state, 20, 5, 6, 1);
     hold(state, 'canossa');
-    expect(declareWarError(state, 0, 1)).toBeNull();
+    expect(declareWarError(state, 1, 0)).toBeNull();
   });
 });
 

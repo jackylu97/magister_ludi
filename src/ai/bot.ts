@@ -295,7 +295,7 @@ import { BUILDING_IDS, type BuildingId, buildingDef } from '../sim/buildingData'
 import { cityKeepsRelics, cityQueueFloor } from '../sim/buildingEffects';
 // Expansionist batch E13: what a town holds for a building's effects, a card's
 // grant included. Straight from its layer, as `value.ts` imports it.
-import { buildingRelicOffer, townBuildings, townShelf } from '../sim/statecraft/evaluator';
+import { buildingRelicOffer, secondRowShare, townBuildings, townShelf } from '../sim/statecraft/evaluator';
 // The bot levy batch: which seated cards grant a levy or pay for a soldier
 // retired, read the way the simulation reads them.
 import { cardActionRule, effectsOfKind, readingAtRest, unitMatches } from '../sim/statecraft/evaluator';
@@ -5935,7 +5935,10 @@ export function productionQueueFor(
   city: City,
   ranked: readonly RankedBuild[],
 ): QueueItem[] {
-  const floor = Math.max(1, cityQueueFloor(townShelf(state, city)));
+  // The Bâtiments du Roi builds the second row as well, so the capital keeps a row
+  // ready to take its place when the front finishes.
+  const rows = secondRowShare(state, city) > 0 ? 3 : 1;
+  const floor = Math.max(rows, cityQueueFloor(townShelf(state, city)));
   const lookahead = Math.max(0, aiFor(player).score.queueLookaheadTurns);
   if (lookahead === 0) {
     return acceptableQueue(state, player, city, ranked.slice(0, floor).map(row => row.item));

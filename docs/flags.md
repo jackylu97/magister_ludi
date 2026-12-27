@@ -5848,3 +5848,30 @@ The move left Expansionist with no rare in Tier I. Claude proposed four, and the
 
 - The Parilia (Expansionist, I rare, Economic): "When you found a town, each of your other towns gains one citizen." The new town gains none. The citizens do not count as growth, so cards that pay when a town grows do not pay.
 - The Annona (Expansionist, II uncommon, Civic): "Your capital's citizens cost no happiness."
+
+### Readings of the Tier III cards (2026-12-27)
+
+The user, about the readings Claude reported: *"attalid bequest: you should gain the independent town's military units. Let's have the gun shoot a random enemy, and the kill does give kill rewards. An enemy beside the twosn does not stop it form healing for the palladium. For the prorogation, agree. Akinji aggree."*
+
+- The Attalid Bequest: "When you complete a quest for an independent town you are the patron of, the town and its units join your empire." The units cost no upkeep, as every unit that changes sides.
+- The Wall Guns: "At the end of each turn, each of your towns with walls shoots a random enemy unit within two hexes." A kill counts and pays as a kill by a town's counter-blow does.
+- The Palladium: a town with a wonder heals even when an enemy stands beside it.
+- The Prorogation: a commission that pays a golden bead does not come back.
+- The Akinji: they pillage only the land of empires at war with you.
+
+### The bonuses of the new independent towns (2026-12-27)
+
+The user, about Claude's first ten: *"we should have their abilities give synergies across multiple builds, wanna take a stab at drafting those abilities? I like the design of mohenjo daro from civ 6: all cities count as having fresh water."*
+
+- Direction: a patron's bonus changes a rule or makes one thing count as another, so that it serves two or more builds. A plain yield is not enough.
+- The user then narrowed it: *"I think some of these are too strong, let's have them be similar to a tier 2/3 effect in terms of strength. I like jingdezhen and mohenjo daro. Zurich is cool too. I think the others are a bit too much, i dont want too many effects that are X counts as Y. Let's have them be situationally very useful, or generically somewhat strong with some synergy with builds."*
+- Then, about Claude's third draft: *"these are great. Lets add like ten more to the pool, and games choose a random subset of them."* The twenty towns are in `docs/plans/independent-towns-2026-12-23.md`, section 10.
+- The user, after the first ten were listed for review: *"cut: ragusa malacca chinquetti kyoto echternach and varanasi. Let's add in the new kyoto and malacca"*. Malacca: "Your harbours give +4 gold and +3 food." Kyoto: "You build wonders 20% faster." The pool is 26 towns.
+
+### The ground of a splash painting (2026-12-27)
+
+The user, about the prompts for the discovery paintings: *"should we use a different color for the discoveries? i think all blue background should be associated with rreligion"*
+
+- The square paintings with one object on a plain blue ground are for religion alone: beliefs and rites.
+- Claude's choice for the discoveries is a warm saffron ground. The prompts are in `docs/plans/splash-art-batch-1-2026-12-27.md`.
+- The skies of wide scenes and portraits (wonders, governments, towns, people) stay as they are.

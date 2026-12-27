@@ -469,6 +469,11 @@ function cardLines(
   for (const paid of cardRouteYieldLines(state, from, to, age, mode, payTo, via)) {
     let helpings = 1;
     let note = paid.source;
+    if (paid.minHexes !== undefined) {
+      if (hexes < 0) hexes = routeHexes(state, from, to);
+      // The Paiza: a shorter route is not paid this line at all.
+      if (hexes < paid.minHexes) continue;
+    }
     if (paid.perHexes !== undefined) {
       if (hexes < 0) hexes = routeHexes(state, from, to);
       // `helpings`' own arithmetic one module over: floored, so a road two hexes

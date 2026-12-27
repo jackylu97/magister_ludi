@@ -1730,6 +1730,14 @@ describe('a resource that is spent', () => {
       const said = resourcePage(id).clauses.some((clause) =>
         /only a single improved copy/.test(clause.text),
       );
+      // Porcelain has no hex to improve, so its page says who holds it instead.
+      if (id === 'porcelain') {
+        expect(said).toBe(false);
+        expect(resourcePage(id).clauses.map((clause) => clause.text)).toContain(
+          'No map has this resource. The patron of Jingdezhen holds one copy of it.',
+        );
+        continue;
+      }
       expect(said, id).toBe(describeResourceSignature(id).length > 0);
     }
   });

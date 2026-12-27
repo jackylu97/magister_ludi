@@ -195,8 +195,13 @@ describe('docs/yields.md mirrors the sequence the sim runs', () => {
     expect(row, 'the doc has no step 14').toBeDefined();
     expect(row![2]).toContain('`explainProductionMoved`');
     expect(row![3]).toContain('`productionMoverFor`');
+    // The Free Imperial Cities pays between the two.
+    expect(row![3]).toContain('`explainSurplusBuilt`');
     const fold = body(YIELDS, 'foldCityAllocation');
     const surplus = fold.indexOf('explainSurplusMoved(');
+    const built = fold.indexOf('explainSurplusBuilt(');
+    expect(built).toBeGreaterThan(surplus);
+    expect(fold.indexOf('explainProductionMoved(')).toBeGreaterThan(built);
     const production = fold.indexOf('explainProductionMoved(');
     expect(surplus).toBeGreaterThanOrEqual(0);
     expect(production).toBeGreaterThan(surplus);
@@ -402,6 +407,8 @@ describe('docs/yields.md mirrors the sequence the sim runs', () => {
     // Batch DT13, The Hydraulic Empire and The Builder Kings: the count is asked
     // of the town working the hex, and the helpings multiply the bag.
     'hex/count',
+    // The Book of Ingenious Devices: a share of the hex's science, paid again as production.
+    'hex/share',
     'city/flat',
     'city/count',
     'capital/count',

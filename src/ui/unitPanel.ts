@@ -37,7 +37,7 @@
 
 import { unitBadgeUri, badgeClassFor } from '../art/unitBadges';
 import { addFieldIcon } from './fieldIcons';
-import { fortifyBonus, isCivilian, isCombatant, isFortified, isRanged } from '../sim/combat';
+import { fortifyBonus, isCivilian, isCombatant, isFortified, isRanged, timedShotReady } from '../sim/combat';
 import { type ActionPreviewCell, bindActionPreview, pinnedPreviewKey, releasePreviewPin } from './actionPreview';
 import { type FindSitesRow, findSitesRow, improvementSites } from './improvementSites';
 import { improvementOpenTo } from '../sim/improvements';
@@ -1656,6 +1656,14 @@ export function createUnitPanel(options: UnitPanelOptions): UnitPanel {
             ? foldUnitLedger(traits.range)
             : (def.range ?? 0) + cardUnitStat(getGame().state, unit, 'range');
         stats.append(stat('Ranged', `${def.rangedStrength} · ${range}⌖`, false));
+      }
+      // A Naffatun shoots with the strength it fights with. Between two shots the
+      // box names the turn of the next one.
+      if (def.timedShot !== undefined) {
+        const { state } = getGame();
+        const next = (unit.lastShotTurn ?? 0) + def.timedShot.everyTurns;
+        const said = timedShotReady(state, unit) ? `${strength} · ${def.timedShot.range}⌖` : `turn ${next}`;
+        stats.append(stat('Ranged', said, false));
       }
       // **Experience**, toward the next rank (batch WC3): "5/10" is five earned
       // of the ten Elite needs, and a piece at the top rank shows what it has

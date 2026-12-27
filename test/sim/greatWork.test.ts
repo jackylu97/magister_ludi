@@ -220,7 +220,7 @@ describe('Projection', () => {
       accepted(state, { type: 'beginProjection', playerId: 0, cityId: capital.id });
       state.turn += interruptedAfter;
       bumpRevision(state);
-      handOverCity(state, capital, 1, true);
+      handOverCity(state, capital, 1, 'stormed');
       expect(player.work?.projection).toBeUndefined();
       expect(greatWorkProgress(state, 0).stages).toBe(3);
       expect(player.beads).toHaveLength(7);
@@ -238,7 +238,7 @@ describe('Projection', () => {
     const { state, capital, second } = fixture();
     ready(state); ready(state, 1);
     accepted(state, { type: 'beginProjection', playerId: 0, cityId: capital.id });
-    handOverCity(state, capital, 1, true);
+    handOverCity(state, capital, 1, 'stormed');
     // Beads have no cap (the user, 2026-12-15): the captor's eighth bead lands.
     expect(state.players[1]!.beads).toHaveLength(8);
     accepted(state, { type: 'beginProjection', playerId: 0, cityId: second.id });

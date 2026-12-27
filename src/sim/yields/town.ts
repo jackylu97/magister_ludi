@@ -69,7 +69,7 @@ import { type CityYields, channelSurplus, cityTile, emptyCityYields } from '../c
 // Dominion batch D7: which card moves a town's food surplus into production.
 // Straight from the evaluator rather than through the `statecraft.ts` index,
 // so the build does not warn of a circular import between chunks.
-import { productionMoverFor, surplusMoverFor } from '../statecraft/evaluator';
+import { productionMoverFor, surplusBuilderFor, surplusMoverFor } from '../statecraft/evaluator';
 // Dominion batch D14, Circumvallation: the besieger that stops a town's Opus,
 // and Devotion batch DV7, The Interdict: the rival whose religion stops it,
 // straight from the evaluator for the reason above, and the siege reading
@@ -1258,6 +1258,12 @@ export function foldCityAllocation(
   for (const moved of explainSurplusMoved(state, city, total, toward)) {
     total.production += moved.amount;
   }
+  // **14, first line again — the surplus also built with** (The Free Imperial
+  // Cities). The food stays in the town, so `explainSurplusMoved` cannot say it:
+  // its readers take a line there to mean the food is gone.
+  for (const built of explainSurplusBuilt(state, city, total, toward)) {
+    total.production += built.amount;
+  }
   // **14, second line — the production moved** (Devotion batch DV4, the Rite
   // of the Sabbath). After the surplus moved, so a town that keeps the rite
   // builds nothing at all: every hammer the fold made, the moved food among
@@ -1313,6 +1319,30 @@ export function explainSurplusMoved(
   const amount = channelSurplus(state, city, yields);
   if (amount <= 0) return [];
   return [{ source: mover.source, card: mover.card, amount }];
+}
+
+/**
+ * **Step 14, beside the surplus moved** (The Free Imperial Cities): one line, or
+ * an empty list. The town keeps its whole food surplus and also gains a share of
+ * it as production, rounded down.
+ *
+ * The figure is the surplus the growth channel computes (`channelSurplus`), and a
+ * deficit pays nothing. A town whose production a gate of step 13 stops gains
+ * nothing, as for the surplus moved. `yields` is the town's total so far, and only
+ * its food is read.
+ */
+export function explainSurplusBuilt(
+  state: GameState,
+  city: City,
+  yields: CityYields,
+  toward?: QueueItem | null,
+): SurplusMovedLine[] {
+  const builder = surplusBuilderFor(state, city);
+  if (builder === null) return [];
+  const stopped = [...explainUnrestGate(city), ...explainOpusGate(state, city, toward)];
+  if (stopped.some((gate) => gate.yield === 'production')) return [];
+  const amount = Math.floor((channelSurplus(state, city, yields) * builder.percent) / 100);
+  return amount <= 0 ? [] : [{ source: builder.source, card: builder.card, amount }];
 }
 
 /** One line of step 14: production moved into culture. See `explainProductionMoved`. */

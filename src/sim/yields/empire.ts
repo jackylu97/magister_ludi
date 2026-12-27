@@ -36,12 +36,14 @@ import {
   explainCardEmpireYields,
   heldReligions,
   isRaisingWonderOrOpus,
+  isWonderOrOpusRow,
 } from '../statecraft/evaluator';
 import { recordScalingOccasion } from '../statecraft/draft';
 import {
   type City,
   type GameState,
   type ReligionId,
+  bankBehindFront,
   capitalCityOf,
   cityReligion,
   playerById,
@@ -61,6 +63,7 @@ import {
   emptyCityYields,
   explainFoodCarried,
   growthSurplus,
+  secondItemProduction,
 } from '../cities';
 import { foldStageSums } from './stages';
 import { type CityReading, type EmpirePercents, empirePercents, explainCity, foldCity } from './town';
@@ -115,13 +118,13 @@ export function collectYields(state: GameState, report?: TurnReport): void {
   // The order of both loops is `state.cities`, which is founding order, which is
   // what every other phase sweeps in; nothing in the first loop reads anything
   // the first loop writes.
-  const priced: { city: City; yields: CityYields; workPoints: number }[] = [];
+  const priced: { city: City; yields: CityYields; workPoints: number; second: number }[] = [];
   for (const city of state.cities) {
     assignCitizens(state, city);
     // An independent town works its land, so a route to it can be priced, but it banks nothing.
     if (isIndependentSeat(state, city.ownerId)) continue;
     const allocation = foldCityAllocation(state, city, [], city.queue[0]);
-    priced.push({ city, yields: allocation.yields, workPoints: foldGreatWorkContribution(allocation.work) });
+    priced.push({ city, yields: allocation.yields, workPoints: foldGreatWorkContribution(allocation.work), second: secondItemProduction(state, city) });
   }
 
   // **The food the routes carry is read here, before any town banks** (batch DT18,
@@ -135,7 +138,7 @@ export function collectYields(state: GameState, report?: TurnReport): void {
     explainFoodCarried(state, city, (town) => prices.get(town.id) ?? foldCity(state, town)),
   );
 
-  for (const [index, { city, yields, workPoints }] of priced.entries()) {
+  for (const [index, { city, yields, workPoints, second }] of priced.entries()) {
     addGreatWorkPoints(state, city.ownerId, workPoints);
     // Upkeep, the settler halt and the happiness stifle, all in one function so
     // that what the panel promised is what the basket receives.
@@ -168,6 +171,13 @@ export function collectYields(state: GameState, report?: TurnReport): void {
     // finishes first still counts. A seat with no card watching writes nothing.
     if (yields.production > 0 && isRaisingWonderOrOpus(city)) {
       recordScalingOccasion(state, city.ownerId, 'wonderProduction', yields.production);
+    }
+    // **The second row of a capital's queue** (The Bâtiments du Roi) fills its own
+    // bucket beside the basket, and counts for a wonder or an Opus as well.
+    if (second > 0) {
+      const item = city.queue[1]!;
+      bankBehindFront(city, item, second);
+      if (isWonderOrOpusRow(item)) recordScalingOccasion(state, city.ownerId, 'wonderProduction', second);
     }
     // Only the border basket answers to the writ — see `borderGrowth`. The
     // empire's culture pool below is banked at the full rate, because authority
@@ -210,8 +220,12 @@ export function collectYields(state: GameState, report?: TurnReport): void {
   // every voice it carries landed in a town's fold above; a route ending abroad
   // pays the empire that **sent** it and has no town to be banked in, which is
   // why one side of it is here and the other is not.
-  for (const player of state.players) {
-    const lines = explainEmpireLines(state, player.id);
+  //
+  // **Every empire's list is taken before any of them banks**: a card can pay a
+  // share of what another empire makes (Canossa, The Congress of Princes), so the
+  // figure must not depend on which seat banked first.
+  const books = state.players.map((player) => ({ player, lines: explainEmpireLines(state, player.id) }));
+  for (const { player, lines } of books) {
     const empire = foldEmpireLines(lines);
     if (state.wagerBook) {
       const income = lines.filter((line) => !line.bill);
@@ -412,6 +426,23 @@ export function foldEmpireRates(
   rates.goldPerTurn += empire.gold + shares.gold + bills;
   rates.sciencePerTurn += empire.science + shares.science;
   return rates;
+}
+
+/**
+ * **Everything one empire makes in a turn, voice by voice**: the fold of each town
+ * at what it builds now, and the fold of the empire's own lines. It is what
+ * `collectYields` banks, asked again. The one reader is a share of what another
+ * empire makes (`foreignShares`, `statecraft/evaluator.ts`), which holds its cut
+ * while it asks.
+ */
+export function foldEmpireOutput(state: GameState, playerId: number): CityYields {
+  const total = foldEmpireLines(explainEmpireLines(state, playerId));
+  for (const city of state.cities) {
+    if (city.ownerId !== playerId) continue;
+    const yields = foldCity(state, city, [], city.queue[0]);
+    for (const key of CITY_YIELD_KEYS) total[key] += yields[key];
+  }
+  return total;
 }
 
 /**

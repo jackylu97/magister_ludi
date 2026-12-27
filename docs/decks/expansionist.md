@@ -122,7 +122,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | Doctrine | Build | Text |
 |---|---|---|
 | **Crop Rotation** | improvement | Worked improvements yield twice their own bonus. Worked unimproved tiles yield nothing. |
-| **The Free Imperial Cities** | tall | Your towns of ten or more citizens cost no authority. |
+| **The Free Imperial Cities** | great cities | Your towns of 12 or more citizens gain production equal to half their spare food. |
 | **The Builder Kings** | tall: great works | When a great engineer rushes a build, every connected town within six hexes gains the same production. |
 | **The Planted Towns** | flex | Your towns of 9 or fewer citizens cost no authority. |
 

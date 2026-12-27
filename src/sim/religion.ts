@@ -645,10 +645,17 @@ export function goldMayRedraw(state: GameState, playerId: number): boolean {
   return cardActionRule(state, playerId, 'goldBuysRedraw');
 }
 
-/** Both offer ladders use the same faith discount and leave gold prices unchanged. */
-function applyRerollDiscount(state: GameState, playerId: number, currency: RerollCurrency, lines: UnitCostLine[]): void {
-  if (currency !== 'faith') return;
-  const percent = cardRulePercent(state, playerId, 'rerollCost').reduce((sum, line) => sum + line.percent, 0);
+/**
+ * What the cards do to the price of a reroll, on both ladders.
+ *
+ * A card that makes rerolls cheaper changes the faith price only (The Revised
+ * Edition: "50% less faith"). A card that makes them dearer changes the price in
+ * both banks (Officials by Merit: "cost twice as much").
+ */
+function applyRerollPercent(state: GameState, playerId: number, currency: RerollCurrency, lines: UnitCostLine[]): void {
+  const percent = cardRulePercent(state, playerId, 'rerollCost')
+    .filter((line) => currency === 'faith' || line.percent > 0)
+    .reduce((sum, line) => sum + line.percent, 0);
   if (percent === 0) return;
   const before = foldUnitCost(lines);
   const after = Math.max(0, Math.floor(before * (100 + percent) / 100));
@@ -691,7 +698,7 @@ export function explainRerollCost(
       amount: full - aged,
     });
   }
-  applyRerollDiscount(state, playerId, currency, lines);
+  applyRerollPercent(state, playerId, currency, lines);
   if (currency === 'gold') {
     const faith = foldUnitCost(lines);
     const coin = Math.floor(faith * Math.max(0, STATECRAFT.redraw.goldMultiple));
@@ -751,7 +758,7 @@ export function explainBeliefRerollCost(
       amount: full - aged,
     });
   }
-  applyRerollDiscount(state, playerId, currency, lines);
+  applyRerollPercent(state, playerId, currency, lines);
   // The gold premium, `explainRerollCost`'s line one ladder over — the hand's
   // own ladder is untouched and the coin is what costs more.
   if (currency === 'gold') {
@@ -2043,15 +2050,20 @@ function clearCityRite(state: GameState, city: City, rites: readonly RiteId[]): 
  * **Grants only, deliberately.** A `percent` rider scales an occasion's own
  * figure, and a rite has no figure at all: it is a season, not a purse. The
  * percentage arm is left unread on this occasion and said so here. The heal
- * arm is unread too, because a rite is not said over a piece.
+ * arm is unread too, because a rite is not said over a piece. A citizen is a
+ * grant like the others (The Stational Masses).
+ *
+ * `starts` is false for the credit a kept rite earns every ten turns. That
+ * credit presses no religion, and a rider with `excludeKeptRites` skips it.
  */
 function payRiteRiders(state: GameState, player: Player, city: City, starts = true): WonderCompletion[] {
   const wonders: WonderCompletion[] = [];
   const payout = windfallPayout(state, player.id, 'rite', 0, 0, {
     townId: city.id,
     population: city.population,
+    ...(starts ? {} : { keptRite: true as const }),
   });
-  if (!payout.grants.length && !payout.pressure.length) return wonders;
+  if (windfallPayoutIsEmpty(payout) && !payout.pressure.length) return wonders;
   const at = { col: city.col, row: city.row };
   const press = (amount: number, range: number, origin: { col: number; row: number }) => {
     for (const faith of heldReligions(state, player.id)) pressLump(state, faith, origin, range, amount);

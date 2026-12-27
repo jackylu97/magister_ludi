@@ -1,3 +1,4 @@
+import type { IndependentNews } from './independentTurns';
 import { answerPactAt, answerPactError, noticeError, proposePactAt, proposePactError, setNotice } from './pactVerbs';
 import { type PactAsk, type PactEndReport, isPactAsk, pactProposal, pactBetween } from './pacts';
 import { technologyOfferError, chooseTechnologyOffer } from './researchOffers';
@@ -101,6 +102,7 @@ import {
 import {
   type CombatOutcome,
   type SiegeReport,
+  type WallShotReport,
   applyCombat,
   fortifyError,
   fortifyUntilHealedError,
@@ -1861,6 +1863,10 @@ export type CommandResult =
       routesEnded?: RouteEndReport[];
       exploreEnded?: ExploreEndReport[];
       sieges?: SiegeReport[];
+      /** The shots from towns' walls while the turn ended (The Wall Guns). */
+      wallShots?: WallShotReport[];
+      /** The independent towns that joined an empire or sent an extra envoy while the turn ended. */
+      independentNews?: IndependentNews[];
       pillages?: PillageReport[];
       disbanded?: DisbandReport[];
       starved?: StarvationReport[];
@@ -2263,6 +2269,8 @@ function applyEndTurn(state: GameState, command: EndTurnCommand): CommandResult 
   // Every city project finished during the resolution, with what it paid —
   // `consecrations`' reason exactly.
   if (result.ok && report.projects.length > 0) result.projects = [...report.projects];
+  if (result.ok && report.wallShots.length > 0) result.wallShots = [...report.wallShots];
+  if (result.ok && report.independentNews.length > 0) result.independentNews = [...report.independentNews];
   // And the age, on the one turn in a game that opens one: a fact about the
   // *transition*, which is what every field on this shape is.
   if (result.ok && report.beadAgeOpened !== undefined) {
@@ -2374,7 +2382,7 @@ function applyMoveUnit(state: GameState, command: MoveUnitCommand): CommandResul
      */
     const plan = planSwap(state, unit, tile);
     if (plan !== null) {
-      const arrivals = swapPlaces(state, unit, plan);
+      const { arrivals, pillages } = swapPlaces(state, unit, plan);
       // **Both pieces were given an order, and only one of them is named.**
       // `applyCommand`'s one waking seam reads `orderedUnitId`, which is the
       // mover; the sitter walked, so it is awake too, and saying so here is the
@@ -2383,7 +2391,9 @@ function applyMoveUnit(state: GameState, command: MoveUnitCommand): CommandResul
       wakeUnit(plan.sitter);
       delete plan.sitter.autoExplore;
       recomputeMarchSight(state, actor.id);
-      return ok(arrivals.length > 0 ? arrivals : undefined);
+      const swapped = ok(arrivals.length > 0 ? arrivals : undefined);
+      if (swapped.ok && pillages.length > 0) swapped.pillages = pillages;
+      return swapped;
     }
     /**
      * **A trade that will not fit gets its own sentence**, for the foreign
@@ -2454,6 +2464,7 @@ function applyMoveUnit(state: GameState, command: MoveUnitCommand): CommandResul
   recomputeMarchSight(state, actor.id);
   // What the march crossed, if it crossed anything — see `CommandResult`.
   const result = ok(walk.arrivals);
+  if (result.ok && walk.pillages.length > 0) result.pillages = walk.pillages;
   // And the cells it walked, when it went round a blocked hex (flags item
   // (xxxxxx) part 3): the route the interface previewed is not the one walked.
   const reroute = rerouteReport(unit, from, walk);
@@ -3105,7 +3116,10 @@ function applyAttack(state: GameState, command: AttackCommand): CommandResult {
   // still ignores it, because that reader only narrates blows against the
   // *local* seat and an attacker is never its own defender.
   const combats = result.outcome.plundered === null ? undefined : [result.outcome];
-  return ok(arrival === null ? undefined : [arrival], combats);
+  const done = ok(arrival === null ? undefined : [arrival], combats);
+  // The hex the winner pillaged as it advanced (The Akinji).
+  if (done.ok && result.outcome.pillage !== undefined) done.pillages = [result.outcome.pillage];
+  return done;
 }
 
 /**

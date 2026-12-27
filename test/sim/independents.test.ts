@@ -59,12 +59,16 @@ function meet(state: GameState, playerId: number, city: City): void {
 }
 
 describe('the towns on the board', () => {
-  it('are one for each player, apart from each other, with walls and two units', () => {
+  it('are about 1.6 for each player, apart from each other, with walls and two units', () => {
     const state = world();
-    expect(state.independents).toHaveLength(2);
+    expect(state.independents).toHaveLength(3);
     const cities = state.independents!.map((town) => cityById(state, town.cityId)!);
-    const [a, b] = cities.map((city) => tileHex(getTileAt(state.map, city.col, city.row)!));
-    expect(wrappedDistance(state.map, a!, b!)).toBeGreaterThanOrEqual(INDEPENDENT_RULES.minDistance);
+    const hexes = cities.map((city) => tileHex(getTileAt(state.map, city.col, city.row)!));
+    hexes.forEach((a, index) => {
+      for (const b of hexes.slice(index + 1)) {
+        expect(wrappedDistance(state.map, a, b)).toBeGreaterThanOrEqual(INDEPENDENT_RULES.minDistance);
+      }
+    });
     for (const city of cities) {
       expect(city.buildings).toContain(INDEPENDENT_RULES.walls);
       expect(state.units.filter((unit) => unit.ownerId === city.ownerId)).toHaveLength(2);

@@ -377,6 +377,7 @@ export type TechId =
   | 'chemistry'
   | 'sapping'
   | 'instrumentMaking'
+  | 'naphtha'
   // The charters of the deck rework of 2026-12-24, dealt by the small set only.
   | 'physicalTraining'
   | 'improvedTools'

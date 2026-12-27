@@ -275,6 +275,18 @@
     "text": "your units within one hex of your city count as its garrison for your cards"
    }
   ],
+  "theAkinji": [
+   {
+    "raw": "your units pillage every enemy hex they enter, at no cost in movement",
+    "text": "your units pillage every enemy hex they enter, at no cost in movement"
+   }
+  ],
+  "theProrogation": [
+   {
+    "raw": "a commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again",
+    "text": "a commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again"
+   }
+  ],
   "boundToTheSoil": [
    {
     "raw": "newly created workers gain +1 charge",
@@ -425,8 +437,8 @@
   ],
   "theFreeImperialCities": [
    {
-    "raw": "the authority a city of 10 or more citizens costs is 0",
-    "text": "the authority a city of 10 or more citizens costs is 0"
+    "raw": "every city of 12 or more citizens gains production equal to half its spare food, rounded down, and keeps the food",
+    "text": "every city of 12 or more citizens gains production equal to half its spare food, rounded down, and keeps the food"
    }
   ],
   "thePhysiocrats": [
@@ -569,6 +581,12 @@
     "text": "your capital also gains the yields of your best improved hex of each different luxury"
    }
   ],
+  "theLevantCompany": [
+   {
+    "raw": "when one of your great merchants acts, you gain a trading post in every city within 10 hexes of them",
+    "text": "when one of your great merchants acts, you gain a trading post in every city within 10 hexes of them"
+   }
+  ],
   "theYearAndADay": [
    {
     "raw": "gain science equal to 15% of your gold gained per turn",
@@ -699,14 +717,22 @@
   ],
   "canossa": [
    {
-    "raw": "you and an empire whose capital follows your religion cannot declare war on each other",
-    "text": "you and an empire whose capital follows your religion cannot declare war on each other"
+    "raw": "an empire whose capital follows your religion cannot declare war on you",
+    "text": "an empire whose capital follows your religion cannot declare war on you"
+   },
+   {
+    "raw": "gain 15% of the science of each empire whose capital follows your religion",
+    "text": "gain 15% of the science of each empire whose capital follows your religion"
+   },
+   {
+    "raw": "gain 15% of the culture of each empire whose capital follows your religion",
+    "text": "gain 15% of the culture of each empire whose capital follows your religion"
    }
   ],
   "theCanonsOfTheHolySepulchre": [
    {
-    "raw": "Your faith buys 40% more when buying all units and buildings, in every city with a [[improvement:holySite|Holy Site]]",
-    "text": "Your faith buys 40% more when buying all units and buildings, in every city with a Holy Site"
+    "raw": "buildings you buy with faith count as [[building:setFaithBuildings|faith buildings]] for your cards. A wonder does not",
+    "text": "buildings you buy with faith count as faith buildings for your cards. A wonder does not"
    }
   ],
   "theMartyrsCrown": [
@@ -743,6 +769,12 @@
    {
     "raw": "Each building that supplies faith gains +1 culture",
     "text": "Each building that supplies faith gains +1 culture"
+   }
+  ],
+  "theStationalMasses": [
+   {
+    "raw": "starting a rite (not again while the town keeps it) gives the city where it happens one more citizen",
+    "text": "starting a rite (not again while the town keeps it) gives the city where it happens one more citizen"
    }
   ],
   "theApostolicCamera": [
@@ -859,8 +891,8 @@
   ],
   "theDirectorateOfArms": [
    {
-    "raw": "while no empire you have met knows more technologies than you: +3 combat strength",
-    "text": "while no empire you have met knows more technologies than you: +3 combat strength"
+    "raw": "+5 combat strength while no empire you have met knows the technology that unlocks the unit",
+    "text": "+5 combat strength while no empire you have met knows the technology that unlocks the unit"
    }
   ],
   "theUniversitas": [
@@ -879,8 +911,8 @@
     "text": "ranged units may attack twice a turn"
    },
    {
-    "raw": "-4 combat strength for [[unit:setRangedUnits|ranged units]] against units with no ranged attack when defending",
-    "text": "-4 combat strength for ranged units against units with no ranged attack when defending"
+    "raw": "your [[unit:setRangedUnits|ranged units]] take twice as much damage when they defend",
+    "text": "your ranged units take twice as much damage when they defend"
    }
   ],
   "theKulliye": [
@@ -903,6 +935,16 @@
    {
     "raw": "your great people of every family found an Academy as their work, in place of their own",
     "text": "your great people of every family found an Academy as their work, in place of their own"
+   }
+  ],
+  "theStatuteOfMonopolies": [
+   {
+    "raw": "your cities hold Symposiums 100% faster",
+    "text": "your cities hold Symposiums 100% faster"
+   },
+   {
+    "raw": "+100% production toward buildings your charters unlock",
+    "text": "+100% production toward buildings your charters unlock"
    }
   ],
   "theTwoCapitals": [
@@ -1059,6 +1101,30 @@
    {
     "raw": "you have one more wildcard chair for each alliance you hold",
     "text": "you have one more wildcard chair for each alliance you hold"
+   }
+  ],
+  "theJoyousEntries": [
+   {
+    "raw": "a city that works a [[improvement:setGreatPersonWorks|great person's work]] always celebrates The Festival",
+    "text": "a city that works a great person's work always celebrates The Festival"
+   }
+  ],
+  "theBatimentsDuRoi": [
+   {
+    "raw": "your capital also builds the second item in its queue, at half speed. The first item loses nothing",
+    "text": "your capital also builds the second item in its queue, at half speed. The first item loses nothing"
+   }
+  ],
+  "theBureauOfTributaries": [
+   {
+    "raw": "when you complete a quest for an independent city, one other independent city you have met, chosen at random, also gives you an envoy",
+    "text": "when you complete a quest for an independent city, one other independent city you have met, chosen at random, also gives you an envoy"
+   }
+  ],
+  "theAttalidBequest": [
+   {
+    "raw": "when you complete a quest for an independent city you are the patron of, the city joins your empire",
+    "text": "when you complete a quest for an independent city you are the patron of, the city joins your empire"
    }
   ]
  },
@@ -9017,6 +9083,11 @@
    {
     "text": "+1 culture on every fishing boat tile",
     "fromAge": 3
+   }
+  ],
+  "porcelain": [
+   {
+    "text": "+1 culture in every city"
    }
   ]
  }

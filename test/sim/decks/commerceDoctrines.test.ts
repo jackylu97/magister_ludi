@@ -120,6 +120,7 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theColleganza', 3],
   ['theMuda', 3],
   ['theCasaDeContratacion', 3],
+  ['theLevantCompany', 3],
   ['theYearAndADay', 3],
   ['theEstadoDaIndia', 4],
   ['theLongitudePrize', 4],

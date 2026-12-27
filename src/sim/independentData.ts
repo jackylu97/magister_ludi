@@ -9,21 +9,39 @@
 
 import INDEPENDENTS_JSON from '../../data/independents.json';
 import { type BuildingId, isBuildingId } from './buildingData';
+import { type ResourceId, isResourceId, resourceDef } from './resourceData';
+import type { GameState } from './state';
 import type { CardEffect } from './statecraftData';
 import { type UnitTypeId, isUnitTypeId } from './unitData';
 
 /** Written out, because a town's id is also a `CardId`. Checked against the sheet below. */
 export type IndependentId =
-  | 'ragusa'
   | 'malacca'
   | 'kilwa'
-  | 'chinguetti'
   | 'khiva'
   | 'siena'
   | 'kyoto'
-  | 'varanasi'
-  | 'echternach'
-  | 'toledo';
+  | 'toledo'
+  | 'mohenjoDaro'
+  | 'jingdezhen'
+  | 'zurich'
+  | 'bruges'
+  | 'palmyra'
+  | 'lalibela'
+  | 'nalanda'
+  | 'ife'
+  | 'tlaxcala'
+  | 'valletta'
+  | 'antwerp'
+  | 'bologna'
+  | 'ferrara'
+  | 'armagh'
+  | 'novgorod'
+  | 'visby'
+  | 'kumasi'
+  | 'hattusa'
+  | 'akkad'
+  | 'antananarivo';
 
 /** The yields an envoy may pay. Food is left out: it would grow only the capital. */
 export type EnvoyYield = 'gold' | 'science' | 'culture' | 'faith' | 'production';
@@ -47,6 +65,8 @@ export interface IndependentAge {
 }
 
 export interface IndependentRules {
+  /** How many towns the map gets for each empire. The product is rounded to the nearest whole number. */
+  townsPerEmpire: number;
   /** The least distance from every start and from every other independent town. */
   minDistance: number;
   /** The distance from its nearest start that a site is scored toward. */
@@ -85,17 +105,82 @@ export function independentDef(id: IndependentId): IndependentDef {
   return SHEET.towns[id];
 }
 
+// --- the resources a patron holds -------------------------------------------
+
+/**
+ * The luxury a row's bonus gives its patron (the `holdsLuxury` rule), or
+ * `undefined`. Read off the row and not off the patron's live effects, because
+ * an empire's holdings are asked for while that list is being built.
+ */
+function luxuryOf(def: IndependentDef): ResourceId | undefined {
+  for (const effect of def.effects) {
+    if (effect.kind === 'rule' && effect.rule === 'holdsLuxury') return effect.resource;
+  }
+  return undefined;
+}
+
+/**
+ * **The luxuries this player has one copy of as a patron** (Jingdezhen's
+ * porcelain), in the order the towns were placed. A change of patron is
+ * announced (`settlePatron`), so a reading remembered on the economy clock or
+ * the ground clock may ask this.
+ */
+export function patronLuxuries(state: GameState, playerId: number): ResourceId[] {
+  const list: ResourceId[] = [];
+  for (const town of state.independents ?? []) {
+    if (town.patron !== playerId) continue;
+    const id = luxuryOf(SHEET.towns[town.row]);
+    if (id !== undefined) list.push(id);
+  }
+  return list;
+}
+
+/**
+ * **Does a patronage give this player a copy of each strategic resource it does
+ * not hold?** (Hattusa, the `holdsMissingStrategics` rule.) Which resources
+ * those are is `netCopies`' question (`cities.ts`).
+ */
+export function patronLendsStrategics(state: GameState, playerId: number): boolean {
+  return (state.independents ?? []).some(
+    (town) =>
+      town.patron === playerId &&
+      SHEET.towns[town.row].effects.some(
+        (effect) => effect.kind === 'rule' && effect.rule === 'holdsMissingStrategics',
+      ),
+  );
+}
+
+/** The town whose patron alone holds this luxury, or `undefined` for a luxury that the map can have. */
+export function patronLuxuryTown(id: ResourceId): IndependentId | undefined {
+  return LUXURY_TOWNS.get(id);
+}
+
+/** Kept, because every live deal is asked about it each time copies are counted. */
+const LUXURY_TOWNS: ReadonlyMap<ResourceId, IndependentId> = new Map(
+  INDEPENDENT_IDS.flatMap((row) => {
+    const id = luxuryOf(SHEET.towns[row]);
+    return id === undefined ? [] : [[id, row] as const];
+  }),
+);
+
 /** The row for an age. An age past the end of the table uses the last row. */
 export function independentAge(age: number): IndependentAge {
   const { ages } = INDEPENDENT_RULES;
   return ages[Math.min(Math.max(1, age), ages.length) - 1]!;
 }
 
+if (!(INDEPENDENT_RULES.townsPerEmpire > 0)) throw new Error('independents.json: townsPerEmpire must be above 0');
 const YIELDS: readonly string[] = ['gold', 'science', 'culture', 'faith', 'production'];
 for (const id of INDEPENDENT_IDS) {
   const def = SHEET.towns[id];
   if (!YIELDS.includes(def.yield)) throw new Error(`independents.json: ${id} pays an unknown yield`);
   if (def.effects.length === 0) throw new Error(`independents.json: ${id} has no bonus`);
+  for (const effect of def.effects) {
+    if (effect.kind !== 'rule' || effect.rule !== 'holdsLuxury') continue;
+    if (!isResourceId(effect.resource) || resourceDef(effect.resource).kind !== 'luxury') {
+      throw new Error(`independents.json: ${id} gives a luxury that does not exist`);
+    }
+  }
 }
 if (!isBuildingId(INDEPENDENT_RULES.walls)) throw new Error('independents.json: walls is not a building');
 for (const age of INDEPENDENT_RULES.ages) {

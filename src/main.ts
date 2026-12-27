@@ -2508,6 +2508,11 @@ function showCombatForecast(reading: ReturnType<GameControls['combatForecast']>)
   // so a reader could not tell which side each one helped.
   const modifiers: string[] = [];
   if (preview.capturesCity) modifiers.push('would take the city');
+  // The defender's own cards that change the damage (The Truce of God, The
+  // Volley Fire). The figures above hold them, and no strength line can say them.
+  for (const line of preview.damageTakenLines ?? []) {
+    modifiers.push(`${line.source}: ${line.percent > 0 ? '+' : ''}${line.percent}% damage taken`);
+  }
   if (modifiers.length > 0) {
     const note = document.createElement('p');
     note.className = 'combat-note';

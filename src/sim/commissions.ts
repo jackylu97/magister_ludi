@@ -18,6 +18,7 @@ import {
   settleGrowthWindfall,
   settlePopulationWindfall,
   settleProductionWindfall,
+  tileOwnerPlayerId,
 } from './cities';
 import { authorityOf } from './meters';
 import { planRecruitment } from './renown';
@@ -89,11 +90,11 @@ import {
   orderDef,
 } from './statecraftData';
 // Commerce batch T4: The World's Fair writes posts through the third writer.
-import { openCommissions } from './statecraft/draft';
+import { commissionGoalScale, openCommissions } from './statecraft/draft';
 export { openCommissions };
 import { explainRouteOwnerYieldBetween, foldRouteYield, writeEstablishedPost } from './trade';
 import { routeAge, routeCities, routeIsLive, routeMode } from './routes';
-import { type UnitTypeId, unitDef } from './unitData';
+import { type UnitTypeId, isCombatant, unitDef } from './unitData';
 import { signedPlain } from './yieldFormat';
 
 // --- the figures ------------------------------------------------------------
@@ -231,6 +232,14 @@ export function commissionFigure(
     }
     case 'garrisonedUnits':
       return garrisonedUnitIds(state, playerId).size;
+    case 'unitsAbroad':
+      // The Eagles Abroad: military units on a hex this empire does not own.
+      return state.units.filter(
+        (unit) =>
+          unit.ownerId === playerId &&
+          isCombatant(unitDef(unit.type)) &&
+          tileOwnerPlayerId(state, unit.col, unit.row) !== playerId,
+      ).length;
     case 'revealedTiles':
       return revealedTileCount(state, playerId);
     case 'tendedTiles': {
@@ -611,7 +620,11 @@ export function commissionProgress(
   const spec = orderDef(card).commission;
   const sc = state.players[playerId]?.statecraft;
   if (!spec || !sc) return [];
-  return spec.goals.map((goal) => {
+  // Under The Prorogation a goal that came back asks for more. The goal handed on
+  // carries the new number, so every reader of it says the same figure.
+  const scale = commissionGoalScale(sc, card);
+  return spec.goals.map((row) => {
+    const goal = scale === 1 ? row : { ...row, count: row.count * scale };
     const have =
       goal.kind === 'counted' ? tallyOf(sc, card) : commissionFigure(state, playerId, goal.figure, goal);
     return { goal, have, need: goal.count, met: have >= goal.count };
@@ -658,9 +671,14 @@ export function runCommissions(state: GameState): CommissionReport[] {
       const progress = commissionProgress(state, player.id, card);
       if (progress.length === 0 || !progress.every((part) => part.met)) continue;
       if (commissionRewardWaits(state, player, spec)) continue;
+      const scale = commissionGoalScale(sc, card);
       sc.commissionsFulfilled = [...(sc.commissionsFulfilled ?? []), { card, turn: state.turn }];
       bumpEconomy(state);
-      const lines = payCommission(state, player, card, spec);
+      const lines = payCommission(state, player, card, spec, scale);
+      // The count has done its work. It goes, so that a commission that comes
+      // back (The Prorogation), now or under a Doctrine taken later, starts its
+      // count again at nothing.
+      sc.tallies = sc.tallies.filter((row) => row.card !== card);
       // **The moment a commission is met** (Dominion batch D11, The Ovation;
       // the triage's reading 34), once for each commission and after its
       // reward, so a rider sees the empire the reward left.
@@ -700,6 +718,8 @@ function payCommission(
   player: Player,
   card: OrderId,
   spec: CommissionSpec,
+  /** What the goal just met was multiplied by (`commissionGoalScale`). */
+  scale: number,
 ): string[] {
   const source = orderDef(card).name;
   const payout: WindfallPayout = {
@@ -719,11 +739,11 @@ function payCommission(
   const capital = capitalCityOf(state, player.id);
   // The town that met the goal, read before anything is paid (Dominion batch
   // D6): Take the City's Barracks goes up there.
-  const goalTown = commissionGoalTown(state, player.id, card);
+  const goalTown = commissionGoalTown(state, player.id, card, scale);
   // The work that met the goal, read before anything is paid (Magisterial
   // batch MG15): The Paradise Garden claims the land around it.
   const goalHex = spec.reward.some((reward) => (reward.claimWithin ?? 0) > 0)
-    ? commissionGoalHex(state, player.id, card)
+    ? commissionGoalHex(state, player.id, card, scale)
     : null;
   // The empires the routes reach, read before anything is paid (Commerce batch
   // T4, The World's Fair): the goal's own walk, read again now.
@@ -877,7 +897,7 @@ function payCommission(
  * meets (The Heartland's) names its town here and every reward that reads it
  * follows.
  */
-export function commissionGoalTown(state: GameState, playerId: number, card: OrderId): City | null {
+export function commissionGoalTown(state: GameState, playerId: number, card: OrderId, scale = 1): City | null {
   const sc = state.players[playerId]?.statecraft;
   if (!sc) return null;
   // **A goal one town meets by a figure** (The Heartland, Expansionist batch
@@ -891,7 +911,7 @@ export function commissionGoalTown(state: GameState, playerId: number, card: Ord
     // Ideal City; the triage's reading 33), so the town the reward marks is
     // a town that met the goal.
     if (goal.figure === 'oneTownWorksWorked') {
-      return worksTownFor(state, playerId, goal.wondersAtLeast, goal.count);
+      return worksTownFor(state, playerId, goal.wondersAtLeast, goal.count * scale);
     }
   }
   const id = sc.tallies.find((row) => row.card === card)?.town;
@@ -911,10 +931,10 @@ export function commissionGoalTown(state: GameState, playerId: number, card: Ord
  * checked the goal, so the work the reward claims around is the work that
  * met the goal.
  */
-export function commissionGoalHex(state: GameState, playerId: number, card: OrderId): Tile | null {
+export function commissionGoalHex(state: GameState, playerId: number, card: OrderId, scale = 1): Tile | null {
   for (const goal of orderDef(card).commission?.goals ?? []) {
     if (goal.kind === 'reached' && goal.figure === 'worksBesideWork') {
-      return gardenWorkFor(state, playerId, goal.count);
+      return gardenWorkFor(state, playerId, goal.count * scale);
     }
   }
   return null;

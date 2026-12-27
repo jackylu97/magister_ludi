@@ -121,13 +121,16 @@ function assertFittedFields(f: ReturnType<typeof fixtures>, supports: readonly G
 describe('painted resources and core improvements', () => {
   it('emits real prop instances for every resource, including all six marine resources', () => {
     const state = world(18, 18), cells: number[] = [];
-    for (const [index, id] of RESOURCE_IDS.entries()) {
+    // Porcelain names no terrain, because no hex ever has it.
+    const onMap = RESOURCE_IDS.filter((id) => resourceDef(id).validTerrain.length > 0);
+    expect(onMap).toHaveLength(RESOURCE_IDS.length - 1);
+    for (const [index, id] of onMap.entries()) {
       const tile = getTileAt(state.map, 2 + index % 7 * 2, 2 + Math.floor(index / 7) * 2)!;
       const def = resourceDef(id); tile.terrain = def.validTerrain[0]!; tile.feature = def.validFeatures?.[0] ?? 'none'; tile.hills = def.hills ?? false;
       tile.resource = id; cells.push(tileIndex(state.map, tile.col, tile.row));
     }
     const f = fixtures(state); f.build(null);
-    expect(f.layer.entries.map(entry => entry.resource).sort()).toEqual([...RESOURCE_IDS].sort());
+    expect(f.layer.entries.map(entry => entry.resource).sort()).toEqual([...onMap].sort());
     const drawn = new Set(f.propMeshes().flatMap(mesh => mesh.userData.paintedWorksCells as number[]));
     expect(cells.every(cell => drawn.has(cell))).toBe(true);
     for (const entry of f.layer.entries.filter(entry => state.map.tiles[entry.cell]!.terrain === 'coast')) {

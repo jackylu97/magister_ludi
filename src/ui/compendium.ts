@@ -70,7 +70,7 @@
  * file growing a second address space.
  */
 
-import { type IndependentId, INDEPENDENT_IDS, INDEPENDENT_RULES, independentDef } from '../sim/independentData';
+import { type IndependentId, INDEPENDENT_IDS, INDEPENDENT_RULES, independentDef, patronLuxuryTown } from '../sim/independentData';
 import { type BadgeClass, badgeClassFor, unitBadgeUri } from '../art/unitBadges';
 import { charterIconPath, charterWorkIcons } from '../art/charterWorkIcons';
 import {
@@ -1255,6 +1255,12 @@ function unitEntry(type: UnitTypeId): CompendiumEntry {
         ? ''
         : `${figure(def.rangedStrength)} at a range of ${figure(def.range ?? 0)}`,
     ),
+    ...row(
+      'Attack from a distance',
+      def.timedShot === undefined
+        ? ''
+        : `from up to ${figure(def.timedShot.range)} hexes away, once every ${figure(def.timedShot.everyTurns)} turns`,
+    ),
     // Every kind of unit this row is of, each a link to the page that lists
     // the kind: the words a card uses ("mounted units", "military units").
     ...row(
@@ -2156,7 +2162,14 @@ function resourceEntry(id: ResourceId): CompendiumEntry {
   // bonus for having at least one copy, only applies once regardless of number
   // of copies"*). Said on every row that has a bonus, because a reader cannot
   // tell it from the effect.
-  if (clauses.length > 0) {
+  // A luxury that only a patron holds has no hex to improve.
+  const source = patronLuxuryTown(id);
+  if (source !== undefined) {
+    clauses.push({
+      text: `No map has this resource. The patron of ${independentDef(source).name} holds one copy of it.`,
+      note: true,
+    });
+  } else if (clauses.length > 0) {
     clauses.push({
       text: 'Your empire needs only a single improved copy for this. More copies add nothing to it.',
       note: true,

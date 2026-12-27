@@ -47,6 +47,7 @@ import {
   type GovernmentId,
   type OrderId,
   type OrderRarity,
+  type CommissionFigure,
   type CommissionGoal,
   type TallyFacts,
   type TallyOccasion,
@@ -77,6 +78,7 @@ import {
   cardActionRule,
   cardOfferRule,
   cardRareWeight,
+  cardRarityPoints,
   cardRulePercent,
   cityScopeAdmits,
   countOf,
@@ -176,6 +178,28 @@ export function rarityOdds(rarePercent = 0, base = STATECRAFT.rarityOdds): Recor
     common: Math.max(0, base.common ?? 0),
     uncommon: Math.max(0, base.uncommon ?? 0),
     rare: Math.max(0, base.rare ?? 0) * Math.max(0, 1 + rarePercent / 100),
+  };
+}
+
+/**
+ * **The odds table an Order hand of this seat is dealt from**: the seat's own
+ * table (the difficulty's for a human, or `rarityOdds`) with the points its cards
+ * add (`cardRarityPoints`, Officials by Merit). The deal and the bots all pass
+ * this as the `base` of `rarityOdds`. The Cabinet of Curiosities' card is not a
+ * hand, so it does not read the points.
+ *
+ * `points` is a parameter so that the bots can price a row they do not hold.
+ */
+export function orderRarityBase(
+  state: GameState,
+  player: Player,
+  points: Record<OrderRarity, number> = cardRarityPoints(state, player.id),
+): Record<OrderRarity, number> {
+  const base = humanOrderRarity(state, player) ?? STATECRAFT.rarityOdds;
+  return {
+    common: Math.max(0, base.common + points.common),
+    uncommon: Math.max(0, base.uncommon + points.uncommon),
+    rare: Math.max(0, base.rare + points.rare),
   };
 }
 
@@ -602,6 +626,8 @@ export interface PlayerStatecraft {
    * `docs/plans/deck-implementation.md`). Written in exactly one place,
    * `runCommissions` (`commissions.ts`), and never removed: a fulfilled
    * commission stays in the collection and can never be seated or paid again.
+   * Under The Prorogation it can be paid again, and then the list holds one row
+   * for each time it was met.
    * A list rather than a map for `tallies`' reason. Absent until the first
    * commission is fulfilled, so a seat that has fulfilled none serialises as
    * it did before the field existed.
@@ -677,6 +703,52 @@ export function tallyOf(sc: PlayerStatecraft, id: OrderId): number {
   return 0;
 }
 
+/** How many times this empire has fulfilled this commission. */
+export function commissionTimesMet(sc: PlayerStatecraft, id: OrderId): number {
+  let times = 0;
+  for (const row of sc.commissionsFulfilled ?? []) if (row.card === id) times += 1;
+  return times;
+}
+
+/**
+ * **What the number in this commission's goal is multiplied by**: `1` the first
+ * time, then twice as much for each time it was fulfilled (The Prorogation).
+ */
+export function commissionGoalScale(sc: PlayerStatecraft, id: OrderId): number {
+  return 2 ** commissionTimesMet(sc, id);
+}
+
+/** The figures that answer yes or no, or a share of the whole world, so no number in them can double. */
+const FIGURES_WITHOUT_NUMBER: ReadonlySet<CommissionFigure> = new Set<CommissionFigure>([
+  'firstAgeResearchComplete',
+  'firstThreeAgesResearchComplete',
+  'followingCityShare',
+]);
+
+/**
+ * **Does this commission come back when it is fulfilled?** Only for an empire
+ * with the `commissionsReturn` rule (The Prorogation). Two kinds never do: a Great
+ * Work commission, whose reward is a bead that can be won once, and one with a
+ * goal that has no number to double.
+ *
+ * The rule is read from the empire's own Doctrines and not from its live
+ * effects, because the live effects read the fulfilled commissions.
+ */
+export function commissionReturns(sc: PlayerStatecraft, id: OrderId): boolean {
+  const spec = orderDef(id).commission;
+  if (spec === undefined || !holdsReturningCommissions(sc)) return false;
+  if (spec.reward.some((reward) => reward.bead !== undefined)) return false;
+  return spec.goals.every((goal) =>
+    goal.kind === 'counted' ? goal.tech === undefined : !FIGURES_WITHOUT_NUMBER.has(goal.figure),
+  );
+}
+
+function holdsReturningCommissions(sc: PlayerStatecraft): boolean {
+  return sc.doctrines.some((id) =>
+    doctrineDef(id).effects.some((effect) => effect.kind === 'rule' && effect.rule === 'commissionsReturn'),
+  );
+}
+
 /** Commissions track events from draft to fulfilment, in collection order. */
 export function openCommissions(sc: PlayerStatecraft): OrderId[] {
   return sc.orders.filter(card => orderDef(card).commission !== undefined && commissionFulfilledTurn(sc, card) === undefined);
@@ -725,7 +797,9 @@ export function recordScalingOccasion(
       sc.tallies.push(held);
     }
     if (once) (held.seen ??= []).push(facts!.order!);
-    if (goal !== null && facts !== undefined && before < goal.count) keepGoalFacts(held, facts);
+    if (goal !== null && facts !== undefined && before < goal.count * commissionGoalScale(sc, card)) {
+      keepGoalFacts(held, facts);
+    }
   }
 }
 
@@ -835,10 +909,12 @@ function orderWatches(id: OrderId, occasion: TallyOccasion, facts?: TallyFacts):
 }
 
 /**
- * The turn this commission was fulfilled on, or `undefined` while it has not
- * been. Read off `PlayerStatecraft.commissionsFulfilled`.
+ * The turn this commission was fulfilled on, or `undefined` while it is open.
+ * Read off `PlayerStatecraft.commissionsFulfilled`. A commission that comes back
+ * under The Prorogation is open, whatever it was before.
  */
 export function commissionFulfilledTurn(sc: PlayerStatecraft, id: OrderId): number | undefined {
+  if (sc.commissionsFulfilled === undefined || commissionReturns(sc, id)) return undefined;
   for (const row of sc.commissionsFulfilled ?? []) {
     if (row.card === id) return row.turn;
   }
@@ -1392,7 +1468,7 @@ export function expectedHandBags(
  */
 export function drawOrderOffer(state: GameState, player: Player, reroll = false): OrderOffer {
   const eligible = eligibleFor(state, player);
-  const base = humanOrderRarity(state, player);
+  const base = orderRarityBase(state, player);
   const rare = cardRareWeight(state, player.id);
   const options = drawOrderOptions(
     state,

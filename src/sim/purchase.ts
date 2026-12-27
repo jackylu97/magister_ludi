@@ -190,6 +190,17 @@ function isMilitaryGoldPurchase(type: UnitTypeId, currency: PurchaseCurrency): b
 }
 
 /**
+ * **Does this unit use the town's extra military purchase** (The Recruiting
+ * Captains)? True for a soldier while the empire holds the rule and the town has
+ * not used the extra purchase this turn. `purchaseError` asks it to let the
+ * second unit through, and `purchaseItemAt` asks it to choose the stamp.
+ */
+export function usesExtraPurchase(state: GameState, city: City, type: UnitTypeId): boolean {
+  if (isCivilian(unitDef(type)) || city.purchasedExtraTurn === state.turn) return false;
+  return cardActionRule(state, city.ownerId, 'extraMilitaryPurchase');
+}
+
+/**
  * A thing that can be bought: `QueueItem` minus the project.
  *
  * A project is deliberately not purchasable and it is not an omission — a
@@ -1447,7 +1458,13 @@ function clausesBeforeTheBank(
       (isMilitaryGoldPurchase(bought.id, currency) &&
         isRaisingWonderOrOpus(city) &&
         cardActionRule(state, playerId, 'wonderTownBuysWithoutLimit'));
-    if (!arsenal && city.purchasedUnitTurn === state.turn) {
+    // **The Recruiting Captains** let a town buy one more unit, and that one
+    // must be a soldier. The two purchases have two stamps.
+    if (
+      !arsenal &&
+      city.purchasedUnitTurn === state.turn &&
+      !usesExtraPurchase(state, city, bought.id)
+    ) {
       return `${city.name} has already bought a unit this turn`;
     }
   }
@@ -1570,7 +1587,12 @@ export function purchaseItemAt(
   // has to unstamp it. Written for every unit in every currency, which is the
   // one stamp `purchaseError` compares against. The key is written on first use
   // so a town that has never bought a unit serialises like one that never will.
-  if (item.kind === 'unit') city.purchasedUnitTurn = state.turn;
+  // Under The Recruiting Captains a soldier uses the extra purchase first, so
+  // the ordinary one is still there for any unit.
+  if (item.kind === 'unit') {
+    if (usesExtraPurchase(state, city, item.id)) city.purchasedExtraTurn = state.turn;
+    else city.purchasedUnitTurn = state.turn;
+  }
 
   const born = realiseItem(state, city, item, { bought: price.currency });
   const arrival = item.kind === 'unit'

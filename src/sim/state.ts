@@ -858,6 +858,9 @@ import {
 // replays differently. Start a new game. Nothing is migrated.
 // Version 302. Tiers I and II have a price in culture too (the user, 2026-12-27),
 // and the Tier III cards of `docs/plans/tier-three-build-2026-12-27.md` are dealt.
+// New fields: `Unit.lastShotTurn`, `City.purchasedExtraTurn`, `City.joined` and
+// `Player.technologyTurn`. `PlayerStatecraft.commissionsFulfilled` may hold one
+// commission more than once, and a fulfilled commission keeps no tally.
 // An earlier log replays differently. Start a new game. Nothing is migrated.
 export const SCHEMA_VERSION = 302;
 
@@ -1180,6 +1183,14 @@ export interface Player {
    * something on turn one.
    */
   techsResearched: TechId[];
+  /**
+   * **The turn in which this empire's newest technology counts as completed**,
+   * or absent before its first (The War Academies). Written only by
+   * `settleResearch` (`tech.ts`). A technology completed during a turn is stamped
+   * with that turn. One completed while the turn ends is stamped with the next
+   * turn, the first in which the player can use it.
+   */
+  technologyTurn?: number;
   researchRepeats?: Partial<Record<TechId, number>>;
   techOffers?: { source: CardId; options: TechId[] }[];
   /**
@@ -2157,6 +2168,13 @@ export interface Unit {
    */
   firstAttackTurn?: number;
   /**
+   * **The turn this piece last attacked from a distance**, for a piece whose row
+   * has a `timedShot` (the Naffatun), or absent when it never has. An absolute
+   * turn compared against `state.turn` (`timedShotReady`, `combat.ts`), so
+   * nothing counts down. Written only by `applyCombat`.
+   */
+  lastShotTurn?: number;
+  /**
    * **Which levy raised this piece**, or the key is **absent** on a piece no
    * levy raised (Expansionist batch E1). Two cards read it: The Trained Bands'
    * Veteran start (`CardUnitStampEffect.levied`, asked at the birth) and The
@@ -2760,7 +2778,11 @@ export type TownQuest =
 /** One player's standing in one independent town. Written from the turn they meet. */
 export interface IndependentCourt {
   by: number;
-  /** Quests finished here. Each is an envoy for the rest of the game, unless the player attacks the town. */
+  /**
+   * Quests finished here. Each is an envoy for the rest of the game, unless the
+   * player attacks the town. The envoy that The Bureau of Tributaries adds is
+   * counted here too.
+   */
   quests: number;
   quest?: TownQuest;
   /** The absolute turn the next quest may be shown on, after one is finished. */
@@ -2922,6 +2944,15 @@ export interface City {
    * its owner actually founded.
    */
   captured: boolean;
+  /**
+   * **This town joined its empire of its own will** (The Attalid Bequest), or
+   * absent. Presence is the state, and nothing clears it. The town counts as one
+   * that was never taken by force. The one thing the mark changes is the
+   * capital: a town that joined is the capital only of an empire that holds no
+   * town it founded, as a captured town is (`capitalCityOf`). It needs a mark
+   * because an independent town is older than every capital.
+   */
+  joined?: true;
   /**
    * The absolute turn this town last changed hands by force, or absent for a
    * town nobody has taken (`docs/wager.md` §3b, The Taken Town).
@@ -3185,6 +3216,14 @@ export interface City {
    * else in the simulation.
    */
   purchasedUnitTurn?: number;
+  /**
+   * **The turn this town last used the extra military purchase** that The
+   * Recruiting Captains gives it, or absent when it never has. A second stamp
+   * beside `purchasedUnitTurn`, read and written in the same two places. A
+   * military unit uses this one first, so a town may buy a soldier and a settler
+   * in either order.
+   */
+  purchasedExtraTurn?: number;
   /**
    * How many of this town's citizens follow each religion, or the key is
    * **absent** on a town nobody has preached to — which is every town for most
@@ -3885,7 +3924,7 @@ export interface GameConfig {
    */
   barbarians?: boolean;
   /**
-   * Place independent towns, one for each player
+   * Place independent towns, about 1.6 for each player
    * (`docs/plans/independent-towns-2026-12-23.md`). Off unless asked, for
    * `barbarians`' reason, and the game asks.
    */
@@ -5533,6 +5572,15 @@ function parkHammers(city: City, key: string, amount: number): void {
   }
 }
 
+/**
+ * **Adds production to the bucket of a row behind the front** (The Bâtiments du
+ * Roi). The row takes it with it when it reaches the front, as any bucket does.
+ */
+export function bankBehindFront(city: City, item: QueueItem, amount: number): void {
+  const key = queueItemKey(item);
+  if (amount > 0) parkHammers(city, key, (city.itemProgress?.[key] ?? 0) + amount);
+}
+
 /** Takes what is banked under `key` out of the parking, or nought. */
 function unparkHammers(city: City, key: string | null): number {
   if (key === null || !city.itemProgress) return 0;
@@ -5572,9 +5620,15 @@ function unparkHammers(city: City, key: string | null): number {
 export function reaimProduction(city: City, before: string | null, kept: boolean): void {
   const front = city.queue[0];
   const after = front ? queueItemKey(front) : null;
-  if (before === after) return;
+  if (before === after) {
+    // Two rows of the same item: the first is gone and the second stands in its
+    // place, with what the capital built toward it (The Bâtiments du Roi).
+    if (!kept) city.hammerBasket += unparkHammers(city, after);
+    return;
+  }
   if (before !== null && kept) {
-    parkHammers(city, before, city.hammerBasket);
+    // On top of what a second row of the same item holds under the same key.
+    parkHammers(city, before, city.hammerBasket + (city.itemProgress?.[before] ?? 0));
     city.hammerBasket = 0;
   }
   city.hammerBasket += unparkHammers(city, after);
@@ -5850,7 +5904,7 @@ export function capitalCityOf(
   let fallback: City | undefined;
   for (const city of state.cities) {
     if (city.ownerId !== playerId) continue;
-    if (!city.captured) return city;
+    if (!city.captured && city.joined !== true) return city;
     fallback ??= city;
   }
   return fallback;

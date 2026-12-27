@@ -206,6 +206,7 @@ import {
   higherRank,
   opusCityOf,
   cardSurplusCarrier,
+  secondRowShare,
   surplusMoverFor,
   windfallPayoutIsEmpty,
 } from './statecraft/evaluator';
@@ -227,7 +228,8 @@ import { townShelf } from './statecraft/evaluator';
 // research costs, from the evaluator for the same reason.
 import { cardPrototypePercent } from './statecraft/evaluator';
 // Ranks: a leaf over the rule book, the unit table and the state.
-import { type RankId, grantExperience, raiseToRank, rankThreshold } from './ranks';
+import { patronLendsStrategics, patronLuxuries } from './independentData';
+import { type RankId, grantExperience, raiseToRank } from './ranks';
 import {
   type City,
   type GameState,
@@ -238,6 +240,7 @@ import {
   type Unit,
   addBuilding,
   addBuildingCopy,
+  bankBehindFront,
   bankedTowardItem,
   capitalCityOf,
   cityById,
@@ -410,8 +413,10 @@ export function emptyCityYields(): CityYields {
  *   · `lent` — **another empire lent it** under a live deal. Not a fact about
  *     any tile at all, which is why this one arrives at empire scale rather
  *     than out of `openedResource`; see `lentCopiesToPlayer` (`deals.ts`).
+ *   · `patron` — **the bonus of an independent town** it is the patron of
+ *     (Jingdezhen's porcelain, Hattusa's strategic resources). No tile either.
  */
-type ResourceVia = 'improvement' | 'city' | 'lent';
+type ResourceVia = 'improvement' | 'city' | 'lent' | 'patron';
 
 /** A resource in somebody's hands, and the reason it is there. */
 export interface ResourceHolding {
@@ -732,7 +737,15 @@ function groundCopies(state: GameState, playerId: number, resourceId: ResourceId
     state,
     playerId,
     resourceId,
-  );
+  ) + patronCopies(state, playerId, resourceId);
+}
+
+/**
+ * The copies of a luxury this empire has as the patron of a town (Jingdezhen's
+ * porcelain). They count with its own ground's, so a deal may lend them.
+ */
+function patronCopies(state: GameState, playerId: number, resourceId: ResourceId): number {
+  return patronLuxuries(state, playerId).filter((id) => id === resourceId).length;
 }
 
 /**
@@ -797,7 +810,23 @@ function netCopies(
   mine: number,
 ): number {
   const lentIn = lentCopiesHeld(state, playerId)[resourceId] ?? 0;
+  if (mine === 0 && lentIn === 0) return hattusaCopy(state, playerId, resourceId);
   return keptCopies(state, playerId, resourceId, mine) + lentIn;
+}
+
+/**
+ * **The copy of a strategic resource that Hattusa gives its patron**: one, for a
+ * resource whose technology the patron knows, or nought.
+ *
+ * `netCopies` asks it only when the empire's own ground supplies no copy and
+ * nobody lends it one. A patron that lends its own copies away still has a
+ * deposit, so it gains nothing here. `ownedCopiesKept` never counts this copy,
+ * so a deal cannot lend it.
+ */
+function hattusaCopy(state: GameState, playerId: number, resourceId: ResourceId): number {
+  if (resourceDef(resourceId).kind !== 'strategic') return 0;
+  if (!patronLendsStrategics(state, playerId)) return 0;
+  return resourceIsVisibleTo(resourceId, playerById(state, playerId)?.techsResearched ?? []) ? 1 : 0;
 }
 
 /**
@@ -1441,6 +1470,20 @@ function sweepHoldings(
   for (const lent of lentHoldings(state, playerId)) {
     if (resourceDef(lent.id).kind !== kind || held.has(lent.id)) continue;
     held.set(lent.id, lent);
+  }
+  // What a patronage gives, last, for the same reason: a deposit of the empire's
+  // own, or a loan, is the holding that the ledger names.
+  if (kind === 'luxury') {
+    for (const id of patronLuxuries(state, playerId)) {
+      opened.set(id, (opened.get(id) ?? 0) + 1);
+      if (!held.has(id)) held.set(id, { id, via: 'patron', improvement: null });
+    }
+  }
+  if (kind === 'strategic' && patronLendsStrategics(state, playerId)) {
+    for (const id of RESOURCE_IDS) {
+      if (resourceDef(id).kind !== kind || held.has(id)) continue;
+      held.set(id, { id, via: 'patron', improvement: null });
+    }
   }
   // The net filter as the ground alone would have it — no card in it, which is
   // what lets this whole result be remembered on the economy clock. A seat
@@ -3271,6 +3314,9 @@ function chooseCitizens(
  *      a project in a town (`holdProject`, from `greatPersonActAt`). A food
  *      burst grows the town (`bankProjectBurst`), and the same re-seat places
  *      the new citizen.
+ *  40. The trading posts a great merchant's act opens (`greatPersonActAt`, The
+ *      Levant Company). A post pays cards and can connect a town, so every town
+ *      of the empire is re-seated once after the last post.
  *
  * `assignCitizens` therefore has exactly two callers in the simulation: this,
  * and `collectYields` — the phase that owns it. `test/sim/cities.test.ts`
@@ -4702,7 +4748,11 @@ export function turnsToBuild(
   // unit is at the front and at the plain rate otherwise, so an estimate that
   // divided by the city's unmodified production would promise a schedule the
   // basket beats. See `foldCity`'s `toward`.
-  return turnsToFill(cost - banked, production ?? foldCity(state, city, [], item, quote).production);
+  const rate = production ?? foldCity(state, city, [], item, quote).production;
+  // The second row under The Bâtiments du Roi fills its own bucket at a share of
+  // the rate. Every other row is quoted as if it stood at the front.
+  const share = index === 1 ? secondRowShare(state, city) : 0;
+  return turnsToFill(cost - banked, share > 0 ? (rate * share) / 100 : rate);
 }
 
 /**
@@ -5955,8 +6005,18 @@ function bankProjectBurst(
 }
 
 /**
- * **Hangs a city project's effect on a town** for
- * `production.projects.effectTurns` turns, and answers the turn it ends. `null`
+ * How many turns a city project's effect lasts for this empire: the rule book's
+ * figure, plus the share its cards add (The Feast of the Muses).
+ */
+export function projectEffectTurns(state: GameState, playerId: number): number {
+  const base = RULES.production.projects.effectTurns;
+  const percent = cardAmplifier(state, playerId, 'projectDuration');
+  return Math.max(1, Math.floor((base * (100 + percent)) / 100));
+}
+
+/**
+ * **Hangs a city project's effect on a town** for `projectEffectTurns` turns,
+ * and answers the turn it ends. `null`
  * when the row hangs no effect (the Great Work project).
  *
  * The end is an absolute turn and nothing ticks it (`TimedEffect`). The entries
@@ -5976,7 +6036,7 @@ function bankProjectBurst(
 export function stampProjectEffect(state: GameState, city: City, id: ProjectId): number | null {
   const effects = projectDef(id).effects ?? [];
   if (effects.length === 0) return null;
-  const expiresTurn = state.turn + Math.max(1, Math.floor(RULES.production.projects.effectTurns));
+  const expiresTurn = state.turn + projectEffectTurns(state, city.ownerId);
   const list = (city.timed ?? []).filter((entry) => entry.card !== id);
   for (const effect of effects) list.push({ card: id, effect, expiresTurn });
   city.timed = list;
@@ -6005,6 +6065,8 @@ function settleProductionPlan(
   city: City,
   plan: ProductionPlan,
   doubles: boolean,
+  /** True when the row behind the front pays from its own bucket (`settleSecondItem`). */
+  fromBucket = false,
 ): ProductionCompletion | null {
   // What the basket is aimed at going in. Every arm below that changes the queue
   // hands this to `reaimProduction`, which is the one seam a town's hammers may
@@ -6030,7 +6092,9 @@ function settleProductionPlan(
   // Masons' culture on a wall, Rites of Passage' faith on a sword): cards do
   // not read projects yet, and `completeProject` marks the place where a later
   // build announces the completion.
-  city.hammerBasket -= plan.cost;
+  const own = fromBucket ? (city.itemProgress?.[queueItemKey(plan.item)] ?? 0) : 0;
+  if (fromBucket) forgetItemProgress(city, plan.item);
+  else city.hammerBasket -= plan.cost;
   // Spliced at the plan's own index rather than shifted, which is `planProduction`'s
   // side of The Standing Levy: 0 in every game where nobody holds that card, so
   // this is the shift it used to be.
@@ -6047,14 +6111,20 @@ function settleProductionPlan(
   // same rule an end-of-turn one does. What is left in the basket after the cost
   // is subtracted is the overflow, so doubling it is one addition of itself.
   // Only the first completion of a settlement doubles (`doubles`).
-  if (doubles && city.hammerBasket > 0 && cardActionRule(state, city.ownerId, 'doubleOverflow')) {
+  // A second row's remainder goes to the row that takes its place, or to the
+  // basket when no row does.
+  if (fromBucket) {
+    const next = city.queue[plan.index];
+    if (next !== undefined) bankBehindFront(city, next, own - plan.cost);
+    else city.hammerBasket += own - plan.cost;
+  } else if (doubles && city.hammerBasket > 0 && cardActionRule(state, city.ownerId, 'doubleOverflow')) {
     city.hammerBasket += city.hammerBasket;
   }
   // The overflow follows the queue to whatever came up, and that row's own
   // bucket — from an earlier visit — comes with it. A Standing Levy jump splices
   // out of the middle and leaves the front alone, which this reads as the no-op
   // it is.
-  reaimProduction(city, before, false);
+  if (!fromBucket) reaimProduction(city, before, false);
 
   if (plan.kind === 'project') {
     done.project = completeProject(state, city, plan.id, plan.cost);
@@ -6119,6 +6189,43 @@ export function settleProductionQueue(
     const plan = step === 0 && first !== undefined ? first : planProduction(state, city);
     if (plan === null) break;
     const completed = settleProductionPlan(state, city, plan, done.length === 0);
+    if (completed !== null) done.push(completed);
+  }
+  return done;
+}
+
+/**
+ * **What this town puts toward the second row of its queue this turn** (The
+ * Bâtiments du Roi): a share of the production it would make if that row stood at
+ * the front. Nought without the rule, without a second row, and for the Great Work
+ * project, which never completes. The front row's own figure does not change.
+ */
+export function secondItemProduction(state: GameState, city: City): number {
+  const item = city.queue[1];
+  if (item === undefined) return 0;
+  if (item.kind === 'project' && (!isProjectId(item.id) || projectDef(item.id).greatWork === true)) return 0;
+  const share = secondRowShare(state, city);
+  if (share <= 0) return 0;
+  return (Math.max(0, foldCity(state, city, [], item).production) * share) / 100;
+}
+
+/**
+ * **Completes the second row of a capital's queue out of its own bucket** (The
+ * Bâtiments du Roi), and the row that takes its place if the remainder pays for
+ * that too. Run at the end of the turn after the front of the queue settles. The
+ * same holds apply as to the front row (`planQueueItem`), and it stops after as
+ * many steps as the queue had rows, as `settleProductionQueue` does.
+ */
+export function settleSecondItem(state: GameState, city: City): ProductionCompletion[] {
+  const done: ProductionCompletion[] = [];
+  if (secondRowShare(state, city) <= 0) return done;
+  const steps = city.queue.length;
+  for (let step = 1; step < steps; step++) {
+    const item = city.queue[1];
+    if (item === undefined) break;
+    const plan = planQueueItem(state, city, city.itemProgress?.[queueItemKey(item)] ?? 0, 1);
+    if (plan === null) break;
+    const completed = settleProductionPlan(state, city, plan, false, true);
     if (completed !== null) done.push(completed);
   }
   return done;
@@ -6518,8 +6625,10 @@ export function realiseItem(
   // 2026-10-16).
   const birth = cardBirthExperience(state, city, item.id, options.bought, options.levied);
   const startRank = higherRank(birth.rank, options.rank ?? null);
-  const startExperience = (startRank === null ? 0 : rankThreshold(startRank)) + birth.experience;
-  const ranksAtBirth = grantExperience(state, unit, startExperience);
+  // The rank and the flat amount are two steps, because Zürich doubles an
+  // amount of experience and a rank is not one.
+  const ranksAtBirth = startRank === null ? [] : raiseToRank(state, unit, startRank);
+  ranksAtBirth.push(...grantExperience(state, unit, birth.experience));
   // The ladder climbs at completion, so the next one of this *same type* —
   // anywhere in the empire — is dearer from the very next resolution. Its own
   // key in `Player.unitsBuilt`, not a shared counter (schema 31). A free grant
@@ -7698,7 +7807,11 @@ export function advanceProduction(state: GameState, report?: TurnReport): void {
   for (const city of state.cities) {
     if (isIndependentSeat(state, city.ownerId)) continue;
     // Every completion of the chain is reported, in the order it happened.
-    for (const done of settleProductionQueue(state, city)) {
+    const finished = settleProductionQueue(state, city);
+    // The second row settles after the front, so a front that finishes takes its
+    // bucket along first (The Bâtiments du Roi).
+    finished.push(...settleSecondItem(state, city));
+    for (const done of finished) {
       // A wonder is the one completion that is news to seats who had nothing to
       // do with it, so it rides out on the pipeline's report exactly as a blow
       // the wild landed does. **Contention is settled by this loop and nothing

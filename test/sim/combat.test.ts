@@ -1043,8 +1043,9 @@ describe('civilians', () => {
      * would change hands twice and nobody would notice until a camp went
      * uncleared — so this reads the sources.
      *
-     * `combat.ts` is allowed **two** `captureUnit` calls, and neither takes a
-     * civilian in a fight. One hands a fallen empire's units to the barbarians
+     * `combat.ts` is allowed **three** `captureUnit` calls, and none takes a
+     * civilian in a fight. One brings the units of an independent town that
+     * joins an empire (`annexTown`, 2026-12-27). One hands a fallen empire's units to the barbarians
      * (`scatterUnits`, 2026-12-25). The other is Wolf-Mother's Pact turning a barbarian a blow already killed, which
      * is a disposal rule for a *death* rather than a taking of ground. Since
      * Devotion batch DV8 the same clause serves The Turning of Swords, an
@@ -1061,7 +1062,8 @@ describe('civilians', () => {
       Object.entries(modules).find(([path]) => path.endsWith(`/${name}.ts`))![1];
 
     const calls = (source: string): string[] => source.match(/captureUnit\(state/g) ?? [];
-    expect(calls(text('combat'))).toHaveLength(2);
+    expect(calls(text('combat'))).toHaveLength(3);
+    expect(text('combat')).toMatch(/if \(unit\.ownerId === seat\) captureUnit\(state, unit, ownerId\)/);
     expect(text('combat')).toMatch(/captureUnit\(state, unit, wild\.id\)/);
     expect(calls(text('arrival'))).toHaveLength(1);
 

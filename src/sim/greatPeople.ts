@@ -88,11 +88,13 @@ import { improvementErrorAt, payWorkLaidRiders } from './improvements';
 import {
   type Tile,
   getTileAt,
+  offsetToAxial,
   raiseImprovement,
   tileHex,
   wrappedDistance,
 } from './map';
 import { nextFloat } from './rng';
+import { cityHoldsPost } from './routes';
 import { RULES } from './rulesData';
 import {
   type City,
@@ -109,15 +111,18 @@ import {
   unitById,
 } from './state';
 import { happinessOf } from './meters';
+import { writeEstablishedPost } from './posts';
 import { planRecruitment, renownThreshold, settleRenownWindfall } from './renown';
 import {
   cardActionRule,
   cardPurchaseRiders,
   cardAmplifier,
   cardOfferFamily,
+  cardRangedRule,
   cardWorkDiscount,
   payWindfallGrants,
   spendableGold,
+  townRangeReach,
   windfallPayout,
   windfallPayoutIsEmpty,
 } from './statecraft/evaluator';
@@ -1200,6 +1205,30 @@ export function agedActFactor(player: Player): number {
   return 1 + PEOPLE.actPerTech * player.techsResearched.length;
 }
 
+/**
+ * **The towns where this merchant's act opens a trading post** (The Levant
+ * Company, `merchantsOpenPosts`): every town within the row's range of the piece,
+ * whoever owns it, that holds no established post of this empire. In
+ * `state.cities` order. Empty for another family and for an empire without the
+ * rule. The hint reads this list too, so it counts the posts the act opens.
+ *
+ * Empire Without End lengthens the range (`townRangeReach`), as it does for every
+ * rule that asks for the towns within a range.
+ */
+export function postsOpenedByAct(state: GameState, player: Player, unit: Unit): City[] {
+  const person = personOf(unit);
+  if (person === null || greatPersonDef(person).family !== 'merchant') return [];
+  const rule = cardRangedRule(state, player.id, 'merchantsOpenPosts');
+  if (rule === null) return [];
+  const reach = rule.range + townRangeReach(state, player.id);
+  const here = offsetToAxial(unit.col, unit.row);
+  return state.cities.filter(
+    (city) =>
+      !cityHoldsPost(state, city, player.id) &&
+      wrappedDistance(state.map, here, offsetToAxial(city.col, city.row)) <= reach,
+  );
+}
+
 export function greatPersonActAt(
   state: GameState,
   player: Player,
@@ -1316,6 +1345,12 @@ export function greatPersonActAt(
     for (const city of symposium.towns) hold(city, symposium);
     if (learnt.length > 0) done.research = learnt.join(', ');
   }
+
+  // The Levant Company: the posts, after the merchant's own act. A post pays
+  // cards and can connect a town, so every town the empire owns is re-seated
+  // once (entry 40 of `refreshCityDerived`'s list).
+  const opened = postsOpenedByAct(state, player, unit).filter((city) => writeEstablishedPost(state, city, player.id));
+  if (opened.length > 0) for (const city of citiesOf(state, player.id)) refreshCityDerived(state, city);
 
   // **The riders on the moment, after the act's own boon** — The Great Poets'
   // quickened years of work and song. Last, so a card that hangs a share of

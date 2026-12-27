@@ -1514,6 +1514,23 @@
       ],
       "flavor": "The engineers measured the depth of the foundations before they dug."
     },
+    "naphtha": {
+      "name": "Naphtha",
+      "glyph": "🏺",
+      "age": 3,
+      "row": 4,
+      "cost": 650,
+      "prereqs": [
+        "ironWorking"
+      ],
+      "unlocks": {
+        "units": [
+          "naffatun"
+        ]
+      },
+      "charter": true,
+      "flavor": "Black oil from the wells of Mosul, sealed in clay with a wick."
+    },
     "instrumentMaking": {
       "name": "Instrument-Making",
       "glyph": "\ud83e\uddf0",

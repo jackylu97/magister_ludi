@@ -172,7 +172,7 @@ blow read the same plan.
 Generated — do not hand-edit anything below this line except the **Notes**
 column, which is carried through every regeneration.
 
-### Military — 43 rows
+### Military — 44 rows
 
 | Unit | Class | Str | Ranged | Range | Move | HP | Sight | Size | Cost | Escalation | Unlocked by | Upgrades to | Marks | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -219,6 +219,7 @@ column, which is carried through every regeneration.
 | Basilisk | siege | 45 | 60 | 3 | 1 | 120 | 2 | engine | 1056 | — | Aqua Regia | — | bombards |  |
 | Arquebusier | melee | 92 | — | — | 2 | 120 | 2 | heavy | 918 | — | Aqua Regia | — | needs improved Niter |  |
 | Leonardo's Knight | mounted | 84 | — | — | 3 | 130 | 2 | heavy | 918 | — | Automata | — | bought with gold only · no upkeep |  |
+| Naffatun | melee | 45 | — | — | 2 | 110 | 2 | line | 126 | — | Naphtha | Man-at-Arms | — |  |
 
 ### Naval — 13 rows
 

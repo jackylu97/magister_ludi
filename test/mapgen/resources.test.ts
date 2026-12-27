@@ -63,8 +63,8 @@ import { createGame, newGame } from '../sim/newGameHelpers';
 // --- the table --------------------------------------------------------------
 
 describe('the resource table', () => {
-  it('names forty-five resources across the three kinds', () => {
-    expect(RESOURCE_IDS).toHaveLength(45);
+  it('names forty-six resources across the three kinds', () => {
+    expect(RESOURCE_IDS).toHaveLength(46);
     // Table order is iteration order and therefore part of every seeded outcome,
     // so each kind is asserted in order rather than sorted.
     //
@@ -87,7 +87,7 @@ describe('the resource table', () => {
     expect(resourcesOfKind('strategic')).toEqual([
       'copper', 'obsidian', 'horses', 'camels', 'iron', 'niter', 'ivory',
     ]);
-    // Twenty-four luxuries: twenty on land and the four that sit in the sea,
+    // Twenty-four luxuries on the map, and porcelain: twenty on land and the four that sit in the sea,
     // which are placed and fully specified and cannot be *held* by anybody
     // until work boats exist (see `docs/luxuries.md`). Ivory left the pool for
     // the strategic table in batch R3.
@@ -95,13 +95,18 @@ describe('the resource table', () => {
       'gems', 'silk', 'wine', 'spices', 'salt', 'incense', 'jade', 'marble', 'furs', 'dyes',
       'amber', 'tea', 'coffee', 'cotton', 'sugar', 'olives', 'lapis', 'silver',
       'gold', 'honey', 'pearls', 'coral', 'whales', 'tyrian',
+      // The patron of Jingdezhen holds it. Last in the table and buried, as rich
+      // ore is, so no draw and no seed's map moves.
+      'porcelain',
     ]);
   });
 
   it('only ever names terrains, features and technologies that exist', () => {
     for (const id of RESOURCE_IDS) {
       const def = resourceDef(id);
-      expect(def.validTerrain.length).toBeGreaterThan(0);
+      // Porcelain stands on no hex, so it names no ground.
+      if (id === 'porcelain') expect(def.validTerrain).toEqual([]);
+      else expect(def.validTerrain.length).toBeGreaterThan(0);
       for (const terrain of def.validTerrain) expect(TERRAIN_IDS).toContain(terrain);
       for (const feature of def.validFeatures ?? []) expect(FEATURE_IDS).toContain(feature);
       if (def.requiresTech !== undefined) expect(TECH_IDS).toContain(def.requiresTech);
@@ -126,7 +131,10 @@ describe('the resource table', () => {
   it('pays something for every resource, and never a negative', () => {
     // All six voices since the ratified table: silk pays culture where it grows
     // and jade pays faith, so a three-voice reading would call both of them free.
+    // Porcelain stands on no hex, so it has nothing to pay one.
+    expect(Object.values(resourceYield('porcelain')).every((value) => value === 0)).toBe(true);
     for (const id of RESOURCE_IDS) {
+      if (id === 'porcelain') continue;
       const value = resourceYield(id);
       let total = 0;
       for (const key of TILE_YIELD_KEYS) {

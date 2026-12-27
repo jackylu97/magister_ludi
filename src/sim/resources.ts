@@ -128,6 +128,7 @@ import {
   RESOURCE_IDS,
   type ResourceDef,
   type ResourceId,
+  type ResourceKind,
   isBonusFood,
   resourceDef,
   resourcesOfKind,
@@ -805,7 +806,7 @@ export function luxuryGroundOf(
   const floor = Math.max(1, Math.round(config.luxuryMinCopiesPerContinent));
   const hosts = new Map<ResourceId, Uint8Array>();
   const counts = new Map<ResourceId, number>();
-  for (const id of resourcesOfKind('luxury')) {
+  for (const id of placedOfKind('luxury')) {
     const able = new Uint8Array(continents.count);
     const tally = new Int32Array(continents.count);
     for (const tile of candidates.get(id) ?? []) {
@@ -1040,6 +1041,15 @@ function isWaterResource(id: ResourceId): boolean {
 }
 
 /**
+ * The rows of a kind that the generator may place, which leaves out the buried
+ * ones (`ResourceDef.buried`). Every pool starts here, so a buried row costs no
+ * draw and every seed's map stays the same.
+ */
+function placedOfKind(kind: ResourceKind): ResourceId[] {
+  return resourcesOfKind(kind).filter((id) => resourceDef(id).buried !== true);
+}
+
+/**
  * The same draw against an explicit weight per entry. One draw from `rng`.
  *
  * The luxury deal weighs a kind by more than its `frequency` (see
@@ -1061,7 +1071,7 @@ function drawWeighted(
 }
 
 function landPool(kind: 'bonus' | 'luxury' | 'strategic', config: ResourceConfig): ResourceId[] {
-  return resourcesOfKind(kind).filter(id =>
+  return placedOfKind(kind).filter(id =>
     !config.separateCoast || kind === 'strategic' || !isWaterResource(id),
   );
 }
@@ -1083,8 +1093,8 @@ function placeSeaResources(
     if (!region) continue;
     (isShoreTile(map, tile) ? region.shore : region.outer).push(tile);
   }
-  const luxuries = resourcesOfKind('luxury').filter(isWaterResource);
-  const bonuses = resourcesOfKind('bonus').filter(isWaterResource);
+  const luxuries = placedOfKind('luxury').filter(isWaterResource);
+  const bonuses = placedOfKind('bonus').filter(isWaterResource);
   const luxuryRng = makeRng(hashSeed('webciv:sea:luxury:' + map.seed));
   // A coast has its own local specialty, independent of the inland trade goods.
   const hands = dealContinentLuxuries(
@@ -1256,7 +1266,7 @@ export function placeResources(
   // seams that feed the settle-on-the-seam rule, silver and gold's per-copy
   // signatures, and eventually a trade good worth carrying.
   const byContinent = new Map<ResourceId, Tile[][]>();
-  for (const id of resourcesOfKind('luxury')) {
+  for (const id of placedOfKind('luxury')) {
     const list = candidates.get(id);
     if (!list) continue;
     const split: Tile[][] = Array.from({ length: continents.count }, () => []);

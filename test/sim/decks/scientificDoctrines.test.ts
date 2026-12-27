@@ -109,6 +109,7 @@ import {
   BUILDING_UNLOCK_TECH,
   CHARTER_TECH_IDS,
   TECH_IDS,
+  UNIT_UNLOCK_TECH,
   type TechId,
   techDef,
 } from '../../../src/sim/techData';
@@ -139,6 +140,7 @@ const ROWS: readonly (readonly [string, number])[] = [
   ['theCourtOfRudolf', 4],
   ['theTraceItalienne', 4],
   ['thePlatonicAcademy', 3],
+  ['theStatuteOfMonopolies', 3],
   ['theTwoCapitals', 4],
 ];
 
@@ -587,10 +589,10 @@ describe('The Volley Fire', () => {
     expect(applyCombat(state, siege.id, { col: 8, row: 5 }).ok).toBe(false);
   });
 
-  it('subtracts four points only when an archer defends against a melee attack', () => {
-    for (const [type, attacker, expected] of [
-      ['archer', 'warrior', -4], ['crossbowman', 'knight', -4],
-      ['archer', 'crossbowman', 0], ['spearman', 'warrior', 0],
+  it('doubles the damage an archer takes when it defends, and changes no strength', () => {
+    for (const [type, attacker, percent] of [
+      ['archer', 'warrior', 100], ['crossbowman', 'knight', 100],
+      ['archer', 'crossbowman', 100], ['spearman', 'warrior', undefined],
     ] as const) {
       const state = bareState();
       const defender = createUnit(state, 0, type, 7, 5);
@@ -598,11 +600,11 @@ describe('The Volley Fire', () => {
       hold(state, 'theVolleyFire');
       const view = previewCombat(state, enemy.id, defender);
       if (!view.ok) throw new Error(view.error);
-      const line = view.defenderLines.find(entry => entry.source.includes('The Volley Fire'));
-      expect(line?.amount ?? 0, type + ' vs ' + attacker).toBe(expected);
+      expect(view.damageTakenLines?.[0]?.percent, type + ' vs ' + attacker).toBe(percent);
+      expect(view.defenderLines.some(entry => entry.source.includes('The Volley Fire'))).toBe(false);
       const counter = previewCombat(state, defender.id, enemy);
       if (!counter.ok) throw new Error(counter.error);
-      expect(counter.attackerLines.some(entry => entry.source.includes('The Volley Fire'))).toBe(false);
+      expect(counter.damageTakenLines).toBeUndefined();
     }
   });
 });
@@ -855,77 +857,81 @@ describe('The Peripatetic School (batch DT6), its old row lent', () => {
   });
 });
 
-describe('The Directorate of Arms (batch DT6)', () => {
-  /** Two seats that have met, with equal technologies, and a piece of each beside the other. */
+describe('The Directorate of Arms (the Tier III build)', () => {
+  const UNIT = 'swordsman';
+
+  /** Two seats that have met, with equal technologies, and a unit of each beside the other. */
   function board(): { state: GameState; mine: Unit; theirs: Unit } {
     const state = bareState();
     seat(state).metSeats = [1];
     seat(state, 1).metSeats = [0];
-    const mine = createUnit(state, 0, 'warrior', 4, 4);
+    const mine = createUnit(state, 0, UNIT, 4, 4);
     const theirs = createUnit(state, 1, 'warrior', 5, 4);
     bumpRevision(state);
     return { state, mine, theirs };
   }
 
-  /** A technology seat 0 does not know, which seat 1 can learn to move ahead. */
-  function aheadBy(state: GameState, playerId: number): void {
-    const player = seat(state, playerId);
-    const next = TECH_IDS.find((id) => !player.techsResearched.includes(id))!;
-    player.techsResearched.push(next);
+  /** Seat 1 forgets the technology that unlocks the unit under test. */
+  const GATE = UNIT_UNLOCK_TECH.get(UNIT)!;
+  function forget(state: GameState): void {
+    const rival = seat(state, 1);
+    rival.techsResearched = rival.techsResearched.filter((id) => id !== GATE);
     bumpRevision(state);
   }
 
   const NAME = 'The Directorate of Arms';
 
-  it('holds on a tie, attacking and defending', () => {
+  it('pays a unit no met empire can build, attacking and defending', () => {
     const { state, mine, theirs } = board();
-    expect(seat(state).techsResearched.length).toBe(seat(state, 1).techsResearched.length);
     hold(state, 'theDirectorateOfArms');
-    expect(line(state, mine, 5, 4, NAME)).toBe(3);
-    expect(line(state, theirs, 4, 4, NAME, 'defender')).toBe(3);
+    forget(state);
+    expect(line(state, mine, 5, 4, NAME)).toBe(5);
+    expect(line(state, theirs, 4, 4, NAME, 'defender')).toBe(5);
   });
 
-  it('holds while the seat leads', () => {
-    const { state, mine } = board();
-    aheadBy(state, 0);
-    hold(state, 'theDirectorateOfArms');
-    expect(line(state, mine, 5, 4, NAME)).toBe(3);
-  });
-
-  it('ends the turn a met rival moves ahead', () => {
+  it('ends the turn a met rival learns the technology', () => {
     const { state, mine } = board();
     hold(state, 'theDirectorateOfArms');
-    expect(line(state, mine, 5, 4, NAME)).toBe(3);
-    aheadBy(state, 1);
+    forget(state);
+    expect(line(state, mine, 5, 4, NAME)).toBe(5);
+    seat(state, 1).techsResearched.push(GATE);
+    bumpRevision(state);
     expect(line(state, mine, 5, 4, NAME)).toBe(0);
   });
 
-  it('does not count a rival the seat has not met, however far ahead', () => {
+  it('pays nothing while the seat has met nobody, or for a unit no technology unlocks', () => {
     const { state, mine } = board();
-    seat(state).metSeats = [];
-    aheadBy(state, 1);
     hold(state, 'theDirectorateOfArms');
-    expect(line(state, mine, 5, 4, NAME)).toBe(3);
-    seat(state).metSeats = [1];
+    forget(state);
+    expect(UNIT_UNLOCK_TECH.get('numidianCavalry')).toBeUndefined();
+    mine.type = 'numidianCavalry';
+    bumpRevision(state);
+    expect(line(state, mine, 5, 4, NAME)).toBe(0);
+    mine.type = UNIT;
+    seat(state).metSeats = [];
     bumpRevision(state);
     expect(line(state, mine, 5, 4, NAME)).toBe(0);
   });
 
   it('does not count an eliminated rival', () => {
-    const { state } = board();
-    aheadBy(state, 1);
+    const { state, mine } = board();
+    hold(state, 'theDirectorateOfArms');
+    const extra = TECH_IDS.find((id) => !seat(state, 1).techsResearched.includes(id))!;
+    seat(state, 1).techsResearched.push(extra);
+    bumpRevision(state);
     expect(noMetEmpireAhead(state, 0)).toBe(false);
+    expect(line(state, mine, 5, 4, NAME)).toBe(0);
     seat(state, 1).eliminated = true;
     bumpRevision(state);
     expect(noMetEmpireAhead(state, 0)).toBe(true);
   });
 
-  it('gives the bots the strength only while the condition holds', () => {
+  it('gives the bots the strength for the share of the army that is ahead', () => {
     const { state } = board();
     const row = doctrineDef('theDirectorateOfArms').effects;
-    expect(scoreEffects(row, valueContext(state, seat(state)))).toBeGreaterThan(0);
-    aheadBy(state, 1);
     expect(scoreEffects(row, valueContext(state, seat(state)))).toBe(0);
+    forget(state);
+    expect(scoreEffects(row, valueContext(state, seat(state)))).toBeGreaterThan(0);
   });
 });
 

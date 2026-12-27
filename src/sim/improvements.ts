@@ -1790,13 +1790,24 @@ export function pillageableImprovement(tile: Tile): ImprovementId | undefined {
  * game rather than a case with no rule.
  */
 export function pillageError(state: GameState, unitId: number): string | null {
+  return pillageRefusal(state, unitId, false);
+}
+
+/**
+ * The clauses of `pillageError`. `onTheMarch` leaves out the clause about
+ * movement and nothing else: The Akinji pillage as they move, so a unit that
+ * spends its last movement on the step still pillages the hex.
+ */
+function pillageRefusal(state: GameState, unitId: number, onTheMarch: boolean): string | null {
   const unit = unitById(state, unitId);
   if (!unit) return `No unit with id ${String(unitId)}`;
   if (unit.hp <= 0) return `Unit ${unit.id} is not alive`;
 
   const def = unitDef(unit.type);
   if (def.category !== 'military') return `A ${def.name} cannot pillage`;
-  if (unit.movesLeft <= 0) return `This ${unitDef(unit.type).name.toLowerCase()} has no movement left`;
+  if (!onTheMarch && unit.movesLeft <= 0) {
+    return `This ${unitDef(unit.type).name.toLowerCase()} has no movement left`;
+  }
 
   const tile = getTileAt(state.map, unit.col, unit.row);
   if (!tile) return `Unit ${unit.id} is not on the map`;
@@ -1884,6 +1895,8 @@ export interface PillageReport {
    * pillage with its own salvage (Dominion batch D3). Absent when none.
    */
   spread?: { col: number; row: number; improvement: ImprovementId; gold: number }[];
+  /** True when the unit pillaged the hex as it entered it (The Akinji), with no order. */
+  onTheMarch?: true;
 }
 
 /**
@@ -1931,7 +1944,7 @@ export interface PillageReport {
  * raider is not the wild's, so a barbarian raid moves no empire's record or
  * tally whatever cards are in play.
  */
-export function pillageAt(state: GameState, unit: Unit, tile: Tile): PillageReport {
+export function pillageAt(state: GameState, unit: Unit, tile: Tile, onTheMarch = false): PillageReport {
   const report: PillageReport = {
     ownerId: unit.ownerId,
     fromOwnerId: tileOwnerPlayerId(state, tile.col, tile.row),
@@ -1975,7 +1988,8 @@ export function pillageAt(state: GameState, unit: Unit, tile: Tile): PillageRepo
   // The **raider's own row** travels with the question since Riders of the
   // Steppe (`CardRuleEffect.class`): Tyranny names no silhouette and excuses
   // everybody exactly as it did, and the horse Order excuses the horse alone.
-  if (!cardBehaviorRule(state, unit.ownerId, 'freePillage', unit.type)) {
+  // A pillage on the march is free under The Akinji's own words.
+  if (!onTheMarch && !cardBehaviorRule(state, unit.ownerId, 'freePillage', unit.type)) {
     unit.movesLeft = Math.max(0, unit.movesLeft - 1);
   }
   const player = playerById(state, unit.ownerId);
@@ -2076,6 +2090,26 @@ export function pillageAt(state: GameState, unit: Unit, tile: Tile): PillageRepo
     report.heal = unit.hp - before;
   }
   return report;
+}
+
+/**
+ * **A unit pillages the enemy hex it has just entered** (the `marchPillages`
+ * rule, The Akinji). Returns the report, or `null` when nothing was pillaged.
+ *
+ * Asked after each hex a unit enters: each step of a march (`advanceAlongPath`),
+ * and the hex a melee winner advances onto (`applyCombat`). The rules are the
+ * order's own (`pillageError`), without the movement: only a military unit, and
+ * only a hex with something to pillage. The hex must belong to an empire at war
+ * with the unit's owner, because the card says "enemy hex". Land that nobody
+ * owns is left alone, though an order may pillage it.
+ *
+ * The rewards and the heal are the ordinary ones, paid by `pillageAt`.
+ */
+export function pillageOnTheMarch(state: GameState, unit: Unit, tile: Tile): PillageReport | null {
+  if (!cardBehaviorRule(state, unit.ownerId, 'marchPillages', unit.type)) return null;
+  if (tileOwnerPlayerId(state, tile.col, tile.row) === null) return null;
+  if (pillageRefusal(state, unit.id, true) !== null) return null;
+  return { ...pillageAt(state, unit, tile, true), onTheMarch: true };
 }
 
 /**

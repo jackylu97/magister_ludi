@@ -370,4 +370,5 @@ stays whole. See `docs/trade.md`.
 | `cataphract` | Cataphract | heavy | 7 | 181 |
 | `basilisk` | Basilisk | engine | 13 | 1056 |
 | `arquebusier` | Arquebusier | heavy | 13 | 918 |
+| `naffatun` | Naffatun | line | 7 | 126 |
 | `leonardosKnight` | Leonardo's Knight | heavy | 13 | 918 |

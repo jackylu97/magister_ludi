@@ -15,12 +15,15 @@ import { payOccasionRiders } from './cities';
 import { postTermTurns } from './routes';
 import { bumpEconomy } from './slate';
 import { type City, type GameState, playerById } from './state';
+import { cardRangedRule } from './statecraft/evaluator';
+import { recomputeVisibility } from './visibility';
 
 /**
  * **The third writer of `City.posts`**: puts down this empire's post in this
- * town, established at once. Two rewards call it: The World's Fair (Commerce
- * batch T4, the triage's reading 11) through `commissions.ts`, and The Road Home
- * (the user's ruling of 2026-12-26) through `foundCityAt`. Returns whether a post
+ * town, established at once. Three rewards call it: The World's Fair (Commerce
+ * batch T4, the triage's reading 11) through `commissions.ts`, The Road Home
+ * (the user's ruling of 2026-12-26) through `foundCityAt`, and The Levant
+ * Company through `greatPersonActAt`. Returns whether a post
  * was written. The three writers are `openPost` and `closePost` (`trade.ts`), and
  * this function.
  *
@@ -54,6 +57,8 @@ export function writeEstablishedPost(state: GameState, city: City, playerId: num
   else posts.push({ by: playerId, since });
   city.posts = posts;
   bumpEconomy(state);
+  // The Merchant Newsletters sees from the post at once.
+  if (cardRangedRule(state, playerId, 'postsSee') !== null) recomputeVisibility(state, playerId);
   payPostEstablished(state, city, playerId);
   return true;
 }
@@ -77,8 +82,11 @@ export function writeEstablishedPost(state: GameState, city: City, playerId: num
  * a rider pays by the size of the town the post stands in. Food and
  * production land in this empire's town nearest to the post
  * (`payOccasionRiders`). A barbarian holds no post and is paid nothing.
+ *
+ * `byRoute` is true when a trade route made the post. Only the sweep passes it,
+ * because a post this file writes comes from a reward.
  */
-export function payPostEstablished(state: GameState, city: City, playerId: number): boolean {
+export function payPostEstablished(state: GameState, city: City, playerId: number, byRoute = false): boolean {
   const player = playerById(state, playerId);
   if (player === undefined || player.eliminated === true) return false;
   return payOccasionRiders(
@@ -86,6 +94,6 @@ export function payPostEstablished(state: GameState, city: City, playerId: numbe
     player,
     'postEstablished',
     { col: city.col, row: city.row },
-    { townId: city.id, population: city.population },
+    { townId: city.id, population: city.population, ...(byRoute ? { byRoute: true as const } : {}) },
   );
 }

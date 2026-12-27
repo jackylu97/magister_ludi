@@ -72,7 +72,7 @@ A new shape is a rule that the card code cannot express today. The other new and
 
 ### A town that joins you through a quest
 
-The user, 2026-12-25: *"i think if it were to be a mechanic, it should happen early, as a new town in the late game is not very impactful."* So it is now a Tier I Doctrine, The Attalid Bequest: "When you complete a quest for an independent town you are the patron of, the town joins your empire." The user agreed to it on 2026-12-27.
+The user, 2026-12-25: *"i think if it were to be a mechanic, it should happen early, as a new town in the late game is not very impactful."* So it is now a Tier I Doctrine, The Attalid Bequest: "When you complete a quest for an independent town you are the patron of, the town and its units join your empire." The user agreed to it on 2026-12-27.
 
 The older questions are closed. The common faith and the first Scientific placeholders were built with Tiers 0 to II. The placeholders of Tiers III and IV are still marked. The build will take the cards that fit today's rules first.
 
@@ -459,7 +459,7 @@ The four builds:
 | The Charter Library | IV common | Civic | Your capital gains +10 science and +6 culture for each charter technology you know. | charters | existing |
 | The Endowed Chairs | IV common | Civic | Each empire building gives its town +12 science and +4 happiness. | buildings and wonders | existing |
 | The Polytechnic <!-- was: Military buildings give +8 science and +6 production. --> | IV common | Military | Military buildings give +4 science and +3 production. | the arsenal | existing |
-| The Wall Guns | III uncommon | Military | At the end of each turn, each of your towns with walls shoots one enemy unit within two hexes. | the arsenal. A defensive card for your message, 2026-12-26. Towns cannot shoot today | NEW SHAPE: a town that shoots |
+| The Wall Guns | III uncommon | Military | At the end of each turn, each of your towns with walls shoots a random enemy unit within two hexes. | the arsenal. A defensive card for your message, 2026-12-26. Towns cannot shoot today | NEW SHAPE: a town that shoots |
 | The Balloon Corps | IV common | Military | Your units gain +2 sight and +1 movement. | the arsenal. A utility card with your text, 2026-12-27 | existing |
 | The Powder Mills <!-- was: Military and defensive buildings give +4 science and +2 production. --> | III common | Military | Military and defensive buildings give +3 science and +2 production. | the arsenal | existing |
 | The Great Laboratory | IV common | Economic | Academies gain +10 production and +6 food. | scholars and academies | existing |
@@ -1429,7 +1429,7 @@ Francis Bacon described such a house in 1627.
 
 | Doctrine | Tier | Verdict | Today | Proposed | Builds | Why | Rule |
 |---|---|---|---|---|---|---|---|
-| The Attalid Bequest | I | New |  | When you complete a quest for an independent town you are the patron of, the town joins your empire. | the court | The user, 2026-12-25: a new town in the late game has little effect, so this belongs early. You lose the town's patron bonus and your envoys there, and you pay its authority. The last king of Pergamon left the kingdom to Rome in a will. | new |
+| The Attalid Bequest | I | New |  | When you complete a quest for an independent town you are the patron of, the town and its units join your empire. | the court | The user, 2026-12-25: a new town in the late game has little effect, so this belongs early. You lose the town's patron bonus and your envoys there, and you pay its authority. The last king of Pergamon left the kingdom to Rome in a will. | new |
 | The Council of Ten | III | Keep | You have two more Wildcard chairs. | The same text. | the council | One of the few plain, strong ones. | existing |
 | Scutage | III | Keep | Orders you hold but have not seated pay half their yields. You have one fewer Wildcard chair. | The same text. | the council |  | existing |
 | The Joyous Entries | III | New |  | Your towns that work a great-person work always celebrate a Festival. | great artists | Today an artist either acts, for a Festival, or lays a work. This joins the two halves of the build. The towns gain the effect only, not the culture paid at the end of a Festival. | new |

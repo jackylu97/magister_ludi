@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { inPlayMarkDataUri } from '../../src/art/inPlayMarks';
-import { ALL_BELIEF_IDS } from '../../src/sim/religionData';
+import { ALL_BELIEF_IDS, SMALL_SET_BELIEF_IDS, beliefDef } from '../../src/sim/religionData';
 import { BELIEF_PICTURES, BELIEF_PICTURES_PATH, beliefPictureUrl } from '../../src/ui/beliefPictures';
 import { beliefPicture, beliefWindowNode } from '../../src/ui/beliefPictures';
 import { type FakeNode, byClass, installFakeDocument } from './faithTabHelpers';
@@ -31,6 +31,15 @@ describe('the belief pictures', () => {
   it('loads them from the folder under public', () => {
     expect(BELIEF_PICTURES_PATH).toBe('/art/splash/beliefs/');
     expect(beliefPictureUrl('nobodyAtAll')).toBeNull();
+  });
+
+  it('shows the picture of the replaced belief for the small set, except where the subject is new', () => {
+    expect(SMALL_SET_BELIEF_IDS.length).toBeGreaterThan(0);
+    for (const id of SMALL_SET_BELIEF_IDS) {
+      const expected = id === 'smallSpiritsOfTheWood' ? null : beliefPictureUrl(beliefDef(id).replaces!);
+      expect(beliefPictureUrl(id), id).toBe(expected);
+      if (id !== 'smallSpiritsOfTheWood') expect(expected, id).not.toBeNull();
+    }
   });
 
   it('answers a vignette where one exists and the drawn mark elsewhere', () => {

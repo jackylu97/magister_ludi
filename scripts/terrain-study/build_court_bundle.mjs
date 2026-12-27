@@ -22,7 +22,7 @@ const loader = new GLTFLoader();
 // The studio views, in degrees. The GLB local forward direction differs from the old pieces.
 const views = {
   infantry: {
-    warrior: -13, swordsman: -23, legionary: -17, longswordsman: -10, fireLance: -11, arquebusier: 7,
+    warrior: -13, swordsman: -23, legionary: -17, naffatun: -12, longswordsman: -10, fireLance: -11, arquebusier: 7,
     conscript: 25, hypaspist: -16, eagleWarrior: -21, condottiere: -9, janissary: -14, companyGuard: -14,
   },
   foot: {

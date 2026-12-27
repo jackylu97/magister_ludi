@@ -430,6 +430,8 @@ const MOVED_READERS: Record<string, string> = {
   'combat.ts › captureCity': 'the hit points of a captured town',
   'combat.ts › capturedCityHealth': 'the shared wall health after a projected or real capture',
   'combat.ts › healCities': 'the hit points a town heals to',
+  'combat.ts › runWallGuns': 'the walls a town shoots from (The Wall Guns)',
+  'combat.ts › wallShotDefence': 'the hit points of the town that shoots',
   'commands.ts › applySetCityProduction': 'the queue floor',
   'guilds.ts › explainGuildInflow': 'the renown that fills the guild bar',
   'guilds.ts › runGuilds': 'the family the next guildsman joins',

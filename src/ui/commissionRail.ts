@@ -54,7 +54,7 @@
 
 import type { Game } from '../sim/game';
 import type { GameState } from '../sim/state';
-import { describeCard } from '../sim/statecraft';
+import { commissionTimesMet, describeCard } from '../sim/statecraft';
 import { type OrderId, orderDef } from '../sim/statecraftData';
 import { openCommissions } from '../sim/commissions';
 import { commissionCounters } from './commissionGoal';
@@ -127,6 +127,9 @@ export function moreWords(more: number): string {
 /** The chip's second line once its goal is met. */
 export const FULFILLED_WORDS = 'Fulfilled · reward paid';
 
+/** Under a commission that came back, because its own words still print the first goal. */
+export const AGAIN_WORDS = 'You have fulfilled this one before. The number in its goal has doubled, as the count below shows.';
+
 /** One chip's worth of reading: plain data, so the fingerprint is a string compare. */
 interface CommissionChip {
   card: OrderId;
@@ -137,6 +140,8 @@ interface CommissionChip {
   suits: readonly SuitId[];
   counters: GoalCounter[];
   fulfilled: boolean;
+  /** It was fulfilled before and came back with a larger goal (The Prorogation). */
+  again: boolean;
 }
 
 /**
@@ -167,6 +172,7 @@ function chipFor(state: GameState, playerId: number, card: OrderId, fulfilled: b
     suits: face.suits,
     counters: commissionCounters(state, playerId, card),
     fulfilled,
+    again: !fulfilled && commissionTimesMet(state.players[playerId]!.statecraft, card) > 0,
   };
 }
 
@@ -261,7 +267,10 @@ export function createCommissionRail(options: CommissionRailOptions): Commission
       pop.append(line);
     }
     if (chip.fulfilled) pop.append(element('p', 'goal-note', FULFILLED_WORDS));
-    else pop.append(goalCounterNode(chip.counters));
+    else {
+      if (chip.again) pop.append(element('p', 'goal-note', AGAIN_WORDS));
+      pop.append(goalCounterNode(chip.counters));
+    }
 
     // A touch has no hover: the first tap shows the goal, the second opens
     // the sheet. A mouse or a key goes straight to the sheet.

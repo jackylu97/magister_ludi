@@ -92,7 +92,7 @@ function openingOf(entry: CompendiumEntry): string {
 
 describe('a charter technology’s page', () => {
   it('exists for each charter technology, after the tree, under one heading', () => {
-    expect(CHARTER_TECH_IDS).toHaveLength(22);
+    expect(CHARTER_TECH_IDS).toHaveLength(23);
     for (const tech of CHARTER_TECH_IDS) {
       const def = techDef(tech);
       const entry = entryOf(compendiumId('tech', tech));

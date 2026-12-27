@@ -281,7 +281,7 @@ describe('declaring a war', () => {
       .join(' | ');
   }
 
-  it('does not declare on a seat Canossa protects, and prints the gate’s own sentence', () => {
+  it('still declares on a seat whose capital follows its faith while it holds Canossa', () => {
     // The board on which the test below declares.
     const state = withForce('warmonger');
     expect(abroad(state, 0)?.command.type).toBe('declareWar');
@@ -303,11 +303,10 @@ describe('declaring a war', () => {
     seat(state, 0).statecraft.doctrines.push('canossa' as never);
     bumpRevision(state);
 
-    const decision = abroad(state, 0);
-    expect(decision === null || decision.command.type !== 'declareWar').toBe(true);
-    const sentence = declareWarError(state, 0, 1)!;
-    expect(sentence).toContain('Canossa');
-    expect(declareTable(state, 0)).toContain(sentence);
+    // The Doctrine bars the empire that follows, and its holder may still declare.
+    expect(declareWarError(state, 1, 0)).toContain('Canossa');
+    expect(declareWarError(state, 0, 1)).toBeNull();
+    expect(abroad(state, 0)?.command.type).toBe('declareWar');
   });
 
   it('does not declare on a seat holding Canossa when its own capital follows that seat’s faith', () => {
@@ -332,7 +331,10 @@ describe('declaring a war', () => {
 
     const decision = abroad(state, 0);
     expect(decision === null || decision.command.type !== 'declareWar').toBe(true);
-    expect(declareTable(state, 0)).toContain('your capital follows their religion');
+    const sentence = declareWarError(state, 0, 1)!;
+    expect(sentence).toContain('Canossa');
+    expect(declareTable(state, 0)).toContain(sentence);
+    expect(sentence).toContain('your capital follows their religion');
   });
 
   it('declares on the seat it out-arms, and prints the ratio, the bar, the town, the force and the road', () => {

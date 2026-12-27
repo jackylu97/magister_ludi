@@ -199,6 +199,8 @@ describe('the Doctrine data model', () => {
       'theCursusHonorum',
       'theMagistriMilitum',
       'theAkritai',
+      'theAkinji',
+      'theProrogation',
     ];
     expect(DECK_FILE_DOCTRINES.dominion).toEqual(dominion);
     expect(fromDecks).toEqual(expect.arrayContaining(dominion));
@@ -259,10 +261,10 @@ describe('the Doctrine data model', () => {
     ]);
   });
 
-  it('sits Dominion’s live rows at the tiers the deck rework left them (5, 5, 3, 3)', () => {
+  it('sits Dominion’s live rows at the tiers the deck rework and the Tier III build left them (5, 5, 5, 3)', () => {
     expect(TIER_ONE).toEqual([STEPPE, MARIAN, SHARE, 'theLegionWorkshops', 'theCursusHonorum']);
     expect(TIER_TWO).toEqual([CONSULAR, SHANG, PLUNDER, 'theMagistriMilitum', 'theAkritai']);
-    expect(TIER_THREE).toEqual([MONARCHY, STRATEGOI, COMBINED]);
+    expect(TIER_THREE).toEqual([MONARCHY, STRATEGOI, COMBINED, 'theAkinji', 'theProrogation']);
     expect(TIER_FOUR).toEqual([LANDSTURM, FORTRESS, SCOURGE]);
   });
 
@@ -751,6 +753,9 @@ describe('the bot answers a Doctrine offer', () => {
     const taizong = playerById(g.state, 0)!;
     bankGovernment(taizong, 1);
     dispatch(g, { type: 'adoptGovernment', playerId: 0, choiceIndex: 0 });
+    // A fixed offer: the draw moves whenever a deck gains a Doctrine, and the bot
+    // prices many Tier I Doctrines at nothing on this empty board.
+    taizong.statecraft.pendingDoctrine!.options = ['theLegionWorkshops', SHARE, 'theCursusHonorum'];
     const decision = nextBotDecision(g.state, 0)!;
     // The bot takes whichever it prices highest. The summary names the one it took.
     expect(decision.command.type).toBe('chooseDoctrine');

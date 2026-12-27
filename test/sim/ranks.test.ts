@@ -603,6 +603,7 @@ describe('the register', () => {
     ]);
     expect(sitesOf(/(?<!function )\braiseToRank\(/)).toEqual([
       'cities.ts#foundCityAt',
+      'cities.ts#realiseItem',
       'evaluator.ts#rallyAround',
     ]);
   });

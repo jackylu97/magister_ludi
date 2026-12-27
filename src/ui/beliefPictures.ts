@@ -19,6 +19,7 @@
  */
 
 import { type InPlayMarkId, inPlayMarkDataUri } from '../art/inPlayMarks';
+import { SMALL_SET_BELIEF_IDS, beliefDef } from '../sim/religionData';
 import { element } from './dom';
 
 /** Row ids of the beliefs with a vignette. The file is `<id>.jpg`. */
@@ -76,9 +77,24 @@ export const BELIEF_PICTURES_PATH = '/art/splash/beliefs/';
 
 const PAINTED = new Set(BELIEF_PICTURES);
 
+/** A small-set belief whose subject is new, so the picture of the row it replaces does not fit it. */
+const NEW_SUBJECTS: ReadonlySet<string> = new Set(['smallSpiritsOfTheWood']);
+
+/**
+ * The small-set beliefs that show the picture of the row they replace. They are
+ * the same subject under a new id (`data/smallSetBeliefs.json`).
+ */
+const SAME_SUBJECT: ReadonlyMap<string, string> = new Map(
+  SMALL_SET_BELIEF_IDS.flatMap((id) => {
+    const live = beliefDef(id).replaces;
+    return live === undefined || NEW_SUBJECTS.has(id) ? [] : [[id, live] as const];
+  }),
+);
+
 /** The address of a belief's vignette, or `null` when there is none. */
 export function beliefPictureUrl(id: string): string | null {
-  return PAINTED.has(id) ? `${BELIEF_PICTURES_PATH}${id}.jpg` : null;
+  const name = PAINTED.has(id) ? id : SAME_SUBJECT.get(id);
+  return name !== undefined && PAINTED.has(name) ? `${BELIEF_PICTURES_PATH}${name}.jpg` : null;
 }
 
 /** What fills a tablet's round window: a vignette, or the belief's drawn mark. */

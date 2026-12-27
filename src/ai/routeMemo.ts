@@ -432,7 +432,8 @@ function searcherOf(memo: RouteMemo, state: GameState, unit: Unit): { key: strin
         key:
           `${unit.id}|${unit.ownerId}|${unit.type}|${unit.col},${unit.row}|${mover.embarks ? 1 : 0}${mover.ocean ? 1 : 0}` +
           `${mover.full}|${mover.roadStep ?? ''}|${mover.freeLanding ? 1 : 0}${mover.ignoresZoc ? 1 : 0}` +
-          `${mover.ignoresWoods ? 1 : 0}${mover.closed === undefined ? 0 : 1}`,
+          `${mover.ignoresWoods ? 1 : 0}${mover.closed === undefined ? 0 : 1}` +
+          `${mover.slowGround?.print ?? ''}|${mover.burnsRoads?.print ?? ''}`,
         mover,
       };
   memo.searchers.set(unit.id, { unit, found });

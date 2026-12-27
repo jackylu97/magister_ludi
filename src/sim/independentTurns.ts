@@ -10,6 +10,9 @@
 
 import { BUILDING_IDS, type BuildingId, buildingDef, isWonder } from './buildingData';
 import { bestOfClassFor, controlledResources, payOccasionRiders, realiseItem, spawnTileFor } from './cities';
+// Function-level edges, like the others in this file: a town that joins an empire
+// changes hands through the one verb for it.
+import { annexTown } from './combat';
 import { hasMetSeat } from './diplomacy';
 import { greatPersonPool } from './greatPeople';
 import { INDEPENDENT_RULES, independentAge } from './independentData';
@@ -20,7 +23,7 @@ import { type ResourceId, resourceDef } from './resourceData';
 import { nextInt } from './rng';
 import { routeIsLive } from './routes';
 import { bumpEconomy } from './slate';
-import { cardPatronLevy } from './statecraft/evaluator';
+import { cardBehaviorRule, cardPatronLevy } from './statecraft/evaluator';
 import {
   type City,
   type GameState,
@@ -42,10 +45,22 @@ import { atWar, closeWar } from './wars';
 
 // --- the end of a turn ------------------------------------------------------
 
-export function runIndependents(state: GameState): void {
+/** What an independent town did for a player at the end of a turn, for the turn's messages. */
+export interface IndependentNews {
+  playerId: number;
+  cityId: number;
+  /** `joined`: The Attalid Bequest. `envoy`: The Bureau of Tributaries. */
+  kind: 'joined' | 'envoy';
+}
+
+export function runIndependents(state: GameState, news: IndependentNews[] = []): void {
   if (!state.independents?.length) return;
   const players = realPlayers(state).filter((player) => !player.eliminated);
   const age = averageAge(players);
+  // The towns that join an empire this turn (The Attalid Bequest). They change
+  // hands after the walk, because a change of hands takes the town off the list
+  // this loop walks.
+  const joining: { town: IndependentTown; city: City; playerId: number }[] = [];
   for (const town of state.independents) {
     const city = cityById(state, town.cityId);
     if (!city) continue;
@@ -60,11 +75,57 @@ export function runIndependents(state: GameState): void {
         delete court.attackedTurn;
         placeGarrison(state, town.seat, city, town.age);
       }
-      runQuest(state, town, city, player, court);
+      if (!runQuest(state, town, city, player, court)) continue;
+      if (cardBehaviorRule(state, player.id, 'questsPayAnotherTown')) {
+        const paid = payAnotherTown(state, town, player, joining.map((entry) => entry.town));
+        if (paid !== null) news.push({ playerId: player.id, cityId: paid.cityId, kind: 'envoy' });
+      }
+      if (!cardBehaviorRule(state, player.id, 'questsJoinPatronTown')) continue;
+      // The quest's own envoy counts before the patron is asked for.
+      settlePatron(state, town);
+      if (town.patron !== player.id) continue;
+      joining.push({ town, city, playerId: player.id });
+      break;
     }
+    if (joining.some((entry) => entry.town === town)) continue;
     settlePatron(state, town);
     sendClientLevy(state, town);
   }
+  for (const { city, playerId } of joining) {
+    annexTown(state, city, playerId);
+    news.push({ playerId, cityId: city.id, kind: 'joined' });
+  }
+}
+
+/**
+ * **A finished quest also wins an envoy in another town** (The Bureau of
+ * Tributaries). The town is picked evenly from `state.rng` among the other
+ * independent towns this player has met and is not at war with, in the order
+ * they were placed. Nothing is drawn when no town qualifies. The envoy lasts as
+ * an envoy from a quest does, and the town's patron is named again at once,
+ * because the walk may already have passed that town. Returns the town, or `null`.
+ */
+function payAnotherTown(
+  state: GameState,
+  from: IndependentTown,
+  player: Player,
+  leaving: readonly IndependentTown[],
+): IndependentTown | null {
+  const others = (state.independents ?? []).filter(
+    (town) =>
+      town !== from &&
+      !leaving.includes(town) &&
+      cityById(state, town.cityId) !== undefined &&
+      hasMetSeat(state, player.id, town.seat) &&
+      !atWar(state, player.id, town.seat),
+  );
+  if (others.length === 0) return null;
+  const town = others[nextInt(state.rng, 0, others.length)]!;
+  const court = courtOf(town, player.id) ?? openCourt(town, player.id);
+  court.quests += 1;
+  bumpEconomy(state);
+  settlePatron(state, town);
+  return town;
 }
 
 /**
@@ -128,10 +189,11 @@ function raiseTown(state: GameState, town: IndependentTown, city: City, age: num
 /** What a quest's goal stands at. `gone` means it can no longer be met. */
 export type QuestStanding = 'open' | 'met' | 'gone';
 
-function runQuest(state: GameState, town: IndependentTown, city: City, player: Player, court: IndependentCourt): void {
+/** Judges this player's quest here and shows the next one. True when a quest was finished. */
+function runQuest(state: GameState, town: IndependentTown, city: City, player: Player, court: IndependentCourt): boolean {
   if (court.quest !== undefined) {
     const standing = questStanding(state, city, player, court.quest);
-    if (standing === 'open') return;
+    if (standing === 'open') return false;
     delete court.quest;
     if (standing === 'met') {
       court.quests += 1;
@@ -141,13 +203,14 @@ function runQuest(state: GameState, town: IndependentTown, city: City, player: P
       player.questsCompleted = (player.questsCompleted ?? 0) + 1;
       bumpEconomy(state);
       payOccasionRiders(state, player, 'questCompleted');
-      return;
+      return true;
     }
   }
-  if (court.nextQuestTurn !== undefined && state.turn < court.nextQuestTurn) return;
+  if (court.nextQuestTurn !== undefined && state.turn < court.nextQuestTurn) return false;
   delete court.nextQuestTurn;
   const quest = drawQuest(state, town, city, player);
   if (quest !== null) court.quest = quest;
+  return false;
 }
 
 const greatPeopleGained = (player: Player): number => player.greatPeopleRecruited;

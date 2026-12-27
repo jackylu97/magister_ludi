@@ -1,4 +1,5 @@
-// Miniatures for the ten independent courts. Each town sits on a turned
+// Miniatures for the independent courts. A town without a shape of its own borrows
+// one (`shapes`) in its own colours. Each town sits on a turned
 // wooden foot. All dimensions are relative to the radius of the foot.
 import { anchor, bake, ball, box, curve, lathe, pin, plate, star, tau } from '../../mockups/court-of-seven/studio';
 import { interior } from '../../mockups/court-rooms/interior';
@@ -13,16 +14,56 @@ const limestone = '#ffe6ae',
   sand = '#e5934a',
   navy = '#182347';
 const recipes = {
-  chinguetti: ['#e6a053', '#a45236', '#ffc580'],
   malacca: ['#146581', '#c43f2d', '#ffc17d'],
   kilwa: ['#159597', '#0b636a', limestone],
-  echternach: ['#68885c', '#3e467e', plaster],
   toledo: ['#ac653b', '#ad3e25', limestone],
-  ragusa: ['#276ea9', clay, plaster],
-  varanasi: ['#2a8293', '#ec712e', '#f3a043'],
   khiva: ['#cb9551', '#188490', '#eab47c'],
   siena: ['#94a548', '#c84321', '#d47740'],
   kyoto: ['#46967f', '#1b4760', '#fbdfb8'],
+  mohenjoDaro: ['#c58a4a', '#a5452f', '#e08a57'],
+  jingdezhen: ['#4f8f7c', '#2b56a8', '#f6efe0'],
+  zurich: ['#5f9a6a', '#4a5f8f', '#f3e6cc'],
+  bruges: ['#3f7f8c', '#a8412b', '#e7a071'],
+  palmyra: ['#e0a860', '#c9793f', '#ffdf9c'],
+  lalibela: ['#6f9a52', '#8a2f2a', '#cf5a3c'],
+  nalanda: ['#3f8f86', '#9a3b2a', '#d9774a'],
+  ife: ['#4f8a4a', '#8a5a2c', '#d2643c'],
+  tlaxcala: ['#7a9a55', '#c43f2d', '#fff2d0'],
+  valletta: ['#2f74ad', '#c98a4a', '#ffd894'],
+  antwerp: ['#3b7690', '#5a4a7a', '#ffe6ae'],
+  bologna: ['#8aa04a', '#b5482c', '#e58a54'],
+  ferrara: ['#4f93a8', '#8f2f2a', '#d9683f'],
+  armagh: ['#5a9a4a', '#5c6475', '#cfc6b4'],
+  novgorod: ['#8fae9a', '#2f6f62', '#c8553a'],
+  visby: ['#2f6c96', '#d9642f', '#d8d0bf'],
+  kumasi: ['#4a8248', '#c98a2c', '#f6e2c0'],
+  hattusa: ['#b09a5c', '#6d6a72', '#d8b98a'],
+  akkad: ['#3f8fa0', '#28519a', '#eac08a'],
+  antananarivo: ['#3f8f6a', '#9a3b2a', '#d99a62'],
+};
+
+/** The shape each newer town borrows until it has a miniature of its own. */
+const shapes = {
+  mohenjoDaro: 'toledo',
+  jingdezhen: 'malacca',
+  zurich: 'echternach',
+  bruges: 'ragusa',
+  palmyra: 'khiva',
+  lalibela: 'toledo',
+  nalanda: 'varanasi',
+  ife: 'siena',
+  tlaxcala: 'chinguetti',
+  valletta: 'toledo',
+  antwerp: 'ragusa',
+  bologna: 'siena',
+  ferrara: 'toledo',
+  armagh: 'echternach',
+  novgorod: 'echternach',
+  visby: 'ragusa',
+  kumasi: 'siena',
+  hattusa: 'toledo',
+  akkad: 'varanasi',
+  antananarivo: 'malacca',
 };
 
 function archedDoor(g, x, z, w, h, c = navy) {
@@ -375,7 +416,7 @@ export function townModel(parent, id) {
   for (const y of [-0.157, -0.038]) pin(g, 0, y, 0, 0.994, 0.038, honey, 'METAL', 48);
   pin(g, 0, 0, 0, 0.944, 0.043, ground, 'MATTE', 48);
   const town = anchor(g, 0, 0.025, 0);
-  architecture(town, id, c, wall);
+  architecture(town, shapes[id] ?? id, c, wall);
   for (let i = -4; i <= 4; i++) {
     const pivot = anchor(g);
     pivot.rotation.y = i * 0.268;

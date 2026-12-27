@@ -1,6 +1,6 @@
 # The Scientific deck
 
-The deck connects research, charter works, scholars and army upgrades. The approved roster has 69 Scientific Orders, 24 shared Orders and 18 Doctrines. Fourteen Scientific Orders and three shared Orders open charter technologies.
+The deck connects research, charter works, scholars and army upgrades. The approved roster has 69 Scientific Orders, 24 shared Orders and 19 Doctrines. Fourteen Scientific Orders and three shared Orders open charter technologies.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 |---|---|---|---|---|---|
@@ -119,10 +119,11 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 
 | Doctrine | Build | Text |
 |---|---|---|
-| **The Directorate of Arms** | engine | While no empire you have met knows more technologies than you, your units gain +3 combat strength. |
+| **The Directorate of Arms** | engine | Your units gain +5 strength while no empire you have met knows the technology that unlocks them. |
 | **The Universitas** | great cities | Science buildings in your towns of twelve or more citizens produce twice their yields. In your smaller towns they produce half. |
-| **The Volley Fire** | elite army | Your archer line may attack twice a turn. These units lose 4 strength when defending against a melee attack. |
+| **The Volley Fire** | the arsenal | Your archer line may attack twice a turn. These units take twice as much damage when they defend. |
 | **The Platonic Academy** | learned land | Your great people of every family found an Academy as their work, in place of their own. |
+| **The Statute of Monopolies** | charters, scholars and academies | +100% production toward Symposiums and toward buildings that your charters unlock. |
 
 **Orders:**
 

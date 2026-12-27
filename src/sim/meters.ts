@@ -556,6 +556,8 @@ function viaWord(holding: ResourceHolding): string {
   // that names a *relationship* rather than a thing standing on a hill —
   // which is exactly what a player about to let a bargain lapse needs to read.
   if (holding.via === 'lent') return 'lent';
+  // Held as the patron of an independent town (Jingdezhen's porcelain).
+  if (holding.via === 'patron') return 'patron';
   if (holding.via === 'city' || holding.improvement === null) return 'city';
   return improvementDef(holding.improvement).name.toLowerCase();
 }

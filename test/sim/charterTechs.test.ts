@@ -97,6 +97,7 @@ const PLACEMENT: readonly [TechId, number, TechId, number][] = [
   ['improvedTools', 2, 'theWheel', 4],
   ['weightsAndMeasures', 2, 'letters', 4],
   ['fortificationWorks', 3, 'siegecraft', 6],
+  ['naphtha', 3, 'ironWorking', 7],
 ];
 
 /** The charter card that names each technology, by the triage's names. */
@@ -123,6 +124,7 @@ const CHARTER_OF: Record<string, OrderId> = {
   improvedTools: 'theToolmakersCharter',
   weightsAndMeasures: 'theMeasurersCharter',
   fortificationWorks: 'theWallBuildersCharter',
+  naphtha: 'theNaphthaMakersCharter',
 };
 
 /** What a technology costs seat 0. */
@@ -139,7 +141,7 @@ beforeAll(() => {
 
 describe('the register', () => {
   it('marks exactly the technologies the charter cards name', () => {
-    expect(CHARTER_TECH_IDS).toHaveLength(22);
+    expect(CHARTER_TECH_IDS).toHaveLength(23);
     expect(new Set(CHARTER_TECH_IDS)).toEqual(new Set(charteredTechIds()));
     expect(charteredTechIds()).toHaveLength(CHARTER_TECH_IDS.length);
     expect(new Set(CHARTER_TECH_IDS)).toEqual(new Set(PLACEMENT.map(([id]) => id)));
@@ -148,7 +150,7 @@ describe('the register', () => {
   it('keeps the sky its forty-nine rows, and every row in the full list', () => {
     // Forty-nine since batch TT2 removed Divine Right.
     expect(TECH_IDS).toHaveLength(56);
-    expect(ALL_TECH_IDS).toHaveLength(78);
+    expect(ALL_TECH_IDS).toHaveLength(79);
     for (const id of CHARTER_TECH_IDS) expect(TECH_IDS, id).not.toContain(id);
     expect(new Set([...TECH_IDS, ...CHARTER_TECH_IDS])).toEqual(new Set(ALL_TECH_IDS));
   });
@@ -181,6 +183,7 @@ describe('the register', () => {
       'theToolmakersCharter',
       'theMeasurersCharter',
       'theWallBuildersCharter',
+      'theNaphthaMakersCharter',
     ]);
     for (const tech of CHARTER_TECH_IDS) {
       const card = CHARTER_OF[tech]!;

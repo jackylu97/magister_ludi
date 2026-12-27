@@ -64,6 +64,7 @@ import {
   productionAwaitingRoom,
   projectBurstHere,
   projectCost,
+  projectEffectTurns,
   queueItemCost,
   queueItemName,
   turnsToBuild,
@@ -75,6 +76,7 @@ import {
   explainBuildingPreview,
   explainOpusGate,
   explainProductionMoved,
+  explainSurplusBuilt,
   explainSurplusMoved,
   explainUnrestGate,
   foldBuildingPreview,
@@ -103,7 +105,7 @@ import {
   isEmpireBuilding,
   isWonder,
 } from '../sim/buildingData';
-import { bankedTowardItem, wonderClaim } from '../sim/state';
+import { queueItemKey, wonderClaim } from '../sim/state';
 import {
   cardActionRule,
   cardBuildsEverywhere,
@@ -2058,6 +2060,10 @@ export function chipLedgerRows(
     for (const moved of explainSurplusMoved(state, city, folded, front)) {
       rows.push({ label: moved.source, amount: moved.amount, percent: null, kind: 'moved' });
     }
+    // The Free Imperial Cities: a share of the surplus, and the food stays.
+    for (const built of explainSurplusBuilt(state, city, folded, front)) {
+      rows.push({ label: built.source, amount: built.amount, percent: null, kind: 'moved' });
+    }
   }
   // 14, second line — a rite moves the town's production into culture (the
   // Rite of the Sabbath, Devotion batch DV4). The figure moved is the town's
@@ -3203,6 +3209,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
     // rather than as "this is not a soldier".
     if (isCombatant(def)) stats.append(stat('Strength', String(def.combatStrength)));
     if (isRanged(def)) stats.append(stat('Ranged', `${def.rangedStrength} · ${def.range}⌖`));
+    if (def.timedShot) stats.append(stat('Ranged', `${def.combatStrength} · ${def.timedShot.range}⌖`));
     stats.append(stat('Moves', String(def.movement)));
     stats.append(stat('Sight', String(def.sight)));
     box.append(stats);
@@ -3431,7 +3438,7 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
 
     const notes = element('ul', 'info-card-notes');
     if (!isGreatWorkProject(id)) notes.append(note('When it completes:'));
-    for (const clause of describeProjectCompletion(id, cost)) {
+    for (const clause of describeProjectCompletion(id, cost, projectEffectTurns(state, city.ownerId))) {
       const line = note('');
       setDescriptorText(line, clause.text, { linked: false });
       if (clause.deferred === true) line.classList.add('is-deferred');
@@ -4607,7 +4614,9 @@ export function createCityPanel(options: CityPanelOptions): CityPanel {
       // carries its own figure — printed only when there is one, because a row
       // nobody has spent a hammer on has nothing to say and every other queue
       // row would grow a "0" it does not mean.
-      const banked = bankedTowardItem(city, item);
+      // Read off the row's own bucket: a second row of the front's item holds what
+      // the capital built toward it (The Bâtiments du Roi), not the basket.
+      const banked = city.itemProgress?.[queueItemKey(item)] ?? 0;
       if (banked > 0) {
         row.append(
           element('span', 'city-queue-banked', `${roundYield(banked)}${HAMMER} set aside`),

@@ -75,6 +75,7 @@ export const ROSTER_VIEWS = {
   numidianCavalry: { col: 9, row: 4, label: 'Numidian Cavalry', note: 'Two javelins and a small round shield flank the horse.' },
   companyGuard: { col: 3, row: 6, label: 'Company Guard', note: 'A wrapped turban, sword and ivory crossbelt.' },
   ballistaElephant: { col: 6, row: 6, label: 'Ballista Elephant', note: 'A bolt thrower sits on the elephant’s armoured platform.' },
+  naffatun: { col: 8, row: 8, label: 'Naffatun', note: 'The Naffatun carries a burning oil jar and a round shield in your colors.' },
   xiongnuHorseArcher: { col: 9, row: 6, label: 'Keshig', note: 'A mounted archer with a fringed saddlecloth.' },
 } as const satisfies Partial<Record<UnitTypeId, { col: number; row: number; label: string; note: string }>>;
 

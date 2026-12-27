@@ -85,7 +85,7 @@ import { type GameState, isBarbarian } from './state';
 import { type UnitTypeId, isCombatant, unitDef } from './unitData';
 // Straight from the evaluator rather than through the `statecraft.ts` index, a
 // function-level cycle (the evaluator grants experience through this file).
-import { cardBehaviorRule } from './statecraft/evaluator';
+import { cardBehaviorRule, cardRulePercent, foldCardRulePercent } from './statecraft/evaluator';
 
 export type { RankId } from './rulesData';
 
@@ -216,9 +216,12 @@ type ExperienceEvent = 'survived' | 'kill';
  * fight raises experience up to the cap rank's threshold and no further, and
  * leaves a unit already at or past that threshold exactly where it was, so a
  * barbarian fight can never take experience down either.
+ *
+ * `percent` is what the owner's law adds to the amount (`gainPercent`). It is
+ * applied before the cap, so the cap holds under any law.
  */
-export function experienceAfter(current: number, event: ExperienceEvent, vsWild: boolean): number {
-  const gained = event === 'kill' ? RANKS.kill : RANKS.survive;
+export function experienceAfter(current: number, event: ExperienceEvent, vsWild: boolean, percent = 0): number {
+  const gained = scaledGain(event === 'kill' ? RANKS.kill : RANKS.survive, percent);
   const next = current + gained;
   if (!vsWild) return next;
   const cap = rankThreshold(RANKS.barbarianCap);
@@ -290,7 +293,20 @@ export function experienceAfterCombat(
 ): number {
   const current = experienceOf(unit);
   if (isBarbarian(state, unit.ownerId) || lawForbids(state, unit.ownerId)) return current;
-  return experienceAfter(current, event, isBarbarian(state, opponentOwnerId));
+  return experienceAfter(current, event, isBarbarian(state, opponentOwnerId), gainPercent(state, unit.ownerId));
+}
+
+/**
+ * What this empire's law adds to each amount of experience its units gain, in
+ * percent (the `unitExperience` rule: Zürich's patron gains twice as much).
+ */
+function gainPercent(state: GameState, playerId: number): number {
+  return foldCardRulePercent(cardRulePercent(state, playerId, 'unitExperience'));
+}
+
+/** One amount of experience under that percentage, rounded down. */
+function scaledGain(amount: number, percent: number): number {
+  return Math.max(0, Math.floor((amount * (100 + percent)) / 100));
 }
 
 /**
@@ -326,9 +342,10 @@ function canEarn(state: GameState, unit: DrilledUnit): boolean {
  * one.
  */
 export function grantExperience(state: GameState, unit: DrilledUnit, amount: number): RankId[] {
-  const whole = Math.floor(amount);
-  if (whole <= 0) return [];
+  if (amount <= 0) return [];
   if (!canEarn(state, unit)) return [];
+  const whole = scaledGain(amount, gainPercent(state, unit.ownerId));
+  if (whole <= 0) return [];
   return writeExperience(state, unit, experienceOf(unit) + whole);
 }
 

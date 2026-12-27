@@ -189,6 +189,7 @@ import {
   fortifyError,
   fortifyUntilHealedError,
   isCombatant,
+  attackRange,
   isRanged,
   previewCombat,
 } from '../sim/combat';
@@ -206,6 +207,7 @@ import {
   agedActFactor,
   actCityFor,
   actHolding,
+  postsOpenedByAct,
   alsoHeldByAct,
   familyOf,
   greatPersonActError,
@@ -221,7 +223,7 @@ import {
   type SpecialistFamily,
   greatPersonDef,
 } from '../sim/greatPeopleData';
-import { type StarvationReport, type TileCurrency } from '../sim/cities';
+import { type StarvationReport, type TileCurrency, projectEffectTurns } from '../sim/cities';
 import { projectDef } from '../sim/projectData';
 import type { UnrestReport } from '../sim/unrest';
 import {
@@ -308,7 +310,6 @@ import {
 } from '../sim/tech';
 import {
   type CardClause,
-  cardUnitStat,
   describeCard,
   describeFamilyVerb,
   slotOrderError,
@@ -3066,6 +3067,8 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       reportProjects(result);
       reportExplorers(result);
       reportSieges(result);
+      reportWallShots(result);
+      reportIndependentNews(result);
       reportCampNews(result);
       reportDisbands(command, result);
       reportStarvation(result);
@@ -3563,6 +3566,46 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   }
 
   /**
+   * **The guns on a town's walls** (The Wall Guns). One line for each shot that
+   * this seat fired or that hit one of this seat's units, read off the turn's
+   * own report (`CommandResult.wallShots`, `endTurn` alone).
+   */
+  function reportWallShots(result: CommandResult): void {
+    if (!result.ok || !result.wallShots) return;
+    const { state } = getGame();
+    for (const shot of result.wallShots) {
+      const own = shot.ownerId === localPlayerId;
+      if (!own && shot.unitOwnerId !== localPlayerId) continue;
+      const city = cityById(state, shot.cityId);
+      if (!city) continue;
+      const unit = unitDef(shot.unitType).name;
+      const whose = own ? `an enemy ${unit}` : `your ${unit}`;
+      const took = shot.killed ? 'destroyed' : `−${shot.damage}`;
+      announce(`✶ The walls of ${cityDisplayName(state, city)} shot ${whose} · ${took}`, {
+        cell: { col: shot.col, row: shot.row },
+      });
+    }
+  }
+
+  /**
+   * **An independent town joined this seat or sent it an extra envoy** (The
+   * Attalid Bequest, The Bureau of Tributaries), read off the turn's own report.
+   */
+  function reportIndependentNews(result: CommandResult): void {
+    if (!result.ok || !result.independentNews) return;
+    const { state } = getGame();
+    for (const news of result.independentNews) {
+      if (news.playerId !== localPlayerId) continue;
+      const city = cityById(state, news.cityId);
+      if (!city) continue;
+      const name = cityDisplayName(state, city);
+      announce(news.kind === 'joined' ? `✶ ${name} joined your empire` : `✶ ${name} sent you an envoy`, {
+        cell: { col: city.col, row: city.row },
+      });
+    }
+  }
+
+  /**
    * **A camp a standing order burnt out while nobody was watching.** One toast
    * per bounty this seat earned from a march resumed at End Turn
    * (`CommandResult.campBounties`, `endTurn` alone — `TurnReport.campBounties`).
@@ -3599,6 +3642,12 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     if (!result.ok || !result.pillages) return;
     const { state } = getGame();
     for (const report of result.pillages) {
+      // This seat's own units pillage on the march without an order (The Akinji),
+      // so nothing else has said what they took.
+      if (report.onTheMarch === true && report.ownerId === localPlayerId) {
+        announce(pillageSentence(report), { cell: { col: report.col, row: report.row } });
+        continue;
+      }
       if (report.fromOwnerId !== localPlayerId) continue;
       announce(pillageVictimSentence(state, report), {
         cell: { col: report.col, row: report.row },
@@ -5394,8 +5443,9 @@ export function createGameControls(options: GameControlsOptions): GameControls {
   /**
    * Every tile the selected unit could attack this turn.
    *
-   * Candidates come from the unit's *reach* — six neighbours for a swordsman,
-   * everything inside `range` for an archer — and each one is then asked of
+   * Candidates come from the unit's *reach* (`attackRange`): six neighbours for a
+   * swordsman, everything in range for an archer, and two hexes for a Naffatun
+   * on a turn when it may shoot. Then each one is then asked of
    * `previewCombat`, which is the same function the reducer validates with. So
    * the red tint marks exactly the attacks that will be accepted: line of
    * sight, adjacency, "has this unit already fought" and "is there anything
@@ -5412,7 +5462,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     const origin = getTileAt(state.map, unit.col, unit.row);
     if (!origin) return [];
 
-    const radius = isRanged(def) ? (def.range ?? 1) : 1;
+    const radius = attackRange(state, unit);
     const cells: CellRef[] = [];
     for (const tile of mapRange(state.map, tileHex(origin), radius)) {
       if (tile.col === unit.col && tile.row === unit.row) continue;
@@ -5502,9 +5552,9 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     if (!from) return null;
     const def = unitDef(unit.type);
     const ranged = isRanged(def);
-    // The bow's own reach, asked of the one evaluator for it, so a card that
-    // lengthens a shot lengthens the comparison too.
-    const reach = ranged ? (def.range ?? 1) + cardUnitStat(state, unit, 'range') : 1;
+    // The reach the rules measure, so a card that lengthens a shot lengthens the
+    // comparison too.
+    const reach = attackRange(state, unit);
 
     const stands: Tile[] = [];
     for (const hex of mapRange(state.map, tileHex(tile), reach)) {
@@ -6500,7 +6550,7 @@ export function createGameControls(options: GameControlsOptions): GameControls {
     // The project the act holds, its burst for each town, and the towns
     // (section 6 of the city projects plan). The same reading the act banks.
     const holding = player === undefined ? null : actHolding(state, player, unit);
-    const turns = RULES.production.projects.effectTurns;
+    const turns = projectEffectTurns(state, unit.ownerId);
     // The Peripatetic School's Symposium, after the act's own project.
     const also = player === undefined ? null : alsoHeldByAct(state, player, unit);
     const alsoWords =
@@ -6520,7 +6570,10 @@ export function createGameControls(options: GameControlsOptions): GameControls {
       case 'artist':
       case 'merchant': {
         const count = holding?.towns.length ?? 0;
-        return `${heldWords()} in each of your ${count} cit${count === 1 ? 'y' : 'ies'}${alsoWords}`;
+        // The Levant Company's trading posts, the towns the act will open them in.
+        const posts = player === undefined ? 0 : postsOpenedByAct(state, player, unit).length;
+        const postWords = posts === 0 ? '' : `, and a new trading post in ${posts} cit${posts === 1 ? 'y' : 'ies'}`;
+        return `${heldWords()} in each of your ${count} cit${count === 1 ? 'y' : 'ies'}${alsoWords}${postWords}`;
       }
       case 'engineer':
         // Aged like the act itself (`agedActFactor`) — the hint is the payout.

@@ -107,6 +107,7 @@
       "rihlaCaravan": "boat",
       "basilisk": "tower",
       "arquebusier": "pawn",
+      "naffatun": "pawn",
       "leonardosKnight": "person"
     },
     "byPlayerColor": {

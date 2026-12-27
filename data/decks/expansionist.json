@@ -2741,19 +2741,19 @@
       "band": 3,
       "line": "none",
       "flavor": "The city answered to the emperor alone, and the emperor was far away.",
-      "text": "Your towns of ten or more citizens cost no authority.",
+      "text": "Your towns of 12 or more citizens gain production equal to half their spare food.",
       "effects": [
         {
-          "kind": "meterRule",
-          "rule": "cityCost",
-          "value": 0,
+          "kind": "rule",
+          "rule": "foodSurplusAlsoBuilds",
+          "percent": 50,
           "scope": {
             "test": "populationAtLeast",
-            "value": 10,
-            "trueSize": true
+            "value": 12
           }
         }
-      ]
+      ],
+      "note": "Spare food is what is left after the citizens eat. They keep all of it. The production is rounded down."
     },
     "thePhysiocrats": {
       "name": "The Physiocrats",

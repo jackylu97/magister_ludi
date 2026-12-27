@@ -66,6 +66,7 @@ import { type ArrivalReport, arriveOnTile, isEmptyArrival } from './arrival';
 import { blockades } from './blockade';
 import { cityAt, tileOwnerPlayerId } from './cities';
 import { breakFortify } from './combat';
+import { type PillageReport, pillageOnTheMarch } from './improvements';
 import { type Tile, getTileAt, tileIndex } from './map';
 import {
   type Cell,
@@ -145,6 +146,8 @@ interface AdvanceResult {
    * not the route the walk was handed.
    */
   rerouted: boolean;
+  /** The enemy hexes the unit pillaged as it entered them (The Akinji), in order. */
+  pillages: PillageReport[];
 }
 
 /**
@@ -247,6 +250,7 @@ export function advanceAlongPath(
   let cleared = false;
   let index = 0;
   const arrivals: ArrivalReport[] = [];
+  const pillages: PillageReport[] = [];
   let gateEntry: CityGateReadings | undefined;
   // The route being walked: `path`, until a detour replaces it.
   let route: readonly Cell[] = path;
@@ -347,6 +351,13 @@ export function advanceAlongPath(
       restoreAfterCityGate(state, seen.cityId, gateEntry);
       gateEntry = undefined;
     }
+    // The Akinji pillage each enemy hex as they enter it. `pillageAt` announces
+    // what it writes, so the kept readings of a town's gate are dropped.
+    const burnt = pillageOnTheMarch(state, unit, tile);
+    if (burnt !== null) {
+      pillages.push(burnt);
+      gateEntry = undefined;
+    }
     walked.push({ col: tile.col, row: tile.row });
     steps += 1;
     index += 1;
@@ -365,7 +376,7 @@ export function advanceAlongPath(
     delete unit.path;
   }
 
-  return { steps, cleared, arrivals, walked, rerouted };
+  return { steps, cleared, arrivals, walked, rerouted, pillages };
 }
 
 /**
@@ -456,8 +467,15 @@ function dryWhereDry(
  * Both arrivals come back in one list, the mover's first, because a swap is one
  * order and the ruins and camps it turned up are one piece of news.
  */
-export function swapPlaces(state: GameState, unit: Unit, plan: SwapPlan): ArrivalReport[] {
+export function swapPlaces(
+  state: GameState,
+  unit: Unit,
+  plan: SwapPlan,
+): Pick<AdvanceResult, 'arrivals' | 'pillages'> {
   const out = advanceAlongPath(state, unit, plan.path, plan.sitter, true);
   const back = advanceAlongPath(state, plan.sitter, plan.back, undefined, true);
-  return [...out.arrivals, ...back.arrivals];
+  return {
+    arrivals: [...out.arrivals, ...back.arrivals],
+    pillages: [...out.pillages, ...back.pillages],
+  };
 }

@@ -1643,7 +1643,6 @@
     },
     "thePsalter": {
       "name": "The Psalter",
-      "small": true,
       "decks": [
         "devotion"
       ],
@@ -2350,17 +2349,36 @@
       "decks": [
         "devotion"
       ],
-      "band": 3,
+      "band": 4,
       "line": "none",
       "needsReligion": true,
       "flavor": "He stood three days in the snow, and the ban was lifted.",
-      "text": "You and an empire whose capital follows your religion cannot declare war on each other.",
+      "text": "An empire whose capital follows your religion cannot declare war on you, and you gain 15% of its science and culture.",
       "effects": [
         {
           "kind": "rule",
           "rule": "faithfulPeace"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "rate",
+          "fromRate": "sciencePerTurn",
+          "to": "science",
+          "percent": 15,
+          "fromOthers": "faithfulCapitals"
+        },
+        {
+          "kind": "pays",
+          "where": "empire",
+          "basis": "rate",
+          "fromRate": "culturePerTurn",
+          "to": "culture",
+          "percent": 15,
+          "fromOthers": "faithfulCapitals"
         }
-      ]
+      ],
+      "note": "You may still declare war on it, and a war that already runs goes on. The figure is what it makes in a turn, rounded down for each empire. It loses nothing."
     },
     "theCanonsOfTheHolySepulchre": {
       "name": "The Canons of the Holy Sepulchre",
@@ -2371,20 +2389,14 @@
       "line": "none",
       "needsReligion": true,
       "flavor": "The canons keep the door, and the door is never shut.",
-      "text": "In towns with a holy site, your faith buys 40% more.",
+      "text": "Buildings you buy with faith count as faith buildings for your cards.",
       "effects": [
         {
-          "kind": "purchaseRider",
-          "class": {},
-          "on": "all",
-          "currency": "faith",
-          "percent": -28.571428571428573,
-          "scope": {
-            "test": "hasImprovement",
-            "improvement": "holySite"
-          }
+          "kind": "rule",
+          "rule": "faithBoughtCountAsFaith"
         }
-      ]
+      ],
+      "note": "Buildings you bought before you took this Doctrine count too. A wonder does not. A faith building still counts once."
     },
     "theMartyrsCrown": {
       "name": "The Martyr's Crown",
@@ -2516,6 +2528,27 @@
           "onCountedBuilding": true
         }
       ]
+    },
+    "theStationalMasses": {
+      "name": "The Stational Masses",
+      "decks": [
+        "devotion"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "Each day the procession went to a different church, and each day more people followed it.",
+      "text": "When a town starts a rite, it gains one citizen.",
+      "effects": [
+        {
+          "kind": "windfallRider",
+          "occasion": "rite",
+          "excludeKeptRites": true,
+          "grant": {
+            "citizens": 1
+          }
+        }
+      ],
+      "note": "Only a rite that lasts counts. Changing to another rite counts as a start."
     },
     "theApostolicCamera": {
       "name": "The Apostolic Camera",

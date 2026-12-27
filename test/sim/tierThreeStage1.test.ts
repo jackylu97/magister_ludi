@@ -107,8 +107,8 @@ const SMALL = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].filter((id) => orderDef(id)
 const TIER_THREE = SMALL.filter((id) => orderDef(id).band <= 3 && (orderDef(id).lastBand ?? orderDef(id).band) >= 3);
 
 describe('the Tier III pool', () => {
-  /** Common, uncommon and rare. Groups 2 to 4 of the plan raise these to its table. */
-  it('holds the cards of group 1', () => {
+  /** Common, uncommon and rare. The table of pool sizes in the spec. */
+  it('holds the cards of the whole build', () => {
     const pool: Record<string, number[]> = {};
     for (const id of TIER_THREE) {
       const { decks, rarity } = orderDef(id);
@@ -117,15 +117,15 @@ describe('the Tier III pool', () => {
       row[['common', 'uncommon', 'rare'].indexOf(rarity)]! += 1;
     }
     expect(pool).toEqual({
-      commerce: [5, 9, 2],
-      scientific: [9, 6, 1],
+      commerce: [11, 8, 2],
+      scientific: [10, 7, 1],
       // The Staked Claims is dealt in Tiers II and III.
-      expansionist: [9, 5, 4],
-      dominion: [10, 5, 3],
-      devotion: [10, 6, 2],
-      magisterial: [9, 4, 3],
+      expansionist: [10, 5, 4],
+      dominion: [11, 5, 3],
+      devotion: [12, 5, 2],
+      magisterial: [10, 6, 3],
       none: [5, 4, 2],
-      shared: [0, 10, 4],
+      shared: [0, 13, 6],
     });
   });
 

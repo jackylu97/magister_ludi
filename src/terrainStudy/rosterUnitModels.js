@@ -156,6 +156,17 @@ function companyGuard({ remove, box, rod, enamel, ivory, dark }) {
   box('Cartridge box', [-.105, .617, .18], [.16, .103, .067], dark);
 }
 
+// A Heavy Swordsman with a clay pot of burning oil in place of the sword.
+function naffatun({ remove, rod, enamel, ivory, gold, dark }) {
+  remove(/^Legionary gladius/);
+  rod('Fire pot base', [.31, .74, .12], [.31, .83, .12], .062, enamel, .118, 12);
+  rod('Fire pot shoulder', [.31, .83, .12], [.31, .92, .12], .118, enamel, .058, 12);
+  rod('Fire pot neck', [.31, .92, .12], [.31, .965, .12], .062, gold, .062, 12);
+  rod('Fire pot wick', [.31, .96, .12], [.31, 1.0, .12], .02, dark);
+  rod('Fire pot flame', [.31, .985, .12], [.31, 1.17, .12], .056, gold, .004, 7);
+  rod('Fire pot inner flame', [.31, .985, .155], [.31, 1.09, .155], .034, ivory, .004, 7);
+}
+
 function hwacha({ scene, remove, box, rod, enamel, ivory, gold }) {
   remove(/^Catapult |^Trim (upright|stop|arm)/);
   remove(/catapult.*(wheel|tyre|spoke|hub|axle)/i);
@@ -215,6 +226,7 @@ export const rosterUnitModels = {
   basilisk: { base: 'trebuchet', tier: 3 },
   arquebusier: { base: 'fireLance', tier: 3 },
   leonardosKnight: { base: 'knight', tier: 3 },
+  naffatun: { base: 'legionary', tier: 2, equip: naffatun },
 };
 
 export function equipRosterUnit(scene, type, equip) {

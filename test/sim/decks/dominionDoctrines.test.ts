@@ -788,8 +788,8 @@ describe('batch DT1: the offer’s tiers', () => {
     expect(dominion(3)).toContain('theStrategoi');
   });
 
-  it('holds sixteen live rows across the four tiers', () => {
-    expect([1, 2, 3, 4].map((tier) => dominion(tier).length)).toEqual([5, 5, 3, 3]);
+  it('holds eighteen live rows across the four tiers', () => {
+    expect([1, 2, 3, 4].map((tier) => dominion(tier).length)).toEqual([5, 5, 5, 3]);
   });
 });
 

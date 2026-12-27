@@ -527,6 +527,7 @@ import {
   clearTechProgress,
   markFirst,
   playerById,
+  allTurnsEnded,
   realPlayers,
   wonderClaim,
 } from './state';
@@ -2336,6 +2337,10 @@ export function settleResearch(state: GameState, player: Player): ResearchComple
   // hand them back as a windfall.
   clearTechProgress(player, plan.techId);
   if (!player.techsResearched.includes(plan.techId)) player.techsResearched.push(plan.techId);
+  // The War Academies ask whether a technology was completed this turn. Every
+  // seat has ended its turn only while the end of a turn resolves, and then the
+  // next turn is the first in which the player can act on it.
+  player.technologyTurn = allTurnsEnded(state) ? state.turn + 1 : state.turn;
   if (player.techOffers !== undefined) {
     player.techOffers = player.techOffers.map(offer => ({ ...offer,
       options: offer.options.filter(id => !player.techsResearched.includes(id)),

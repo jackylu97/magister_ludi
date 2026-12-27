@@ -1987,25 +1987,18 @@
       "band": 3,
       "line": "none",
       "flavor": "New arsenals, new recipes, and a small army that stays ahead.",
-      "text": "While no empire you have met knows more technologies than you, your units gain +3 combat strength.",
+      "text": "Your units gain +5 strength while no empire you have met knows the technology that unlocks them.",
       "effects": [
         {
-          "kind": "conditionRule",
+          "kind": "combatLine",
+          "amount": 5,
+          "side": "both",
           "when": {
-            "test": "noMetEmpireAhead"
-          },
-          "then": [
-            {
-              "kind": "combatLine",
-              "amount": 3,
-              "side": "both",
-              "when": {
-                "test": "always"
-              }
-            }
-          ]
+            "test": "aheadOfEveryMetEmpire"
+          }
         }
-      ]
+      ],
+      "note": "A unit that no technology unlocks gains nothing. You must have met at least one empire."
     },
     "theUniversitas": {
       "name": "The Universitas",
@@ -2045,7 +2038,7 @@
       "band": 3,
       "line": "none",
       "flavor": "One rank shoots, one rank draws, one rank steps up. The rain does not stop.",
-      "text": "Your archer line may attack twice a turn. These units lose 4 strength when defending against a melee attack.",
+      "text": "Your archer line may attack twice a turn. These units take twice as much damage when they defend.",
       "effects": [
         {
           "kind": "rule",
@@ -2055,17 +2048,11 @@
           }
         },
         {
-          "kind": "combatLine",
-          "amount": -4,
-          "side": "defend",
+          "kind": "rulePercent",
+          "rule": "damageTaken",
+          "percent": 100,
           "class": {
             "modelClass": "ranged"
-          },
-          "vsClass": {
-            "ranged": false
-          },
-          "when": {
-            "test": "always"
           }
         }
       ]
@@ -2140,6 +2127,30 @@
         }
       ],
       "note": "Their acts do not change. Works already laid stay, a general's Academy claims no land, and a prophet still raises a Holy Site."
+    },
+    "theStatuteOfMonopolies": {
+      "name": "The Statute of Monopolies",
+      "decks": [
+        "scientific"
+      ],
+      "band": 3,
+      "line": "none",
+      "flavor": "Fourteen years for the true and first inventor, and not a day more.",
+      "text": "+100% production toward Symposiums and toward buildings that your charters unlock.",
+      "effects": [
+        {
+          "kind": "productionBonus",
+          "category": "project",
+          "project": "symposium",
+          "percent": 100
+        },
+        {
+          "kind": "productionBonus",
+          "category": "building",
+          "buildingFilter": "charterUnlocked",
+          "percent": 100
+        }
+      ]
     },
     "theTwoCapitals": {
       "name": "The Two Capitals",

@@ -19,9 +19,9 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier 0 | 10 | 0 | 0 | 10 | none |
 | Tier I | 20 | 0 | 0 | 20 | 5 |
 | Tier II | 26 | 0 | 0 | 26 | 5 |
-| Tier III | 19 | 0 | 0 | 19 | 3 |
+| Tier III | 19 | 0 | 0 | 19 | 5 |
 | Tier IV | 13 | 0 | 0 | 13 | 3 |
-| **All** | **88** | **0** | **0** | **88** | **16** |
+| **All** | **88** | **0** | **0** | **88** | **18** |
 | Shared | 27 | 0 | 0 | 27 |  |
 
 **By type** (the chair a card fits):
@@ -142,6 +142,8 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 | **Combined Arms** | conqueror | Your units gain +3 strength, doubled beside one of your siege units. Siege units beside one of your melee units cannot be attacked in melee. |
 | **The Universal Monarchy** | conqueror | Towns you capture cost no authority, including those you already hold. Towns you found from now on cost twice as much authority. |
 | **The Strategoi** | drilled legions | +30% renown. Citadel yields and your great generals' strength aura are doubled. |
+| **The Akinji** | raiding | Your units pillage every enemy hex they enter, at no cost in movement. |
+| **The Prorogation** | campaigns and generals | A commission you fulfil comes back with the number in its goal doubled. Each time you fulfil it, you gain its reward again. |
 
 **Orders:**
 

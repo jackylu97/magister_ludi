@@ -82,17 +82,31 @@ export function placeGarrison(state: GameState, seat: number, city: City, age: n
   }
 }
 
+/** How many towns a game with this many empires asks for. */
+export function independentTownCount(empires: number): number {
+  return Math.min(INDEPENDENT_IDS.length, Math.round(empires * INDEPENDENT_RULES.townsPerEmpire));
+}
+
 /**
- * One town for each start, each on the best site near that start. The rows are
- * dealt from the sheet with the game's own generator, so games differ. A start
- * with no legal site gets no town.
+ * Each start gets one town, on the best site near it. Then the starts take
+ * turns in the same order until the game has the number the rules ask for
+ * (`independentTownCount`). A start with no legal site is passed over, and a
+ * round that places nothing ends the work. The rows are dealt from the sheet
+ * with the game's own generator, so games differ, and no row is dealt twice.
  */
 export function seatIndependents(state: GameState, starts: readonly Tile[], rng: Rng): void {
   const rows: IndependentId[] = [...INDEPENDENT_IDS];
   const taken: Tile[] = [...starts];
   const towns: IndependentTown[] = [];
-  for (const start of starts) {
-    if (rows.length === 0) break;
+  const wanted = independentTownCount(starts.length);
+  let placed = 0;
+  // One entry for each turn a start takes. The order is the seats' own.
+  for (let at = 0; towns.length < wanted; at++) {
+    if (at > 0 && at % starts.length === 0) {
+      if (towns.length === placed) break;
+      placed = towns.length;
+    }
+    const start = starts[at % starts.length]!;
     let best: Tile | null = null;
     let bestScore = -Infinity;
     for (const tile of state.map.tiles) {

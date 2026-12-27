@@ -52,6 +52,7 @@ export const leaderUnitArtSpecs={
  hwacha:{line:'siege',rank:1,variant:'rocket-cart'},
  basilisk:{line:'siege',rank:1,variant:'great-cannon'},
  arquebusier:{line:'infantry',rank:4,variant:'arquebus'},
+ naffatun:{line:'infantry',rank:2,variant:'fire-pot'},
  leonardosKnight:{line:'cavalry',rank:3,variant:'clockwork-knight'},
 };
 export const unitLines=Object.fromEntries(Object.entries(originalUnitLines).map(([line,spec])=>[line,{

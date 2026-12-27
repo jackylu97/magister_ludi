@@ -2,7 +2,7 @@
 
 The November 20 design pass defines the Orders and Doctrines below. Earlier changes are recorded in the previous revisions of this sheet.
 
-The deck has 86 private Orders, 28 shared Orders and 18 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
+The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empires can draw sea cards. The Brokers’ Redraw still needs a button for gold redraws.
 
 | Tier | Implemented | Modify | Add | All | Charters |
 | --- | --- | --- | --- | --- | --- |
@@ -125,6 +125,7 @@ The deck has 86 private Orders, 28 shared Orders and 18 Doctrines. Inland empire
 | **The Colleganza** | bankers | Each of your trade routes counts as a gold building of its origin town for your cards. |
 | **The Muda** | far trade | Your trade routes to other empires pay +4 science and +4 culture, and cannot be plundered. |
 | **The Casa de Contratación** | goods | Your capital also gains the yields of your best improved hex of each different luxury. |
+| **The Levant Company** | trading posts | When one of your great merchants acts, you gain a trading post in every town within ten hexes of them. |
 | **The Bardi and Peruzzi** | engine | Gain science and culture equal to 15% of your gold income. |
 
 **Orders:**
@@ -232,7 +233,6 @@ Gold and faith purchases use the same calculation. Add the applicable buying pow
 | The City Benefactors | 50% | Gold purchases of buildings in towns with ten or more citizens |
 | The Flying Money | 40% | Gold purchases of buildings and units in towns with a gold building |
 | The Offering Chests | 25% | All faith purchases, including Great People |
-| The Canons of the Holy Sepulchre | 40% | Faith purchases in towns with a Holy Site |
 | Apostles | 40% | Apostles bought with faith |
 | Crassus | 25% | Unit and building purchases |
 | Jakob Fugger | 11.11% | Unit and building purchases |

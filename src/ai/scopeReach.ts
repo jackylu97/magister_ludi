@@ -609,6 +609,12 @@ const HEX_PERCENT_MEMO = new WeakMap<ValueContext, Map<CardPaysEffect, YieldBag>
  * `town` narrows the walk to one town (`groundOfHexLine`), and is not remembered.
  */
 export function hexPercentShareOf(ctx: ValueContext, effect: CardPaysEffect, town?: City): YieldBag {
+  // A `share` row's percentage is of one voice of the hex (`TileLine.convert`), and
+  // it reads what the whole shares add, so its context keeps them.
+  const convert =
+    effect.basis === 'share' && effect.from !== undefined
+      ? { from: effect.from, to: effect.to as Voice, percent: effect.percent ?? 0 }
+      : undefined;
   const works = effect.percent ?? 0;
   const base = effect.basePercent ?? 0;
   if ((works === 0 && base === 0) || effect.on === undefined) return {};
@@ -619,8 +625,7 @@ export function hexPercentShareOf(ctx: ValueContext, effect: CardPaysEffect, tow
   const line: TileLine = {
     source: '',
     on: effect.on,
-    percent: works,
-    basePercent: base,
+    ...(convert === undefined ? { percent: works, basePercent: base } : { convert }),
     food: 0,
     production: 0,
     gold: 0,
@@ -635,7 +640,8 @@ export function hexPercentShareOf(ctx: ValueContext, effect: CardPaysEffect, tow
   for (const { city, tile } of ground.hexes) {
     // The walk visits a town's hexes together, so one context serves them all.
     if (contextOf !== city) {
-      plain = withoutWholeShares(cityContext(ctx.state, city));
+      plain = cityContext(ctx.state, city);
+      if (convert === undefined) plain = withoutWholeShares(plain);
       raised = plain === undefined ? undefined : { ...plain, lines: [...(plain.lines ?? []), line] };
       contextOf = city;
     }

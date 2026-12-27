@@ -6,20 +6,22 @@ The Ancient Slinger now uses `foot/archer.glb`, the Bronze Age Archer uses `foot
 
 ## Land roster
 
-[Browse all 55 figures](roster.html) · [Infantry board review](infantry.html)
+[Browse all 56 figures](roster.html) · [Infantry board review](infantry.html)
 
-The four collections cover all 51 non-naval entries in [the unit data](../../../data/units.json). The Scholar uses `greatPerson.glb`. The Artist, Engineer, Merchant and General have separate sculpts under that same game ID. Five of the seven figures from the seventh pass retain their original meshes and colours. The Worker and Warrior have revised poses. The other 48 figures are new.
+The four collections cover all 52 non-naval entries in [the unit data](../../../data/units.json). The Scholar uses `greatPerson.glb`. The Artist, Engineer, Merchant and General have separate sculpts under that same game ID. Five of the seven figures from the seventh pass retain their original meshes and colours. The Worker and Warrior have revised poses. The remaining 49 figures are new.
 
 Compare the previous poses (top) with the revised poses (bottom) from the [board angle](stance/board-angle.png) or [front](stance/front.png). The [four related infantry variants](stance/variants.png) use the same updated wrist and elbow poses.
 
 | Collection | Models | Studio | Back | Overhead | Alternate colours | Editable scene |
 | --- | ---: | --- | --- | --- | --- | --- |
-| Infantry | 12 | [Front](infantry/lineup.png) | [Back](infantry/reverse.png) | [50°](infantry/above.png) | [Pachacuti](infantry/pachacuti.png) | [Blender](infantry/court.blend) |
+| Infantry | 13 | [Front](infantry/lineup.png) | [Back](infantry/reverse.png) | [50°](infantry/above.png) | [Pachacuti](infantry/pachacuti.png) | [Blender](infantry/court.blend) |
 | Anti-cavalry, ranged and Scout | 12 | [Front](foot/lineup.png) | [Back](foot/reverse.png) | [50°](foot/above.png) | [Pachacuti](foot/pachacuti.png) | [Blender](foot/court.blend) |
 | Mounted and chariots | 15 | [Front](mounted/lineup.png) | [Back](mounted/reverse.png) | [50°](mounted/above.png) | [Pachacuti](mounted/pachacuti.png) | [Blender](mounted/court.blend) |
 | Civilians, religion, Great People and siege | 16 | [Front](court/lineup.png) | [Back](court/reverse.png) | [50°](court/above.png) | [Pachacuti](court/pachacuti.png) | [Blender](court/court.blend) |
 
 Open `roster.html` offline to switch views and download individual GLBs. The exports are static, with a centred ground pivot, vertex colours and a `_TINT` attribute for player colours. Only the infantry review includes the entire group on staged terrain. The painted board uses the new land roster. Ships and embarked units keep their existing hulls.
+
+The [Naffatun](infantry/naffatun.glb) wears a wrapped helmet and carries a burning oil jar and round shield. The studio sheets and saved scene show the original twelve infantry. From this directory, run `blender -b --factory-startup --python-exit-code 1 -P build.py -- infantry naffatun export` to rebuild just this figure.
 
 After exporting models, run `node scripts/terrain-study/build_court_bundle.mjs` from the repository root. The command bakes player colours, contact points, the pose and badge clearance at the game camera angle. It also writes the compressed file that the game loads. Run it with `--check` to verify the file. Rebuild after changing camera elevation or badge dimensions. If the file cannot load, the game uses the previous pieces.
 

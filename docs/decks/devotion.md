@@ -117,10 +117,10 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 19 Do
 | Doctrine | Build | Text |
 | --- | --- | --- |
 | **The Imarets** | devout towns and beliefs | Your devout towns with three or more faith buildings demand 30% less happiness. |
-| **Canossa** | the spreading faith | You and an empire whose capital follows your religion cannot declare war on each other. |
-| **The Canons of the Holy Sepulchre** | the purse | In towns with a holy site, your faith buys 40% more. |
+| **The Canons of the Holy Sepulchre** | the purse | Buildings you buy with faith count as faith buildings for your cards. |
 | **The Martyr's Crown** | the spreading faith | Each of your units that dies in battle presses your religion on every town within three hexes. |
 | **The House of Worship** | the temple economy | Your devout towns may hold all four faith houses: the Mosque, the Wat, the Gurdwara and the Dar-e Mehr. Each is bought with faith. Buildings that supply faith give +1 science and +1 culture. |
+| **The Stational Masses** | rites | When a town starts a rite, it gains one citizen. |
 
 **Orders**
 
@@ -156,6 +156,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 19 Do
 | Doctrine | Build | Text |
 | --- | --- | --- |
 | **The Saint Peter's Indulgence** | the purse | +1% to Great Work points sent by your towns per 150 faith you have spent. |
+| **Canossa** | the spreading faith | An empire whose capital follows your religion cannot declare war on you, and you gain 15% of its science and culture. |
 | **The Apostolic Camera** | the spreading faith | Your follower beliefs also pay you in every foreign town that follows your religion. |
 | **The Two Sanctuaries** | holy ground | Hexes with a holy site have double yields, applied after every other change to the hex. |
 

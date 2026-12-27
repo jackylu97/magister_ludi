@@ -288,7 +288,7 @@ import { type SiegeField, cityBeatenDown, cityMaxHp, siegeField, underSiege } fr
 import type { Game } from '../sim/game';
 import { tileIndex } from '../sim/map';
 import { type ProjectId, isProjectId, projectDef } from '../sim/projectData';
-import { timedTurnsLeft } from '../sim/statecraft';
+import { keepsFestival, timedTurnsLeft } from '../sim/statecraft';
 import { foldOnRevision, readCurrentTown } from '../sim/readings';
 import { type CityReading, foldCity } from '../sim/yields/town';
 import { type City, type GameState, type Unit, isBarbarian } from '../sim/state';
@@ -504,7 +504,8 @@ interface BannerFacts {
    */
   besieged: boolean;
   /** Project timers belong to the owner, like the production estimate. */
-  celebrations: { project: ProjectId; turns: number }[];
+  /** The city projects it celebrates. `turns` is `null` for a Festival it always celebrates. */
+  celebrations: { project: ProjectId; turns: number | null }[];
   /** This seat's trading post here, or `null` for no mark. See "The trading post mark". */
   post: PostMark | null;
   /**
@@ -928,7 +929,12 @@ function townFacts(
       facts.celebrations.push({ project: entry.card, turns });
     }
   }
-  facts.celebrations.sort((a, b) => a.turns - b.turns);
+  // The Joyous Entries: a Festival with no end turn, unless one with turns runs.
+  if (!facts.celebrations.some(row => row.project === 'festival') && keepsFestival(state, city)) {
+    facts.celebrations.push({ project: 'festival', turns: null });
+  }
+  const end = (row: { turns: number | null }): number => row.turns ?? Number.MAX_SAFE_INTEGER;
+  facts.celebrations.sort((a, b) => end(a) - end(b));
 
   // The town's list, read once through the revision memo and shared by the
   // ring and the countdown below. Asked without it, each of the two folded the
@@ -1196,7 +1202,7 @@ function paintConditions(banner: Banner, facts: BannerFacts): void {
   conditions.append(heading);
   for (const { project, turns } of facts.celebrations) {
     const line = element('span', 'city-celebration-row', projectDef(project).name);
-    line.append(element('b', '', `${turns} ${turns === 1 ? 'turn' : 'turns'}`));
+    line.append(element('b', '', turns === null ? 'always' : `${turns} ${turns === 1 ? 'turn' : 'turns'}`));
     conditions.append(line);
   }
 }

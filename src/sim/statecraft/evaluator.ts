@@ -1,6 +1,6 @@
 import { envoyEffects, envoysIn, independentAt, patronages } from '../independents';
 import { missionIsOpen, missionsOf } from '../missions';
-import { alliancesHeld, pactsOf } from '../pacts';
+import { alliancesHeld, areAllies, pactsOf } from '../pacts';
 import { isIndependentId, independentDef } from '../independentData';
 import { addGreatWorkPoints } from '../greatWorkLedger';
 import { greatWorkOpen } from '../greatWorkGate';
@@ -60,9 +60,9 @@ import {
 // `explainBuildingYield` is the one reading of a building's row, and a
 // building's package starts from it (batch R2b, `explainBuildingPackage`).
 import { explainBuildingYield, explainCity, foldCity, queueCategory } from '../yields/town';
-import { foldEmpireRates } from '../yields/empire';
+import { foldEmpireOutput, foldEmpireRates } from '../yields/empire';
 // War Feeds Itself reads the harvest here. The tile yield calculation also reads card effects.
-import { foldTile, yieldContextFor } from '../yields/hex';
+import { cityContext, foldTile, yieldContextFor } from '../yields/hex';
 import { signedPlain as signed } from '../yieldFormat';
 import {
   ANY_EMPIRE_BUILDING,
@@ -183,6 +183,7 @@ import {
   cityById,
   cityReligion,
   citiesOf,
+  isIndependentSeat,
   countFirsts,
   firstKeyTail,
   followerCount,
@@ -220,6 +221,7 @@ import {
   type CardSurplusToProductionEffect,
   type CardUpkeepRebateEffect,
   type CityScope,
+  type ForeignGroup,
   type CombatCondition,
   type CombatScale,
   type CardWindfallRiderEffect,
@@ -235,6 +237,7 @@ import {
   type OfferRuleId,
   type OnDraftWindfall,
   type OrderId,
+  type OrderRarity,
   type RateSource,
   type ChairType,
   type TileCondition,
@@ -559,6 +562,13 @@ export function lawIsCut(): boolean {
 let rateDepth = 0;
 
 /**
+ * The cut for a share of what another empire makes (`foreignShares`). While one
+ * empire's output is read for another, no such share pays, so two allies who both
+ * hold The Congress of Princes each read the other's output before its own share.
+ */
+let foreignDepth = 0;
+
+/**
  * How many readers at rest are asking right now (bot batch BP9, fault 1). See
  * `readingAtRest`.
  */
@@ -642,6 +652,14 @@ const RATE_OF_VOICE: Record<CityYieldKey, keyof EmpireRates> = {
   science: 'sciencePerTurn',
   culture: 'culturePerTurn',
   faith: 'faithPerTurn',
+};
+
+/** The voice each rate of the whole empire is of, for `fromOthers`. */
+const VOICE_OF_RATE: Partial<Record<RateSource, CityYieldKey>> = {
+  faithPerTurn: 'faith',
+  culturePerTurn: 'culture',
+  goldPerTurn: 'gold',
+  sciencePerTurn: 'science',
 };
 
 /**
@@ -1830,6 +1848,7 @@ function buildCityLocalEffects(state: GameState, city: City): LiveCardEffect[] {
     ...cityBuildingEffects(state, city),
     ...timed,
     ...again,
+    ...keptFestivalEffects(state, city),
     ...followerBeliefEffects(state, city),
     ...consecrationEffects(state, city),
     ...(city.buildingRelics ?? []).map((relic): LiveCardEffect => ({
@@ -2080,7 +2099,13 @@ function empireConditionHolds(
       // sweep of the seats asking that question would have opened The Arsenal
       // Law's forges on turn one and never closed them. A war is one row per
       // unordered pair, so "am I at war" is "does a row name me".
-      return state.wars.some((war) => war.a === playerId || war.b === playerId);
+      //
+      // `withEmpire` leaves out a war with an independent town (Tlaxcala).
+      return state.wars.some(
+        (war) =>
+          (war.a === playerId || war.b === playerId) &&
+          (when.withEmpire !== true || !isIndependentSeat(state, war.a === playerId ? war.b : war.a)),
+      );
     case 'atPeace':
       // The exact complement, off the same register and therefore with the same
       // honesty: the wild has nothing to sign and is never in it, so a realm
@@ -2121,6 +2146,10 @@ function empireConditionHolds(
     case 'knowsUniqueTech':
       // Batch R3, The Kept Secret. The one reading, shared with the bots.
       return knowsUniqueTech(state, playerId);
+    case 'technologyThisTurn':
+      // The War Academies. An absolute turn, so the gate shuts when the turn
+      // passes and nothing has to clear it.
+      return playerById(state, playerId)?.technologyTurn === state.turn;
     default: {
       const unhandled: never = test;
       void unhandled;
@@ -2306,7 +2335,11 @@ export function isRaisingOpus(city: City): boolean {
  * which kept a private copy of it until Magisterial batch MG11).
  */
 export function isRaisingWonderOrOpus(city: City): boolean {
-  const front = city.queue[0];
+  return isWonderOrOpusRow(city.queue[0]);
+}
+
+/** Is this queue row a world wonder or a Magnum Opus? */
+export function isWonderOrOpusRow(front: QueueItem | undefined): boolean {
   if (front === undefined || front.kind !== 'building' || !isBuildingId(front.id)) return false;
   const def = buildingDef(front.id);
   return def.wonder === true || def.endsTheGame === true;
@@ -2573,7 +2606,7 @@ function buildingSuppliesFrom(
   voice: CityYieldKey,
   readPayments?: BuildingPaymentReader,
 ): boolean {
-  if (isBuildingOfCategory(id, voice)) return true;
+  if (countsAsCategory(state, city, id, voice)) return true;
   if (suppliesDepth > 0) return buildingRowSupplies(id, voice);
   suppliesDepth += 1;
   try {
@@ -2660,6 +2693,32 @@ function isFrontierCity(state: GameState, city: City, radius: number): boolean {
 }
 
 /**
+ * **Is this building of this kind, for its owner's cards?** The row's own kinds
+ * (`isBuildingOfCategory`), and under The Canons of the Holy Sepulchre
+ * (`faithBoughtCountAsFaith`) a building bought with faith is a faith building
+ * too. A wonder is not. A building that is a faith building already is one still,
+ * so nothing counts twice.
+ *
+ * Every card question about a building that stands in a town asks this. A rule
+ * about a building nobody has bought yet (a price, a production bonus) asks the
+ * row alone. The bank is read first, because most buildings were never bought.
+ */
+export function countsAsCategory(
+  state: GameState,
+  city: City,
+  id: BuildingId,
+  category: BuildingCategory | CityYieldKey,
+): boolean {
+  if (isBuildingOfCategory(id, category)) return true;
+  return (
+    category === 'faith' &&
+    buildingBank(city, id) === 'faith' &&
+    !isWonder(id) &&
+    cardBehaviorRule(state, city.ownerId, 'faithBoughtCountAsFaith')
+  );
+}
+
+/**
  * **How many buildings of one shelf this town has raised.**
  *
  * One walk, two readers: `CountKind`'s `buildingsOfCategory` with
@@ -2675,9 +2734,9 @@ function buildingsOfCategoryIn(state: GameState, city: City, category: BuildingC
   // What the town holds (`townBuildings`, Expansionist batch E12), so a
   // building a card grants counts on its shelf.
   for (const id of townBuildings(state, city)) {
-    if ((!excludeWonders || !isWonder(id)) && isBuildingOfCategory(id, category)) here += 1;
+    if ((!excludeWonders || !isWonder(id)) && countsAsCategory(state, city, id, category)) here += 1;
   }
-  return here + countsAsBuildings(state, city, category, here);
+  return here + countsAsBuildings(state, city, category, here, excludeWonders);
 }
 
 /**
@@ -2697,8 +2756,11 @@ function buildingsOfCategoryIn(state: GameState, city: City, category: BuildingC
  * - `goldBuildingsCountTwice`: the gold count is doubled, after the pairing.
  * - `capitalCultureBuildingsCountTwice` (The New Rome): the culture count is
  *   doubled in the capital.
+ *
+ * `excludeWonders` leaves the wonders out of these extras too, for a count that
+ * leaves them out.
  */
-function countsAsBuildings(state: GameState, city: City, category: BuildingCategory | CityYieldKey, plain: number): number {
+function countsAsBuildings(state: GameState, city: City, category: BuildingCategory | CityYieldKey, plain: number, excludeWonders = false): number {
   if (category === 'culture') return plain > 0 && cultureCountsTwiceIn(state, city) ? plain : 0;
   if (category !== 'gold' && category !== 'faith' && category !== 'science') return 0;
   const owner = city.ownerId;
@@ -2706,11 +2768,11 @@ function countsAsBuildings(state: GameState, city: City, category: BuildingCateg
   // row of two kinds (the Gymnasium is science and military) is not counted a
   // second time here.
   const ofCategory = (wanted: BuildingCategory): number =>
-    townBuildings(state, city).filter((id) => isBuildingOfCategory(id, wanted) && !isBuildingOfCategory(id, category)).length;
+    townBuildings(state, city).filter((id) => (!excludeWonders || !isWonder(id)) && countsAsCategory(state, city, id, wanted) && !countsAsCategory(state, city, id, category)).length;
   let extra = 0;
   if (category === 'science') {
     if (cardBehaviorRule(state, owner, 'publicWorksCountAsScience')) {
-      extra += townBuildings(state, city).filter((id) => isPublicWork(id) && !isBuildingOfCategory(id, 'science')).length;
+      extra += townBuildings(state, city).filter((id) => (!excludeWonders || !isWonder(id)) && isPublicWork(id) && !isBuildingOfCategory(id, 'science')).length;
     }
     if (cardBehaviorRule(state, owner, 'militaryBuildingsCountAsScience')) extra += ofCategory('military');
     return extra;
@@ -3119,6 +3181,8 @@ export function cityScopeAdmits(
       return townCelebrates(state, city, scope.project);
     case 'patronTown':
       return viewerId !== undefined && independentAt(state, city.id)?.patron === viewerId;
+    case 'independentTown':
+      return independentAt(state, city.id) !== undefined;
     case 'generalPresent':
       // The Bakufu (Dominion batch D4): a great general on the town's own hex.
       return generalPresent(state, city);
@@ -3252,6 +3316,10 @@ export function cityScopeAdmits(
       // `cityPostPays` rather than `cityHoldsPost`, so war and a blockade
       // suspend every line written on the scope at once. See the scope.
       return cityPostPays(state, city, viewerId ?? city.ownerId);
+    case 'allyTown':
+      // The Paper Road: an ally of the empire that reads the card. With no
+      // viewer there is no ally to ask about.
+      return viewerId !== undefined && areAllies(state, viewerId, city.ownerId);
     case 'markedBy':
       // The Heartland (Expansionist batch E5): the card's mark, set by the
       // empire that holds the town now. See the scope.
@@ -3434,6 +3502,8 @@ function scopeNote(scope?: CityScope): string | null {
       return scope.project === undefined ? 'celebrating' : `celebrating ${projectDef(scope.project).name}`;
     case 'patronTown':
       return 'an independent town you are the patron of';
+    case 'independentTown':
+      return 'an independent town';
     case 'generalPresent':
       return 'a great general stationed there';
     case 'newest':
@@ -3464,6 +3534,8 @@ function scopeNote(scope?: CityScope): string | null {
     }
     case 'holdsPost':
       return 'your trading post stands here';
+    case 'allyTown':
+      return 'an ally';
     case 'markedBy':
       return 'marked';
     case 'holyCity':
@@ -3736,6 +3808,14 @@ function rawCountOf(
       let total = 0;
       for (const id of countedLuxuries(state, playerId)) {
         if (countedLuxuryCopies(state, playerId, id) >= 2) total += 1;
+      }
+      return total;
+    }
+    case 'extraLuxuryCopies': {
+      // The Damask Looms: the copies after the first of each kind.
+      let total = 0;
+      for (const id of countedLuxuries(state, playerId)) {
+        total += Math.max(0, countedLuxuryCopies(state, playerId, id) - 1);
       }
       return total;
     }
@@ -4084,7 +4164,7 @@ function rawCountOf(
           const bank = buildingBank(town, id);
           if (bank === undefined) continue;
           if (effect.bank !== undefined && bank !== effect.bank) continue;
-          if (effect.category !== undefined && !isBuildingOfCategory(id, effect.category)) continue;
+          if (effect.category !== undefined && !countsAsCategory(state, town, id, effect.category)) continue;
           found += 1;
         }
         return found;
@@ -4109,7 +4189,7 @@ function rawCountOf(
         if (!city) return 0;
         let here = 0;
         for (const id of townBuildings(state, city)) {
-          if (wanted.some((kind) => isBuildingOfCategory(id, kind))) here += 1;
+          if (wanted.some((kind) => countsAsCategory(state, city, id, kind))) here += 1;
         }
         return here;
       }
@@ -4117,7 +4197,7 @@ function rawCountOf(
       for (const town of state.cities) {
         if (town.ownerId !== playerId) continue;
         for (const id of townBuildings(state, town)) {
-          if (wanted.some((kind) => isBuildingOfCategory(id, kind))) total += 1;
+          if (wanted.some((kind) => countsAsCategory(state, town, id, kind))) total += 1;
         }
       }
       return total;
@@ -4178,7 +4258,7 @@ function rawCountOf(
       // Expansionist batch E12).
       let total = 0;
       for (const id of townBuildings(state, city)) {
-        if (isFortification(id) || (effect.category !== undefined && isBuildingOfCategory(id, effect.category))) total += 1;
+        if (isFortification(id) || (effect.category !== undefined && countsAsCategory(state, city, id, effect.category))) total += 1;
       }
       return total;
     }
@@ -4740,6 +4820,8 @@ function rawCountOf(
     }
     case 'friends':
       return pactsOf(state, playerId).length;
+    case 'patronTowns':
+      return patronages(state, playerId).length;
     case 'missionsAbroad': {
       const towns: number[] = [];
       for (const { city: town, mission } of missionsOf(state, playerId)) {
@@ -4878,7 +4960,12 @@ function followingCount(
     // count's own stated answer for a question that never said which.
     if (effect.category !== undefined) {
       for (const id of townBuildings(state, city)) {
-        if (isBuildingOfCategory(id, effect.category)) shelved += 1;
+        // Another empire's town answers for its row alone: The Canons of the Holy
+        // Sepulchre is a law about the buildings its own holder buys.
+        const counts = city.ownerId === playerId
+          ? countsAsCategory(state, city, id, effect.category)
+          : isBuildingOfCategory(id, effect.category);
+        if (counts) shelved += 1;
       }
     }
     if (!empires.includes(city.ownerId)) empires.push(city.ownerId);
@@ -4928,12 +5015,44 @@ function improvedResources(
  * person's act held read the same.
  */
 export function townCelebrates(state: GameState, city: City, project?: ProjectId): boolean {
+  return (
+    holdsTimedProject(state, city, project) ||
+    ((project === undefined || project === 'festival') && keepsFestival(state, city))
+  );
+}
+
+/** Does a timed entry on this town name this project, or any project? */
+function holdsTimedProject(state: GameState, city: City, project?: ProjectId): boolean {
   return (city.timed ?? []).some(
     (entry) =>
       isProjectId(entry.card) &&
       (project === undefined || entry.card === project) &&
       state.turn < entry.expiresTurn,
   );
+}
+
+/**
+ * **Does this town always celebrate a Festival?** The Joyous Entries
+ * (`worksKeepFestival`): its owner holds the rule and a citizen of the town works
+ * a great person's work. Derived on each ask, so it stops when no citizen works
+ * the hex. The rule is asked first, so a town without the card pays one lookup.
+ */
+export function keepsFestival(state: GameState, city: City): boolean {
+  return (
+    cardBehaviorRule(state, city.ownerId, 'worksKeepFestival') &&
+    cityScopeAdmits(state, city, { test: 'workingGreatWork' })
+  );
+}
+
+/**
+ * The Festival's effect, for a town that keeps one without a project
+ * (`keepsFestival`). Empty while the town also holds a Festival from a project or
+ * a great artist's act, because the same project does not stack in one town.
+ */
+function keptFestivalEffects(state: GameState, city: City): LiveCardEffect[] {
+  if (!keepsFestival(state, city) || holdsTimedProject(state, city, 'festival')) return [];
+  const source = `${timedSourceWords('festival')} (${cardHoldingRule(state, city.ownerId, 'worksKeepFestival')})`;
+  return (projectDef('festival').effects ?? []).map((effect) => ({ source, card: 'festival', effect }));
 }
 
 /**
@@ -5416,7 +5535,7 @@ export function explainCardCityYields(state: GameState, city: City): CardYieldLi
     if (!cityScopeAdmits(state, city, effect.scope)) continue;
     let mirrored = 0;
     for (const id of townBuildings(state, city)) {
-      if (effect.category === undefined || !isBuildingOfCategory(id, effect.category)) continue;
+      if (effect.category === undefined || !countsAsCategory(state, city, id, effect.category)) continue;
       mirrored += buildingDef(id)[effect.from] ?? 0;
     }
     if (mirrored === 0) continue;
@@ -5428,6 +5547,9 @@ export function explainCardCityYields(state: GameState, city: City): CardYieldLi
   // The Casa de Contratación: the capital also gains the yields of the best
   // improved hex of each luxury. Flat lines like the three passes above.
   for (const line of capitalLuxuryHexLines(state, city)) list.push(line);
+
+  // The Limitanei: a garrisoned town gains its best worked hex once more.
+  for (const line of garrisonBestHexLine(state, city)) list.push(line);
 
   // The Same Track: what the public works of the towns around pay this town
   // again. Flat lines like the passes above.
@@ -5511,6 +5633,39 @@ function capitalLuxuryHexLines(state: GameState, city: City): CardYieldLine[] {
     if (paysSomething(line)) lines.push(line);
   }
   return lines;
+}
+
+/**
+ * **What The Limitanei pays a garrisoned town** (the `garrisonedBestHexTwice`
+ * rule): one line with the yields of its best worked hex, or none.
+ *
+ * - **The best hex** is the worked hex whose yields add up to the most, read with
+ *   the town's own context as the town fold reads it. On a tie the first hex in
+ *   map order wins. The town centre is not a worked hex.
+ * - A town with no unit in it, or with no citizen on a hex, gains nothing.
+ */
+function garrisonBestHexLine(state: GameState, city: City): CardYieldLine[] {
+  for (const { source, card, effect } of effectsOfKind(state, city.ownerId, 'rule')) {
+    if (effect.rule !== 'garrisonedBestHexTwice') continue;
+    if (!cityScopeAdmits(state, city, { test: 'garrisoned' })) return [];
+    const ctx = cityContext(state, city);
+    let best: { sum: number; index: number; line: CardYieldLine } | undefined;
+    for (const cell of city.workedTiles) {
+      const tile = getTileAt(state.map, cell.col, cell.row);
+      if (tile === undefined) continue;
+      const folded = foldTile(tile, ctx);
+      const line = emptyLine(card, `${source} · best hex`);
+      let sum = 0;
+      for (const voice of VOICES) {
+        line[voice] = folded[voice] ?? 0;
+        sum += line[voice];
+      }
+      const index = tileIndex(state.map, tile.col, tile.row);
+      if (best === undefined || sum > best.sum || (sum === best.sum && index < best.index)) best = { sum, index, line };
+    }
+    return best !== undefined && paysSomething(best.line) ? [best.line] : [];
+  }
+  return [];
 }
 
 /**
@@ -6098,6 +6253,7 @@ export function explainCardEmpireYields(
   let taken: EmpireRates | undefined = typeof rates === 'function' ? undefined : rates;
   const reading = (): EmpireRates =>
     (taken ??= typeof rates === 'function' ? rates() : rates);
+  const outputs: ForeignOutputs = new Map();
 
   for (const { source, card, effect } of effectsOfKind(state, playerId, 'pays')) {
     if (effect.where !== 'empire' || basisOf(effect) !== 'flat') continue;
@@ -6131,6 +6287,18 @@ export function explainCardEmpireYields(
 
   for (const { source, card, effect } of effectsOfKind(state, playerId, 'pays')) {
     if (effect.basis !== 'rate' || effect.fromRate === undefined || !paysAVoice(effect)) continue;
+    // **A share of what other empires make** (Canossa): one line for each of
+    // them, rounded down. The rate names the voice.
+    if (effect.fromOthers !== undefined) {
+      const voice = VOICE_OF_RATE[effect.fromRate];
+      if (voice === undefined) continue;
+      for (const share of foreignShares(state, playerId, effect.fromOthers, voice, effect.percent ?? 0, outputs)) {
+        const line = emptyLine(card, label(source, share.name));
+        line[effect.to as CityYieldKey] = share.amount;
+        list.push(line);
+      }
+      continue;
+    }
     const rate = rateOf(state, playerId, effect.fromRate, reading());
     const percent = effect.percent;
     const times = percent === undefined ? helpings(rate, effect.per, undefined) : rate;
@@ -6258,9 +6426,22 @@ export function cardYieldConversions(
 ): CardYieldLine[] {
   const list: CardYieldLine[] = [];
   const targeted = targetedYieldRises<CardYieldLine>(state, city.ownerId, scaleYieldLine);
+  const outputs: ForeignOutputs = new Map();
   for (const { source, card, effect } of cityEffectsOfKind(state, city, 'pays')) {
     if (effect.basis !== 'share' || effect.from === undefined || !paysAVoice(effect)) continue;
+    // A hex's share of its own fold is a line of the hex (`tileLinesFrom`).
+    if (effect.where !== 'city') continue;
     if (!cityScopeAdmits(state, city, effect.scope)) continue;
+    // **A share of what other empires make** (The Congress of Princes): one line
+    // for each of them, rounded down.
+    if (effect.fromOthers !== undefined) {
+      for (const share of foreignShares(state, city.ownerId, effect.fromOthers, effect.from, effect.percent ?? 0, outputs)) {
+        const line = emptyLine(card, label(source, share.name));
+        line[effect.to as CityYieldKey] = share.amount;
+        list.push(targeted.record(effect, line));
+      }
+      continue;
+    }
     // A share has no cap. The Learned Patron's cap per town was the only one,
     // and batch DS7 removed it (see `CardPaysEffect.max`).
     let base = flats[effect.from];
@@ -6285,6 +6466,72 @@ export function cardYieldConversions(
   for (const line of cardTypeRaiseLines(state, city.ownerId, list)) list.push(line);
   list.push(...targeted.rises);
   return list;
+}
+
+/** Each other empire's output, kept for one list, so two voices read it once. */
+type ForeignOutputs = Map<number, Readonly<Record<CityYieldKey, number>>>;
+
+/**
+ * **A share of one voice that other empires make in a turn**: one entry for each
+ * empire of the group, rounded down, in a fixed order. An empire that makes too
+ * little for one whole point gives no entry. See `CardPaysEffect.fromOthers`.
+ *
+ * Two cuts keep the reading finite. While another empire's output is being read
+ * (`foreignDepth`) no such share pays. While this empire's own books are being
+ * read for a count (`rateDepth`) it does not pay either, as a share of the
+ * empire's own output does not (`fromEmpire`).
+ */
+function foreignShares(
+  state: GameState,
+  holderId: number,
+  group: ForeignGroup,
+  voice: CityYieldKey,
+  percent: number,
+  outputs: ForeignOutputs,
+): { playerId: number; name: string; amount: number }[] {
+  if (foreignDepth > 0 || rateDepth > 0) return [];
+  const list: { playerId: number; name: string; amount: number }[] = [];
+  for (const other of foreignGroup(state, holderId, group)) {
+    let made = outputs.get(other.id);
+    if (made === undefined) {
+      made = foreignOutput(state, other.id);
+      outputs.set(other.id, made);
+    }
+    const amount = Math.floor((Math.max(0, made[voice]) * percent) / 100);
+    if (amount > 0) list.push({ playerId: other.id, name: other.name, amount });
+  }
+  return list;
+}
+
+/** The empires a `fromOthers` share is taken of, in the order of the seats. */
+export function foreignGroup(state: GameState, holderId: number, group: ForeignGroup): Player[] {
+  return realPlayers(state).filter(
+    (other) =>
+      other.id !== holderId &&
+      !other.eliminated &&
+      (group === 'allies' ? areAllies(state, holderId, other.id) : capitalFollows(state, holderId, other.id)),
+  );
+}
+
+/**
+ * **What another empire makes in a turn**, with no share of any third empire in it.
+ * The other cuts are set aside for the read, because they belong to the question
+ * that is being asked about the holder. A reader at rest keeps the answer on the
+ * economy clock.
+ */
+function foreignOutput(state: GameState, playerId: number): Readonly<Record<CityYieldKey, number>> {
+  const read = (): Readonly<Record<CityYieldKey, number>> => {
+    const held = [conditionDepth, meterDepth, suppliesDepth, heldDepth, counterDepth, stapleDepth] as const;
+    conditionDepth = meterDepth = suppliesDepth = heldDepth = counterDepth = stapleDepth = 0;
+    foreignDepth += 1;
+    try {
+      return foldEmpireOutput(state, playerId);
+    } finally {
+      foreignDepth -= 1;
+      [conditionDepth, meterDepth, suppliesDepth, heldDepth, counterDepth, stapleDepth] = held;
+    }
+  };
+  return restDepth > 0 ? slateMemo(state, 'economy', 'foreignOutput', String(playerId), read) : read();
 }
 
 /**
@@ -6389,7 +6636,7 @@ export function buildingMatchesYieldPercent(
   // `CountKind`'s `wonders` asked of one row. Absent reaches the marvels too.
   if (effect.wonder === true && !isWonder(id)) return false;
   if (effect.publicWork && !isPublicWork(id)) return false;
-  if (effect.category !== undefined && !isBuildingOfCategory(id, effect.category)) return false;
+  if (effect.category !== undefined && !countsAsCategory(state, city, id, effect.category)) return false;
   return effect.pays === undefined || buildingSupplies(state, city, id, effect.pays);
 }
 
@@ -6729,7 +6976,7 @@ function cardLinesOnBuilding(
     if (byShelf) {
       const counted =
         (effect.count === 'buildingsOfKind' && effect.building === id) ||
-        (effect.count === 'buildingsOfCategory' && effect.category !== undefined && isBuildingOfCategory(id, effect.category)) ||
+        (effect.count === 'buildingsOfCategory' && effect.category !== undefined && countsAsCategory(state, city, id, effect.category)) ||
         (effect.count === 'publicWorks' && isPublicWork(id)) ||
         (effect.count === 'buildingsSupplying' && effect.voice !== undefined &&
           buildingSuppliesFrom(state, city, id, effect.voice, readPayments));
@@ -6836,6 +7083,13 @@ export interface TileLine {
    * breakdown, computed off the entries that came before the works.
    */
   basePercent?: number;
+  /**
+   * **A share of one voice of the hex, paid again as another** (The Book of
+   * Ingenious Devices: the hex pair of the `share` basis). Read in
+   * `explainTileYield` (`yields/hex.ts`) after every other line of the hex, and
+   * rounded down for each hex. The voice it reads stays.
+   */
+  convert?: { from: CityYieldKey; to: CityYieldKey; percent: number };
   /**
    * A percentage on **everything the hex pays**, taken last (Dominion batch
    * D8, The Strategoi's doubled citadels). See `CardPaysEffect.wholePercent`.
@@ -8023,7 +8277,13 @@ function scaleTileYieldLine(line: CardTileLine, amplifier: YieldAmplifier): Card
   for (const key of ['percent', 'basePercent', 'wholePercent'] as const) {
     if (line[key] !== undefined) extra[key] = yieldAmplifierShare(line[key], amplifier);
   }
-  return VOICES.some((voice) => extra[voice] !== 0) || extra.percent || extra.basePercent || extra.wholePercent
+  const convert = line.convert;
+  if (convert !== undefined) {
+    const raised = amplifier.yield === 'all' || amplifier.yield === convert.to;
+    if (raised) extra.convert = { ...convert, percent: yieldAmplifierShare(convert.percent, amplifier) };
+    else delete extra.convert;
+  }
+  return VOICES.some((voice) => extra[voice] !== 0) || extra.percent || extra.basePercent || extra.wholePercent || extra.convert
     ? extra
     : undefined;
 }
@@ -8232,7 +8492,12 @@ function tileLinesFrom(
       culture: (effect.culture ?? 0),
       faith: (effect.faith ?? 0),
     };
-    if (effect.percent !== undefined && effect.percent !== 0) {
+    if (basisOf(effect) === 'share') {
+      // The row's percentage is of the voice in `from`, not of the works.
+      if (effect.from !== undefined && paysAVoice(effect) && effect.percent) {
+        line.convert = { from: effect.from, to: effect.to as CityYieldKey, percent: effect.percent };
+      }
+    } else if (effect.percent !== undefined && effect.percent !== 0) {
       line.percent = effect.percent;
     }
     if (effect.basePercent !== undefined && effect.basePercent !== 0) {
@@ -8249,7 +8514,8 @@ function tileLinesFrom(
       VOICES.some((key) => line[key] !== 0) ||
       line.percent !== undefined ||
       line.basePercent !== undefined ||
-      line.wholePercent !== undefined
+      line.wholePercent !== undefined ||
+      line.convert !== undefined
     ) {
       list.push(record === undefined ? line : record(effect, line));
     }
@@ -8448,6 +8714,35 @@ export function surplusMoverFor(
 }
 
 /**
+ * **Which card also pays this town production for its food surplus**, and the
+ * share (The Free Imperial Cities, `foodSurplusAlsoBuilds`), or `null`. The first
+ * row whose scope admits the town. Read by `explainSurplusBuilt`
+ * (`yields/town.ts`) on every fold of every town, so only the empire's law is
+ * asked, as `surplusMoverFor` asks it.
+ */
+export function surplusBuilderFor(state: GameState, city: City): (SurplusMover & { percent: number }) | null {
+  for (const { source, card, effect } of effectsOfKind(state, city.ownerId, 'rule')) {
+    if (effect.rule !== 'foodSurplusAlsoBuilds' || effect.percent === undefined) continue;
+    if (!cityScopeAdmits(state, city, effect.scope)) continue;
+    return { card, source, percent: effect.percent };
+  }
+  return null;
+}
+
+/**
+ * **The share of its production this town also puts toward the second row of its
+ * queue**, in percent (The Bâtiments du Roi, `capitalBuildsSecond`), and nought
+ * for a town that is not a capital or an empire without the rule.
+ */
+export function secondRowShare(state: GameState, city: City): number {
+  for (const { effect } of effectsOfKind(state, city.ownerId, 'rule')) {
+    if (effect.rule !== 'capitalBuildsSecond') continue;
+    return cardCapitalIds(state, city.ownerId).includes(city.id) ? (effect.percent ?? 0) : 0;
+  }
+  return 0;
+}
+
+/**
  * Does one `surplusToProduction` row reach this town while it builds `toward`?
  * Its category and filter are asked of the row being built, and its scope of
  * the town. The one test, shared by `surplusMoverFor` and the bot's price.
@@ -8537,6 +8832,7 @@ export function buildingProductionBonusMatches(
     return buildingMatchesAge(building, ownerAgeOf(state, city.ownerId), effect.buildingFilter);
   }
   if (effect.buildingFilter === 'defensive') return isFortification(building);
+  if (effect.buildingFilter === 'charterUnlocked') return charterOpensBuilding(state, city.ownerId, building);
   if (effect.buildingFilter === 'capitalHas') {
     const capital = capitalCityOf(state, city.ownerId);
     return capital !== undefined && capital.id !== city.id && townHoldsBuilding(state, capital, building);
@@ -8759,6 +9055,8 @@ function rebateReaches(
   if (effect.buildingAgeAtMost !== undefined) return 0;
   if (unit.ownerId !== playerId) return 0;
   if (!unitMatches(unit.type, effect.class)) return 0;
+  // The Swiss Contracts: only a unit this empire bought.
+  if (effect.bought === true && unit.bought !== true) return 0;
   // The Soldiers' Purse (Dominion batch D2): the coin comes off once for
   // each rank the piece holds, and a piece with no rank is skipped.
   const helpings = effect.perRank === true ? ranksHeld(unit) : 1;
@@ -8960,6 +9258,39 @@ export function cardUnitCostLines(
     list.push({ card, source, percent: effect.percent });
   }
   return list;
+}
+
+/**
+ * **What the damage a defender takes is multiplied by**, from the cards of its
+ * own empire (the `damageTaken` rule: The Truce of God, The Volley Fire). `1`
+ * when no card speaks, which is the usual answer.
+ *
+ * A row with a `scope` is about towns and a row with a `class` is about units,
+ * so neither kind answers for the other. The rows that reach one target add up
+ * before the one multiplication, and the answer is never below nought.
+ *
+ * `sources` collects the rows that spoke, for a surface that names the cards.
+ */
+export function cardDamageTakenFactor(
+  state: GameState,
+  ownerId: number,
+  target: { city: City } | { unit: UnitTypeId },
+  sources?: CardRuleLine[],
+): number {
+  let percent = 0;
+  for (const { source, card, effect } of effectsOfKind(state, ownerId, 'rulePercent')) {
+    if (effect.rule !== 'damageTaken' || effect.percent === 0) continue;
+    if ('city' in target) {
+      if (effect.class !== undefined) continue;
+      if (effect.scope !== undefined && !cityScopeAdmits(state, target.city, effect.scope)) continue;
+    } else {
+      if (effect.scope !== undefined) continue;
+      if (effect.class !== undefined && !unitMatches(target.unit, effect.class)) continue;
+    }
+    percent += effect.percent;
+    sources?.push({ card, source, percent: effect.percent });
+  }
+  return percent === 0 ? 1 : Math.max(0, 1 + percent / 100);
 }
 
 /**
@@ -9873,6 +10204,9 @@ function combatConditionHolds(
       const here = getTileAt(state.map, situation.unit.col, situation.unit.row);
       return here?.improvement !== undefined && isGreatPersonWork(here.improvement);
     }
+    case 'aheadOfEveryMetEmpire':
+      // The Directorate of Arms: this side's own unit, whichever side it is on.
+      return unitAheadOfMet(state, situation.unit.ownerId, situation.unit.type);
     case 'all': {
       // Recursion into the same evaluator, which is the whole reason the
       // composite is a condition rather than a second field on `combatLine` —
@@ -11403,6 +11737,17 @@ export interface WindfallOccasionFacts {
    * `faith` measure.
    */
   faith?: number;
+  /**
+   * True on the `rite` occasion when a kept rite earns its ten-turn credit and
+   * no rite starts. Filled by `settleKeptRites` (`religion.ts`). Read by a
+   * rider's `excludeKeptRites`.
+   */
+  keptRite?: true;
+  /**
+   * True on the `postEstablished` occasion when a trade route made the post.
+   * Filled by `runPostEstablishments` (`trade.ts`). Read by a rider's `byRoute`.
+   */
+  byRoute?: true;
 }
 
 
@@ -11442,15 +11787,32 @@ export function windfallPayoutIsEmpty(payout: WindfallPayout): boolean {
 }
 
 /**
+ * Is the building a rider was told about of this kind? Asked of the town it stands
+ * in where the moment names one (`countsAsCategory`), and of the row otherwise.
+ */
+function finishedIsOfKind(
+  state: GameState,
+  facts: WindfallOccasionFacts,
+  id: BuildingId,
+  category: BuildingCategory,
+): boolean {
+  const town = facts.townId === undefined ? undefined : cityById(state, facts.townId);
+  return town === undefined ? isBuildingOfCategory(id, category) : countsAsCategory(state, town, id, category);
+}
+
+/**
  * **Does this building row pass one test of a rider's any-of filter?**
  * (Scientific batch S8, `CardWindfallRiderEffect.anyOf`.) Every field the test
  * carries must hold, each read as the rider's field of the same name reads it.
  */
-export function buildingPassesTest(building: BuildingId, test: RiderBuildingTest): boolean {
+export function buildingPassesTest(
+  building: BuildingId,
+  test: RiderBuildingTest,
+  /** The kind test, for a caller with the town in hand (`countsAsCategory`). */
+  ofKind: (category: BuildingCategory) => boolean = (category) => isBuildingOfCategory(building, category),
+): boolean {
   if (test.building !== undefined && building !== test.building) return false;
-  if (test.buildingCategory !== undefined && !isBuildingOfCategory(building, test.buildingCategory)) {
-    return false;
-  }
+  if (test.buildingCategory !== undefined && !ofKind(test.buildingCategory)) return false;
   if (test.empireBuilding !== undefined && isEmpireBuilding(building) !== test.empireBuilding) return false;
   if (test.publicWork === true && !isPublicWork(building)) return false;
   return true;
@@ -11542,6 +11904,10 @@ export function windfallPayout(
     // The Crowned Poets: only the project the row names.
     if (effect.project !== undefined && facts.project !== effect.project) return false;
     if (facts.warDefender && !effect.eitherSide) return false;
+    // The Psalter and The Stational Masses: a rite as it starts, not its credit.
+    if (effect.excludeKeptRites === true && facts.keptRite === true) return false;
+    // The Silk Caravans: only a post a trade route made.
+    if (effect.byRoute === true && facts.byRoute !== true) return false;
     // The Pinakes: only a charter technology.
     if (effect.charterTech === true && (facts.tech === undefined || !isCharterTech(facts.tech))) return false;
     // The Nestorian Missions: only a town that is not this empire's.
@@ -11604,7 +11970,7 @@ export function windfallPayout(
     // marker are two readings of one thing the seam already handed over.
     if (effect.buildingCategory !== undefined) {
       if (facts.building === undefined) return false;
-      if (!isBuildingOfCategory(facts.building, effect.buildingCategory)) return false;
+      if (!finishedIsOfKind(state, facts, facts.building, effect.buildingCategory)) return false;
     }
     if (effect.empireBuilding !== undefined) {
       if (facts.building === undefined) return false;
@@ -11618,7 +11984,8 @@ export function windfallPayout(
     if (effect.anyOf !== undefined) {
       const finished = facts.building;
       if (finished === undefined) return false;
-      if (!effect.anyOf.some((test) => buildingPassesTest(finished, test))) return false;
+      const ofKind = (category: BuildingCategory): boolean => finishedIsOfKind(state, facts, finished, category);
+      if (!effect.anyOf.some((test) => buildingPassesTest(finished, test, ofKind))) return false;
     }
     // And the widest of the three, asked of the same fact (batch C3): Civic
     // Receipts pays for a roof and not for a soldier. It is a real narrowing
@@ -12293,6 +12660,14 @@ export function windfallPayout(
       payout.lines.push({ card: row.card, source: row.source, note: `×${captureBoost} capture rewards` });
     }
   }
+  // **The War Academies raise the heal too** ("healing included"). The health
+  // every pillage gives and the health a card adds are one figure here, so the
+  // share is applied to it once. A full heal has no figure to raise.
+  const healBoost = pillageAmplifiers.reduce((sum, row) => sum + (row.healing ? row.percent : 0), 0);
+  if (healBoost !== 0 && payout.heal > 0) {
+    payout.heal = Math.floor((payout.heal * (100 + healBoost)) / 100);
+    pillageBoosted = true;
+  }
   if (pillageBoosted) {
     for (const row of pillageAmplifiers) {
       payout.lines.push({ card: row.card, source: row.source, note: `${signed(row.percent)}% yields from pillaging` });
@@ -12315,15 +12690,15 @@ function amplifierRows(
   playerId: number,
   target: AmplifierTarget,
   actor?: UnitTypeId,
-): { card: CardId; source: string; percent: number }[] {
-  const rows: { card: CardId; source: string; percent: number }[] = [];
+): { card: CardId; source: string; percent: number; healing: boolean }[] {
+  const rows: { card: CardId; source: string; percent: number; healing: boolean }[] = [];
   for (const { card, source, effect } of effectsOfKind(state, playerId, 'effectAmplifier')) {
     if (effect.target !== target || effect.percent === undefined || effect.family !== undefined) continue;
     if (effect.class !== undefined && (actor === undefined || !unitMatches(actor, effect.class))) continue;
     // A row narrowed to a luxury's yields (Commerce batch T5) is read only by
     // `cardYieldsOnlyAmplifier`.
     if (effect.yieldsOnly === true) continue;
-    rows.push({ card, source, percent: effect.percent });
+    rows.push({ card, source, percent: effect.percent, healing: effect.healing === true });
   }
   return rows;
 }
@@ -14075,6 +14450,19 @@ export function connectedTownsInRange(state: GameState, from: City, range: numbe
   );
 }
 
+/**
+ * **The movement each hex of this empire's land costs an enemy unit** beyond the
+ * usual price (`slowBorders`, The Border Marches), summed over the rows that
+ * say it. `0` when no card does. `slowGroundFor` (`pathfind.ts`) is the reader.
+ */
+export function cardBorderToll(state: GameState, playerId: number): number {
+  let toll = 0;
+  for (const { effect } of effectsOfKind(state, playerId, 'rule')) {
+    if (effect.rule === 'slowBorders') toll += effect.value ?? 0;
+  }
+  return toll;
+}
+
 /** **How many towns each town counts as, for the cards**: two under The Municipal Charters. */
 export function cardTownWeight(state: GameState, playerId: number): number {
   return cardBehaviorRule(state, playerId, 'townsCountTwice') ? 2 : 1;
@@ -14415,15 +14803,15 @@ export function cardPurchaseScopeRefuses(
 }
 
 /**
- * **The card that bars war between this holder and that other seat**, by name, or
- * `null` (batch DT7, Canossa; reading 35).
+ * **The card that bars the other seat from war on this holder**, by name, or
+ * `null` (batch DT7, Canossa; one way since the deck rework of 2026-12-24).
  *
  * The holder holds `faithfulPeace`, and the other seat's capital follows a religion
  * the holder is paid by (`heldReligions`). A seat with no capital, and a capital
  * with no majority, follow nothing. The answer is read fresh at each declaration,
  * so a capital that turns away lifts the bar with no state to unwind.
  *
- * `declareWarError` asks it both ways round.
+ * It bars the other seat only. The holder may still declare war.
  */
 export function cardFaithfulPeace(
   state: GameState,
@@ -14431,12 +14819,14 @@ export function cardFaithfulPeace(
   otherId: number,
 ): string | null {
   const card = cardHoldingRule(state, holderId, 'faithfulPeace');
-  if (card === null) return null;
+  return card !== null && capitalFollows(state, holderId, otherId) ? card : null;
+}
+
+/** **Does the other seat's capital follow a religion this seat is paid by?** Canossa's one test. */
+export function capitalFollows(state: GameState, holderId: number, otherId: number): boolean {
   const capital = capitalCityOf(state, otherId);
-  if (capital === undefined) return null;
-  const kept = cityReligion(capital);
-  if (kept === null) return null;
-  return heldReligions(state, holderId).some((faith) => faith.id === kept) ? card : null;
+  const kept = capital === undefined ? null : cityReligion(capital);
+  return kept !== null && heldReligions(state, holderId).some((faith) => faith.id === kept);
 }
 
 /**
@@ -14594,6 +14984,23 @@ export function cardResearchGoldPerScience(state: GameState, playerId: number): 
 export function cardRareWeight(state: GameState, playerId: number): number {
   let total = 0;
   for (const figure of ruleFigures(state, playerId, 'rareWeight', 'percent')) total += figure;
+  return total;
+}
+
+/**
+ * **The points this empire's cards add to the odds of each rarity** in an Order
+ * hand (Officials by Merit): the sum of the `points` of its live `rareWeight`
+ * rows, noughts with none. Read by `orderRarityBase` (`draft.ts`), which adds
+ * them to the seat's own table.
+ */
+export function cardRarityPoints(state: GameState, playerId: number): Record<OrderRarity, number> {
+  const total: Record<OrderRarity, number> = { common: 0, uncommon: 0, rare: 0 };
+  for (const { effect } of effectsOfKind(state, playerId, 'rule')) {
+    if (effect.rule !== 'rareWeight' || effect.points === undefined) continue;
+    total.common += effect.points.common;
+    total.uncommon += effect.points.uncommon;
+    total.rare += effect.points.rare;
+  }
   return total;
 }
 
@@ -15102,6 +15509,19 @@ export function cardScopeOpensBuilding(
  * is the whole of the rule, and it is not written here — it is where every
  * founder-side clause already lives.
  */
+/**
+ * **Does one of this empire's charters open this building?** By name, or through
+ * the technology the charter opens (The Statute of Monopolies). The seat's own
+ * lists are read, so a charter technology it holds no charter for does not count.
+ */
+export function charterOpensBuilding(state: GameState, playerId: number, building: BuildingId): boolean {
+  const seat = playerById(state, playerId);
+  if (seat === undefined) return false;
+  if (seat.charteredBuildings.includes(building)) return true;
+  const tech = BUILDING_UNLOCK_TECH.get(building);
+  return tech !== undefined && seat.charteredTechs.includes(tech);
+}
+
 export function charterOpensUnit(state: GameState, playerId: number, unit: UnitTypeId): boolean {
   // **A charter's unit** (`CharterSpec.unlocks.unit`). The collection is the
   // record of the pick, so no list on the player is written for it; a charter
@@ -15663,6 +16083,12 @@ export interface CardRouteLine {
    * `per` comes through as a number and the fold does the division.
    */
   perHexes?: number;
+  /**
+   * The line is paid only on a route at least this many hexes long, or absent on
+   * a row that does not ask (`CardPaysEffect.minHexes`, The Paiza). Carried for
+   * the fold in `routeYields.ts` to measure, as `CardRouteShareLine.minHexes` is.
+   */
+  minHexes?: number;
 }
 
 /**
@@ -15800,6 +16226,7 @@ export function cardRouteYieldLines(
       ...(effect.basis === 'count' && effect.count === 'routeLength'
         ? { perHexes: effect.per === undefined || effect.per <= 0 ? 1 : effect.per }
         : {}),
+      ...(effect.minHexes === undefined ? {} : { minHexes: effect.minHexes }),
     };
     if (line.food === 0 && line.production === 0 && line.gold === 0) {
       if (line.science === 0 && line.culture === 0 && line.faith === 0) continue;
@@ -15827,6 +16254,8 @@ export function cardRouteYieldLines(
         science: cardTypeRaise(paid.science, raise.percent),
         culture: cardTypeRaise(paid.culture, raise.percent),
         faith: cardTypeRaise(paid.faith, raise.percent),
+        // The rise is paid on the same routes as the line it raises.
+        ...(paid.minHexes === undefined ? {} : { minHexes: paid.minHexes }),
       };
       if (VOICES.some((voice) => line[voice] !== 0)) list.push(line);
     }

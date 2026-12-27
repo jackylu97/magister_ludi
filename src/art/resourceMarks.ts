@@ -372,6 +372,13 @@ export const RESOURCE_MARKS: Readonly<Record<string, ResourceMark>> = {
     'A thorny murex shell with a long spiral tip',
     'M1.1 10.3L5.1 9L3.7 4.9L8.3 5.9L10 1.7L13.4 5.7L19 4.9L18.7 10.6L22.5 11L19.9 14.2L23.6 21L15 18.4L8.4 19.5L7 15.5L2.5 16.3L4.4 13.2ZM15.3 8.4Q7.4 5.7 6.8 13.2Q9.9 8.5 13.7 11Q12 14.2 10.8 12.2Q9.1 17.1 14.4 14.4L16.6 13.1L20.3 18.6Q17.2 13.2 15.3 8.4Z',
   ),
+  // No hex carries it. The patron of Jingdezhen holds it.
+  porcelain: silhouette(
+    'A lidded vase with a painted flower and a banded foot',
+    'M12 .6Q14 .6 14 2.4L16.6 3.6V5.2H7.4V3.6L10 2.4Q10 .6 12 .6Z',
+    'M8.6 6.4H15.4Q15.2 8 17.6 9.2Q20.8 11 19.4 15Q18.6 17.4 16.4 19.2H7.6Q5.4 17.4 4.6 15Q3.2 11 6.4 9.2Q8.8 8 8.6 6.4ZM12 9.4L13.2 11.8L15.8 11.4L14.4 13.6L15.8 15.8L13.2 15.4L12 17.8L10.8 15.4L8.2 15.8L9.6 13.6L8.2 11.4L10.8 11.8Z',
+    'M7.4 20.4H16.6L17.4 23.2H6.6Z',
+  ),
 };
 
 /** Unknown resources fall back to the glyph on their data row. */

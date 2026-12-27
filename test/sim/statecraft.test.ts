@@ -373,6 +373,8 @@ describe("the card table", () => {
       "theUniversalMonarchy",
       "theStrategoi",
       "combinedArms",
+      "theAkinji",
+      "theProrogation",
     ]);
     expect(dominionPool(GOVERNMENT_TIERS[3]!)).toEqual([
       "theLandsturm",
