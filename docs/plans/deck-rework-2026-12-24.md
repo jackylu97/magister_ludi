@@ -71,7 +71,7 @@ A new shape is a rule that the card code cannot express today. The other new and
 
 ### A town that joins you through a quest
 
-The user, 2026-12-25: *"i think if it were to be a mechanic, it should happen early, as a new town in the late game is not very impactful."* So it is now a Tier I Doctrine, The Attalid Bequest: "When you complete a quest for an independent town you are the patron of, the town joins your empire." It is a proposal, not yet agreed.
+The user, 2026-12-25: *"i think if it were to be a mechanic, it should happen early, as a new town in the late game is not very impactful."* So it is now a Tier I Doctrine, The Attalid Bequest: "When you complete a quest for an independent town you are the patron of, the town joins your empire." The user agreed to it on 2026-12-27.
 
 The older questions are closed. The common faith and the first Scientific placeholders were built with Tiers 0 to II. The placeholders of Tiers III and IV are still marked. The build will take the cards that fit today's rules first.
 
