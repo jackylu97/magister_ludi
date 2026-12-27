@@ -35,7 +35,7 @@ function describeWork(family: Family): string {
     return `Build just inside your border to claim adjacent land, even from rivals. Defenders gain +${defence} strength. Working the tile adds +${yields.production} production.`;
   }
   const yieldName = mainYield[family];
-  return `Move to an open tile inside your borders and build there. A citizen working it earns +${yields[yieldName]} ${yieldName} per turn before bonuses.`;
+  return `Move to an open tile in your territory and build there. A citizen working it earns +${yields[yieldName]} ${yieldName} per turn before bonuses.`;
 }
 
 // The unit panel uses the same two verbs. A card can replace this person's
@@ -48,15 +48,19 @@ export function recruitLesson(state: GameState, unit: Unit) {
   const player = state.players[unit.ownerId];
   const extra = extraPersonActions(state, player, family);
   const both = canWorkAfterFinalAct(state, player, unit);
+  const actName = familyVerb(family, 'act');
+  const workName = familyVerb(work, 'work');
   const summary = extra > 0
-    ? `You have ${extra + 1} actions. ` + (both ? 'Finish with an Act to build a Work as well. ' : '')
-      + 'You earn the legacy when the unit retires.'
-    : both ? 'Use the Act first to keep the unit. Build the Work to earn the legacy.'
-    : 'Choose one action. Your Great Person then retires and leaves a legacy.';
+    ? `${name} has ${extra + 1} actions. ` + (both
+      ? `Finish with “${actName}” to use “${workName}” as well.`
+      : 'You earn the legacy after the last action.')
+    : both ? `${name} can do both. Use “${actName}” first, then “${workName}” to earn the legacy.`
+    : `Choose one action on the map. ${name} then retires and leaves your empire a legacy.`;
   return {
     key: `recruit:${family}`, name, family, portrait: greatPersonPaintingUrl(id),
-    act: { name: familyVerb(family, 'act'), text: describeAct(state, unit, family) },
-    work: { name: familyVerb(work, 'work'), text: describeWork(work) },
+    title: `You’ve earned a Great ${family[0].toUpperCase()}${family.slice(1)}`,
+    act: { name: actName, text: describeAct(state, unit, family) },
+    work: { name: workName, text: describeWork(work) },
     summary,
   };
 }
@@ -66,36 +70,36 @@ type RecruitLesson = NonNullable<ReturnType<typeof recruitLesson>>;
 /** Reading a lesson never spends the piece. Only the unit panel can do that. */
 export function showRecruitLesson(lesson: RecruitLesson, finish: (select: boolean) => void) {
   const dialog = element('dialog', 'first-dialog guide-person');
-  dialog.setAttribute('aria-labelledby', 'guide-person-name');
-  const family = lesson.family[0].toUpperCase() + lesson.family.slice(1);
-  const body = element('div', 'gp-lesson-body');
+  dialog.setAttribute('aria-labelledby', 'guide-person-label guide-person-title');
+  const book = element('div', 'first-book');
+  const content = element('div', 'fb-content');
   if (lesson.portrait) {
-    const portrait = element('img');
+    const portrait = element('img', 'guide-person-portrait');
     portrait.alt = '';
     portrait.src = lesson.portrait;
-    portrait.onerror = () => portrait.remove();
-    body.append(portrait);
+    const banner = element('div', 'guide-person-banner');
+    banner.append(portrait);
+    portrait.onerror = () => banner.remove();
+    content.append(banner);
   }
-  const copy = element('div');
-  const name = element('h3', '', lesson.name);
-  name.id = 'guide-person-name';
-  copy.append(element('div', 'gp-lesson-family', `Great ${family}`), name);
-  for (const kind of ['act', 'work'] as const) {
-    const action = lesson[kind];
-    const heading = element('h4');
-    heading.append(element('span', '', kind === 'act' ? 'Act' : 'Work'), action.name);
-    copy.append(heading, element('p', '', action.text));
+  const label = element('div', 'guide-person-label', 'Tutorial');
+  label.id = 'guide-person-label';
+  const title = element('h3', '', lesson.title);
+  title.id = 'guide-person-title';
+  content.append(label, title, element('p', '', lesson.summary));
+  for (const action of [lesson.act, lesson.work]) {
+    content.append(element('h4', '', action.name), element('p', '', action.text));
   }
-  body.append(copy);
-  const form = element('form');
+  const form = element('form', 'fb-actions');
   form.method = 'dialog';
-  const later = element('button', '', 'Later');
+  const later = element('button', 'fb-play', 'Later');
   later.value = 'later';
-  const select = element('button', '', `Select ${family}`);
+  const select = element('button', 'fb-next', `Select ${lesson.name} →`);
   select.value = 'select';
   select.autofocus = true;
   form.append(later, select);
-  dialog.append(body, element('p', 'gp-lesson-summary', lesson.summary), form);
+  book.append(content, form);
+  dialog.append(book);
   dialog.onkeydown = event => event.stopPropagation();
   dialog.onclose = () => {
     dialog.remove();

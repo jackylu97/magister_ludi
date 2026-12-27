@@ -15,15 +15,16 @@ function recruit(id: GreatPersonId) {
 
 describe('first Great Person of each type', () => {
   it.each([
-    ['ahmes', 'scholar', 'science', 'science'],
-    ['ilimilku', 'artist', 'culture', 'culture'],
-    ['bezalel', 'engineer', 'nearest city', 'production'],
-    ['lamassi', 'merchant', 'gold', 'gold'],
-    ['sinuhe', 'general', 'heal', 'claim'],
-  ] as const)('explains both actions on the unit panel for %s', (id, family, act, work) => {
+    ['ahmes', 'scholar', 'Great Scholar', 'science', 'science'],
+    ['ilimilku', 'artist', 'Great Artist', 'culture', 'culture'],
+    ['bezalel', 'engineer', 'Great Engineer', 'nearest city', 'production'],
+    ['lamassi', 'merchant', 'Great Merchant', 'gold', 'gold'],
+    ['sinuhe', 'general', 'Great General', 'heal', 'claim'],
+  ] as const)('explains both actions on the unit panel for %s', (id, family, title, act, work) => {
     const { read } = recruit(id);
     const lesson = read();
     expect(lesson.key).toBe(`recruit:${family}`);
+    expect(lesson.title).toBe(`You’ve earned a ${title}`);
     expect(lesson.portrait).toContain(`${id}.jpg`);
     expect(lesson.act.name).toBe(familyVerb(family, 'act'));
     expect(lesson.act.text).toContain(act);
@@ -45,11 +46,11 @@ describe('first Great Person of each type', () => {
     const sc = state.players[0].statecraft;
     sc.slots.push({ card: 'theUniversalGenius', sealedUntil: state.turn });
     bumpRevision(state);
-    expect(read().summary).toContain('Act first');
+    expect(read().summary).toContain(`“${read().act.name}” first, then “${read().work.name}”`);
     sc.slots.push({ card: 'theCollectedWorks', sealedUntil: state.turn });
     bumpRevision(state);
     expect(read().summary).toContain('2 actions');
-    expect(read().summary).toContain('Finish with an Act');
+    expect(read().summary).toContain(`Finish with “${read().act.name}”`);
   });
 
   it('uses the replacement Academy but keeps the original Act and tutorial key', () => {
