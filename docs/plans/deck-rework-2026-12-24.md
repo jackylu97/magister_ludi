@@ -8,12 +8,12 @@ The list covers every live Order of the small set. Section 10 holds the Doctrine
 
 | Verdict | Cards |
 |---|---|
-| Keep as today | 200 |
+| Keep as today | 202 |
 | Change | 187 |
-| Cut | 95 |
+| Cut | 93 |
 | Move to the no-deck pool | 7 |
 | **Live today** | **489** |
-| New | 175 |
+| New | 173 |
 | **Live after the rework** | **569** |
 
 Of the 187 changes, 42 have only a lower number and 16 have only a higher number (some also move tier or rarity), 70 have a new text, and 59 change only the tier, the rarity, the deck or the name.
@@ -65,11 +65,11 @@ A new shape is a rule that the card code cannot express today. The other new and
 | A second purchase | 1 | A town buys one unit of each kind a turn. |
 | What a trade partner knows | 1 | No science bonus reads the technologies of another empire. |
 | Roads inside your borders | 1 | The cost of a step reads the road on the hex, not the owner of the land. |
-| Late Scientific cards | 6 | No card reads the age of a wonder in a town, counts the buildings of a town for a Library, works a hex without a citizen, reads which buildings a charter unlocked, compares the technologies of two empires in a fight, or gives a rank on an upgrade. |
+| Late Scientific cards | 2 | No card finishes a building when a technology completes, reads the age of a wonder in a town, or reads which buildings a charter unlocked. |
 | A melee unit that sometimes shoots | 1 | A unit row is melee or ranged. The Naffatun needs both, and a turn stamp for its last shot. |
 | A trade route that counts citizens | 1 | The pay of a route does not read the size of the town it goes to. |
 
-86 cards need a new shape, and some of them are built with Tiers 0 to II. Celebrating towns, projects, missions, friends, envoys and quests are parts of systems that already have a design. Each needs a reading for cards.
+83 cards need a new shape, and some of them are built with Tiers 0 to II. Celebrating towns, projects, missions, friends, envoys and quests are parts of systems that already have a design. Each needs a reading for cards.
 
 ### A town that joins you through a quest
 
@@ -128,12 +128,10 @@ All of these are in the tables. Where a comment gave a text, the text is yours.
 
 The user: *"for scientific, i just meant endgame generally, not specifically to do with the great work. I think the current roster seem somewhat boring, think about what each build needs to complete their builds up to this point."*
 
-- **Removed:** the three Great Work cards of the last pass, and four plain cards: The Learned Journals, The Annals of the School, The Great Catalogue and Commission: The Sum of Knowledge.
-- **Buildings and wonders** needed a use for a wonder and a reason to fill a town: The Registan and The Bodleian. On 2026-12-27 the user found the first Registan too strong and *"a bit too win more"*. It pays production in towns with a wonder of the fourth age now.
-- **Scholars and academies** needed room, because every Academy takes a citizen: The Perpetual Secretaries.
-- **Charters** needed a payoff for the buildings themselves: The Society of Arts. The user, 2026-12-27: *"lets add in"*.
-- **The arsenal** needed a way to win with a lead in science: The Principles of Gunnery and The Woolwich Cadets.
-- **The other four new cards stay as they are.** The user, 2026-12-27: *"Let's keep the rest of the cards for now, we can adjust after playtest"*. Claude's reading: the four cuts stand too.
+- **Removed:** the three Great Work cards of the last pass (The Splendor Solis, The Laboratory at Oberstockstall and The Ripley Scroll).
+- **Added:** The Society of Arts ("Buildings that your charters unlock yield twice as much."). The user, 2026-12-27: *"lets add in"*.
+- **Under review:** The Registan. The user found the first version (a wonder also completes every other building its town can build) too strong and *"a bit too win more"*, and asked for a payoff for *"Cities with an age 4 wonder"*. The second version (production equal to the science of the town) was *"a bit too boring"*.
+- **Not included:** The Bodleian, The Perpetual Secretaries, The Principles of Gunnery and The Woolwich Cadets. The user, 2026-12-27: *"I meant keep the rest as in dont include the new cards, keep the cut cards."* So The Learned Journals, The Annals of the School, The Great Catalogue and Commission: The Sum of Knowledge stay.
 - The first message also ruled: Numidian Cavalry moves to Tier III, and The Reductions gives +3 happiness, not +2.
 
 ### Page comments of 2026-12-27
@@ -430,7 +428,7 @@ The four builds:
 | After (common / uncommon / rare) | 5 / 3 / 1 | 8 / 5 / 1 | 9 / 5 / 1 | 10 / 7 / 1 | 7 / 5 / 3 |
 | Target | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | near 60 / 30 / 10 percent | 10 / 6 / 2 | 6 / 4 / 2 |
 
-### New cards (39)
+### New cards (37)
 
 | Card | Tier and rarity | Chair | Full text | Build | Shape |
 |---|---|---|---|---|---|
@@ -467,12 +465,10 @@ The four builds:
 | The Powder Mills <!-- was: Military and defensive buildings give +4 science and +2 production. --> | III common | Military | Military and defensive buildings give +3 science and +2 production. | the arsenal | existing |
 | The Great Laboratory | IV common | Economic | Academies gain +10 production and +6 food. | scholars and academies | existing |
 | The Naphtha-Makers' Charter | III common | Military | Opens Naphtha, which unlocks the Naffatun: a Heavy Swordsman that may also attack from two hexes away once every five turns. | charters, the arsenal. Your comment, 2026-12-27: a military charter in place of The Instrument-Makers' Charter. The Naffatun threw pots of burning oil for the caliphs in Baghdad. It opens a technology, as your other charters do, so the cards that count charter technologies count it | NEW SHAPE: a melee unit that sometimes shoots |
-| The Registan | IV rare | Economic | Your towns with a wonder of the fourth age gain production equal to their science. | buildings and wonders. Your idea, 2026-12-27: the first version (a wonder also completed every other building its town can build) was too strong and helped a player who was already winning. The payoff is Claude's: the tier has science and happiness for this build, and no production. A town with 120 science gains +120 production, and it can start the next wonder. Claude's reading: the card counts science before The House of Life (your capital gains science equal to half its production), so the two cannot feed each other without end. The game has three wonders of the fourth age today (Notre-Dame, The House of Wisdom and The Alhambra), and one empire can hold each. The three wonders of The House of Salomon count too | NEW SHAPE: a town with a wonder of one age |
-| The Bodleian | IV common | Economic | Libraries give +1 science for each building in their town. | buildings and wonders. Claude's proposal, 2026-12-26: it takes the place of The Learned Journals (science buildings give +6 culture). Every building pays here, so a full town is the goal. Eight towns with 15 buildings each give +120 science. This library in Oxford received a copy of every new English book | NEW SHAPE: a building that counts the buildings of its town |
-| The Perpetual Secretaries | IV uncommon | Civic | Your Academies count as worked without a citizen. | scholars and academies. Claude's proposal, 2026-12-26: the build has many cards that raise an Academy, and each Academy still takes a citizen. You can now put Academies in small towns and in groups. This was the title of the officer who ran the French academy of sciences | NEW SHAPE: a hex worked without a citizen |
+| The Registan | IV rare | Civic | When you complete a technology, your towns with a wonder of the fourth age finish the building they are working on. | buildings and wonders. Claude's proposal, 2026-12-27: production equal to the science of the town was too boring. Science turns into buildings directly. You choose the most expensive building just before a technology lands. Claude's reading: it does not finish a wonder, a unit or a project. The game has three wonders of the fourth age today (Notre-Dame, The House of Wisdom and The Alhambra), and one empire can hold each. The three wonders of The House of Salomon count too | NEW SHAPE: a technology that finishes a building |
 | The Society of Arts | IV uncommon | Economic | Buildings that your charters unlock yield twice as much. | charters. Claude's proposal, 2026-12-26: the build had only cards that count charters. This one pays you for the buildings that you chose. The Scriptorium (+3 science and +2 scholar renown, and +4 science more beside an Academy) and the Great Archive (+5 science for each charter you hold) gain most. This London society gave prizes for inventions | NEW SHAPE: a building that a charter unlocked |
-| The Principles of Gunnery | IV uncommon | Military | When your units fight an empire, they gain +1 strength for every two technologies you know and it does not. | the arsenal. Claude's proposal, 2026-12-26: the build's end. Your lead in science wins the war. A lead of ten technologies gives +5. It is named after the book by Benjamin Robins that made gunnery a science | NEW SHAPE: a fight that compares technologies |
-| The Woolwich Cadets | IV common | Military | Each time research upgrades one of your units, it gains a rank. | the arsenal. Claude's proposal, 2026-12-26: a reason to learn a military technology while you hold a large army. The Soldier-Scholars (each military unit in your towns gives +2 science for each rank it holds) turns the ranks into science. Woolwich was the first British school for gunners | NEW SHAPE: a rank from an upgrade |
+| The Learned Journals | IV common | Civic | Science buildings give +6 culture. | buildings and wonders | existing |
+| The Annals of the School | IV uncommon | Civic | +4 culture in your capital for each Symposium you have held this game. *(placeholder)* | scholars and academies | NEW SHAPE: holding a project |
 
 ### Changes (18)
 
@@ -497,7 +493,7 @@ The four builds:
 | The Printers' Charter <!-- id:thePrintersCharter --> | II uncommon | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for each technology you know. | Opens Printing: +2 trade routes, and you may build the Aldine Press, one in your empire: +1 culture for every two technologies you know. | Lower number. It keeps its job: charters. |
 | The Doctorate <!-- id:theDoctorate --> | III common | Gaining a great scholar grants culture equal to eight turns of your culture. | Gaining a great scholar grants culture equal to four turns of your culture. | Lower number. It keeps its job: scholars and academies. Your ruling, 2026-12-26: four turns. It was six in the last version. |
 
-### Cuts (15)
+### Cuts (13)
 
 | Card | Tier and rarity | Text today | Why |
 |---|---|---|---|
@@ -514,10 +510,8 @@ The four builds:
 | The Dedications <!-- id:smallTheDedications --> | II uncommon | Gaining a science building or an empire building grants culture equal to its production cost. | You cut it in the workbench. |
 | The Translation Movement <!-- id:theTranslationMovement --> | II uncommon | Technologies of an age before your newest cost you a third less research. | You cut it in the workbench. |
 | The Instrument-Makers' Charter <!-- id:stargazersCharter --> | III common | Opens Instrument-Making, which unlocks the Orrery. | Your comment, 2026-12-27: a military charter takes its place, The Naphtha-Makers' Charter. |
-| The Great Catalogue <!-- id:theGreatCatalogue --> | IV common | +10% to Great Work points sent by your towns per charter you hold. | It pays only the Great Work, and slowly. The Society of Arts is the payoff for charters now. |
-| Commission: The Sum of Knowledge <!-- id:theSumOfKnowledge --> | IV uncommon | Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know. | Every Scientific player fulfils the goal without a choice, and the reward is plain production. |
 
-### Keep (16)
+### Keep (18)
 
 | Card | Tier and rarity | Text | Build |
 |---|---|---|---|
@@ -537,6 +531,8 @@ The four builds:
 | The Lecture Halls <!-- id:smallTheFoundingGift --> | III uncommon | An Academy gains +2 science for each science building in its town. | scholars and academies |
 | The Second Seat <!-- id:theSecondSeat --> | III rare | You may build a second copy of all empire buildings, while this is active. | buildings and wonders |
 | The Book of Secrets <!-- id:theBookOfSecrets --> | Great Work common | On draft: choose a technology of age 5 to learn, excluding repeatable technologies. | charters |
+| The Great Catalogue <!-- id:theGreatCatalogue --> | IV common | +10% to Great Work points sent by your towns per charter you hold. | charters |
+| Commission: The Sum of Knowledge <!-- id:theSumOfKnowledge --> | IV uncommon | Goal: research every technology of the first three ages except charter technologies. Reward: +2 production in your capital per technology you know. | charters |
 
 ## 4. Expansionist
 
