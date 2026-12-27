@@ -4,6 +4,7 @@ import { readingAtRest } from '../../src/sim/statecraft/evaluator';
 import { valueContext } from '../../src/ai/bot';
 import {
   explainCardEffects,
+  explainBeyondStamp,
   explainCardStamp,
   explainEffects,
   faithTowns,
@@ -162,7 +163,13 @@ export async function checkCardCases(
           pricedReading.terms.some((term) => term.label === 'what the books cannot show' && term.value !== 0);
         if (!promised && !beliefPromise) {
           findings.seenChecked += 1;
-          const priced = pricedReading!.total;
+          // A rule priced by its share of the empire (`shareForecast`) adds what it is
+          // expected to pay later on a line of its own. The rest must be the stamp,
+          // so what the card pays now is still counted once.
+          const later = explainBeyondStamp(effects, ctx, id).terms
+            .filter((term) => term.label.endsWith(': what it is expected to pay later'))
+            .reduce((sum, term) => sum + term.value, 0);
+          const priced = pricedReading!.total - later;
           if (Math.abs(priced - stamp.total) > NOTHING) {
             findings.seenOff.push(`${where}: priced ${priced}, stamped ${stamp.total}`);
           }

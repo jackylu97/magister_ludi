@@ -1272,6 +1272,32 @@ are the section "BP16" of `docs/plans/performance-pass-2026-11-06.md`).
   in the town's hex, refused before the bank, is priced again. The answers are
   the same.
 
+### Cards that wait for the board (2026-12-27)
+
+Many cards read something a seat does not have when the card is offered. They
+used to be priced at nothing. Five forecasts replace those prices.
+
+- **A rule with no exact price is a share of what the empire makes**
+  (`ruleShareWorth`, `score.ruleShare`). It used to be two points on every board
+  (`score.unknownEffect`), which stays as the floor. A rule the table does not
+  name reads `ruleShare.other`. A rule that changes this turn's books is worth
+  its share less what the card already pays, so the two are never added.
+- **A grant scaled by a measure reads a forecast of the measure**
+  (`occasionMeasureForecast`). "15 science for each citizen" used to read as 15
+  science. `test/sim/aiCardForecasts.test.ts` fails if a live card uses a measure
+  with no forecast.
+- **A count that starts at nothing reads its own pace** (`recordCountAhead`):
+  quests, envoys, captured towns, gods, trading posts and the wonders of one
+  town. A seat that does none of them still reads nothing.
+- **A hex card counts improvements still to be built** (`improvedHexesAhead`,
+  `score.hexAheadShare`), and a card on one kind of great-person work counts the
+  works to come (`worksAheadWorth`). A scope on a town's size asks the size the
+  town will reach halfway to the horizon (`townAhead`). A scope on captured towns
+  adds the towns the seat's war plans expect (`capturesAhead`).
+- **A commission has a least pace** (`reachedGoalFloor`, `buildingGoalRate`): the
+  seat is expected to meet a goal in `score.commission.goalShare` of the horizon.
+  A goal on captured towns reads the seat's war plans instead.
+
 ## Personas and tuning
 
 A **persona** (`data/ai.json`) is a sparse override of the same sheet, merged

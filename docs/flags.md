@@ -5894,3 +5894,14 @@ The user asked how much support the card has. Only cards that count towns read i
 - **The old rule** (`townsCountTwice`, each town counts as two) goes.
 
 The user keeps The Lustrum. The Commendams needs no new screen: a choice of gold or faith where a trade route is bought, and a faith price beside each gold price.
+
+### Bots price the new cards (2026-12-27)
+
+The user: *"ok, lets run a few bot games and work on improving bot performance. One big issue flagged in the other session is the fact that many of the doctrines are valued at zero. Please try running a game and auditing the places where bots aren't able to properly value the new cards."*
+
+Claude's readings, for the user to change:
+
+- A rule with no exact price is worth a share of what the empire makes (`score.ruleShare` in `data/ai.json`). The shares of the rules the books can show were measured in thirty bot games. The others are estimates.
+- A power the bots never use keeps its low price. These are gold to finish a technology or a Festival, hexes with faith, and great-person drafts with gold or faith. The price rises on the day the bots learn the power.
+- The rules are in `docs/bot-priorities.md`, "Cards that wait for the board".
+- Result over the same 30 games on the old and the new prices, six seats, 120 turns: offered Doctrines priced at nothing fell from 23% to 13%, and offered Orders from 17% to 13%. The change in yields is too small to measure: the total at turn 110 is 2% higher, with a range of 16% lower to 25% higher.

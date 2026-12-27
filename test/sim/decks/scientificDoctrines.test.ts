@@ -742,7 +742,8 @@ describe('the bots read a hex line’s whole share (batch DT3)', () => {
     const { state, player } = working([[8, 5]]);
     raiseImprovement(at(state, 8, 5), 'farm', 0);
     bumpRevision(state);
-    const ctx = valueContext(state, player);
+    // On today's board. The farms still to be built are a forecast of their own.
+    const ctx = { ...valueContext(state, player), today: true as const };
     expect(scoreEffects(rows, ctx)).toBeCloseTo(valueOfYields({ food: 2 }, ctx), 6);
   });
 });

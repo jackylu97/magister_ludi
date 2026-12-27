@@ -36,7 +36,7 @@
 
 import aiJson from '../../data/ai.json';
 
-import type { TallyOccasion } from '../sim/statecraftData';
+import type { CardFlagRuleId, MetaRuleId, TallyOccasion } from '../sim/statecraftData';
 
 /**
  * The four trades a land soldier can be, for the **unit mix** (`military.mix`).
@@ -58,6 +58,9 @@ export interface TacticalRoleWeights {
   exposure: number;
   progress: number;
 }
+
+/** The rules `score.ruleShare` may name. */
+export type RuleShareId = CardFlagRuleId | MetaRuleId;
 
 export interface AiConfig {
   /** Friendships and alliances (`src/ai/pacts.ts`). A lean is `warLean`, from 0 to 1. */
@@ -1544,6 +1547,25 @@ export interface AiConfig {
      */
     tallyForecast: Partial<Record<TallyOccasion, number>>;
     /**
+     * **What a rule with no exact price is worth, as a share of what the empire
+     * makes a turn** (`ruleShareWorth`, `value.ts`; 2026-12-27). `0.01` is one
+     * part in a hundred of the seat's yields, at its own prices.
+     *
+     * The shares of the rules the books can show were measured in thirty bot
+     * games: what the card paid 15 to 45 turns after it was offered. The rest are
+     * estimates. A rule that gives the seat a power this bot never uses (paying
+     * gold to finish a technology, say) has a share of nought and keeps the
+     * stand-in `score.unknownEffect`, which is the floor for every rule. A rule
+     * the table does not name reads `other`.
+     */
+    ruleShare: Partial<Record<RuleShareId, number>> & { other: number };
+    /**
+     * **The part of a town's unimproved hexes that get built on and worked in time
+     * to pay a hex card** (`improvedHexesAhead`, `scopeReach.ts`). It stands for the
+     * wait for workers and technologies.
+     */
+    hexAheadShare: number;
+    /**
      * **What a commission is worth to a seat** (Dominion batch D16).
      *
      * A commission row has no effects of its own. It pays its reward once its
@@ -1585,6 +1607,12 @@ export interface AiConfig {
        * a commission is met.
        */
       metOverHorizon: number;
+      /**
+       * **The part of the horizon in which a seat is expected to reach a goal**
+       * that its own record cannot forecast: a figure that is still near nothing,
+       * or a building its towns could raise now. See `reachedGoalFloor`.
+       */
+      goalShare: number;
     };
     /**
      * **Stand-in prices for the Dominion shapes of batches D11 to D15**

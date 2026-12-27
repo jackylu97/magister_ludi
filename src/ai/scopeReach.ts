@@ -19,6 +19,8 @@ import { type Voice, type YieldBag, VOICES, delayDiscount, onContext, voiceWeigh
 import type { ValueContext } from './value';
 
 import { type BuildingId, buildingDef, isBuildingOfCategory } from '../sim/buildingData';
+import { ownedTiles } from '../sim/cities';
+import { type ImprovementId, improvementForResource } from '../sim/improvementData';
 import { type Tile, getTileAt, tileNeighbors } from '../sim/map';
 import { type City, citiesOf, cityById } from '../sim/state';
 // Straight from the evaluator, not through the `statecraft.ts` index. Through
@@ -109,7 +111,7 @@ function scopeMemo(ctx: ValueContext): Map<object, number> {
  * would raise it — and never `× cities`, which is the under-read this batch is
  * for. Recursive, because a composite may hold one.
  */
-function scopePromisesABuilding(scope?: CityScope): boolean {
+export function scopePromisesABuilding(scope?: CityScope): boolean {
   return scopeAsks(scope, (part) => part.test === 'hasBuilding' || part.test === 'hasBuildingYielding');
 }
 
@@ -310,6 +312,122 @@ export function oneTownShare(ctx: ValueContext): number {
   });
 }
 
+/**
+ * **How often this seat's war comes round, by its plans and its fighting** (bot
+ * batch BP4, `docs/flags.md` (ooooooo) B2, with the user's addition that the
+ * bonuses for killing follow the bot's inclination to go to war). Read off
+ * `ValueContext.warOutlook`.
+ *
+ *   · **Intent**: 1 at war with another empire; at peace, the seat's lean
+ *     toward a war times `score.warPace.leanShare`.
+ *   · **Kills a turn at war**: the rival pieces it killed or took in the recent
+ *     window, a turn, and never below `score.warPace.killsPerSoldier` for each
+ *     soldier spare of its garrisons, because a war just begun has no kills in
+ *     the window yet and a bigger army kills more.
+ *   · **Towns a turn at war**: the towns it took in the window, a turn, and
+ *     never below the kill pace at war times `score.warPace.townsPerKill`.
+ */
+export function warIntent(ctx: ValueContext): number {
+  const war = ctx.warOutlook;
+  if (war.atWar) return 1;
+  return Math.max(0, Math.min(1, war.lean * ctx.ai.score.warPace.leanShare));
+}
+
+/** Rival pieces this seat kills a turn while at war. See `warIntent`. */
+export function killsAtWar(ctx: ValueContext): number {
+  const war = ctx.warOutlook;
+  return Math.max(war.kills, war.spare * Math.max(0, ctx.ai.score.warPace.killsPerSoldier));
+}
+
+/** Towns this seat takes a turn while at war. See `warIntent`. */
+export function townsAtWar(ctx: ValueContext): number {
+  return Math.max(ctx.warOutlook.towns, killsAtWar(ctx) * Math.max(0, ctx.ai.score.warPace.townsPerKill));
+}
+
+/** The towns this seat is expected to take over the horizon, by its war plans. */
+export function capturesAhead(ctx: ValueContext): number {
+  return warIntent(ctx) * townsAtWar(ctx) * Math.max(1, ctx.ai.priorities.horizonTurns);
+}
+
+/**
+ * **A town at the size it is expected to reach** halfway to the horizon, for a
+ * scope that asks a town's size, and the town itself for any other scope or on
+ * today's board (`ValueContext.today`). The pace is the town's own since it was
+ * founded. A town grows more slowly as it grows, so the pace is halved.
+ */
+export function townAhead(ctx: ValueContext, city: City, scope?: CityScope): City {
+  if (ctx.today === true || scope === undefined || !scopeAsks(scope, asksSize)) return city;
+  const age = Math.max(ctx.ai.score.recentTurns, ctx.state.turn - city.foundedTurn);
+  const half = Math.max(1, ctx.ai.priorities.horizonTurns) / 2;
+  const more = Math.floor(((city.population / Math.max(1, age)) * half) / 2);
+  return more <= 0 ? city : { ...city, population: city.population + more };
+}
+
+/** The improvement a worker would most likely build on this hex: its resource's own, or the ground's. */
+function likelyImprovement(tile: Tile): ImprovementId | null {
+  if (tile.resource !== undefined) return improvementForResource(tile.resource);
+  if (tile.feature === 'forest' || tile.feature === 'jungle') return 'lumbermill';
+  return tile.hills === true ? 'mine' : 'farm';
+}
+
+/** Does this condition ask what is built on the hex? */
+function asksImprovement(part: TileCondition): boolean {
+  return part.test === 'improved' || part.test === 'improvement' || part.test === 'anyImprovement';
+}
+
+/**
+ * **The worked hexes a hex line is expected to reach once the workers have
+ * built** (The Stone Tallies' mines and quarries). `workedHexesAdmitting` counts
+ * the improvements standing, which is none at a seat's first Order hand.
+ *
+ * Each town the scope admits takes its unimproved hexes, asks the line of each
+ * with its likely improvement on it, and counts no more of them than it has
+ * citizens to work, less the citizens already on an improvement.
+ * `score.hexAheadShare` is the part of those that get built and worked in time.
+ * Nought for a line that does not ask about an improvement, and on today's board.
+ */
+export function improvedHexesAhead(ctx: ValueContext, effect: CardPaysEffect): number {
+  const on = effect.on;
+  if (ctx.today === true || on === undefined || !tileConditionAsks(on, asksImprovement)) return 0;
+  const memo = aheadMemo(ctx);
+  const held = memo.get(effect);
+  if (held !== undefined) return held;
+  const ground = groundFactsFor(ctx.state, ctx.playerId);
+  const holds = (tile: Tile): boolean =>
+    tileConditionHolds(tile, on, undefined, () => tileNeighbors(ctx.state.map, tile), ctx.state.turn, ground);
+  const half = Math.max(1, ctx.ai.priorities.horizonTurns) / 2;
+  let hexes = 0;
+  for (const city of citiesOf(ctx.state, ctx.playerId)) {
+    if (effect.scope !== undefined && !cityScopeAdmits(ctx.state, city, effect.scope, ctx.playerId)) continue;
+    let busy = 0;
+    for (const cell of city.workedTiles) {
+      if (getTileAt(ctx.state.map, cell.col, cell.row)?.improvement !== undefined) busy += 1;
+    }
+    const age = Math.max(ctx.ai.score.recentTurns, ctx.state.turn - city.foundedTurn);
+    const citizens = city.population + (city.population / age) * half / 2;
+    let fit = 0;
+    for (const tile of ownedTiles(ctx.state, city)) {
+      if (tile.improvement !== undefined) continue;
+      if (tile.col === city.col && tile.row === city.row) continue;
+      const improvement = likelyImprovement(tile);
+      if (improvement !== null && holds({ ...tile, improvement })) fit += 1;
+    }
+    hexes += Math.min(fit, Math.max(0, citizens - busy));
+  }
+  const ahead = hexes * Math.max(0, ctx.ai.score.hexAheadShare) * oneTownShare(ctx);
+  memo.set(effect, ahead);
+  return ahead;
+}
+
+const AHEAD_MEMO = new WeakMap<ValueContext, Map<CardPaysEffect, number>>();
+function aheadMemo(ctx: ValueContext): Map<CardPaysEffect, number> {
+  return onContext(AHEAD_MEMO, ctx, () => new Map<CardPaysEffect, number>());
+}
+
+function asksSize(part: CityScope): boolean {
+  return part.test === 'populationAtLeast' || part.test === 'populationAtMost';
+}
+
 /** `townsAdmitting`'s count over the whole realm, whatever the context is priced for. */
 export function realmTownsAdmitting(ctx: ValueContext, scope?: CityScope): number {
   if (scope === undefined) return citiesOf(ctx.state, ctx.playerId).length;
@@ -318,8 +436,11 @@ export function realmTownsAdmitting(ctx: ValueContext, scope?: CityScope): numbe
   if (held !== undefined) return held;
   let towns = 0;
   for (const city of citiesOf(ctx.state, ctx.playerId)) {
-    if (cityScopeAdmits(ctx.state, city, scope, ctx.playerId)) towns += 1;
+    if (cityScopeAdmits(ctx.state, townAhead(ctx, city, scope), scope, ctx.playerId)) towns += 1;
   }
+  // **The towns a war is expected to take**: a scope that asks only for captured
+  // towns (The Pax Ottomana, The Universal Monarchy) counts them too.
+  if (scope.test === 'captured' && ctx.today !== true) towns += capturesAhead(ctx);
   // **The shelves the chains still owe** (batch X1e). A town that does not admit
   // the scope today but *would* once the copy its chain owes is standing counts
   // at that copy's own discount, so a clause about libraries is worth something

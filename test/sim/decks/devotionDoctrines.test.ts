@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
 import { scoreCard } from '../../../src/ai/council';
-import { scoreEffects } from '../../../src/ai/value';
+import { explainCardStamp, scoreEffects } from '../../../src/ai/value';
 import { valueOfYields } from '../../../src/ai/prices';
 import { explainCardImpact, foldCardImpact } from '../../../src/sim/cardImpact';
 import {
@@ -500,9 +500,11 @@ describe('batch DT5: the gated rows', () => {
       const score = scoreCard(player, id as never, ctx);
       expect(score, id).toBeGreaterThan(0);
     }
-    // The Canons pays nothing on this board. It needs a building bought with faith and
-    // a card that reads the count.
-    expect(scoreCard(player, 'theCanonsOfTheHolySepulchre' as never, ctx)).toBe(0);
+    // The Canons pays nothing on this board yet. It needs a building bought with faith
+    // and a card that reads the count, so its price is the forecast alone.
+    const forecast = scoreCard(player, 'theCanonsOfTheHolySepulchre' as never, ctx);
+    expect(explainCardStamp(ctx, 'theCanonsOfTheHolySepulchre' as never)!.total).toBe(0);
+    expect(forecast).toBeGreaterThan(0);
     addBuilding(state, holy, 'granary', 'faith');
     hold(state, 'theHouseOfWorship');
     expect(scoreCard(player, 'theCanonsOfTheHolySepulchre' as never, valueContext(state, player))).toBeGreaterThan(0);
