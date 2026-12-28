@@ -260,7 +260,7 @@ export function claimDiscoveryAt(state: GameState, unit: Unit, tile: Tile): Disc
  * owns the table that turns one into `⚙` (`ui/figures.ts`). The simulation says
  * *which voice and how much*; saying it in emoji is presentation.
  */
-interface DiscoveryPayoff {
+export interface DiscoveryPayoff {
   id: DiscoveryId;
   name: string;
   flavor: string;

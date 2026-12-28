@@ -1697,7 +1697,12 @@ describe('batch 8 — the arrangement, improved once a turn', () => {
     const [a, b] = twoThatFit();
     const forward = playArrangement(a, b, 2 * sealLength());
     const backward = playArrangement(b, a, 2 * sealLength());
-    expect(forward.length + backward.length).toBe(1);
+    // A card drafted later may take the chair too (2026-12-28), so only the swaps
+    // between these two are counted.
+    const between = [...forward, ...backward].filter((swap) =>
+      [a, b].every((id) => swap.summary.includes(orderDef(id).name)),
+    );
+    expect(between.length).toBe(1);
   });
 });
 

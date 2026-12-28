@@ -1362,6 +1362,8 @@ describe('the bot module', () => {
       'greatWork.ts',
       'ground.ts',
       'harnessMemory.ts',
+      // What a mission and a purge are worth, for the want book and the preacher's arm (2026-12-28).
+      'missions.ts',
       'musterRoll.ts',
       'plan.ts',
       'prices.ts',

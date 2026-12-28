@@ -706,12 +706,12 @@ describe('the prophet the bot buys (bot batch BP10)', () => {
     const open = prophetRow(game)!;
     expect(open.labels.some((label) => label.includes('a further holy site'))).toBe(true);
     expect(open.worth).toBeGreaterThan(0);
-    // The town's site stands: a prophet bought here has nothing left to raise.
+    // The town's site stands: a prophet bought here has only missions left to open.
     const [standing] = plantableGround(game.state, city);
     standing!.improvement = HOLY_SITE;
     bumpRevision(game.state);
     const closed = prophetRow(game)!;
     expect(closed.labels.some((label) => label.includes('a further holy site'))).toBe(false);
-    expect(closed.worth).toBe(0);
+    expect(closed.worth).toBeLessThan(open.worth);
   });
 });

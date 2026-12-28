@@ -188,6 +188,8 @@ marked *via*. The two unread knobs are marked **dead**.
 | `research.strandWeight` | charge for beakers stranded by a re-aim (0 = off) | `bot.ts:techGoalTable` |
 | `religion.prophetTechValue` | the first god's flat term; the founder-prophet's **floor**; the prophet unlock × `faithAppetite` | `wants.ts:ladderPlan/prophetTerms` · `chain.ts:unitTerm` |
 | `religion.tideShare` | share of reachable foreign towns the trickle is priced on (0 = no trickle) | `wants.ts:tideReach` |
+| `religion.spreadValue` | points a turn for each citizen won to the seat's religion | `missions.ts` |
+| `war.annexShare` | share of a puppet's yields that annexing it is worth | `diplomacy.ts:annexDecision` |
 | `wager.ageTurns` | assumed turns left when no countdown runs (floored to an integer) | `wager.ts:turnsToClose` |
 | `wager.malicePenalty` | >0 a flat malice price; **0 = read the deck** | `wager.ts:malicePrice` |
 | `wager.leanWeight` | ≤0 no lean; else scales the lifted voice and the appetite term | `wager.ts:wagerLeanOf` · `value.ts:wagerVoicePremium/wagerAppetiteTerm` |

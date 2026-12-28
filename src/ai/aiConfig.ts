@@ -1061,6 +1061,15 @@ export interface AiConfig {
     /** How far, in hexes, a soldier may stand and still be "coming to hold it". */
     razeReach: number;
     /**
+     * **What share of a puppet's yields annexing it is worth.** A puppet makes
+     * the same yields as any other town, but it chooses its own builds and the
+     * seat can buy nothing in it. This is the seat's estimate of what its own
+     * choices add. It is weighed against the authority and happiness that the
+     * annexed town asks for (`annexDecision`). Zero never annexes, unless a card
+     * makes it pay.
+     */
+    annexShare: number;
+    /**
      * Offer white peace after this many captures from this opponent while the
      * exchange is favorable. Only captures inside the current war and retained
      * loss-history window count. Zero disables this stopping rule.
@@ -2384,6 +2393,14 @@ export interface AiConfig {
      * one is an empire that expects to convert the world.
      */
     tideShare: number;
+    /**
+     * **What one more citizen of this seat's religion is worth**, in points a
+     * turn (the user, 2026-12-28: *"the bot should also have some intrinsic value
+     * for spreading its religion"*). It prices a mission and a purge
+     * (`missions.ts`), on top of what the mission pays. At zero the bot opens a
+     * mission only for its pay.
+     */
+    spreadValue: number;
   };
   /** When the bot Reforms: once it has bought this many Order hands in its tier. */
   reform: {

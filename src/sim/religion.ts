@@ -3780,10 +3780,21 @@ export function purgePreview(state: GameState, unitId: number): PurgePreview | n
   const spared = servedReligion(state, unit.ownerId);
   if (spared === null) return null;
   const { range, lump } = purgeFigures();
-  const perConvert = Math.max(1, Math.floor(RULES.religion.pressurePerConvert));
   const here = getTileAt(state.map, unit.col, unit.row);
+  return { range, lump, cities: here ? purgeStripsAt(state, unit.ownerId, here) : [] };
+}
+
+/**
+ * The towns a purge spoken on this hex would reach, and what each would lose.
+ * Asked of a hex and not of a piece, because the bot asks it before it buys or
+ * moves an inquisitor. Empty for an empire with no faith to purge for.
+ */
+export function purgeStripsAt(state: GameState, playerId: number, here: Tile): PurgeStrip[] {
+  const spared = servedReligion(state, playerId);
+  if (spared === null) return [];
+  const { range, lump } = purgeFigures();
+  const perConvert = Math.max(1, Math.floor(RULES.religion.pressurePerConvert));
   const cities: PurgeStrip[] = [];
-  if (!here) return { range, lump, cities };
   const eye = tileHex(here);
   for (const city of state.cities) {
     const tile = getTileAt(state.map, city.col, city.row);
@@ -3804,7 +3815,7 @@ export function purgePreview(state: GameState, unitId: number): PurgePreview | n
     }
     cities.push({ cityId: city.id, unfollowed });
   }
-  return { range, lump, cities };
+  return cities;
 }
 
 // --- the tide ---------------------------------------------------------------

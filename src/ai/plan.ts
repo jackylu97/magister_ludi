@@ -72,6 +72,7 @@ import {
 import {
   type YieldBag,
   delayTerm,
+  explainLump,
   explainYields,
   hammerTerm,
   newResourceTerms,
@@ -96,11 +97,14 @@ import {
 // more, so they went with it.
 import {
   type ImprovementId,
+  chopDef,
   improvementDef,
   isImprovementId,
 } from '../sim/improvementData';
 import {
   chargesLeft,
+  chopBaseFor,
+  chopErrorAt,
   hexStanding,
   improvementCardError,
   improvementErrorAt,
@@ -116,6 +120,7 @@ import { readCity } from '../sim/readings';
 import { type ResourceId, resourceDef, resourceIsVisibleTo, resourceYield } from '../sim/resourceData';
 import { type CitizenFocus, type CitizenWeights, RULES } from '../sim/rulesData';
 import { economyStamp, slateShadow } from '../sim/slate';
+import { cardActionRule, windfallPayout } from '../sim/statecraft/evaluator';
 import {
   type City,
   type GameState,
@@ -128,7 +133,7 @@ import {
 } from '../sim/state';
 import { isUnlocked, researchExpansion, researchPlan, techsShutByCharter } from '../sim/tech';
 import { ALL_TECH_IDS, type TechId, techDef } from '../sim/techData';
-import { TILE_YIELD_KEYS, type TileYield, emptyTileYield } from '../sim/terrainData';
+import { TILE_YIELD_KEYS, type TileYield, emptyTileYield, featureDef } from '../sim/terrainData';
 import { type UnitDef, type UnitTypeId, UNIT_TYPE_IDS, unitDef } from '../sim/unitData';
 import { type TileYieldContext, cityContext, foldTile, yieldContextFor } from '../sim/yields/hex';
 import { round } from './decision';
@@ -1721,6 +1726,98 @@ export function rankPlanFor(
       tileIndex(state.map, a.entry.col, a.entry.row) - tileIndex(state.map, b.entry.col, b.entry.row),
   );
   return ranked;
+}
+
+/** One hex a worker could clear of its forest or jungle, and what that is worth to it. */
+interface ChopRow {
+  col: number;
+  row: number;
+  label: string;
+  score: number;
+  distance: number;
+  terms: ValueTerm[];
+}
+
+/**
+ * **The hexes this worker could clear**, best first, in the improvement plan's
+ * own currency: points a turn for each charge, after the walk (2026-12-28). The
+ * bot had no reading of a chop before.
+ *
+ * A chop is worth three things:
+ *   - the hammers it banks now, with every card on the occasion
+ *     (`windfallPayout`), read as a gift paid once;
+ *   - the change in what the hex pays, if a citizen works it today;
+ *   - the better work the cleared ground takes, less the one it takes now. That
+ *     work costs a second charge, so the sum is halved and counts only where the
+ *     half beats the chop alone.
+ *
+ * Kept apart from the plan's entries, which the build list and the chains read as
+ * ground that waits for an improvement. Hexes with work on them are left alone.
+ */
+export function rankChops(
+  plan: ImprovementPlan,
+  state: GameState,
+  player: Player,
+  unit: Unit,
+  ctx: ValueContext,
+): ChopRow[] {
+  const from = getTileAt(state.map, unit.col, unit.row);
+  if (!from) return [];
+  const here = tileHex(from);
+  const at = tileIndex(state.map, unit.col, unit.row);
+  const end = marchEndOf(unit);
+  const ownEnd = end === null ? -1 : tileIndex(state.map, end.col, end.row);
+  const free = cardActionRule(state, player.id, 'freeChop');
+  const roster = workRoster(ctx.ai).filter((row) => improvementOpenTo(state, player.id, row));
+  const ground = tileContextField(state, player.id);
+  const rows: ChopRow[] = [];
+  for (const city of state.cities) {
+    if (city.ownerId !== player.id) continue;
+    for (const tile of ownedTiles(state, city)) {
+      const cost = chopDef(tile.feature)?.chargeCost;
+      if (cost === undefined || tile.improvement !== undefined) continue;
+      if (!free && chargesLeft(unit) < cost) continue;
+      const on = tileIndex(state.map, tile.col, tile.row);
+      if (on !== at && on !== ownEnd && claimedByAnother(plan, on, unit.id)) continue;
+      if (chopErrorAt(state, player.id, tile) !== null) continue;
+      const base = chopBaseFor(state, player.id, tile.feature).production;
+      const paid = windfallPayout(state, player.id, 'chop', base, 0, {}, 'fixedGrantsOnly').amount;
+      const terms: ValueTerm[] = [nest(`${paid} hammers for ${city.name}, once`, explainLump({ production: paid }, ctx))];
+      // The same premium a mine's hammers carry: they shorten what the town is raising.
+      const premium = hammerTerm(paid / Math.max(1, ctx.ai.score.lumpTurns), ctx, city);
+      if (premium !== null) terms.push(premium);
+      const bare: Tile = { ...tile, feature: 'none' };
+      if (city.workedTiles.some((cell) => cell.col === tile.col && cell.row === tile.row)) {
+        const was = foldTile(tile, ground(tile));
+        const now = foldTile(bare, ground(tile));
+        const change = emptyTileYield();
+        for (const key of TILE_YIELD_KEYS) change[key] = now[key] - was[key];
+        terms.push(nest('what the hex pays without the trees', explainYields(bagOfTileYield(change), ctx)));
+      }
+      const standing = plan.byTile.get(on)?.value ?? 0;
+      const after = bestEntryOn(state, player, ctx, bare, roster, ground)?.value ?? 0;
+      const alone = foldTerms(terms);
+      if ((alone + after - standing) / 2 > alone) {
+        terms.push({ label: 'the better work the cleared hex takes', value: after - standing });
+        terms.push({ label: '÷ 2: that work costs a second charge', value: 2, op: 'div' });
+      } else if (after < standing) {
+        terms.push({ label: 'the work that needs the trees', value: after - standing });
+      }
+      const distance = wrappedDistance(state.map, here, tileHex(tile));
+      const discount = 1 + distance * ctx.ai.workers.walkDiscount;
+      terms.push({ label: `÷ ${round(discount)}: ${distance} hexes of walking`, value: discount, op: 'div' });
+      const score = foldTerms(terms);
+      if (score <= 0) continue;
+      const name = featureDef(tile.feature).name.toLowerCase();
+      rows.push({ col: tile.col, row: tile.row, label: `Clear the ${name} at (${tile.col},${tile.row})`, score, distance, terms });
+    }
+  }
+  return rows.sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.distance - b.distance ||
+      tileIndex(state.map, a.col, a.row) - tileIndex(state.map, b.col, b.row),
+  );
 }
 
 /** True when a spade other than `unitId` stands on this hex or marches to it. */

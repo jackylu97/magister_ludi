@@ -31,7 +31,7 @@ import {
   round as round1,
   unweighed,
 } from './decision';
-import { explainLump, lumpOfPoints } from './prices';
+import { explainLump, hammerTerm, lumpOfPoints } from './prices';
 import {
   type CardReading,
   type ValueContext,
@@ -50,7 +50,10 @@ import {
 import { expectedBestOrder } from './wants';
 
 import { doctrineBagFor } from '../sim/statecraft/draft';
-import { discoveryDef } from '../sim/discoveryData';
+import { type DiscoveryPayoff, explainDiscoveryOffer } from '../sim/discoveries';
+import { type DiscoveryEffect, discoveryDef } from '../sim/discoveryData';
+import { RULES } from '../sim/rulesData';
+import type { UnitTypeId } from '../sim/unitData';
 import { seatName } from '../sim/leaderData';
 import {
   beliefPool,
@@ -807,26 +810,72 @@ function redealBag(state: GameState, player: Player): readonly BeliefId[] {
 }
 
 /**
- * Three boons from a ruin, and the bot takes the first one.
+ * A ruin's boons, each priced as a gift paid once (`explainLump`), and the best
+ * one taken. Before 2026-12-28 the bot always took the first.
  *
- * The one offer this bot does not score, and it says so out loud rather than
- * pretending: a ruin's boons are a technology, a lump of gold and a piece, and
- * comparing those needs a valuation of the whole empire that nothing here has.
- * The candidates are still listed, so a reader can see exactly what was passed
- * over.
+ * The amounts are the simulation's own (`explainDiscoveryOffer`), so the bot
+ * weighs the figures a player reads on the card. A boon that would be lost, such
+ * as grain with no town to take it, is worth nothing. A unit is worth what the
+ * build list says it is, a turn: priced as the hammers it costs, a free worker
+ * lost to a bag of gold in 35 of 36 early ruins.
  */
-export function discoveryDecision(state: GameState, player: Player): BotDecision {
+export function discoveryDecision(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  /** What one more of this unit is worth a turn, as the build list prices it (`unitRoleValue`, `bot.ts`). */
+  unitWorth: (type: UnitTypeId) => Appraisal,
+): BotDecision {
   const offer = player.pendingDiscovery;
-  const options = offer?.options ?? [];
+  const payoffs = offer === undefined ? [] : explainDiscoveryOffer(state, player.id, offer);
+  const rows = payoffs.map((payoff, index) => {
+    const worth = boonWorth(ctx, payoff, discoveryDef(offer!.options[index]!).effect, unitWorth);
+    return { label: payoff.name, score: worth.total, chosen: false, terms: worth.terms };
+  });
+  let best = 0;
+  for (let index = 1; index < rows.length; index++) {
+    if (rows[index]!.score > rows[best]!.score) best = index;
+  }
+  const chosen = rows[best];
+  if (chosen !== undefined) chosen.chosen = true;
   const decision: BotDecision = {
     kind: 'draft',
-    command: { type: 'chooseDiscovery', playerId: player.id, optionIndex: 0 },
+    command: { type: 'chooseDiscovery', playerId: player.id, optionIndex: best },
     subject: seatName(state, player.id),
-    summary: 'Takes the first boon offered — this bot does not appraise a ruin’s three at all.',
-    candidates: unweighed(options.map((id) => discoveryDef(id).name)),
+    summary: `Takes ${chosen?.label ?? 'the boon'}, the best of the ${rows.length} the site offers.`,
+    candidates: rows,
   };
   if (offer !== undefined) decision.focus = { col: offer.col, row: offer.row };
   return decision;
+}
+
+/** What one boon is worth to this seat, in points a turn. */
+function boonWorth(
+  ctx: ValueContext,
+  payoff: DiscoveryPayoff,
+  effect: DiscoveryEffect,
+  unitWorth: (type: UnitTypeId) => Appraisal,
+): Appraisal {
+  if (payoff.warning !== null) return appraise([{ label: `nothing lands: ${payoff.warning}`, value: 0 }]);
+  if (effect.kind === 'unit') {
+    return appraise([nest(`${payoff.unitName ?? effect.unitType}, as the build list prices one`, unitWorth(effect.unitType))]);
+  }
+  const voice = payoff.yield;
+  if (voice === null) return appraise([]);
+  // **Gold is worth the hammers it buys**, and not the live price of a coin. That
+  // price is one purchase's (a warrior for an empty town), which a bag of gold
+  // pays for once.
+  const hammers =
+    voice === 'gold' ? payoff.amount / RULES.production.goldPerHammer : voice === 'production' ? payoff.amount : 0;
+  const terms = [
+    voice === 'gold'
+      ? nest(`${payoff.amount} gold, which buys ${round1(hammers)} hammers, once`, explainLump({ production: hammers }, ctx))
+      : nest(`${payoff.amount} ${voice}, once`, explainLump({ [voice]: payoff.amount }, ctx)),
+  ];
+  // Hammers shorten what the towns are raising, as a mine's do.
+  const premium = hammerTerm(hammers / Math.max(1, ctx.ai.score.lumpTurns), ctx);
+  if (premium !== null) terms.push(premium);
+  return appraise(terms);
 }
 
 /** The highest-scoring id of a plain list of options, ties to the first. */

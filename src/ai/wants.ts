@@ -104,6 +104,13 @@ import {
   raceTerm,
 } from './chain';
 import {
+  type MissionProspect,
+  missionProspects,
+  missionsInHand,
+  purgeProspects,
+  rankMissions,
+} from './missions';
+import {
   type ValueContext,
   explainBeliefChoice,
   explainBuildingRow,
@@ -398,6 +405,8 @@ export interface WantInputs {
    * on (`roads.ts`' bargain one system over).
    */
   soldierWorth: (city: City, id: UnitTypeId) => Appraisal | null;
+  /** What a worker bought in this town is worth: the build list's reading (`explainWorkerCraving`). */
+  workerWorth: (city: City, id: UnitTypeId) => Appraisal;
   /** Culture a turn, as the simulation's own books read it. The draft's clock. */
   cultureRate: number;
   /**
@@ -1210,6 +1219,11 @@ function faithPlan(
   // **How far off the god is**, for the one row whose wait is another row (see
   // `faithRowTerms`). Asked once for the whole plan rather than per town.
   const godTurns = noPantheon ? turnsToFirstGod(state, player, inputs.faithRate, ctx) : 0;
+  // What a preacher could still spread, read once for the book (`missions.ts`).
+  const spread: SpreadReading = {
+    prospects: missionProspects(state, player, ctx),
+    inHand: missionsInHand(state, player.id),
+  };
 
   for (const id of UNIT_TYPE_IDS) {
     const def = unitDef(id);
@@ -1220,7 +1234,15 @@ function faithPlan(
     // **The bar, narrowed to the rows it was written for** (batch X3). See
     // `alreadyCounted`: a row whose worth already reads how many of it this
     // empire holds is charged for the ones standing, not refused because of them.
-    if (!alreadyCounted(def) && ownsAny(state, player.id, id)) continue;
+    const standing = ownsAny(state, player.id, id);
+    if (standing && !alreadyCounted(def)) continue;
+    // A prophet that waits to found is the founding. A second one adds nothing.
+    if (standing && def.prophesies === true && unfounded) continue;
+    // **A row that gold also sells is priced as the gold book prices it** (the
+    // user, 2026-12-28: *"the faith should use the same system that gold uses for
+    // prioritizing purchases"*). Only a row that faith alone sells has terms of
+    // its own below.
+    const faithOnly = def.purchase?.currency === 'faith';
     for (const city of towns) {
       const item: PurchasableItem = { kind: 'unit', id };
       // A row the faith bank does not price at all answers `null` here before
@@ -1229,6 +1251,17 @@ function faithPlan(
       if (explainPurchaseCost(state, player.id, city.id, item, 'faith') === null) continue;
       const reach = reachOf(state, player, city, item, 'faith');
       if (reach === null) continue;
+      if (!faithOnly && def.foundsCity !== true) {
+        // Gold sells no worker, so a worker is priced as the build list prices it.
+        const worth = def.charges === undefined ? inputs.soldierWorth(city, id) : inputs.workerWorth(city, id);
+        if (worth === null) continue;
+        wants.push(
+          want(`${def.name} at ${city.name}`, 'faith', reach, city, item, [
+            nest('what this piece is worth to this town', worth),
+          ]),
+        );
+        continue;
+      }
       wants.push(
         want(
           `${def.name} at ${city.name}`,
@@ -1236,9 +1269,11 @@ function faithPlan(
           reach,
           city,
           item,
-          faithRowTerms(state, player, ctx, reach.price, {
+          faithRowTerms(state, player, ctx, {
             id,
             city,
+            standing,
+            spread,
             prophet: def.prophesies === true,
             apostle: def.proclaims === true,
             founder: def.prophesies === true && unfounded,
@@ -1497,9 +1532,11 @@ function faithRowTerms(
   state: GameState,
   player: Player,
   ctx: ValueContext,
-  price: number,
   row: {
     id: UnitTypeId;
+    /** Whether this empire already holds one of these. */
+    standing: boolean;
+    spread: SpreadReading;
     /** The town the row is bought in. */
     city: City;
     prophet: boolean;
@@ -1512,20 +1549,21 @@ function faithRowTerms(
     settler: (() => ValueTerm[]) | null;
   },
 ): ValueTerm[] {
-  if (row.prophet) return prophetTerms(state, player, ctx, row);
-  if (row.apostle) {
-    const relic = explainRelic(state, player, ctx);
-    if (relic !== null) {
-      return [
-        nest(`the relic it would leave at ${relic.town}`, relic.worth),
-        {
-          label: 'its healing and its missions are unpriced stand-ins',
-          value: ctx.ai.score.unknownEffect,
-        },
-      ];
-    }
-  }
   const def = unitDef(row.id);
+  const charges = Math.max(1, def.charges ?? 1);
+  if (row.prophet) return prophetTerms(state, player, ctx, row, charges);
+  if (row.apostle) {
+    // The relic is for the first apostle. One that already stands will leave it.
+    const relic = row.standing ? null : explainRelic(state, player, ctx);
+    const terms = relic === null ? [] : [nest(`the relic it would leave at ${relic.town}`, relic.worth)];
+    return [...terms, ...missionTerms(state, player, ctx, row, charges - (relic === null ? 0 : 1))];
+  }
+  if (def.purges === true) {
+    const best = purgeProspects(state, player, ctx)[0];
+    // One purge is priced and not every charge: the second finds most of the
+    // same citizens already turned.
+    return best === undefined ? [] : [nest(`a purge at ${best.city.name}`, best.worth)];
+  }
   if (isCombatant(def) && def.category !== 'naval') {
     const soldier = appraise([
       nest('what this piece is worth as a soldier', explainSoldier(row.id, ctx)),
@@ -1537,9 +1575,36 @@ function faithRowTerms(
     ];
   }
   if (def.foundsCity === true && row.settler !== null) return row.settler();
-  return [
-    nest('worth at least the faith it costs — nothing it does is priced', explainLump({ faith: price }, ctx)),
-  ];
+  // Nothing here prices this row, so it is worth nothing and is not bought.
+  return [];
+}
+
+/** What a preacher could still spread: the towns that would take a mission, and the missions in hand. */
+interface SpreadReading {
+  prospects: readonly MissionProspect[];
+  inHand: number;
+}
+
+/**
+ * **The missions a preacher bought in this town would open**, one term each: the
+ * best towns it could go to, after the ones that preachers in hand will take.
+ * So each further preacher is worth less, and the last is worth nothing.
+ */
+function missionTerms(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  row: { id: UnitTypeId; city: City; spread: SpreadReading },
+  charges: number,
+): ValueTerm[] {
+  const { prospects, inHand } = row.spread;
+  if (charges <= 0 || prospects.length <= inHand) return [];
+  const from = getTileAt(state.map, row.city.col, row.city.row);
+  if (!from) return [];
+  const missions = Math.floor(charges / Math.max(1, RULES.religion.missionCharges));
+  return rankMissions(state, player, ctx, prospects, from, unitDef(row.id).movement)
+    .slice(inHand, inHand + missions)
+    .map((prospect) => nest(`a mission in ${prospect.city.name}`, prospect.worth));
 }
 
 /**
@@ -1547,8 +1612,8 @@ function faithRowTerms(
  *
  * The question `ownsAny` was standing in for, asked honestly. A prophet is spent
  * whole on one act and a second one standing beside an idle first is faith that
- * bought nothing, so the bar is right for it; an apostle is the same sentence one
- * relic over. A **soldier** and a **settler** are not: what a soldier is worth is
+ * bought nothing. Since 2026-12-28 a preacher is priced by its missions, less the
+ * ones preachers in hand will open, so the count is in its worth too. A **soldier** and a **settler** are not: what a soldier is worth is
  * `explainSoldier` less the levy already standing, and what a settler is worth is
  * the expansion chain, whose steps drop out as they are realised. Both readings
  * fall to nothing on their own when the empire has enough, and both of them were
@@ -1560,6 +1625,8 @@ function faithRowTerms(
  */
 function alreadyCounted(def: ReturnType<typeof unitDef>): boolean {
   if (def.foundsCity === true) return true;
+  // A preacher is worth the missions left after the ones in hand (`missionTerms`).
+  if (def.proclaims === true || def.prophesies === true) return true;
   return isCombatant(def) && def.category !== 'naval';
 }
 
@@ -1669,13 +1736,26 @@ function prophetTerms(
   state: GameState,
   player: Player,
   ctx: ValueContext,
-  row: { city: City; founder: boolean; noPantheon: boolean; godTurns: number },
+  row: {
+    id: UnitTypeId;
+    city: City;
+    founder: boolean;
+    noPantheon: boolean;
+    godTurns: number;
+    standing: boolean;
+    spread: SpreadReading;
+  },
+  charges: number,
 ): ValueTerm[] {
   const acts: { label: string; worth: Appraisal }[] = [];
   if (row.founder) {
     acts.push({ label: 'the faith it would found', worth: explainFounding(state, player, ctx) });
   } else {
-    const rung = explainNextRung(state, player, ctx);
+    // A prophet that stands will take the rung or raise the site, so a second is
+    // priced by its missions alone.
+    const missions = missionTerms(state, player, ctx, row, charges);
+    if (missions.length > 0) acts.push({ label: 'the missions it would open', worth: appraise(missions) });
+    const rung = row.standing ? null : explainNextRung(state, player, ctx);
     if (rung !== null) acts.push({ label: `another rung of ${rung.faith}`, worth: rung.worth });
     // **The fourth act, since batch F3**: a prophet of an empire that already
     // has a faith may raise a *further* holy site. It is on the list so that a
@@ -1689,7 +1769,7 @@ function prophetTerms(
     // and only while the town holds no site (`prophetCommand`, `bot.ts`). Before
     // BP10 the stones were priced in every town, so a seat whose towns all held a
     // site kept buying prophets that then slept.
-    if (siteRaisableFrom(state, player, row.city)) {
+    if (!row.standing && siteRaisableFrom(state, player, row.city)) {
       const stones = explainStones(ctx);
       if (stones.terms.length > 0) acts.push({ label: 'a further holy site', worth: stones });
     }

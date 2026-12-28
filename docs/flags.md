@@ -5949,3 +5949,28 @@ The Projection rule came after these games. Nine of them were played again from 
 Open for the user:
 
 - Four of the five wars that took a town from another empire began before turn 75, and the warmonger started all five. The other seats mostly fight only over a Projection.
+
+### Four gaps in the bots (2026-12-28)
+
+Asked whether the bots have large holes before any tuning, Claude found four in 48 saved seats: the first boon of every ruin was taken unweighed, no captured town was ever annexed, no forest was ever cleared, and faith piled up. The user: *"ok, lets close the 4 gaps. the faith should use the same system that gold uses for prioritizing purchases, the bot should also have some intrinsic value for spreading its religion. once that's working, walk me through how the tuner works and is configured"*
+
+What was wrong with faith:
+
+- Gold and faith already went through one buyer. The faith list had no price for a mission, so a rich seat had nothing to buy.
+- A unit the list could not price was worth the faith it cost. Seats bought 123 scouts and 53 inquisitors that way in 12 games, and no inquisitor ever purged.
+- One idle prophet or apostle stopped the seat from buying a second, and a preacher that slept was never asked again.
+- The largest hoard, 35,204 faith at turn 100, came from The Feast of Dedication ("Completing a wonder grants faith equal to ten turns of your faith."). The card works as written and stays.
+
+Claude's readings, for the user to change:
+
+- A citizen won to the seat's religion is worth 1.5 points a turn (`religion.spreadValue`), and 3 to the zealot. One point of faith a turn is worth 2 to 4.
+- Annexing a town is worth 20% of what it makes (`war.annexShare`), against the authority and happiness it asks for.
+- A bot also sends missions to its own towns, for the citizens there who follow another faith or none.
+- All of these numbers have bounds, so the tuner may move them.
+- The rules are in `docs/bot-priorities.md`, "Faith, ruins, puppets and forests".
+
+Measured on 24 matched maps of four seats, old code against new:
+
+- To turn 100, all seats together opened 164 missions (46 before), cleared 89 forests (0 before) and annexed 28 towns (0 before).
+- At turn 50, production is 16% higher (give or take 10%) and gold income 16% higher (give or take 13%). From turn 90 the differences are inside the noise.
+- The first version made early play worse. It priced gold at the live price of one purchase, so a bag of gold beat a free worker in 35 of 36 early ruins. Gold in a ruin is now worth the hammers it buys.

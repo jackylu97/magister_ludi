@@ -21,7 +21,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { productionTable, puppetProduction, puppetRedecision, queueAhead, nextBotDecision } from '../../src/ai/bot';
-import { withAiTuning } from '../../src/ai/aiConfig';
+import { setAiTuning, withAiTuning } from '../../src/ai/aiConfig';
 import { type City, type GameState, bumpRevision } from '../../src/sim/state';
 import { foundCityAt, queueItemCost, refreshCityDerived } from '../../src/sim/cities';
 import type { QueueItem } from '../../src/sim/state';
@@ -294,7 +294,10 @@ describe('the switch as a command', () => {
       boughtToday: true,
       queue: [{ kind: 'project', id: 'fair' }],
     });
+    // The seat would annex this town first (2026-12-28), and then it is no puppet.
+    setAiTuning({ war: { annexShare: 0 } });
     const decision = nextBotDecision(state, 0);
+    setAiTuning(null);
     expect(decision).not.toBeNull();
     expect(decision!.subject).toBe(`${puppet.name} (puppet)`);
     expect(decision!.summary).toBe(`${puppet.name} turns from The Fair to Festival Court.`);

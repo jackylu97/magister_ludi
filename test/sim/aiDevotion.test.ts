@@ -972,6 +972,10 @@ describe('the rite plan under The Double Feast', () => {
     const offered = riteRows(game, player, city);
     expect(offered.length).toBeGreaterThan(0);
     expect(offered).not.toContain('riteOfTheHarvest');
+    // A rite worth nothing is not bought (2026-12-28), and Omen Reading, the one
+    // rite left, pays for the shelves in the town.
+    city.buildings.push('library' as never);
+    bumpRevision(game.state);
     // Played forward: the seat's faith arm starts the second rite in the town.
     let said: { cityId?: number; rite?: string } | null = null;
     for (let step = 0; step < 80 && said === null; step++) {

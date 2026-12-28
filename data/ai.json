@@ -162,6 +162,7 @@
     "unrestDrag": 0.02,
     "razeUnrestTurns": 6,
     "razeReach": 4,
+    "annexShare": 0.2,
     "goalTowns": 0,
     "aheadMargin": 1,
     "tributeShare": 1,
@@ -498,7 +499,8 @@
   },
   "religion": {
     "prophetTechValue": 600,
-    "tideShare": 0.5
+    "tideShare": 0.5,
+    "spreadValue": 1.5
   },
   "reform": {
     "cardsPerTier": 4
@@ -694,7 +696,8 @@
         ]
       },
       "religion": {
-        "prophetTechValue": 950
+        "prophetTechValue": 950,
+        "spreadValue": 3
       }
     },
     "warmonger": {

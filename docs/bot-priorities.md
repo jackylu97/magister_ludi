@@ -1330,6 +1330,39 @@ used to be priced at nothing. Five forecasts replace those prices.
   its own. If its army can cover the distance in the turns left, the campaign turns
   to that town and does not wait at the muster.
 
+### Faith, ruins, puppets and forests (2026-12-28)
+
+- **Faith is spent as gold is.** One buyer (`bankSpend`, `bot.ts`) takes the row
+  with the most worth for each coin from either list. A unit that gold also sells
+  is priced by the gold list's own reading (`soldierWorth`), so faith no longer
+  buys a scout because it costs faith. A row that is worth nothing is not bought
+  from any bank.
+- **Spreading the religion has a value of its own**, `religion.spreadValue`: points
+  a turn for each citizen won. `missions.ts` holds the one price of a mission. It
+  adds what the mission pays, the founder's faith for one more following town, and
+  the envoy of an independent town. A town that does not follow yet counts those at
+  `religion.tideShare`. The price falls with the walk and the turns to open.
+- **A preacher is bought for the towns that are left.** The missions that preachers
+  in hand can still open are taken first (`missionsInHand`), so the seat stops
+  buying when every town has one. The preacher then picks its town by the same
+  price (`missionChoice`).
+- **An inquisitor is bought for the citizens it would turn** (`purgeProspects`), goes
+  to the town of ours that holds the most of them, and purges
+  (`inquisitorCommand`).
+- **A sleeping preacher or inquisitor is asked again each turn**
+  (`wakeIdleWorker`), as a sleeping worker is.
+- **A ruin's boons are priced** (`discoveryDecision`, `council.ts`) as gifts paid
+  once, and the best is taken. A unit is worth what the build list says one more is
+  worth (`unitRoleValue`). Gold is worth the hammers it buys, because the live
+  price of a coin is the price of one purchase.
+- **A worker that faith buys** is priced by the build list too (`workerWorth`).
+- **A puppet is annexed when it pays** (`annexDecision`, `diplomacy.ts`):
+  `war.annexShare` of what the town makes, against the authority and happiness it
+  would ask for and any change in what the empire makes. A town in unrest waits.
+- **A worker clears a forest or jungle** (`rankChops`, `plan.ts`) when the hammers,
+  the change in the hex and the better work it opens beat every row of the
+  improvement plan.
+
 ## Personas and tuning
 
 A **persona** (`data/ai.json`) is a sparse override of the same sheet, merged

@@ -94,7 +94,7 @@ import {
 } from './decision';
 import { type ValueContext, explainCountStep } from './value';
 import type { CountKind } from '../sim/statecraftData';
-import { voiceWeight } from './prices';
+import { explainMeterCall, explainYields, voiceWeight } from './prices';
 import { dealIncomeValue, tradeCityValue, tradeResourcePrices } from './tradeValue';
 
 import { buildingCityStat, foldBuildingCityStat } from '../sim/buildingEffects';
@@ -115,6 +115,7 @@ import {
   loanedResources,
 } from '../sim/deals';
 import {
+  annexCityError,
   answerDealError,
   bargainSeatError,
   dealSideError,
@@ -137,6 +138,9 @@ import { hasPeaceOffer, peaceTermsOn, warBetween } from '../sim/wars';
 import { round as round1 } from './decision';
 import { seatName, seatPeople } from '../sim/leaderData';
 import { turnsToFill } from '../sim/cities';
+import { authorityOf, happinessOf } from '../sim/meters';
+import { foldEmpireRates } from '../sim/yields/empire';
+import { foldCity } from '../sim/yields/town';
 import { pacificationTurnsLeft, unrestTarget } from '../sim/unrest';
 
 /**
@@ -161,6 +165,8 @@ export function diplomacyDecision(
   // a declaration, because it is the aftermath of a war already fought.
   const razed = razeDecision(state, player, ctx);
   if (razed !== null) return razed;
+  const annexed = annexDecision(state, player, ctx);
+  if (annexed !== null) return annexed;
   const war = declareDecision(state, player, ctx);
   if (war !== null) return war;
   const pact = pactDecision(state, player, rivalsOf(state, player));
@@ -2126,6 +2132,88 @@ function razeDecision(state: GameState, player: Player, ctx: ValueContext): BotD
       `${chosen.left === null ? 'for good' : `${chosen.left} more turns`}, raising rebels.`,
     candidates: rows,
     focus: { col: chosen.city.col, row: chosen.city.row },
+  };
+}
+
+/**
+ * **Take a puppet into the empire proper**, when that is worth more than it
+ * costs (2026-12-28). A puppet chooses its own builds and the seat can buy
+ * nothing in it, and before this no bot ever annexed one.
+ *
+ * Both sides are read off a copy of the board with the flag gone, so every rule
+ * and card that reads a puppet is counted: the authority and the happiness the
+ * town asks for, at the meters' live prices, and any change in what the empire
+ * makes. The gain is `war.annexShare` of what the town makes, the seat's estimate
+ * of what its own choices add. A town in unrest makes too little to choose for,
+ * so it waits.
+ */
+function annexDecision(state: GameState, player: Player, ctx: ValueContext): BotDecision | null {
+  const rows: BotCandidate[] = [];
+  let best: { city: City; row: number } | null = null;
+  let before: { authority: number; happiness: number; rates: ReturnType<typeof foldEmpireRates> } | null = null;
+  for (const city of state.cities) {
+    if (city.ownerId !== player.id || city.puppet !== true) continue;
+    const refusal = annexCityError(state, player.id, city.id) ?? (city.unrest !== undefined ? 'it is still in unrest' : null);
+    if (refusal !== null) {
+      rows.push({ label: city.name, score: 0, chosen: false, terms: [], rejected: refusal });
+      continue;
+    }
+    before ??= {
+      authority: authorityOf(state, player.id),
+      happiness: happinessOf(state, player.id),
+      rates: foldEmpireRates(state, player.id),
+    };
+    const taken: City = { ...city };
+    delete taken.puppet;
+    const after: GameState = { ...state, cities: state.cities.map((one) => (one.id === city.id ? taken : one)) };
+    const rates = foldEmpireRates(after, player.id);
+    const makes = foldCity(state, city);
+    const worth = appraise([
+      nest(
+        `${round1(ctx.ai.war.annexShare * 100)}% of what it makes, for choosing its builds and buying in it`,
+        appraise([
+          nest('what it makes', explainYields(makes, ctx)),
+          { label: `× ${round1(ctx.ai.war.annexShare * 100)}%`, value: ctx.ai.war.annexShare, op: 'mul' },
+        ]),
+      ),
+      nest(
+        'the meters it would ask for',
+        explainMeterCall(
+          {
+            authority: authorityOf(after, player.id) - before.authority,
+            happiness: happinessOf(after, player.id) - before.happiness,
+          },
+          ctx,
+        ),
+      ),
+      nest('what the empire would make besides', explainYields(rateChange(before.rates, rates), ctx)),
+    ]);
+    rows.push({ label: city.name, score: worth.total, chosen: false, terms: worth.terms });
+    if (worth.total > 0 && (best === null || worth.total > rows[best.row]!.score)) best = { city, row: rows.length - 1 };
+  }
+  if (best === null) return null;
+  rows[best.row]!.chosen = true;
+  return {
+    kind: 'war',
+    command: { type: 'annexCity', playerId: player.id, cityId: best.city.id },
+    subject: best.city.name,
+    summary: `Annexes ${best.city.name}: its own choices there are worth more than the authority and happiness it asks for.`,
+    candidates: rows,
+    focus: { col: best.city.col, row: best.city.row },
+  };
+}
+
+/** What two readings of an empire's books differ by, as a bag of yields. */
+function rateChange(
+  before: ReturnType<typeof foldEmpireRates>,
+  after: ReturnType<typeof foldEmpireRates>,
+): Record<string, number> {
+  return {
+    production: (after.productionPerTurn ?? 0) - (before.productionPerTurn ?? 0),
+    gold: (after.goldPerTurn ?? 0) - (before.goldPerTurn ?? 0),
+    science: (after.sciencePerTurn ?? 0) - (before.sciencePerTurn ?? 0),
+    culture: (after.culturePerTurn ?? 0) - (before.culturePerTurn ?? 0),
+    faith: (after.faithPerTurn ?? 0) - (before.faithPerTurn ?? 0),
   };
 }
 

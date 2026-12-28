@@ -1,4 +1,4 @@
-import { envoyOutcome } from './envoys';
+import { missionProspects, purgeProspects, rankMissions, strippedAt } from './missions';
 import { appraiseMilestoneWagers } from './wager';
 import { milestoneOffer, milestonePickNeeded } from '../sim/wagerMilestones';
 import { wagerMetricText } from '../sim/wagerMilestoneData';
@@ -220,6 +220,7 @@ import {
   nearbyImprovementPlan,
   buildImprovementPlan,
   explainWorkerCraving,
+  rankChops,
   rankPlanFor,
   rankWorkSites,
   reachableGroundOn,
@@ -316,8 +317,6 @@ import {
   citiesOf,
   cityById,
   hasEndedTurn,
-  followerCount,
-  foundedReligion,
   playerById,
   queueItemKey,
   realPlayers,
@@ -380,7 +379,8 @@ import {
   familyLayingWork,
   familyWork,
 } from '../sim/greatPeople';
-import { buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, pillageError, pillageableImprovement, repairImprovementError, workChargeCost } from '../sim/improvements';
+import {
+  chopError, buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, pillageError, pillageableImprovement, repairImprovementError, workChargeCost } from '../sim/improvements';
 import { type ImprovementId, workForFamily } from '../sim/improvementData';
 import { type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from '../sim/map';
 import type { ResourceId } from '../sim/resourceData';
@@ -411,6 +411,7 @@ import {
 import {
   apostlesRaiseHolySites,
   missionaryProblem,
+  purgeError,
   gainBeliefError,
   holySites,
   placeRelicError,
@@ -460,8 +461,7 @@ import {
 import { unitHealthBonus } from '../sim/resourceEffects';
 import { fullMovement, sleepError, unitOfferedForOrders } from '../sim/units';
 import { isExploredBy, isVisibleTo } from '../sim/visibility';
-import { missionOpenTurns, missionWage } from '../sim/missions';
-import { missionTownError, openMissionError } from '../sim/missionErrands';
+import { openMissionError } from '../sim/missionErrands';
 import { greatWorkChoice, greatWorkFunding, greatWorkResearch, greatWorkSpending, projectionWar, projectionDefence } from './greatWork';
 import { greatWorkOpen, greatWorkYield } from '../sim/greatWork';
 import { atWar } from '../sim/wars';
@@ -684,6 +684,8 @@ export function valueContext(
     goldRate: netGold,
     faithRate: rates.faithPerTurn ?? 0,
     soldierWorth: (city, id) => garrisonWorth(city, id, prior, army, levy, garrisons.get(city)!),
+    workerWorth: (city, id) =>
+      explainWorkerCraving(buildImprovementPlan(state, player, constrained), state, city, constrained, id),
     army,
     recruit: () => recruitFor(state, player, prior),
     // **The draft plan's two readings** (batch 6): the clock the meter fills at,
@@ -2363,8 +2365,14 @@ function answerBlocker(
 ): BotDecision | null {
   const playerId = player.id;
   switch (blocker.kind) {
-    case 'discovery':
-      return discoveryDecision(state, player);
+    case 'discovery': {
+      const ctx = seatContext(state, player, sitting);
+      return discoveryDecision(state, player, ctx, (type) => {
+        const home = capitalCityOf(state, player.id);
+        const role = home && unitRoleValue(state, player, home, type, ctx, buildImprovementPlan(state, player, ctx));
+        return role ? { total: role.value, terms: role.terms } : { total: 0, terms: [] };
+      });
+    }
     case 'statecraft':
       return blocker.what === 'order'
         ? orderDecision(state, player, () => seatContext(state, player, sitting))
@@ -3592,6 +3600,11 @@ function wakeIdleSettler(
  * A caller with no sitting of this seat's gets nothing, for `reaskTheMarch`'s
  * reason.
  *
+ * **A preacher or an inquisitor asleep with a charge left is asked too**
+ * (2026-12-28). A town founded or found since it slept may take a mission, and
+ * the want book counts its charge against the next preacher (`missionsInHand`),
+ * so one that slept for good would stop the seat from buying another.
+ *
  * **Asked before any town of the seat chooses its build** (bot batch BP13c):
  * before an empty queue's blocker is answered (`decideNext`) and at the top of
  * `housekeeping`, ahead of the town on a conversion. Before BP13c it was asked
@@ -3606,16 +3619,24 @@ function wakeIdleWorker(state: GameState, player: Player, sitting?: BotSitting):
   for (const unit of state.units) {
     if (unit.ownerId !== player.id || unit.sleeping !== true) continue;
     if (unit.movesLeft <= 0 || own.roused.has(unit.id)) continue;
-    if (!isPlainBuilder(unitDef(unit.type))) continue;
+    const def = unitDef(unit.type);
+    const spade = isPlainBuilder(def);
+    if (!spade && !spreadsFaith(def)) continue;
     own.roused.add(unit.id);
-    const choice = workerCommand(state, player, unit, sitting);
+    const choice = spade
+      ? workerCommand(state, player, unit, sitting)
+      : def.purges === true
+        ? inquisitorCommand(state, player, unit, sitting)
+        : def.prophesies === true
+          ? prophetCommand(state, player, unit, sitting)
+          : apostleCommand(state, player, unit, sitting);
     if (choice === null || choice.command.type === 'sleepUnit' || choice.command.type === 'fortify') continue;
     return {
       kind: 'unitOrder',
       command: choice.command,
       subject: choice.subject ?? unitLabel(unit),
       tacticalOrigin: choice.tacticalOrigin,
-      summary: `Rouses a sleeping worker — there is ground for it now. ${choice.summary}`,
+      summary: `${spade ? 'Rouses a sleeping worker — there is ground for it now.' : `Wakes a sleeping ${def.name.toLowerCase()}: there is work for it now.`} ${choice.summary}`,
       candidates: choice.candidates,
       focus: choice.focus ?? { col: unit.col, row: unit.row },
     };
@@ -5283,6 +5304,12 @@ function readBankSpend(
     // gold gates let it spend (`purseOf`, the simulation's `spendableGold`), so
     // a seat holding Letters of Credit may buy below zero. It keeps its own
     // reserve above the lowest treasury the credit allows.
+    // A row worth nothing is not bought, in either bank. Before 2026-12-28 a bank
+    // with no row to save toward bought the least bad one.
+    if (want.worth <= 0) {
+      candidates.push(refused(want.label, 'it is worth nothing to this seat'));
+      continue;
+    }
     if (purse - want.price < reserve) {
       candidates.push(
         refused(want.label, `${reserve} ${currency} of cover would not survive the price`),
@@ -7383,8 +7410,9 @@ function unitCommand(
     | null => {
     if (def.foundsCity === true) return settlerCommand(state, player, unit, sitting);
     if (trades(def)) return traderCommand(state, player, unit, sitting);
-    if (def.prophesies === true) return prophetCommand(state, player, unit);
-    if (def.proclaims === true) return apostleCommand(state, player, unit);
+    if (def.prophesies === true) return prophetCommand(state, player, unit, sitting);
+    if (def.proclaims === true) return apostleCommand(state, player, unit, sitting);
+    if (def.purges === true) return inquisitorCommand(state, player, unit, sitting);
     if (isPlainBuilder(def)) return workerCommand(state, player, unit, sitting);
     if (isExplorer(def)) return scoutCommand(state, player, unit, sitting);
     if (isCombatant(def)) return raidCommand(state, player, unit) ?? soldierCommand(state, player, unit, sitting);
@@ -7441,7 +7469,13 @@ function isPlainBuilder(def: ReturnType<typeof unitDef>): boolean {
   // above, so it fell through to the spade's brain and stood in a field it could
   // never dig; its charges are a relic, a mission and a healing.
   if (def.proclaims === true) return false;
+  if (def.purges === true) return false;
   return true;
+}
+
+/** Does this piece spread a religion or fight one: a prophet, an apostle or an inquisitor? */
+function spreadsFaith(def: ReturnType<typeof unitDef>): boolean {
+  return def.proclaims === true || def.prophesies === true || def.purges === true;
 }
 
 /**
@@ -10288,6 +10322,7 @@ function workerChoice(
 
   const tried: BotCandidate[] = [];
   let taken: { command: Command; summary: string; focus?: { col: number; row: number } } | null = null;
+  let takenScore = 0;
   const budget = { used: 0 };
 
   for (const row of shortlist) {
@@ -10301,6 +10336,7 @@ function workerChoice(
       tried.push(refused(label, refusal));
       continue;
     }
+    takenScore = row.score;
     const standing = row.entry.col === unit.col && row.entry.row === unit.row;
     if (standing) {
       const improvement = row.entry.improvement;
@@ -10334,6 +10370,15 @@ function workerChoice(
         `${round1(row.score)} a turn after the walk, the best of ${ranked.length} hexes the plan holds.`,
       focus: { col: row.entry.col, row: row.entry.row },
     };
+  }
+
+  // **A forest or jungle worth clearing** (2026-12-28), when the timber and the
+  // ground under it are worth more than the best row above.
+  const chop = chopOrder(state, player, unit, ctx, plan, takenScore, budget, sitting);
+  if (chop !== null) {
+    for (const row of tried) row.chosen = false;
+    tried.push(chop.candidate);
+    taken = chop;
   }
 
   if (taken !== null) {
@@ -10378,6 +10423,50 @@ function workerChoice(
     unit,
     'The plan has nothing this piece can reach.',
   );
+}
+
+/**
+ * **The best hex this worker could clear**, as an order, or `null` when no chop
+ * beats `bar`, the score of the best row of the improvement plan.
+ *
+ * The rows are `rankChops`' (`plan.ts`). The walk is held to the same two rules
+ * as a walk to an improvement: no hex a hostile could reach, and no more routes
+ * asked than `search.pathProbes`.
+ */
+function chopOrder(
+  state: GameState,
+  player: Player,
+  unit: Unit,
+  ctx: ValueContext,
+  plan: ImprovementPlan,
+  bar: number,
+  budget: { used: number },
+  sitting?: BotSitting,
+): { command: Command; summary: string; focus?: { col: number; row: number }; candidate: BotCandidate } | null {
+  for (const row of rankChops(plan, state, player, unit, ctx)) {
+    if (row.score <= bar) return null;
+    const candidate: BotCandidate = { label: row.label, score: row.score, chosen: true, terms: row.terms };
+    if (row.distance === 0) {
+      if (chopError(state, unit.id) !== null) continue;
+      return {
+        command: { type: 'chopFeature', playerId: player.id, unitId: unit.id },
+        summary: `${row.label}: the timber and the ground under it are worth ${round1(row.score)} a turn.`,
+        candidate,
+      };
+    }
+    const tile = getTileAt(state.map, row.col, row.row);
+    if (!tile || threatenedTarget(state, player, ctx.ai, tile, sitting) !== null) continue;
+    if (budget.used >= ctx.ai.search.pathProbes) return null;
+    budget.used++;
+    if (findPath(state, unit, tile) === null) continue;
+    return {
+      command: { type: 'moveUnit', playerId: player.id, unitId: unit.id, target: { col: row.col, row: row.row } },
+      summary: `Walks ${row.distance} hexes to (${row.col},${row.row}). ${row.label}, worth ${round1(row.score)} a turn after the walk.`,
+      focus: { col: row.col, row: row.row },
+      candidate,
+    };
+  }
+  return null;
 }
 
 /**
@@ -12308,7 +12397,7 @@ function explainAct(
  * can never issue a verb the reducer would refuse, and it learns *why* in the
  * refusal's own sentence, printed on the feed like every other candidate.
  */
-function prophetCommand(state: GameState, player: Player, unit: Unit): UnitChoice | null {
+function prophetCommand(state: GameState, player: Player, unit: Unit, sitting?: BotSitting): UnitChoice | null {
   const tried: BotCandidate[] = [];
   // Which act the one verb would perform, asked of the simulation rather than of
   // this file: `plantingCost` is what names the row on a player's sheet too.
@@ -12365,7 +12454,7 @@ function prophetCommand(state: GameState, player: Player, unit: Unit): UnitChoic
     };
   }
   // A prophet with a charge left and nothing to found or deepen opens a mission.
-  const mission = missionChoice(state, player, unit, tried);
+  const mission = missionChoice(state, player, unit, tried, sitting);
   if (mission !== null) return mission;
   return standDown(state, unit, 'Nowhere to plant, nothing to deepen, nowhere legal to step and no town for a mission.');
 }
@@ -12426,7 +12515,7 @@ function townWantingSiteAt(state: GameState, player: Player, col: number, row: n
  * town centre toward a legal hex, as a prophet does, when the town it stands in
  * wants a site.
  */
-function apostleCommand(state: GameState, player: Player, unit: Unit): UnitChoice | null {
+function apostleCommand(state: GameState, player: Player, unit: Unit, sitting?: BotSitting): UnitChoice | null {
   const tried: BotCandidate[] = [];
   const here = placeRelicError(state, player.id, unit.id);
   if (here === null) {
@@ -12504,7 +12593,7 @@ function apostleCommand(state: GameState, player: Player, unit: Unit): UnitChoic
     }
   }
   // An apostle with no relic to leave and no holy site to raise opens a mission.
-  const mission = missionChoice(state, player, unit, tried);
+  const mission = missionChoice(state, player, unit, tried, sitting);
   if (mission !== null) return mission;
   return standDown(
     state,
@@ -12517,47 +12606,36 @@ function apostleCommand(state: GameState, player: Player, unit: Unit): UnitChoic
  * **The town this preacher opens a mission in**, or `null`
  * (`docs/plans/missions-2026-12-23.md`).
  *
- * Every town the reducer would take is worth the citizens still to win there
- * and, in another empire's town, what the mission pays each turn once the town
- * follows (`missionWage`). That worth is divided by the turns it waits: the
- * distance to walk and the turns a mission takes to open. The best few are
- * asked for a way there, best first, because a town across the sea may have
- * none.
+ * The towns are ranked by what a mission there is worth after the walk
+ * (`rankMissions`, `missions.ts`), which is the price the want book bought the
+ * preacher at. The best few are asked for a way there, best first, because a
+ * town across the sea may have none.
  */
-function missionChoice(state: GameState, player: Player, unit: Unit, tried: BotCandidate[]): UnitChoice | null {
+function missionChoice(
+  state: GameState,
+  player: Player,
+  unit: Unit,
+  tried: BotCandidate[],
+  sitting?: BotSitting,
+): UnitChoice | null {
   const problem = missionaryProblem(state, player.id, unit.id);
   if (problem !== null) {
     tried.push(refused('open a mission', problem));
     return null;
   }
-  const religion = foundedReligion(state, player.id);
   const from = getTileAt(state.map, unit.col, unit.row);
-  if (religion === undefined || !from) return null;
-  const eye = tileHex(from);
-  const wait = missionOpenTurns(state, player.id);
-  const patronWorth = aiFor(player).independents.patron;
-  const scored: { city: City; worth: number; citizens: number }[] = [];
-  for (const city of state.cities) {
-    if (missionTownError(state, player.id, city, unit.id) !== null) continue;
-    const tile = getTileAt(state.map, city.col, city.row);
-    if (!tile) continue;
-    const citizens = Math.max(0, city.population - followerCount(city, religion.id));
-    const wage = missionWage(state, player.id, city);
-    // A town that follows this religion sends its founder an envoy.
-    const envoy = city.ownerId === player.id ? null : envoyOutcome(state, player.id, city, 'religion');
-    const worth = citizens + wage.faith + wage.culture + (envoy === null ? 0 : envoy.gain + (envoy.patron ? patronWorth : 0));
-    if (worth <= 0) continue;
-    scored.push({ city, citizens, worth: worth / (wait + wrappedDistance(state.map, eye, tileHex(tile))) });
-  }
-  // A stable sort, so ties keep `state.cities` order.
-  scored.sort((a, b) => b.worth - a.worth);
-  for (const { city, citizens } of scored.slice(0, MISSION_PATHS_ASKED)) {
+  if (!from) return null;
+  const ctx = seatContext(state, player, sitting);
+  const prospects = missionProspects(state, player, ctx, unit.id);
+  const ranked = rankMissions(state, player, ctx, prospects, from, unitDef(unit.type).movement);
+  for (const { city, citizens, worth } of ranked.slice(0, MISSION_PATHS_ASKED)) {
+    const label = `open a mission in ${city.name}`;
     const error = openMissionError(state, player.id, unit.id, city.id);
     if (error !== null) {
-      tried.push(refused(`open a mission in ${city.name}`, error));
+      tried.push(refused(label, error));
       continue;
     }
-    tried.push(chosenAt(`open a mission in ${city.name}`, tried.length));
+    tried.push({ label, score: worth.total, chosen: true, terms: worth.terms });
     return {
       command: { type: 'openMission', playerId: player.id, unitId: unit.id, cityId: city.id },
       summary: `Goes to open a mission in ${city.name}, which has ${citizens} citizens still to win.`,
@@ -12567,6 +12645,43 @@ function missionChoice(state: GameState, player: Player, unit: Unit, tried: BotC
   }
   tried.push(refused('open a mission', 'no town it can reach would gain by one'));
   return null;
+}
+
+/**
+ * An inquisitor's arm: walk to the town of ours where a purge turns the most
+ * citizens from other faiths, and purge there. It speaks where it stands when no
+ * town would do better. Before 2026-12-28 the piece fell to the worker's arm and
+ * never purged.
+ */
+function inquisitorCommand(state: GameState, player: Player, unit: Unit, sitting?: BotSitting): UnitChoice | null {
+  const tried: BotCandidate[] = [];
+  const problem = purgeError(state, player.id, unit.id);
+  const here = getTileAt(state.map, unit.col, unit.row);
+  if (problem !== null || !here) {
+    return standDown(state, unit, `Cannot purge: ${problem ?? 'it is not on the map'}.`);
+  }
+  const stripped = strippedAt(state, player.id, here);
+  for (const { city, stripped: there, worth } of purgeProspects(state, player, seatContext(state, player, sitting))) {
+    if (there <= stripped) break;
+    const tile = getTileAt(state.map, city.col, city.row);
+    if (!tile || findPath(state, unit, tile) === null) continue;
+    tried.push({ label: `walk to ${city.name}`, score: worth.total, chosen: true, terms: worth.terms });
+    return {
+      command: { type: 'moveUnit', playerId: player.id, unitId: unit.id, target: { col: city.col, row: city.row } },
+      summary: `Walks to ${city.name}, where a purge would turn ${there} citizens from other faiths.`,
+      candidates: tried,
+      focus: { col: city.col, row: city.row },
+    };
+  }
+  if (stripped > 0) {
+    tried.push(chosenAt('purge', 0));
+    return {
+      command: { type: 'purge', playerId: player.id, unitId: unit.id },
+      summary: `Purges here, which turns ${stripped} citizens from other faiths.`,
+      candidates: tried,
+    };
+  }
+  return standDown(state, unit, 'No town of this empire holds a citizen a purge would turn.');
 }
 
 /**
