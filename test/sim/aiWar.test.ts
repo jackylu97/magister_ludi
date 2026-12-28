@@ -349,7 +349,7 @@ describe('declaring a war', () => {
     const labels = labelsOf(chosen.terms);
     expect(labels).toMatch(/strength against their/);
     expect(labels).toMatch(/appetite for a fight/);
-    expect(labels).toMatch(/stands \d+ hexes from one of our pieces/);
+    expect(labels).toMatch(/stands \d+ hexes from one of our towns/);
     expect(labels).toMatch(/the bar is/);
     expect(labels).toMatch(/spare of the garrisons/);
     expect(labels).toMatch(/has a road to .*, \d+ steps of it/);
@@ -393,7 +393,7 @@ describe('declaring a war', () => {
     for (let row = 0; row < state.map.height; row++) {
       for (const col of [12, 13, 28, 29]) at(state.map, col, row).terrain = 'ocean';
     }
-    foundCityAt(state, 0, at(state.map, 4, 5));
+    foundCityAt(state, 0, at(state.map, 9, 5));
     foundCityAt(state, 1, at(state.map, 20, 5));
     raise(state, 0, 5, 5, 5);
     createUnit(state, 0, 'archer', 5, 6);
@@ -402,7 +402,7 @@ describe('declaring a war', () => {
     expect(decision === null || decision.command.type !== 'declareWar').toBe(true);
     const table = declareTable(state, 0);
     // The ratio and the reach both clear; the road is the only thing refusing.
-    expect(table).toMatch(/stands \d+ hexes from one of our pieces/);
+    expect(table).toMatch(/stands \d+ hexes from one of our towns/);
     expect(table).toMatch(/nothing of ours has a road to/);
   });
 
@@ -728,7 +728,8 @@ describe('suing for peace, and signing one', () => {
   it('names the loss override when it signs peace despite a high war score', () => {
     const state = evenWar('warmonger');
     raise(state, 0, 8, 5, 6);
-    recordWarLoss(state, 0, 1, 'unit');
+    // A real share of the army (`war.bleedShare`): one soldier lost is not one.
+    for (let lost = 0; lost < 4; lost++) recordWarLoss(state, 0, 1, 'unit');
     setPeaceOffer(state, 1, 0, true);
     bumpRevision(state);
     const ctx = valueContext(state, seat(state, 0));

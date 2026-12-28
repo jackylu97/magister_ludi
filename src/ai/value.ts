@@ -148,6 +148,7 @@ import {
   growthSurplus,
   growthThreshold as citizenGrowthThreshold,
   lendableCopies,
+  nextBorderCost,
   otherCarryingRoutes,
   ownedTiles,
   projectBurstHere,
@@ -5393,11 +5394,30 @@ function scoreFoundingRider(
   if (effect.population !== undefined) {
     each += explainYields({ food: effect.population * growthThreshold(ctx) }, ctx).total;
   }
-  if (effect.building !== undefined) {
-    const def = buildingDef(effect.building);
+  // The Colonial Charters copies each public work the capital holds now.
+  const copied = effect.capitalPublicWorks === true
+    ? (capitalCityOf(ctx.state, ctx.playerId)?.buildings ?? []).filter((id) => isPublicWork(id))
+    : [];
+  for (const id of effect.building === undefined ? copied : [effect.building, ...copied]) {
+    const def = buildingDef(id);
     const bag: YieldBag = {};
     for (const voice of VOICES) bag[voice] = def[voice] ?? 0;
-    each += (valueOfYields(bag, ctx) + explainBuildingRow(effect.building, ctx).total) * lumpTurns;
+    each += (valueOfYields(bag, ctx) + explainBuildingRow(id, ctx).total) * lumpTurns;
+  }
+  // **The hexes a town starts with** are the culture its borders do not have to
+  // make for them (`nextBorderCost`), as a citizen is the food it does not have to
+  // eat. A radius (The Staked Claims) counts the hexes past the first ring that
+  // this seat's towns found free of other empires, on average.
+  const hexes = (effect.claims ?? 0) + claimedByRadius(effect.claimRadius ?? 0, ctx);
+  if (hexes > 0) {
+    let culture = 0;
+    for (let n = 0; n < Math.floor(hexes); n++) culture += nextBorderCost(n);
+    each += explainYields({ culture }, ctx).total;
+  }
+  // The unit is worth the hammers it costs, as a unit from a draft is.
+  if (effect.unit !== undefined) {
+    const unit = draftedUnitWorth(effect.unit, 1, ctx);
+    each += unit.once + unit.rate * lumpTurns;
   }
   if (effect.tradingPost === true) {
     // The town is connected at once, so it pays connection gold every turn (read
@@ -5418,6 +5438,26 @@ function scoreFoundingRider(
     if (extra > 0) each += explainYields({ food: extra * growthThreshold(ctx) }, ctx).total;
   }
   return each * rate;
+}
+
+/**
+ * The hexes a new town claims from a radius, past its first ring: the average over
+ * this seat's towns of the hexes there that no other empire holds.
+ */
+function claimedByRadius(radius: number, ctx: ValueContext): number {
+  const towns = citiesOf(ctx.state, ctx.playerId);
+  if (radius <= 1 || towns.length === 0) return 0;
+  let free = 0;
+  for (const city of towns) {
+    const centre = getTileAt(ctx.state.map, city.col, city.row);
+    if (!centre) continue;
+    for (const tile of mapRange(ctx.state.map, tileHex(centre), radius)) {
+      if (wrappedDistance(ctx.state.map, tileHex(centre), tileHex(tile)) <= 1) continue;
+      const owner = tileOwnerPlayerId(ctx.state, tile.col, tile.row);
+      if (owner === null || owner === ctx.playerId) free += 1;
+    }
+  }
+  return free / towns.length;
 }
 
 /**

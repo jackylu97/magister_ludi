@@ -283,6 +283,8 @@ interface LoopStory {
   offers: number;
   truces: number;
   everAtWar: boolean;
+  /** Towns the seat that declared took. */
+  captured: number;
   closedTurn: number | null;
 }
 
@@ -307,7 +309,8 @@ function theWarLoop(): LoopStory {
   game.state.cities = [];
   game.state.camps = [];
   const ours = foundCityAt(game.state, 0, getTileAt(game.state.map, 4, 8)!);
-  const theirs = foundCityAt(game.state, 1, getTileAt(game.state.map, 18, 8)!);
+  // Inside `war.reachRadius` of our town, which is where the reach is measured from.
+  const theirs = foundCityAt(game.state, 1, getTileAt(game.state.map, 15, 8)!);
   createUnit(game.state, 0, 'warrior', ours.col, ours.row);
   createUnit(game.state, 1, 'warrior', theirs.col, theirs.row);
   let placed = 0;
@@ -358,6 +361,7 @@ function theWarLoop(): LoopStory {
     truces,
     everAtWar,
     closedTurn,
+    captured: game.state.players[0]!.citiesCaptured ?? 0,
   };
   return loopGame;
 }
@@ -382,13 +386,43 @@ describe('the war loop: declared with a force, fought, and signed', () => {
   );
 
   it(
-    'reaches a peace, which needs both empires to sign',
+    'takes the town of a much weaker enemy',
     () => {
-      const story = theWarLoop();
-      expect(story.offers).toBeGreaterThan(0);
-      // A truce exists only where a war was closed (`closeWar` writes it), so
-      // this is the whole loop asserted in one figure.
-      expect(story.truces).toBeGreaterThan(0);
+      // Nine soldiers against two. Before 2026-12-28 this war ended in a peace with
+      // the town still standing.
+      expect(theWarLoop().captured).toBeGreaterThan(0);
+    },
+    PATIENCE,
+  );
+
+  it(
+    'reaches a peace between equals, which needs both empires to sign',
+    () => {
+      const game = createGame({
+        seed: 20260907,
+        sizeName: 'duel',
+        players: [
+          { name: 'Crimson', color: '#d4502e' },
+          { name: 'Teal', color: '#1f8a85' },
+        ],
+        barbarians: false,
+      });
+      game.state.map = createMap({ width: 30, height: 16, terrain: 'grassland' });
+      resetVisibility(game.state);
+      game.state.tileOwner = new Array<number | null>(30 * 16).fill(null);
+      game.state.units = [];
+      game.state.cities = [];
+      game.state.camps = [];
+      for (const [seat, col] of [[0, 4], [1, 15]] as const) {
+        foundCityAt(game.state, seat, getTileAt(game.state.map, col, 8)!);
+        for (const row of [6, 7, 8, 9]) createUnit(game.state, seat, 'warrior', col, row);
+        game.state.players[seat]!.gold = 600;
+      }
+      openWar(game.state, 0, 1);
+      bumpRevision(game.state);
+      for (let turn = 0; turn < LOOP_TURNS; turn++) driveBots(game, { warn: (message) => { throw new Error(message); } });
+      expect(game.log.filter((command) => command.type === 'proposePeace').length).toBeGreaterThan(1);
+      expect(atWar(game.state, 0, 1)).toBe(false);
     },
     PATIENCE,
   );

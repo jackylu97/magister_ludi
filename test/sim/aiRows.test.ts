@@ -112,11 +112,14 @@ describe('the meter floors', () => {
 });
 
 describe('the two mixes and the levy rows', () => {
-  it('are read off the seat’s own sheet, and the file’s two mixes are today’s one mix', () => {
-    // Today's defaults reproduce the one mix that shipped: both rows say the
-    // same four shares on the base, and the warmonger's two say its old one.
-    expect(AI.military.mixDefend).toEqual(AI.military.mixCampaign);
-    expect(aiConfigFor('warmonger').military.mixDefend).toEqual(aiConfigFor('warmonger').military.mixCampaign);
+  it('are read off the seat’s own sheet, and the war mix wants more archers and engines', () => {
+    // The war mix changed on 2026-12-28: an army of infantry cannot break walls.
+    for (const sheet of [AI, aiConfigFor('warmonger')]) {
+      const { mixDefend, mixCampaign } = sheet.military;
+      expect(mixCampaign.ranged).toBeGreaterThan(mixDefend.ranged);
+      expect(mixCampaign.siege).toBeGreaterThanOrEqual(mixDefend.siege);
+      expect(Object.values(mixCampaign).reduce((sum, share) => sum + share, 0)).toBeCloseTo(1);
+    }
     // The levy's shape is on the sheet at the literals the audit lifted.
     expect(AI.military.levyCapMultiple).toBe(2);
     expect(AI.military.levySurplusSlope).toBe(1);

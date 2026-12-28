@@ -122,12 +122,13 @@
       "siege": 0.1
     },
     "mixCampaign": {
-      "melee": 0.4,
-      "ranged": 0.3,
-      "mounted": 0.2,
-      "siege": 0.1
+      "melee": 0.35,
+      "ranged": 0.4,
+      "mounted": 0.1,
+      "siege": 0.15
     },
     "mixBonus": 45,
+    "mixCampaignBonus": 100,
     "healBelowHealth": 0.5,
     "rangedDeferral": 25,
     "screenHoldExchange": 0,
@@ -152,6 +153,9 @@
     "expeditionOdds": 1,
     "roadDragPerStep": 0.05,
     "strikeForce": 4,
+    "assaultTurns": 2,
+    "pressTurns": 20,
+    "bleedShare": 0.15,
     "siegePiecesWanted": 1,
     "siegeWithin": 1,
     "targetValueWeight": 0,
@@ -527,6 +531,9 @@
     "risk": 0.25,
     "healing": 0.5,
     "civilian": 100,
+    "siegeWall": 5,
+    "siegeProgress": 10,
+    "siegeCaution": 0.25,
     "city": 250,
     "camp": 40,
     "progress": 2,
@@ -713,8 +720,8 @@
         },
         "mixCampaign": {
           "melee": 0.35,
-          "ranged": 0.3,
-          "mounted": 0.2,
+          "ranged": 0.4,
+          "mounted": 0.1,
           "siege": 0.15
         },
         "healBelowHealth": 0.35

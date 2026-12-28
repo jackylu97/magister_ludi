@@ -151,3 +151,25 @@ describe('a card that waits for the board', () => {
     expect(explainCommission('theVictoryMint', contextOf(bench()))!.total).toBe(0);
   });
 });
+
+describe('what a new town starts with (2026-12-28)', () => {
+  const rider = (effect: object): number => {
+    const state = bench();
+    return scoreEffects([{ kind: 'foundingRider', ...effect } as CardEffect], valueContext(state, playerById(state, 0)!));
+  };
+
+  it('prices extra hexes, a claim radius and a free unit above nothing', () => {
+    expect(rider({ claims: 3 })).toBeGreaterThan(0);
+    expect(rider({ claimRadius: 2 })).toBeGreaterThan(0);
+    expect(rider({ unit: 'bestMelee' })).toBeGreaterThan(0);
+  });
+
+  it('prices more hexes higher, and a radius of one at nothing, because the first ring is free', () => {
+    expect(rider({ claims: 6 })).toBeGreaterThan(rider({ claims: 3 }));
+    expect(rider({ claimRadius: 1 })).toBe(0);
+  });
+
+  it('prices the public works only once the capital holds one', () => {
+    expect(rider({ capitalPublicWorks: true })).toBe(0);
+  });
+});

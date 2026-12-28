@@ -40,7 +40,7 @@ function cachedUnitPlan(state: GameState, playerId: number, unitId: number, ai: 
   let memo = UNIT_MEMO.get(state);
   if (!memo || memo.turn !== state.turn) UNIT_MEMO.set(state, memo = { turn: state.turn, units: new Map() });
   const economy = economyStamp(state);
-  const jobs = JSON.stringify([options.excluded?.includes(unitId) ?? false, options.locked?.includes(unitId) ?? false]);
+  const jobs = JSON.stringify([options.excluded?.includes(unitId) ?? false, options.locked?.includes(unitId) ?? false, options.siege ?? null]);
   const held = memo.units.get(unitId);
   const radius = ai.tactics.moveRadius ? ai.tactics.radius + ai.tactics.moveRadius : state.map.width + state.map.height;
   if (held && held.economy === economy && held.ai === ai && held.jobs === jobs &&

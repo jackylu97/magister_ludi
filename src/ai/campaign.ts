@@ -47,7 +47,11 @@ import {
   transitField,
 } from '../sim/pathfind';
 import { type City, type GameState, type Player, type Unit, realPlayers } from '../sim/state';
-import { type UnitDef, isCombatant, isFieldSoldier, isRanged, unitDef } from '../sim/unitData';
+import { cityWallsStrength, pieceStrength } from '../sim/combat';
+import { unitHealthBonus } from '../sim/resourceEffects';
+import { RULES } from '../sim/rulesData';
+import { slateMemo } from '../sim/slate';
+import { type UnitDef, isCombatant, isFieldSoldier, isRanged, unitDef, unitMaxHp } from '../sim/unitData';
 import { atWar } from '../sim/wars';
 
 /**
@@ -731,6 +735,43 @@ export function musteredNear(
     }
   }
   return gathered;
+}
+
+/**
+ * **Can the army near this town take it soon?** The damage its soldiers do to the
+ * town in `war.assaultTurns` turns, against the walls and the garrison.
+ *
+ * A town heals each turn, so a few soldiers who strike as they arrive lose health
+ * for nothing. In the saved wars of 2026-12-28 towns stood at one hit point with
+ * fifteen soldiers beside them, and then healed. The army now waits at the muster
+ * until it can finish, and then every soldier strikes (`tactics.siegeWall`). The
+ * peace reading asks the same question: a seat about to take a town does not sign.
+ *
+ * At most six soldiers without a bow can stand beside a town, so the six strongest
+ * count. A soldier under `military.healBelowHealth` does not count.
+ */
+export function canStorm(state: GameState, player: Player, target: City, ai: AiConfig): boolean {
+  return slateMemo(state, 'revision', 'botCanStorm', `${player.id}/${target.id}`, () => {
+    const walls = cityWallsStrength(state, target);
+    const blow = (strength: number): number =>
+      RULES.combat.baseDamage * Math.exp(RULES.combat.strengthExponent * (strength - walls));
+    const reach = Math.max(0, ai.war.musterDistance) + Math.max(0, ai.war.musterRadius);
+    const close: number[] = [];
+    let damage = 0;
+    for (const unit of musteredNear(state, player.id, target, reach)) {
+      const def = unitDef(unit.type);
+      if (unit.hp / unitMaxHp(unit, unitHealthBonus(state, player.id)) < ai.military.healBelowHealth) continue;
+      if (isRanged(def)) damage += blow(def.rangedStrength ?? def.combatStrength);
+      else close.push(blow(pieceStrength(unit)));
+    }
+    for (const one of close.sort((a, b) => b - a).slice(0, 6)) damage += one;
+    let health = target.hp;
+    for (const unit of state.units) {
+      if (unit.ownerId === target.ownerId && unit.col === target.col && unit.row === target.row &&
+          isCombatant(unitDef(unit.type))) health += unit.hp;
+    }
+    return damage * Math.max(1, ai.war.assaultTurns) >= health;
+  });
 }
 
 /** Is this piece standing on one of its own empire's town hexes? */

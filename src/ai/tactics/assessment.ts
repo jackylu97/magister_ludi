@@ -25,6 +25,8 @@ export interface TacticalContext {
   cities: readonly number[];
   protectedUnits: readonly number[];
   locked: readonly number[];
+  /** The town the army of this unit is pushing on, by id. */
+  siege?: number;
   ai: AiConfig;
   stats: TacticalStats;
   worth: ReadonlyMap<number, number>;
@@ -55,9 +57,11 @@ export function positionTerms(ctx: TacticalContext, position: TacticalPosition, 
     }
     const maxHp = unitMaxHp(before, unitHealthBonus(ctx.root, before.ownerId));
     const damage = before.hp - (after?.hp ?? 0);
+    const aim = friendly || ctx.siege === undefined ? undefined : ctx.root.cities.find(city => city.id === ctx.siege);
+    const share = aim && aim.col === before.col && aim.row === before.row ? ctx.ai.tactics.siegeWall : 1;
     if (damage !== 0) terms.push({
       label: `${damage} health ${damage >= 0 ? 'lost by' : 'restored to'} ${def.name} ${id}`,
-      value: damage / maxHp * 100 * scale * (friendly ? weights.loss * (exposure ? weights.exposure : 1) : weights.damage), op: friendly ? 'sub' : 'add',
+      value: damage / maxHp * 100 * scale * (friendly ? weights.loss * (exposure ? weights.exposure : 1) : weights.damage * share), op: friendly ? 'sub' : 'add',
     });
     if (!after) terms.push({
       label: `${friendly ? 'Loss' : 'Removal'} of ${def.name} ${id}`,
@@ -80,7 +84,7 @@ export function positionTerms(ctx: TacticalContext, position: TacticalPosition, 
           if (loss > 0) terms.push({ label: `Yield loss from taking ${before.name} as a puppet`, value: loss, op: 'sub' });
         }
       } else if (before.hp !== after.hp) {
-        terms.push({ label: `Wall damage at ${before.name}`, value: before.hp - after.hp, op: friendly ? 'sub' : 'add' });
+        terms.push({ label: `Wall damage at ${before.name}`, value: (before.hp - after.hp) * (before.id === ctx.siege ? ctx.ai.tactics.siegeWall : 1), op: friendly ? 'sub' : 'add' });
       }
     }
   }
@@ -97,7 +101,14 @@ export function quietTerms(ctx: TacticalContext, position: TacticalPosition): Va
     if (!before || !unit) continue;
     const heal = foldUnitHeal(explainUnitHeal(position.state, unit));
     if (heal > 0) terms.push({ label: `Rest available to ${unitDef(unit.type).name} ${id}`, value: heal * ctx.ai.tactics.healing });
-    if (targets.length && (before.col !== unit.col || before.row !== unit.row)) {
+    const aim = ctx.siege === undefined ? undefined : position.state.cities.find(city => city.id === ctx.siege);
+    if (aim && aim.ownerId !== ctx.playerId) {
+      // A push goes to its own town. The nearest enemy would lead it aside.
+      const range = attackRange(position.state, unit);
+      const gap = (piece: Unit): number => Math.max(0, distance(position.state, piece, aim) - range);
+      if (gap(before) !== gap(unit)) terms.push({ label: `Progress toward ${aim.name} for ${unitDef(unit.type).name} ${id}`,
+        value: (gap(before) - gap(unit)) * ctx.ai.tactics.siegeProgress });
+    } else if (targets.length && (before.col !== unit.col || before.row !== unit.row)) {
       const range = attackRange(position.state, unit);
       const gap = (piece: Unit): number => Math.min(...targets.map(target => Math.max(0, distance(position.state, piece, target) - range)));
       terms.push({ label: `Progress toward an attack for ${unitDef(unit.type).name} ${id}`,

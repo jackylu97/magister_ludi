@@ -5905,3 +5905,24 @@ Claude's readings, for the user to change:
 - A power the bots never use keeps its low price. These are gold to finish a technology or a Festival, hexes with faith, and great-person drafts with gold or faith. The price rises on the day the bots learn the power.
 - The rules are in `docs/bot-priorities.md`, "Cards that wait for the board".
 - Result over the same 30 games on the old and the new prices, six seats, 120 turns: offered Doctrines priced at nothing fell from 23% to 13%, and offered Orders from 17% to 13%. The change in yields is too small to measure: the total at turn 110 is 2% higher, with a range of 16% lower to 25% higher.
+
+### Bots fight their wars (2026-12-28)
+
+The user, after a measurement found that no bot ever pillages and about nine seats in ten capture no town: *"yeah take a look. you can iteratively keep working on this and the new town cards without me approving, i'm going to call it for the night"*
+
+What stopped the wars, in saved bot games:
+
+- One empty town called back every soldier of the empire.
+- Each soldier scored its blow on the walls alone, and it never looked worth the damage. Towns stood at one hit point with fifteen soldiers beside them, and then healed.
+- Old warriors filled the army quota, so towns trained no archers or siege engines.
+- Seats declared war on towns 15 to 24 hexes away, because any soldier near them counted as reach.
+- Seats signed peace about four turns into a war, before the army arrived, or after losing two soldiers out of forty.
+- No bot had an order to pillage.
+
+Claude's readings, for the user to change:
+
+- The ruling of 2026-09-15 stands: heavy losses end a war. "Heavy" is now 15% of the army or any town (`war.bleedShare`). It was any loss at the bad ratio, one soldier included.
+- A seat with an appetite for war (the warmonger) holds out for its first 20 turns of war, unless the peace pays what the town it marches on is worth (`war.pressTurns`).
+- Reach for a declaration is measured from the seat's towns, still 12 hexes (`war.reachRadius`).
+- The bots now price the cards about new towns: The Seed Grain ("Towns you found start with 3 extra hexes."), The Frontier Militia ("Each town you found starts with a melee unit."), The Staked Claims ("Each town you found claims every unowned hex within two hexes of it.") and The Colonial Charters ("Towns you found start with each public work your capital holds.").
+- The rules are in `docs/bot-priorities.md`, "How a seat fights its war".

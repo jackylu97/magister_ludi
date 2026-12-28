@@ -78,7 +78,7 @@ function lossTerm(ctx: TacticalContext, unit: Unit, damage: number, future = fal
     (damage >= unit.hp ? ctx.ai.military.counterLossCost : 0);
   return { label: future ? 'Expected damage and loss risk before the next action' : 'Immediate counter damage and loss risk',
     value: cost * (ctx.worth.get(unit.id) ?? 1) * weights.loss *
-      (future ? weights.exposure * ctx.ai.tactics.threatConfidence : 1), op: 'sub' };
+      (future ? weights.exposure * ctx.ai.tactics.threatConfidence * (ctx.siege === undefined ? 1 : ctx.ai.tactics.siegeCaution) : 1), op: 'sub' };
 }
 
 /**
@@ -208,7 +208,7 @@ export function planUnitCombat(
   unitTacticalTally.assessments++;
   const protectedUnits = state.units.filter(friend => friend.ownerId === playerId && !isCombatant(unitDef(friend.type)) &&
     friend.col === unit.col && friend.row === unit.row).map(friend => friend.id);
-  const ctx: TacticalContext = { root: state, playerId, ai, units: [unitId], enemies, cities, protectedUnits, locked: options.locked ?? [],
+  const ctx: TacticalContext = { root: state, playerId, ai, units: [unitId], enemies, cities, protectedUnits, locked: options.locked ?? [], siege: options.siege,
     stats: { positions: 0, forecasts: 0, replies: 0, cacheHits: 0, limited: false }, worth: combatWorth(state, [unitId, ...enemies]) };
   const initial = initialPosition(state);
   const held = projectAction(initial, holdAction(state, unit))!.position;

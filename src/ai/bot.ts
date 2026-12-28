@@ -138,6 +138,7 @@ import {
   approachHexes,
   atWarWithAnybody,
   campaignTarget,
+  canStorm,
   fieldSoldiersOf,
   garrisonAt,
   garrisonOwed,
@@ -378,7 +379,7 @@ import {
   familyLayingWork,
   familyWork,
 } from '../sim/greatPeople';
-import { buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, repairImprovementError, workChargeCost } from '../sim/improvements';
+import { buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, pillageError, pillageableImprovement, repairImprovementError, workChargeCost } from '../sim/improvements';
 import { type ImprovementId, workForFamily } from '../sim/improvementData';
 import { type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from '../sim/map';
 import type { ResourceId } from '../sim/resourceData';
@@ -6887,7 +6888,8 @@ function unitRoleValue(
     // the bound the old gate used to be. It is feasibility rather than taste
     // (`buildCandidates`' distinction), so it is a refusal rather than a term.
     // The multiple is `military.levyCapMultiple` since E1a; two is the old bound.
-    if (!empty && held >= ai.military.levyCapMultiple * wanted) return null;
+    const trade = tradeStanding(state, player, id, ctx, wanted);
+    if (!empty && Math.min(held, trade * wanted) >= ai.military.levyCapMultiple * wanted) return null;
     const soldier = explainSoldier(id, ctx);
     // **The wanted army became a value** (batch 4, the wage-aware levy). Three
     // sentences used to end in a gate: the standing army an empire this size
@@ -6915,7 +6917,12 @@ function unitRoleValue(
     // the piece has to beat a granary on the strength of the emergency alone; and
     // past it the charge keeps growing, so an army nobody needs prices itself out
     // one piece at a time instead of stopping dead at a count.
-    const surplus = levy.standing;
+    // **An army going to war is short by trade, not only by count.** A levy full of
+    // old warriors charged every archer and catapult as surplus, so a seat besieged
+    // towns with nothing that could hurt the walls (the saved wars of 2026-12-28).
+    // The surplus of a trade is read against that trade's share of the levy, when
+    // that is smaller than the whole levy's.
+    const surplus = Math.min(levy.standing, trade);
     const terms: ValueTerm[] = [
       nest('what this soldier is worth', soldier),
       {
@@ -7052,17 +7059,31 @@ function explainMixCraving(
   // the campaign mix while a war is planned or open on the offensive, the
   // defend mix otherwise. The posture is `campaignPosture`'s reading of the
   // board — the same enemy sweep the campaign plan walks — remembered nowhere.
-  const campaigning = campaignPosture(state, player, ctx);
+  const campaigning = campaignPosture(state, player, ctx) || ctx.ai.military.aggression > 0;
   const mix = campaigning ? ctx.ai.military.mixCampaign : ctx.ai.military.mixDefend;
   const target = mix[role] ?? 0;
   const share = total === 0 ? 0 : counts[role] / total;
+  const craving = campaigning && share < target ? ctx.ai.military.mixCampaignBonus : ctx.ai.military.mixBonus;
   return {
     label:
       `${counts[role]} of ${total} in this army ${total === 1 ? 'is' : 'are'} ${role}, ` +
       `and the ${campaigning ? 'campaign' : 'defend'} mix wants ${round1(target * 100)}% — ` +
-      `${round1(target * 100 - share * 100)}% of a ${round1(ctx.ai.military.mixBonus)}-point craving`,
-    value: ctx.ai.military.mixBonus * (target - share),
+      `${round1(target * 100 - share * 100)}% of a ${round1(craving)}-point craving`,
+    value: craving * (target - share),
   };
+}
+
+/**
+ * How much of this soldier's trade the levy already has: the soldiers of that trade
+ * over the trade's share of the levy. Read only by a seat on campaign or one that
+ * wants a war (`military.aggression`). Any other seat gets `Infinity`, which leaves
+ * the count of the whole levy to decide.
+ */
+function tradeStanding(state: GameState, player: Player, id: UnitTypeId, ctx: ValueContext, wanted: number): number {
+  if (!campaignPosture(state, player, ctx) && ctx.ai.military.aggression <= 0) return Infinity;
+  const role = mixRoleOf(unitDef(id));
+  const share = (ctx.ai.military.mixCampaign[role] ?? 0) * wanted;
+  return share <= 0 ? Infinity : armyMix(state, player.id).counts[role] / share;
 }
 
 /**
@@ -7405,7 +7426,7 @@ function unitCommand(
     if (def.proclaims === true) return apostleCommand(state, player, unit);
     if (isPlainBuilder(def)) return workerCommand(state, player, unit, sitting);
     if (isExplorer(def)) return scoutCommand(state, player, unit, sitting);
-    if (isCombatant(def)) return soldierCommand(state, player, unit, sitting);
+    if (isCombatant(def)) return raidCommand(state, player, unit) ?? soldierCommand(state, player, unit, sitting);
     if (def.greatWork === true) return greatPersonCommand(state, player, unit, sitting);
     return standDown(state, unit, 'Nothing this bot knows how to do with this piece.');
   })();
@@ -10482,7 +10503,10 @@ function tacticalUnitChoice(state: GameState, player: Player, unit: Unit, sittin
       if (ready?.action.kind === 'attack') { plan = ready; break; }
     }
   }
-  plan ??= cachedTacticalPlan(state, player.id, unit.id, ai, { excluded, locked });
+  // A piece of an army that is pushing plans for the town the army is pushing on.
+  const push = campaignPlan(state, player, unit);
+  const siege = push !== null && push.pushing ? push.target.id : undefined;
+  plan ??= cachedTacticalPlan(state, player.id, unit.id, ai, { excluded, locked, siege });
   if (plan === null) return undefined;
   const command = plan.action.command;
   if (command === null) return null;
@@ -10494,6 +10518,43 @@ function tacticalUnitChoice(state: GameState, player: Player, unit: Unit, sittin
       ? 'Ranks nearby positions and attacks, including estimated enemy damage. Executes the first action and checks the actual result.'
       : `Compares attacking, moving and holding with a feasible enemy reply. Plans ${plan.sequence.length} local actions and executes the first.`,
     candidates: plan.candidates, focus: plan.action.to,
+  };
+}
+
+/**
+ * **Burn the enemy improvement this soldier stands on**, or `null`.
+ *
+ * Until 2026-12-28 no bot ever pillaged. A pillage costs one movement, pays gold
+ * and heals the raider, so it is worth doing in two cases:
+ *
+ *   · the soldier has movement for its own work afterwards;
+ *   · the soldier is hurt by at least what the pillage heals. It then pillages with
+ *     its last movement, in place of a blow.
+ *
+ * It is asked before `soldierCommand`, and a soldier with movement left is asked
+ * again after the pillage, so the raid never replaces a march or a blow that the
+ * movement still allows. A hex with only a road is left alone: the army
+ * marches on that road.
+ */
+function raidCommand(state: GameState, player: Player, unit: Unit): UnitChoice | null {
+  const tile = getTileAt(state.map, unit.col, unit.row);
+  if (!tile) return null;
+  const work = pillageableImprovement(tile);
+  if (work === undefined || tileOwnerPlayerId(state, tile.col, tile.row) === null) return null;
+  if (pillageError(state, unit.id) !== null) return null;
+  const hurt = unitMaxHp(unit, unitHealthBonus(state, unit.ownerId)) - unit.hp;
+  const healed = Math.min(hurt, RULES.improvements.pillageHeal);
+  if (unit.movesLeft <= 1 && hurt < RULES.improvements.pillageHeal) return null;
+  const terms: ValueTerm[] = [
+    { label: 'gold from the pillage', value: RULES.improvements.pillageGold },
+    { label: 'hit points it restores', value: healed },
+  ];
+  const name = improvementDef(work).name;
+  return {
+    command: { type: 'pillage', playerId: player.id, unitId: unit.id },
+    summary: `Pillages the ${name} it stands on: gold for us, and a loss for the enemy.`,
+    candidates: [{ label: `pillage the ${name}`, score: foldTerms(terms), chosen: true, terms }],
+    focus: { col: tile.col, row: tile.row },
   };
 }
 
@@ -11510,7 +11571,9 @@ function campaignEnemy(
 
 function campaignPlan(state: GameState, player: Player, unit: Unit): Campaign | null {
   const ai = aiFor(player);
-  if (!townsAreHeld(state, player)) return null;
+  // An empty town takes the soldiers sent to hold it (`garrisonRoll`) and no more.
+  // The campaign used to stop for every soldier while one town stood empty.
+  if (garrisonRoll(state, player).has(unit.id)) return null;
   if (!isRedundant(state, player, unit)) return null;
   // The one part of a plan that is the same for every piece of a seat. Remembered for
   // the revision, for `townsAreHeld`'s reason. No caller writes on the answer.
@@ -11528,7 +11591,7 @@ function campaignPlan(state: GameState, player: Player, unit: Unit): Campaign | 
     muster: muster.at,
     gathered,
     wanted,
-    pushing: gathered >= wanted,
+    pushing: gathered >= wanted && canStorm(state, player, chosen.target, ai),
   };
 }
 
@@ -12000,52 +12063,72 @@ function townsAreHeld(state: GameState, player: Player): boolean {
 }
 
 /**
- * The nearest of this empire's towns that is standing without a garrison and
- * that this piece can reach, or `null` when it is already standing in one.
+ * **Who goes to hold an empty town**, by unit id: the town each soldier is sent to.
+ *
+ * A town short of its garrison takes the nearest free soldiers with a route to it,
+ * as many as it is short of. Every other soldier keeps its own work. Before this
+ * roll, one empty town called back every soldier of the empire: a saved game of
+ * 2026-12-28 has 24 of 47 soldiers leaving a war to hold one town.
+ *
+ * Towns in unrest choose first, because an empty one settles slowly and raises
+ * rebels (batch WC1). The answer is a function of the board, and a soldier that
+ * has started its walk is nearer than before, so it keeps the job.
+ */
+function garrisonRoll(state: GameState, player: Player): ReadonlyMap<number, number> {
+  return slateMemo(state, 'revision', 'botGarrisonRoll', String(player.id), () => {
+    const ai = aiFor(player);
+    const roll = new Map<number, number>();
+    const short = state.cities
+      .filter((city) => city.ownerId === player.id && garrisonAt(state, player.id, city) < garrisonOwed(ai, city))
+      .sort((a, b) => Number(b.unrest !== undefined) - Number(a.unrest !== undefined));
+    if (short.length === 0) return roll;
+    const inTown = new Set(
+      state.cities.filter((city) => city.ownerId === player.id && !redundantIn(state, player, city))
+        .map((city) => tileIndex(state.map, city.col, city.row)),
+    );
+    const free = fieldSoldiersOf(state, player.id).filter((unit) => !inTown.has(tileIndex(state.map, unit.col, unit.row)));
+    for (const city of short) {
+      const tile = getTileAt(state.map, city.col, city.row);
+      if (!tile) continue;
+      let wanted = garrisonOwed(ai, city) - garrisonAt(state, player.id, city);
+      const nearest = free
+        .filter((unit) => !roll.has(unit.id))
+        .map((unit) => ({ unit, distance: wrappedDistance(state.map, tileHex(tile), tileHex(getTileAt(state.map, unit.col, unit.row)!)) }))
+        .sort((a, b) => a.distance - b.distance || a.unit.id - b.unit.id);
+      for (const { unit } of nearest.slice(0, Math.max(1, ai.search.pathProbes))) {
+        if (wanted <= 0) break;
+        if (findPath(state, unit, tile) === null) continue;
+        roll.set(unit.id, city.id);
+        wanted -= 1;
+      }
+    }
+    return roll;
+  });
+}
+
+/**
+ * The town this piece is sent to hold (`garrisonRoll`), with the walk priced for
+ * the feed, or `null` when it is not sent to one.
  */
 function undefendedCity(state: GameState, player: Player, unit: Unit): UnitTarget | null {
-  const ai = aiFor(player);
+  const sentTo = garrisonRoll(state, player).get(unit.id);
+  const city = sentTo === undefined ? undefined : cityById(state, sentTo);
   const here = getTileAt(state.map, unit.col, unit.row);
-  if (!here) return null;
-  const from = tileHex(here);
-  const wanted: { city: City; distance: number }[] = [];
-  for (const city of state.cities) {
-    if (city.ownerId !== player.id) continue;
-    if (city.col === unit.col && city.row === unit.row) return null;
-    if (garrisonAt(state, player.id, city) >= garrisonOwed(ai, city)) continue;
-    wanted.push({ city, distance: wrappedDistance(state.map, from, tileHex(getTileAt(state.map, city.col, city.row)!)) });
-  }
-  // **A town in unrest first, then the nearest** (batch WC1). An empty town in
-  // unrest settles at the bare rate and raises rebels, which an ordinary empty
-  // town does not, so it is the more urgent of two towns standing empty.
-  wanted.sort(
-    (a, b) =>
-      Number(b.city.unrest !== undefined) - Number(a.city.unrest !== undefined) ||
-      a.distance - b.distance,
-  );
-  const tried: BotCandidate[] = [];
-  for (const entry of wanted.slice(0, ai.search.pathProbes)) {
-    const tile = getTileAt(state.map, entry.city.col, entry.city.row);
-    if (!tile) continue;
-    const label = `${entry.city.name}, ${entry.distance} hexes off`;
-    if (findPath(state, unit, tile) === null) {
-      tried.push(refused(label, 'no route to it'));
-      continue;
-    }
-    // Nearest first, so the lowest score is the one marched to.
-    tried.push({
-      label,
-      score: entry.distance,
-      chosen: true,
-      terms: [{ label: `${entry.distance} hexes away — nearest wins`, value: entry.distance }],
-    });
-    return {
-      at: { col: entry.city.col, row: entry.city.row },
-      summary: `${entry.city.name} is standing without a garrison: marches ${entry.distance} hexes to hold it.`,
-      candidates: tried,
-    };
-  }
-  return null;
+  const tile = city === undefined ? undefined : getTileAt(state.map, city.col, city.row);
+  if (!city || !here || !tile) return null;
+  const distance = wrappedDistance(state.map, tileHex(here), tileHex(tile));
+  return {
+    at: { col: city.col, row: city.row },
+    summary: `${city.name} is standing without a garrison: marches ${distance} hexes to hold it.`,
+    candidates: [
+      {
+        label: `${city.name}, ${distance} hexes off`,
+        score: distance,
+        chosen: true,
+        terms: [{ label: `${distance} hexes away — nearest wins`, value: distance }],
+      },
+    ],
+  };
 }
 
 /**

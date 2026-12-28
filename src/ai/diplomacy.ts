@@ -80,7 +80,7 @@ import { pactBetween } from '../sim/pacts';
 import { pactDecision } from './pacts';
 import { courtOf, independentTown } from '../sim/independents';
 import { type AiConfig, aiConfigFor } from './aiConfig';
-import { campaignRoad, fieldSoldiersOf, garrisonAt, strikeForce } from './campaign';
+import { campaignRoad, campaignTarget, canStorm, fieldSoldiersOf, garrisonAt, strikeForce } from './campaign';
 import { readDealRefusal, readRefusedDealCooldown } from './dealMemory';
 import { readWarExchange } from './warLedger';
 import {
@@ -501,7 +501,12 @@ function explainStanding(
           : '');
   return {
     ratio,
-    bleeding: ours > 0 && ratio >= ai.war.peaceExchange,
+    // The losses must be a real share of the army (`war.bleedShare`), or a town. Two
+    // soldiers lost out of forty, with no kill yet, reads as a ratio of six
+    // (2026-12-28).
+    bleeding: ours > 0 && ratio >= ai.war.peaceExchange && exchange !== null &&
+      (exchange.given > 0 ||
+        exchange.lost >= ai.war.bleedShare * (fieldSoldiersOf(state, player.id).length + exchange.lost)),
     // **By `war.aheadMargin`** (E1a): one is the old strict comparison; above
     // one the seat wants a clearer lead before it calls the exchange its own.
     ahead: theirs > ours * Math.max(0, ai.war.aheadMargin),
@@ -1189,6 +1194,31 @@ function peaceAcceptanceSummary(state: GameState, enemy: Player, reading: PeaceO
     `The offer is worth ${round1(reading.value.total)}.`;
 }
 
+/** Is this seat's army ready to take the enemy town it marches on? See `canStorm`. */
+function aboutToTakeTown(state: GameState, player: Player, enemy: Player, ai: AiConfig): boolean {
+  const target = campaignTarget(state, player, enemy);
+  return target !== null && canStorm(state, player, target.city, ai);
+}
+
+/**
+ * **Is this seat still pressing a war it wanted?** (2026-12-28)
+ *
+ * A seat that likes war (`military.aggression`) declared on a stronger reading of its
+ * army, and then signed the first offer, four turns later, before that army had
+ * arrived. For the first `war.pressTurns` turns of a war it now signs only for the
+ * price of the town it marches on, as long as it still out-arms the enemy and its
+ * losses are not against it.
+ */
+function pressesItsWar(
+  state: GameState, player: Player, enemy: Player, standing: WarStanding, paper: number, ai: AiConfig,
+): boolean {
+  if (ai.military.aggression <= 0 || standing.outArmed || standing.bleeding) return false;
+  const war = warBetween(state, player.id, enemy.id);
+  if (war === undefined || state.turn - war.declaredTurn >= ai.war.pressTurns) return false;
+  const target = campaignTarget(state, player, enemy);
+  return target !== null && paper < tradeCityValue(target.city, state, ai);
+}
+
 function readPeaceOffer(
   state: GameState,
   player: Player,
@@ -1234,8 +1264,12 @@ function readPeaceOffer(
   // warscore's own terms, which is where it was before this ruling.
   const standing = explainStanding(state, player, enemy, ai);
   const asksTowns = paper !== null && (sideOf(paper, player.id, enemy.id).cities ?? []).length > 0;
-  const holds = standing.ahead && !standing.outArmed;
-  const yields = (standing.bleeding || standing.outArmed) && !asksTowns;
+  // An army that can take the town in front of it finishes first (2026-12-28), but
+  // losses against it still end the war, as the ruling above says.
+  const storming = !standing.bleeding && aboutToTakeTown(state, player, enemy, ai);
+  const pressing = pressesItsWar(state, player, enemy, standing, value.total, ai);
+  const holds = storming || pressing || (standing.ahead && !standing.outArmed);
+  const yields = !storming && (standing.bleeding || standing.outArmed) && !asksTowns;
   const winning = holds || (!yields && score.total > ai.war.acceptCeiling);
   return {
     value,
@@ -1249,7 +1283,9 @@ function readPeaceOffer(
         ? 'the available army no longer has the required advantage over this opponent'
         : `the war score ${round1(score.total)} is at or below the acceptance threshold ${ai.war.acceptCeiling}`,
     because: holds
-      ? `this war is going its way — ${standing.note}`
+      ? standing.ahead && !standing.outArmed ? `this war is going its way — ${standing.note}`
+        : storming ? 'its army can take the town in front of it'
+        : 'its army is on the march, and the paper pays less than the town it marches on'
       : winning
         ? `the war reads over the ${ai.war.acceptCeiling} this seat presses on at`
         : refusal !== null
@@ -1854,8 +1890,8 @@ export function explainDeclaration(
       {
         label:
           reach === null
-            ? `no town of theirs within ${far ? ai.independents.townReach : ai.war.reachRadius} hexes of anything of ours`
-            : `${reach.city.name} stands ${reach.distance} hexes from one of our pieces`,
+            ? `no town of theirs within ${far ? ai.independents.townReach : ai.war.reachRadius} hexes of a town of ours`
+            : `${reach.city.name} stands ${reach.distance} hexes from one of our towns`,
         value: 0,
       },
       {
@@ -2081,7 +2117,15 @@ function unitLabel(unit: Unit): string {
   return `${unitDef(unit.type).name} (${unit.col},${unit.row})`;
 }
 
-/** The nearest town of `enemy` to any piece of `player`'s, inside the reach. */
+/**
+ * The nearest town of `enemy` to a town of `player`'s, inside the reach.
+ *
+ * Measured from the towns, because that is where a campaign marches from
+ * (`campaignTarget`). It used to measure from any soldier, so a piece far from home
+ * let a seat declare on an empire its army could not reach: in the games of
+ * 2026-12-28 two rival wars in three had a target over nine hexes away. A seat with
+ * no town measures from its soldiers.
+ */
 function nearestTownInReach(
   state: GameState,
   player: Player,
@@ -2089,21 +2133,24 @@ function nearestTownInReach(
   ai: AiConfig,
 ): { city: City; distance: number } | null {
   let best: { city: City; distance: number } | null = null;
-  // This seat's soldiers, once, in `state.units` order, rather than a walk of every
-  // piece on the board for each of the enemy's towns.
-  const soldiers: Hex[] = [];
-  for (const unit of state.units) {
+  const anchors: Hex[] = [];
+  for (const city of state.cities) {
+    if (city.ownerId !== player.id) continue;
+    const from = getTileAt(state.map, city.col, city.row);
+    if (from) anchors.push(tileHex(from));
+  }
+  for (const unit of anchors.length > 0 ? [] : state.units) {
     if (unit.ownerId !== player.id) continue;
     if (!isCombatant(unitDef(unit.type))) continue;
     const from = getTileAt(state.map, unit.col, unit.row);
-    if (from) soldiers.push(tileHex(from));
+    if (from) anchors.push(tileHex(from));
   }
   for (const city of state.cities) {
     if (city.ownerId !== enemy.id) continue;
     const tile = getTileAt(state.map, city.col, city.row);
     if (!tile) continue;
     const here = tileHex(tile);
-    for (const from of soldiers) {
+    for (const from of anchors) {
       const distance = wrappedDistance(state.map, here, from);
       if (distance > ai.war.reachRadius) continue;
       if (best === null || distance < best.distance) best = { city, distance };

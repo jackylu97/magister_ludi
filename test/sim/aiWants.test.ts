@@ -2846,7 +2846,7 @@ describe('the piece walks itself back in, by the arm that already did that', () 
     expect(source).toContain('const home = undefendedCity(state, player, unit);');
     // What a town is owed is `garrisonOwed` since batch WC1, which is
     // `military.garrisonPerCity` for every town not in unrest.
-    expect(source).toContain('garrisonAt(state, player.id, city) >= garrisonOwed(ai, city)');
+    expect(source).toContain('garrisonAt(state, player.id, city) < garrisonOwed(ai, city)');
     // And the step the spend arm takes stores nothing: it is asked of the live
     // board at the moment it fires, never carried on a `Want`.
     expect(source).toContain(': stepAsideFor(state, player, cityById(state, bought.cityId)!, bought.item, currency);');

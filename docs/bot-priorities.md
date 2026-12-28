@@ -1298,6 +1298,34 @@ used to be priced at nothing. Five forecasts replace those prices.
   seat is expected to meet a goal in `score.commission.goalShare` of the horizon.
   A goal on captured towns reads the seat's war plans instead.
 
+- **What a new town starts with** (`scoreFoundingRider`, 2026-12-28): extra hexes
+  are worth the culture its borders do not have to make for them, a free unit the
+  hammers it costs, and a copied public work what the building pays.
+
+### How a seat fights its war (2026-12-28)
+
+- **One empty town takes one soldier** (`garrisonRoll`, `bot.ts`). A town short of
+  its garrison gets the nearest free soldiers, as many as it is short of. The
+  others stay on the campaign.
+- **An army storms a town when it can take it soon** (`canStorm`, `campaign.ts`).
+  The soldiers near the town must do enough damage in `war.assaultTurns` turns to
+  break the walls and the garrison. Until then they gather at the muster.
+- **A soldier in a storm works for the town** (`tacticalUnitChoice` passes the town
+  to the planner). A hit point off the walls or the garrison is worth
+  `tactics.siegeWall`, a hex nearer to the town `tactics.siegeProgress`, and only
+  `tactics.siegeCaution` of the damage it expects next still counts.
+- **A soldier on an enemy improvement pillages it** (`raidCommand`), if it has
+  movement left for its own work or is hurt by at least what the pillage heals.
+- **The levy counts each trade** (`tradeStanding`). A seat at war, or one with
+  `military.aggression`, compares its archers and siege engines with their own
+  share of the levy, so old warriors no longer fill the whole army.
+- **Reach is measured from the seat's towns** (`nearestTownInReach`), not from any
+  soldier, because the campaign marches from the towns.
+- **A seat holds a war it is winning.** It refuses peace when it can storm the town
+  in front of it. A seat with `military.aggression` also refuses, for the first
+  `war.pressTurns` turns, a paper worth less than the town it marches on. Losses
+  end a war only when they reach `war.bleedShare` of the army, or a town.
+
 ## Personas and tuning
 
 A **persona** (`data/ai.json`) is a sparse override of the same sheet, merged

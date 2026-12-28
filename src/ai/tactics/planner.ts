@@ -19,6 +19,8 @@ export interface TacticalOptions {
   excluded?: readonly number[];
   /** These units can fire from their position but cannot leave it. */
   locked?: readonly number[];
+  /** The town this unit's army is pushing on, by id. */
+  siege?: number;
 }
 export interface TacticalPlan {
   /** Movement and control cells consulted by the per-unit assessment. */
@@ -60,7 +62,7 @@ function contextFor(state: GameState, playerId: number, anchor: Unit, ai: AiConf
     .sort((a, b) => Number(isCombatant(unitDef(a.type))) - Number(isCombatant(unitDef(b.type))) || distance(state, anchor, a) - distance(state, anchor, b) || a.id - b.id)
     .slice(0, ai.tactics.units).map(unit => unit.id);
   return {
-    root: state, playerId, ai, units, enemies, cities, protectedUnits, locked: options.locked ?? [],
+    root: state, playerId, ai, units, enemies, cities, protectedUnits, locked: options.locked ?? [], siege: options.siege,
     stats: { positions: 0, forecasts: 0, replies: 0, cacheHits: 0, limited: false },
     worth: combatWorth(state, [...units, ...enemies, ...protectedUnits]),
   };

@@ -129,6 +129,20 @@ export interface AiConfig {
     city: number;
     camp: number;
     progress: number;
+    /**
+     * The three readings of a soldier whose army is pushing on a town
+     * (`TacticalOptions.siege`). Away from a siege none of them is read.
+     *
+     *   · `siegeWall`: what a hit point off that town's walls or its garrison is
+     *     worth. One is the price anywhere else. A blow is a share of taking the
+     *     town, and scored alone it never looks worth the damage it costs.
+     *   · `siegeProgress`: what a hex nearer to that town is worth.
+     *   · `siegeCaution`: the share of the damage expected before the next action
+     *     that still counts. An army that charges it whole stops short of the walls.
+     */
+    siegeWall: number;
+    siegeProgress: number;
+    siegeCaution: number;
     roles: Record<MixRole, TacticalRoleWeights>;
   };
   driver: {
@@ -777,6 +791,12 @@ export interface AiConfig {
      */
     mixBonus: number;
     /**
+     * `mixBonus` for a trade the campaign mix is short of, on campaign or for a seat
+     * with `aggression`. Only a shortage reads it: a larger charge on a surplus would
+     * stop a seat with only infantry from training a defender.
+     */
+    mixCampaignBonus: number;
+    /**
      * **Rest below this fraction of a piece's hit points** (ruled 2026-09-04:
      * *"try to heal units that are weak"*). A soldier under it, standing on
      * ground this empire owns, digs in and mends rather than swinging or
@@ -989,6 +1009,21 @@ export interface AiConfig {
      * levy builds for one* cannot be tuned into disagreeing with each other.
      */
     strikeForce: number;
+    /**
+     * An army storms a town when the damage it can do in this many turns covers the
+     * walls and the garrison. Until then it gathers at the muster.
+     */
+    assaultTurns: number;
+    /**
+     * How many turns a seat with an appetite for war holds out for the price of a town
+     * before it signs a peace, while it is the stronger side. Zero signs at once.
+     */
+    pressTurns: number;
+    /**
+     * The share of an army a war must have cost before its losses can end the war
+     * (`WarStanding.bleeding`). A lost town counts at once.
+     */
+    bleedShare: number;
     /**
      * **How many pieces that shoot or lay siege the strike force needs** (E1a,
      * `docs/plans/bot-evolution.md` §2.6; the literal `force.siege !== null` at

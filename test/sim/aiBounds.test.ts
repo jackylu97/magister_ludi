@@ -94,6 +94,7 @@ const INTEGER_LEAVES = [
   'war.reachRadius',
   'war.dogpileSeats',
   'war.strikeForce',
+  'war.pressTurns',
   'war.musterDistance',
   'war.musterRadius',
   'war.escortRadius',
