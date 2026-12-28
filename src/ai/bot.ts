@@ -168,7 +168,7 @@ import {
   reslotDecision,
   slottingDecision,
 } from './council';
-import { declarationLean, diplomacyDecision, explainWarScore } from './diplomacy';
+import { declarationLean, diplomacyDecision, explainWarScore, mustStopProjection } from './diplomacy';
 // What the seat's gold can pay for, read the way the disband arm reads it
 // (batch BP1, P2), and the muster roll that dates the units it raised.
 import {
@@ -357,6 +357,7 @@ import {
 // clock. The bot subscribes to the same source of truth the panel, the top bar
 // and the Ledger do. See `readings.ts`.
 import { readCity, readEmpirePercents, readEmpireRates } from '../sim/readings';
+import { acceptableQueue } from './queue';
 import { slateMemo } from '../sim/slate';
 import { type CombatForecast, attackRange, fortifyError, isFortified, previewCombat, previewCombatRisk } from '../sim/combat';
 import { cachedTacticalPlan } from './tactics/memo';
@@ -2201,7 +2202,7 @@ function askPhase(
  * it. It cost more to read than it saved, so it was taken out.
  */
 function theLoop(state: GameState, player: Player, sitting: BotSitting, blocker: TurnBlocker | null): BotDecision | null {
-  const ranged = ask('fortifiedRangedAttack', () => fortifiedRangedAttack(state, player));
+  const ranged = ask('fortifiedRangedAttack', () => fortifiedRangedAttack(state, player, sitting));
   if (ranged !== null) return ranged;
   if (blocker !== null) {
     if (blocker.kind === 'cityProduction') {
@@ -2307,7 +2308,7 @@ function theOldPass(state: GameState, player: Player, sitting?: BotSitting): Bot
   const abroad = diplomacyDecision(state, player, seatContext(state, player, sitting));
   if (abroad !== null) return abroad;
 
-  const ranged = fortifiedRangedAttack(state, player);
+  const ranged = fortifiedRangedAttack(state, player, sitting);
   if (ranged !== null) return ranged;
 
   if (blocker !== null) {
@@ -7352,46 +7353,6 @@ function canQueueUnit(
   );
 }
 
-/**
- * **The longest head of this proposal the reducer would actually take** — the
- * one place the bot builds a multi-row queue, and batch R5's answer to the
- * copies model.
- *
- * `setCityProduction` replaces a town's whole queue and `validateQueue` walks
- * the new one row by row, counting the unit rows it has already accepted against
- * the strategic copies the empire can spare. A row it refuses fails the **whole**
- * command, so a queue this bot assembles out of candidates each judged on its
- * own can be refused entire — the town then builds nothing, and because the
- * blocker never clears it proposes the same illegal queue again next turn.
- *
- * So the proposal is walked here exactly as the reducer walks it, and a row the
- * reducer would refuse is dropped rather than left in to sink the command. That
- * is the same treatment `queueAhead` already gave a row the world had killed
- * (a wonder a rival finished); this extends it to the one refusal that depends
- * on what stands *earlier in the same queue*.
- *
- * Building rows and projects pass through the same gate because they have their
- * own reasons to be refused — a wonder another town is raising, a duplicate —
- * and a walk that checked only the unit rows would let those sink the command
- * instead.
- */
-function acceptableQueue(
-  state: GameState,
-  player: Player,
-  city: City,
-  rows: readonly QueueItem[],
-): QueueItem[] {
-  const kept: QueueItem[] = [];
-  const queued: UnitTypeId[] = [];
-  for (const row of rows) {
-    const replacing = { cityId: city.id, queued: [...queued] };
-    if (buildError(state, player.id, row.kind, row.id, city, { replacing }) !== null) continue;
-    kept.push(row);
-    if (row.kind === 'unit') queued.push(row.id);
-  }
-  return kept;
-}
-
 // --- units ------------------------------------------------------------------
 
 /**
@@ -10760,8 +10721,12 @@ interface UnitTarget {
 /**
  * Fortified archers can fire without leaving their defensive positions. They
  * must not depend on a camp march or a war against another nation to act.
+ *
+ * It takes the sitting so that the escort and guard plans are read once. Without it
+ * each archer built both plans again: on a saved board of 437 units, 29 seconds
+ * passed before the first order of a turn (2026-12-28).
  */
-function fortifiedRangedAttack(state: GameState, player: Player): BotDecision | null {
+function fortifiedRangedAttack(state: GameState, player: Player, sitting?: BotSitting): BotDecision | null {
   for (const unit of state.units) {
     if (unit.ownerId !== player.id || unit.fortified === undefined) continue;
     if (!isRanged(unitDef(unit.type)) || unit.movesLeft <= 0 || unit.hasAttacked === true) continue;
@@ -10774,7 +10739,7 @@ function fortifiedRangedAttack(state: GameState, player: Player): BotDecision | 
         !state.cities.some(city => atWar(state, player.id, city.ownerId) && isVisibleTo(state, player.id, city.col, city.row) &&
           tacticalDistance(state, unit, city) <= range)) continue;
     }
-    const tactical = tacticalUnitChoice(state, player, unit);
+    const tactical = tacticalUnitChoice(state, player, unit, sitting);
     if (tactical !== undefined) {
       if (tactical !== null) return { kind: 'unitOrder', ...tactical, subject: tactical.subject ?? unitLabel(unit) };
       continue;
@@ -11557,11 +11522,18 @@ function campaignEnemy(
   for (const enemy of state.players) {
     if (enemy.id === player.id || enemy.eliminated || isBarbarian(state, enemy.id)) continue;
     if (!atWar(state, player.id, enemy.id)) continue;
+    const found = campaignTarget(state, player, enemy);
+    if (found === null) continue;
+    // A Projection this army can still reach comes before any other town, and before
+    // the floor below: the game is over when it ends.
+    const projection = enemy.work?.projection;
+    if (projection !== undefined && mustStopProjection(player, enemy) &&
+      found.distance <= (projection.endsTurn - state.turn) * ROAD_REACH) {
+      return { enemy, target: found.city, distance: found.distance };
+    }
     // **A seat that is losing does not campaign** (§13.2): under its own floor
     // it holds its towns with the arms above and sues with `peaceDecision`.
     if (explainWarScore(state, player, enemy, ai).total < ai.war.sueFloor) continue;
-    const found = campaignTarget(state, player, enemy);
-    if (found === null) continue;
     if (chosen === null || found.distance < chosen.distance) {
       chosen = { enemy, target: found.city, distance: found.distance };
     }
@@ -11591,7 +11563,9 @@ function campaignPlan(state: GameState, player: Player, unit: Unit): Campaign | 
     muster: muster.at,
     gathered,
     wanted,
-    pushing: gathered >= wanted && canStorm(state, player, chosen.target, ai),
+    // A Projection ends in a few turns, so nobody waits at the muster for the rest.
+    pushing: chosen.enemy.work?.projection?.cityId === chosen.target.id ||
+      (gathered >= wanted && canStorm(state, player, chosen.target, ai)),
   };
 }
 

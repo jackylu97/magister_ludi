@@ -2939,7 +2939,7 @@ describe('every refusal that is not the piece in the hex strikes the row, as bef
  * its own gets a different answer from the one the reducer will give, in both
  * directions: a town's standing queue counts against a row it is about to
  * replace, and two rows that each pass alone can both be offered and sink the
- * command between them. `acceptableQueue` in `bot.ts` asks the reducer's
+ * command between them. `acceptableQueue` in `queue.ts` asks the reducer's
  * question instead.
  *
  * **The worth.** The first copy of a kind switches on that kind's empire-wide

@@ -1065,7 +1065,7 @@ function peaceDecision(
     // finding that a winning seat had no reason to stop. Nought is no goal.
     const goalMet =
       ai.war.goalTowns > 0 && standing.won >= ai.war.goalTowns && standing.ahead;
-    if (score.total < ai.war.sueFloor || bleeding || goalMet) {
+    if (!mustStopProjection(player, enemy) && (score.total < ai.war.sueFloor || bleeding || goalMet)) {
       // Losing badly enough to bring coin: the tribute is the score, priced —
       // capped at `war.tributeShare` of the treasury (E1a; one is the whole purse).
       // **Not floored**, deliberately: a treasury is fractional in this game
@@ -1219,6 +1219,21 @@ function pressesItsWar(
   return target !== null && paper < tradeCityValue(target.city, state, ai);
 }
 
+/**
+ * **Does this enemy win the game soon unless somebody stops it?** (2026-12-28) A seat
+ * whose Projection is running wins when it ends, so a peace with it is a peace with
+ * the winner. Seats used to declare war to stop a Projection and offer a peace on the
+ * same turn. A seat whose own Projection ends first has no need to stop anybody. On the
+ * same turn the lower seat wins (`settleProjections`).
+ */
+export function mustStopProjection(player: Player, enemy: Player): boolean {
+  const theirs = enemy.work?.projection;
+  if (theirs === undefined) return false;
+  const ours = player.work?.projection;
+  return ours === undefined || ours.endsTurn > theirs.endsTurn ||
+    (ours.endsTurn === theirs.endsTurn && enemy.id < player.id);
+}
+
 function readPeaceOffer(
   state: GameState,
   player: Player,
@@ -1268,8 +1283,9 @@ function readPeaceOffer(
   // losses against it still end the war, as the ruling above says.
   const storming = !standing.bleeding && aboutToTakeTown(state, player, enemy, ai);
   const pressing = pressesItsWar(state, player, enemy, standing, value.total, ai);
-  const holds = storming || pressing || (standing.ahead && !standing.outArmed);
-  const yields = !storming && (standing.bleeding || standing.outArmed) && !asksTowns;
+  const stopping = mustStopProjection(player, enemy);
+  const holds = stopping || storming || pressing || (standing.ahead && !standing.outArmed);
+  const yields = !stopping && !storming && (standing.bleeding || standing.outArmed) && !asksTowns;
   const winning = holds || (!yields && score.total > ai.war.acceptCeiling);
   return {
     value,
@@ -1283,7 +1299,8 @@ function readPeaceOffer(
         ? 'the available army no longer has the required advantage over this opponent'
         : `the war score ${round1(score.total)} is at or below the acceptance threshold ${ai.war.acceptCeiling}`,
     because: holds
-      ? standing.ahead && !standing.outArmed ? `this war is going its way — ${standing.note}`
+      ? stopping ? 'its Projection wins the game unless it is stopped'
+        : standing.ahead && !standing.outArmed ? `this war is going its way — ${standing.note}`
         : storming ? 'its army can take the town in front of it'
         : 'its army is on the march, and the paper pays less than the town it marches on'
       : winning

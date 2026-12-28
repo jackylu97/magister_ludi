@@ -5926,3 +5926,22 @@ Claude's readings, for the user to change:
 - Reach for a declaration is measured from the seat's towns, still 12 hexes (`war.reachRadius`).
 - The bots now price the cards about new towns: The Seed Grain ("Towns you found start with 3 extra hexes."), The Frontier Militia ("Each town you found starts with a melee unit."), The Staked Claims ("Each town you found claims every unowned hex within two hexes of it.") and The Colonial Charters ("Towns you found start with each public work your capital holds.").
 - The rules are in `docs/bot-priorities.md`, "How a seat fights its war".
+- Nobody signs a peace with an enemy whose Projection would win the game first. Armies march on that town at once.
+
+Measured on the same seeds before and after, four seats, 120 turns:
+
+| Measure | Before | After |
+|---|---|---|
+| Wars between empires, 11 games | 59 | 50 |
+| Towns captured in them | 1 | 22, in 5 wars |
+| Wars on independent towns, 11 games | 27 | 12 |
+| Towns captured in them | 4 | 10 |
+| Improvements pillaged | 0 | 137 |
+| Production per seat at turn 100, 12 games | 950 | 973 |
+
+The Projection rule came after these games. Nine of them were played again from the first Projection, and still nobody stopped one.
+
+Open for the user:
+
+- **Projection is almost impossible to stop.** Nine games of these eleven reached one, and nobody broke any. Its seven turns are too few for an army that is not already next door, and the owner holds the town with 30 to 80 soldiers. A longer Projection, or an earlier warning, would give the other seats a chance.
+- Four of the five wars that took a town from another empire began before turn 75, and the warmonger started all five. The other seats mostly fight only over a Projection.

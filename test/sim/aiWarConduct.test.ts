@@ -6,7 +6,9 @@
  *   - an empty town takes the nearest free soldier, and the others keep their work;
  *   - an army storms a town only when it can take it soon;
  *   - a soldier on an enemy improvement pillages it;
- *   - a seat that wanted its war does not sign the first cheap peace.
+ *   - a seat that wanted its war does not sign the first cheap peace;
+ *   - no seat signs a peace with an enemy whose Projection is about to win the game,
+ *     and its army marches on that town at once.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -17,6 +19,7 @@ import { canStorm } from '../../src/ai/campaign';
 import { answerPeaceOffer } from '../../src/ai/diplomacy';
 import { foundCityAt } from '../../src/sim/cities';
 import { applyCommand } from '../../src/sim/commands';
+import type { GreatWorkProgress } from '../../src/sim/greatWorkData';
 import { createMap, getTileAt } from '../../src/sim/map';
 import { type City, type GameState, type Unit, bumpRevision, createUnit, playerById } from '../../src/sim/state';
 import type { UnitTypeId } from '../../src/sim/unitData';
@@ -52,6 +55,9 @@ function war(ours: [number, number][], theirs: [number, number], persona?: strin
 
 const raise = (state: GameState, type: UnitTypeId, cells: [number, number][], seat = 0): Unit[] =>
   cells.map(([col, row]) => createUnit(state, seat, type, col, row));
+
+/** A Great Work with nothing in it yet. */
+const newWork = (): GreatWorkProgress => ({ points: 0, boons: [] });
 
 /** Plays seat 0's turn and returns every order a unit was given. */
 function orders(state: GameState): { unitId: number; type: string; target?: { col: number; row: number } }[] {
@@ -120,11 +126,12 @@ describe('pillage', () => {
 
 describe('a peace offered early in a war', () => {
   /** What seat 0 says to a bare peace offer `turns` turns into the war. */
-  function answer(persona: string | undefined, turns: number): string | undefined {
-    const { state } = war([[5, 5]], [16, 5], persona);
+  function answer(persona: string | undefined, turns: number, projecting = false): string | undefined {
+    const { state, enemy } = war([[5, 5]], [16, 5], persona);
     raise(state, 'swordsman', [[5, 5], [6, 5], [7, 5], [7, 6], [8, 5]]);
     raise(state, 'swordsman', [[16, 5], [17, 5], [17, 6]], 1);
     state.turn += turns;
+    if (projecting) (playerById(state, 1)!.work ??= newWork()).projection = { cityId: enemy.id, startedTurn: state.turn, endsTurn: state.turn + 7 };
     recomputeAllVisibility(state);
     expect(applyCommand(state, { type: 'proposePeace', playerId: 1, targetId: 0 }).ok).toBe(true);
     const ada = playerById(state, 0)!;
@@ -137,5 +144,25 @@ describe('a peace offered early in a war', () => {
 
   it('does not hold a seat that prefers peace', () => {
     expect(answer(undefined, 6)).toBe('proposePeace');
+  });
+
+  it('is refused by everybody while the enemy Projection is running', () => {
+    expect(answer(undefined, 6, true)).toBe('declinePeace');
+  });
+});
+
+describe('an enemy Projection', () => {
+  /** Whether the lone soldier ends nearer the enemy town than the muster, three hexes short of it. */
+  function marchesOn(projecting: boolean): boolean {
+    const { state, enemy } = war([[5, 5]], [16, 5]);
+    raise(state, 'warrior', [[5, 5]]);
+    const [soldier] = raise(state, 'warrior', [[12, 5]]);
+    if (projecting) playerById(state, 1)!.work = { ...newWork(), projection: { cityId: enemy.id, startedTurn: state.turn, endsTurn: state.turn + 7 } };
+    const order = orders(state).find((row) => row.unitId === soldier!.id && row.target !== undefined);
+    return order?.target !== undefined && Math.abs(order.target.col - enemy.col) <= 1;
+  }
+
+  it('brings the army to the town without a wait at the muster', () => {
+    expect([marchesOn(false), marchesOn(true)]).toEqual([false, true]);
   });
 });

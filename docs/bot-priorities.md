@@ -1325,6 +1325,10 @@ used to be priced at nothing. Five forecasts replace those prices.
   in front of it. A seat with `military.aggression` also refuses, for the first
   `war.pressTurns` turns, a paper worth less than the town it marches on. Losses
   end a war only when they reach `war.bleedShare` of the army, or a town.
+- **A rival's Projection comes first** (`mustStopProjection`, `diplomacy.ts`). A
+  seat signs and offers no peace with an enemy whose Projection would win before
+  its own. If its army can cover the distance in the turns left, the campaign turns
+  to that town and does not wait at the muster.
 
 ## Personas and tuning
 

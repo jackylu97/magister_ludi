@@ -3,6 +3,8 @@ import { seatName } from '../sim/leaderData';
 import { openCommissions } from '../sim/statecraft/draft';
 import { orderDef } from '../sim/statecraftData';
 import type { AiConfig } from './aiConfig';
+import { mustStopProjection } from './diplomacy';
+import { acceptableQueue } from './queue';
 import { type BotCandidate, type BotDecision, type ValueTerm, foldTerms } from './decision';
 import type { Command } from '../sim/commands';
 import { type GameState, type Player, type QueueItem, type Unit, capitalCityOf, citiesOf, cityById, realPlayers } from '../sim/state';
@@ -127,7 +129,9 @@ export function greatWorkFunding(state: GameState, player: Player, ai: AiConfig)
     if (city.puppet === true) continue;
     const front = city.queue[0];
     const current = greatWorkYield(front);
-    const ordinary = city.queue.filter(item => greatWorkYield(item) === undefined);
+    // Every command below sends the whole queue again, so a row the town can no longer
+    // start (a mounted unit after its horses were lost) would refuse the command.
+    const ordinary = acceptableQueue(state, player, city, city.queue.filter(item => greatWorkYield(item) === undefined));
     if (progress.stages === GREAT_WORK.stages.length) {
       if (current !== undefined) return choose(state, player, 'build', 'The stages are complete. Resume ordinary production.', [{ label: city.name,
         command: { type: 'setCityProduction', playerId: player.id, cityId: city.id, queue: ordinary }, terms: [{ label: 'completed stages', value: progress.stages }] }]);
@@ -155,7 +159,7 @@ export function projectionWar(state: GameState, player: Player, ai: AiConfig): B
   return choose(state, player, 'war', 'A rival is completing Projection. Open a war so the army can stop it.', realPlayers(state).flatMap(enemy => {
     const projection = enemy.work?.projection;
     if (!projection || declareWarError(state, player.id, enemy.id) !== null) return [];
-    if (player.work?.projection && player.work.projection.endsTurn < projection.endsTurn) return [];
+    if (!mustStopProjection(player, enemy)) return [];
     return [{ label: seatName(state, enemy.id), command: { type: 'declareWar' as const, playerId: player.id, targetId: enemy.id },
       terms: [{ label: 'rival Projection', value: ai.greatWork.rivalProjectionPriority / Math.max(1, projection.endsTurn - state.turn) }] }];
   }));

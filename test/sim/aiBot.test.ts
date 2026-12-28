@@ -1365,6 +1365,8 @@ describe('the bot module', () => {
       'musterRoll.ts',
       'plan.ts',
       'prices.ts',
+      // The queue check the town arm and the Great Work arm share (2026-12-28).
+      'queue.ts',
       'routeMemo.ts',
       'routes.ts',
       'scopeReach.ts',
