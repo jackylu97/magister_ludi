@@ -5928,6 +5928,11 @@ Claude's readings, for the user to change:
 - The rules are in `docs/bot-priorities.md`, "How a seat fights its war".
 - Nobody signs a peace with an enemy whose Projection would win the game first. Armies march on that town at once.
 
+Ruled, 2026-12-28, after the measurement below:
+
+- Projection stays at seven turns. Nine of these eleven games reached one and nobody broke any. The user: *"i think projection is difficult to get working in practice, 7 turns isn't a lot to attack a city. But i think that's fine, i don't think taking the projection city needs to be a huge part of the game."*
+- The loss share that ends a war goes to tuning. The user: *"15% feels low, maybe this is something we can tune in bot games."* Until then `war.bleedShare` stays at 0.15.
+
 Measured on the same seeds before and after, four seats, 120 turns:
 
 | Measure | Before | After |
@@ -5943,5 +5948,4 @@ The Projection rule came after these games. Nine of them were played again from 
 
 Open for the user:
 
-- **Projection is almost impossible to stop.** Nine games of these eleven reached one, and nobody broke any. Its seven turns are too few for an army that is not already next door, and the owner holds the town with 30 to 80 soldiers. A longer Projection, or an earlier warning, would give the other seats a chance.
 - Four of the five wars that took a town from another empire began before turn 75, and the warmonger started all five. The other seats mostly fight only over a Projection.
