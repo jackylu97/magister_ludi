@@ -10374,7 +10374,7 @@ function workerChoice(
 
   // **A forest or jungle worth clearing** (2026-12-28), when the timber and the
   // ground under it are worth more than the best row above.
-  const chop = chopOrder(state, player, unit, ctx, plan, takenScore, budget, sitting);
+  const chop = chopOrder(state, player, unit, ctx, plan, ranked, takenScore, budget, sitting);
   if (chop !== null) {
     for (const row of tried) row.chosen = false;
     tried.push(chop.candidate);
@@ -10439,11 +10439,14 @@ function chopOrder(
   unit: Unit,
   ctx: ValueContext,
   plan: ImprovementPlan,
+  ranked: ReturnType<typeof rankPlanFor>,
   bar: number,
   budget: { used: number },
   sitting?: BotSitting,
 ): { command: Command; summary: string; focus?: { col: number; row: number }; candidate: BotCandidate } | null {
-  for (const row of rankChops(plan, state, player, unit, ctx)) {
+  const elsewhere = (col: number, row: number): number =>
+    Math.max(0, ranked.find((one) => one.entry.col !== col || one.entry.row !== row)?.score ?? 0);
+  for (const row of rankChops(plan, state, player, unit, ctx, elsewhere)) {
     if (row.score <= bar) return null;
     const candidate: BotCandidate = { label: row.label, score: row.score, chosen: true, terms: row.terms };
     if (row.distance === 0) {

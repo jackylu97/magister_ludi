@@ -1359,9 +1359,12 @@ used to be priced at nothing. Five forecasts replace those prices.
 - **A puppet is annexed when it pays** (`annexDecision`, `diplomacy.ts`):
   `war.annexShare` of what the town makes, against the authority and happiness it
   would ask for and any change in what the empire makes. A town in unrest waits.
-- **A worker clears a forest or jungle** (`rankChops`, `plan.ts`) when the hammers,
-  the change in the hex and the better work it opens beat every row of the
-  improvement plan.
+- **A worker clears a forest or jungle** (`rankChops`, `plan.ts`) for one of two
+  reasons: the timber alone, or a better work on the cleared ground. The second
+  counts the timber, the change in the hex and that work, less what the best other
+  job would pay for the second charge. A lumber camp the hex could have had counts
+  against both, because trees do not grow back: in full if a citizen would work it,
+  and at `score.hexAheadShare` if none would yet.
 
 ## Personas and tuning
 

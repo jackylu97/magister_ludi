@@ -646,6 +646,12 @@ understands.
 
 ### 3.3 The evaluation — candidate against the champions
 
+- **Changed 2026-12-28** (the user: *"let's make it play today's game"*). The
+  tuner now plays the game the landing page starts, built from that page's own
+  functions (`scripts/tunerGame.ts`): six seats, the standard map, leaders with
+  their decks and personas, the wager setup, independents and the small decks.
+  The duel board is gone. A child plays 8 seeds × 2 seatings = 16 games, all
+  scored at turn 100. The bullets below describe the first version.
 - **One game**: six seats, the wild on, both boards. Seats 0/2/4 play the
   candidate, 1/3/5 the champion, with persona positions fixed
   `[balanced, wide, tall, zealot, warmonger, balanced]`; the **mirror** game

@@ -5974,3 +5974,9 @@ Measured on 24 matched maps of four seats, old code against new:
 - To turn 100, all seats together opened 164 missions (46 before), cleared 89 forests (0 before) and annexed 28 towns (0 before).
 - At turn 50, production is 16% higher (give or take 10%) and gold income 16% higher (give or take 13%). From turn 90 the differences are inside the noise.
 - The first version made early play worse. It priced gold at the live price of one purchase, so a bag of gold beat a free worker in 35 of 36 early ruins. Gold in a ruin is now worth the hammers it buys.
+
+Two follow-ups the same day. The user: *"clearing a forest should also be used to place an improvement that would be better than a lumber camp. Once you verify the bot can 'see' that use case, let's make it play today's game. Maybe to speed things along we could use a large grid search? I think some of these numbers are far from settled. Before we start, could you show me the 303 parameters, and suggest which ones would need tuning?"*
+
+- A worker now clears a forest for a better work as well as for the timber. It counts the timber, the change in the hex and the new work, less what the second charge would earn elsewhere. The lumber camp it gives up counts against both, because trees do not grow back. In eight games, 22 of 59 cleared hexes got a farm, a mine or another work (34 of 89 before, most of them much later).
+- The tuner plays the game the landing page starts (`scripts/tunerGame.ts`): six seats, the standard map, leaders, the wager setup and the small decks.
+- No tuning run starts until the user has seen the list of settings.

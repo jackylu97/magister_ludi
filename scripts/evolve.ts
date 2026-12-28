@@ -10,7 +10,8 @@
  *     npm run evolve -- --generations 20                         # overnight
  *     npx vite-node scripts/evolve.ts --out /tmp/run --rng-seed 3
  *
- *   --quick          2 acceptance seeds, the duel board only (4 games per child)
+ *   --quick          2 acceptance seeds (4 games per child)
+ *   --seats N        seats at the table (default: the landing page's own)
  *   --generations N  generations to run (default 20)
  *   --workers N      child processes (default `os.cpus().length − 1`)
  *   --out DIR        the run directory (default `.claude/scratch/evolve/<timestamp>/`)
@@ -23,16 +24,15 @@
  * of three over the elites; a child by block-wise crossover of two parents
  * (when the elites hold two) and then Gaussian mutation within
  * `data/ai.bounds.json` (`evolveGenome.ts` has the operators and the reasons).
- * Every child plays **the reigning champion**: 4 seeds × {duel, standard} × 2
- * mirrored seatings = 16 games, seats 0/2/4 the candidate and 1/3/5 the
- * champion under the fixed persona order balanced · wide · tall · zealot ·
- * warmonger · balanced, the mirror swapping the two sides on the same seed so
- * over a pair each genome plays every persona and both sides of the seat-order
- * tie-breaks. Fitness is **the game's own judge**, never the bot's: V1's
- * `foldScore` at duel turn 120 / standard turn 100, plus an Opus-earliness term
+ * Every child plays **the reigning champion** in the game the landing page starts
+ * (`tunerGame.ts`): 8 seeds × 2 mirrored seatings = 16 games. The candidate takes
+ * the even seats and the champion the odd ones, and the mirror swaps them on the
+ * same seed, so over a pair each side plays every seat, leader and persona.
+ * Fitness is **the game's own judge**, never the bot's: `foldScore` at turn 100,
+ * plus a term for an early Opus
  * of `rules.score.theOpus ÷ 20` a turn for a seat that raises the Opus before
  * the horizon (ten turns earlier is worth half an Opus). A game's advantage is
- * the candidate's three seats' mean minus the champion's three; fitness the
+ * the mean of the candidate's seats minus the mean of the champion's; fitness the
  * mean over games; the **promotion rule** counts signs — a child replaces the
  * champion only when it is ahead in at least two thirds of its games, never on
  * the mean (`t100-probe-noise`: eight seeds cannot read a mean to ±6.5). A
@@ -56,7 +56,7 @@
  * `makeRng`, seeded from the command line. **Detected**: every result carries
  * the game's digest (`snapshotState` hashed, the reading `aiDigest.slow.test.ts`
  * pins), and every generation replays one **sentinel** — the champion against
- * itself on the first acceptance seed, the duel board — in two different
+ * itself on the first acceptance seed, to turn 60 — in two different
  * workers; a mismatch halts the run with the reason in `HALT.md`. Nothing in a
  * result carries a clock; wall time is printed, never written.
  *
@@ -86,7 +86,9 @@ import type { PersonaOverride } from '../src/ai/aiConfig';
 import { type Rng, makeRng, nextFloat, nextInt } from '../src/sim/rng';
 import { RULES } from '../src/sim/rulesData';
 import { explainScore, foldScore } from '../src/sim/score';
-import { SIX_SEAT_PERSONAS, digestOfState, playSeatedGame, sheetSeatedSpec } from '../test/sim/aiDigestHelpers';
+import { configSeatedSpec, digestOfState, playSeatedGame } from '../test/sim/aiDigestHelpers';
+import { DEFAULT_SEATS } from '../src/ui/gameSetup';
+import { tunerConfig } from './tunerGame';
 import {
   type Bounds,
   type Genome,
@@ -107,14 +109,14 @@ import {
 const BOUNDS = boundsSheet as Bounds;
 const FILE: Genome = genomeOfSheet(aiSheet as unknown as Json);
 
-/** The fold's horizon per board (§3.3): the standard board's last twenty turns cost as much as its first hundred. */
-const HORIZONS: Record<string, number> = { duel: 120, standard: 100 };
+/** The turn a game is scored on. The last twenty turns to 120 cost as much as the first hundred. */
+const HORIZON = 100;
 
-/** The sentinel's own horizon — the suite's digest is a 120-turn reading. */
-const SENTINEL_TURNS = 120;
+/** The two repeat games of a generation stop here: they check that a game repeats, and score nothing. */
+const SENTINEL_TURNS = 60;
 
-const ACCEPTANCE_SEEDS = [1, 2, 3, 4];
-const HELD_OUT_SEEDS = [101, 102, 103, 104];
+const ACCEPTANCE_SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
+const HELD_OUT_SEEDS = [101, 102, 103, 104, 105, 106, 107, 108];
 
 /** The Opus line's weight divided by twenty: ten turns earlier is half an Opus (ruling 4). */
 const OPUS_BONUS_PER_TURN = RULES.score.theOpus / 20;
@@ -130,7 +132,6 @@ const WIRE = '##game##';
 interface Task {
   key: string;
   seed: number;
-  sizeName: string;
   turns: number;
   sheets: Json[];
 }
@@ -150,7 +151,7 @@ interface Done {
 
 function playTask(task: Task): Done {
   const played = playSeatedGame(
-    sheetSeatedSpec(task.seed, task.sizeName, task.turns, task.sheets as PersonaOverride[]),
+    configSeatedSpec(tunerConfig(task.seed, task.sheets.length), task.turns, task.sheets as PersonaOverride[]),
   );
   const { state } = played.game;
   const folds: number[] = [];
@@ -285,12 +286,12 @@ interface Options {
   rngSeed: number;
   mu: number;
   lambda: number;
+  seats: number;
 }
 
 interface Plan {
   seeds: number[];
   heldOut: number[];
-  sizes: string[];
 }
 
 function parse(argv: readonly string[]): Options {
@@ -302,6 +303,7 @@ function parse(argv: readonly string[]): Options {
     rngSeed: 1,
     mu: 6,
     lambda: 12,
+    seats: DEFAULT_SEATS,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
@@ -311,6 +313,7 @@ function parse(argv: readonly string[]): Options {
     else if (flag === '--workers' && value !== undefined) (options.workers = Math.max(1, Number(value))), (index += 1);
     else if (flag === '--out' && value !== undefined) (options.out = value), (index += 1);
     else if (flag === '--rng-seed' && value !== undefined) (options.rngSeed = Number(value)), (index += 1);
+    else if (flag === '--seats' && value !== undefined) (options.seats = Math.max(2, Number(value))), (index += 1);
     else if (flag === '--mu' && value !== undefined) (options.mu = Math.max(1, Number(value))), (index += 1);
     else if (flag === '--lambda' && value !== undefined) (options.lambda = Math.max(1, Number(value))), (index += 1);
   }
@@ -322,31 +325,32 @@ function parse(argv: readonly string[]): Options {
   return options;
 }
 
-/** The six seats' sheets for one seating: `mirror` 0 puts the candidate on 0/2/4. */
-function seatingOf(candidate: Genome, opponent: Genome, mirror: 0 | 1): Json[] {
-  return SIX_SEAT_PERSONAS.map((persona, seat) =>
-    seatSheet((seat + mirror) % 2 === 0 ? candidate : opponent, persona),
+/**
+ * Every seat's sheet for one seating: `mirror` 0 puts the candidate on the even
+ * seats. The persona is the seat's leader's own, so the mirror gives both sides
+ * the same leaders.
+ */
+function seatingOf(candidate: Genome, opponent: Genome, seed: number, seats: number, mirror: 0 | 1): Json[] {
+  return tunerConfig(seed, seats).players.map((player, seat) =>
+    seatSheet((seat + mirror) % 2 === 0 ? candidate : opponent, player.persona ?? 'balanced'),
   );
 }
 
-function matchKey(candidate: string, opponent: string, seed: number, sizeName: string, mirror: number): string {
-  return `${candidate}|${opponent}|${seed}|${sizeName}|${mirror}`;
+function matchKey(candidate: string, opponent: string, seed: number, seats: number, mirror: number): string {
+  return `${candidate}|${opponent}|${seed}|${seats}|${mirror}`;
 }
 
 /** Every game a candidate owes against an opponent, in plan order. */
-function matchTasks(candidate: Member, opponent: Member, seeds: readonly number[], sizes: readonly string[]): Task[] {
+function matchTasks(candidate: Member, opponent: Member, seeds: readonly number[], seats: number): Task[] {
   const tasks: Task[] = [];
   for (const seed of seeds) {
-    for (const sizeName of sizes) {
-      for (const mirror of [0, 1] as const) {
-        tasks.push({
-          key: matchKey(candidate.id, opponent.id, seed, sizeName, mirror),
-          seed,
-          sizeName,
-          turns: HORIZONS[sizeName] ?? 120,
-          sheets: seatingOf(candidate.genome, opponent.genome, mirror),
-        });
-      }
+    for (const mirror of [0, 1] as const) {
+      tasks.push({
+        key: matchKey(candidate.id, opponent.id, seed, seats, mirror),
+        seed,
+        turns: HORIZON,
+        sheets: seatingOf(candidate.genome, opponent.genome, seed, seats, mirror),
+      });
     }
   }
   return tasks;
@@ -356,7 +360,6 @@ interface Verdict {
   fitness: number;
   wins: number;
   games: number;
-  bySize: Record<string, number>;
   bySeed: Record<number, number>;
   opusTurns: number[];
   warnings: number;
@@ -370,14 +373,13 @@ function verdictOf(
   candidate: Member,
   opponent: Member,
   seeds: readonly number[],
-  sizes: readonly string[],
+  seats: number,
   games: Map<string, Done>,
 ): Verdict {
   const verdict: Verdict = {
     fitness: 0,
     wins: 0,
     games: 0,
-    bySize: {},
     bySeed: {},
     opusTurns: [],
     warnings: 0,
@@ -387,33 +389,27 @@ function verdictOf(
   };
   let total = 0;
   for (const seed of seeds) {
-    for (const sizeName of sizes) {
-      for (const mirror of [0, 1] as const) {
-        const done = games.get(matchKey(candidate.id, opponent.id, seed, sizeName, mirror));
-        if (done === undefined) continue;
-        let ours = 0;
-        let theirs = 0;
-        for (let seat = 0; seat < done.scores.length; seat += 1) {
-          if ((seat + mirror) % 2 === 0) ours += done.scores[seat]!;
-          else theirs += done.scores[seat]!;
-        }
-        const advantage = ours / 3 - theirs / 3;
-        total += advantage;
-        verdict.games += 1;
-        if (advantage > 0) verdict.wins += 1;
-        verdict.bySize[sizeName] = (verdict.bySize[sizeName] ?? 0) + advantage;
-        verdict.bySeed[seed] = (verdict.bySeed[seed] ?? 0) + advantage;
-        if (done.winnerId !== null && (done.winnerId + mirror) % 2 === 0) verdict.opusTurns.push(done.turnsPlayed);
-        verdict.warnings += done.warnings;
-        if (done.stalled) verdict.stalls += 1;
-        verdict.digests.push(done.digest);
-      }
+    for (const mirror of [0, 1] as const) {
+      const done = games.get(matchKey(candidate.id, opponent.id, seed, seats, mirror));
+      if (done === undefined) continue;
+      const mean = (side: 0 | 1): number => {
+        const held = done.scores.filter((_, seat) => (seat + mirror) % 2 === side);
+        return held.reduce((sum, score) => sum + score, 0) / Math.max(1, held.length);
+      };
+      const advantage = mean(0) - mean(1);
+      total += advantage;
+      verdict.games += 1;
+      if (advantage > 0) verdict.wins += 1;
+      verdict.bySeed[seed] = (verdict.bySeed[seed] ?? 0) + advantage;
+      if (done.winnerId !== null && (done.winnerId + mirror) % 2 === 0) verdict.opusTurns.push(done.turnsPlayed);
+      verdict.warnings += done.warnings;
+      if (done.stalled) verdict.stalls += 1;
+      verdict.digests.push(done.digest);
     }
   }
   const count = Math.max(1, verdict.games);
   verdict.fitness = round(total / count);
-  for (const sizeName of sizes) verdict.bySize[sizeName] = round((verdict.bySize[sizeName] ?? 0) / (2 * seeds.length));
-  for (const seed of seeds) verdict.bySeed[seed] = round((verdict.bySeed[seed] ?? 0) / (2 * sizes.length));
+  for (const seed of seeds) verdict.bySeed[seed] = round((verdict.bySeed[seed] ?? 0) / 2);
   verdict.disqualified = verdict.warnings > 0 || verdict.stalls > 0;
   return verdict;
 }
@@ -440,7 +436,7 @@ function rank(members: Member[]): Member[] {
 // --- the ledger -----------------------------------------------------------------------
 
 const CSV_HEAD =
-  'generation,kind,id,parents,fitness,wins,games,advDuel,advStandard,advBySeed,opusTurns,warnings,stalls,digests,verdict\n';
+  'generation,kind,id,parents,fitness,wins,games,advBySeed,opusTurns,warnings,stalls,digests,verdict\n';
 
 function csvRow(generation: number, kind: string, member: Member, verdict: Verdict, plan: Plan, note: string): string {
   const cell = (value: unknown): string => `"${String(value).replace(/"/g, '""')}"`;
@@ -452,8 +448,6 @@ function csvRow(generation: number, kind: string, member: Member, verdict: Verdi
     verdict.fitness,
     verdict.wins,
     verdict.games,
-    verdict.bySize.duel ?? '',
-    verdict.bySize.standard ?? '',
     cell(plan.seeds.map((seed) => `${seed}:${verdict.bySeed[seed] ?? ''}`).join(' ')),
     cell(verdict.opusTurns.join(' ')),
     verdict.warnings,
@@ -495,8 +489,8 @@ function writeReadme(out: string, options: Options, plan: Plan): void {
       '`aiPersona.test.ts`, `arenaPage.test.ts`, `aiBounds.test.ts`, and the digests of `aiDigest.slow.test.ts` re-cut with a sentence.',
       '',
       `- mode: ${options.quick ? 'quick' : 'full'} · μ ${options.mu} · λ ${options.lambda} · rng seed ${options.rngSeed} · workers ${options.workers}`,
-      `- acceptance seeds ${plan.seeds.join('/')} · held-out ${plan.heldOut.join('/')} · boards ${plan.sizes.join('/')}`,
-      `- horizons ${plan.sizes.map((size) => `${size} ${HORIZONS[size]}`).join(' · ')} · Opus bonus per turn ${OPUS_BONUS_PER_TURN} (\`rules.score.theOpus\` ÷ 20)`,
+      `- acceptance seeds ${plan.seeds.join('/')} · held-out ${plan.heldOut.join('/')} · ${options.seats} seats, the game the landing page starts (scripts/tunerGame.ts)`,
+      `- scored at turn ${HORIZON} · Opus bonus per turn ${OPUS_BONUS_PER_TURN} (\`rules.score.theOpus\` ÷ 20)`,
       `- promotion: ahead in at least ${Math.round(PROMOTION_SHARE * 100)}% of a child's games`,
       '',
       '`ledger.csv` is one row per candidate per generation; `gen-NNN.md` the generation read as a table; `games.json` every game played, keyed.',
@@ -510,8 +504,8 @@ function writeReadme(out: string, options: Options, plan: Plan): void {
 async function main(): Promise<void> {
   const options = parse(process.argv.slice(2));
   const plan: Plan = options.quick
-    ? { seeds: ACCEPTANCE_SEEDS.slice(0, 2), heldOut: HELD_OUT_SEEDS.slice(0, 2), sizes: ['duel'] }
-    : { seeds: ACCEPTANCE_SEEDS, heldOut: HELD_OUT_SEEDS, sizes: ['duel', 'standard'] };
+    ? { seeds: ACCEPTANCE_SEEDS.slice(0, 2), heldOut: HELD_OUT_SEEDS.slice(0, 2) }
+    : { seeds: ACCEPTANCE_SEEDS, heldOut: HELD_OUT_SEEDS };
   const out = options.out;
   if (!existsSync(out)) mkdirSync(out, { recursive: true });
   writeReadme(out, options, plan);
@@ -537,7 +531,7 @@ async function main(): Promise<void> {
 
   console.log(
     `evolve · ${options.quick ? 'quick' : 'full'} · μ ${options.mu} λ ${options.lambda} · ` +
-      `seeds ${plan.seeds.join('/')} · ${plan.sizes.join('/')} · ${options.workers} workers · ${out}`,
+      `seeds ${plan.seeds.join('/')} · ${options.seats} seats · ${options.workers} workers · ${out}`,
   );
   writeChampion(out, champion);
 
@@ -576,16 +570,15 @@ async function main(): Promise<void> {
       tasks.push({
         key: `sentinel|${generation}|${side}`,
         seed: sentinelSeed,
-        sizeName: 'duel',
         turns: SENTINEL_TURNS,
-        sheets: seatingOf(champion.genome, champion.genome, 0),
+        sheets: seatingOf(champion.genome, champion.genome, sentinelSeed, options.seats, 0),
       });
     }
     const stale = elites.filter((elite) => elite.id !== champion.id && elite.scoredAgainst !== champion.id);
-    for (const elite of stale) tasks.push(...matchTasks(elite, champion, plan.seeds, plan.sizes));
-    for (const child of children) tasks.push(...matchTasks(child, champion, plan.seeds, plan.sizes));
+    for (const elite of stale) tasks.push(...matchTasks(elite, champion, plan.seeds, options.seats));
+    for (const child of children) tasks.push(...matchTasks(child, champion, plan.seeds, options.seats));
     const validating = generation % 5 === 0 && champion.id !== file.id;
-    if (validating) tasks.push(...matchTasks(champion, file, plan.heldOut, plan.sizes));
+    if (validating) tasks.push(...matchTasks(champion, file, plan.heldOut, options.seats));
     const fresh = tasks.filter((task) => !games.has(task.key));
 
     console.log(
@@ -602,7 +595,7 @@ async function main(): Promise<void> {
     const sentinelNote = `${a.digest}${sameWorker ? ' (both replays in one worker)' : ''}`;
     let halt: string | null = null;
     if (a.digest !== b.digest) {
-      halt = `sentinel replays disagree: ${a.digest} vs ${b.digest} (champion ${champion.id}, seed ${sentinelSeed}, duel ${SENTINEL_TURNS})`;
+      halt = `sentinel replays disagree: ${a.digest} vs ${b.digest} (champion ${champion.id}, seed ${sentinelSeed}, to turn ${SENTINEL_TURNS})`;
     } else if (previousSentinel !== null && previousSentinel !== a.digest) {
       halt = `the sentinel moved between generations with the champion unchanged: ${previousSentinel} → ${a.digest}`;
     }
@@ -615,7 +608,7 @@ async function main(): Promise<void> {
     // Score. The stale elites first (against the champion, fresh), then the children.
     const verdicts = new Map<string, Verdict>();
     for (const elite of stale) {
-      const verdict = verdictOf(elite, champion, plan.seeds, plan.sizes, games);
+      const verdict = verdictOf(elite, champion, plan.seeds, options.seats, games);
       verdicts.set(elite.id, verdict);
       elite.fitness = verdict.fitness;
       elite.wins = verdict.wins;
@@ -623,7 +616,7 @@ async function main(): Promise<void> {
       elite.scoredAgainst = champion.id;
     }
     for (const child of children) {
-      const verdict = verdictOf(child, champion, plan.seeds, plan.sizes, games);
+      const verdict = verdictOf(child, champion, plan.seeds, options.seats, games);
       verdicts.set(child.id, verdict);
       child.fitness = verdict.disqualified ? Number.NEGATIVE_INFINITY : verdict.fitness;
       child.wins = verdict.wins;
@@ -631,7 +624,7 @@ async function main(): Promise<void> {
     }
 
     // Promote: the best child ahead in two thirds of its games, if any.
-    const needed = Math.ceil(PROMOTION_SHARE * 2 * plan.seeds.length * plan.sizes.length);
+    const needed = Math.ceil(PROMOTION_SHARE * 2 * plan.seeds.length);
     const qualified = rank(children.filter((child) => Number.isFinite(child.fitness) && child.wins >= needed));
     const promoted = qualified[0] ?? null;
 
@@ -663,8 +656,8 @@ async function main(): Promise<void> {
     // Held-out validation of the champion that *entered* this generation.
     let heldOutNote = '';
     if (validating) {
-      const verdict = verdictOf(oldChampion, file, plan.heldOut, plan.sizes, games);
-      const bar = Math.ceil(PROMOTION_SHARE * 2 * plan.heldOut.length * plan.sizes.length);
+      const verdict = verdictOf(oldChampion, file, plan.heldOut, options.seats, games);
+      const bar = Math.ceil(PROMOTION_SHARE * 2 * plan.heldOut.length);
       heldOutNote = verdict.wins >= bar ? 'held-out: holds' : `held-out: FLAGGED (${verdict.wins}/${verdict.games} against the file)`;
       appendFileSync(ledgerPath, csvRow(generation, 'held-out', oldChampion, verdict, { ...plan, seeds: plan.heldOut }, heldOutNote));
     }
@@ -672,8 +665,8 @@ async function main(): Promise<void> {
     // Ledger.
     const rows: string[] = [];
     const table: string[] = [];
-    table.push('| id | kind | parents | fitness | ahead | duel | standard | by seed | Opus turns | warnings | stalls | verdict |');
-    table.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
+    table.push('| id | kind | parents | fitness | ahead | by seed | Opus turns | warnings | stalls | verdict |');
+    table.push('|---|---|---|---|---|---|---|---|---|---|');
     const listed = rank([...stale, ...children]).sort((x, y) => {
       const fx = verdicts.get(x.id)!.fitness;
       const fy = verdicts.get(y.id)!.fitness;
@@ -692,7 +685,6 @@ async function main(): Promise<void> {
       rows.push(csvRow(generation, kind, member, verdict, plan, note));
       table.push(
         `| ${member.id} | ${kind} | ${member.parents.join(' ')} | ${verdict.fitness} | ${verdict.wins}/${verdict.games} | ` +
-          `${verdict.bySize.duel ?? '—'} | ${verdict.bySize.standard ?? '—'} | ` +
           `${plan.seeds.map((seed) => `${seed}: ${verdict.bySeed[seed] ?? '—'}`).join(', ')} | ` +
           `${verdict.opusTurns.join(' ') || '—'} | ${verdict.warnings} | ${verdict.stalls} | ${note} |`,
       );

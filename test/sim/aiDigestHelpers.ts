@@ -32,7 +32,7 @@
 import { type PersonaOverride, clearSeatTuning, setAiTuning } from '../../src/ai/aiConfig';
 import { driveBots } from '../../src/ai/driver';
 import { type Game, snapshotState } from '../../src/sim/game';
-import type { GameState, PlayerSpec } from '../../src/sim/state';
+import type { GameConfig, GameState, PlayerSpec } from '../../src/sim/state';
 import { createGame } from './newGameHelpers';
 
 /**
@@ -71,6 +71,8 @@ export interface PlaySpec {
   turns: number;
   seats: readonly SeatSpec[];
   barbarians: boolean;
+  /** The game to build instead of the plain one the fields above describe (`configSeatedSpec`). */
+  config?: GameConfig;
 }
 
 export interface Played {
@@ -100,26 +102,23 @@ export function sixSeatSpec(sizeName: string, seed = DIGEST_SEED, turns = DIGEST
 }
 
 /**
- * The same six chairs seated **by sheet** — the harness's game: one whole merged
- * sheet a seat, no persona key written, so the file's persona tables are never
- * consulted and the genome's own are the only ones in play.
+ * A whole game config seated **by sheet**: the tuner's game (`scripts/tunerGame.ts`)
+ * with one merged sheet a seat. The persona keys are taken off the config, because
+ * a sheet already carries its persona and the file's tables must not fold over it.
  */
-export function sheetSeatedSpec(
-  seed: number,
-  sizeName: string,
-  turns: number,
-  sheets: readonly PersonaOverride[],
-): PlaySpec {
+export function configSeatedSpec(config: GameConfig, turns: number, sheets: readonly PersonaOverride[]): PlaySpec {
+  const players = config.players.map((player) => {
+    const seat = { ...player };
+    delete seat.persona;
+    return seat;
+  });
   return {
-    seed,
-    sizeName,
+    seed: config.seed,
+    sizeName: config.sizeName ?? 'standard',
     turns,
-    barbarians: true,
-    seats: sheets.map((sheet, index) => ({
-      name: `Seat ${index + 1}`,
-      color: SEAT_COLORS[index % SEAT_COLORS.length]!,
-      sheet,
-    })),
+    barbarians: config.barbarians === true,
+    seats: players.map((player, index) => ({ name: player.name, color: player.color, sheet: sheets[index]! })),
+    config: { ...config, players },
   };
 }
 
@@ -148,7 +147,7 @@ export function playSeatedGame(
       // the arena write it; a seat playing by sheet carries no key either.
       ...(seat.persona === undefined || seat.persona === 'balanced' ? {} : { persona: seat.persona }),
     }));
-    const game = createGame({
+    const game = createGame(spec.config ?? {
       seed: spec.seed,
       sizeName: spec.sizeName,
       players,

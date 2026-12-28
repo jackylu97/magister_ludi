@@ -6,7 +6,8 @@
  *
  *   - a ruin's boons are priced, and the best one is taken;
  *   - a puppet is annexed when that is worth more than the meters it asks for;
- *   - a worker clears a forest when no improvement beats it;
+ *   - a worker clears a forest for its timber, or for a better work than a lumber
+ *     camp, and keeps the trees where the camp is the better work;
  *   - faith buys preachers for the citizens still to win, and no more preachers
  *     than there are towns for.
  */
@@ -163,6 +164,48 @@ describe('a worker beside a forest', () => {
     expect(chopped).toBe(true);
     expect(wood.feature).toBe('none');
     expect(towns[0]!.hammerBasket + towns[0]!.buildings.length).toBeGreaterThan(before);
+  });
+
+  /** What a worker on a forest hex does there, with every other hex already worked. */
+  function onForest(ground: { terrain?: string; hills?: boolean; freshwater?: boolean }, techs: string[]): string[] {
+    const { state, player, towns } = board([[5, 5]], []);
+    for (const tech of techs) player.techsResearched.push(tech as never);
+    for (const tile of ownedTiles(state, towns[0]!)) tile.improvement = 'farm';
+    const wood = getTileAt(state.map, 6, 5)!;
+    delete wood.improvement;
+    Object.assign(wood, ground, { feature: 'forest' });
+    createUnit(state, 0, 'worker', 6, 5);
+    bumpRevision(state);
+    const done: string[] = [];
+    for (let turn = 0; turn < 3; turn++) {
+      const sitting = botSitting(0);
+      for (let step = 0; step < 60; step++) {
+        const decision = nextBotDecision(state, 0, sitting);
+        if (decision === null) break;
+        const command = decision.command as { type: string; improvement?: string };
+        if (command.type === 'chopFeature') done.push('clear');
+        if (command.type === 'buildImprovement') done.push(command.improvement!);
+        if (command.type === 'endTurn' || !applyCommand(state, decision.command).ok) break;
+      }
+      // The next turn, without the rest of the world's.
+      for (const unit of state.units) unit.movesLeft = 2;
+      bumpRevision(state);
+    }
+    return done;
+  }
+
+  const EARLY = ['agriculture', 'mining', 'bronzeWorking'];
+
+  it('clears it and lays a farm where the farm beats a lumber camp', () => {
+    // Watered farmland with Irrigation pays more than the trees and a camp.
+    expect(onForest({ freshwater: true }, [...EARLY, 'irrigation'])).toEqual(['clear', 'farm']);
+    expect(onForest({ terrain: 'plains', hills: true, freshwater: true }, [...EARLY, 'irrigation'])).toEqual(['clear', 'farm']);
+  });
+
+  it('keeps the trees where a lumber camp is the better work', () => {
+    // A camp improves with Engineering and Machinery, and then beats a mine and a farm.
+    expect(onForest({ hills: true }, [...EARLY, 'engineering', 'machinery'])).toEqual(['lumbermill']);
+    expect(onForest({ freshwater: true }, [...EARLY, 'irrigation', 'engineering', 'machinery'])).toEqual(['lumbermill']);
   });
 });
 

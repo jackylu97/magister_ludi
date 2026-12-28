@@ -99,6 +99,7 @@ import {
   type ImprovementId,
   chopDef,
   improvementDef,
+  isCardOpenedWork,
   isImprovementId,
 } from '../sim/improvementData';
 import {
@@ -1743,13 +1744,16 @@ interface ChopRow {
  * own currency: points a turn for each charge, after the walk (2026-12-28). The
  * bot had no reading of a chop before.
  *
- * A chop is worth three things:
- *   - the hammers it banks now, with every card on the occasion
- *     (`windfallPayout`), read as a gift paid once;
- *   - the change in what the hex pays, if a citizen works it today;
- *   - the better work the cleared ground takes, less the one it takes now. That
- *     work costs a second charge, so the sum is halved and counts only where the
- *     half beats the chop alone.
+ * There are two reasons to clear a hex, and the better one is the row:
+ *   - **the timber alone**: the hammers it banks now, with every card on the
+ *     occasion (`windfallPayout`), read as a gift paid once, and less the lumber
+ *     camp the hex could have had;
+ *   - **the better work the cleared ground takes** (the user, 2026-12-28:
+ *     *"clearing a forest should also be used to place an improvement that would
+ *     be better than a lumber camp"*). The row counts the timber, the change in
+ *     the hex itself and that work. It costs a second charge, so it pays what the
+ *     best other job (`elsewhere`) would have earned with it. The lumber camp is
+ *     a row of the improvement plan, so the caller's bar compares the two.
  *
  * Kept apart from the plan's entries, which the build list and the chains read as
  * ground that waits for an improvement. Hexes with work on them are left alone.
@@ -1760,6 +1764,8 @@ export function rankChops(
   player: Player,
   unit: Unit,
   ctx: ValueContext,
+  /** The best row of the plan on any hex but this one: what a second charge would earn. */
+  elsewhere: (col: number, row: number) => number,
 ): ChopRow[] {
   const from = getTileAt(state.map, unit.col, unit.row);
   if (!from) return [];
@@ -1769,6 +1775,12 @@ export function rankChops(
   const ownEnd = end === null ? -1 : tileIndex(state.map, end.col, end.row);
   const free = cardActionRule(state, player.id, 'freeChop');
   const roster = workRoster(ctx.ai).filter((row) => improvementOpenTo(state, player.id, row));
+  // The works that stand only among trees, for `camp` below. A work that a card
+  // opens is left out, because the seat may never hold the card.
+  const needTrees = workRoster(ctx.ai).filter((id) => {
+    const on = improvementDef(id).validFeatures;
+    return on !== undefined && !on.includes('none') && !isCardOpenedWork(id);
+  });
   const ground = tileContextField(state, player.id);
   const rows: ChopRow[] = [];
   for (const city of state.cities) {
@@ -1787,29 +1799,54 @@ export function rankChops(
       const premium = hammerTerm(paid / Math.max(1, ctx.ai.score.lumpTurns), ctx, city);
       if (premium !== null) terms.push(premium);
       const bare: Tile = { ...tile, feature: 'none' };
-      if (city.workedTiles.some((cell) => cell.col === tile.col && cell.row === tile.row)) {
-        const was = foldTile(tile, ground(tile));
-        const now = foldTile(bare, ground(tile));
-        const change = emptyTileYield();
-        for (const key of TILE_YIELD_KEYS) change[key] = now[key] - was[key];
-        terms.push(nest('what the hex pays without the trees', explainYields(bagOfTileYield(change), ctx)));
+      const was = foldTile(tile, ground(tile));
+      const now = foldTile(bare, ground(tile));
+      const change = emptyTileYield();
+      for (const key of TILE_YIELD_KEYS) change[key] = now[key] - was[key];
+      const lost = nest('what the hex pays without the trees', explainYields(bagOfTileYield(change), ctx));
+      const worked = city.workedTiles.some((cell) => cell.col === tile.col && cell.row === tile.row);
+      // Each work counts in full only where a citizen would work the hex with it,
+      // which is the improvement plan's own rule (`rankPlanFor`).
+      const counted = (entry: PlanEntry | null | undefined): number =>
+        !entry ? 0 : citizenWouldWork(state, ctx, entry).works ? entry.value : entry.seatless;
+      // Trees do not grow back, so the lumber camp counts even before the seat knows
+      // how to build it. If no citizen would work it today, it counts at the share
+      // the sheet gives a hex the town has not grown into.
+      let camp = 0;
+      for (const id of needTrees) {
+        if (improvementGroundError(state, player.id, tile, id) !== null) continue;
+        const entry = pricedEntry(state, player, ctx, tile, id, ground, was);
+        const share = citizenWouldWork(state, ctx, entry).works ? 1 : ctx.ai.score.hexAheadShare;
+        camp = Math.max(camp, entry.value * share);
       }
-      const standing = plan.byTile.get(on)?.value ?? 0;
-      const after = bestEntryOn(state, player, ctx, bare, roster, ground)?.value ?? 0;
-      const alone = foldTerms(terms);
-      if ((alone + after - standing) / 2 > alone) {
-        terms.push({ label: 'the better work the cleared hex takes', value: after - standing });
-        terms.push({ label: '÷ 2: that work costs a second charge', value: 2, op: 'div' });
-      } else if (after < standing) {
-        terms.push({ label: 'the work that needs the trees', value: after - standing });
-      }
+      const next = bestEntryOn(state, player, ctx, bare, roster, ground);
+      const better = counted(next);
+      const seated = worked || (next !== null && citizenWouldWork(state, ctx, next).works);
       const distance = wrappedDistance(state.map, here, tileHex(tile));
       const discount = 1 + distance * ctx.ai.workers.walkDiscount;
-      terms.push({ label: `÷ ${round(discount)}: ${distance} hexes of walking`, value: discount, op: 'div' });
-      const score = foldTerms(terms);
+      const walk: ValueTerm = { label: `÷ ${round(discount)}: ${distance} hexes of walking`, value: discount, op: 'div' };
+
+      const alone = [...terms];
+      if (worked) alone.push(lost);
+      const forgone = camp - Math.max(0, better + (better > 0 ? lost.value : 0));
+      const without: ValueTerm = { label: 'the work that needs the trees, over the best work without them', value: -forgone };
+      if (forgone > 0) alone.push(without);
+      alone.push(walk);
+
+      let chosen = alone;
+      if (next !== null && better > 0) {
+        const cleared = [...terms];
+        if (seated) cleared.push(lost);
+        cleared.push({ label: `${next.label}, on the cleared ground`, value: better });
+        if (forgone > 0) cleared.push(without);
+        cleared.push(walk);
+        cleared.push({ label: 'the second charge, at what the best other job would pay', value: -elsewhere(tile.col, tile.row) });
+        if (foldTerms(cleared) > foldTerms(alone)) chosen = cleared;
+      }
+      const score = foldTerms(chosen);
       if (score <= 0) continue;
       const name = featureDef(tile.feature).name.toLowerCase();
-      rows.push({ col: tile.col, row: tile.row, label: `Clear the ${name} at (${tile.col},${tile.row})`, score, distance, terms });
+      rows.push({ col: tile.col, row: tile.row, label: `Clear the ${name} at (${tile.col},${tile.row})`, score, distance, terms: chosen });
     }
   }
   return rows.sort(
