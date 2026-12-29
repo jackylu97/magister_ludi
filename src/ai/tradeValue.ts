@@ -1,15 +1,19 @@
 import type { AiConfig } from './aiConfig';
-import { appraise, type Appraisal } from './decision';
-import { deficitLossAtTable, yieldWeight } from './prices';
-import { availableCopies, buildingProductionCost, unitProductionCost } from '../sim/cities';
+import { appraise, type Appraisal, type ValueTerm } from './decision';
+import { deficitLossAtTable, turnsLeft, yieldWeight } from './prices';
+import { availableCopies, unitProductionCost } from '../sim/cities';
 import { loanedCopies, type DealTerms } from '../sim/deals';
-import { happinessOf } from '../sim/meters';
+import { authorityOf, happinessOf } from '../sim/meters';
 import { cityResourceYields, empireResourceYields, foldResourceYields } from '../sim/resourceEffects';
 import { type ResourceId, resourceDef, resourceIsVisibleTo } from '../sim/resourceData';
 import { RULES } from '../sim/rulesData';
 import { type City, type GameState, citiesOf, playerById } from '../sim/state';
 import { buildError } from '../sim/tech';
 import { highestAge } from '../sim/techData';
+import { slateMemo } from '../sim/slate';
+import { pacificationTurnsLeft } from '../sim/unrest';
+import { foldEmpireRates } from '../sim/yields/empire';
+import { foldCity } from '../sim/yields/town';
 import { UNIT_TYPE_IDS, requiredResourcesOf, unitDef } from '../sim/unitData';
 
 /** Deferred income is discounted independently of any resource's price. */
@@ -17,14 +21,98 @@ export function dealIncomeValue(ai: AiConfig): number {
   return RULES.war.dealTurns * ai.war.dealIncomeShare;
 }
 
-/** A city is a permanent asset, so its price includes its existing investment. */
-export function tradeCityValue(city: City, state: GameState, ai: AiConfig): number {
-  const owner = playerById(state, city.ownerId)!;
-  const age = highestAge(owner.techsResearched);
-  const buildings = city.buildings.reduce((sum, id) => sum + buildingProductionCost(id), 0);
-  return (ai.war.cityBaseGold + city.population * ai.war.cityCitizenGold) *
-    (1 + (age - 1) * ai.war.cityAgePremium) +
-    buildings * RULES.production.goldPerHammer * ai.war.cityBuildingShare;
+const TOWN_VOICES = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
+
+/**
+ * **What a town is worth to one seat, in gold** (step 5 of
+ * `docs/plans/bot-decision-forecasts.md`): to the seat that would give it up, or to a
+ * seat that would take it. It replaced one price for everybody, 400 gold and 100 for
+ * each citizen, with the full cost of every building on top.
+ *
+ * The simulation reads the seat's empire with the town and without it, so the seat's
+ * own cards, its meters and its first copy of a luxury are all in the answer. A town
+ * taken arrives as a puppet, and the seat may annex it, so the better of the two
+ * counts. The income is counted for the turns the game has left, less the turns the
+ * town still sits in unrest, at this seat's price for income to come.
+ *
+ * To a taker a town is worth nothing at worst, because it can be razed. Its owner
+ * never prices it under the Settler that would found another.
+ *
+ * Not counted: the growth of the town, and the danger it stands in.
+ */
+export function tradeCityValue(state: GameState, playerId: number, city: City, ai: AiConfig): Appraisal {
+  return slateMemo(state, 'revision', 'botTownPrice', `${playerId}/${city.id}`, () => {
+    const player = playerById(state, playerId)!;
+    const age = highestAge(player.techsResearched);
+    const ours = city.ownerId === playerId;
+    // Unrest ends, so the town is read without it and pays for fewer turns.
+    const calm: City = { ...city };
+    delete calm.unrest;
+    if (!ours) {
+      Object.assign(calm, { ownerId: playerId, captured: true, puppet: true, queue: [], hammerBasket: 0, lockedTiles: [] });
+      delete calm.focus;
+      delete calm.avoidGrowth;
+    }
+    const free: City = { ...calm };
+    delete free.puppet;
+    const withTown = (town: City): GameState => ({
+      ...state, cities: state.cities.map((one) => (one.id === city.id ? town : one)),
+    });
+    const without: GameState = ours
+      ? { ...state, cities: state.cities.filter((one) => one.id !== city.id) }
+      : state;
+    const base = readSeat(without, playerId);
+    const goldWeight = Math.max(Number.EPSILON, yieldWeight(ai, 'gold', age));
+    const turns = Math.max(0, turnsLeft(ai, state.turn) - (city.unrest === undefined ? 0 : pacificationTurnsLeft(state, city) ?? Infinity));
+    const price = (town: City): Appraisal => {
+      const world = withTown(town);
+      const has = readSeat(world, playerId);
+      const makes = foldCity(world, town);
+      const change = {
+        food: makes.food,
+        production: makes.production,
+        gold: has.rates.goldPerTurn - base.rates.goldPerTurn,
+        science: has.rates.sciencePerTurn - base.rates.sciencePerTurn,
+        culture: has.rates.culturePerTurn - base.rates.culturePerTurn,
+        faith: has.rates.faithPerTurn - base.rates.faithPerTurn,
+      };
+      const worthOf = (bag: Record<(typeof TOWN_VOICES)[number], number>): number =>
+        TOWN_VOICES.reduce((sum, voice) => sum + bag[voice] * yieldWeight(ai, voice, age), 0) / goldWeight;
+      const lost = (['authority', 'happiness'] as const).reduce(
+        (sum, meter) => sum + deficitLossAtTable(state, playerId, ai, age, meter, base[meter], has[meter])
+          - deficitLossAtTable(state, playerId, ai, age, meter, has[meter], base[meter]), 0) / goldWeight;
+      const terms: ValueTerm[] = [
+        { label: 'what the empire makes with it, over what it makes without it', value: worthOf(change) },
+        { label: 'what its authority and happiness cost', value: -lost },
+      ];
+      if (town.puppet !== true && calm.puppet === true) {
+        terms.push({ label: 'what our own choice of builds adds', value: ai.war.annexShare * worthOf(makes) });
+      }
+      return appraise([
+        ...terms,
+        { label: `× ${turns} turns left to earn it`, value: turns, op: 'mul' },
+        { label: '× this seat’s price for income to come', value: ai.war.dealIncomeShare, op: 'mul' },
+      ]);
+    };
+    const kept = price(calm);
+    const annexed = calm.puppet === true ? price(free) : kept;
+    const best = annexed.total > kept.total ? annexed : kept;
+    const settler = UNIT_TYPE_IDS.find((id) => unitDef(id).foundsCity === true);
+    const floor = ours && settler !== undefined
+      ? unitProductionCost(state, playerId, settler) * RULES.production.goldPerHammer
+      : 0;
+    if (best.total >= floor) return best;
+    return appraise([{ label: ours ? 'the Settler that would found another town' : 'nothing: it could be razed', value: floor }]);
+  });
+}
+
+/** What a seat's empire makes a turn, and where its two meters stand. */
+function readSeat(state: GameState, playerId: number) {
+  return {
+    rates: foldEmpireRates(state, playerId),
+    authority: authorityOf(state, playerId),
+    happiness: happinessOf(state, playerId),
+  };
 }
 
 /**

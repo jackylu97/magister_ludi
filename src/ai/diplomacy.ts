@@ -625,8 +625,9 @@ function explainSide(
   }
   for (const cityId of terms.cities ?? []) {
     const city = ctx.state.cities.find((row) => row.id === cityId);
-    if (city !== undefined) lines.push({ label: `${city.name} ${what}: population, buildings and age`,
-      value: tradeCityValue(city, ctx.state, ctx.ai) });
+    if (city !== undefined) {
+      lines.push(nest(`${city.name} ${what}`, tradeCityValue(ctx.state, ctx.playerId, city, ctx.ai)));
+    }
   }
   return appraise(lines);
 }
@@ -1222,7 +1223,7 @@ function pressesItsWar(
   const war = warBetween(state, player.id, enemy.id);
   if (war === undefined || state.turn - war.declaredTurn >= ai.war.pressTurns) return false;
   const target = campaignTarget(state, player, enemy);
-  return target !== null && paper < tradeCityValue(target.city, state, ai);
+  return target !== null && paper < tradeCityValue(state, player.id, target.city, ai).total;
 }
 
 /**
@@ -1562,7 +1563,7 @@ export function counterTerms(
         const probe: DealTerms = { ...counter.give, cities: towns };
         if (dealSideError(state, askerSeat, botSeat, probe, true) === null) {
           counter.give.cities = towns;
-          need -= tradeCityValue(town, state, ai);
+          need -= tradeCityValue(state, botSeat, town, ai).total;
         }
       }
     }
@@ -1882,7 +1883,7 @@ export function explainDeclaration(
     // reading is a ring walk — so today's ratio-only order prints unchanged.
     if (reach !== null && ai.war.targetValueWeight > 0) {
       const tile = getTileAt(state.map, reach.city.col, reach.city.row);
-      const worth = tile ? explainSite(state, player.id, tile).total : 0;
+      const worth = tile ? explainSite(state, player.id, tile, reach.city.id).total : 0;
       const lift = 1 + ai.war.targetValueWeight * (worth / Math.max(1, ai.weights.city));
       lines.push({
         label:

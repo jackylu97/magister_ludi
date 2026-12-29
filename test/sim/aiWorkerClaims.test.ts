@@ -29,14 +29,15 @@ import { describe, expect, it } from 'vitest';
 import { AI, withAiTuning } from '../../src/ai/aiConfig';
 import { botSitting, focusReading, nextBotDecision, valueContext, workerAdvice } from '../../src/ai/bot';
 import type { BotDecision } from '../../src/ai/decision';
-import { type ImprovementPlan, buildImprovementPlan, explainWorkerCraving, rankPlanFor } from '../../src/ai/plan';
+import { foldTerms } from '../../src/ai/decision';
+import { type ImprovementPlan, buildImprovementPlan, explainWorkerCraving, rankPlanFor, timedWalk, walklessScore } from '../../src/ai/plan';
 import { foundCityAt, refreshCityDerived, tileContextAt } from '../../src/sim/cities';
 import { applyCommand } from '../../src/sim/commands';
 import { foldCity } from '../../src/sim/yields/town';
 import { type GameMap, type Tile, createMap, getTileAt, tileIndex, tileNeighbors, tileHex, wrappedDistance } from '../../src/sim/map';
 import { HIDDEN, VISIBLE } from '../../src/sim/visibility';
 import { improvementErrorAt, improvementYieldDelta } from '../../src/sim/improvements';
-import { findPath } from '../../src/sim/pathfind';
+import { findPath, pathArrival } from '../../src/sim/pathfind';
 import type { ResourceId } from '../../src/sim/resourceData';
 import type { CitizenFocus } from '../../src/sim/rulesData';
 import { type City, type GameState, type Player, type Unit, bumpRevision, createUnit } from '../../src/sim/state';
@@ -176,6 +177,8 @@ describe("the worker's choice shares the city's rule (bot batch BP13b)", () => {
   it('walks to the hex a citizen works, not to a nearer one no citizen would work', () => {
     const state = bench('plains');
     const city = wheatTown(state);
+    // A growing town would have a use for the nearer hex: its next citizen's.
+    city.avoidGrowth = true;
     expect(city.workedTiles.some((cell) => cell.col === 5 && cell.row === 4), 'the town works the wheat').toBe(true);
     const worker = createUnit(state, 0, 'worker', 6, 5);
     bumpRevision(state);
@@ -186,8 +189,9 @@ describe("the worker's choice shares the city's rule (bot batch BP13b)", () => {
     expect(under?.improvement).toBe('farm');
     expect(under!.value).toBe(plan.byTile.get(tileIndex(state.map, 5, 4))!.value);
     const ranked = rankFor(state, worker);
-    expect(ranked.map(where)).toEqual(['5,4']);
-    expect(ranked[0]!.terms[0]!.label).toMatch(/a citizen of .* works \(5,4\)/);
+    const worked = ranked.find((row) => where(row) === '5,4')!;
+    expect(worked.terms[0]!.label).toMatch(/a citizen of .* works \(5,4\)/);
+    expect(ranked).toHaveLength(1);
     // And the arm walks there.
     const order = decisionFor(state, worker.id);
     expect(order?.command).toMatchObject({ type: 'moveUnit', target: { col: 5, row: 4 } });
@@ -195,7 +199,7 @@ describe("the worker's choice shares the city's rule (bot batch BP13b)", () => {
 
   it('offers the same nearby farm as the bot, reports the tile delta and reuses the answer until the board changes', () => {
     const state = bench('plains');
-    wheatTown(state);
+    wheatTown(state).avoidGrowth = true;
     const worker = createUnit(state, 0, 'worker', 6, 5);
     const tile = at(state.map, 5, 4);
     const before = JSON.stringify(state);
@@ -309,6 +313,55 @@ describe("the worker's choice shares the city's rule (bot batch BP13b)", () => {
     expect(ranked.findIndex((candidate) => where(candidate) === '6,5')).toBeLessThan(
       ranked.findIndex((candidate) => where(candidate) === '5,4'),
     );
+  });
+
+  it('counts a hex for the next citizen from the turn that citizen is born', () => {
+    // Desert all round but two wheat hexes, and one citizen: it works one of them, and
+    // the next citizen would work the other.
+    const state = bench('desert');
+    const city = townOn(
+      state,
+      { '5,4': { terrain: 'grassland', resource: 'wheat' }, '6,5': { terrain: 'grassland', resource: 'wheat' } },
+      1,
+    );
+    const taken = city.workedTiles.map((cell) => `${cell.col},${cell.row}`);
+    const free = ['5,4', '6,5'].find((key) => !taken.includes(key))!;
+    // The worked hex is already as good as a farm makes the other one.
+    const [col, row] = ['5,4', '6,5'].find((key) => taken.includes(key))!.split(',').map(Number) as [number, number];
+    at(state.map, col, row).improvement = 'farm' as never;
+    refreshCityDerived(state, city);
+    const worker = createUnit(state, 0, 'worker', 5, 5);
+    bumpRevision(state);
+    const find = () => rankFor(state, worker).find((one) => where(one) === free);
+    const growing = find()!;
+    expect(growing.terms.some((term) => /what it pays a citizen/.test(term.label))).toBe(true);
+    expect(growing.entry.value).toBeGreaterThan(growing.score * (1 + growing.distance * 0.12));
+    // A town that is told not to grow has no next citizen.
+    city.avoidGrowth = true;
+    bumpRevision(state);
+    expect(find()).toBeUndefined();
+  });
+
+  it('charges the real walk: a worker that can build this turn pays nothing, and one that waits pays each turn', () => {
+    const state = bench('plains');
+    wheatTown(state);
+    const worker = createUnit(state, 0, 'worker', 5, 5);
+    bumpRevision(state);
+    const { plan, ctx } = planOf(state);
+    const row = rankPlanFor(plan, state, worker, ctx).find((one) => where(one) === '5,4')!;
+    const now = timedWalk(row, worker, 0, ctx);
+    const later = timedWalk(row, worker, 3, ctx);
+    expect(now.score).toBeCloseTo(walklessScore(row), 9);
+    expect(foldTerms(later.terms)).toBe(later.score);
+    expect(later.score).toBeLessThan(timedWalk(row, worker, 1, ctx).score);
+    // One step on open ground leaves movement to build with. The same step with the
+    // last of the movement does not.
+    const tile = at(state.map, 5, 4);
+    const path = findPath(state, worker, tile)!;
+    expect(pathArrival(state, worker, path)).toMatchObject({ turns: 1 });
+    expect(pathArrival(state, worker, path).left).toBeGreaterThan(0);
+    worker.movesLeft = 1;
+    expect(pathArrival(state, worker, path)).toEqual({ turns: 1, left: 0 });
   });
 
   it('reads the sheet the town carries', () => {

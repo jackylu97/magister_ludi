@@ -634,8 +634,18 @@ export function recommendedSiteRow(
   // clauses are each a threshold and a board could in principle clear the
   // floor on plain ground alone. The fallback is the honest short sentence
   // rather than a colon with nothing after it.
-  if (clauses.length === 0) return 'A good site: open ground with room to grow.';
-  return `A good site: ${listWords(clauses)}.`;
+  const reading = clauses.length === 0 ? 'open ground with room to grow' : listWords(clauses);
+  return `A good site: ${reading}.${takenLandSentence(state, playerId, tile)}`;
+}
+
+/** Says that some of the best land near a site is not free, or nothing when all of it is. */
+function takenLandSentence(state: GameState, playerId: number, tile: Tile): string {
+  const site = readSites(state, playerId).find((row) => row.col === tile.col && row.row === tile.row)?.reading;
+  if (site === undefined) return '';
+  const holders: string[] = [];
+  if (site.oursOfBest > 0) holders.push('your other cities');
+  if (site.foreignOfBest > 0) holders.push('another empire');
+  return holders.length === 0 ? '' : ` Some of the best land near it goes to ${listWords(holders)}, so a city here could not work it.`;
 }
 
 /**

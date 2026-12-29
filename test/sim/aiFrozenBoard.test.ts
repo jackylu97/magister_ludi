@@ -264,13 +264,14 @@ describe('a great person another seat called first', () => {
     const other = hand.find((id) => id !== wanted)!;
     expect(game.state.recruited).toContain(wanted);
     expect(game.state.recruited).toContain(other);
-    expect(game.state.units.some((unit) => unit.ownerId === 0 && unit.person === wanted)).toBe(true);
-    // Seat 1 may spend its person on the turn it calls it: since the city
+    // A seat may spend its person on the turn it calls it: since the city
     // projects of 2026-12-20 an act also holds a project, and the bot may act
     // at once. A spent person leaves its legacy with its seat.
-    const piece = game.state.units.some((unit) => unit.ownerId === 1 && unit.person === other);
-    const spent = playerById(game.state, 1)!.legacies.some((legacy) => legacy.id === other);
-    expect(piece || spent).toBe(true);
+    const has = (seat: number, person: string): boolean =>
+      game.state.units.some((unit) => unit.ownerId === seat && unit.person === person) ||
+      playerById(game.state, seat)!.legacies.some((legacy) => legacy.id === person);
+    expect(has(0, wanted)).toBe(true);
+    expect(has(1, other)).toBe(true);
   });
 });
 

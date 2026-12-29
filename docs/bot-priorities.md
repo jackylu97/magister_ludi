@@ -1449,8 +1449,30 @@ The first part of step 5 of `docs/plans/bot-decision-forecasts.md`.
   first Settler of a seat still ranks ground by the settle table, because each turn
   it walks holds back the whole empire.
 - A town with no fresh water grows slower in the forecast, as in the game.
-- Still to do in step 5: a Worker's walk before an improvement stands, and the ground
-  of a captured town.
+- **Only land that the new town would get counts** (`heldBy`, `src/sim/sites.ts`). A hex
+  inside a border counts for nothing, because founding does not take it. A free hex
+  past the first ring counts for nothing when an older town of ours is as near, because
+  its borders get there first. The next free hex takes the place. The player's Settler
+  lens reads the same figures, and its hover text says when other land is taken. This
+  replaced the flat charge for a site near one of our towns
+  (`sites.comfortableSpacing`, `sites.crowding`).
+- **A site is not credited with a hex moved from an older town.** No bot plans such a
+  move. The borders are an estimate by distance, not a simulation of each claim.
+- **A Worker's best few jobs are scored by the real walk** (`timedWalk`, `plan.ts`): the
+  route's own turns, with the movement left on arrival, and one more turn when none is
+  left. The full list still uses the straight-line estimate. Forest clearing and the
+  advice on the player's board use the same reading.
+- **A hex that the town's next citizen would work counts from that citizen's birth**
+  (`nextCitizenTurns`). It counted for nothing before.
+- **A town that changes in the middle of a build asks about its focus again**
+  (`focusRoll.ts`): when it grows, gains or loses a hex, or finishes a building. The
+  new focus must win by `driver.focusMargin`.
+- **A town in a treaty is priced for the seat that reads it** (`tradeCityValue`,
+  `tradeValue.ts`): what that seat's empire makes with the town and without it, its
+  meters, the turns left in the game, and the better of a puppet and an annexed town.
+  It replaced 400 gold, 100 for each citizen and the cost of every building. The price
+  leaves out the town's growth and the danger it stands in. The share for annexing
+  (`war.annexShare`) is still a setting.
 
 ## Plan length, gifts and planned builds (2026-12-28)
 

@@ -46,7 +46,7 @@
  * rules take a city" and "has this seat charted it" are one clause each.
  */
 
-import { citiesOf, playerById, type GameState } from './state';
+import { citiesOf, cityById, playerById, type GameState } from './state';
 import {
   getTileAt,
   mapRange,
@@ -96,6 +96,11 @@ interface SiteRingHex {
   yields: TileYield;
   /** `siteWorth(yields)` — the one weighing, taken once. */
   worth: number;
+  /**
+   * Who has the hex, when a new town here would not get to work it. Absent on a free
+   * hex and on the centre. See `heldBy`.
+   */
+  held?: 'ours' | 'foreign' | 'older';
 }
 
 /** A seam in the ring, and the hex it was first seen on. */
@@ -154,6 +159,10 @@ export interface SiteReading {
   food: number;
   /** Their production, likewise. */
   production: number;
+  /** Of the hexes the town would work if all of them were free, how many our own towns have. */
+  oursOfBest: number;
+  /** The same for hexes another empire has. */
+  foreignOfBest: number;
 }
 
 /** A ranked candidate: the hex, and why. */
@@ -234,8 +243,63 @@ function stepsToOwnTown(state: GameState, playerId: number, tile: Tile): number 
  * on one ledger, which is what lets the fold be an addition and the marker's
  * ranking be explicable a line at a time.
  */
-export function explainSite(state: GameState, playerId: number, tile: Tile): SiteReading {
-  return appraiseSite(state, playerId, tile, campDistances(state, playerId));
+export function explainSite(
+  state: GameState,
+  playerId: number,
+  tile: Tile,
+  /** A town whose hexes count as free: what its ground is worth to whoever takes it. */
+  taking?: number,
+): SiteReading {
+  return appraiseSite(state, playerId, tile, campDistances(state, playerId), undefined, undefined, taking);
+}
+
+/** Steps from each hex near this empire's towns to the nearest of them, by tile index. */
+function townDistances(state: GameState, playerId: number): Readonly<Record<number, number>> {
+  return slateMemo(state, 'revision', 'siteTownDistances', String(playerId), () => {
+    const distances: Record<number, number> = {};
+    for (const city of citiesOf(state, playerId)) {
+      const tile = getTileAt(state.map, city.col, city.row);
+      if (tile === undefined) continue;
+      const centre = tileHex(tile);
+      for (const near of mapRange(state.map, centre, Math.max(0, RULES.sites.ringRadius))) {
+        const at = tileIndex(state.map, near.col, near.row);
+        const steps = wrappedDistance(state.map, centre, tileHex(near));
+        if (steps < (distances[at] ?? Infinity)) distances[at] = steps;
+      }
+    }
+    return distances;
+  });
+}
+
+/**
+ * **Who already has this hex, or will have it first**, or `undefined` when a new town
+ * would get it (step 5 of `docs/plans/bot-decision-forecasts.md`).
+ *
+ *   · A hex inside a border belongs to that town. Founding takes no owned hex, and
+ *     citizens are never placed on another town's hexes.
+ *   · A free hex past the first ring goes to an older town of ours that is as near
+ *     or nearer, because its borders reach there first. Founding claims the first
+ *     ring at once, so those hexes are the new town's.
+ */
+function heldBy(
+  state: GameState,
+  playerId: number,
+  at: number,
+  steps: number,
+  towns: Readonly<Record<number, number>>,
+  taking: number | undefined,
+): SiteRingHex['held'] {
+  if (steps === 0) return undefined;
+  const cityId = state.tileOwner[at];
+  if (cityId !== null && cityId !== undefined) {
+    if (cityId === taking) return undefined;
+    const tile = state.map.tiles[at]!;
+    const owner = cityById(state, cityId)?.ownerId;
+    if (owner === playerId) return 'ours';
+    // A border on ground this empire has not seen is not something it can know.
+    if (owner !== undefined && isExploredBy(state, playerId, tile.col, tile.row)) return 'foreign';
+  }
+  return steps > 1 && (towns[at] ?? Infinity) <= steps ? 'older' : undefined;
 }
 
 /** A camp stays on the chart after it leaves sight. Build its risk field once per seat and revision. */
@@ -264,11 +328,13 @@ function appraiseSite(
   camps: Readonly<Record<number, number>>,
   chartedYields?: Map<Tile, TileYield>,
   ground = groundContext(state, playerId),
+  taking?: number,
 ): SiteReading {
   const knobs = RULES.sites;
   const player = playerById(state, playerId);
   const techs = player?.techsResearched ?? [];
   const here = tileHex(tile);
+  const towns = townDistances(state, playerId);
 
   const ring: SiteRingHex[] = [];
   const seams: SiteSeam[] = [];
@@ -294,6 +360,11 @@ function appraiseSite(
     };
     ring.push(row);
     if (steps === 0) centre = row;
+    const held = heldBy(state, playerId, row.at, steps, towns, taking);
+    if (held !== undefined) {
+      row.held = held;
+      continue;
+    }
     if (near.hills) hills += 1;
     // The seam itself, once per kind: a site with two silk hexes is still a
     // site that opens silk, which is exactly what the signature pays for. The
@@ -311,7 +382,14 @@ function appraiseSite(
   // to be born for every hex, and a ring of nineteen counted whole would rank a
   // site by ground its first ten citizens will never touch.
   const worked = [...ring].sort((a, b) => b.worth - a.worth || a.at - b.at);
-  const counted = worked.slice(0, Math.max(1, knobs.workedHexes));
+  const hands = Math.max(1, knobs.workedHexes);
+  const counted = worked.filter((row) => row.held === undefined).slice(0, hands);
+  let oursOfBest = 0;
+  let foreignOfBest = 0;
+  for (const row of worked.slice(0, hands)) {
+    if (row.held === 'foreign') foreignOfBest += 1;
+    else if (row.held !== undefined) oursOfBest += 1;
+  }
   let food = 0;
   let production = 0;
   let groundWorth = 0;
@@ -358,16 +436,6 @@ function appraiseSite(
     });
   }
   const nearestTown = stepsToOwnTown(state, playerId, tile);
-  // **Crowding is a subtraction, never a bonus for distance.** A site far from
-  // every town of ours is not thereby good — it is merely far — but a site that
-  // would take half of a standing town's fields is worth less than its own
-  // ground says, and the ledger has to say so in a line the hover card can read.
-  if (nearestTown !== null && nearestTown < knobs.comfortableSpacing) {
-    lines.push({
-      label: `close to one of our towns (${nearestTown} hexes)`,
-      value: -(knobs.comfortableSpacing - nearestTown) * knobs.crowding,
-    });
-  }
 
   return {
     col: tile.col,
@@ -386,6 +454,8 @@ function appraiseSite(
     nearestTown,
     food,
     production,
+    oursOfBest,
+    foreignOfBest,
   };
 }
 

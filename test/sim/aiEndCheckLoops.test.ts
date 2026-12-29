@@ -25,7 +25,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { botSitting, escortJobs, focusReading, nextBotCommand, nextBotDecision, valueContext } from '../../src/ai/bot';
+import { botSitting, escortJobs, focusReading, nextBotCommand, nextBotDecision, townGroundMark, valueContext } from '../../src/ai/bot';
 import { foundingSites, freeSiteForTown, siteClaims } from '../../src/ai/settlerSites';
 import aiJson from '../../data/ai.json';
 import type { BotCandidate, ValueTerm } from '../../src/ai/decision';
@@ -201,9 +201,9 @@ describe('fault 4: one focus a build (bot batch BP10)', () => {
   }
 
   /** The town's build as the roll reads it. */
-  function buildOf(city: City): BuildMark {
+  function buildOf(state: GameState, city: City): BuildMark {
     const head = city.queue[0];
-    return { head: head === undefined ? '-' : queueItemKey(head), basket: city.hammerBasket };
+    return { head: head === undefined ? '-' : queueItemKey(head), basket: city.hammerBasket, ground: townGroundMark(state, city) };
   }
 
   it('undoes a focus the bot did not give, as before', () => {
@@ -216,7 +216,7 @@ describe('fault 4: one focus a build (bot batch BP10)', () => {
     expect(best).not.toBe('production');
     expect(focusOrders(game)).toContain(city.id);
     // And the order is written down against the town's build.
-    expect(focusChoiceFor(game.state, city.id)).toMatchObject({ focus: best, head: buildOf(city).head });
+    expect(focusChoiceFor(game.state, city.id)).toMatchObject({ focus: best, head: buildOf(game.state, city).head });
   });
 
   it('with two sheets, sends the town back to the balanced ordering', () => {
@@ -224,44 +224,55 @@ describe('fault 4: one focus a build (bot batch BP10)', () => {
     withAiTuning({ growth: { allFocusSheets: 0 } } as never, () => {
       const { game, city } = leaning();
       expect(focusOrders(game)).toContain(city.id);
-      expect(focusChoiceFor(game.state, city.id)).toMatchObject({ focus: 'default', head: buildOf(city).head });
+      expect(focusChoiceFor(game.state, city.id)).toMatchObject({ focus: 'default', head: buildOf(game.state, city).head });
     });
   });
 
   it('leaves a town on the focus the bot chose for the build it is on', () => {
     const { game, city } = leaning();
-    noteFocusChoice(game.state, city.id, 'production', buildOf(city));
+    noteFocusChoice(game.state, city.id, 'production', buildOf(game.state, city));
     expect(focusOrders(game)).not.toContain(city.id);
   });
 
   it('keeps the choice for turns, while the build goes on', () => {
     const { game, city } = leaning();
     // Chosen ten turns ago with fewer hammers in the basket: the same build.
-    const now = buildOf(city);
-    adoptFocusRoll(game.state, [{ cityId: city.id, turn: game.state.turn - 10, focus: 'production', head: now.head, basket: Math.max(0, now.basket - 5) }]);
+    const now = buildOf(game.state, city);
+    adoptFocusRoll(game.state, [{ cityId: city.id, turn: game.state.turn - 10, focus: 'production', ...now, basket: Math.max(0, now.basket - 5) }]);
     expect(focusOrders(game)).not.toContain(city.id);
     // The basket it saw is written down for the next look.
     expect(focusChoiceFor(game.state, city.id)?.basket).toBe(now.basket);
   });
 
+  it('asks again in the middle of a build when the town has new ground, and moves only by the margin', () => {
+    const { game, city } = leaning();
+    const old = { ...buildOf(game.state, city), ground: 'before it grew' };
+    noteFocusChoice(game.state, city.id, 'production', old);
+    withAiTuning({ driver: { focusMargin: 1e6 } } as never, () => expect(focusOrders(game)).not.toContain(city.id));
+    // The question was asked, so the roll holds the ground the town has now.
+    expect(focusChoiceFor(game.state, city.id)).toMatchObject(buildOf(game.state, city));
+    noteFocusChoice(game.state, city.id, 'production', old);
+    withAiTuning({ driver: { focusMargin: 0 } } as never, () => expect(focusOrders(game)).toContain(city.id));
+  });
+
   it('chooses again once the build is finished: the same head with a basket that fell', () => {
     const { game, city } = leaning();
-    const now = buildOf(city);
-    adoptFocusRoll(game.state, [{ cityId: city.id, turn: game.state.turn - 1, focus: 'production', head: now.head, basket: now.basket + 50 }]);
+    const now = buildOf(game.state, city);
+    adoptFocusRoll(game.state, [{ cityId: city.id, turn: game.state.turn - 1, focus: 'production', ...now, basket: now.basket + 50 }]);
     expect(focusOrders(game)).toContain(city.id);
     expect(focusChoiceFor(game.state, city.id)?.turn).toBe(game.state.turn);
   });
 
   it('chooses again when the build leaves the head of the queue', () => {
     const { game, city } = leaning();
-    noteFocusChoice(game.state, city.id, 'production', { head: 'unit:not-this-one', basket: 0 });
+    noteFocusChoice(game.state, city.id, 'production', { head: 'unit:not-this-one', basket: 0, ground: '' });
     expect(focusOrders(game)).toContain(city.id);
   });
 
   it('holds only the focus it chose: a town another hand moved is free', () => {
     const { game, city } = leaning();
     // The roll says default; the town stands on production, which the bot did not choose.
-    noteFocusChoice(game.state, city.id, 'default', buildOf(city));
+    noteFocusChoice(game.state, city.id, 'default', buildOf(game.state, city));
     expect(focusOrders(game)).toContain(city.id);
   });
 
@@ -273,7 +284,7 @@ describe('fault 4: one focus a build (bot batch BP10)', () => {
     // Whatever the arm chose, the town stands on it, and the roll names this build.
     const row = focusChoiceFor(game.state, city.id);
     expect(row).not.toBeNull();
-    expect(row!.head).toBe(buildOf(city).head);
+    expect(row!.head).toBe(buildOf(game.state, city).head);
     expect(row!.focus).toBe(city.focus ?? 'default');
   });
 
@@ -287,11 +298,11 @@ describe('fault 4: one focus a build (bot batch BP10)', () => {
   it('is carried to the bot worker with the other harness memories', () => {
     const { game, city } = leaning();
     const others = readHarnessMemory(game.state).focus.filter(row => row.cityId !== city.id);
-    noteFocusChoice(game.state, city.id, 'production', { head: 'unit:warrior', basket: 3 });
+    noteFocusChoice(game.state, city.id, 'production', { head: 'unit:warrior', basket: 3, ground: '1/2/3' });
     const copied = readHarnessMemory(game.state).focus;
     expect(copied.filter(row => row.cityId !== city.id)).toEqual(others);
     expect(copied.filter(row => row.cityId === city.id)).toEqual([
-      { cityId: city.id, turn: game.state.turn, focus: 'production', head: 'unit:warrior', basket: 3 },
+      { cityId: city.id, turn: game.state.turn, focus: 'production', head: 'unit:warrior', basket: 3, ground: '1/2/3' },
     ]);
   });
 });

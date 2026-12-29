@@ -223,7 +223,11 @@ import {
   buildImprovementPlan,
   explainWorkerCraving,
   rankChops,
+  type ChopRow,
+  type PlanRow,
   rankPlanFor,
+  timedWalk,
+  walklessScore,
   rankWorkSites,
   reachableGroundOn,
 } from './plan';
@@ -397,6 +401,7 @@ import {
   findPath,
   findPathToFirst,
   moveProfile,
+  pathArrival,
   pathTurnMarks,
   pathTurns,
   reachableTiles,
@@ -1421,12 +1426,16 @@ const CONTEXT_PLANS = new WeakMap<
   readonly FoundingSite[],
   { revision: number; inputs: number[]; spare: number[]; plan: EscortPlan | null; routes: RouteMemo; keep: EscortKeep }
 >();
-function contextEscortPlan(state: GameState, player: Player, ctx: ValueContext): EscortPlan {
+function heldPlan(player: Player, ctx: ValueContext) {
   let held = CONTEXT_PLANS.get(ctx.sites);
   if (held === undefined) {
     held = { revision: -1, inputs: [], spare: [], plan: null, routes: routeMemo(player.id), keep: escortKeep() };
     CONTEXT_PLANS.set(ctx.sites, held);
   }
+  return held;
+}
+function contextEscortPlan(state: GameState, player: Player, ctx: ValueContext): EscortPlan {
+  const held = heldPlan(player, ctx);
   if (held.plan !== null && held.revision === state.revision) return held.plan;
   held.revision = state.revision;
   // Written into the spare buffer and compared, so an ask allocates nothing.
@@ -2984,10 +2993,16 @@ function focusCommand(
     // still on the focus this bot chose, on the build it chose it for, is left
     // alone. A town whose focus another hand changed is chosen for again. See
     // `focusRoll.ts`, which also says how a project is treated.
-    const build = buildMarkOf(city);
+    const build = buildMarkOf(state, city);
     const chosen = focusChoiceFor(state, city.id);
-    if (chosen !== null && chosen.focus === cityFocus(city) && stillOnBuild(chosen, build)) continue;
+    const same = chosen !== null && chosen.focus === cityFocus(city) && stillOnBuild(chosen, build);
+    if (same && chosen.ground === build.ground) continue;
     const table = focusTableFor(state, city, ctx);
+    // The same build on new ground: a change must win by the margin.
+    if (same && !(focusLead(city, table) > Math.max(0, driver.focusMargin))) {
+      noteFocusChoice(state, city.id, chosen.focus, build);
+      continue;
+    }
     // The choice is written down even when it is to keep the focus the town
     // has: that is the focus for this build too.
     noteFocusChoice(state, city.id, table.best, build);
@@ -3162,9 +3177,27 @@ function focusTableFor(state: GameState, city: City, ctx: ValueContext): FocusTa
 }
 
 /** The town's build as the focus roll reads it: the head of its queue and the hammers toward it. */
-function buildMarkOf(city: City): BuildMark {
+function buildMarkOf(state: GameState, city: City): BuildMark {
   const head = city.queue[0];
-  return { head: head === undefined ? '-' : queueItemKey(head), basket: city.hammerBasket };
+  return {
+    head: head === undefined ? '-' : queueItemKey(head),
+    basket: city.hammerBasket,
+    ground: townGroundMark(state, city),
+  };
+}
+
+/** The town's citizens, hexes and buildings, as one word that changes when they do. */
+export function townGroundMark(state: GameState, city: City): string {
+  return `${city.population}/${assignableTiles(state, city).length}/${city.buildings.length}`;
+}
+
+/** How far the table's best sheet beats the one the town is on, or infinity when a gate refuses that one. */
+function focusLead(city: City, table: FocusTable): number {
+  const now = cityFocus(city);
+  if (table.best === now) return 0;
+  if (!table.four) return now === 'production' && table.gated ? Infinity : Math.abs(table.edge);
+  if (table.sheets[now]?.gated === true) return Infinity;
+  return (table.sheets[table.best]?.score ?? 0) - (table.sheets[now]?.score ?? 0);
 }
 
 /**
@@ -10250,6 +10283,8 @@ export function explainSiteValue(
       centreWorth = hex.worth;
       continue;
     }
+    // A hex another town has, or will reach first, is not this town's to work.
+    if (hex.held !== undefined) continue;
     // The improvements a reachable node would open on this hex, weighted in
     // the site's own currency. Which of them is worth the most depends on when
     // the citizen who works the hex arrives, so the choice is made below and
@@ -10417,7 +10452,7 @@ function readSiteOutput(state: GameState, ctx: ValueContext, tile: Tile): Apprai
       value: centre === null ? 0 : valueOfYields(bagOfTileYield(centre.yields), ctx),
     },
   ];
-  const ranked = site.ring.filter((hex) => hex.steps > 0).sort((a, b) => b.worth - a.worth || a.at - b.at);
+  const ranked = site.ring.filter((hex) => hex.steps > 0 && hex.held === undefined).sort((a, b) => b.worth - a.worth || a.at - b.at);
   // A town with no fresh water banks less of its surplus (`explainGrowthPercent`).
   const banked = site.freshWater ? 1 : Math.max(0, 1 + RULES.cities.drySettlePercent / 100);
   let turn = 0;
@@ -10561,15 +10596,29 @@ export interface WorkerAdvice {
   score: number;
 }
 
-/** A worker and the board use the same checks before spending a route search on a target. */
-function workerTargetError(
-  state: GameState, player: Player, unit: Unit, entry: PlanEntry, ai: AiConfig,
+/** The turns until this worker can do work on a hex, by its real route, or `null` when it has none. */
+function turnsToWork(
+  state: GameState, player: Player, unit: Unit, tile: Tile, ctx: ValueContext, chartedRoute = false,
+): number | null {
+  const path = memoPath(heldPlan(player, ctx).routes, state, unit, tile);
+  if (!path || (chartedRoute && path.some(step => !isExploredBy(state, player.id, step.col, step.row)))) return null;
+  // `pathTurns` counts an arrival this turn as one.
+  const { turns, left } = pathArrival(state, unit, path);
+  return turns - 1 + (left > 0 ? 0 : 1);
+}
+
+/**
+ * A worker and the board use the same checks before spending a route search on a target.
+ * The answer is a refusal, or the turns until the worker can do the work.
+ */
+function workerTarget(
+  state: GameState, player: Player, unit: Unit, entry: PlanEntry, ctx: ValueContext,
   budget: { used: number }, sitting?: BotSitting, chartedRoute = false,
-): string | null {
+): string | number {
+  const ai = ctx.ai;
   const id = entry.improvement;
   if (unit.col === entry.col && unit.row === entry.row) {
-    if (entry.repair) return repairImprovementError(state, unit.id);
-    return improvementError(state, unit.id, id);
+    return (entry.repair ? repairImprovementError(state, unit.id) : improvementError(state, unit.id, id)) ?? 0;
   }
   if (!entry.repair && chargesLeft(unit) < workChargeCost(state, unit, id)) return 'too few worker charges';
   const tile = getTileAt(state.map, entry.col, entry.row);
@@ -10578,9 +10627,7 @@ function workerTargetError(
   if (danger !== null) return `${dangerWords(state, danger)} could reach it, and no guard holds it`;
   if (budget.used >= ai.search.pathProbes) return `beyond the ${ai.search.pathProbes} routes this bot will pay to ask about`;
   budget.used++;
-  const path = findPath(state, unit, tile);
-  if (!path || (chartedRoute && path.some(step => !isExploredBy(state, player.id, step.col, step.row)))) return 'no route to it';
-  return null;
+  return turnsToWork(state, player, unit, tile, ctx, chartedRoute) ?? 'no route to it';
 }
 
 /** All worker selections on an unchanged board have the same prices, guards and threat readings. */
@@ -10619,17 +10666,20 @@ export function workerAdvice(
     const plan = nearbyImprovementPlan(state, player, worker, ctx, walk);
     const rows: WorkerAdvice[] = [];
     const budget = { used: 0 };
+    // Each target is scored by its real walk, as the bot's own choice is, so the walk is
+    // read for every row that could still beat the last one kept.
     for (const row of rankPlanFor(plan, state, worker, ctx)) {
-      if (rows.length > 0 && row.score < rows[0]!.score * near) break;
+      if (rows.length >= count && walklessScore(row) <= rows[count - 1]!.score) continue;
       const { col, row: y, improvement, repair } = row.entry;
       if (immediate && row.distance !== 0) continue;
-      if (workerTargetError(state, player, worker, row.entry, ctx.ai, budget, sitting, true) !== null) continue;
+      const wait = workerTarget(state, player, worker, row.entry, ctx, budget, sitting, true);
+      if (typeof wait === 'string') continue;
       const tile = getTileAt(state.map, col, y)!;
       rows.push({ col, row: y, improvement, action: repair ? 'repair' : 'build',
-        delta: explainImprovementPreview(state, player.id, tile, improvement, undefined, repair).delta, distance: row.distance, score: row.score });
-      if (rows.length >= count) break;
+        delta: explainImprovementPreview(state, player.id, tile, improvement, undefined, repair).delta, distance: row.distance, score: timedWalk(row, worker, wait, ctx).score });
+      rows.sort((a, b) => b.score - a.score || a.distance - b.distance);
     }
-    return rows;
+    return rows.filter((row) => row.score >= rows[0]!.score * near).slice(0, count);
   })));
 }
 
@@ -10683,56 +10733,61 @@ function workerChoice(
   let takenScore = 0;
   const budget = { used: 0 };
 
+  // **The finalists are scored by their real walk** (step 5 of
+  // `docs/plans/bot-decision-forecasts.md`). The list is in the order of the
+  // straight-line estimate. A row that would not beat the best so far with no walk at
+  // all needs no route.
+  let best: { row: PlanRow; score: number; wait: number; at: number } | null = null;
   for (const row of shortlist) {
     const label = row.entry.label;
-    if (taken !== null) {
+    if (best !== null && walklessScore(row) <= best.score) {
       tried.push({ label, score: row.score, chosen: false, terms: row.terms });
       continue;
     }
-    const refusal = workerTargetError(state, player, unit, row.entry, ai, budget, sitting);
-    if (refusal !== null) {
-      tried.push(refused(label, refusal));
+    const wait = workerTarget(state, player, unit, row.entry, ctx, budget, sitting);
+    if (typeof wait === 'string') {
+      tried.push(refused(label, wait));
       continue;
     }
-    takenScore = row.score;
+    const { terms, score } = timedWalk(row, unit, wait, ctx);
+    if (best === null || score > best.score) best = { row, score, wait, at: tried.length };
+    tried.push({ label, score, chosen: false, terms });
+  }
+  if (best !== null) {
+    const { row, score, wait } = best;
+    const label = row.entry.label;
+    tried[best.at]!.chosen = true;
+    takenScore = score;
     const standing = row.entry.col === unit.col && row.entry.row === unit.row;
     if (standing) {
       const improvement = row.entry.improvement;
-      if (row.entry.repair) {
-        tried.push({ label, score: row.score, chosen: true, terms: row.terms });
-        taken = {
-          command: { type: 'repairImprovement', playerId: player.id, unitId: unit.id },
-          summary: label,
-        };
-        continue;
-      }
-      tried.push({ label, score: row.score, chosen: true, terms: row.terms });
+      taken = row.entry.repair
+        ? { command: { type: 'repairImprovement', playerId: player.id, unitId: unit.id }, summary: label }
+        : {
+            command: { type: 'buildImprovement', playerId: player.id, unitId: unit.id, improvement },
+            summary:
+              `Lays ${improvementDef(improvement).name} where it stands: the best-scoring hex in reach at ` +
+              `${round1(score)} a turn, and it is under its feet.`,
+          };
+    } else {
       taken = {
-        command: { type: 'buildImprovement', playerId: player.id, unitId: unit.id, improvement },
+        command: {
+          type: 'moveUnit',
+          playerId: player.id,
+          unitId: unit.id,
+          target: { col: row.entry.col, row: row.entry.row },
+        },
         summary:
-          `Lays ${improvementDef(improvement).name} where it stands — the best-scoring hex in reach at ` +
-          `${round1(row.score)} a turn, and it is under its feet.`,
+          `Walks ${row.distance} hexes to (${row.entry.col},${row.entry.row}) for ${row.entry.label}: ` +
+          `${round1(score)} a turn after a wait of ${wait} turns, the best of ${ranked.length} hexes the plan holds.`,
+        focus: { col: row.entry.col, row: row.entry.row },
       };
-      continue;
     }
-    tried.push({ label, score: row.score, chosen: true, terms: row.terms });
-    taken = {
-      command: {
-        type: 'moveUnit',
-        playerId: player.id,
-        unitId: unit.id,
-        target: { col: row.entry.col, row: row.entry.row },
-      },
-      summary:
-        `Walks ${row.distance} hexes to (${row.entry.col},${row.entry.row}) for ${row.entry.label} — ` +
-        `${round1(row.score)} a turn after the walk, the best of ${ranked.length} hexes the plan holds.`,
-      focus: { col: row.entry.col, row: row.entry.row },
-    };
   }
 
   // **A forest or jungle worth clearing** (2026-12-28), when the timber and the
   // ground under it are worth more than the best row above.
-  const chop = chopOrder(state, player, unit, ctx, plan, ranked, takenScore, budget, sitting);
+  const chop = chopOrder(state, player, unit, ctx, plan, ranked, takenScore, sitting);
   if (chop !== null) {
     for (const row of tried) row.chosen = false;
     tried.push(chop.candidate);
@@ -10789,7 +10844,7 @@ function workerChoice(
  *
  * The rows are `rankChops`' (`plan.ts`). The walk is held to the same two rules
  * as a walk to an improvement: no hex a hostile could reach, and no more routes
- * asked than `search.pathProbes`.
+ * asked than `search.pathProbes`. The score is by the real walk (`timedWalk`).
  */
 function chopOrder(
   state: GameState,
@@ -10799,35 +10854,44 @@ function chopOrder(
   plan: ImprovementPlan,
   ranked: ReturnType<typeof rankPlanFor>,
   bar: number,
-  budget: { used: number },
   sitting?: BotSitting,
 ): { command: Command; summary: string; focus?: { col: number; row: number }; candidate: BotCandidate } | null {
   const elsewhere = (col: number, row: number): number =>
     Math.max(0, ranked.find((one) => one.entry.col !== col || one.entry.row !== row)?.score ?? 0);
+  let best: { row: ChopRow; score: number; terms: ValueTerm[] } | null = null;
+  let probes = 0;
   for (const row of rankChops(plan, state, player, unit, ctx, elsewhere)) {
-    if (row.score <= bar) return null;
-    const candidate: BotCandidate = { label: row.label, score: row.score, chosen: true, terms: row.terms };
+    if (walklessScore(row) <= (best?.score ?? bar)) continue;
+    let wait: number | null = 0;
     if (row.distance === 0) {
       if (chopError(state, unit.id) !== null) continue;
-      return {
-        command: { type: 'chopFeature', playerId: player.id, unitId: unit.id },
-        summary: `${row.label}: the timber and the ground under it are worth ${round1(row.score)} a turn.`,
-        candidate,
-      };
+    } else {
+      const tile = getTileAt(state.map, row.col, row.row);
+      if (!tile || threatenedTarget(state, player, ctx.ai, tile, sitting) !== null) continue;
+      if (probes >= ctx.ai.search.pathProbes) continue;
+      probes++;
+      wait = turnsToWork(state, player, unit, tile, ctx);
+      if (wait === null) continue;
     }
-    const tile = getTileAt(state.map, row.col, row.row);
-    if (!tile || threatenedTarget(state, player, ctx.ai, tile, sitting) !== null) continue;
-    if (budget.used >= ctx.ai.search.pathProbes) return null;
-    budget.used++;
-    if (findPath(state, unit, tile) === null) continue;
+    const timed = timedWalk(row, unit, wait, ctx);
+    if (timed.score > (best?.score ?? bar)) best = { row, ...timed };
+  }
+  if (best === null) return null;
+  const { row, score, terms } = best;
+  const candidate: BotCandidate = { label: row.label, score, chosen: true, terms };
+  if (row.distance === 0) {
     return {
-      command: { type: 'moveUnit', playerId: player.id, unitId: unit.id, target: { col: row.col, row: row.row } },
-      summary: `Walks ${row.distance} hexes to (${row.col},${row.row}). ${row.label}, worth ${round1(row.score)} a turn after the walk.`,
-      focus: { col: row.col, row: row.row },
+      command: { type: 'chopFeature', playerId: player.id, unitId: unit.id },
+      summary: `${row.label}: the timber and the ground under it are worth ${round1(score)} a turn.`,
       candidate,
     };
   }
-  return null;
+  return {
+    command: { type: 'moveUnit', playerId: player.id, unitId: unit.id, target: { col: row.col, row: row.row } },
+    summary: `Walks ${row.distance} hexes to (${row.col},${row.row}). ${row.label}, worth ${round1(score)} a turn after the walk.`,
+    focus: { col: row.col, row: row.row },
+    candidate,
+  };
 }
 
 /**

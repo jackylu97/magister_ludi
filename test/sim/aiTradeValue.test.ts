@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { aiConfigFor } from '../../src/ai/aiConfig';
 import { valueContext } from '../../src/ai/bot';
+import { foldTerms } from '../../src/ai/decision';
 import { answerProposal, counterTerms, diplomacyDecision } from '../../src/ai/diplomacy';
 import { tilePurchaseForecast } from '../../src/ai/tilePurchaseForecast';
 import { dealIncomeValue, tradeCityValue, tradeResourcePrices } from '../../src/ai/tradeValue';
-import { availableCopies, foundCityAt, tilePurchasePrice } from '../../src/sim/cities';
+import { availableCopies, foundCityAt, refreshCityDerived, tilePurchasePrice, unitProductionCost } from '../../src/sim/cities';
 import { type DealProposal } from '../../src/sim/deals';
 import { createMap, getTileAt, tileIndex } from '../../src/sim/map';
 import { happinessOf } from '../../src/sim/meters';
+import { RULES } from '../../src/sim/rulesData';
 import { bumpRevision, createUnit } from '../../src/sim/state';
 import { resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
@@ -88,19 +90,47 @@ describe('trade prices follow the receiving empire', () => {
     expect(together).toBeGreaterThan(0);
   });
 
-  it('counts city population, buildings and age separately', () => {
-    const { state, cities, player, ai } = table();
-    const city = cities[0]!;
-    const start = tradeCityValue(city, state, ai);
-    expect(start).toBeGreaterThan(ai.weights.city);
-    city.population++;
-    const grown = tradeCityValue(city, state, ai);
-    expect(grown).toBeGreaterThan(start);
-    city.buildings.push('library');
-    const built = tradeCityValue(city, state, ai);
-    expect(built).toBeGreaterThan(grown);
-    player.techsResearched.push('steel');
-    expect(tradeCityValue(city, state, ai)).toBeGreaterThan(built);
+  it('prices a town by what it pays the seat that reads it', () => {
+    const { state, player, ai } = table();
+    // A second town each: the first is a capital, which cannot be given.
+    const ours = foundCityAt(state, 0, getTileAt(state.map, 8, 5)!);
+    const theirs = foundCityAt(state, 1, getTileAt(state.map, 13, 5)!);
+    for (const city of [ours, theirs]) {
+      city.population = 4;
+      refreshCityDerived(state, city);
+    }
+    bumpRevision(state);
+    const price = (city: typeof ours) => tradeCityValue(state, player.id, city, ai);
+    const kept = price(ours);
+    expect(foldTerms(kept.terms)).toBe(kept.total);
+    const before = JSON.stringify(state);
+    const taken = price(theirs);
+    expect(JSON.stringify(state)).toBe(before);
+    expect(taken.total).toBeGreaterThan(0);
+    // A building that pays is counted by what it pays.
+    theirs.buildings.push('library');
+    bumpRevision(state);
+    expect(price(theirs).total).toBeGreaterThan(taken.total);
+    // A town in unrest pays for fewer turns.
+    theirs.unrest = { target: 100, progress: 0 } as never;
+    bumpRevision(state);
+    expect(price(theirs).total).toBeLessThan(taken.total);
+    // The same town is worth less with less of the game left.
+    delete theirs.unrest;
+    state.turn = 100;
+    bumpRevision(state);
+    expect(price(theirs).total).toBeLessThan(taken.total);
+  });
+
+  it('never prices its own town under the Settler that founds another', () => {
+    const { state, player, ai } = table();
+    const ours = foundCityAt(state, 0, getTileAt(state.map, 8, 5)!);
+    for (const tile of state.map.tiles) tile.terrain = 'desert';
+    refreshCityDerived(state, ours);
+    state.turn = 119;
+    bumpRevision(state);
+    expect(tradeCityValue(state, player.id, ours, ai).total).toBeGreaterThanOrEqual(
+      unitProductionCost(state, player.id, 'settler') * RULES.production.goldPerHammer);
   });
 
   it('reduces the value of camels when spare horses can supply the same units', () => {

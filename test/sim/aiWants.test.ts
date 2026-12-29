@@ -3062,8 +3062,20 @@ describe('the copies model in the appraisal', () => {
    * quietly drops it.
    */
   it('scores a site with a rich seam above the same site with a thin one', () => {
-    const thin = seamBench('obsidian', 3, false);
-    const rich = seamBench('obsidian', 8, false);
+    // On the far side of the site from the town: a seam inside the town's own border
+    // is not one the new town would bring.
+    const beside = (copies: number) => {
+      const bench = seamBench('obsidian', copies, false);
+      const far = getTileAt(bench.state.map, bench.city.col + 4, bench.city.row)!;
+      far.resource = 'obsidian';
+      far.resourceCopies = copies;
+      delete bench.tile.resource;
+      delete bench.tile.resourceCopies;
+      bumpRevision(bench.state);
+      return bench;
+    };
+    const thin = beside(3);
+    const rich = beside(8);
     const scoreOf = (bench: { state: GameState; player: Player; city: City }) => {
       const where = getTileAt(bench.state.map, bench.city.col + 3, bench.city.row)!;
       const ctx = valueContext(bench.state, bench.player);

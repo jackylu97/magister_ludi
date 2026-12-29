@@ -536,8 +536,6 @@
     "hillBonusLimit": 3,
     "campRiskRadius": 2,
     "campRiskPerStep": 16,
-    "comfortableSpacing": 6,
-    "crowding": 4,
     "strongFood": 12,
     "strongProduction": 9,
     "scoreFloor": 70

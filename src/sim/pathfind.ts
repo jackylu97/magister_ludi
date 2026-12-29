@@ -2247,6 +2247,20 @@ export function pathTurns(
   // `moveProfile(state, unit)` and nothing narrower.
   mover: MoveProfile = moveProfile(state, unit),
 ): number {
+  return pathArrival(state, unit, path, purse, mover).turns;
+}
+
+/**
+ * `pathTurns`, with the movement left on arrival. A Worker that arrives with some
+ * left can build on the same turn; one that arrives with none builds a turn later.
+ */
+export function pathArrival(
+  state: GameState,
+  unit: Unit,
+  path: readonly Cell[],
+  purse: MovePurse = movePurse(state, unit),
+  mover: MoveProfile = moveProfile(state, unit),
+): { turns: number; left: number } {
   const { map } = state;
   const field = zocField(state, unit.ownerId);
   let from = getTileAt(map, unit.col, unit.row);
@@ -2264,7 +2278,7 @@ export function pathTurns(
     budget = Math.max(0, snapMovement(budget - price.cost));
     from = to;
   }
-  return turns + 1;
+  return { turns: turns + 1, left: budget };
 }
 
 /** A hex a march comes to rest on at the end of a turn, and which turn that is. */

@@ -1198,14 +1198,6 @@ export interface AiConfig {
     strategicReserveCopies: number;
     /** Share of a usable recruit cost attributed to its resource copy. */
     strategicUnitShare: number;
-    /** Base gold price of a permanent city. */
-    cityBaseGold: number;
-    /** Gold value per existing citizen in a traded city. */
-    cityCitizenGold: number;
-    /** Extra city value for each age after the first. */
-    cityAgePremium: number;
-    /** Share of existing building investment included in a city price. */
-    cityBuildingShare: number;
     /**
      * What a **right of way** is worth, in coin, whichever way it runs
      * (§12's ruling, 2026-09-07).

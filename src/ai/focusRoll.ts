@@ -25,6 +25,11 @@
  *     basket it finished with, so a second copy of the same unit after the first
  *     reads as a new build. The arm updates the basket each time it looks, which
  *     is at least once a turn for every town of the seat.
+ *   - **new ground** (step 5 of `docs/plans/bot-decision-forecasts.md`): when the town
+ *     grows, gains or loses a hex, or raises a building in the middle of a build, the
+ *     arm asks again, and changes the focus only when the new one wins by
+ *     `driver.focusMargin`. The mark (`ground`) is then the new one, so one change of
+ *     the town is one question.
  *   - **a project** never finishes, and its basket only grows. So a focus chosen
  *     for a project is kept while the project heads the queue. The production
  *     arm puts a better row ahead of a project when one appears
@@ -49,22 +54,22 @@ import type { CitizenFocus } from '../sim/rulesData';
 import type { GameState } from '../sim/state';
 
 /** The focus the bot chose for one town, and the build it chose it for. */
-export interface FocusChoice {
+export interface FocusChoice extends BuildMark {
   cityId: number;
   /** `state.turn` when the choice was made. Absolute; nothing ticks. */
   turn: number;
   /** The focus chosen. */
   focus: CitizenFocus;
-  /** The head of the town's queue the choice was made for (`queueItemKey`), or `-`. */
-  head: string;
-  /** The hammers in the head's basket when the arm last looked at the town. */
-  basket: number;
 }
 
-/** Where a town's build stands: its head and the hammers banked toward it. */
+/** Where a town's build stands. */
 export interface BuildMark {
+  /** The head of the town's queue (`queueItemKey`), or `-`. */
   head: string;
+  /** The hammers in the head's basket. In a choice, when the arm last looked. */
   basket: number;
+  /** What the town had to choose from (`townGroundMark`, `bot.ts`). */
+  ground: string;
 }
 
 const ROLLS = new WeakMap<GameState, FocusChoice[]>();
@@ -81,7 +86,7 @@ export function noteFocusChoice(
     roll = [];
     ROLLS.set(state, roll);
   }
-  const fresh: FocusChoice = { cityId, turn: state.turn, focus, head: build.head, basket: build.basket };
+  const fresh: FocusChoice = { cityId, turn: state.turn, focus, ...build };
   const index = roll.findIndex((row) => row.cityId === cityId);
   if (index < 0) roll.push(fresh);
   else roll[index] = fresh;

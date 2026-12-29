@@ -29,7 +29,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { getTileAt, mapRange, offsetToAxial, wrappedDistance, tileHex } from '../../src/sim/map';
+import { getTileAt, mapRange, offsetToAxial, tileIndex, wrappedDistance, tileHex } from '../../src/sim/map';
 import { readSites } from '../../src/sim/readings';
 import { RULES } from '../../src/sim/rulesData';
 import {
@@ -40,8 +40,9 @@ import {
 } from '../../src/sim/sites';
 import { foundingErrorAt } from '../../src/sim/cities';
 import { EXPLORED, HIDDEN, isExploredBy } from '../../src/sim/visibility';
-import { bumpRevision, playerById } from '../../src/sim/state';
+import { type GameState, bumpRevision, playerById } from '../../src/sim/state';
 import { foldTileLines, explainTileYield, yieldContextFor } from '../../src/sim/yields/hex';
+import { recordedGame } from './recordedGameHelpers';
 import { game } from './statecraftHelpers';
 
 /** A hex the seat's settler is standing beside, charted and legal to found on. */
@@ -251,5 +252,66 @@ describe('the memo is the revision', () => {
     expect(fresh.map((row) => `${row.col},${row.row}`)).toEqual(
       held.map((row) => `${row.col},${row.row}`),
     );
+  });
+});
+
+describe('the land a new town would get', () => {
+  /** The audit's board: towns of seat 0 hold four of the best seven hexes near (40, 34). */
+  const audit = (): GameState => recordedGame('six-standard', 81).state;
+  const siteOf = (state: GameState) => explainSite(state, 0, getTileAt(state.map, 40, 34)!);
+
+  it('counts no hex that another town works', () => {
+    const state = audit();
+    const site = siteOf(state);
+    const best = [...site.ring].sort((a, b) => b.worth - a.worth || a.at - b.at).slice(0, RULES.sites.workedHexes);
+    const taken = new Set(state.cities.flatMap((city) => city.workedTiles.map((cell) => `${cell.col},${cell.row}`)));
+    const worked = best.filter((hex) => taken.has(`${hex.col},${hex.row}`));
+    expect(worked).toHaveLength(3);
+    for (const hex of worked) expect(hex.held).toBe('ours');
+    // The ground line is the fold of the free hexes alone, best first.
+    const free = site.ring.filter((hex) => hex.held === undefined).sort((a, b) => b.worth - a.worth || a.at - b.at);
+    const counted = free.slice(0, RULES.sites.workedHexes);
+    expect(site.lines[0]!.value).toBeCloseTo(counted.reduce((sum, hex) => sum + hex.worth, 0), 9);
+    expect(site.food).toBeCloseTo(counted.reduce((sum, hex) => sum + hex.yields.food, 0), 9);
+    expect(site.oursOfBest).toBe(4);
+  });
+
+  it('gives no credit for a hex or a luxury inside a foreign border, and does for a town it would take', () => {
+    const { state } = game();
+    const here = openGround(state);
+    const near = mapRange(state.map, tileHex(here), 1).find((tile) => tile !== here)!;
+    near.terrain = 'grassland';
+    near.resource = 'silk';
+    bumpRevision(state);
+    const free = explainSite(state, 0, here);
+    expect(free.seams.map((seam) => seam.id)).toContain('silk');
+    const foreign = { id: 999, ownerId: 1, col: near.col, row: near.row, workedTiles: [], buildings: [] };
+    state.cities.push(foreign as never);
+    state.tileOwner[tileIndex(state.map, near.col, near.row)] = 999;
+    state.visibility[0]!.fill(EXPLORED);
+    bumpRevision(state);
+    const held = explainSite(state, 0, here);
+    expect(held.ring.find((hex) => hex.at === tileIndex(state.map, near.col, near.row))!.held).toBe('foreign');
+    expect(held.seams.map((seam) => seam.id)).not.toContain('silk');
+    expect(held.total).toBeLessThan(free.total);
+    expect(explainSite(state, 0, here, 999).total).toBeCloseTo(free.total, 9);
+  });
+
+  it('gives a free hex past the first ring to an older town of ours that is as near', () => {
+    const state = audit();
+    const reach = (seat: number, hex: { col: number; row: number }): number =>
+      Math.min(...state.cities.filter((city) => city.ownerId === seat).map((city) =>
+        wrappedDistance(state.map, tileHex(getTileAt(state.map, city.col, city.row)!), tileHex(getTileAt(state.map, hex.col, hex.row)!))));
+    let older = 0;
+    for (let seat = 0; seat < 6; seat++) {
+      for (const site of rankSites(state, seat)) {
+        for (const hex of site.reading.ring) {
+          if (hex.steps === 0 || state.tileOwner[hex.at] !== null) continue;
+          expect(hex.held).toBe(hex.steps > 1 && reach(seat, hex) <= hex.steps ? 'older' : undefined);
+          if (hex.held === 'older') older += 1;
+        }
+      }
+    }
+    expect(older).toBeGreaterThan(0);
   });
 });

@@ -82,6 +82,8 @@ import {
 
 import {
   assignableTiles,
+  growthSurplus,
+  growthThreshold,
   citizenWeightsFor,
   cityFocus,
   hasResource,
@@ -120,6 +122,7 @@ import {
 import { type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from '../sim/map';
 import { isExploredBy } from '../sim/visibility';
 import { readCity } from '../sim/readings';
+import { foldCity } from '../sim/yields/town';
 import { type ResourceId, resourceDef, resourceIsVisibleTo, resourceYield } from '../sim/resourceData';
 import { type CitizenFocus, type CitizenWeights, RULES } from '../sim/rulesData';
 import { economyStamp, slateShadow } from '../sim/slate';
@@ -1666,20 +1669,22 @@ function laysGround(def: UnitDef): boolean {
  * full, whether or not a citizen stands on the hex today. If no, only the part that
  * needs no citizen counts (`PlanEntry.seatless`: the seam it opens), and an entry
  * with no such part is not on the list. The first line of each row says which.
+ * A hex that the town's next citizen would work counts from the turn that citizen
+ * is born (`nextCitizenTurns`).
  */
 export function rankPlanFor(
   plan: ImprovementPlan,
   state: GameState,
   unit: Unit,
   ctx: ValueContext,
-): { entry: PlanEntry; score: number; distance: number; terms: ValueTerm[] }[] {
+): PlanRow[] {
   const from = getTileAt(state.map, unit.col, unit.row);
   if (!from) return [];
   const here = tileHex(from);
   const at = tileIndex(state.map, unit.col, unit.row);
   const end = marchEndOf(unit);
   const ownEnd = end === null ? -1 : tileIndex(state.map, end.col, end.row);
-  const ranked: { entry: PlanEntry; score: number; distance: number; terms: ValueTerm[] }[] = [];
+  const ranked: PlanRow[] = [];
   for (const entry of plan.entries) {
     const tile = getTileAt(state.map, entry.col, entry.row);
     if (!tile) continue;
@@ -1695,7 +1700,17 @@ export function rankPlanFor(
     // A line that scores nothing, at the head of the fold: it says which reading
     // the row was counted by and changes no figure.
     head.push({ label: seat.label, value: 0 });
-    if (!seat.works) {
+    const born = seat.works ? null : nextCitizenTurns(state, ctx, entry);
+    if (born !== null) {
+      // No citizen works it today, and the next one to be born would.
+      const share = delayTerm(born, ctx, 'the next citizen works it, and has to be born');
+      const waits = entry.value - entry.seatless;
+      counted = entry.seatless + waits * share.value;
+      body = [
+        ...entry.seatlessTerms,
+        { label: 'what it pays a citizen', value: waits * share.value, parts: [{ label: 'a turn', value: waits }, share] },
+      ];
+    } else if (!seat.works) {
       counted = entry.seatless;
       body = entry.seatlessTerms;
       if (entry.value !== entry.seatless) {
@@ -1708,19 +1723,15 @@ export function rankPlanFor(
     if (counted <= 0) continue;
     const distance = wrappedDistance(state.map, here, tileHex(tile));
     const discount = 1 + distance * ctx.ai.workers.walkDiscount;
-    const terms: ValueTerm[] = [
-      ...head,
-      ...body,
-      {
-        label:
-          distance === 0
-            ? 'under its feet — no walk to discount'
-            : `÷ ${round(discount)} — ${distance} hexes of walking at ${round(ctx.ai.workers.walkDiscount)} a hex`,
-        value: discount,
-        op: 'div',
-      },
-    ];
-    ranked.push({ entry, score: counted / discount, distance, terms });
+    const walk: ValueTerm = {
+      label:
+        distance === 0
+          ? 'under its feet — no walk to discount'
+          : `÷ ${round(discount)} — ${distance} hexes of walking at ${round(ctx.ai.workers.walkDiscount)} a hex`,
+      value: discount,
+      op: 'div',
+    };
+    ranked.push({ entry, score: counted / discount, distance, terms: [...head, ...body, walk], walk });
   }
   ranked.sort(
     (a, b) =>
@@ -1731,14 +1742,60 @@ export function rankPlanFor(
   return ranked;
 }
 
+/** One row of `rankPlanFor`: an entry, and its score after the straight-line walk. */
+export interface PlanRow {
+  entry: PlanEntry;
+  score: number;
+  distance: number;
+  terms: ValueTerm[];
+  /** The line of `terms` that charges the walk, so `timedWalk` can replace it. */
+  walk: ValueTerm;
+}
+
+/** What a row would score with no walk at all, which no route can beat. */
+export function walklessScore(row: { terms: readonly ValueTerm[]; walk: ValueTerm }): number {
+  return foldTerms(row.terms.filter((term) => term !== row.walk));
+}
+
+/**
+ * **A row with its real walk in place of the straight-line one** (step 5 of
+ * `docs/plans/bot-decision-forecasts.md`). `wait` is the turns until this worker can
+ * do the work: nought when it can this turn. Two things are charged:
+ *
+ *   - the worker's own time, at the rate the straight-line estimate uses, with a turn
+ *     counted as the hexes it could have walked;
+ *   - the turns the hex does not pay (`delayTerm`).
+ */
+export function timedWalk(
+  row: { terms: readonly ValueTerm[]; walk: ValueTerm },
+  unit: Unit,
+  wait: number,
+  ctx: ValueContext,
+): { terms: ValueTerm[]; score: number } {
+  const spent = 1 + wait * Math.max(1, unitDef(unit.type).movement) * ctx.ai.workers.walkDiscount;
+  const terms = row.terms.flatMap((term): ValueTerm[] =>
+    term !== row.walk
+      ? [term]
+      : wait <= 0
+        ? [{ label: 'it can do the work this turn', value: 1, op: 'div' }]
+        : [
+            { label: `÷ ${round(spent)}: ${wait} turns of the worker's time`, value: spent, op: 'div' },
+            delayTerm(wait, ctx, 'the worker has to get there'),
+          ],
+  );
+  return { terms, score: foldTerms(terms) };
+}
+
 /** One hex a worker could clear of its forest or jungle, and what that is worth to it. */
-interface ChopRow {
+export interface ChopRow {
   col: number;
   row: number;
   label: string;
   score: number;
   distance: number;
   terms: ValueTerm[];
+  /** The line of `terms` that charges the walk, as in `PlanRow`. */
+  walk: ValueTerm;
 }
 
 /**
@@ -1848,7 +1905,7 @@ export function rankChops(
       const score = foldTerms(chosen);
       if (score <= 0) continue;
       const name = featureDef(tile.feature).name.toLowerCase();
-      rows.push({ col: tile.col, row: tile.row, label: `Clear the ${name} at (${tile.col},${tile.row})`, score, distance, terms: chosen });
+      rows.push({ col: tile.col, row: tile.row, label: `Clear the ${name} at (${tile.col},${tile.row})`, score, distance, terms: chosen, walk });
     }
   }
   return rows.sort(
@@ -1905,6 +1962,8 @@ interface TownSheet {
   assignable: Set<number>;
   /** The best hex the town may work and does not; read only when a question needs it. */
   idle: ScoredHex | null | undefined;
+  /** Turns to the next citizen, or `null` when the town is not growing. Read like `idle`. */
+  born?: number | null;
 }
 
 function townSheetOf(state: GameState, ctx: ValueContext, town: City): TownSheet {
@@ -1956,6 +2015,27 @@ function idleHexOf(state: GameState, town: City, sheet: TownSheet): ScoredHex | 
   }
   sheet.idle = best;
   return best;
+}
+
+/**
+ * **The turns until the town's next citizen is born and works this hex**, or `null`
+ * when it would not: the town is not growing, or it has a better hex free. Asked only
+ * of a hex that no citizen would work today (`citizenWouldWork`).
+ */
+function nextCitizenTurns(state: GameState, ctx: ValueContext, entry: PlanEntry): number | null {
+  const town = entry.town === null ? undefined : cityById(state, entry.town);
+  if (town === undefined || town.ownerId !== ctx.playerId || entry.improved === null) return null;
+  if (town.avoidGrowth === true) return null;
+  const sheet = townSheetOf(state, ctx, town);
+  const at = tileIndex(state.map, entry.col, entry.row);
+  if (!sheet.assignable.has(at) || sheet.worked.has(at)) return null;
+  const idle = idleHexOf(state, town, sheet);
+  if (idle !== null && idle.at !== at && !outranks({ at, score: yieldScore(entry.improved, sheet.weights) }, idle)) return null;
+  if (sheet.born === undefined) {
+    const surplus = growthSurplus(state, town, foldCity(state, town, [], null, readCity(state, town)));
+    sheet.born = surplus <= 0 ? null : Math.ceil(Math.max(0, growthThreshold(town.population) - town.foodBasket) / surplus);
+  }
+  return sheet.born;
 }
 
 /** The sheet's name, as a sentence says it. */

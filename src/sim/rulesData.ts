@@ -2272,10 +2272,6 @@ interface SiteRules {
   /** Steps at which a known barbarian camp starts to reduce a site score. */
   campRiskRadius: number;
   campRiskPerStep: number;
-  /** Closer than this to a town of our own and the site is crowded. */
-  comfortableSpacing: number;
-  /** What each hex of that crowding costs the site. */
-  crowding: number;
   /** The counted hexes' food at or above which the words say "strong food". */
   strongFood: number;
   /** Their production, likewise. */
