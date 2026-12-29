@@ -231,6 +231,7 @@ import {
 // town, shared with the build arm and both banks. A leaf, so the chain may stand
 // on it: `wants.ts` stands on this file.
 import { type TownFolds, townFolds } from './townFolds';
+import { armyAfter, touchesArmy, upgradeTerm } from './upgradePlan';
 
 import { GREAT_WORK } from '../sim/greatWorkData';
 import { greatWorkProgress, explainGreatWorkContribution, foldGreatWorkContribution } from '../sim/greatWork';
@@ -238,6 +239,7 @@ import { readEmpireRates } from '../sim/readings';
 import { BUILDING_IDS, type BuildingId, buildingDef } from '../sim/buildingData';
 import {
   buildingProductionCost,
+  canSpareAnyOf,
   controlledResources,
   controlsAnyOf,
   isCoastalCity,
@@ -533,9 +535,19 @@ export function techChain(
    */
   scoreOnly = false,
   knownRoad?: TechId[],
+  /**
+   * The technologies that the seat finishes first, in order. Every payoff of this
+   * chain waits for them, and the army is the army that they leave. The beeline
+   * compares two orders of the same technologies with it (`bestOrder`, `bot.ts`).
+   */
+  after: readonly TechId[] = [],
 ): TechChain {
   const ai = ctx.ai;
-  const { road, beakers: remainingBeakers, delay: researchDelay, landings } = researchRoad(state, player, ctx, goal, knownRoad);
+  const own = researchRoad(state, player, ctx, goal, knownRoad);
+  const { road, beakers: remainingBeakers } = own;
+  const head = after.length === 0 ? 0 : researchPathForecast(ctx, after).delay;
+  const researchDelay = own.delay + head;
+  const landings = head === 0 ? own.landings : new Map([...own.landings].map(([node, turn]) => [node, turn + head]));
   const held = road.length === 0;
   // **The whole road, node by node** (batch X1d(b)). A held goal is a road of
   // one that is already walked; anything else is every node `researchExpansion`
@@ -567,7 +579,10 @@ export function techChain(
   // it is the one that hands the empire its luxuries' next tier, and the term
   // is printed on that node and no other — a road that crosses into Æra III at
   // its third node carries one crossing, however many Æra III nodes follow.
-  let ageSoFar = ctx.age;
+  let ageSoFar = after.reduce((age, node) => Math.max(age, techDef(node).age), ctx.age as number);
+  // **The army as the road leaves it** (`upgradePlan.ts`): the technologies so far
+  // that can upgrade a piece, in the order they land.
+  const armyRoad = after.filter((node) => touchesArmy(ctx, node));
   // **The rows this chain raises in each town, in order** (by `folds` index). A
   // row's site is asked of the town as it would stand by then: with
   // the rows counted earlier on this road (`townByThen`). So a University
@@ -580,7 +595,27 @@ export function techChain(
       ? 'the towns have still to raise it'
       : `the ${techDef(node).name} node has to land and the towns to raise it`;
 
+    // **What the node does to the soldiers who stand already**: nothing has to be
+    // raised, so the whole of it waits for the node alone. It is not a step.
+    const army = held ? null : armyAfter(ctx, armyRoad, node);
+    if (army !== null) {
+      armyRoad.push(node);
+      const upgraded = upgradeTerm(ctx, army);
+      if (upgraded !== null) {
+        const wait = delayTerm(landing, ctx, `the ${techDef(node).name} node has still to land`);
+        giftTerms.push({ label: upgraded.label, value: upgraded.value * wait.value, parts: [upgraded, wait] });
+      }
+    }
+    // **One place in a queue trains one soldier.** Of the soldiers a node opens,
+    // the best one counts, and a type whose resource the upgrades used up is not
+    // one of them.
+    const trained = bestSoldier(gifts.units, army === null ? null : army.board, ctx);
+
     for (const unit of gifts.units) {
+      if (unit.refusal === null && unit.soldier && unit.id !== trained) {
+        giftTerms.push({ label: `${unit.name}: ${trained === null ? 'the upgrades take every copy of its resource' : 'a town trains the better soldier'}`, value: 0 });
+        continue;
+      }
       // A piece no town of this empire could raise or use is printed at
       // nothing and owes no step (`unitRefusal`).
       if (unit.refusal !== null) {
@@ -950,6 +985,32 @@ interface NodeUnit {
   cost: number;
   /** Why no town of this empire could raise or use the piece, or `null`. See `unitRefusal`. */
   refusal: string | null;
+  /** A soldier, which competes with the node's other soldiers for one place in a queue. */
+  soldier: boolean;
+}
+
+/**
+ * The soldier of a node that a town would train: the one worth most, ties to the
+ * first. `board` is the board after the node's upgrades, when it upgraded any
+ * piece: a type that needs a resource is left out when no copy is free there.
+ * `null` when no soldier is left.
+ */
+function bestSoldier(units: readonly NodeUnit[], board: GameState | null, ctx: ValueContext): UnitTypeId | null {
+  let best: NodeUnit | null = null;
+  for (const unit of units) {
+    if (!unit.soldier || unit.refusal !== null) continue;
+    const wants = requiredResource('unit', unit.id);
+    if (
+      board !== null &&
+      wants.length > 0 &&
+      controlsAnyOf(board, ctx.playerId, wants) &&
+      !canSpareAnyOf(board, ctx.playerId, wants)
+    ) {
+      continue;
+    }
+    if (best === null || unit.bare.value > best.bare.value) best = unit;
+  }
+  return best === null ? null : best.id;
 }
 
 /**
@@ -1029,6 +1090,7 @@ function readNodeGifts(ctx: ValueContext, node: TechId, levy: LevyReading, folds
       bare: refusal === null ? unitTerm(unit, ctx, levy) : { label: `${row.name}: ${refusal}`, value: 0 },
       cost: refusal === null ? unitStepShortfall(row, levy) * unitProductionCost(ctx.state, ctx.playerId, unit) : 0,
       refusal,
+      soldier: isCombatant(row) && !isExplorer(row),
     });
   }
   const buildings: NodeBuilding[] = [];

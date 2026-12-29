@@ -270,7 +270,7 @@ const ANNOUNCING = new Set([
   // Doctrine batch DT13: a census taken moves The Censors' happiness.
   'census.ts#runCensus',
   'trade.ts#settleTraderPlunder',
-  'tech.ts#upgradeUnits',
+  'tech.ts#upgradeOne',
   'religion.ts#payRiteBuildings',
   'religion.ts#settleReroll',
   'empire.ts#collectYields',

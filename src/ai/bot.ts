@@ -266,7 +266,6 @@ import {
   newResourceTerms,
   realmResources,
   spareResourceCopies,
-  sciencePrice,
   townProduction,
   hammerPrice,
   hammerTerm,
@@ -4901,6 +4900,66 @@ export interface TechGoalTable {
   candidates: BotCandidate[];
 }
 
+/** One goal of the table, with the road to it and the turns the road takes. */
+interface WeighedRoad {
+  id: TechId;
+  road: readonly TechId[];
+  turns: number;
+  worth: number;
+  row: BotCandidate;
+}
+
+/**
+ * **Which technology to finish before the best goal**, or `null` to go straight to
+ * the goal (`docs/plans/bot-decision-forecasts.md`, step 2).
+ *
+ * Both orders finish the same technologies, and the simulation keeps the science
+ * already spent on each. So the only difference is when each one pays. The bot
+ * prices both orders whole: this one first and the goal after it, against the goal
+ * first and this one after it. This replaced `research.strandWeight`, a charge for
+ * the science in an unfinished technology as if a part of it were lost.
+ *
+ * The technology under way is always compared, so one that is nearly finished is
+ * usually finished. Of the others, only the `research.orderChecks` roads that pay
+ * most for each turn are compared, and each must win by `priorities.switchMargin`.
+ */
+function firstOnTheWay(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  roads: readonly WeighedRoad[],
+  goal: WeighedRoad,
+): { road: WeighedRoad; gain: number } | null {
+  const checks = Math.max(0, Math.floor(ctx.ai.research.orderChecks));
+  if (checks === 0) return null;
+  const pace = (row: WeighedRoad): number => row.worth / Math.max(1, row.turns);
+  const apart = roads.filter(
+    (row) => row.turns < goal.turns && !goal.road.includes(row.id) && !row.road.includes(goal.id),
+  );
+  const underWay = apart.filter((row) => row.id === player.researching);
+  const others = apart
+    .filter((row) => row.id !== player.researching && pace(row) > pace(goal))
+    // `apart` is in tree order and the sort keeps it for a tie.
+    .sort((a, b) => pace(b) - pace(a))
+    .slice(0, checks);
+  const margin = Math.max(1, ctx.ai.priorities.switchMargin);
+  let best: { road: WeighedRoad; gain: number } | null = null;
+  let bar = 0;
+  for (const row of [...underWay, ...others]) {
+    const between = goal.road.filter((node) => !row.road.includes(node));
+    const rest = row.road.filter((node) => !goal.road.includes(node));
+    const goalAfter = techChain(state, player, ctx, goal.id, true, between, row.road).worth;
+    const rowAfter = techChain(state, player, ctx, row.id, true, rest, goal.road).worth;
+    const gain = row.worth + goalAfter - (goal.worth + rowAfter);
+    const needs = row.id === player.researching ? 0 : Math.max(bar * margin, (margin - 1) * Math.abs(row.worth));
+    if (gain > needs) {
+      best = { road: row, gain };
+      bar = gain;
+    }
+  }
+  return best;
+}
+
 /** `techGoalTable`'s reading, taken fresh. */
 function readTechGoalTable(state: GameState, player: Player, ctx: ValueContext): TechGoalTable {
   const ai = ctx.ai;
@@ -4919,6 +4978,7 @@ function readTechGoalTable(state: GameState, player: Player, ctx: ValueContext):
   // A lookup by id only; nothing below walks it.
   const deadline = charterDeadline(state, player, ctx);
   let deadlineRow: BotCandidate | null = null;
+  const roads: WeighedRoad[] = [];
   for (const id of ALL_TECH_IDS) {
     if (player.techsResearched.includes(id)) continue;
     if (shut.includes(id)) continue;
@@ -4940,36 +5000,6 @@ function readTechGoalTable(state: GameState, player: Player, ctx: ValueContext):
     // the same tenth as any other.
     const pull = researchPullTerm(ctx, road);
     if (pull !== null) terms.push(pull);
-    // **What changing its mind would leave behind** (batch S2, schema 111).
-    // Beakers now stay with the node they were spent on, so a challenger whose
-    // road does not pass through the node the pool is aimed at strands
-    // everything banked there — not for ever, but until the empire comes back,
-    // which on a beeline it may never do. Charged against the *challenger*,
-    // because the incumbent strands nothing, and priced through the same
-    // `sciencePrice` every other beaker in this file is priced through, so the
-    // charge is in the table's own units.
-    //
-    // A challenger that still learns the aimed-at node on its way — the ordinary
-    // case, since `researchExpansion` names every prerequisite — strands nothing
-    // and is charged nothing. `research.strandWeight` is the dial, and **nought
-    // shuts it off**, which makes it an arena A/B rather than a rule.
-    const aimed = player.researching;
-    if (
-      aimed !== null &&
-      id !== incumbent &&
-      player.sciencePool > 0 &&
-      !road.includes(aimed) &&
-      ai.research.strandWeight !== 0
-    ) {
-      const stranded = player.sciencePool * sciencePrice(ctx) * ai.research.strandWeight;
-      terms.push({
-        label:
-          `− ${round1(player.sciencePool)} beakers left standing in ` +
-          `${techDef(aimed).name}, which this road never reaches`,
-        value: stranded,
-        op: 'sub',
-      });
-    }
     if (id === incumbent && margin !== 1) {
       // **The margin is symmetric** (batch X12, `docs/flags.md` item (ggg)). It
       // was a multiplication and only a multiplication, which is the right
@@ -5006,6 +5036,7 @@ function readTechGoalTable(state: GameState, player: Player, ctx: ValueContext):
       terms,
     };
     candidates.push(candidate);
+    roads.push({ id, road, turns: chain.researchDelay, worth: chain.worth, row: candidate });
     if (id === deadline?.tech) deadlineRow = candidate;
     if (candidate.score > bestScore) {
       bestScore = candidate.score;
@@ -5030,6 +5061,32 @@ function readTechGoalTable(state: GameState, player: Player, ctx: ValueContext):
     ];
     deadlineRow.chosen = true;
     return { goal: deadline.tech, candidates };
+  }
+  // **Another technology may come first.** The best goal can be far away, and a
+  // short road can pay before it (`firstOnTheWay`).
+  const goalRoad = roads.find((row) => row.id === best);
+  if (goalRoad !== undefined) {
+    // Asked again of each answer, because a third road may come before the second.
+    // Each answer is a shorter road than the last, so the walk ends.
+    let first = goalRoad;
+    for (;;) {
+      const sooner = firstOnTheWay(state, player, ctx, roads, first);
+      if (sooner === null) break;
+      sooner.road.row.terms = [
+        ...sooner.road.row.terms,
+        {
+          label:
+            `(before ${techDef(first.id).name}: ${round1(sooner.gain)} better than the other order; ` +
+            'science already spent is kept)',
+          value: 0,
+        },
+      ];
+      first = sooner.road;
+    }
+    if (first !== goalRoad) {
+      first.row.chosen = true;
+      return { goal: first.id, candidates };
+    }
   }
   // The floor the v0 stood on: if nothing scored — an empty horizon, a finished
   // tree — take whatever is open, cheapest first, so the seat is never left with

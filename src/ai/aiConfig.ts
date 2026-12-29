@@ -2270,23 +2270,11 @@ export interface AiConfig {
      */
     charterTurns: number;
     /**
-     * **What changing its mind leaves behind**, as a share of the beakers it
-     * would strand — batch S2, schema 111, `docs/flags.md` (www).
-     *
-     * Progress is kept with the technology it was spent on now, so a challenger
-     * whose road never reaches the node the pool is aimed at leaves everything
-     * banked there standing. `techGoalTable` charges the challenger that, priced
-     * through `sciencePrice` like every other beaker in the bot, times this — one
-     * is "those beakers are simply gone", a half is "the empire expects to come
-     * back for them eventually".
-     *
-     * It sits beside `priorities.switchMargin` and does a different job: the
-     * margin is a flat scepticism about changing plans at all, and this is the
-     * *price* of this particular change, which is nothing at all when the new
-     * road runs through the node the old one was on. **Nought shuts it off**,
-     * which makes it an arena A/B rather than a rule.
+     * How many short roads the beeline compares with its best goal, to see whether
+     * one of them should come first (`firstOnTheWay`, `bot.ts`). The technology
+     * under way is compared as well. Nought compares nothing.
      */
-    strandWeight: number;
+    orderChecks: number;
     /**
      * **What crossing into the next age is worth, read off the seat's own
      * luxuries** (the user, 2026-09-15, `docs/flags.md` (zzzzz) (i): *"valuing

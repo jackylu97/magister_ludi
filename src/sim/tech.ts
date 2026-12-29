@@ -2738,36 +2738,103 @@ export function researchSettledBy(
  * lost, and the next completed tech will try again.
  */
 export function upgradeUnits(state: GameState, player: Player): void {
-  const cost = RESEARCH.retoolCost;
   for (const unit of state.units) {
-    if (unit.ownerId !== player.id) continue;
-    const climb = upgradeClimb(state, unit.ownerId, unit.type, liftsResourceGate(state, unit));
-    if (climb === null) continue;
-    if (cost > 0) {
-      if (player.gold < cost) continue;
-      player.gold -= cost;
-      // The banks are a line of the meters too — see `collectYields` (batch M3).
-      bumpEconomy(state);
-    }
-    const empireHp = unitHealthBonus(state, unit.ownerId);
-    applyUpgrade(unit, climb.target, empireHp);
-    // **The Model Army** (Scientific batch S9; the triage's reading 42): a
-    // piece that climbed past a resource gate the law lifted holds no copy,
-    // now or later. `resolveCommitments` (`cities.ts`) skips it.
-    if (climb.lifted) unit.unsupplied = true;
-    // **The Field Refits** (Scientific batch S9; the triage's reading 41): the
-    // upgrade heals the piece fully, asked of the piece as it now is, so a row
-    // narrowed by `class` reads the new type. This is the one exception to
-    // "upgrading is not a way to heal" above, and only while the card is held.
-    if (cardBehaviorRuleFor(state, unit, 'upgradeHeals')) unit.hp = unitMaxHp(unit, empireHp);
-    // **The Nassau Reforms** (batch DT14; S16 and reading 32): one climb adds the
-    // figure once, however many rungs it crossed. It goes on the stamp, which adds
-    // to whatever the piece was born with and stays when the card is gone.
-    const drilled = cardUpgradeStrength(state, unit);
-    if (drilled !== 0) {
-      unit.stamp = { ...unit.stamp, strength: (unit.stamp?.strength ?? 0) + drilled };
-    }
+    if (unit.ownerId === player.id) upgradeOne(state, player, unit);
   }
+}
+
+/** One piece that a sweep upgraded: what it was, what it is, and what that took. */
+export interface UnitUpgrade {
+  unitId: number;
+  from: UnitTypeId;
+  to: UnitTypeId;
+  /** Health after the upgrade less health before it. */
+  healthGained: number;
+  /** The highest health of the old type and of the new one, for this piece. */
+  maxHealth: { before: number; after: number };
+  /** Gold charged (`RESEARCH.retoolCost`). */
+  gold: number;
+  /** It needs a strategic resource that its old type did not need, and holds a copy now. */
+  takesCopy: boolean;
+}
+
+/** Upgrades one piece as far as its owner can take it, or answers `null` and changes nothing. */
+function upgradeOne(state: GameState, player: Player, unit: Unit): UnitUpgrade | null {
+  const cost = RESEARCH.retoolCost;
+  const climb = upgradeClimb(state, unit.ownerId, unit.type, liftsResourceGate(state, unit));
+  if (climb === null) return null;
+  if (cost > 0) {
+    if (player.gold < cost) return null;
+    player.gold -= cost;
+    // The banks are a line of the meters too — see `collectYields` (batch M3).
+    bumpEconomy(state);
+  }
+  const empireHp = unitHealthBonus(state, unit.ownerId);
+  const from = unit.type;
+  const health = unitHp(unit, empireHp);
+  const before = unitMaxHp(unit, empireHp);
+  applyUpgrade(unit, climb.target, empireHp);
+  // **The Model Army** (Scientific batch S9; the triage's reading 42): a
+  // piece that climbed past a resource gate the law lifted holds no copy,
+  // now or later. `resolveCommitments` (`cities.ts`) skips it.
+  if (climb.lifted) unit.unsupplied = true;
+  // **The Field Refits** (Scientific batch S9; the triage's reading 41): the
+  // upgrade heals the piece fully, asked of the piece as it now is, so a row
+  // narrowed by `class` reads the new type. This is the one exception to
+  // "upgrading is not a way to heal" above, and only while the card is held.
+  if (cardBehaviorRuleFor(state, unit, 'upgradeHeals')) unit.hp = unitMaxHp(unit, empireHp);
+  // **The Nassau Reforms** (batch DT14; S16 and reading 32): one climb adds the
+  // figure once, however many rungs it crossed. It goes on the stamp, which adds
+  // to whatever the piece was born with and stays when the card is gone.
+  const drilled = cardUpgradeStrength(state, unit);
+  if (drilled !== 0) {
+    unit.stamp = { ...unit.stamp, strength: (unit.stamp?.strength ?? 0) + drilled };
+  }
+  const held = requiredResourcesOf(unitDef(from));
+  const wants = requiredResourcesOf(unitDef(unit.type));
+  return {
+    unitId: unit.id,
+    from,
+    to: unit.type,
+    healthGained: unitHp(unit, empireHp) - health,
+    maxHealth: { before, after: unitMaxHp(unit, empireHp) },
+    gold: cost,
+    takesCopy: !climb.lifted && wants.length > 0 && !wants.some((id) => held.includes(id)),
+  };
+}
+
+/**
+ * **What the army would become on the turn these technologies are known**, and the
+ * board it would stand on.
+ *
+ * It runs the sweep itself (`upgradeOne`, in `state.units` order), so each upgrade
+ * takes its copy of a resource before the next piece asks for one. The board it runs
+ * on shares the map and the towns with the real one and has its own units and its
+ * own record of this player. So nothing real changes, and a preview costs one walk
+ * of the army and not a copy of the map. A board that an earlier preview returned
+ * may be handed in again, to carry the army along a road of several technologies.
+ */
+export function previewUpgrades(
+  state: GameState,
+  playerId: number,
+  techs: readonly TechId[],
+): { board: GameState; upgrades: UnitUpgrade[] } {
+  const board: GameState = {
+    ...state,
+    players: state.players.map((player) =>
+      player.id === playerId ? { ...player, techsResearched: [...player.techsResearched, ...techs] } : player,
+    ),
+    units: state.units.map((unit) => (unit.ownerId === playerId ? { ...unit } : unit)),
+  };
+  const player = playerById(board, playerId);
+  const upgrades: UnitUpgrade[] = [];
+  if (player === undefined) return { board, upgrades };
+  for (const unit of board.units) {
+    if (unit.ownerId !== playerId) continue;
+    const upgrade = upgradeOne(board, player, unit);
+    if (upgrade !== null) upgrades.push(upgrade);
+  }
+  return { board, upgrades };
 }
 
 /**

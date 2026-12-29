@@ -1380,6 +1380,8 @@ describe('the bot module', () => {
       'tilePurchaseForecast.ts',
       'townFolds.ts',
       'tradeValue.ts',
+      // What a technology does to the army that already stands (2026-12-28).
+      'upgradePlan.ts',
       'value.ts',
       'wager.ts',
       'wants.ts',

@@ -1394,6 +1394,31 @@ Step 3 of `docs/plans/bot-decision-forecasts.md`. The code is `src/ai/handOdds.t
 - Not changed: the next rung of the faith ladder is still priced by the best god in
   the pool, and wider Order hands (`offerRiderWorth`) still use `widerHandShare`.
 
+## Research: the army that stands, and the order of technologies (2026-12-28)
+
+Step 2 of `docs/plans/bot-decision-forecasts.md`.
+
+- **A technology is worth the soldiers it upgrades** (`src/ai/upgradePlan.ts`).
+  Each upgraded soldier counts for the strength it gains, at `weights.military`.
+  While enemies stand near a town, each of them is also met by one better soldier.
+- **The list of upgrades is the simulation's** (`previewUpgrades`, `sim/tech.ts`).
+  It runs the sweep itself on a board with its own copy of the seat's pieces, so a
+  scarce resource stops the preview at the piece where it stops play. In the test
+  board, 12 Warriors stand and 9 become Swordsmen. The army is carried along a road
+  of several technologies.
+- **One place in a queue trains one soldier.** A node that opens two soldier types
+  counts the better one. A type whose resource the upgrades used up counts for
+  nothing.
+- **The order of technologies is compared whole** (`firstOnTheWay`, `bot.ts`). The
+  table still names the best goal inside `research.goalHorizon`. The bot then asks
+  whether a shorter road should come first: that road and then the goal, against the
+  goal and then that road. It asks again of each answer. The technology under way is
+  always compared, and `research.orderChecks` others are. This replaced
+  `research.strandWeight`, which charged a switch as if the science already spent
+  were partly lost. The simulation keeps it.
+- Not read: whether an upgraded soldier can walk to a fight, and what more
+  buildings and citizens will do to the science rate on a long road.
+
 ## Personas and tuning
 
 A **persona** (`data/ai.json`) is a sparse override of the same sheet, merged

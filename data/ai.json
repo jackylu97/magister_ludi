@@ -480,7 +480,7 @@
     "abilityValue": 20,
     "greatPersonTurns": 30,
     "charterTurns": 15,
-    "strandWeight": 0.35,
+    "orderChecks": 6,
     "ageEntryValue": 0,
     "doorValue": 0,
     "groundWeight": 1
