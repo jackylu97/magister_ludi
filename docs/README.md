@@ -913,8 +913,8 @@ code: `src/sim/statecraft/` (`evaluator.ts` · `describers.ts` · `draft.ts` ·
   Each tier has a price in culture (`meter.upgradePrice`: 75, 300, 1,200, 4,800, 12,000). While a seat pays it
   (`PlayerStatecraft.upgrading`, `settleDeckUpgrade`), its culture buys no hand. The
   interface calls a Reform a deck upgrade.
-  `reformError` holds every refusal. The bots Reform after `reform.cardsPerTier` hands
-  (`data/ai.json`). Chairs by tier are the doc's Governments table, sync-tested: 3, 5, 6, 8
+  `reformError` holds every refusal. The bots compare a Reform now with one after a few
+  more hands and with none (`reformPlan`, `docs/bot-priorities.md`). Chairs by tier are the doc's Governments table, sync-tested: 3, 5, 6, 8
   and 11.
 - **The twelve governments** (batch G1, 2026-11-10, `docs/flags.md` (hhhhhhh)):
   three at each of tiers 1, 2, 3 and 4, each with a one- or two-clause

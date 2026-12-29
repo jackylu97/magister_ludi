@@ -2412,9 +2412,15 @@ export interface AiConfig {
      */
     spreadValue: number;
   };
-  /** When the bot Reforms: once it has bought this many Order hands in its tier. */
+  /**
+   * When the bot Reforms. It compares the hand on the table and the next few
+   * hands with the government they delay (`reformPlan`, `council.ts`).
+   */
   reform: {
+    /** With no culture income to plan on, it Reforms after this many Order hands in a tier. */
     cardsPerTier: number;
+    /** How much culture income is expected to grow each turn, as a share, while the bot plans hands. */
+    incomeGrowth: number;
   };
   /** The age estimate and observed-growth weight used for milestone choices. */
   wager: {

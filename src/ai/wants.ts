@@ -235,7 +235,6 @@ import { type TileOwnerField, playerById, tileOwnerField } from '../sim/state';
 import type { City, GameState, Player, Unit } from '../sim/state';
 import { isExploredBy } from '../sim/visibility';
 import {
-  anyCardDef,
   cardPressureRule,
   cardRareWeight,
   deckUpgradeOf,
@@ -2418,7 +2417,6 @@ function turnsToFirstGod(
  * book is one row long and that row is the hand:
  *
  *     worth = E[best of the hand the real draw would deal]
- *             − what a new card displaces, when every slot is full
  *             × the discount on the turns the meter has still to fill
  *     price = the draft's own culture cost, discounts included (`nextDraftCost`)
  *     delay = (cost − pool) ÷ culture a turn
@@ -2429,11 +2427,11 @@ function turnsToFirstGod(
  *     the hand's real width and the rarity odds (`expectedBestOrder`). It is
  *     arithmetic, never a simulation: nothing here touches `state.rng`, which it
  *     could not do anyway without changing every seeded outcome in the game.
- *   · **the replacement is what a card displaces, not what it adds.** An empire
- *     with an empty slot gets the whole of the card; an empire whose slots are
- *     all full has to bench something to play it, so the worst card it has
- *     benched is what the new one is really worth more than. Crude — the new
- *     card may not fit the slot the worst one is in — and written down as crude.
+ *   · **a card is worth what the seat gains from it** (`pickPricer`,
+ *     `council.ts`): its price less the card it would push out of a chair it
+ *     fits. An empty chair that fits costs nothing. Before step 6 of the forecast
+ *     plan the whole hand was charged the weakest seated card, even when no card
+ *     of the hand fitted its chair.
  *   · **the delay is the meter's, and it is discounted like every other
  *     promise.** A draft eighty turns out is worth nothing today and prints as
  *     nothing, which is the whole reason a young empire's culture is cheap and a
@@ -2475,14 +2473,6 @@ export function draftPlan(
       value: hand,
     },
   ];
-  const displaced = replacementCost(sc, score);
-  if (displaced !== null) {
-    terms.push({
-      label: `less ${cardNameOf(displaced.card)}, the worst card it would have to bench`,
-      value: displaced.score,
-      op: 'sub',
-    });
-  }
   terms.push(delayTerm(delay, ctx, 'the culture has still to fill'));
 
   const folded = appraise(terms);
@@ -2556,30 +2546,6 @@ function cultureWonderWants(
     wants.push(want(`${buildingDef(id).name} at ${city.name}, bought with culture`, 'culture', reach, city, item, terms));
   }
   return wants;
-}
-
-/**
- * **What a new card would have to displace** — the worst card sitting in a slot,
- * or `null` while any slot is empty.
- *
- * A card taken into an empty slot costs nothing to play. A card taken into a
- * full government has to bench one, and the one it benches is the worst of them,
- * so what the draft is really worth is the difference. Held-but-unslotted cards
- * are not counted as a cost: they are the ordinary state of an empire that has
- * drafted more than its government seats, and the slots may widen.
- */
-function replacementCost(
-  sc: Player['statecraft'],
-  score: (id: OrderId) => number,
-): { card: OrderId; score: number } | null {
-  if (sc.slots.length === 0) return null;
-  let worst: { card: OrderId; score: number } | null = null;
-  for (const slot of sc.slots) {
-    if (slot === null) return null;
-    const value = score(slot.card);
-    if (worst === null || value < worst.score) worst = { card: slot.card, score: value };
-  }
-  return worst;
 }
 
 // --- saving ------------------------------------------------------------------
@@ -3109,10 +3075,5 @@ function ownsAny(state: GameState, playerId: number, type: UnitTypeId): boolean 
     if (unit.ownerId === playerId && unit.type === type) return true;
   }
   return false;
-}
-
-/** A card's own printed name, for a row a reader has to recognise. */
-function cardNameOf(id: OrderId): string {
-  return anyCardDef(id).name;
 }
 

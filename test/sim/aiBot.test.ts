@@ -1362,6 +1362,7 @@ describe('the bot module', () => {
       'chain.ts',
       'citizen.ts',
       'council.ts',
+      'councilPlan.ts',
       'dealMemory.ts',
       'decision.ts',
       'decisionMemo.ts',

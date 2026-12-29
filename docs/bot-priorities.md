@@ -1515,6 +1515,36 @@ Step 4 of `docs/plans/bot-decision-forecasts.md`. The rulings are in `docs/flags
   project, and a wonder that no town has queued. A bonus on a building that the plan
   is ranking takes the flat reading, because the plan is not finished at that moment.
 
+## Whole councils: swaps, governments and Reforms (2026-12-29)
+
+Step 6 of `docs/plans/bot-decision-forecasts.md`.
+
+- **A swap is compared as a whole council** (`reslotDecision`, `councilWith`,
+  `explainCouncilChange`). A quick reading picks the best few swaps. The bot then
+  reads the empire's books with each council, on a copy, and swaps only if the
+  whole empire gains. The preview follows the rules when a card that widened the
+  fit leaves. A sealed chair takes no part.
+- **The best council is an assignment** (`seatBest`, `councilPlan.ts`): the cards of
+  most total worth that the chairs can hold together.
+- **A new card is charged only for the card it pushes out** (`displacedBy`,
+  `pickPricer`). It was charged for the weakest seated card before, even when the
+  new card could not take that chair.
+- **A new government is compared with the present one** (`adoptionTable`,
+  `adoptionDecision`): its own rules, the cards its chairs can hold, and its
+  Doctrine hand. If no choice gains, the bot keeps the offer for later.
+- **A Reform is a plan, not a count of hands** (`reformPlan`). The bot compares a
+  Reform now, a Reform after one to five more hands, and no Reform, each to the end
+  of the plan horizon. A plan pays for every hand and tier from the culture income,
+  which grows by `reform.incomeGrowth` a turn. After the first Reform the plan
+  Reforms again each `reform.cardsPerTier` hands. That count also decides alone when
+  the seat has no culture income.
+- **Uncertain:** later hands are priced on today's board, and the plan does not read
+  the research age that a tier needs.
+
+In 14 paired games to turn 110, bots with this change held about twice as many Orders
+(37 against 18). Their total yields were 15% higher at turn 80 and 38% higher at turn
+100. Gold income at turn 80 was 22% lower.
+
 ## Personas and tuning
 
 A **persona** (`data/ai.json`) is a sparse override of the same sheet, merged

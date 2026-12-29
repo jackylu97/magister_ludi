@@ -157,13 +157,12 @@ import {
 // Doctrine, belief or discovery offer, seats its cards and weighs a charter.
 // Council decisions receive a lazy context so they do not import this module.
 import {
-  adoptionTable,
+  adoptionDecision,
   beliefDecision,
-  cardName,
   discoveryDecision,
   doctrineDecision,
-  explainDraftCard,
   orderDecision,
+  pickPricer,
   reformDecision,
   rerollDecision,
   reslotDecision,
@@ -705,7 +704,7 @@ export function valueContext(
     cultureRate: rates.culturePerTurn ?? 0,
     // A whole pool, so walked rather than stamped (bot batch BP3, `CardReading`).
     // Priced as a pick, with the deck terms of a draft (bot batch BP6).
-    cardWorth: (id) => explainDraftCard(player, id, prior, 'walk'),
+    cardWorth: pickPricer(player, prior, 'walk'),
     // **The levy the faith book charges a bought soldier against** (batch X3),
     // read at the prior for `soldierWorth`'s reason: the book is what sets the
     // live price, so every row in it is appraised before that price exists.
@@ -2251,8 +2250,11 @@ function askPhase(
         if (answer !== null) return answer;
       }
       const sc = player.statecraft;
-      if (sc.pendingGovernment !== undefined) return ask('adoption', () => adoptionDecision(state, player, sitting));
-      const reform = ask('reform', () => reformDecision(state, player));
+      if (sc.pendingGovernment !== undefined) {
+        const adopted = ask('adoption', () => adoptionDecision(state, player, () => seatContext(state, player, sitting)));
+        if (adopted !== null) return adopted;
+      }
+      const reform = ask('reform', () => reformDecision(state, player, () => seatContext(state, player, sitting)));
       if (reform !== null) return reform;
       const levied = ask('levy', () => levyDecision(state, player, sitting));
       if (levied !== null) return levied;
@@ -2599,8 +2601,9 @@ function housekeeping(
 ): BotDecision | null {
   const workFunding = greatWorkFunding(state, player, aiFor(player));
   if (workFunding !== null) return workFunding;
-  if (player.statecraft.pendingGovernment !== undefined) return adoptionDecision(state, player, sitting);
-  const reform = reformDecision(state, player);
+  const adopted = adoptionDecision(state, player, () => seatContext(state, player, sitting));
+  if (adopted !== null) return adopted;
+  const reform = reformDecision(state, player, () => seatContext(state, player, sitting));
   if (reform !== null) return reform;
   // **A worker asleep while ground waits** (batch BP8, P6). See `wakeIdleWorker`.
   // Asked before the town on a conversion re-decides its build below (bot batch
@@ -2693,26 +2696,6 @@ function housekeeping(
   // are filled: a card on the bench and a chair standing open is the cheaper
   // move, and this is the one that costs a seal. See `reslotDecision`.
   return reslotDecision(state, player, () => seatContext(state, player, sitting));
-}
-
-/**
- * **Claims the charter the seat has banked** — the face whose signature, plus
- * what its held cards would be worth in the slots it opens, prices highest
- * (`adoptionTable`). `null` when no charter is banked.
- */
-function adoptionDecision(state: GameState, player: Player, sitting?: BotSitting): BotDecision | null {
-  const sc = player.statecraft;
-  if (sc.pendingGovernment === undefined) return null;
-  const faces = adoptionTable(state, player, sc.pendingGovernment.options, () => seatContext(state, player, sitting));
-  return {
-    kind: 'draft',
-    command: { type: 'adoptGovernment', playerId: player.id, choiceIndex: faces.index },
-    subject: seatName(state, player.id),
-    summary:
-      `Claims the charter it has banked as ${cardName(sc.pendingGovernment.options[faces.index]!)} — ` +
-      'its own signature, plus what this empire’s held cards would be worth in the slots it opens.',
-    candidates: faces.candidates,
-  };
 }
 
 /**

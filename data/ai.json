@@ -506,7 +506,8 @@
     "spreadValue": 1.5
   },
   "reform": {
-    "cardsPerTier": 4
+    "cardsPerTier": 4,
+    "incomeGrowth": 0.04
   },
   "wager": {
     "ageTurns": 32,

@@ -1165,9 +1165,9 @@ describe('slotting is scored rather than first-fit', () => {
       const decision = nextBotDecision(state, 0);
       expect(decision?.command.type, String(doctrine)).toBe('adoptGovernment');
       const row = decision!.candidates[0]!;
-      const seats = row.terms.find((term) => term.label.includes('slot(s) would pay'))!;
-      expect(seats.label, String(doctrine)).toContain(`its ${chairs} slot(s)`);
-      expect(seats.parts, String(doctrine)).toHaveLength(chairs);
+      const offices = row.terms.filter((term) => /^a \w+ office/.test(term.label));
+      expect(offices, String(doctrine)).toHaveLength(chairs);
+      expect(foldTerms(row.terms), String(doctrine)).toBe(row.score);
     }
   });
 
@@ -1183,7 +1183,7 @@ describe('slotting is scored rather than first-fit', () => {
     expect(decision!.candidates).toHaveLength(2);
     for (const row of decision!.candidates) {
       expect(foldTerms(row.terms)).toBe(row.score);
-      expect(row.terms.some((term) => term.label.includes('slot'))).toBe(true);
+      expect(row.terms.some((term) => /^a \w+ office/.test(term.label))).toBe(true);
     }
     const chosen = decision!.candidates.find((row) => row.chosen)!;
     expect(Math.max(...decision!.candidates.map((row) => row.score))).toBe(chosen.score);
@@ -1224,7 +1224,7 @@ describe('slotting is scored rather than first-fit', () => {
     sc.pendingGovernment = { tier: 1, options: ['warChief'] };
     const decision = nextBotDecision(state, 0);
     expect(decision?.command.type).toBe('adoptGovernment');
-    const offices = decision!.candidates[0]!.terms.find((term) => term.label.includes('slot(s) would pay'))!.parts!;
+    const offices = decision!.candidates[0]!.terms.filter((term) => /^a \w+ office/.test(term.label));
     // War Chief's five offices: four typed ones nothing held fits, and the
     // Wildcard one, which First Rites would fill.
     expect(offices).toHaveLength(5);

@@ -32,26 +32,32 @@ import {
   unweighed,
 } from './decision';
 import { explainLump, lumpOfPoints } from './gifts';
-import { hammerTerm, incomeTurns } from './prices';
+import { delayDiscount, hammerTerm, incomeTurns, planTurns } from './prices';
 import {
   type CardReading,
   type ValueContext,
   // Bot batch BP3: the chair a stamped Order is read in on its stamp's board.
   cardStampChair,
   explainCardEffects,
+  explainCouncilChange,
   // Bot batch BP6: what an offered Order adds to the Doctrines still to come,
   explainDoctrineProgress,
+  expectedBestOrder,
+  nextAdoption,
   onDraftWorth,
   // Batch DT11: what a card already pays with no chair, under Scutage.
   orderPaysOffItsChair,
   // Batch DT9: what a chair that counts twice reads again.
   orderReadAgain,
   freeRerollWorth,
+  waitingChairsWorth,
 } from './value';
+import { type Displaced, type PricedCard, displacedBy, seatBest } from './councilPlan';
 import { deckHand, evenHand, expectedBest } from './handOdds';
-import { expectedBestOrder } from './wants';
 
 import { doctrineDeal } from '../sim/statecraft/draft';
+import { cardImpactWorlds } from '../sim/cardImpact';
+import { foldEmpireRates } from '../sim/yields/empire';
 import { type DiscoveryPayoff, explainDiscoveryOffer } from '../sim/discoveries';
 import { type DiscoveryEffect, discoveryDef } from '../sim/discoveryData';
 import { RULES } from '../sim/rulesData';
@@ -76,6 +82,12 @@ import {
   chairFitFor,
   chairFitWithout,
   chairLayoutUnder,
+  councilRefit,
+  deckUpgradePrice,
+  draftCostFor,
+  nextTierOf,
+  orderOpensChairs,
+  refitSlots,
   chairReadingsAt,
   expectedHandBags,
   orderRarityBase,
@@ -93,6 +105,8 @@ import {
 } from '../sim/statecraft';
 import {
   type CardId,
+  type Band,
+  type ChairFit,
   type ChairType,
   type DeckId,
   type DoctrineId,
@@ -101,6 +115,8 @@ import {
   DECK_WORDS,
   doctrineDef,
   governmentDef,
+  governmentsAtTier,
+  GOVERNMENT_IDS,
   isDoctrineId,
   isOrderId,
   orderDef,
@@ -156,7 +172,7 @@ export function slottingDecision(
     fits.set(type, seatable.filter((id) => fit(id, type)).length);
   }
   const rows: BotCandidate[] = [];
-  let best: { cardId: OrderId; slot: number; row: number; score: number } | null = null;
+  const pairs: { cardId: OrderId; slot: number; row: number; score: number }[] = [];
 
   for (const ownedId of sc.orders) {
     for (let slot = 0; slot < layout.length; slot++) {
@@ -170,11 +186,11 @@ export function slottingDecision(
       const terms = slotPairTerms(player, ctx, ownedId, slot, type, fits.get(type) ?? 1);
       const score = foldTerms(terms);
       rows.push({ label, score, chosen: false, terms });
-      if (best === null || score > best.score) {
-        best = { cardId: ownedId, slot, row: rows.length - 1, score };
-      }
+      // A card that would cost the empire more than it pays stays out.
+      if (score >= 0) pairs.push({ cardId: ownedId, slot, row: rows.length - 1, score });
     }
   }
+  const best = bestPair(state, player, ctx, layout, fit, pairs);
   if (best === null) return null;
   rows[best.row]!.chosen = true;
   const type = layout[best.slot]!;
@@ -187,6 +203,137 @@ export function slottingDecision(
       'a card outside a slot is paying nothing, and the office fewest cards fit is filled first.',
     candidates: rows,
   };
+}
+
+/** One card and one empty chair it may take, with its quick score. */
+interface ChairPair {
+  cardId: OrderId;
+  slot: number;
+  row: number;
+  score: number;
+}
+
+/**
+ * **The pair to seat first.** The quick score puts the pairs in order. The best
+ * pair is taken if the cards and chairs left over can still form the best
+ * council, so a card never takes the only chair that another card fits when it
+ * could sit elsewhere.
+ *
+ * When only one chair is open to these cards, the choice is between whole
+ * councils, so the best few cards are compared by what the empire makes with
+ * each of them seated (`explainCouncilChange`). The swap decision
+ * (`reslotDecision`) compares councils in the same way. That matters: it
+ * empties a chair for one card, and this decision must then choose that card
+ * and not the one that has just left. The swap looks at `COUNCIL_FINALISTS`
+ * cards, so this one looks at one more, the card that left.
+ */
+function bestPair(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  layout: readonly ChairType[],
+  fit: ChairFit,
+  pairs: ChairPair[],
+): ChairPair | null {
+  if (pairs.length === 0) return null;
+  const ranked = [...pairs].sort((a, b) => b.score - a.score || a.row - b.row);
+  const chairs = [...new Set(pairs.map((pair) => pair.slot))];
+  if (chairs.length === 1) {
+    if (ranked.length === 1) return ranked[0]!;
+    let best: { pair: ChairPair; change: number } | null = null;
+    for (const pair of ranked.slice(0, COUNCIL_FINALISTS + 1)) {
+      const after = councilWith(state, player, pair.slot, pair.cardId);
+      const change = after === null ? -Infinity : explainCouncilChange(ctx, after).total;
+      if (best === null || change > best.change) best = { pair, change };
+    }
+    return best!.pair;
+  }
+  const bench = heldPrices(player, ctx).filter(
+    (card) => card.worth > 0 && !isSlotted(player.statecraft, card.id),
+  );
+  const most = seatBest(chairs.map((slot) => layout[slot]!), bench, fit).total;
+  for (const pair of ranked) {
+    const card = bench.find((one) => one.id === pair.cardId);
+    if (card === undefined) continue;
+    const rest = seatBest(
+      chairs.filter((slot) => slot !== pair.slot).map((slot) => layout[slot]!),
+      bench.filter((one) => one !== card),
+      fit,
+    );
+    if (card.worth + rest.total >= most - 1e-6) return pair;
+  }
+  return ranked[0]!;
+}
+
+/**
+ * How many of the best changes by the quick ranking are compared as whole
+ * councils (step 6 of the forecast plan asks for two or three). Each costs one
+ * reading of the empire's books.
+ */
+const COUNCIL_FINALISTS = 3;
+
+/**
+ * **What a chair adds to each held card that may sit**, by the quick ranking:
+ * the card's own price, less what it pays with no chair (Scutage).
+ */
+function heldPrices(player: Player, ctx: ValueContext, reading: CardReading = 'stamp'): PricedCard[] {
+  return seatableOrders(player).map((id) => ({
+    id,
+    worth: explainCard(player, id, ctx, reading).total - benchPay(id, ctx, reading),
+  }));
+}
+
+/**
+ * What a card goes on paying off its chair. A held card's stamp already leaves
+ * this out, so only a walked price takes it off (`slotPairTerms`).
+ */
+function benchPay(id: OrderId, ctx: ValueContext, reading: CardReading): number {
+  if (reading === 'stamp' && cardStampChair(ctx, id) !== null) return 0;
+  return orderPaysOffItsChair(id, ctx);
+}
+
+/**
+ * **This seat after the commands that put a card in a chair**: the card that
+ * sits there leaves, the council is re-seated if it must be, and the new card
+ * sits. `null` when the rules leave the new card no chair. `card` may be `null`,
+ * for a chair that is only emptied.
+ *
+ * The steps are those of the two commands (`applyUnslotOrder` and
+ * `applySlotOrder`, `commands.ts`), on a copy. A test plays the real commands
+ * and compares the chairs. The seat's towns are copied too when the council may
+ * change size, because that rule can edit a build list.
+ */
+export function councilWith(state: GameState, player: Player, chair: number, card: OrderId | null): Player | null {
+  const old = player.statecraft.slots[chair]?.card;
+  const resizes =
+    (old !== undefined && isOrderId(old) && orderOpensChairs(old)) || (card !== null && orderOpensChairs(card));
+  const cities = resizes
+    ? state.cities.map((city) => (city.ownerId === player.id ? { ...city, queue: [...city.queue] } : city))
+    : state.cities;
+  const boardOf = (seat: Player): GameState => ({
+    ...state,
+    cities,
+    players: state.players.map((one) => (one.id === seat.id ? seat : one)),
+  });
+  const seatWith = (slots: Player['statecraft']['slots']): Player => {
+    const seat = { ...player, statecraft: { ...player.statecraft, slots: [...slots] } };
+    if (resizes) refitSlots(boardOf(seat), seat, 'reseat');
+    return seat;
+  };
+  let seat = player;
+  if (old !== undefined) {
+    seat = seatWith(player.statecraft.slots.map((slot, index) => (index === chair ? null : slot)));
+    const refit = councilRefit(boardOf(seat), player.id);
+    if (refit !== null) seat = seatWith(refit.slots);
+  }
+  if (card === null) return seat;
+  const layout = slotTypesOf(seat.statecraft);
+  const fit = chairFitFor(boardOf(seat), player.id);
+  const free = (index: number): boolean => seat.statecraft.slots[index] === null && fit(card, layout[index]!);
+  const at = free(chair) ? chair : layout.findIndex((_type, index) => free(index));
+  if (at < 0) return null;
+  const entry = { card, sealedUntil: state.turn + sealTurnsFor(state, player.id) };
+  return seatWith(seat.statecraft.slots.map((slot, index) => (index === at ? entry : slot)));
 }
 
 /**
@@ -321,7 +468,7 @@ export function reslotDecision(
   if (!isReseatTurn(state, player)) {
     return moveToCountedChair(state, player, ctx, layout, fits, rows);
   }
-  let best: { cardId: OrderId; slot: number; row: number; gain: number } | null = null;
+  const swaps: { cardId: OrderId; slot: number; row: number; quick: number; sitting: Appraisal; elsewhere: number }[] = [];
 
   for (let slot = 0; slot < layout.length; slot++) {
     const seated = sc.slots[slot];
@@ -363,6 +510,9 @@ export function reslotDecision(
       chosen: false,
       terms: sittingTerms,
     });
+    // An empty chair that this card fits and no bench card does: it can move
+    // there and leave its own chair to a card that has none.
+    const elsewhere = layout.findIndex((other, index) => sc.slots[index] === null && fitHere(seated.card, other));
     for (const ownedId of challengers) {
       const terms = slotPairTerms(player, ctx, ownedId, slot, type, fits.get(type) ?? 1);
       const score = foldTerms(terms);
@@ -372,13 +522,36 @@ export function reslotDecision(
         chosen: false,
         terms,
       });
-      const gain = score - sittingScore;
-      // Strictly better, and by the same fold on both sides — the whole of the
-      // ruling's idempotence: an arrangement nothing beats produces no command.
-      if (gain <= 0) continue;
-      if (best === null || gain > best.gain) {
-        best = { cardId: ownedId, slot, row: rows.length - 1, gain };
-      }
+      swaps.push({
+        cardId: ownedId,
+        slot,
+        row: rows.length - 1,
+        quick: score - (elsewhere < 0 ? sittingScore : 0),
+        elsewhere,
+        sitting: { total: sittingScore, terms: sittingTerms },
+      });
+    }
+  }
+  // **The best few swaps, compared as whole councils** (step 6 of the forecast
+  // plan). The quick gain cannot see that the card leaving held another one up,
+  // so a swap goes ahead only when the empire is better off after it.
+  swaps.sort((a, b) => b.quick - a.quick || a.row - b.row);
+  let best: { cardId: OrderId; slot: number; row: number; gain: number } | null = null;
+  for (const swap of swaps.slice(0, COUNCIL_FINALISTS)) {
+    const swapped = councilWith(state, player, swap.slot, swap.cardId);
+    if (swapped === null) continue;
+    const moved = swap.elsewhere < 0 ? null : councilWith(state, swapped, swap.elsewhere, sc.slots[swap.slot]!.card);
+    const change = explainCouncilChange(ctx, moved ?? swapped);
+    const row = rows[swap.row]!;
+    row.terms = [
+      nest('what the card in this chair is worth', swap.sitting),
+      nest('what the whole council gains by the swap', change),
+    ];
+    row.score = foldTerms(row.terms);
+    // Strictly better: an arrangement that nothing beats produces no command.
+    if (change.total <= 0) continue;
+    if (best === null || change.total > best.gain) {
+      best = { cardId: swap.cardId, slot: swap.slot, row: swap.row, gain: change.total };
     }
   }
   if (best === null) return moveToCountedChair(state, player, ctx, layout, fits, rows);
@@ -504,27 +677,19 @@ function sealedThisTurn(state: GameState, player: Player): boolean {
 // --- a charter's faces, compared --------------------------------------------
 
 /**
- * **The charter's three faces, compared** (P3) — where the v1 took face zero and
- * said so.
+ * **The governments on offer, compared with the one the seat has** (step 6 of
+ * the forecast plan).
  *
- * A government is two things at once and both are scored: a **signature** (its
- * own effects, through `scoreCard`, which is the same appraisal every other card
- * class gets) and a **slot layout**, which is worth whatever this empire's held
- * cards would pay from inside it. The second half is the whole reason the v1
- * refused the comparison — "comparing layouts is a valuation of a whole empire's
- * card collection" — and the answer is that the collection is right there and
- * already priced: the layout is walked scarcest-office-first, greedily, and each
- * office takes the best held card still unspent.
+ * For each government the simulation lays out the adoption on a copy
+ * (`cardImpactWorlds`): its chairs, and the present cards moved into them. An
+ * adoption lifts every seal, so the bot may then arrange the council again. The
+ * best arrangement of all held cards is chosen by their prices (`seatBest`),
+ * and the empire's books with that council are compared with the books today
+ * (`explainCouncilChange`). So a government is charged for what the old one
+ * paid and for a card that loses its chair. A chair left empty is worth the
+ * cards the seat will draft for it (`waitingChairsWorth`).
  *
- * Greedy rather than optimal, deliberately: an exact assignment is a matching
- * problem over a handful of chairs and cards, and the difference between greedy
- * and optimal there is smaller than the difference between either and the
- * face-zero it replaces. Every held card is available: an adoption re-seats the
- * cards that fit the new chairs and lifts every seal (`reseatCouncil`), so the
- * council can be laid out afresh and nothing has to be excluded for being
- * already slotted. The fit is the simulation's own (`chairFitFor`), so a
- * Wildcard card is only ever priced into a Wildcard chair, unless The Mixed
- * Constitution sits in the old council (Magisterial batch MG12).
+ * The scores are changes from today, so nought is keeping the present council.
  */
 export function adoptionTable(
   state: GameState,
@@ -533,58 +698,13 @@ export function adoptionTable(
   getContext: () => ValueContext,
 ): { index: number; candidates: BotCandidate[] } {
   const ctx = getContext();
-  // The fit the old council grants, as the adoption reads it (Magisterial
-  // batch MG12): while The Mixed Constitution sits, every card fits every
-  // chair of the new government too.
-  const fit = chairFitFor(state, player.id);
-  // The cards that may sit (batch BP2): a Boon, a charter or a met commission
-  // fills no chair of the new government either. See `seatableOrders`.
-  const seatable = seatableOrders(player);
+  const prices = heldPrices(player, ctx);
   const candidates: BotCandidate[] = [];
   let index = 0;
   let bestScore = -Infinity;
   for (let option = 0; option < options.length; option++) {
     const id = options[option]!;
-    // The chairs the adoption would lay out, the ones this seat's Doctrines add or
-    // close included (The Council of Ten, Scutage).
-    const layout = chairLayoutUnder(state, player.id, id);
-    // Scarcest office first, so the wildcard is spent on whatever is left —
-    // `slottingDecision`'s rule, applied to a layout this empire does not have
-    // yet. Ties by the layout's own order, which is data order.
-    const offices = layout
-      .map((type, at) => ({
-        type,
-        at,
-        fits: seatable.filter((id) => fit(id, type)).length,
-      }))
-      .sort((a, b) => a.fits - b.fits || a.at - b.at);
-    const spent = new Set<OrderId>();
-    const slotTerms: ValueTerm[] = [];
-    for (const office of offices) {
-      let take: { id: OrderId; worth: number } | null = null;
-      for (const ownedId of seatable) {
-        if (spent.has(ownedId)) continue;
-        if (!fit(ownedId, office.type)) continue;
-        const worth = explainCard(player, ownedId, ctx).total;
-        if (take === null || worth > take.worth) take = { id: ownedId, worth };
-      }
-      if (take === null) {
-        slotTerms.push({
-          label: `a ${SLOT_WORDS[office.type]} office with nothing held that fits it`,
-          value: 0,
-        });
-        continue;
-      }
-      spent.add(take.id);
-      slotTerms.push({
-        label: `a ${SLOT_WORDS[office.type]} office, which ${cardName(take.id)} would fill`,
-        value: take.worth,
-      });
-    }
-    const terms: ValueTerm[] = [
-      nest('the charter’s own signature', explainCard(player, id, ctx)),
-      { label: `what its ${layout.length} slot(s) would pay`, value: foldTerms(slotTerms), parts: slotTerms },
-    ];
+    const terms = adoptionTerms(state, player, id, prices, ctx);
     const score = foldTerms(terms);
     candidates.push({ label: cardName(id), score, chosen: false, terms });
     if (score > bestScore) {
@@ -596,55 +716,327 @@ export function adoptionTable(
   return { index, candidates };
 }
 
-// --- the offers -------------------------------------------------------------
-
-/**
- * **Reforms once the seat has bought enough hands in its tier**
- * (`reform.cardsPerTier`), or when the tier has no cards left. `null` otherwise.
- *
- * A count rather than a price, because the replay behind the draft prices found
- * three, four and five cards a tier within five points of each other
- * (`docs/plans/draft-reform-2026-12-23.md`). The hand on the table is already
- * counted when it was bought, so it is left out.
- */
-export function reformDecision(state: GameState, player: Player): BotDecision | null {
-  if (reformError(state, player.id) !== null) return null;
-  const sc = player.statecraft;
-  const taken = sc.tierPicks - (sc.pendingOrder?.price === undefined ? 0 : 1);
-  if (sc.pendingOrder !== undefined && taken < aiConfigFor(player.persona).reform.cardsPerTier) return null;
-  return {
-    kind: 'draft',
-    command: { type: 'reform', playerId: player.id },
-    subject: seatName(state, player.id),
-    summary:
-      sc.pendingOrder === undefined
-        ? 'Reforms: its tier has no Orders left to deal.'
-        : `Reforms after ${taken} hands in its tier, for more chairs and the next tier of Orders.`,
-    candidates: unweighed(['Reform']),
-  };
+/** One government's row in `adoptionTable`. */
+function adoptionTerms(
+  state: GameState,
+  player: Player,
+  id: GovernmentId,
+  prices: readonly PricedCard[],
+  ctx: ValueContext,
+): ValueTerm[] {
+  const world = cardImpactWorlds(state, player.id, { kind: 'government', id })?.with;
+  const seat = world?.players.find((one) => one.id === player.id);
+  if (world === undefined || seat === undefined) return [];
+  const layout = slotTypesOf(seat.statecraft);
+  const { seated } = seatBest(layout, prices, chairFitFor(world, player.id));
+  const slots = seated.map((card) => (card === null ? null : { card, sealedUntil: state.turn }));
+  const change = explainCouncilChange(ctx, { ...seat, statecraft: { ...seat.statecraft, slots } });
+  const empty = seated.filter((card) => card === null).length;
+  return [
+    nest('what the empire gains with this government and its best council', change),
+    ...seated.map((card, chair) => ({
+      label:
+        card === null
+          ? `a ${SLOT_WORDS[layout[chair]!]} office with nothing held that fits it`
+          : `a ${SLOT_WORDS[layout[chair]!]} office, which ${cardName(card)} would fill`,
+      value: 0,
+    })),
+    { label: `what cards still to draft would pay in ${empty} empty chair(s)`, value: waitingChairsWorth(empty, ctx) },
+  ];
 }
 
 /**
- * Which card of an Order draft this bot takes: **the best-scoring one**, in the
- * one currency. Since bot batch BP6 the deck adds only a tie-break and the
- * progress toward the Doctrines still to come (`deckTerms`).
+ * **What the Doctrine hand of an adoption is worth**: its best Doctrine on
+ * average. A seat may pass on the hand, so it is never worth less than nought.
+ */
+function doctrineHandWorth(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  tier: number,
+  reading: CardReading,
+  reroll = false,
+): number {
+  const { bag, hands } = doctrineDeal(state, player, tier, reroll);
+  if (bag.length === 0) return 0;
+  const score = scoredOnce((id: DoctrineId) => Math.max(0, explainDraftCard(player, id, ctx, reading).total));
+  const best = hands.map((positions) => expectedBest(deckHand(bag, (id) => doctrineDef(id).decks, positions), score));
+  return best.reduce((sum, value) => sum + value, 0) / Math.max(1, best.length);
+}
+
+/**
+ * **Claims the government the seat has banked, or keeps the council it has.**
+ * The best of the options is adopted when it gains something, the Doctrine hand
+ * that comes with it included. `null` keeps the offer for a later turn: it
+ * stays banked, and the bot asks again next turn.
+ */
+export function adoptionDecision(
+  state: GameState,
+  player: Player,
+  getContext: () => ValueContext,
+): BotDecision | null {
+  const offer = player.statecraft.pendingGovernment;
+  if (offer === undefined) return null;
+  const faces = adoptionTable(state, player, offer.options, getContext);
+  const chosen = faces.candidates[faces.index];
+  if (chosen === undefined) return null;
+  if (
+    chosen.score <= 0 &&
+    chosen.score + doctrineHandWorth(state, player, getContext(), offer.tier, 'walk') <= 0
+  ) {
+    return null;
+  }
+  return {
+    kind: 'draft',
+    command: { type: 'adoptGovernment', playerId: player.id, choiceIndex: faces.index },
+    subject: seatName(state, player.id),
+    summary:
+      `Adopts ${cardName(offer.options[faces.index]!)}: with its best council the empire gains more ` +
+      'than with the others or with the government it has.',
+    candidates: faces.candidates,
+  };
+}
+
+// --- the offers -------------------------------------------------------------
+
+/**
+ * **Reforms when that beats the hand on the table** (step 6 of the forecast
+ * plan), or when the tier has no cards left. `null` otherwise.
  *
- * This replaces the v0's label-counting, which could not tell +1💰 from +6💰
- * (see `scoreCard`). Ties go to the first index, which is draw order and
- * therefore part of the log.
+ * `rerolls` says that the bot would reroll the hand if it did not Reform.
+ * `reformPlan` has the comparison. A seat with no culture income
+ * has nothing to plan on, so it Reforms after `reform.cardsPerTier` hands. The
+ * hand on the table is already counted when it was bought, so it is left out.
+ */
+export function reformDecision(
+  state: GameState,
+  player: Player,
+  getContext?: () => ValueContext,
+  rerolls = false,
+): BotDecision | null {
+  if (reformError(state, player.id) !== null) return null;
+  const sc = player.statecraft;
+  const reform = (summary: string, candidates: BotCandidate[]): BotDecision => ({
+    kind: 'draft',
+    command: { type: 'reform', playerId: player.id },
+    subject: seatName(state, player.id),
+    summary,
+    candidates,
+  });
+  if (sc.pendingOrder === undefined) {
+    return reform('Reforms: its tier has no Orders left to deal.', unweighed(['Reform']));
+  }
+  const plan = getContext === undefined ? null : reformPlan(state, player, getContext(), sc.pendingOrder.options, rerolls);
+  if (plan === null) {
+    const taken = sc.tierPicks - (sc.pendingOrder.price === undefined ? 0 : 1);
+    if (taken < aiConfigFor(player.persona).reform.cardsPerTier) return null;
+    return reform(
+      `Reforms after ${taken} hands in its tier, for more chairs and the next tier of Orders.`,
+      unweighed(['Reform']),
+    );
+  }
+  if (plan.now.score <= plan.wait.score) return null;
+  plan.now.chosen = true;
+  return reform(
+    `Reforms now: worth ${round1(plan.now.score)} a turn over the plan, against ${round1(plan.wait.score)} for ` +
+      'taking more hands first.',
+    [plan.now, plan.wait],
+  );
+}
+
+/** The last tier that has governments. */
+const LAST_TIER = Math.max(...GOVERNMENT_IDS.map((id) => governmentDef(id).tier));
+
+/** The most hands `reformPlan` considers taking before the Reform. */
+const HANDS_BEFORE_REFORM = 5;
+
+/** One priced card of a hand still to come: what a chair adds, and what the draft pays on its own. */
+interface PoolPrice {
+  chair: number;
+  always: number;
+}
+
+/**
+ * **Reform now, or take hands first** (step 6 of the forecast plan).
  *
- * There is no pass (the user, 2026-12-23), so a hand is answered with a Reform
- * (`reformDecision`), a reroll when the replacement is worth its price, or the
- * best card.
+ * The plan is played forward for each number of hands taken before the Reform,
+ * from none to `HANDS_BEFORE_REFORM`, and for never. Culture pays for each
+ * hand, for the hand that a later Reform gives up, and for the tier, in the
+ * order and at the prices of the rules (`draftCostFor`, `deckUpgradePrice`).
+ * The hand on the table is already paid for. Culture income grows by
+ * `reform.incomeGrowth` a turn.
+ *
+ * What each step is worth counts from the turn it lands (`delayDiscount`):
+ *
+ *   · a card gains its own price less the card it pushes out (`displacedBy`).
+ *     A hand still to come is worth its best card on average, and the card
+ *     nearest to that average joins the council, so each hand adds less than
+ *     the one before it;
+ *   · the Reform gains the best government of the next tier: what its own law
+ *     pays against the present one, the best council in its chairs against the
+ *     best in these, and the Doctrine hand;
+ *   · then the hands of the next tier, at its prices. After
+ *     `reform.cardsPerTier` of them it Reforms again, up to the last tier with a
+ *     government. So hands taken now are also charged for every later government
+ *     that they delay.
+ *
+ * The age that a tier needs is not read, because the price of a tier usually
+ * takes longer than its age.
+ *
+ * The cards are priced by the walk and not by a stamp, because the plan prices
+ * two whole pools. The hand on the table is priced in the same way, so that a
+ * known card and a card to come are compared on one scale. `null` when there is no culture income.
+ */
+function reformPlan(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  options: readonly (OrderId | undefined)[],
+  rerolls: boolean,
+): { now: BotCandidate; wait: BotCandidate } | null {
+  const income = foldEmpireRates(state, player.id).culturePerTurn;
+  const next = nextTierOf(state, player);
+  if (next === null || income <= 0) return null;
+  const sc = player.statecraft;
+  const growth = ctx.ai.reform.incomeGrowth;
+  const horizon = planTurns(ctx);
+  /** The turns until the income has paid this much more than the pool holds. */
+  const turnsFor = (culture: number): number => {
+    if (culture <= 0) return 0;
+    return growth <= 0 ? culture / income : Math.log(1 + (growth * culture) / income) / Math.log(1 + growth);
+  };
+  const price = scoredPool(player, ctx);
+  const rare = cardRareWeight(state, player.id);
+  const odds = orderRarityBase(state, player);
+  const fit = chairFitFor(state, player.id);
+  const held = heldPrices(player, ctx, 'walk');
+  const here = slotTypesOf(sc);
+
+  /** Takes the average card of one hand: what it gains, with the card added to the council. */
+  const takeHand = (bags: OrderId[][], chairs: readonly ChairType[], cards: PricedCard[]): number => {
+    const out = displacedBy(chairs, cards, fit);
+    const gain = scoredOnce((id: OrderId) => pickGain(price(id), out(id)));
+    const average = expectedBestOrder(bags, gain, rare, odds);
+    let near: OrderId | null = null;
+    for (const id of new Set(bags.flat())) {
+      if (near === null || Math.abs(gain(id) - average) < Math.abs(gain(near) - average)) near = id;
+    }
+    if (near === null) return 0;
+    const taken = near;
+    // Positions that share a pool keep sharing one list: the odds are worked out
+    // for each separate list, so three copies would cost much more than one.
+    const left = new Map([...new Set(bags)].map((bag) => [bag, bag.filter((id) => id !== taken)]));
+    bags.forEach((bag, at) => (bags[at] = left.get(bag)!));
+    if (price(taken).chair > 0) cards.push({ id: taken, worth: price(taken).chair });
+    return average;
+  };
+  /** What a tier brings: its governments, its Doctrine hand and its pool. Read once a tier. */
+  const tierAt = scoredOnce((tier: Band) => ({
+    governments: governmentsAtTier(tier).map((id) => ({
+      layout: chairLayoutUnder(state, player.id, id),
+      law: lawOf(id),
+    })),
+    doctrine: governmentsAtTier(tier).length === 0 ? 0 : doctrineHandWorth(state, player, ctx, tier, 'walk'),
+    pool: expectedHandBags(state, { ...player, statecraft: { ...sc, tier, tierPicks: 0 } }),
+  }));
+  const lawOf = (id: GovernmentId): number => explainCard(player, id, ctx).total;
+
+  // The hand on the table, priced as the hands to come are.
+  const out = displacedBy(here, held, fit);
+  let hand = 0;
+  for (const id of options) if (id !== undefined) hand = Math.max(hand, pickGain(price(id), out(id)));
+  if (rerolls) {
+    const redealt = expectedHandBags(state, player, undefined, undefined, undefined, true);
+    hand = Math.max(hand, takeHand(redealt, here, [...held]));
+  }
+
+  const plan = (before: number, reforms = true): BotCandidate => {
+    const cards = [...held];
+    const bags = expectedHandBags(state, player);
+    let spent = -player.culturePool;
+    let picks = sc.tierPicks;
+    const terms: ValueTerm[] = [];
+    const add = (label: string, worth: number, turns: number): void => {
+      const value = worth * delayDiscount(turns, ctx);
+      if (value !== 0) terms.push({ label: `${label}, in ${round1(turns)} turns`, value });
+    };
+    if (before > 0) add('the hand on the table', hand, 0);
+    // Hands of this tier: up to the Reform, or to the end of the plan.
+    for (let more = 1; !reforms || more < before; more++) {
+      if (bags.every((bag) => bag.length === 0)) break;
+      spent += draftCostFor(state, player, sc.tier, picks);
+      picks += 1;
+      const turns = turnsFor(spent);
+      if (turns >= horizon) break;
+      add(`hand ${more} after it`, takeHand(bags, here, cards), turns);
+    }
+    if (!reforms) return row('Take hands in this tier and never Reform', terms);
+    // A later Reform is the answer to one more hand, which it gives up.
+    if (before > 0) spent += draftCostFor(state, player, sc.tier, picks);
+    let chairs = here;
+    let law = lawOf(sc.government);
+    for (let tier: number = next; tier <= LAST_TIER; tier++) {
+      const { governments, doctrine, pool } = tierAt(tier as Band);
+      spent += deckUpgradePrice(tier as Band);
+      const opens = turnsFor(spent);
+      if (opens >= horizon) break;
+      const old = seatBest(chairs, cards, fit).total;
+      let best: { worth: number; layout: ChairType[]; law: number } | null = null;
+      for (const one of governments) {
+        const worth = one.law - law + seatBest(one.layout, cards, fit).total - old;
+        if (best === null || worth > best.worth) best = { worth, layout: one.layout, law: one.law };
+      }
+      if (best !== null) {
+        chairs = best.layout;
+        law = best.law;
+        add(`the Tier ${tier} government and Doctrine`, best.worth + doctrine, opens);
+      }
+      const left = [...pool];
+      for (let taken = 0; tier === LAST_TIER || taken < ctx.ai.reform.cardsPerTier; taken++) {
+        if (left.every((bag) => bag.length === 0)) break;
+        spent += draftCostFor(state, player, tier, taken);
+        const turns = turnsFor(spent);
+        if (turns >= horizon) break;
+        add(`Tier ${tier}, hand ${taken + 1}`, takeHand(left, chairs, cards), turns);
+      }
+      // The hand that the next Reform gives up.
+      spent += draftCostFor(state, player, tier, ctx.ai.reform.cardsPerTier);
+    }
+    return row(before === 0 ? 'Reform now' : `Reform after ${before} hand(s)`, terms);
+  };
+  const row = (label: string, terms: ValueTerm[]): BotCandidate => ({
+    label,
+    score: foldTerms(terms),
+    chosen: false,
+    terms,
+  });
+
+  const now = plan(0);
+  let wait = plan(1, false);
+  for (let before = 1; before <= HANDS_BEFORE_REFORM; before++) {
+    const later = plan(before);
+    if (later.score > wait.score) wait = later;
+  }
+  return { now, wait };
+}
+
+/**
+ * Which card of an Order draft this bot takes: **the best-scoring one**, by what
+ * the seat gains from it (`pickPricer`). Ties go to the first index, which is
+ * draw order and therefore part of the log.
+ *
+ * There is no pass (the user, 2026-12-23), so a hand is answered with its best
+ * card, a reroll when the replacement is worth its price, or a Reform when that
+ * is worth more than both (`reformDecision`).
  */
 export function orderDecision(state: GameState, player: Player, getContext: () => ValueContext): BotDecision {
   const playerId = player.id;
-  const reform = reformDecision(state, player);
-  // The Estates General: a half-taken hand comes back here for its second card,
-  // because the bot is asked again while an offer waits. A Reform is refused then.
-  if (reform !== null) return reform;
   const offer = player.statecraft.pendingOrder;
   if (offer === undefined) {
+    // The Estates General: a half-taken hand comes back here for its second card,
+    // because the bot is asked again while an offer waits. A Reform is refused then.
+    const reform = reformDecision(state, player);
+    if (reform !== null) return reform;
     return {
       kind: 'draft',
       command: { type: 'chooseOrder', playerId, optionIndex: 0 },
@@ -654,13 +1046,16 @@ export function orderDecision(state: GameState, player: Player, getContext: () =
     };
   }
   const ctx = getContext();
+  const priced = pickPricer(player, ctx);
   // The index is the *offer's*, so the list keeps its holes: `pickCard` skips an
   // absent option without shifting what an index names.
   const ids: (OrderId | undefined)[] = [...offer.options];
-  const picked = pickCard(player, ids, ctx);
+  const picked = pickCard(ids, priced);
   const taken = ids[picked.index];
   const candidates = picked.candidates;
-  const redirect = rerollDecision(state, player, ctx, 'order', candidates, () => expectedNextCard(state, player, ctx));
+  const redirect = rerollDecision(state, player, ctx, 'order', candidates, () => expectedNextCard(state, player, priced));
+  const reform = reformDecision(state, player, getContext, redirect !== null);
+  if (reform !== null) return reform;
   if (redirect) return redirect;
   return {
     kind: 'draft',
@@ -669,9 +1064,101 @@ export function orderDecision(state: GameState, player: Player, getContext: () =
     summary:
       taken === undefined
         ? 'Takes the first option: there is no card to read.'
-        : `Drafts ${cardName(taken)}, the best of ${picked.candidates.length} on what each would pay.`,
+        : `Drafts ${cardName(taken)}, the best of ${picked.candidates.length} on what the seat gains from each.`,
     candidates,
   };
+}
+
+/** What a chair adds to a card, and what it pays without one, by the walk. Each card is priced once. */
+function scoredPool(player: Player, ctx: ValueContext): (id: OrderId) => PoolPrice {
+  const held = new Map<OrderId, PoolPrice>();
+  return (id) => {
+    const known = held.get(id);
+    if (known !== undefined) return known;
+    const { chair, always } = splitPick(player, id, ctx, 'walk');
+    const price = { chair, always };
+    held.set(id, price);
+    return price;
+  };
+}
+
+/** What the seat gains from a card: what it always pays, and what a chair adds over the card pushed out. */
+function pickGain(price: PoolPrice, out: Displaced): number {
+  return price.always + Math.max(0, price.chair - out.worth);
+}
+
+/**
+ * A pick's price in two parts: what a chair adds to the card, and the rest (the
+ * grants of the draft, the deck terms and what the card pays on the bench). A
+ * card that never sits is all rest.
+ */
+function splitPick(
+  player: Player,
+  id: OrderId,
+  ctx: ValueContext,
+  reading: CardReading,
+): PoolPrice & { whole: Appraisal } {
+  const whole = explainDraftCard(player, id, ctx, reading);
+  if (neverSeatedError(player.statecraft, id) !== null) return { chair: 0, always: whole.total, whole };
+  const effects = explainCardEffects(id, orderDef(id).effects, ctx, reading).total;
+  const chair = effects - orderPaysOffItsChair(id, ctx);
+  return { chair, always: whole.total - chair, whole };
+}
+
+/**
+ * **What the seat gains by drafting a card** (step 6 of the forecast plan): the
+ * card's price as a pick (`explainDraftCard`), less what it must push out of a
+ * chair.
+ *
+ * The card pushed out is the weakest one in the chairs the new card can reach,
+ * with the rest of the council moved to suit (`displacedBy`). A weak card in a
+ * chair that the new card does not fit costs nothing and frees nothing. A card
+ * that is worth less than that stays on the bench, and its chair adds nothing.
+ *
+ * The next government opens more chairs, so from the turn it is expected
+ * (`nextAdoption`) the card is read in those chairs instead, as the average of
+ * that tier's governments.
+ *
+ * One pricer serves one decision. It prices the held cards once, on first use.
+ */
+export function pickPricer(
+  player: Player,
+  ctx: ValueContext,
+  reading: CardReading = 'stamp',
+): (id: OrderId) => Appraisal {
+  let council: { now: (id: OrderId) => Displaced; later: ((id: OrderId) => Displaced)[]; share: number } | null = null;
+  const read = () => {
+    if (council !== null) return council;
+    const cards = heldPrices(player, ctx, reading);
+    const fit = chairFitFor(ctx.state, player.id);
+    const ahead = nextAdoption(ctx);
+    const later = ahead === null ? [] : governmentsAtTier(ahead.tier);
+    council = {
+      now: displacedBy(slotTypesOf(player.statecraft), cards, fit),
+      later: later.map((id) => displacedBy(chairLayoutUnder(ctx.state, player.id, id), cards, fit)),
+      share: ahead === null || later.length === 0 ? 0 : delayDiscount(ahead.turns, ctx),
+    };
+    return council;
+  };
+  return scoredOnce((id: OrderId) => {
+    const { chair, whole } = splitPick(player, id, ctx, reading);
+    if (chair <= 0) return whole;
+    const { now, later, share } = read();
+    const today = Math.max(0, chair - now(id).worth);
+    const then =
+      later.length === 0
+        ? today
+        : later.reduce((sum, out) => sum + Math.max(0, chair - out(id).worth), 0) / later.length;
+    const gain = today * (1 - share) + then * share;
+    const lost = chair - gain;
+    if (lost <= 0) return whole;
+    const out = now(id).card;
+    const why =
+      out === null
+        ? 'less what it loses with no chair to take'
+        : `less ${cardName(out)}, the weakest card in a chair it can take, until a government opens more`;
+    return appraise([...whole.terms, { label: why, value: lost, op: 'sub' }]);
+  });
 }
 
 /**
@@ -684,11 +1171,11 @@ export function orderDecision(state: GameState, player: Player, getContext: () =
  * an unseen hand"), so the bot refused rerolls that were worth taking. The stamps
  * are kept for the sitting: about a quarter of a second for one draft.
  */
-function expectedNextCard(state: GameState, player: Player, ctx: ValueContext): number {
-  // Priced as the hand on the table is, with its deck terms (bot batch BP6).
+function expectedNextCard(state: GameState, player: Player, priced: (id: OrderId) => Appraisal): number {
+  // Priced as the hand on the table is.
   return expectedBestOrder(
     expectedHandBags(state, player, undefined, undefined, undefined, true),
-    (id) => explainDraftCard(player, id, ctx).total,
+    (id) => priced(id).total,
     cardRareWeight(state, player.id),
     orderRarityBase(state, player),
   );
@@ -708,14 +1195,10 @@ export function doctrineDecision(state: GameState, player: Player, getContext: (
   const playerId = player.id;
   const options = player.statecraft.pendingDoctrine?.options ?? [];
   const ctx = getContext();
-  const picked = pickCard(player, options, ctx);
-  const redirect = rerollDecision(state, player, ctx, 'doctrine', picked.candidates, () => {
-    const { bag, hands } = doctrineDeal(state, player, governmentDef(player.statecraft.government).tier, true);
-    // A Doctrine offer may be passed, so a bad hand is worth nothing and not less.
-    const score = scoredOnce((id: DoctrineId) => Math.max(0, explainDraftCard(player, id, ctx).total));
-    const best = hands.map((positions) => expectedBest(deckHand(bag, (id) => doctrineDef(id).decks, positions), score));
-    return best.reduce((sum, value) => sum + value, 0) / Math.max(1, best.length);
-  });
+  const picked = pickCard(options, (id) => explainDraftCard(player, id, ctx));
+  const redirect = rerollDecision(state, player, ctx, 'doctrine', picked.candidates, () =>
+    doctrineHandWorth(state, player, ctx, governmentDef(player.statecraft.government).tier, 'stamp', true),
+  );
   if (redirect) return redirect;
   const best = picked.candidates.find((candidate) => candidate.chosen) ?? null;
   if (options.length === 0 || best === null || best.score <= 0) {
@@ -744,7 +1227,7 @@ export function beliefDecision(state: GameState, player: Player, getContext: () 
   const offer = player.pantheon.pending;
   const options = offer?.options ?? [];
   const ctx = getContext();
-  const picked = pickCard(player, options, ctx);
+  const picked = pickCard(options, (id) => explainDraftCard(player, id, ctx));
   const redeal = rerollDecision(state, player, ctx, 'belief', picked.candidates, () => {
     const width = offerSize(state, player.id, 'belief', true);
     return expectedBest(evenHand(redealBag(state, player), width), (id) => explainDraftCard(player, id, ctx).total);
@@ -763,8 +1246,8 @@ export function beliefDecision(state: GameState, player: Player, getContext: () 
 }
 
 /** A score that prices each card once, for a hand that is read several times. */
-function scoredOnce<Card>(score: (card: Card) => number): (card: Card) => number {
-  const held = new Map<Card, number>();
+function scoredOnce<Card, Score>(score: (card: Card) => Score): (card: Card) => Score {
+  const held = new Map<Card, Score>();
   return (card) => {
     const known = held.get(card);
     if (known !== undefined) return known;
@@ -919,10 +1402,9 @@ function boonWorth(
 }
 
 /** The highest-scoring id of a plain list of options, ties to the first. */
-function pickCard(
-  player: Player,
-  options: readonly (OrderId | DoctrineId | BeliefId | undefined)[],
-  ctx: ValueContext,
+function pickCard<Card extends CardId>(
+  options: readonly (Card | undefined)[],
+  priced: (id: Card) => Appraisal,
 ): { index: number; candidates: BotCandidate[] } {
   const candidates: BotCandidate[] = [];
   let bestIndex = 0;
@@ -931,8 +1413,7 @@ function pickCard(
   for (let index = 0; index < options.length; index++) {
     const id = options[index];
     if (id === undefined) continue;
-    // A draft: the card's own price and the two small deck terms (bot batch BP6).
-    const appraisal = explainDraftCard(player, id, ctx);
+    const appraisal = priced(id);
     const candidate: BotCandidate = {
       label: cardName(id),
       score: appraisal.total,

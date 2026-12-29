@@ -64,6 +64,7 @@
 import { humanOrderRarity } from '../sim/difficulty';
 import { GREAT_WORK as GREAT_WORK_RULES } from '../sim/greatWorkData';
 import { foldEmpireRates } from '../sim/yields/empire';
+import { seatBest } from './councilPlan';
 import { type TileContextField, tileContextField } from './ground';
 import { type BestChance, type HandOdds, bestOfHand, expectedBest, handFromBags, rerollGain, weightedHand } from './handOdds';
 import type { AiConfig, RuleShareId } from './aiConfig';
@@ -354,6 +355,7 @@ import {
   wonderWorkYieldLines,
   cardActionRule,
   cardCollectionShare,
+  chairReadingsAt,
   cardRareWeight,
   cardRarityPoints,
   townRangeReach,
@@ -446,7 +448,6 @@ import {
   type WindfallOccasion,
   type LevyUse,
   type CardLevyEffect,
-  type ChairFit,
   type ChairType,
   type Band,
   GOVERNMENT_TIERS,
@@ -6058,6 +6059,73 @@ export function explainCardStamp(ctx: ValueContext, id: CardId): Appraisal | nul
   const terms = readingTerms(reading.before, reading.after, ctx);
   const hammers = hammerTerm(reading.after.production - reading.before.production, ctx);
   if (hammers !== null) terms.push(hammers);
+  return appraise(terms);
+}
+
+/**
+ * **What a whole council pays, against the one this seat has now** (step 6 of
+ * `docs/plans/bot-decision-forecasts.md`).
+ *
+ * A card's stamp answers for one card beside the present council. It can add a
+ * chair that the seat does not have, so it cannot say what a swap loses. Here
+ * `after` is the seat as the commands would leave it, with the old card gone
+ * and the rest of the council moved as the rules move it. The books of the two
+ * empires are compared whole. So a happiness card that leaves also takes what
+ * another card was paying for that happiness.
+ *
+ * The part the books cannot show (`explainBeyondStamp`) is added for each card
+ * that comes in and taken off for each card that goes out, and so is a
+ * government's when it changes. A card in a chair that counts twice is counted
+ * as the present board counts that chair.
+ *
+ * Each council is read once for a stamp of the economy clock. The key is what a
+ * council change can alter: the government, the cards in the chairs and the
+ * cards held.
+ */
+export function explainCouncilChange(ctx: ValueContext, after: Player): Appraisal {
+  const state = ctx.state;
+  const now = playerById(state, ctx.playerId);
+  if (now === undefined) return appraise([]);
+  const old = now.statecraft;
+  const sc = after.statecraft;
+  const key = [
+    now.id,
+    sc.government,
+    sc.slots.map((slot) => slot?.card ?? '-').join(','),
+    sc.orders.length,
+    sc.orders[sc.orders.length - 1] ?? '-',
+  ].join(':');
+  const books = slateMemo(state, 'economy', 'botCouncil', key, () =>
+    deckReading({ ...state, players: state.players.map((seat) => (seat.id === after.id ? after : seat)) }, now.id),
+  );
+  const before = booksOf(state, state, now.id);
+  const terms = readingTerms(before, books, ctx);
+  const hammers = hammerTerm(books.production - before.production, ctx);
+  if (hammers !== null) terms.push(hammers);
+  const unseen = (id: CardId, times: number): number =>
+    times * explainBeyondStamp(anyCardDef(id).effects ?? [], ctx, id).total;
+  const count = (seat: PlayerStatecraft): Map<OrderId, number> => {
+    const seated = new Map<OrderId, number>();
+    seat.slots.forEach((slot, chair) => {
+      if (slot !== null && isOrderId(slot.card)) seated.set(slot.card, chairReadingsAt(state, now.id, chair));
+    });
+    return seated;
+  };
+  const had = count(old);
+  const has = count(sc);
+  for (const [id, times] of has) {
+    const gain = times - (had.get(id) ?? 0);
+    const value = gain === 0 ? 0 : unseen(id, gain);
+    if (value !== 0) terms.push({ label: `${anyCardDef(id).name}: what the books cannot show`, value });
+  }
+  for (const [id, times] of had) {
+    const value = has.has(id) ? 0 : unseen(id, -times);
+    if (value !== 0) terms.push({ label: `${anyCardDef(id).name} leaves: what the books cannot show`, value });
+  }
+  if (sc.government !== old.government) {
+    const value = unseen(sc.government, 1) - unseen(old.government, 1);
+    if (value !== 0) terms.push({ label: 'the governments: what the books cannot show', value });
+  }
   return appraise(terms);
 }
 
@@ -13741,6 +13809,33 @@ function adoptionsAhead(ctx: ValueContext): { tiers: DraftPace['reforms']; banke
   return { tiers: draftsAhead(ctx).reforms, banked: sc.pendingGovernment !== undefined };
 }
 
+/**
+ * **The next government this seat is likely to have**: its tier and the turns
+ * until then, at the seat's drafting pace. `null` when none is expected before
+ * the end of the plan. The draft reads it, because a card that finds no chair
+ * today can sit when that government opens more of them.
+ */
+export function nextAdoption(ctx: ValueContext): { tier: number; turns: number } | null {
+  const player = playerById(ctx.state, ctx.playerId);
+  if (player === undefined) return null;
+  const banked = player.statecraft.pendingGovernment;
+  if (banked !== undefined) return { tier: banked.tier, turns: 0 };
+  const ahead = draftsAhead(ctx);
+  const next = ahead.reforms[0];
+  if (next === undefined) return null;
+  const pace = (ahead.drafts + ahead.reforms.length) / planTurns(ctx);
+  return pace <= 0 ? null : { tier: next.tier, turns: next.at / pace };
+}
+
+/** What empty chairs are worth until the seat drafts cards for them, at its drafting pace (`chairReading`). */
+export function waitingChairsWorth(chairs: number, ctx: ValueContext): number {
+  const { card, pace } = chairReading(ctx);
+  if (pace <= 0 || card <= 0) return 0;
+  let worth = 0;
+  for (let at = 1; at <= chairs; at++) worth += card * delayDiscount(at / pace, ctx);
+  return worth;
+}
+
 /** Adoptions a turn, over the horizon. See `adoptionsAhead`. */
 function adoptionRate(ctx: ValueContext): number {
   const ahead = adoptionsAhead(ctx);
@@ -15208,42 +15303,13 @@ function isSeatable(id: OrderId, ctx: ValueContext): boolean {
 }
 
 /**
- * **The best council a fit seats**, from the cards this seat holds, in the
- * chairs given: scarcest chair first, each taking the best card still free
- * that fits it (`adoptionTable`'s greedy walk, `council.ts`). A card worth
- * nothing or less is left on the bench.
- */
-function bestCouncil(
-  chairs: readonly ChairType[],
-  cards: readonly { id: OrderId; worth: number }[],
-  fit: ChairFit,
-): number {
-  const offices = chairs
-    .map((type, at) => ({ type, at, fits: cards.filter((card) => fit(card.id, type)).length }))
-    .sort((a, b) => a.fits - b.fits || a.at - b.at);
-  const spent: OrderId[] = [];
-  let total = 0;
-  for (const office of offices) {
-    let take: { id: OrderId; worth: number } | null = null;
-    for (const card of cards) {
-      if (spent.includes(card.id) || card.worth <= 0 || !fit(card.id, office.type)) continue;
-      if (take === null || card.worth > take.worth) take = card;
-    }
-    if (take === null) continue;
-    spent.push(take.id);
-    total += take.worth;
-  }
-  return total;
-}
-
-/**
  * **The Mixed Constitution** (`cardsFitAnyChair`, Magisterial batch MG12):
  * while it sits, every card this seat holds fits every chair. It takes a
  * Wildcard chair itself, so the reading leaves one Wildcard chair out (and a
  * chair a malice holds), seats the held cards in the rest twice, by the fit
  * the seat has without the card (`chairFitFor`, or `chairFitWithout` its own
  * chair while it sits) and by the wide one, and the rule is worth the
- * difference (`bestCouncil`).
+ * difference (`seatBest`).
  *
  * This is also what unseating it costs: when it leaves its chair the council
  * is re-seated by the plain fit (`settleCouncilFit`), and the cards only the
@@ -15298,8 +15364,8 @@ function widerFitReading(ctx: ValueContext): number {
       );
       const without =
         seatedAt < 0 ? chairFitFor(ctx.state, ctx.playerId) : chairFitWithout(ctx.state, ctx.playerId, seatedAt);
-      const wide = bestCouncil(chairs, cards, () => true);
-      const plain = bestCouncil(chairs, cards, without);
+      const wide = seatBest(chairs, cards, () => true).total;
+      const plain = seatBest(chairs, cards, without).total;
       worth = Math.max(0, wide - plain);
     }
     WIDE_FIT_MEMO.set(ctx, worth);
