@@ -21,6 +21,7 @@ describe('Expansionist charter improvements', () => {
     bumpRevision(state);
     expect(improvementErrorAt(state, 0, tile, 'totemPole')).toBeNull();
     raiseImprovement(at(state, 6, 5), 'totemPole', state.turn);
+    bumpRevision(state);
     expect(improvementErrorAt(state, 0, tile, 'totemPole')).toContain('already has');
     tile.feature = 'none';
     tile.hills = true;

@@ -2537,19 +2537,40 @@ export function uniqueWorkLimit(state: GameState, playerId: number): number {
 }
 
 /**
- * How many hexes of this town other than `except` carry the work. A walk of
- * the whole owner array, because a town's hexes may lie beyond its work radius
- * (a claim), and the answer must cover every one of them (The Keeps' "one in
- * each town").
+ * How many hexes of this town other than `except` carry the work. The count
+ * covers every hex the town owns, because a town's hexes may lie beyond its
+ * work radius (a claim), and the answer must cover every one of them (The
+ * Keeps' "one in each town").
+ *
+ * A pillaged work has left its hex (`Tile.damagedImprovement` remembers it), so
+ * it does not count until it is repaired.
  */
 export function townWorkCount(state: GameState, townId: number, except: Tile, work: ImprovementId): number {
+  const held = townWorkIndex(state)[`${townId}:${work}`] ?? 0;
+  if (held === 0) return 0;
   const skip = tileIndex(state.map, except.col, except.row);
-  let held = 0;
-  for (let index = 0; index < state.tileOwner.length; index++) {
-    if (index === skip || state.tileOwner[index] !== townId) continue;
-    if (state.map.tiles[index]?.improvement === work) held += 1;
-  }
-  return held;
+  const own = state.tileOwner[skip] === townId && state.map.tiles[skip]?.improvement === work;
+  return own ? held - 1 : held;
+}
+
+/**
+ * Every town's works, counted once for each change of the ground. The count is
+ * a lookup only and nothing walks it, so its order can change no outcome.
+ * Before this, each question walked the whole map: 22.6 million hexes in one
+ * late turn.
+ */
+function townWorkIndex(state: GameState): Record<string, number> {
+  return slateMemo(state, 'ground', 'townWorks', '', () => {
+    const counts: Record<string, number> = {};
+    for (let index = 0; index < state.tileOwner.length; index++) {
+      const townId = state.tileOwner[index];
+      const work = state.map.tiles[index]?.improvement;
+      if (townId === undefined || townId === null || work === undefined) continue;
+      const key = `${townId}:${work}`;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
+  });
 }
 
 /**
