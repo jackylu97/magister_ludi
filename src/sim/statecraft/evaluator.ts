@@ -2579,8 +2579,19 @@ function authorityReading(state: GameState, playerId: number): number {
   return authorityOf(state, playerId);
 }
 
+/**
+ * For a reader at rest the sum is kept on the economy clock, which is the clock
+ * the lists under it use. Without that, one late decision added up the same
+ * empire's happiness thousands of times (a third of a turn at turn 119). A
+ * reading taken while an effect or a source is left out has its own entry, as
+ * `restingCutRates` does. A reader inside a command or a phase gets a fresh sum.
+ */
 function happinessReading(state: GameState, playerId: number): number {
-  return happinessOf(state, playerId);
+  if (restDepth === 0) return happinessOf(state, playerId);
+  const cuts = [conditionDepth, meterDepth, rateDepth, foreignDepth, suppliesDepth, heldDepth, counterDepth, stapleDepth]
+    .map((depth) => (depth > 0 ? '1' : '0'))
+    .join('');
+  return slateMemo(state, 'economy', 'happinessSum', `${playerId}:${cuts}`, () => happinessOf(state, playerId));
 }
 
 // --- city scopes ------------------------------------------------------------
