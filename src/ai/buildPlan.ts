@@ -30,7 +30,7 @@ import { townHoldsBuilding } from '../sim/statecraft/evaluator';
 import { type City, type QueueItem, bankedTowardItem, citiesOf } from '../sim/state';
 import { slateMemo } from '../sim/slate';
 import { buildError } from '../sim/tech';
-import { UNIT_TYPE_IDS, type UnitTypeId, unitDef } from '../sim/unitData';
+import { UNIT_TYPE_IDS, type UnitTypeId, isFieldSoldier, unitDef } from '../sim/unitData';
 
 
 /** One row a town will put hammers into. */
@@ -128,9 +128,12 @@ function makePlan(
     town.left = town.made;
     for (const item of town.city.queue) {
       const cost = costOf(ctx, item) - Math.max(0, bankedTowardItem(town.city, item));
-      if (item.kind === 'unit') {
-        if (unitDef(item.id).foundsCity === true) settlers += 1;
-        else soldiers += 1;
+      // A civilian cannot defend a town. A soldier due after this plan ends
+      // cannot cover the current shortage either.
+      if (item.kind === 'unit' && cost <= town.left) {
+        const def = unitDef(item.id);
+        if (def.foundsCity === true) settlers += 1;
+        else if (isFieldSoldier(def)) soldiers += 1;
       }
       spend(town, rowOf(item), cost);
     }

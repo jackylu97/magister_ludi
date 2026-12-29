@@ -120,6 +120,8 @@ import {
 import { type RouteMemo, boardEpoch, memoPath, memoPathToFirst, memoTurns, moverOf, routeMemo } from './routeMemo';
 import {
   type FoundingSite,
+  surveyedSite,
+  townJobs,
   type SiteClaim,
   claimsOfOthers,
   foundingSites,
@@ -227,6 +229,7 @@ import {
   rankPlanFor,
   timedWalk,
   walklessScore,
+  explainGreatPerson,
   rankWorkSites,
   reachableGroundOn,
 } from './plan';
@@ -236,8 +239,6 @@ import {
   type ValueContext,
   type WarOutlook,
   explainBuildingRow,
-  explainEffects,
-  explainPersonSpendGrant,
   explainProjectRow,
   // Bot batch BP6: a row's and a road's step toward an open commission.
   buildingPullTerm,
@@ -310,7 +311,6 @@ import { cardActionRule, effectsOfKind, readingAtRest, unitMatches } from '../si
 // The levy menu, with each line's refusal, exactly as the city panel lists it.
 import { levyOptions } from '../sim/levies';
 import {
-  type GreatPersonId,
   familyVerb,
   greatPersonDef,
 } from '../sim/greatPeopleData';
@@ -348,6 +348,8 @@ import {
   tilePurchaseError,
   turnsToBuild,
   yieldScore,
+  improvementWouldOpenResource,
+  openedResource,
 } from '../sim/cities';
 import { foldTile } from '../sim/yields/hex';
 // The shared site reading (`docs/flags.md` item (ttttt)): the ring walk, the
@@ -384,7 +386,6 @@ import {
   greatPersonWorkError,
   workOf,
   familyLayingWork,
-  familyWork,
 } from '../sim/greatPeople';
 import {
   chopError, buildsImprovements, chargesLeft, explainImprovementPreview, improvementError, improvementErrorAt, pillageError, pillageableImprovement, repairImprovementError, workChargeCost } from '../sim/improvements';
@@ -1146,7 +1147,15 @@ function nextTownChain(
   let best: FoundingSite | null = null;
   let most = -Infinity;
   const stride = Math.max(1, unitDef(settler).movement);
-  for (const site of ctx.sites) {
+  // Run the full growth forecast only on the strongest visible candidates
+  // and a nearby alternative. The survey is shared with each town's search.
+  const shortlist = ctx.sites.map(site => ({
+    site,
+    score: surveyedSite(ctx, site.tile).total * delayDiscount(Math.ceil(site.distance / stride), ctx),
+  })).sort((a, b) => b.score - a.score).slice(0, Math.max(1, ai.expansion.sitesPriced));
+  const nearest = ctx.sites[0];
+  if (nearest && !shortlist.some(row => row.site === nearest)) shortlist.push({ site: nearest, score: 0 });
+  for (const { site } of shortlist) {
     const pays =
       explainTownAt(state, player, ctx, 0, explainSiteOutput(state, ctx, site.tile)).total *
       delayDiscount(Math.ceil(site.distance / stride), ctx);
@@ -1183,7 +1192,7 @@ function siteProbe(
   const lines = explainFoundingCost(state, player.id, tile);
   return {
     tile: { col: tile.col, row: tile.row },
-    score: explainSiteValue(state, ctx.realm, ctx, tile).total,
+    score: surveyedSite(ctx, tile).total,
     distance,
     ...(turns === undefined ? {} : { turns }),
     output: explainSiteOutput(state, ctx, tile),
@@ -1238,7 +1247,7 @@ function settlerTerms(state: GameState, player: Player, city: City, ctx: ValueCo
   if (waiting !== null) return [{ label: settlerWaitingWords(waiting), value: 0 }];
   const centre = cityTile(state.map, city);
   const claims = siteClaims(state, player.id, ctx.sites, radius, true, (from, taken) => {
-    const row = rankedSites(state, player, ctx, from, chain.settler).find(
+    const row = rankedSites(state, ctx, from, chain.settler).find(
       (site) => siteIsFree(state, site, taken) && foundingErrorAt(state, player.id, site) === null,
     );
     return row ?? null;
@@ -1303,7 +1312,7 @@ function freeSitesFor(
   settler: UnitTypeId,
 ): { tile: Tile; turns: number }[] {
   const ai = ctx.ai;
-  const ranked = rankedSites(state, player, ctx, centre, settler);
+  const ranked = rankedSites(state, ctx, centre, settler);
   const near = nearestFreeSite(state, player.id, ctx.sites, claims, centre, ai.expansion.siteSearchRadius);
   const guarded = escortAvailable(state, player);
   const walker = hypotheticalSettler(player.id, settler, centre);
@@ -1325,14 +1334,14 @@ function freeSitesFor(
 }
 
 /** The seat's sites in reach of one town, best first by what the town there pays after the walk. */
-function rankedSites(state: GameState, player: Player, ctx: ValueContext, from: Tile, settler: UnitTypeId): Tile[] {
+function rankedSites(state: GameState, ctx: ValueContext, from: Tile, settler: UnitTypeId): Tile[] {
   const here = tileHex(from);
   const stride = Math.max(1, unitDef(settler).movement);
   const rows: { tile: Tile; pays: number }[] = [];
   for (const { tile } of ctx.sites) {
     const distance = wrappedDistance(state.map, here, tileHex(tile));
     if (distance > ctx.ai.expansion.siteSearchRadius) continue;
-    const town = explainTownAt(state, player, ctx, 0, explainSiteOutput(state, ctx, tile)).total;
+    const town = surveyedSite(ctx, tile).total;
     rows.push({ tile, pays: town * delayDiscount(Math.ceil(distance / stride), ctx) });
   }
   // `ctx.sites` is nearest to a town first and then in map order, and the sort
@@ -4734,7 +4743,7 @@ function greatPersonDecision(
       candidates.push(refused(name, rule));
       continue;
     }
-    const worth = explainGreatPerson(state, player, ctx, id);
+    const worth = explainGreatPerson(ctx, player, id);
     candidates.push({ label: name, score: worth.total, chosen: false, terms: worth.terms });
     // Strictly greater, so a tie keeps the earlier name — the hand's own order,
     // which is `drawGreatPersonOffer`'s and therefore a fact about the state.
@@ -4748,7 +4757,7 @@ function greatPersonDecision(
       const bag = greatPersonBag(state, player, player.greatPersonOffer?.family, true);
       return expectedBest(
         weightedHand(bag.candidates, bag.weights, bag.wanted),
-        (id) => explainGreatPerson(state, player, ctx, id).total,
+        (id) => explainGreatPerson(ctx, player, id).total,
       );
     });
     if (redirect) return redirect;
@@ -4767,95 +4776,6 @@ function greatPersonDecision(
     candidates,
   };
 }
-
-/**
- * **What one name in a hand is worth to this empire** — `greatPersonDecision`'s
- * table, and nothing in it is new arithmetic.
- *
- * The piece does not exist yet, so both readings are taken where it *would*
- * stand: `settleGreatPersonChoice` puts a called person in the capital (or the
- * nearest town to it), so the capital is where the boon is spent and where the
- * walk to its work begins. An empire with no town at all appraises no boon and
- * no ground, and is left with the legacy — which is honest: the name is still
- * spent, the ladder still climbs, and no piece stands anywhere.
- */
-function explainGreatPerson(
-  state: GameState,
-  player: Player,
-  ctx: ValueContext,
-  id: GreatPersonId,
-): Appraisal {
-  const def = greatPersonDef(id);
-  const seat = capitalCityOf(state, player.id);
-  const here = seat === undefined ? null : { col: seat.col, row: seat.row };
-  const act = explainActFor(state, player, ctx, def.family, here);
-  // The work this seat's law gives the family, so a name on an offer is priced as
-  // what it would lay (batch DT16, The Platonic Academy).
-  const work = familyWork(state, player.id, def.family);
-  // The same ring the piece's own arm walks, from the hex it would arrive on.
-  const probe = here === null ? null : personProbe(player.id, here);
-  const sites =
-    work === null || probe === null
-      ? []
-      : rankWorkSites(state, player, ctx, work, probe, ctx.ai.workers.searchRadius);
-  const site = sites[0] ?? null;
-  const actWorth = act?.total ?? 0;
-  const siteWorth = site?.score ?? 0;
-  const terms: ValueTerm[] = [];
-  if (act !== null && (site === null || actWorth >= siteWorth)) {
-    terms.push(nest('the boon it would spend itself on', act));
-    if (site !== null) {
-      terms.push({
-        label: `(its work would pay ${round1(siteWorth)} on ${site.entry.label} — not both: a person is spent once)`,
-        value: 0,
-      });
-    }
-  } else if (site !== null) {
-    terms.push(nest(`the best ground its work could take — ${site.entry.label}`, { total: site.score, terms: site.terms }));
-    if (act !== null) {
-      terms.push({
-        label: `(acting now would pay ${round1(actWorth)} — not both: a person is spent once)`,
-        value: 0,
-      });
-    }
-  } else {
-    terms.push({ label: 'nothing to act on and nowhere its work would pay', value: 0 });
-  }
-  if (def.onSpend) terms.push(nest('when spent', explainPersonSpendGrant(def.onSpend, ctx)));
-  if (def.legacy.length) terms.push(nest('the legacy it leaves either way', explainEffects(def.legacy, ctx)));
-  return appraise(terms);
-}
-
-/**
- * **A great person who has not been called yet, standing in the capital.**
- *
- * `caravanProbe`'s bargain one system over (`trade.ts`): the question is about a
- * *place*, and the piece that will answer it does not exist yet. `rankWorkSites`
- * reads a piece's hex and nothing else about it, so the probe carries a hex, the
- * seat and no id at all.
- */
-function personProbe(playerId: number, at: { col: number; row: number }): Unit | null {
-  if (GREAT_PERSON_TYPE === null) return null;
-  const def = unitDef(GREAT_PERSON_TYPE);
-  return {
-    id: -1,
-    ownerId: playerId,
-    type: GREAT_PERSON_TYPE,
-    col: at.col,
-    row: at.row,
-    hp: def.maxHp,
-    movesLeft: def.movement,
-    hasAttacked: false,
-  };
-}
-
-/**
- * The row a called great person arrives as, read off its **marker**
- * (`UnitDef.greatWork`) exactly as the unit arm reads it, never off a name —
- * `HOLY_SITE`'s discipline said about a piece rather than about a work.
- */
-const GREAT_PERSON_TYPE: UnitTypeId | null =
-  UNIT_TYPE_IDS.find((id) => unitDef(id).greatWork === true) ?? null;
 
 /**
  * **The beeline.** A goal node, and the whole prerequisite closure behind it,
@@ -8056,6 +7976,17 @@ function settlerCommand(
   // that no other settler is going to, before it waits.
   const further = marchToFreeSite(state, player, unit, ctx, escorted, others);
   if (further !== null) return setOut(state, player, unit, further, job, inTown, cover, escorted);
+  // A rival can take the last explored destination. Sleeping preserves
+  // a march, so cancel it before the next move can carry us into their town.
+  const end = marchEnd(unit);
+  const destination = end && getTileAt(state.map, end.col, end.row);
+  if (end && (!destination || foundingErrorAt(state, player.id, destination) !== null)) {
+    return {
+      command: { type: 'cancelOrder', playerId: player.id, unitId: unit.id },
+      summary: 'The destination can no longer be settled. Stops the march.',
+      candidates: [chosenAt('stop the march', 0)],
+    };
+  }
   // **Alone in the field with nowhere to walk** (bot batch BP11): every site
   // was struck, or there is none. It goes back to the nearest town of its own
   // and waits there, rather than sleep alone in the field. Not a settler on a
@@ -8401,8 +8332,10 @@ function marchToSite(
   // town, so it counts for more.
   const haste = citiesOf(state, player.id).length === 0 ? Math.max(1, ai.expansion.firstTownHaste) : 1;
   const from = tileHex(getTileAt(state.map, unit.col, unit.row) ?? state.map.tiles[0]!);
+  const options: { tile: Tile; distance: number; score: number }[] = [];
   for (const tile of only === undefined ? mapRange(state.map, from, ai.expansion.siteSearchRadius) : [only]) {
     if (tile.col === unit.col && tile.row === unit.row) continue;
+    if (!isExploredBy(state, player.id, tile.col, tile.row)) continue;
     if (foundingErrorAt(state, player.id, tile) !== null) continue;
     // **Not a site another settler of the seat is marching to** (bot batch BP10).
     if (!siteIsFree(state, tile, others)) {
@@ -8411,8 +8344,28 @@ function marchToSite(
       }
       continue;
     }
-    const town = explainSettlement(state, player, ctx, tile);
+    // A dangerous site should not displace a safe one from the shortlist.
+    if (escorted === null) {
+      const danger = nearestHostile(state, player, tile.col, tile.row, ai.war.escortRadius);
+      if (danger !== null) {
+        struck.push(
+          refused(
+            `(${tile.col},${tile.row})`,
+            `${danger.what} stands ${danger.distance} hexes from it and nothing of ours is walking with this settler`,
+          ),
+        );
+        continue;
+      }
+    }
     const distance = wrappedDistance(state.map, from, tileHex(tile));
+    options.push({ tile, distance, score: surveyedSite(ctx, tile).total * delayDiscount(Math.ceil(distance / stride) * haste, ctx) });
+  }
+  const nearby = options.reduce<typeof options[number] | undefined>((best, row) =>
+    !best || row.distance < best.distance ? row : best, undefined);
+  const finalists = options.sort((a, b) => b.score - a.score || a.distance - b.distance).slice(0, Math.max(1, ai.expansion.sitesPriced));
+  if (nearby && !finalists.includes(nearby)) finalists.push(nearby);
+  for (const { tile, distance } of finalists) {
+    const town = explainSettlement(state, player, ctx, tile);
     // **The road is part of the price** (batch 4, in `siteScoreMin`'s place). A
     // site three turns' walk away has to be *worth* the three turns: the same
     // `delayDiscount` every other promise in this bot is discounted by, in the
@@ -8434,18 +8387,6 @@ function marchToSite(
     // the slow tier's fold audit caught on 2026-09-05.
     const score = foldTerms(scored);
     if (score <= bar) continue;
-    if (escorted === null) {
-      const danger = nearestHostile(state, player, tile.col, tile.row, ai.war.escortRadius);
-      if (danger !== null) {
-        struck.push(
-          refused(
-            `(${tile.col},${tile.row}), scoring ${round1(score)}`,
-            `${danger.what} stands ${danger.distance} hexes from it and nothing of ours is walking with this settler`,
-          ),
-        );
-        continue;
-      }
-    }
     candidates.push({ tile, score, distance, terms: scored });
   }
   // Best first, nearest on a tie, then map order — all three are facts about the
@@ -8483,7 +8424,7 @@ function marchToSite(
       summary:
         `Marches ${candidate.distance} hexes to (${candidate.tile.col},${candidate.tile.row}), which scores ` +
         `${round1(candidate.score)} against ${round1(hereScore)} where it stands. ` +
-        `${candidates.length} legal sites in range; the ${ai.search.pathProbes} best were asked for a route.`,
+        `Checked routes to the best candidates from ${options.length} available sites.`,
       candidates: rows,
       focus: { col: candidate.tile.col, row: candidate.tile.row },
     };
@@ -8534,7 +8475,7 @@ function explainSettlement(state: GameState, player: Player, ctx: ValueContext, 
   }
   return appraise([
     nest('a town, before the ground it would stand on', explainNextTown(state, player, ctx)),
-    ...explainSiteValue(state, ctx.realm, ctx, tile).terms,
+    ...explainSiteValue(state, ctx.realm, ctx, tile, surveyedSite(ctx, tile)).terms,
   ]);
 }
 
@@ -10241,13 +10182,9 @@ export function explainSiteValue(
   held: ReadonlySet<ResourceId>,
   ctx: ValueContext,
   tile: Tile,
+  site = explainSite(state, ctx.playerId, tile),
 ) {
   const ai = ctx.ai;
-  // **The shared reading** (`docs/flags.md` item (ttttt), `src/sim/sites.ts`):
-  // the ring walk, the weighing of each hex, the water and the seams are one
-  // answer now, and the board's marker reads the very same one. What is left in
-  // here is the half a marker cannot draw — the empire's clock.
-  const site = explainSite(state, ctx.playerId, tile);
   const bonuses: ValueTerm[] = [];
   const ranked: {
     col: number;
@@ -10393,87 +10330,82 @@ export function explainSiteValue(
 }
 
 
-/** What a new town on one hex would make a turn, in the bot's own currency. */
-const SITE_OUTPUT_MEMO = new WeakMap<ValueContext, Map<number, Appraisal>>();
+const SITE_OUTPUT_MEMO = new WeakMap<ValueContext, { revision: number; outputs: Map<number, Appraisal> }>();
 
-/**
- * **What a town founded here would make a turn, on average over the horizon**, in
- * the currency that prices a building (step 5 of
- * `docs/plans/bot-decision-forecasts.md`).
- *
- * `explainSiteValue` ranks sites in the settle table's own weights, so its total
- * cannot be added to the worth of a town. This reads the same ground with the same
- * clock (which citizen works which hex, and when it is born) and weighs each hex
- * with the weights of the seat. Each citizen eats, so the food it eats comes off.
- * A hex pays from the turn its citizen is born, and its improvement from the turn
- * that the technology lands, when that is later. The seams a town would hold are
- * priced as a hex for sale prices them (`newResourceTerms`).
- *
- * What the town builds is not here: `townChainShare` counts it.
- */
+/** A fresh claim or reveal during the turn invalidates the earlier forecast. */
 export function explainSiteOutput(state: GameState, ctx: ValueContext, tile: Tile): Appraisal {
   let memo = SITE_OUTPUT_MEMO.get(ctx);
-  if (memo === undefined) {
-    memo = new Map();
+  if (!memo || memo.revision !== state.revision) {
+    memo = { revision: state.revision, outputs: new Map() };
     SITE_OUTPUT_MEMO.set(ctx, memo);
   }
   const at = tileIndex(state.map, tile.col, tile.row);
-  const known = memo.get(at);
+  const known = memo.outputs.get(at);
   if (known !== undefined) return known;
   const made = readSiteOutput(state, ctx, tile);
-  memo.set(at, made);
+  memo.outputs.set(at, made);
   return made;
 }
 
+/** Credit a tile only while a citizen can work it. Resources can open
+ * without a citizen, but never before the town gets the land. */
 function readSiteOutput(state: GameState, ctx: ValueContext, tile: Tile): Appraisal {
-  const site = explainSite(state, ctx.playerId, tile);
-  const centre = site.centre;
-  const meal = explainYields({ food: RULES.cities.foodPerCitizen }, ctx).total;
-  const parts: ValueTerm[] = [
-    {
-      label: `the centre (${tile.col},${tile.row}), worked for nothing`,
-      value: centre === null ? 0 : valueOfYields(bagOfTileYield(centre.yields), ctx),
-    },
-  ];
-  const ranked = site.ring.filter((hex) => hex.steps > 0 && hex.held === undefined).sort((a, b) => b.worth - a.worth || a.at - b.at);
-  // A town with no fresh water banks less of its surplus (`explainGrowthPercent`).
-  const banked = site.freshWater ? 1 : Math.max(0, 1 + RULES.cities.drySettlePercent / 100);
-  let turn = 0;
-  let food = centre?.yields.food ?? 0;
-  for (let citizen = 1; citizen <= ranked.length; citizen++) {
-    const hex = ranked[citizen - 1]!;
-    if (citizen > 1) {
-      const surplus = (food - (citizen - 1) * RULES.cities.foodPerCitizen) * banked;
-      if (surplus <= 0) break;
-      turn += growthThreshold(citizen - 1) / surplus;
-    }
-    const share = delayDiscount(turn, ctx);
-    if (share <= 0) break;
-    food += hex.yields.food;
+  const site = surveyedSite(ctx, tile);
+  if (!site.centre) return appraise([]);
+  const horizon = planTurns(ctx);
+  const { jobs, claims, centreOpen, population } = townJobs(state, ctx.playerId, tile, site, horizon);
+  const parts: ValueTerm[] = [{
+    label: `the centre (${tile.col},${tile.row}), worked for nothing`,
+    value: valueOfYields(bagOfTileYield(site.centre.yields), ctx),
+  }];
+  for (const { tile: ground, from, until } of jobs) {
+    const hex = site.ring.find(row => row.col === ground.col && row.row === ground.row);
+    if (!hex) continue;
+    const share = (until - from) / horizon;
     let raised = 0;
     let by = '';
-    const ground = getTileAt(state.map, hex.col, hex.row);
-    for (const promise of ground === undefined ? [] : reachableGroundOn(ctx, ground)) {
-      const worth =
-        valueOfYields(bagOfTileYield(promise.delta), ctx) * delayDiscount(Math.max(promise.landing, turn), ctx);
+    for (const promise of reachableGroundOn(ctx, ground)) {
+      const active = until - Math.max(promise.landing, from);
+      if (active <= 0) continue;
+      const worth = valueOfYields(bagOfTileYield(promise.delta), ctx) * active / horizon;
       if (worth <= raised) continue;
       raised = worth;
       by = improvementDef(promise.improvement).name;
     }
     parts.push({
-      label:
-        `(${hex.col},${hex.row}): citizen ${citizen}, born in ${round1(turn)} turns, less the food it eats` +
+      label: `(${hex.col},${hex.row}) worked from turn +${from} to +${until}` +
         (by === '' ? '' : `, with a ${by} worth ${round1(raised)}`),
-      value: (valueOfYields(bagOfTileYield(hex.yields), ctx) - meal) * share + raised,
+      value: valueOfYields(bagOfTileYield(hex.yields), ctx) * share + raised,
     });
   }
-  const terms: ValueTerm[] = [
-    { label: `what its ground would make a turn, over the horizon${site.freshWater ? '' : ' (no fresh water, so it grows slower)'}`, value: foldTerms(parts), parts },
-  ];
-  for (const seam of site.seams) {
-    const ground = getTileAt(state.map, seam.col, seam.row);
-    if (ground === undefined) continue;
-    terms.push(...newResourceTerms(ctx, ctx.realm, seam.id, `at (${seam.col},${seam.row})`, tileCopies(ground)));
+  parts.push({
+    label: 'food for the projected population',
+    value: -explainYields({ food: RULES.cities.foodPerCitizen }, ctx).total * population,
+  });
+  const terms: ValueTerm[] = [{ label: 'average output of worked land', value: foldTerms(parts), parts }];
+  const openings: { ground: Tile; turn: number; resource: ResourceId }[] = [];
+  for (const [ground, claim] of claims) {
+    const resource = ground.resource;
+    if (!resource) continue;
+    const centre = ground.col === tile.col && ground.row === tile.row;
+    const open = centre ? centreOpen : openedResource(state, ground, ctx.playerId) !== null;
+    let turn = open ? claim : Infinity;
+    if (!open && !centre) {
+      for (const promise of reachableGroundOn(ctx, ground)) {
+        if (improvementWouldOpenResource(state, ground, ctx.playerId, promise.improvement)) {
+          turn = Math.min(turn, Math.max(claim, promise.landing));
+        }
+      }
+    }
+    if (turn < horizon) openings.push({ ground, turn, resource });
+  }
+  const held = new Set(ctx.realm);
+  for (const { ground, turn, resource } of openings.sort((a, b) => a.turn - b.turn)) {
+    const where = `at (${ground.col},${ground.row}) from turn +${turn}`;
+    for (const line of newResourceTerms(ctx, held, resource, where, tileCopies(ground))) {
+      terms.push({ ...line, value: line.value * delayDiscount(turn, ctx) });
+    }
+    held.add(resource);
   }
   return appraise(terms);
 }

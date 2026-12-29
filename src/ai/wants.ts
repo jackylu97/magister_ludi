@@ -92,6 +92,7 @@
  * prior, the clamp, the printed note — is the shape above, said once more.
  */
 
+import { expectedGreatPersonWorth } from './plan';
 import { type Appraisal, type ValueTerm, appraise, foldTerms, nest } from './decision';
 // The soldier forecast (batch BP1): how many soldiers the seat's gold can pay
 // for, read the way the disband arm reads it. A leaf with no edge back here.
@@ -127,7 +128,6 @@ import {
   ordinaryBuildingPullTerm,
   surplusPointWorth,
   holdsHexPurchaseRider,
-  expectedGreatPersonWorth,
   personRate,
 } from './value';
 import { explainLump, lumpOfPoints } from './gifts';

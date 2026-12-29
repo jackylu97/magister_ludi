@@ -6,13 +6,20 @@ import { describe, expect, it } from 'vitest';
 import aiJson from '../../data/ai.json';
 import { nextBotDecision, valueContext } from '../../src/ai/bot';
 import { type BuildPlan, type PlannedRow, buildPlan, fillPlan } from '../../src/ai/buildPlan';
-import { explainLump } from '../../src/ai/gifts';
+import { explainLump, paymentCost } from '../../src/ai/gifts';
+import { levyReading } from '../../src/ai/campaign';
+import { rerollDecision } from '../../src/ai/council';
+import { expectedBest, weightedHand } from '../../src/ai/handOdds';
+import { expectedGreatPersonWorth, explainGreatPerson } from '../../src/ai/plan';
+import { greatPersonBag } from '../../src/sim/greatPeople';
+import { explainRerollCost } from '../../src/sim/religion';
+import { recordedGame } from './recordedGameHelpers';
 import { incomeTurns, planTurns } from '../../src/ai/prices';
 import { type ValueContext, scoreEffects } from '../../src/ai/value';
 import { applyCommand } from '../../src/sim/commands';
-import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
+import { foundCityAt, refreshCityDerived, unitProductionCost } from '../../src/sim/cities';
 import { createMap, getTileAt } from '../../src/sim/map';
-import { type City, type GameState, bumpRevision, newGame, playerById } from '../../src/sim/state';
+import { type City, type GameState, bumpRevision, createUnit, newGame, playerById } from '../../src/sim/state';
 import type { OrderId } from '../../src/sim/statecraftData';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { planAt } from './planTurnsHelpers';
@@ -89,6 +96,23 @@ describe('what a one-time gift is worth', () => {
     expect(explainLump({ gold: -100 }, ctx).total).toBeLessThan(0);
   });
 
+  it('compares a paid reroll against the purchases it would delay', () => {
+    const { state } = recordedGame('six-duel', 97);
+    const player = playerById(state, 3)!;
+    const ctx = valueContext(state, player);
+    const price = explainRerollCost(state, player.id, 'greatPerson', 'faith').total;
+    const cost = -explainLump({ faith: -price }, ctx).total;
+    const gift = explainLump({ faith: price }, ctx).total;
+    expect(cost).toBeGreaterThan(gift);
+    expect(paymentCost('faith', price, ctx)).toBe(cost);
+    expect(paymentCost('gold', price, ctx)).toBeCloseTo(-explainLump({ gold: -price }, ctx).total, 8);
+    expect(paymentCost('faith', 0, ctx)).toBe(0);
+    const current = [{ label: 'current offer', score: 1, chosen: true, terms: [] }];
+    const reroll = (gain: number) => rerollDecision(state, player, ctx, 'greatPerson', current, () => gain + 1);
+    expect(reroll((cost + gift) / 2)).toBeNull();
+    expect(reroll(cost + 1)?.command.type).toBe('rerollOffer');
+  });
+
   it('is worth less near the end, when what it buys has fewer turns to pay', () => {
     const early = contextOf(board([4, 4], [], 40).state);
     const late = contextOf(board([4, 4], [], 118).state);
@@ -141,6 +165,37 @@ describe('what the towns will build', () => {
     const rows = fillPlan(ctx, planOf(ctx));
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((row) => row.category === 'unit')).toBe(true);
+  });
+
+  it('keeps the military shortage after a Worker or Settler and credits a timely Warrior', () => {
+    const { state, towns } = board([4], ['stonecraft', 'calendar', 'writing']);
+    createUnit(state, 0, 'warrior', 4, 5);
+    const units = (id: 'worker' | 'settler' | 'warrior') => {
+      towns[0]!.queue = [{ kind: 'unit', id }];
+      bumpRevision(state);
+      const ctx = contextOf(state);
+      expect(levyReading(ctx).shortfall).toBe(1);
+      return planOf({ ...ctx }).queued.map(row => row.unit).filter(Boolean);
+    };
+    expect(units('worker')).toContain('warrior');
+    expect(units('settler')).toContain('warrior');
+    expect(units('warrior').filter(id => id === 'warrior')).toHaveLength(1);
+  });
+
+  it('cannot cover a shortage with a soldier behind a long queue in another town', () => {
+    const { state, towns } = board([4, 4]);
+    const [slow, fast] = towns;
+    slow!.queue = [{ kind: 'building', id: 'monument' }, { kind: 'unit', id: 'warrior' }];
+    bumpRevision(state);
+    const ctx = contextOf(state);
+    const plan = buildPlan({ ...ctx }, city => city === slow ? 1 : HAMMERS, () => 10, () => 0)!;
+    const soldiers = plan.queued.filter(row => row.unit === 'warrior');
+    expect(soldiers).toHaveLength(1);
+    expect(soldiers[0]!.city.id).toBe(fast!.id);
+    expect(soldiers[0]!.hammers).toBeCloseTo(Math.min(
+      levyReading(ctx).shortfall * unitProductionCost(state, 0, 'warrior'),
+      HAMMERS * ctx.ai.priorities.buildPlanTurns * ctx.ai.priorities.buildPlanUnitShare,
+    ) * HAMMERS / (HAMMERS + 1) / ctx.ai.priorities.buildPlanTurns);
   });
 
   it('does not start again when a price inside it is read on a copy of the context', () => {
@@ -211,6 +266,42 @@ describe('the two purchases that no town makes', () => {
     }
     return false;
   }
+
+  it('prices a Great Person before purchase with the choices available after purchase', () => {
+    const state = buyer(3000, 'merchantPrinces');
+    const ctx = contextOf(state);
+    const player = state.players[0]!;
+    const bag = greatPersonBag(state, player);
+    const hand = weightedHand(bag.candidates, bag.weights, bag.wanted);
+    let choseWork = false;
+    const expected = expectedBest(hand, id => {
+      const person = explainGreatPerson(ctx, player, id);
+      if (person.terms[0]?.label.includes('best ground')) choseWork = true;
+      return person.total;
+    });
+    expect(choseWork).toBe(true);
+    expect(expectedGreatPersonWorth(ctx).total).toBeCloseTo(expected, 8);
+    // A zero search radius leaves only the capital, where a work is illegal.
+    const blocked = { ...ctx, ai: { ...ctx.ai, workers: { ...ctx.ai.workers, searchRadius: 0 } } };
+    const acts = expectedBest(hand, id => {
+      const person = explainGreatPerson(blocked, player, id);
+      expect(person.terms[0]?.label).not.toContain('best ground');
+      return person.total;
+    });
+    expect(expectedGreatPersonWorth(blocked).total).toBeCloseTo(acts, 8);
+    expect(acts).toBeLessThan(expected);
+
+    // These works are still legal, but a civilian cannot stop on any of them.
+    for (const [index, id] of state.tileOwner.entries()) {
+      const tile = state.map.tiles[index]!;
+      if (id === null || state.cities.some(city => city.col === tile.col && city.row === tile.row)) continue;
+      createUnit(state, player.id, 'worker', tile.col, tile.row);
+    }
+    bumpRevision(state);
+    const occupied = contextOf(state);
+    const noWalk = { ...occupied, ai: blocked.ai };
+    expect(expectedGreatPersonWorth(occupied).total).toBeCloseTo(expectedGreatPersonWorth(noWalk).total, 8);
+  });
 
   it('finishes a technology with gold when the purse is deep, and saves when it is not', () => {
     const rich = buyer(3000, 'theLongitudePrize');

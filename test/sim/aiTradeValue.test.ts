@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { aiConfigFor } from '../../src/ai/aiConfig';
 import { valueContext } from '../../src/ai/bot';
+import { yieldWeight } from '../../src/ai/prices';
+import { highestAge } from '../../src/sim/techData';
+import { foldEmpireRates } from '../../src/sim/yields/empire';
 import { foldTerms } from '../../src/ai/decision';
 import { answerProposal, counterTerms, diplomacyDecision } from '../../src/ai/diplomacy';
 import { tilePurchaseForecast } from '../../src/ai/tilePurchaseForecast';
@@ -8,7 +11,8 @@ import { dealIncomeValue, tradeCityValue, tradeResourcePrices } from '../../src/
 import { availableCopies, foundCityAt, refreshCityDerived, tilePurchasePrice, unitProductionCost } from '../../src/sim/cities';
 import { type DealProposal } from '../../src/sim/deals';
 import { createMap, getTileAt, tileIndex } from '../../src/sim/map';
-import { happinessOf } from '../../src/sim/meters';
+import { handOverCity } from '../../src/sim/combat';
+import { authorityOf, happinessOf } from '../../src/sim/meters';
 import { RULES } from '../../src/sim/rulesData';
 import { bumpRevision, createUnit } from '../../src/sim/state';
 import { resetVisibility } from '../../src/sim/visibility';
@@ -120,6 +124,56 @@ describe('trade prices follow the receiving empire', () => {
     state.turn = 100;
     bumpRevision(state);
     expect(price(theirs).total).toBeLessThan(taken.total);
+  });
+
+  it('includes a lost happiness bonus or new penalty exactly once in the six empire rates', () => {
+    const { state, cities, player, ai } = table();
+    const other = foundCityAt(state, player.id, getTileAt(state.map, 9, 5)!);
+    cities[0]!.population = 4;
+    other.population = 8;
+    for (const city of [cities[0]!, other]) refreshCityDerived(state, city);
+    bumpRevision(state);
+    const without = { ...state, cities: state.cities.filter(city => city.id !== other.id) };
+    expect(happinessOf(without, player.id)).toBeGreaterThanOrEqual(0);
+    expect(happinessOf(state, player.id)).toBeLessThan(0);
+    const base = foldEmpireRates(without, player.id);
+    const held = foldEmpireRates(state, player.id);
+    const age = highestAge(player.techsResearched);
+    const voices = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
+    const delta = voices.reduce((sum, voice) => sum +
+      (held[`${voice}PerTurn`] - base[`${voice}PerTurn`]) * yieldWeight(ai, voice, age), 0);
+    const price = tradeCityValue(state, player.id, other, ai);
+    const income = foldTerms(price.terms.filter(term => term.op !== 'mul'));
+    expect(income).toBeCloseTo(delta / yieldWeight(ai, 'gold', age));
+  });
+
+  it('matches a real transfer that takes the buyer below zero authority', () => {
+    const { state, player, ai } = table();
+    for (const col of [8, 13]) foundCityAt(state, player.id, getTileAt(state.map, col, 5)!);
+    const town = foundCityAt(state, 1, getTileAt(state.map, 21, 9)!);
+    town.buildings.push('library');
+    town.population = 2;
+    refreshCityDerived(state, town);
+    bumpRevision(state);
+    expect(authorityOf(state, player.id)).toBeGreaterThanOrEqual(0);
+    const base = foldEmpireRates(state, player.id);
+    const price = tradeCityValue(state, player.id, town, ai);
+    expect(town.ownerId).toBe(1);
+    handOverCity(state, town, player.id);
+    // Follow the same choice of puppet or annexation as the forecast.
+    if (price.terms.some(term => term.label.includes('choice of builds'))) {
+      delete town.puppet;
+      bumpRevision(state);
+      refreshCityDerived(state, town);
+    }
+    expect(authorityOf(state, player.id)).toBeLessThan(0);
+    const held = foldEmpireRates(state, player.id);
+    const age = highestAge(player.techsResearched);
+    const voices = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
+    const delta = voices.reduce((sum, voice) => sum +
+      (held[`${voice}PerTurn`] - base[`${voice}PerTurn`]) * yieldWeight(ai, voice, age), 0);
+    // The first term is the income alone, before the price of controlling builds.
+    expect(price.terms[0]!.value).toBeCloseTo(delta / yieldWeight(ai, 'gold', age));
   });
 
   it('never prices its own town under the Settler that founds another', () => {

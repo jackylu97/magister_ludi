@@ -220,6 +220,22 @@ function groundContext(state: GameState, playerId: number): TileYieldContext | u
   );
 }
 
+/**
+ * Use the same visibility and resource rules for markers and bot decisions.
+ * A single survey can reuse tile yields across neighbouring candidates.
+ */
+export function chartedSites(state: GameState, playerId: number): (tile: Tile) => SiteReading {
+  // Neighbouring sites share ground. This map lasts for one ranking by one player.
+  const ringYields = new Map<Tile, TileYield>();
+  const camps = campDistances(state, playerId);
+  const ground = groundContext(state, playerId);
+  const chartedGround = ground && {
+    ...ground,
+    neighbours: (tile: Tile) => tileNeighbors(state.map, tile).filter(near => isExploredBy(state, playerId, near.col, near.row)),
+  };
+  return tile => appraiseSite(state, playerId, tile, camps, ringYields, chartedGround);
+}
+
 /** Steps to the nearest town this empire holds, or `null` when it holds none. */
 function stepsToOwnTown(state: GameState, playerId: number, tile: Tile): number | null {
   const here = tileHex(tile);
@@ -497,14 +513,8 @@ export function rankSites(state: GameState, playerId: number): SiteCandidate[] {
     if (opening && isRested(unit, state)) start = tile;
     if (tile !== undefined) anchors.push(tile);
   }
-  // Neighbouring sites share ground. This map lasts for one ranking by one player.
-  const ringYields = new Map<Tile, TileYield>();
+  const survey = chartedSites(state, playerId);
   const camps = campDistances(state, playerId);
-  const ground = groundContext(state, playerId);
-  const chartedGround = ground && {
-    ...ground,
-    neighbours: (tile: Tile) => tileNeighbors(state.map, tile).filter(near => isExploredBy(state, playerId, near.col, near.row)),
-  };
   const looked = new Set<number>();
   const candidates: SiteCandidate[] = [];
   const chosen: SiteCandidate[] = [];
@@ -516,7 +526,7 @@ export function rankSites(state: GameState, playerId: number): SiteCandidate[] {
       if (!isExploredBy(state, playerId, tile.col, tile.row)) continue;
       if (foundingErrorAt(state, playerId, tile) !== null) continue;
       if (camps[at] === 0) continue;
-      const reading = appraiseSite(state, playerId, tile, camps, ringYields, chartedGround);
+      const reading = survey(tile);
       const candidate = { col: tile.col, row: tile.row, reading };
       if (tile === start) chosen.push(candidate);
       else if (reading.total >= knobs.scoreFloor) candidates.push(candidate);

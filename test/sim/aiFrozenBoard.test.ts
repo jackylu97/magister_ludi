@@ -340,7 +340,7 @@ describe('the stepper and the driver', () => {
   it('shows the city id used by the reducer and keeps the reasons from the plan', () => {
     const walked = createGame(FOUR);
     const stepper = createBotStepper(walked);
-    stepper.playTurn();
+    // Seats 0 and 3 both found and choose production on the opening turn.
     const start = walked.log.length;
     const playerId = 3;
     const board = freezeBoard(structuredClone(walked.state));

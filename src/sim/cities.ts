@@ -1984,67 +1984,7 @@ export function foundCityAt(state: GameState, ownerId: number, tile: Tile): City
   if (tile.discovery !== undefined && discoveryKindTech(tile.discovery) !== null) {
     delete tile.discovery;
   }
-  // The town that held the hex before, if one of this empire's did: an
-  // outpost's town gives its land up below.
-  const heldBy = state.tileOwner[tileIndex(state.map, tile.col, tile.row)] ?? null;
-  const city = createCity(state, ownerId, nextCityName(state, ownerId), tile.col, tile.row);
-  state.tileOwner[tileIndex(state.map, tile.col, tile.row)] = city.id;
-  // **A town founded on an outpost keeps that land** (Outposts, Expansionist
-  // batch E4; the triage's reading 33). See `takeOutpostLand`.
-  const formerTown = takeOutpostLand(state, city, tile, heldBy);
-  // The Founder's count (design ledger Entry VI). On the player rather than
-  // derived, because once a town changes hands nothing on the board says who
-  // built it — see `Player.citiesFounded`. Raised in the mechanism so an AI's
-  // eighth city counts like a player's.
-  const founder = playerById(state, ownerId);
-  if (founder) founder.citiesFounded += 1;
-  let claimed = 0;
-  for (const near of mapRange(state.map, tileHex(tile), 1)) {
-    if (claimTile(state, city, near)) claimed += 1;
-  }
-  // What this empire's law founds a city *with* (`foundingRider`): Homestead
-  // Charters' extra citizen, The Founders' Road's monument. Written before the
-  // refresh below, and that ordering is the point — a city founded at size 2 has
-  // two citizens to place, and a refresh run first would seat one. The hex goes
-  // with the question since Dominion batch D1: The Armed Colony's row applies
-  // only to a town founded beside one of the empire's military units.
-  const rider = cardFoundingRider(state, ownerId, { col: tile.col, row: tile.row });
-  // The Great Colonies (Expansionist batch E2): the town starts at the larger
-  // of its usual size and the law's share of the largest town. The extra
-  // citizens below (The Seed Grain) are added after it.
-  if (rider.startsAt !== undefined && rider.startsAt > city.population) {
-    city.population = rider.startsAt;
-  }
-  if (rider.population > 0) city.population += rider.population;
-  // **The town's largest size starts at its founding size** (Expansionist
-  // batch E2). Founding is not growth, so nothing is paid for it; the record
-  // rises later through `settleSizeRecord`.
-  city.largestSize = city.population;
-  // **The Staked Claims** (Expansionist batch E4): every unowned hex within the
-  // law's radius, beyond the first ring, in map order (the triage's reading 15).
-  const radius = rider.claimRadius ?? 0;
-  if (radius > 1) {
-    for (const near of mapRange(state.map, tileHex(tile), radius)) {
-      if (claimTile(state, city, near)) claimed += 1;
-    }
-  }
-  // The Beating of the Bounds: extra hexes beyond the first ring, each the one
-  // the town's borders would grow into next. A town hemmed in claims fewer.
-  for (let extra = 0; extra < rider.claims; extra++) {
-    const next = bestExpansionTile(state, city);
-    if (!next || !claimTile(state, city, next)) break;
-    claimed += 1;
-  }
-  // Through the one seam, so the free Monument is stamped with the turn the town
-  // was founded — which is the turn it went up (`addBuilding`, `state.ts`).
-  for (const building of rider.buildings) addBuilding(state, city, building);
-  // **A town is the biggest write there is** (batch M3, `slate.ts`): the centre
-  // hex, the ring around it, the citizens, the founding rider's stones. Every
-  // one of them is folded by a meter or by the holdings walk, and the settler's
-  // own command reads them again before it returns. Announced once, here, for
-  // the whole of what founding does — the two writes above are the ones no other
-  // seam covers, and `createCity` and `claimTile` announce their own.
-  bumpEconomy(state);
+  const { city, formerTown, founder, claimed, rider } = establishTown(state, ownerId, tile);
   if (rider.roads) layFoundingRoad(state, city);
   // A new city is working from the moment it exists, not from the end of the
   // turn: the panel opens on a city that is already doing something, and the
@@ -2125,6 +2065,94 @@ export function foundCityAt(state: GameState, ownerId: number, tile: Tile): City
   // raised (the triage's reading 45).
   for (const unit of rider.units ?? []) raiseFreeUnit(state, city, unit);
   return city;
+}
+
+/**
+ * Establish the land, citizens and free buildings together. A site forecast
+ * stops here, before roads, vision, rewards or changes to neighbouring towns.
+ */
+function establishTown(state: GameState, ownerId: number, tile: Tile, known?: (near: Tile) => boolean) {
+  // The town that held the hex before, if one of this empire's did: an
+  // outpost's town gives its land up below.
+  const heldBy = state.tileOwner[tileIndex(state.map, tile.col, tile.row)] ?? null;
+  const city = createCity(state, ownerId, nextCityName(state, ownerId), tile.col, tile.row);
+  state.tileOwner[tileIndex(state.map, tile.col, tile.row)] = city.id;
+  // **A town founded on an outpost keeps that land** (Outposts, Expansionist
+  // batch E4; the triage's reading 33). See `takeOutpostLand`.
+  const formerTown = takeOutpostLand(state, city, tile, heldBy);
+  // The Founder's count (design ledger Entry VI). On the player rather than
+  // derived, because once a town changes hands nothing on the board says who
+  // built it — see `Player.citiesFounded`. Raised in the mechanism so an AI's
+  // eighth city counts like a player's.
+  const founder = playerById(state, ownerId);
+  if (founder) founder.citiesFounded += 1;
+  let claimed = 0;
+  for (const near of mapRange(state.map, tileHex(tile), 1)) {
+    if ((!known || known(near)) && claimTile(state, city, near)) claimed += 1;
+  }
+  // What this empire's law founds a city *with* (`foundingRider`): Homestead
+  // Charters' extra citizen, The Founders' Road's monument. Written before the
+  // refresh below, and that ordering is the point — a city founded at size 2 has
+  // two citizens to place, and a refresh run first would seat one. The hex goes
+  // with the question since Dominion batch D1: The Armed Colony's row applies
+  // only to a town founded beside one of the empire's military units.
+  const rider = cardFoundingRider(state, ownerId, { col: tile.col, row: tile.row });
+  // The Great Colonies (Expansionist batch E2): the town starts at the larger
+  // of its usual size and the law's share of the largest town. The extra
+  // citizens below (The Seed Grain) are added after it.
+  if (rider.startsAt !== undefined && rider.startsAt > city.population) {
+    city.population = rider.startsAt;
+  }
+  if (rider.population > 0) city.population += rider.population;
+  // **The town's largest size starts at its founding size** (Expansionist
+  // batch E2). Founding is not growth, so nothing is paid for it; the record
+  // rises later through `settleSizeRecord`.
+  city.largestSize = city.population;
+  // **The Staked Claims** (Expansionist batch E4): every unowned hex within the
+  // law's radius, beyond the first ring, in map order (the triage's reading 15).
+  const radius = rider.claimRadius ?? 0;
+  if (radius > 1) {
+    for (const near of mapRange(state.map, tileHex(tile), radius)) {
+      if ((!known || known(near)) && claimTile(state, city, near)) claimed += 1;
+    }
+  }
+  // The Beating of the Bounds: extra hexes beyond the first ring, each the one
+  // the town's borders would grow into next. A town hemmed in claims fewer.
+  for (let extra = 0; extra < rider.claims; extra++) {
+    const next = bestExpansionTile(state, city, known);
+    if (!next || !claimTile(state, city, next)) break;
+    claimed += 1;
+  }
+  // Through the one seam, so the free Monument is stamped with the turn the town
+  // was founded — which is the turn it went up (`addBuilding`, `state.ts`).
+  for (const building of rider.buildings) addBuilding(state, city, building);
+  // **A town is the biggest write there is** (batch M3, `slate.ts`): the centre
+  // hex, the ring around it, the citizens, the founding rider's stones. Every
+  // one of them is folded by a meter or by the holdings walk, and the settler's
+  // own command reads them again before it returns. Announced once, here, for
+  // the whole of what founding does — the two writes above are the ones no other
+  // seam covers, and `createCity` and `claimTile` announce their own.
+  bumpEconomy(state);
+  return { city, formerTown, founder, claimed, rider };
+}
+
+/** Only the new town and its claims may be changed in this temporary state. */
+export function previewTownLand(state: GameState, ownerId: number, centre: Tile, known: (near: Tile) => boolean) {
+  const world: GameState = {
+    ...state,
+    cities: state.cities.slice(),
+    players: state.players.map(player => player.id === ownerId ? { ...player } : player),
+    tileOwner: state.tileOwner.slice(),
+  };
+  // Founding clears an outpost. Keep that change on the preview map.
+  const tile = { ...centre };
+  if (tile.improvement !== undefined || tile.discovery !== undefined) {
+    world.map = { ...state.map, tiles: state.map.tiles.slice() };
+    world.map.tiles[tileIndex(world.map, tile.col, tile.row)] = tile;
+    if (tile.discovery !== undefined && discoveryKindTech(tile.discovery) !== null) delete tile.discovery;
+  }
+  const { city } = establishTown(world, ownerId, tile, known);
+  return { world, city };
 }
 
 /**
@@ -8083,7 +8111,7 @@ export function expansionScore(
  * pure function of the board. Scoring is `expansionScore`, not `yieldScore`
  * alone — see its docblock for the four terms.
  */
-export function bestExpansionTile(state: GameState, city: City): Tile | null {
+export function bestExpansionTile(state: GameState, city: City, eligible?: (tile: Tile) => boolean): Tile | null {
   const { map } = state;
   const centre = cityTile(map, city);
   // The same context the citizens are assigned with: a city should grow toward
@@ -8095,7 +8123,7 @@ export function bestExpansionTile(state: GameState, city: City): Tile | null {
 
   for (const tile of mapRange(map, tileHex(centre), CITIES.claimRadius)) {
     const index = tileIndex(map, tile.col, tile.row);
-    if (state.tileOwner[index] !== null) continue;
+    if (state.tileOwner[index] !== null || (eligible && !eligible(tile))) continue;
 
     let touches = false;
     for (const neighbour of neighborTiles(map, tileHex(tile))) {

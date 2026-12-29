@@ -45,7 +45,15 @@
  * marches and the towns' queues.
  */
 
-import { foundingErrorAt } from '../sim/cities';
+import {
+  assignCitizens, assignableTiles, bestExpansionTile, borderGrowth, citizenWeightsFor, claimTile, foundingErrorAt,
+  channelSurplus, growthThreshold, openedResource, previewTownLand, yieldScore,
+} from '../sim/cities';
+import { type SiteReading, chartedSites } from '../sim/sites';
+import { bumpEconomy, slateMemo } from '../sim/slate';
+import { isExploredBy } from '../sim/visibility';
+import { foldCity } from '../sim/yields/town';
+import type { ValueContext } from './value';
 import { type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from '../sim/map';
 import { RULES } from '../sim/rulesData';
 import type { City, GameState, Unit } from '../sim/state';
@@ -95,7 +103,8 @@ export function foundingSites(state: GameState, playerId: number, radius: number
         if (distance < known.distance) known.distance = distance;
         continue;
       }
-      seen.set(index, foundingErrorAt(state, playerId, tile) === null ? { tile, distance } : null);
+      const legal = isExploredBy(state, playerId, tile.col, tile.row) && foundingErrorAt(state, playerId, tile) === null;
+      seen.set(index, legal ? { tile, distance } : null);
     }
   }
   const sites: FoundingSite[] = [];
@@ -250,4 +259,134 @@ export function marchClaimOf(claims: readonly SiteClaim[], unitId: number): Site
 /** True when a town on this hex would leave every claim in `claims` legal. */
 export function siteIsFree(state: GameState, tile: Tile, claims: readonly SiteClaim[]): boolean {
   return clearOf(state, tile, claims);
+}
+
+
+interface Survey {
+  revision: number;
+  read: (tile: Tile) => SiteReading;
+  sites: Map<number, SiteReading>;
+}
+const SURVEYS = new WeakMap<ValueContext, Survey>();
+
+/** The cheap ranking and the detailed forecast see the same explored tiles. */
+export function surveyedSite(ctx: ValueContext, tile: Tile): SiteReading {
+  const { state, playerId } = ctx;
+  let survey = SURVEYS.get(ctx);
+  if (!survey || survey.revision !== state.revision) {
+    survey = { revision: state.revision, read: chartedSites(state, playerId), sites: new Map() };
+    SURVEYS.set(ctx, survey);
+  }
+  const at = tileIndex(state.map, tile.col, tile.row);
+  let site = survey.sites.get(at);
+  if (!site) {
+    site = survey.read(tile);
+    survey.sites.set(at, site);
+  }
+  return site;
+}
+
+interface Job {
+  tile: Tile;
+  from: number;
+  until: number;
+}
+
+/**
+ * Only forecast shortlisted sites. Jump to the next birth or border change,
+ * then fill the available jobs again. A better claim can replace
+ * a job even if the town does not grow. Never collect both jobs together.
+ */
+export function townJobs(state: GameState, playerId: number, centre: Tile, site: SiteReading, horizon: number) {
+  const key = `${playerId}/${tileIndex(state.map, centre.col, centre.row)}/${horizon}`;
+  return slateMemo(state, 'revision', 'botTownJobs', key, () => projectJobs(state, playerId, centre, site, horizon));
+}
+
+function projectJobs(state: GameState, playerId: number, centre: Tile, site: SiteReading, horizon: number) {
+  const known = (tile: Tile) => isExploredBy(state, playerId, tile.col, tile.row);
+  const { world, city } = previewTownLand(state, playerId, centre, known);
+  const claims = new Map<Tile, number>();
+  const future = new Set<Tile>();
+  for (const hex of site.ring) {
+    const tile = world.map.tiles[hex.at]!;
+    // Outpost transfers and founding bonuses take precedence over the
+    // estimate that an older town may get here first.
+    if (world.tileOwner[hex.at] === city.id) claims.set(tile, 0);
+    else if (!hex.held && world.tileOwner[hex.at] === null) future.add(tile);
+  }
+  // Ask the engine for the first assignment and current rates once. Future
+  // assignments use its citizen weights and only adjust food and culture
+  // for the tiles that change. Future buildings and Orders are unknown.
+  assignCitizens(world, city);
+  const base = foldCity(world, city);
+  const initialJobs = city.workedTiles.map(cell => world.map.tiles[tileIndex(world.map, cell.col, cell.row)]!);
+  const extra = Math.max(0, initialJobs.length - city.population);
+  const weights = citizenWeightsFor(world, playerId);
+  const ranked = site.ring.map(hex => ({ hex, score: yieldScore(hex.yields, weights) }))
+    .sort((a, b) => b.score - a.score || a.hex.at - b.hex.at);
+  const available = new Set(assignableTiles(world, city));
+  const foodAndCulture = new Map(ranked.map(({ hex }) => [world.map.tiles[hex.at]!, hex.yields]));
+  const fixed = { ...base };
+  for (const tile of initialJobs) {
+    const worked = foodAndCulture.get(tile);
+    fixed.food -= worked?.food ?? 0;
+    fixed.culture -= worked?.culture ?? 0;
+  }
+  const jobs: Job[] = [];
+  const latest = new Map<Tile, Job>();
+  let turn = 0;
+  let mouths = 0;
+  while (turn < horizon) {
+    const working = turn === 0 ? initialJobs : ranked
+      .map(row => world.map.tiles[row.hex.at]!).filter(tile => available.has(tile)).slice(0, city.population + extra);
+    const yields = { ...fixed };
+    for (const tile of working) {
+      const worked = foodAndCulture.get(tile);
+      yields.food += worked?.food ?? 0;
+      yields.culture += worked?.culture ?? 0;
+    }
+    // A newly founded town has no routes carrying food or projects using it.
+    const food = channelSurplus(world, city, yields);
+    const need = growthThreshold(city.population);
+    const growth = food > 0 ? Math.max(1, Math.ceil((need - city.foodBasket) / food)) : Infinity;
+    const border = future.size ? borderGrowth(world, city, yields) : null;
+    const claim = border && border.perTurn > 0 ? Math.max(1, Math.ceil((border.cost - city.culture) / border.perTurn)) : Infinity;
+    const duration = Math.min(growth, claim, horizon - turn);
+    const until = turn + duration;
+    mouths += city.population * duration;
+    for (const tile of working) {
+      const previous = latest.get(tile);
+      if (previous?.until === turn) previous.until = until;
+      else {
+        const job = { tile, from: turn, until };
+        jobs.push(job);
+        latest.set(tile, job);
+      }
+    }
+    if (until >= horizon) break;
+    turn = until;
+    city.foodBasket = Math.max(0, city.foodBasket + food * duration);
+    city.culture += (border?.perTurn ?? 0) * duration;
+    if (growth === duration) {
+      city.foodBasket -= need;
+      city.population++;
+      city.largestSize = city.population;
+      bumpEconomy(world);
+    }
+    if (border && claim === duration) {
+      const next = bestExpansionTile(world, city, tile => future.has(tile));
+      if (next && claimTile(world, city, next)) {
+        if (assignableTiles(world, city).includes(next)) available.add(next);
+        claims.set(next, turn);
+        future.delete(next);
+        city.culture -= border.cost;
+        city.tilesClaimed++;
+      } else {
+        future.clear();
+      }
+    }
+  }
+  const start = world.map.tiles[tileIndex(world.map, centre.col, centre.row)]!;
+  const centreOpen = openedResource(world, start, playerId) !== null;
+  return { jobs, claims, centreOpen, population: mouths / horizon };
 }

@@ -214,7 +214,7 @@ const WRITES: { field: string; pattern: RegExp }[] = [
   // count reads. `runCensus` is its one writer.
   { field: 'censusTaken', pattern: /\.taken\.push\(/ },
   // Expansionist batch E2: the towns an empire has founded, which The Book of
-  // Settlements' `citiesFounded` count reads. `foundCityAt` is its one writer.
+  // Settlements' `citiesFounded` count reads. `establishTown` is its one writer.
   { field: 'citiesFounded', pattern: /\.citiesFounded\s*(=[^=]|\+=)/ },
   // Dominion batch D7: a unit's fortification, which the `fortifiedUnits`
   // count (The Fortress Empire) and the `fortifiedUnit` hex test (The Farming
@@ -309,7 +309,7 @@ const ANNOUNCING = new Set([
   'barbarians.ts#placeCampBand',
   'cities.ts#assignCitizens',
   'cities.ts#claimTile',
-  'cities.ts#foundCityAt',
+  'cities.ts#establishTown',
   // Expansionist batch E4: a town founded on an outpost takes the outpost's
   // land from the town that held it. It writes the owner array and announces.
   // The Encroaching Fields (`runEncroachment`) stood here too until tidy batch
@@ -461,7 +461,7 @@ const EXCUSED = new Map<string, string>([
   ],
   [
     'evaluator.ts#cardFoundingRider',
-    'builds a rider descriptor; `foundCityAt` is what puts the citizens and the stones in the town',
+    'builds a rider descriptor; `establishTown` sets the population and buildings',
   ],
   [
     'cities.ts#writeAssignment',
@@ -526,7 +526,7 @@ const EXCUSED = new Map<string, string>([
   ],
   [
     'state.ts#addBuilding',
-    'writes `City.buildings` and its turn stamp together — the one seam stones join a town by, and all three of its callers announce on the line they always did: `realiseItem`, `foundCityAt` and `placeRelicAt`',
+    'writes `City.buildings` and its turn stamp together — the one seam stones join a town by, and all three of its callers announce on the line they always did: `realiseItem`, `establishTown` and `placeRelicAt`',
   ],
   [
     'state.ts#convertCitizen',

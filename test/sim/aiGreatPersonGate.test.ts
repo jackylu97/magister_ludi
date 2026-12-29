@@ -26,7 +26,7 @@ import { AI } from '../../src/ai/aiConfig';
 import { bestTechGoal, valueContext } from '../../src/ai/bot';
 import { techChain } from '../../src/ai/chain';
 import type { ValueTerm } from '../../src/ai/decision';
-import { expectedGreatPersonWorth } from '../../src/ai/value';
+import { expectedGreatPersonWorth } from '../../src/ai/plan';
 import { foundCityAt, refreshCityDerived } from '../../src/sim/cities';
 import { type GameMap, type Tile, createMap, getTileAt } from '../../src/sim/map';
 import { renownThreshold } from '../../src/sim/renown';

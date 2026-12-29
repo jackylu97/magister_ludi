@@ -203,7 +203,7 @@ import { isRiteId } from '../sim/religionData';
 import { type LevyReading, isFieldSoldier, levyReading } from './campaign';
 import { citizenKeepTerm } from './citizen';
 import { type Appraisal, type ValueTerm, appraise, foldTerms, nest } from './decision';
-import { openedGroundFor, renewalFoldFor } from './plan';
+import { expectedGreatPersonWorth, openedGroundFor, renewalFoldFor } from './plan';
 import { caravanRefusal, explainCaravan } from './routes';
 import {
   type ValueContext,
@@ -214,7 +214,6 @@ import {
   // Bot batch BP7: a charter technology read as the draft reads it.
   explainCharterKnowledge,
   explainTechTraits,
-  expectedGreatPersonWorth,
   researchPathForecast,
 } from './value';
 import {
@@ -1223,7 +1222,7 @@ const GATE_LADDER_STEPS = 64;
  * (`renownPerTurn`), walked up the sim's own price ladder (`renownThreshold`,
  * asked one rung at a time on a copy of the player with more people called).
  * The count is multiplied by the bot's price for a great person, the price its
- * offer arm puts on a name (`expectedGreatPersonWorth`, `value.ts`). The flat
+ * offer arm puts on a name (`expectedGreatPersonWorth`, `plan.ts`). The flat
  * ability value is the floor, so a seat with no great person in reach values
  * the gate as before. A seat that already holds the gate through a card gains
  * nothing from the technology, and reads only the floor.

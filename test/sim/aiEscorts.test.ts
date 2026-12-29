@@ -32,7 +32,7 @@ import { type GameMap, type Tile, createMap, getTileAt } from '../../src/sim/map
 import { findPath } from '../../src/sim/pathfind';
 import type { TerrainId } from '../../src/sim/terrainData';
 import { type GameState, type Unit, bumpRevision, createUnit } from '../../src/sim/state';
-import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
+import { EXPLORED, recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { openWar } from '../../src/sim/wars';
 import { newGame } from './newGameHelpers';
 
@@ -91,6 +91,8 @@ function about(sent: readonly BotDecision[], unit: Unit): BotDecision[] {
 
 /** A town of seat 0 on the west edge with its garrison, so every site lies east. */
 function homeTown(state: GameState): { col: number; row: number } {
+  // Escort tests need a destination outside the town's sight.
+  state.visibility[0]!.fill(EXPLORED);
   const town = foundCityAt(state, 0, at(state.map, 2, 5));
   createUnit(state, 0, 'warrior', town.col, town.row);
   return { col: town.col, row: town.row };

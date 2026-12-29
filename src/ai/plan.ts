@@ -65,6 +65,9 @@ import { type Appraisal, type ValueTerm, appraise, foldTerms, nest } from './dec
 import { type TileContextField, tileContextField } from './ground';
 import {
   type ValueContext,
+  explainActFor,
+  explainEffects,
+  explainPersonSpendGrant,
   researchPathForecast,
   claimedHexWorth,
   workPlacementTerms,
@@ -78,6 +81,7 @@ import {
   newResourceTerms,
   planTurns,
   incomeTurns,
+  onContext,
 } from './prices';
 
 import {
@@ -89,6 +93,7 @@ import {
   hasResource,
   improvementWouldOpenResource,
   ownedTiles,
+  spawnTileFor,
   tileCopies,
   tileOwnerCityId,
   tileOwnerPlayerId,
@@ -120,6 +125,7 @@ import {
   improvementYieldDelta,
 } from '../sim/improvements';
 import { type Tile, getTileAt, mapRange, tileHex, tileIndex, wrappedDistance } from '../sim/map';
+import { findPathToFirst } from '../sim/pathfind';
 import { isExploredBy } from '../sim/visibility';
 import { readCity } from '../sim/readings';
 import { foldCity } from '../sim/yields/town';
@@ -143,6 +149,9 @@ import { TILE_YIELD_KEYS, type TileYield, emptyTileYield, featureDef } from '../
 import { type UnitDef, type UnitTypeId, UNIT_TYPE_IDS, unitDef } from '../sim/unitData';
 import { type TileYieldContext, cityContext, foldTile, yieldContextFor } from '../sim/yields/hex';
 import { round } from './decision';
+import { expectedBest, weightedHand } from './handOdds';
+import { familyWork, greatPersonBag } from '../sim/greatPeople';
+import { type Family, type GreatPersonId, greatPersonDef } from '../sim/greatPeopleData';
 
 /** One thing a spade could do, and what it would be worth per turn. */
 export interface PlanEntry {
@@ -2158,7 +2167,7 @@ export function rankWorkSites(
   player: Player,
   ctx: ValueContext,
   improvement: ImprovementId,
-  unit: Unit,
+  unit: Pick<Unit, 'col' | 'row'>,
   radius: number,
 ): { entry: PlanEntry; score: number; distance: number; terms: ValueTerm[] }[] {
   const from = getTileAt(state.map, unit.col, unit.row);
@@ -2202,6 +2211,86 @@ export function rankWorkSites(
       tileIndex(state.map, a.entry.col, a.entry.row) - tileIndex(state.map, b.entry.col, b.entry.row),
   );
   return ranked;
+}
+
+// The offer, a reroll, a purchase and the research gate all value the same
+// choice. Each family starts on the same tile for this decision.
+const PERSON_CHOICES = new WeakMap<ValueContext, Map<Family, Appraisal>>();
+const NEXT_PERSON_MEMO = new WeakMap<ValueContext, Appraisal>();
+const NEXT_SCHOLAR_MEMO = new WeakMap<ValueContext, Appraisal>();
+
+// Check routes only for works that could beat the act. As in the unit's
+// turn, the current tile needs no route and uses none of the search budget.
+function reachableWork(ctx: ValueContext, player: Player, work: ImprovementId, start: Tile, act: Appraisal | null) {
+  const { state, ai } = ctx;
+  const sites = rankWorkSites(state, player, ctx, work, start, ai.workers.searchRadius);
+  const goals: Tile[] = [];
+  let standing: (typeof sites)[number] | undefined;
+  for (const site of sites) {
+    if (act && site.score <= act.total) break;
+    if (site.distance === 0) {
+      standing = site;
+      break;
+    }
+    if (goals.length < ai.search.pathProbes) goals.push(getTileAt(state.map, site.entry.col, site.entry.row)!);
+  }
+  if (!goals.length) return standing;
+  const def = unitDef('greatPerson');
+  const mover: Unit = {
+    id: state.nextEntityId, ownerId: player.id, type: 'greatPerson', col: start.col, row: start.row,
+    hp: def.maxHp, movesLeft: def.movement, hasAttacked: false,
+  };
+  const path = findPathToFirst(state, mover, goals);
+  const goal = path && path[path.length - 1];
+  return goal ? sites.find(({ entry }) => entry.col === goal.col && entry.row === goal.row) : standing;
+}
+
+function familyChoice(ctx: ValueContext, player: Player, family: Family): Appraisal {
+  const choices = onContext(PERSON_CHOICES, ctx, () => new Map<Family, Appraisal>());
+  const known = choices.get(family);
+  if (known) return known;
+  const state = ctx.state;
+  const capital = capitalCityOf(state, player.id);
+  const start = capital && spawnTileFor(state, capital, 'greatPerson');
+  const act = start ? explainActFor(state, player, ctx, family, start) : null;
+  const work = familyWork(state, player.id, family);
+  const site = work && start ? reachableWork(ctx, player, work, start, act) : undefined;
+  const terms: ValueTerm[] = [];
+  if (act && !site) {
+    terms.push(nest('the boon it would spend itself on', act));
+  } else if (site) {
+    terms.push(nest(`the best ground for its work, ${site.entry.label}`, { total: site.score, terms: site.terms }));
+    if (act) terms.push({ label: `acting now would pay ${round(act.total)}`, value: 0 });
+  } else {
+    terms.push({ label: 'no useful action or improvement site', value: 0 });
+  }
+  const best = appraise(terms);
+  choices.set(family, best);
+  return best;
+}
+
+/** Only the spending reward and legacy depend on the individual name. */
+export function explainGreatPerson(ctx: ValueContext, player: Player, id: GreatPersonId): Appraisal {
+  const def = greatPersonDef(id);
+  const terms = [...familyChoice(ctx, player, def.family).terms];
+  if (def.onSpend) terms.push(nest('when spent', explainPersonSpendGrant(def.onSpend, ctx)));
+  if (def.legacy.length) terms.push(nest('the legacy it leaves either way', explainEffects(def.legacy, ctx)));
+  return appraise(terms);
+}
+
+/** Apply the actual draw odds to the same choices the bot sees after buying. */
+export function expectedGreatPersonWorth(ctx: ValueContext, family?: 'scholar'): Appraisal {
+  return onContext(family === undefined ? NEXT_PERSON_MEMO : NEXT_SCHOLAR_MEMO, ctx, () => {
+    const player = playerById(ctx.state, ctx.playerId);
+    if (!player) return appraise([]);
+    const bag = greatPersonBag(ctx.state, player, family);
+    if (bag.wanted === 0) return appraise([{ label: 'no Great People remain', value: 0 }]);
+    const hand = weightedHand(bag.candidates, bag.weights, bag.wanted);
+    return appraise([{
+      label: `the best of ${bag.wanted} Great People on average, including the better of an act or improvement`,
+      value: expectedBest(hand, (id) => explainGreatPerson(ctx, player, id).total),
+    }]);
+  });
 }
 
 /**

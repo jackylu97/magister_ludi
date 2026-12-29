@@ -1,9 +1,9 @@
 import type { AiConfig } from './aiConfig';
 import { appraise, type Appraisal, type ValueTerm } from './decision';
 import { deficitLossAtTable, turnsLeft, yieldWeight } from './prices';
-import { availableCopies, unitProductionCost } from '../sim/cities';
+import { assignCitizens, availableCopies, unitProductionCost } from '../sim/cities';
 import { loanedCopies, type DealTerms } from '../sim/deals';
-import { authorityOf, happinessOf } from '../sim/meters';
+import { happinessOf } from '../sim/meters';
 import { cityResourceYields, empireResourceYields, foldResourceYields } from '../sim/resourceEffects';
 import { type ResourceId, resourceDef, resourceIsVisibleTo } from '../sim/resourceData';
 import { RULES } from '../sim/rulesData';
@@ -50,6 +50,7 @@ export function tradeCityValue(state: GameState, playerId: number, city: City, a
     delete calm.unrest;
     if (!ours) {
       Object.assign(calm, { ownerId: playerId, captured: true, puppet: true, queue: [], hammerBasket: 0, lockedTiles: [] });
+      delete calm.itemProgress;
       delete calm.focus;
       delete calm.avoidGrowth;
     }
@@ -61,32 +62,32 @@ export function tradeCityValue(state: GameState, playerId: number, city: City, a
     const without: GameState = ours
       ? { ...state, cities: state.cities.filter((one) => one.id !== city.id) }
       : state;
-    const base = readSeat(without, playerId);
+    const base = foldEmpireRates(without, playerId);
     const goldWeight = Math.max(Number.EPSILON, yieldWeight(ai, 'gold', age));
     const turns = Math.max(0, turnsLeft(ai, state.turn) - (city.unrest === undefined ? 0 : pacificationTurnsLeft(state, city) ?? Infinity));
     const price = (town: City): Appraisal => {
       const world = withTown(town);
-      const has = readSeat(world, playerId);
-      const makes = foldCity(world, town);
+      // A transferred town gets the new owner's assignments. Only this
+      // private town may change. The other towns keep their live assignments.
+      if (!ours) assignCitizens(world, town);
+      const has = foldEmpireRates(world, playerId);
+      // The economy already applies happiness and authority to every town.
+      // A second meter charge would count the same lost income twice.
       const change = {
-        food: makes.food,
-        production: makes.production,
-        gold: has.rates.goldPerTurn - base.rates.goldPerTurn,
-        science: has.rates.sciencePerTurn - base.rates.sciencePerTurn,
-        culture: has.rates.culturePerTurn - base.rates.culturePerTurn,
-        faith: has.rates.faithPerTurn - base.rates.faithPerTurn,
+        food: has.foodPerTurn - base.foodPerTurn,
+        production: has.productionPerTurn - base.productionPerTurn,
+        gold: has.goldPerTurn - base.goldPerTurn,
+        science: has.sciencePerTurn - base.sciencePerTurn,
+        culture: has.culturePerTurn - base.culturePerTurn,
+        faith: has.faithPerTurn - base.faithPerTurn,
       };
       const worthOf = (bag: Record<(typeof TOWN_VOICES)[number], number>): number =>
         TOWN_VOICES.reduce((sum, voice) => sum + bag[voice] * yieldWeight(ai, voice, age), 0) / goldWeight;
-      const lost = (['authority', 'happiness'] as const).reduce(
-        (sum, meter) => sum + deficitLossAtTable(state, playerId, ai, age, meter, base[meter], has[meter])
-          - deficitLossAtTable(state, playerId, ai, age, meter, has[meter], base[meter]), 0) / goldWeight;
       const terms: ValueTerm[] = [
         { label: 'what the empire makes with it, over what it makes without it', value: worthOf(change) },
-        { label: 'what its authority and happiness cost', value: -lost },
       ];
       if (town.puppet !== true && calm.puppet === true) {
-        terms.push({ label: 'what our own choice of builds adds', value: ai.war.annexShare * worthOf(makes) });
+        terms.push({ label: 'what our own choice of builds adds', value: ai.war.annexShare * worthOf(foldCity(world, town)) });
       }
       return appraise([
         ...terms,
@@ -104,15 +105,6 @@ export function tradeCityValue(state: GameState, playerId: number, city: City, a
     if (best.total >= floor) return best;
     return appraise([{ label: ours ? 'the Settler that would found another town' : 'nothing: it could be razed', value: floor }]);
   });
-}
-
-/** What a seat's empire makes a turn, and where its two meters stand. */
-function readSeat(state: GameState, playerId: number) {
-  return {
-    rates: foldEmpireRates(state, playerId),
-    authority: authorityOf(state, playerId),
-    happiness: happinessOf(state, playerId),
-  };
 }
 
 /**

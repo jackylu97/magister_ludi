@@ -191,7 +191,7 @@ import {
 import { buildError, gatingTech, researchExpansion } from '../../src/sim/tech';
 import { PROJECT_IDS, isGreatWorkProject, projectBurstFor } from '../../src/sim/projectData';
 import { TECH_IDS, type TechId, techDef } from '../../src/sim/techData';
-import { isExploredBy, recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
+import { EXPLORED, isExploredBy, recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { RULES } from '../../src/sim/rulesData';
 import { newGame } from './newGameHelpers';
 
@@ -2111,6 +2111,8 @@ describe('the expansion chain', () => {
       city.population = 4;
       refreshCityDerived(state, city);
     }
+    // This test needs room for a town beyond the capital's line of sight.
+    state.visibility[0]!.fill(EXPLORED);
     recomputeAllVisibility(state);
     return state;
   }
@@ -2173,6 +2175,8 @@ describe('the constraint prices', () => {
       city.population = 4;
       refreshCityDerived(state, city);
     }
+    // This test needs room for a town beyond the capital's line of sight.
+    state.visibility[0]!.fill(EXPLORED);
     recomputeAllVisibility(state);
     return state;
   }
@@ -3430,6 +3434,8 @@ describe('the two missing signs (batch X5)', () => {
     for (let index = 0; index < towns; index++) {
       cities.push(foundCityAt(state, 0, at(state.map, 3 + index * 5, 5)));
     }
+    // This test needs room for a town beyond the capital's line of sight.
+    state.visibility[0]!.fill(EXPLORED);
     recomputeAllVisibility(state);
     for (const city of cities) {
       city.population = population;
@@ -4203,6 +4209,8 @@ describe('the growth channel charged (batch X5b)', () => {
     // the demand, and the two are different questions (`chain.ts` says so).
     const state = bench(2, { width: 20, height: 12 });
     const city = foundCityAt(state, 0, at(state.map, 5, 5));
+    // This test needs room for a town beyond the capital's line of sight.
+    state.visibility[0]!.fill(EXPLORED);
     recomputeAllVisibility(state);
     city.population = 4;
     refreshCityDerived(state, city);
@@ -4707,14 +4715,15 @@ describe('the lump, the faith rate and the symmetric margin (batch X12)', () => 
       const again = decisionOfType(state, 0, 'chooseResearch');
       expect(again).not.toBeNull();
       const row = again!.candidates.find((entry) => entry.label === laggard.label)!;
-      const term = row.terms[row.terms.length - 1]!;
+      // Research ordering may append a zero-value explanation after the margin.
+      const term = row.terms.find(line => line.label.includes('holds the plan'))!;
       expect(term.label).toMatch(/reads below nought/);
       expect(term.op).toBe('div');
       expect(term.value).toBe(aiJson.priorities.switchMargin);
       // A margin means "beat it by a tenth" in either sign: dividing a negative
       // makes it *nearer* nought, which is a plan harder to displace, where
       // multiplying it made the plan easier to take away the worse it read.
-      const undefended = foldTerms(row.terms.slice(0, -1));
+      const undefended = foldTerms(row.terms.filter(line => line !== term));
       expect(undefended).toBeLessThan(0);
       expect(row.score).toBeGreaterThan(undefended);
       expect(foldTerms(row.terms)).toBe(row.score);

@@ -51,7 +51,7 @@ import {
 } from '../../src/sim/meters';
 import { RULES } from '../../src/sim/rulesData';
 import { type GameState, type Player, bumpRevision, createUnit, playerById } from '../../src/sim/state';
-import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
+import { EXPLORED, recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
 
 const WRIT = RULES.meters.authority;
@@ -102,6 +102,8 @@ function settled(towns: number): GameState {
     city.population = 4;
     refreshCityDerived(state, city);
   }
+  // Give the expansion plan an explored site to price.
+  state.visibility[0]!.fill(EXPLORED);
   recomputeAllVisibility(state);
   // The bench wrote the board by hand, so it says the world moved.
   bumpRevision(state);

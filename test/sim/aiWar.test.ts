@@ -75,7 +75,7 @@ import {
   bumpRevision,
 } from '../../src/sim/state';
 import { buildingDef } from '../../src/sim/buildingData';
-import { isVisibleTo, recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
+import { EXPLORED, isVisibleTo, recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { unitDef } from '../../src/sim/unitData';
 import { cityBaseStrength, cityMaxHp, previewCombat, previewCombatRisk } from '../../src/sim/combat';
 import { buildingCityHp, buildingCityStat, foldBuildingCityStat } from '../../src/sim/buildingEffects';
@@ -960,6 +960,8 @@ describe('the settler escort', () => {
     // the piece is standing, it is at the empty site nobody has taken *because*
     // the wild is sitting in it.
     const state = bench(2);
+    // The Settler can compare the dangerous destination with the safe alternatives.
+    state.visibility[0]!.fill(EXPLORED);
     const capital = foundCityAt(state, 0, at(state.map, 4, 5));
     // Beside its own town, so founding where it stands is refused and the piece
     // has to choose a site to walk to.

@@ -187,6 +187,14 @@ export function explainLump(bag: YieldBag, ctx: ValueContext): Appraisal {
 }
 
 /**
+ * Spending delays the purchases the current balance can cover. Receiving the
+ * same amount can advance a different purchase, so the two prices can differ.
+ */
+export function paymentCost(bank: Bank, amount: number, ctx: ValueContext): number {
+  return amount > 0 ? -bankGift(bank, -amount, ctx).value : 0;
+}
+
+/**
  * **The same exchange for a gift that is already points**: a bead, a free
  * technology, the renown a building pays when it is finished.
  */

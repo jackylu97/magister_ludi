@@ -31,7 +31,7 @@ import {
   round as round1,
   unweighed,
 } from './decision';
-import { explainLump, lumpOfPoints } from './gifts';
+import { explainLump, lumpOfPoints, paymentCost } from './gifts';
 import { delayDiscount, hammerTerm, incomeTurns, planTurns } from './prices';
 import {
   type CardReading,
@@ -1279,7 +1279,7 @@ export function rerollDecision(
   for (const currency of ['faith', 'gold'] as const) {
     if (rerollError(state, player.id, currency) !== null) continue;
     const paid = explainRerollCost(state, player.id, kind, currency).total;
-    const value = explainLump({ [currency]: paid }, ctx).total;
+    const value = paymentCost(currency, paid, ctx);
     if (!cheapest || value < cheapest.value) cheapest = { currency, paid, value };
   }
   if (!cheapest) return null;

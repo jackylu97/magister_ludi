@@ -66,7 +66,7 @@ import { GREAT_WORK as GREAT_WORK_RULES } from '../sim/greatWorkData';
 import { foldEmpireRates } from '../sim/yields/empire';
 import { seatBest } from './councilPlan';
 import { type TileContextField, tileContextField } from './ground';
-import { type BestChance, type HandOdds, bestOfHand, expectedBest, handFromBags, rerollGain, weightedHand } from './handOdds';
+import { type BestChance, type HandOdds, bestOfHand, expectedBest, handFromBags, rerollGain } from './handOdds';
 import type { AiConfig, RuleShareId } from './aiConfig';
 // The seat's books, a type only: `armySupport.ts` is a leaf this file only names.
 import type { SeatBooks } from './armySupport';
@@ -215,12 +215,11 @@ import {
   LIVE_GREAT_PERSON_IDS,
   type PersonSpendGrant,
   greatPersonDef,
-  type GreatPersonId,
   isGreatPersonId,
 } from '../sim/greatPeopleData';
 // Magisterial batch MG17: what an act pays, read through the act's own seams,
 // so the act this bot prices and the act the reducer banks are one figure.
-import { actProjectOf, agedActFactor, greatPersonBag } from '../sim/greatPeople';
+import { actProjectOf, agedActFactor } from '../sim/greatPeople';
 import { experienceOf, holdsRank, ranksHeld, ranksReached, rankStrength } from '../sim/ranks';
 import {
   cityHoldsPost,
@@ -516,7 +515,7 @@ import { round } from './decision';
 import { signed } from './decision';
 // The prices every reading here is quoted in (`prices.ts`). That file imports
 // only the `ValueContext` type back, so this value import is not a cycle.
-import { explainLump, lumpOfPoints } from './gifts';
+import { explainLump, lumpOfPoints, paymentCost } from './gifts';
 import {
   type Voice,
   type YieldBag,
@@ -1181,7 +1180,7 @@ export function explainBuildingRow(
       // file (`unitStatPoints` reads the same "a piece" figure).
       terms.push({ label: 'a free piece on completion', value: ctx.ai.weights.military * ctx.ai.score.combatScale });
     } else if (grant.grant === 'freeRerolls') {
-      terms.push(nest('free draft rerolls', explainLump({ faith: grant.amount * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total }, ctx)));
+      terms.push({ label: 'free draft rerolls', value: paymentCost('faith', grant.amount * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total, ctx) });
     } else if (grant.grant === 'windfall') {
       terms.push(nest(`${grant.yield} on completion, paid once`, magisterialDraftGrantWorth(grant, ctx)));
     } else if (grant.grant === 'greatPerson') {
@@ -4215,7 +4214,7 @@ export function onDraftWorth(id: CardId, ctx: ValueContext): number {
         break;
       }
       case 'freeRerolls':
-        rate += explainLump({ faith: grant.amount * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total }, ctx).total;
+        rate += paymentCost('faith', grant.amount * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total, ctx);
         break;
       case 'doctrineOffer':
         rate += doctrineOfferWorth(ctx).worth;
@@ -4819,7 +4818,7 @@ function ruleRewriteValue(
       // reroll it makes.
       if (share > 0) {
         const price = explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total;
-        return 0 - explainLump({ faith: share * price }, ctx).total * occasionRate('draftRerolled', ctx);
+        return -paymentCost('faith', share * price, ctx) * occasionRate('draftRerolled', ctx);
       }
       return ctx.ai.score.unknownEffect;
     case 'faithContribution':
@@ -14302,8 +14301,8 @@ export function freeRerollWorth(ctx: ValueContext): Appraisal {
   const player = playerById(ctx.state, ctx.playerId);
   const price = explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total;
   if (player !== undefined && player.faithPool >= price && hasAbility(ctx.state, ctx.playerId, RELIGION.reroll.ability)) {
-    const paid = explainLump({ faith: price }, ctx);
-    if (paid.total < gain) return appraise([nest(`the ${price} faith it saves`, paid)]);
+    const paid = paymentCost('faith', price, ctx);
+    if (paid < gain) return appraise([{ label: `the ${price} faith it saves`, value: paid }]);
   }
   return appraise([{ label: 'what a new hand adds to the best card of a later one', value: gain }]);
 }
@@ -14321,7 +14320,7 @@ function rerollOffersWorth(ctx: ValueContext): number {
     const { spread, again } = nextOrderHand(ctx, player, score);
     const price = explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total;
     const paid = hasAbility(ctx.state, ctx.playerId, RELIGION.reroll.ability)
-      ? rerollGain(spread, again - explainLump({ faith: price }, ctx).total)
+      ? rerollGain(spread, again - paymentCost('faith', price, ctx))
       : 0;
     return rerollGain(spread, again) - paid;
   });
@@ -15200,61 +15199,6 @@ function actThenWorkWorth(ctx: ValueContext): number {
   let sum = 0;
   for (const family of FAMILIES) sum += explainActFor(ctx.state, player, ctx, family, here)?.total ?? 0;
   return rate * (sum / Math.max(1, FAMILIES.length));
-}
-
-/**
- * **What the bot expects its next great person to be worth**, per turn (bot
- * pass 3, batch BP2; `docs/flags.md` (ooooooo) P3).
- *
- * The bot prices a name on an offer as the act its family would perform or the
- * work it would lay, whichever is worth more, plus the legacy it leaves
- * (`explainGreatPerson`, `bot.ts`). Before the offer is dealt the name is not
- * known, so this is the mean of that price over the names the next offer can
- * deal, each weighted by its chance in the draw (`greatPersonBag`, the draw's
- * own bag and weights). The act is read at the capital, where a called person
- * arrives (`explainActFor`), and the legacy through `explainEffects`, as the
- * offer arm reads them. The work is left out: it is read by `rankWorkSites`,
- * which lives in `bot.ts`, and the act is the least a person is worth, since
- * the bot only lays a work that is worth more.
- *
- * The great-person gate (`greatPersonGateTerm`, `chain.ts`) multiplies this by
- * the people the seat would call. Nothing when the roster is spent. Remembered
- * for the sitting.
- */
-const NEXT_PERSON_MEMO = new WeakMap<ValueContext, Appraisal>();
-const NEXT_SCHOLAR_MEMO = new WeakMap<ValueContext, Appraisal>();
-/** `family` is the scholar draft's own hand, which deals only great scholars. */
-export function expectedGreatPersonWorth(ctx: ValueContext, family?: 'scholar'): Appraisal {
-  return onContext(family === undefined ? NEXT_PERSON_MEMO : NEXT_SCHOLAR_MEMO, ctx, () => {
-    const player = playerById(ctx.state, ctx.playerId);
-    if (player === undefined) return appraise([]);
-    const bag = greatPersonBag(ctx.state, player, family);
-    if (bag.wanted === 0) {
-      return appraise([{ label: 'nobody is left on the roster to call', value: 0 }]);
-    }
-    const capital = capitalCityOf(ctx.state, ctx.playerId);
-    const here = capital === undefined ? null : { col: capital.col, row: capital.row };
-    // One act a family, asked once: every name of a family acts alike.
-    const acts = new Map<Family, number>();
-    const worth = (id: GreatPersonId): number => {
-      const def = greatPersonDef(id);
-      let act = acts.get(def.family);
-      if (act === undefined) {
-        act = explainActFor(ctx.state, player, ctx, def.family, here)?.total ?? 0;
-        acts.set(def.family, act);
-      }
-      const spend = def.onSpend ? explainPersonSpendGrant(def.onSpend, ctx).total : 0;
-      return act + spend + explainEffects(def.legacy, ctx).total;
-    };
-    return appraise([
-      {
-        label:
-          `the best of the ${bag.wanted} names a new offer deals, on average, over ${bag.candidates.length} names: ` +
-          'its act, its legacy and what it gives when spent',
-        value: expectedBest(weightedHand(bag.candidates, bag.weights, bag.wanted), worth),
-      },
-    ]);
-  });
 }
 
 /**
