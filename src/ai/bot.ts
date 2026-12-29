@@ -185,6 +185,7 @@ import {
 import { type BuildMark, focusChoiceFor, noteFocusChoice, stillOnBuild } from './focusRoll';
 import { markMusterTurn, raisedWithin } from './musterRoll';
 import { type TileContextField, tileContextField } from './ground';
+import { expectedBest, weightedHand } from './handOdds';
 import {
   type Appraisal,
   type BotCandidate,
@@ -4626,10 +4627,11 @@ function greatPersonDecision(
   }
   if (best !== null) {
     const redirect = rerollDecision(state, player, ctx, 'greatPerson', candidates, () => {
-      const pool = greatPersonBag(state, player, player.greatPersonOffer?.family);
-      const total = pool.weights.reduce((sum, weight) => sum + weight, 0);
-      return pool.candidates.reduce((sum, id, index) => sum +
-        explainGreatPerson(state, player, ctx, id).total * pool.weights[index]!, 0) / Math.max(1, total);
+      const bag = greatPersonBag(state, player, player.greatPersonOffer?.family, true);
+      return expectedBest(
+        weightedHand(bag.candidates, bag.weights, bag.wanted),
+        (id) => explainGreatPerson(state, player, ctx, id).total,
+      );
     });
     if (redirect) return redirect;
     const chosen = candidates[picked];

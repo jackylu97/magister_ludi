@@ -1361,6 +1361,8 @@ describe('the bot module', () => {
       'frozenBoard.ts',
       'greatWork.ts',
       'ground.ts',
+      // The expected best card of a hand that is not dealt yet (2026-12-28).
+      'handOdds.ts',
       'harnessMemory.ts',
       // What a mission and a purge are worth, for the want book and the preacher's arm (2026-12-28).
       'missions.ts',

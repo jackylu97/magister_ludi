@@ -65,6 +65,7 @@ import { humanOrderRarity } from '../sim/difficulty';
 import { GREAT_WORK as GREAT_WORK_RULES } from '../sim/greatWorkData';
 import { foldEmpireRates } from '../sim/yields/empire';
 import { type TileContextField, tileContextField } from './ground';
+import { type BestChance, type HandOdds, bestOfHand, expectedBest, handFromBags, rerollGain, weightedHand } from './handOdds';
 import type { AiConfig, RuleShareId } from './aiConfig';
 // The seat's books, a type only: `armySupport.ts` is a leaf this file only names.
 import type { SeatBooks } from './armySupport';
@@ -212,6 +213,7 @@ import {
   LIVE_GREAT_PERSON_IDS,
   type PersonSpendGrant,
   greatPersonDef,
+  type GreatPersonId,
   isGreatPersonId,
 } from '../sim/greatPeopleData';
 // Magisterial batch MG17: what an act pays, read through the act's own seams,
@@ -335,6 +337,7 @@ import {
   isSlotted,
   offerSize,
   rarityFirstOdds,
+  rarityOdds,
   orderRarityBase,
 } from '../sim/statecraft/draft';
 import {
@@ -488,6 +491,7 @@ import {
   buildError,
   explainTechCost,
   foldTechCost,
+  hasAbility,
   isUnlocked,
   researchExpansion,
 } from '../sim/tech';
@@ -3141,6 +3145,8 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
       return hospitiumWorth(ctx);
     case 'rareWeight':
       return jinshiWorth(effect, ctx);
+    case 'rerollOffers': // The Second Reading
+      return rerollOffersWorth(ctx);
     // Batch DT11: Scutage's bench. Its lost chair is its `slotRider` row.
     case 'collectionPays':
       return scutageWorth(effect, ctx);
@@ -3190,7 +3196,6 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'pacifyOnCapture':
     case 'doubleOverflow':
     case 'unitJumpsQueue':
-    case 'rerollOffers':
     case 'capitalRiteOverRealm':
     case 'capitalBuysWithoutLimit':
     case 'buysWithoutResources':
@@ -13950,8 +13955,10 @@ function handWorth(ctx: ValueContext): number {
 export function explainPersonSpendGrant(grant: PersonSpendGrant, ctx: ValueContext): Appraisal {
   const terms: ValueTerm[] = [{ label: 'free Order drafts', value: grant.orderDrafts * handWorth(ctx) }];
   if (grant.freeRerolls) {
-    const faith = grant.freeRerolls * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total;
-    terms.push(nest('free rerolls', explainLump({ faith }, ctx)));
+    terms.push(nest('free rerolls', appraise([
+      { label: 'rerolls added to the stock', value: grant.freeRerolls },
+      nest('× what one is worth', freeRerollWorth(ctx), 'mul'),
+    ])));
   }
   return appraise(terms);
 }
@@ -14091,31 +14098,27 @@ export function widerHandShare(base: number, wider: number): number {
 }
 
 /**
- * **The expected best card of a dealt hand**, over the draw the simulation
- * actually performs — deterministic arithmetic, no roll and no sample.
- *
- * `drawOrderOffer`'s shape, read as a distribution (the decks rework, D1a):
- *
- *   · a hand is dealt one card from each bag of `expectedHandBags`
- *     (`statecraft/draft.ts`), so the plan and the deal have one shape;
- *   · inside a bag each card's chance is `rarityFirstOdds`: the rarity first, then
- *     even over its cards, with the rare points raised by `rarePercent`, which is
- *     what The Jinshi adds at the deal.
- *
- * The expectation of the maximum is taken through the **CDF**, which is what
- * makes it exact rather than a mean of means: for a threshold `t`,
- * `P(best ≤ t) = Π over the draws of P(that draw ≤ t)`, and
- * `E[best] = Σ over the distinct scores of v × (F(v) − F(v⁻))`.
- *
- * **The one stated approximation is independence.** The deal never gives one card
- * twice in a hand, and this treats the cards as separate draws from the same pool.
- * So it counts the best card of the pool a little too often, and it reads a hand as
- * slightly better than it is. The exact answer needs a sum over every subset of the
- * pool.
- *
- * Exported for the tests and for `council.ts`: the arithmetic is a
- * claim about a distribution, and a played board can only demonstrate it
- * statistically.
+ * **An Order hand as the simulation deals it**: one card from each bag of
+ * `expectedHandBags`, the rarity first and then even over its cards
+ * (`drawRarityFirst`), with no card dealt twice. `rarePercent` raises the rare
+ * points, as The Jinshi does at the deal.
+ */
+export function orderHand(
+  bags: readonly (readonly OrderId[])[],
+  rarePercent = 0,
+  base?: Record<OrderRarity, number>,
+): HandOdds<OrderId> {
+  const odds = rarityOdds(rarePercent, base);
+  return handFromBags(
+    bags.filter((bag) => bag.length > 0),
+    (id) => orderDef(id).rarity,
+    (rarity) => odds[rarity as OrderRarity],
+  );
+}
+
+/**
+ * **The expected best card of a dealt Order hand** (`handOdds.ts`): exact, with no
+ * roll and no sample. Nought for a hand that deals nothing.
  */
 export function expectedBestOrder(
   bags: readonly (readonly OrderId[])[],
@@ -14123,32 +14126,7 @@ export function expectedBestOrder(
   rarePercent = 0,
   base?: Record<OrderRarity, number>,
 ): number {
-  const draws = bags.filter((bag) => bag.length > 0);
-  if (draws.length === 0) return 0;
-  const scores = new Map<OrderId, number>();
-  for (const bag of draws) for (const id of bag) if (!scores.has(id)) scores.set(id, score(id));
-
-  // Each bag's own distribution, the draw's arithmetic and not a copy of it.
-  const odds = draws.map((bag) => rarityFirstOdds(bag, rarePercent, base));
-  // The distinct scores, ascending — the points the step function of the maximum
-  // can jump at, and nowhere else.
-  const values = [...new Set([...scores.values()])].sort((a, b) => a - b);
-
-  let expectation = 0;
-  let below = 0;
-  for (const value of values) {
-    let cdf = 1;
-    for (const bag of odds) {
-      let under = 0;
-      for (const { id, chance } of bag) {
-        if (scores.get(id)! <= value) under += chance;
-      }
-      cdf *= under;
-    }
-    expectation += value * (cdf - below);
-    below = cdf;
-  }
-  return expectation;
+  return expectedBest(orderHand(bags, rarePercent, base), score);
 }
 
 /**
@@ -14162,8 +14140,18 @@ export function expectedBestOrder(
  * that offer. So the memo answers nothing while the first reading runs, and the walk
  * ends.
  */
-const HAND_RULE_MEMO = new WeakMap<ValueContext, Map<string, number>>();
 function handRuleWorth(
+  key: string,
+  ctx: ValueContext,
+  read: (player: Player, score: (id: OrderId) => number) => number,
+): number {
+  // Adding nought turns a -0 into 0, for a seat that buys no hands.
+  return handsInForce(ctx) * handReading(key, ctx, read) + 0;
+}
+
+/** What a rule adds to one hand, kept for the sitting under the guard above. */
+const HAND_RULE_MEMO = new WeakMap<ValueContext, Map<string, number>>();
+function handReading(
   key: string,
   ctx: ValueContext,
   read: (player: Player, score: (id: OrderId) => number) => number,
@@ -14180,9 +14168,7 @@ function handRuleWorth(
   // is kept under this guard alone (bot batch BP14, `decisionMemo.ts`).
   const worth = withGuard(() => {
     const player = playerById(ctx.state, ctx.playerId);
-    const gain = player === undefined ? 0 : read(player, (id) => handCardPrice(id, ctx));
-    // Adding nought turns a -0 into 0, for a seat that buys no hands.
-    return handsInForce(ctx) * gain + 0;
+    return player === undefined ? 0 : read(player, (id) => handCardPrice(id, ctx));
   });
   memo.set(key, worth);
   return worth;
@@ -14191,6 +14177,64 @@ function handRuleWorth(
 /** A card in a hand, as the pick would price it: its effects and what drafting it hands over. */
 function handCardPrice(id: OrderId, ctx: ValueContext): number {
   return explainCardEffects(id, orderDef(id).effects, ctx).total + onDraftWorth(id, ctx);
+}
+
+/** The odds of the seat's next Order hand, and the average best of the hand a reroll would deal. */
+function nextOrderHand(
+  ctx: ValueContext,
+  player: Player,
+  score: (id: OrderId) => number,
+): { spread: BestChance[]; again: number } {
+  const rare = cardRareWeight(ctx.state, ctx.playerId);
+  const base = orderRarityBase(ctx.state, player);
+  return {
+    spread: bestOfHand(orderHand(expectedHandBags(ctx.state, player), rare, base), score),
+    again: expectedBestOrder(
+      expectedHandBags(ctx.state, player, undefined, undefined, undefined, true),
+      score,
+      rare,
+      base,
+    ),
+  };
+}
+
+/**
+ * **What a free reroll in the stock is worth**: what it adds to the best card of
+ * one later Order hand. A seat that holds the faith for a reroll never values it
+ * above that price. The gift that adds a reroll to the stock and the reroll that
+ * takes one from it both use this figure.
+ */
+export function freeRerollWorth(ctx: ValueContext): Appraisal {
+  const gain = handReading('freeReroll', ctx, (player, score) => {
+    const { spread, again } = nextOrderHand(ctx, player, score);
+    return rerollGain(spread, again);
+  });
+  const player = playerById(ctx.state, ctx.playerId);
+  const price = explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total;
+  if (player !== undefined && player.faithPool >= price && hasAbility(ctx.state, ctx.playerId, RELIGION.reroll.ability)) {
+    const paid = explainLump({ faith: price }, ctx);
+    if (paid.total < gain) return appraise([nest(`the ${price} faith it saves`, paid)]);
+  }
+  return appraise([{ label: 'what a new hand adds to the best card of a later one', value: gain }]);
+}
+
+/**
+ * **The first reroll of each hand at no cost** (`rerollOffers`; The Second Reading
+ * and one leader): what the right to a new hand adds to the best Order of a hand,
+ * for the hands in force over the horizon (`handsInForce`). A seat that can already
+ * pay for a reroll gains only the difference. The rule also covers Doctrine and
+ * great person hands, which this leaves out, so it reads a little low.
+ */
+function rerollOffersWorth(ctx: ValueContext): number {
+  if (cardActionRule(ctx.state, ctx.playerId, 'noOrderReroll')) return 0;
+  return handRuleWorth('rerollOffers', ctx, (player, score) => {
+    const { spread, again } = nextOrderHand(ctx, player, score);
+    const price = explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total;
+    const paid = hasAbility(ctx.state, ctx.playerId, RELIGION.reroll.ability)
+      ? rerollGain(spread, again - explainLump({ faith: price }, ctx).total)
+      : 0;
+    return rerollGain(spread, again) - paid;
+  });
 }
 
 /**
@@ -15093,35 +15137,30 @@ export function expectedGreatPersonWorth(ctx: ValueContext): Appraisal {
     const player = playerById(ctx.state, ctx.playerId);
     if (player === undefined) return appraise([]);
     const bag = greatPersonBag(ctx.state, player);
-    let weight = 0;
-    for (const share of bag.weights) weight += share;
-    if (bag.candidates.length === 0 || weight <= 0) {
+    if (bag.wanted === 0) {
       return appraise([{ label: 'nobody is left on the roster to call', value: 0 }]);
     }
     const capital = capitalCityOf(ctx.state, ctx.playerId);
     const here = capital === undefined ? null : { col: capital.col, row: capital.row };
     // One act a family, asked once: every name of a family acts alike.
     const acts = new Map<Family, number>();
-    let act = 0;
-    let legacy = 0;
-    let spend = 0;
-    for (let index = 0; index < bag.candidates.length; index++) {
-      const def = greatPersonDef(bag.candidates[index]!);
-      const share = (bag.weights[index] ?? 0) / weight;
-      let familyAct = acts.get(def.family);
-      if (familyAct === undefined) {
-        familyAct = explainActFor(ctx.state, player, ctx, def.family, here)?.total ?? 0;
-        acts.set(def.family, familyAct);
+    const worth = (id: GreatPersonId): number => {
+      const def = greatPersonDef(id);
+      let act = acts.get(def.family);
+      if (act === undefined) {
+        act = explainActFor(ctx.state, player, ctx, def.family, here)?.total ?? 0;
+        acts.set(def.family, act);
       }
-      act += share * familyAct;
-      legacy += share * explainEffects(def.legacy, ctx).total;
-      if (def.onSpend) spend += share * explainPersonSpendGrant(def.onSpend, ctx).total;
-    }
-    const names = bag.candidates.length;
+      const spend = def.onSpend ? explainPersonSpendGrant(def.onSpend, ctx).total : 0;
+      return act + spend + explainEffects(def.legacy, ctx).total;
+    };
     return appraise([
-      { label: `the act its family would perform, over the ${names} names the next offer can deal`, value: act },
-      { label: 'the legacy it leaves, over the same names and odds', value: legacy },
-      ...(spend ? [{ label: 'one-time grants over the same names and odds', value: spend }] : []),
+      {
+        label:
+          `the best of the ${bag.wanted} names a new offer deals, on average, over ${bag.candidates.length} names: ` +
+          'its act, its legacy and what it gives when spent',
+        value: expectedBest(weightedHand(bag.candidates, bag.weights, bag.wanted), worth),
+      },
     ]);
   });
 }

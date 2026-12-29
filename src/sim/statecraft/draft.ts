@@ -1470,10 +1470,12 @@ export function expectedHandBags(
   foreignThird: boolean = thirdCardIsForeign(state, player),
   additionalCharter = cardOfferRule(state, player.id, 'additionalCharter'),
   additionalCommission = cardOfferRule(state, player.id, 'additionalCommission'),
+  /** The hand that a reroll deals, which a card may widen. */
+  reroll = false,
 ): OrderId[][] {
   const eligible = eligibleFor(state, player);
   if (eligible.length === 0) return [];
-  const size = offerSize(state, player.id, 'order');
+  const size = offerSize(state, player.id, 'order', reroll);
   const bags: OrderId[][] = Array.from({ length: size }, () => eligible);
   if (foreignThird && !isRainbowSeat(player) && size >= HAND_POSITIONS) {
     const strangers = foreignCardBag(state, player);
@@ -1623,6 +1625,37 @@ export function drawDoctrineOffer(
     take(remaining);
   }
   return { options };
+}
+
+/**
+ * **How `drawDoctrineOffer` would deal the next hand, with no roll**: the bag, and
+ * the deck that each card position names (`null` for the whole bag). The bots read
+ * it to price a hand they have not seen.
+ *
+ * A seat has one list of positions. A rainbow seat draws its two decks when the
+ * hand is dealt, so it has one list for each ordered pair, all equally likely.
+ * `doctrineDeal` and `drawDoctrineOffer` must change together, and
+ * `test/sim/handOdds.test.ts` compares them.
+ */
+export function doctrineDeal(
+  state: GameState,
+  player: Player,
+  tier: number,
+  reroll = false,
+): { bag: DoctrineId[]; hands: (DeckId | null)[][] } {
+  const bag = doctrineBagFor(state, player, tier);
+  const size = Math.max(HAND_POSITIONS, offerSize(state, player.id, 'doctrine', reroll));
+  const decks = player.decks;
+  const pairs: DeckId[][] = [];
+  if (isRainbowSeat(player)) {
+    for (const first of decks) for (const second of decks) if (first !== second) pairs.push([first, second]);
+  } else {
+    pairs.push(decks.length === 0 ? [] : [decks[0]!, decks[1] ?? decks[0]!]);
+  }
+  return {
+    bag,
+    hands: pairs.map((pair) => Array.from({ length: size }, (_, index) => pair[index] ?? null)),
+  };
 }
 
 // --- the ladder -------------------------------------------------------------

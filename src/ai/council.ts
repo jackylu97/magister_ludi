@@ -45,11 +45,12 @@ import {
   orderPaysOffItsChair,
   // Batch DT9: what a chair that counts twice reads again.
   orderReadAgain,
-  widerHandShare,
+  freeRerollWorth,
 } from './value';
+import { deckHand, evenHand, expectedBest } from './handOdds';
 import { expectedBestOrder } from './wants';
 
-import { doctrineBagFor } from '../sim/statecraft/draft';
+import { doctrineDeal } from '../sim/statecraft/draft';
 import { type DiscoveryPayoff, explainDiscoveryOffer } from '../sim/discoveries';
 import { type DiscoveryEffect, discoveryDef } from '../sim/discoveryData';
 import { RULES } from '../sim/rulesData';
@@ -62,6 +63,7 @@ import {
   religionBeliefPool,
   rerollError,
   rerollKindFor,
+  rihlaPaysFor,
 } from '../sim/religion';
 import type { BeliefId } from '../sim/religionData';
 import type { GameState, Player } from '../sim/state';
@@ -675,13 +677,17 @@ export function orderDecision(state: GameState, player: Player, getContext: () =
  * **What the best card of a new hand is worth on average**: the estimate a reroll
  * is priced by. It reads the pool the next hand is dealt from (`expectedHandBags`)
  * through the draft plan's own estimator (`expectedBestOrder`).
+ *
+ * Every card of the pool is stamped, as the cards on the table are. The cheaper
+ * walked price reads 10% to 55% low (`docs/bot-priorities.md`, "The best card of
+ * an unseen hand"), so the bot refused rerolls that were worth taking. The stamps
+ * are kept for the sitting: about a quarter of a second for one draft.
  */
 function expectedNextCard(state: GameState, player: Player, ctx: ValueContext): number {
-  // A whole pool, so walked rather than stamped (bot batch BP3, `CardReading`).
   // Priced as the hand on the table is, with its deck terms (bot batch BP6).
   return expectedBestOrder(
-    expectedHandBags(state, player),
-    (id) => explainDraftCard(player, id, ctx, 'walk').total,
+    expectedHandBags(state, player, undefined, undefined, undefined, true),
+    (id) => explainDraftCard(player, id, ctx).total,
     cardRareWeight(state, player.id),
     orderRarityBase(state, player),
   );
@@ -703,8 +709,11 @@ export function doctrineDecision(state: GameState, player: Player, getContext: (
   const ctx = getContext();
   const picked = pickCard(player, options, ctx);
   const redirect = rerollDecision(state, player, ctx, 'doctrine', picked.candidates, () => {
-    const bag = doctrineBagFor(state, player, governmentDef(player.statecraft.government).tier);
-    return bag.reduce((sum, id) => sum + scoreCard(player, id, ctx), 0) / Math.max(1, bag.length);
+    const { bag, hands } = doctrineDeal(state, player, governmentDef(player.statecraft.government).tier, true);
+    // A Doctrine offer may be passed, so a bad hand is worth nothing and not less.
+    const score = scoredOnce((id: DoctrineId) => Math.max(0, explainDraftCard(player, id, ctx).total));
+    const best = hands.map((positions) => expectedBest(deckHand(bag, (id) => doctrineDef(id).decks, positions), score));
+    return best.reduce((sum, value) => sum + value, 0) / Math.max(1, best.length);
   });
   if (redirect) return redirect;
   const best = picked.candidates.find((candidate) => candidate.chosen) ?? null;
@@ -736,8 +745,8 @@ export function beliefDecision(state: GameState, player: Player, getContext: () 
   const ctx = getContext();
   const picked = pickCard(player, options, ctx);
   const redeal = rerollDecision(state, player, ctx, 'belief', picked.candidates, () => {
-    const pool = redealBag(state, player);
-    return pool.reduce((sum, id) => sum + scoreCard(player, id, ctx), 0) / Math.max(1, pool.length);
+    const width = offerSize(state, player.id, 'belief', true);
+    return expectedBest(evenHand(redealBag(state, player), width), (id) => explainDraftCard(player, id, ctx).total);
   });
   if (redeal !== null) return redeal;
   return {
@@ -752,7 +761,27 @@ export function beliefDecision(state: GameState, player: Player, getContext: () 
   };
 }
 
-/** Compare the replacement hand with the best current choice and the actual cost in each bank. */
+/** A score that prices each card once, for a hand that is read several times. */
+function scoredOnce<Card>(score: (card: Card) => number): (card: Card) => number {
+  const held = new Map<Card, number>();
+  return (card) => {
+    const known = held.get(card);
+    if (known !== undefined) return known;
+    const value = score(card);
+    held.set(card, value);
+    return value;
+  };
+}
+
+/**
+ * **Take the best of this hand, or ask for another** (step 3 of
+ * `docs/plans/bot-decision-forecasts.md`). The bot asks again when the best card
+ * of a new hand is worth more on average than the best card of this one, after
+ * what the reroll costs and pays.
+ *
+ * `expected` answers for the hand that a reroll really deals: its width, its
+ * odds and its positions (`handOdds.ts`).
+ */
 export function rerollDecision(
   state: GameState,
   player: Player,
@@ -770,19 +799,29 @@ export function rerollDecision(
     if (!cheapest || value < cheapest.value) cheapest = { currency, paid, value };
   }
   if (!cheapest) return null;
-  const base = offerSize(state, player.id, kind);
-  const wider = offerSize(state, player.id, kind, true);
-  const estimate = expected() * (1 + widerHandShare(base, wider));
+  // A reroll from the stock is free now, and a later hand cannot use it.
+  const sc = player.statecraft;
+  const fromStock =
+    cheapest.paid === 0 &&
+    (sc.freeRerolls ?? 0) > 0 &&
+    (kind === 'belief' ? (player.pantheon.pending?.rerolls ?? 0) > 0 : !rihlaPaysFor(state, player, kind));
+  const stock = fromStock ? freeRerollWorth(ctx) : null;
+  const estimate = expected();
   const reward = windfallPayout(state, player.id, 'draftRerolled', 0, 0, {}, 'fixedGrantsOnly');
   const renown = reward.renown.reduce((sum, line) => sum + line.amount, 0);
   const renownValue = lumpOfPoints(renown * ctx.ai.weights.renown, ctx);
-  const best = Math.max(0, ...current.filter(row => row.rejected === undefined).map(row => row.score));
-  const net = estimate + renownValue.total - cheapest.value;
+  const scores = current.filter((row) => row.rejected === undefined).map((row) => row.score);
+  // Only a Doctrine offer may be passed. In any other hand the bot must take a card.
+  if (kind === 'doctrine') scores.push(0);
+  if (scores.length === 0) return null;
+  const best = Math.max(...scores);
+  const net = estimate + renownValue.total - cheapest.value - (stock?.total ?? 0);
   if (net <= best) return null;
   const terms: ValueTerm[] = [
-    { label: 'estimated value of the replacement hand', value: estimate },
+    { label: 'the best card of a new hand, on average', value: estimate },
     ...(renown ? [nest(`${renown} renown from rerolling`, renownValue)] : []),
     { label: `${cheapest.paid} ${cheapest.currency} to reroll`, value: cheapest.value, op: 'sub' },
+    ...(stock ? [nest('a free reroll that a later hand cannot use', stock, 'sub')] : []),
   ];
   return {
     kind: 'draft',

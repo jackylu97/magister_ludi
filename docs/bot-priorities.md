@@ -678,7 +678,8 @@ calls P9):
     rate;
   - the Theatre's free Festival Court: the hammers it would cost
     (`buildingProductionCost`), as a lump; nought in a town that holds one.
-- The Great Sphinx’s free rerolls are worth the faith they save. A great person on completion is worth the renown needed for the next offer.
+- The Great Sphinx’s free rerolls are worth what a new hand adds to the best card
+  of a later one, and never more than the faith they save (`freeRerollWorth`). A great person on completion is worth the renown needed for the next offer.
 - **One more Wildcard chair** (P9 and the user's addition, `extraChairsWorth`,
   `value.ts`). The Forbidden City opens one for whoever holds its town (a rule of
   the game since this batch, `docs/wonders.md`). A chair takes the best card the
@@ -1365,6 +1366,33 @@ used to be priced at nothing. Five forecasts replace those prices.
   job would pay for the second charge. A lumber camp the hex could have had counts
   against both, because trees do not grow back: in full if a citizen would work it,
   and at `score.hexAheadShare` if none would yet.
+
+## The best card of an unseen hand (2026-12-28)
+
+Step 3 of `docs/plans/bot-decision-forecasts.md`. The code is `src/ai/handOdds.ts`.
+
+- **A hand is worth its best card, on average**, because the player takes the best
+  one. Before, a Doctrine, belief or great person reroll was priced at the average
+  card of the pool, so the bot refused free rerolls that were worth taking.
+- **The odds are the dealer's own, and exact.** No card is dealt twice. An Order
+  hand reads `expectedHandBags`, a Doctrine hand reads `doctrineDeal`, a great
+  person hand reads `greatPersonBag`, and a belief hand reads its pool. Each reads
+  the width of a rerolled hand when the question is a reroll. Nothing rolls and
+  nothing samples. `test/sim/handOdds.test.ts` compares the odds with the dealers.
+- **The bot rerolls** (`rerollDecision`) when the average best of a new hand, less
+  what the reroll costs, beats the best card on the table. Only a Doctrine offer
+  may be passed, so only there does a bad hand count as nothing.
+- **A free reroll from the stock is not free**: a later hand cannot use it. It
+  costs what it would add to that hand, and never more than the faith price when
+  the seat can pay it (`freeRerollWorth`).
+- **The pool of an Order reroll is stamped**, as the cards on the table are. The
+  cheaper walked price was 10% to 55% low on the boards measured (turns 41 to 81).
+  The stamps take about a quarter of a second for a draft and are kept.
+- **The Second Reading** ("the first reroll of each hand of Orders, Doctrines or
+  great people costs nothing") is priced by what the reroll adds to an Order hand
+  (`rerollOffersWorth`). It had a flat stand-in.
+- Not changed: the next rung of the faith ladder is still priced by the best god in
+  the pool, and wider Order hands (`offerRiderWorth`) still use `widerHandShare`.
 
 ## Personas and tuning
 

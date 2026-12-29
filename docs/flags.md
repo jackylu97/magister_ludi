@@ -5980,3 +5980,14 @@ Two follow-ups the same day. The user: *"clearing a forest should also be used t
 - A worker now clears a forest for a better work as well as for the timber. It counts the timber, the change in the hex and the new work, less what the second charge would earn elsewhere. The lumber camp it gives up counts against both, because trees do not grow back. In eight games, 22 of 59 cleared hexes got a farm, a mine or another work (34 of 89 before, most of them much later).
 - The tuner plays the game the landing page starts (`scripts/tunerGame.ts`): six seats, the standard map, leaders, the wager setup and the small decks.
 - No tuning run starts until the user has seen the list of settings.
+
+### How bots price gifts, bonuses and cards (2026-12-28)
+
+The user commented on the page of bot settings and then ruled. The build follows `docs/plans/bot-decision-forecasts.md`, the user's plan of the same day, step by step.
+
+- **The planning length counts down.** *"this should be dynamic - the average game lasts 120, so this value should just be 120 - currentTurn, maybe with a floor of 10 for calculations sake?"* It replaces the fixed `priorities.horizonTurns` of 60.
+- **A gift is worth what it buys now.** *"one time gifts feel like they need to be calculated differently - a bonus now is much better than over many turns"*
+- **"Build X faster" is priced on the bot's own build list.** *"don't we have a priority list for the bot? Could we just apply the build X faster cards towards it's priority ranking, and see the yields saved from those cards?"*
+- **Religious conversion is calculated, not a setting.** *"#4 should just be a calculation, i'm assuming its fairly quick to calculate and won't slow the bot down?"* It replaces `religion.tideShare`. The pressure on all 41 towns of a turn 85 board took 2 ms.
+- **No value of its own for each card.** *"Let's try to get rid of all the individual card value params, and instead prioritize values that the bot needs to read to be able to price them effectively."* The `score.ruleShare` settings go as each forecast replaces them.
+- **Ranges for the tuning run**, from the user's comments: `war.declareThreshold` 1.1 to 3, `war.declareThresholdPeaceful` 1.5 to 7, `war.secondWarMultiple` 1 to 3, `war.bleedShare` 0.05 to 0.6. The run comes after the forecasts, and the user starts it.
