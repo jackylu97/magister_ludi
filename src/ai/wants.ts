@@ -106,6 +106,7 @@ import {
 } from './chain';
 import {
   type MissionProspect,
+  foundingReach,
   missionProspects,
   missionsInHand,
   purgeProspects,
@@ -180,7 +181,7 @@ import {
 // the top bar and the Ledger do (batch E2). See `readings.ts`.
 import { readCity, readEmpirePercents } from '../sim/readings';
 import { type ImprovementId, improvementYield, workForFamily } from '../sim/improvementData';
-import { getTileAt, mapRange, neighborTiles, tileHex, tileIndex, wrappedDistance } from '../sim/map';
+import { getTileAt, mapRange, neighborTiles, tileHex, tileIndex } from '../sim/map';
 import type { GameMap, Tile } from '../sim/map';
 import { type TileYield, isWaterTerrain } from '../sim/terrainData';
 import {
@@ -226,16 +227,12 @@ import {
   greatRiteError,
   greatRiteShortfall,
   greatRiteUnavailable,
-  roadJoinedCities,
-  roadStrength,
 } from '../sim/religion';
 import { RULES } from '../sim/rulesData';
 import { canStopOn, moveProfile, stepCost, transitField, zocField } from '../sim/pathfind';
 import { type TileOwnerField, playerById, tileOwnerField } from '../sim/state';
 import type { City, GameState, Player, Unit } from '../sim/state';
-import { isExploredBy } from '../sim/visibility';
 import {
-  cardPressureRule,
   cardRareWeight,
   deckUpgradeOf,
   expectedHandBags,
@@ -1927,9 +1924,9 @@ function prophetTerms(
  *     `pays` count rows and they are read as ordinary rows
  *     (`explainForecastCount`) — the board's own count is nought for an empire
  *     with no faith, so the count handed in is the tide's reach;
- *   · **the tide's reach** is what supplies that count: the foreign towns a holy
- *     site raised here could press on, times `religion.tideShare` — the share of
- *     them this bot expects actually to convert.
+ *   · **the foreign towns it would hold** supply that count: a forecast of the
+ *     tide in each town that a new holy site or a road could press
+ *     (`foundingReach`, `missions.ts`).
  *
  * Two things it deliberately does **not** count, both to avoid paying twice:
  * the empire's own towns converting (a belief of the founding is a first pick, so
@@ -1943,7 +1940,7 @@ function explainFounding(state: GameState, player: Player, ctx: ValueContext): A
   const terms: ValueTerm[] = [...explainStones(ctx).terms];
   const rungs = foundingRungs(ctx);
   if (rungs.terms.length > 0) terms.push(nest('the rungs the founding deals', rungs));
-  const reach = tideReach(state, player, ctx);
+  const reach = foundingReach(state, player, ctx);
   if (reach > 0) {
     terms.push(
       nest(
@@ -1951,7 +1948,7 @@ function explainFounding(state: GameState, player: Player, ctx: ValueContext): A
         explainForecastCount(
           RELIGION.founderTrickle,
           reach,
-          'foreign towns inside a holy site’s reach, at this sheet’s share of them',
+          'foreign towns it would hold, on average over the plan',
           ctx,
         ),
       ),
@@ -1969,7 +1966,7 @@ function explainFounding(state: GameState, player: Player, ctx: ValueContext): A
  * founding, where the stones are one line of four, and a **later planting**,
  * where they are the whole of it. A prophet that raises a second site draws no
  * belief and moves no seat — the tide it adds is a fact about towns this bot
- * already counts once in `tideReach` for the founding — so pricing it as the
+ * already counts once in `foundingReach` for the founding — so pricing it as the
  * stones and nothing else is the honest floor, and it is deliberately the
  * cheapest act on a prophet's sheet.
  */
@@ -2063,68 +2060,6 @@ function explainNextRung(
     faith: religion.name,
     worth: appraise([nest(`the best of the ${bag.length} ${pool} beliefs it could still take`, best)]),
   };
-}
-
-/**
- * **The foreign towns a holy site raised in this realm could press on**, times
- * the share of them this sheet expects to convert (`religion.tideShare`).
- *
- * The count is the tide's own geometry asked of the board: `rules.religion`'s
- * `siteRange` around each of this empire's towns — a prophet plants beside one of
- * them — read through **this seat's own fog** (`isExploredBy`), which is batch
- * H2's rule for every reading of the world the bot has not necessarily seen. A
- * neighbour nobody has met presses nobody, as far as this empire can honestly
- * say.
- *
- * **The roads count too** (the ruling of 2026-11-27, which restored pressure
- * along roads): a foreign town joined by road to one of this empire's towns is
- * pressed at any distance once that town follows, so it is reached whatever
- * the range. A road presses less than a holy site, so a town reached only by
- * road counts as the road's strength over the site's (`roadStrength`, a
- * quarter of a town's strength since the ruling of 2026-11-27), never more
- * than one town. The fill crosses only hexes this seat has explored
- * (`roadJoinedCities`' `admits`), so a road the seat has never seen joins
- * nothing.
- *
- * Crude in one stated way: a town inside the range is counted whether or not it
- * already follows somebody else's faith, and a temple there doubles what that
- * faith presses. That is what `religion.tideShare` is for — the sheet's
- * opinion of how much of the reach becomes a congregation, in one number a
- * tuner can move.
- */
-function tideReach(state: GameState, player: Player, ctx: ValueContext): number {
-  const range = RULES.religion.siteRange;
-  const towns = ownedCities(state, player.id);
-  if (towns.length === 0) return 0;
-  const seats = towns
-    .map((city) => getTileAt(state.map, city.col, city.row))
-    .filter((tile): tile is NonNullable<typeof tile> => tile !== undefined)
-    .map((tile) => tileHex(tile));
-  // Read for membership only.
-  const byRoad = new Set(
-    roadJoinedCities(state, towns, (tile) => isExploredBy(state, player.id, tile.col, tile.row)).map(
-      (city) => city.id,
-    ),
-  );
-  // A town reached only by road counts as the share of a holy site's pressure
-  // that a road carries (a quarter of a town's strength against a site's
-  // strength), so the reading follows `rules.religion` and this seat's cards.
-  const site = RULES.religion.siteStrength + cardPressureRule(state, player.id, 'siteStrength');
-  const roadShare = site > 0 ? Math.min(1, roadStrength(state, player.id) / site) : 0;
-  let reached = 0;
-  for (const city of state.cities) {
-    if (city.ownerId === player.id) continue;
-    if (!isExploredBy(state, player.id, city.col, city.row)) continue;
-    const tile = getTileAt(state.map, city.col, city.row);
-    if (!tile) continue;
-    const where = tileHex(tile);
-    if (seats.some((seat) => wrappedDistance(state.map, seat, where) <= range)) {
-      reached += 1;
-      continue;
-    }
-    if (byRoad.has(city.id)) reached += roadShare;
-  }
-  return reached * Math.max(0, ctx.ai.religion.tideShare);
 }
 
 /**

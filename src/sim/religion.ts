@@ -3596,7 +3596,7 @@ function quarterShareOf(value: number, percent: number): number {
  * `roadStrengthPercent`, both shifted by that empire's cards (The Long Road
  * adds 75, which makes it a town's full strength). In quarters of a point
  * (`quarterShareOf`). The tide reads it, and so does the bots' reach of a
- * faith not yet founded (`tideReach`, `ai/wants.ts`), with the seat itself as
+ * faith not yet founded (`foundingReach`, `ai/missions.ts`), with the seat itself as
  * the founder.
  */
 export function roadStrength(state: GameState, founder: number): number {
@@ -3879,7 +3879,7 @@ export function holySites(state: GameState): HolySite[] {
  * centre.
  *
  * `admits` narrows the fill to hexes a reader may know about. The bots pass
- * their own explored hexes (`tideReach`, `src/ai/wants.ts`), so a road the seat
+ * their own explored hexes (`foundingReach`, `src/ai/missions.ts`), so a road the seat
  * has never seen joins nothing. The tide passes nothing.
  */
 export function roadJoinedCities(
@@ -4893,6 +4893,71 @@ export function spreadReligion(state: GameState): void {
     }
   }
   drainConversions(state, turned);
+}
+
+/** What a forecast says about one religion in one town. See `forecastTide`. */
+export interface TideForecast {
+  /** Citizens who follow it, averaged over the turns asked. */
+  citizens: number;
+  /** The turns on which most of the town follows it. */
+  turnsHeld: number;
+  /** Majority turns after the requested wait. A mission pays only on these turns. */
+  turnsHeldAfterWait: number;
+}
+
+/** Pressure that starts on a later turn of a forecast. */
+export interface LaterPressure {
+  religion: ReligionId;
+  amount: number;
+  /** Turns from now. */
+  from: number;
+}
+
+/**
+ * **What a religion would hold in this town over the next turns**, if the
+ * pressure on the town stays as it is (`pressures`, by religion id) and the
+ * `later` pressures join it. It runs the tide's own converter (`bankPressure`)
+ * on a copy of the town, so a forecast and the phase agree about what pressure
+ * buys. `turnsPerCitizen` is how fast the town grows, up to twice its size now,
+ * because growth slows as a town gets larger. A new citizen follows no religion.
+ * `null` is a town that does not grow.
+ *
+ * It holds the other towns still: a neighbour that converts later would press
+ * too, and this does not see it. A religion that is not founded yet may be asked
+ * about by the next free id. Pure.
+ */
+export function forecastTide(
+  city: City,
+  religion: ReligionId,
+  turns: number,
+  pressures: readonly number[],
+  later: readonly LaterPressure[],
+  turnsPerCitizen: number | null,
+  wait = 0,
+): TideForecast {
+  const ghost: City = { ...city, followers: { ...city.followers }, pressureBank: { ...city.pressureBank } };
+  const perConvert = Math.max(1, Math.floor(RULES.religion.pressurePerConvert));
+  const count = Math.max(pressures.length, religion + 1);
+  const order = Array.from({ length: count }, (_none, id) => id);
+  let citizens = 0;
+  let turnsHeld = 0;
+  let turnsHeldAfterWait = 0;
+  for (let turn = 1; turn <= turns; turn++) {
+    if (turnsPerCitizen !== null) {
+      ghost.population = Math.min(city.population * 2, city.population + Math.floor(turn / turnsPerCitizen));
+    }
+    for (const id of order) {
+      let amount = pressures[id] ?? 0;
+      for (const more of later) if (more.religion === id && turn >= more.from) amount += more.amount;
+      if (amount > 0) bankPressure(ghost, id, order, amount, perConvert);
+    }
+    citizens += followerCount(ghost, religion);
+    if (cityReligion(ghost) === religion) {
+      turnsHeld += 1;
+      if (turn > wait) turnsHeldAfterWait += 1;
+    }
+  }
+  return { citizens: citizens / Math.max(1, turns), turnsHeld, turnsHeldAfterWait };
 }
 
 /**

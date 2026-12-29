@@ -236,7 +236,7 @@ describe('spreading a religion', () => {
     for (const town of foreign) expect(row.terms.some((term) => term.label.includes(town.name))).toBe(true);
   });
 
-  it('puts the intrinsic value on every citizen still to win', () => {
+  it('puts the intrinsic value on every citizen the mission would win', () => {
     const { state, player } = faithful([[14, 5]]);
     const worth = (value: number): number => {
       let total = 0;
@@ -245,7 +245,11 @@ describe('spreading a religion', () => {
       });
       return total;
     };
-    expect(worth(2) - worth(1)).toBeCloseTo(8, 0);
+    const one = worth(2) - worth(1);
+    // Eight citizens live there, and the town may grow to twice that.
+    expect(one).toBeGreaterThan(4);
+    expect(one).toBeLessThanOrEqual(16);
+    expect(worth(3) - worth(2)).toBeCloseTo(one, 6);
   });
 
   it('wants no preacher past the towns that would take one', () => {

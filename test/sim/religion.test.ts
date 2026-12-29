@@ -2795,7 +2795,9 @@ describe("the pressure ledger", () => {
     // reached from exactly one place in this module.
     const source = simSource("religion.ts");
     expect(source.match(/\bconvertCitizen\(/g)?.length).toBe(1);
-    expect(source.match(/\bbankPressure\(/g)?.length).toBe(3);
+    // A third caller changes nothing: `forecastTide` runs the converter on a copy
+    // of the town, so the bots' forecast and the phase agree.
+    expect(source.match(/\bbankPressure\(/g)?.length).toBe(4);
     const body = (name: string): string => {
       const from = source.indexOf(`function ${name}(`);
       expect(from).toBeGreaterThan(-1);
@@ -2803,6 +2805,7 @@ describe("the pressure ledger", () => {
     };
     expect(body("spreadReligion")).toContain("bankPressure(");
     expect(body("pressLump")).toContain("bankPressure(");
+    expect(body("forecastTide")).toContain("bankPressure(ghost,");
     expect(body("convertCitizens")).toContain("convertCitizen(");
     // And the temple is one rule too, for the same reason.
     expect(source.match(/\btempleShare\(/g)?.length).toBe(3);

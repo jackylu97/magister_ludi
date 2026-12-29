@@ -9,9 +9,9 @@ import { type EnvoySource, courtOf, envoysIn, explainEnvoys, independentAt } fro
 import { type City, type GameState, type IndependentTown, realPlayers } from '../sim/state';
 import { cardBehaviorRule } from '../sim/statecraft/evaluator';
 import { atWar } from '../sim/wars';
-import { type ValueTerm, appraise, nest } from './decision';
-import { explainYields } from './prices';
-import type { ValueContext } from './value';
+import { type Appraisal, type ValueTerm, appraise, nest, round } from './decision';
+import { explainYields, planTurns } from './prices';
+import { type ValueContext, explainBeyondStamp, explainBooksGain } from './value';
 
 /**
  * The envoys this errand would add in the town, and whether they would make the
@@ -40,9 +40,86 @@ export function envoyOutcome(
   return { town, gain, patron };
 }
 
-/** `envoyOutcome` for a route, as a term of what the route is worth. */
-export function envoyTerm(state: GameState, ctx: ValueContext, city: City): ValueTerm | null {
-  const outcome = envoyOutcome(state, ctx.playerId, city, 'post');
+/** The board on which this seat is, or is not, the patron of the town. Nobody's envoys change. */
+function withPatron(state: GameState, town: IndependentTown, patron: number | undefined): GameState {
+  const independents = (state.independents ?? []).map((one) => {
+    if (one.cityId !== town.cityId) return one;
+    const { patron: _present, ...rest } = one;
+    return patron === undefined ? rest : { ...rest, patron };
+  });
+  return { ...state, independents };
+}
+
+/**
+ * **What this town's bonus would add to the seat**, a turn: the empire's books
+ * as its patron, less the books when it is not. A bonus that the books cannot
+ * show, and a later pay such as the Harbours a bot plans, are read as a card's
+ * are (`explainBeyondStamp`). The envoys' own yield is not in it, because it is
+ * paid with or without the patronage.
+ */
+export function explainPatronBonus(ctx: ValueContext, town: IndependentTown): Appraisal {
+  let read = BONUSES.get(ctx);
+  if (read === undefined) {
+    read = new Map();
+    BONUSES.set(ctx, read);
+  }
+  let bonus = read.get(town.cityId);
+  if (bonus === undefined) {
+    const { state, playerId } = ctx;
+    const present = town.patron === playerId;
+    const books = explainBooksGain(
+      ctx,
+      `patron:${town.cityId}`,
+      () => (present ? withPatron(state, town, undefined) : state),
+      () => (present ? state : withPatron(state, town, playerId)),
+    );
+    const unseen = explainBeyondStamp(independentDef(town.row).effects, ctx);
+    bonus = appraise([...books.terms, ...unseen.terms]);
+    read.set(town.cityId, bonus);
+  }
+  return bonus;
+}
+
+/** Each bonus already read, by the context that weighed it and the town's id. */
+const BONUSES = new WeakMap<ValueContext, Map<number, Appraisal>>();
+
+/**
+ * **How many turns the seat is likely to stay the patron** with this many
+ * envoys. Each rival is taken to send envoys at the pace it has sent them so
+ * far, and it must pass the patron, because a tie changes nothing. A rival with
+ * no envoy in the town is not in the race.
+ */
+export function patronTurns(state: GameState, town: IndependentTown, playerId: number, envoys: number): number {
+  let turns = Infinity;
+  for (const rival of realPlayers(state)) {
+    if (rival.id === playerId || rival.eliminated) continue;
+    const theirs = envoysIn(state, town, rival.id);
+    if (theirs === 0) continue;
+    turns = Math.min(turns, ((envoys - theirs + 1) * Math.max(1, state.turn)) / theirs);
+  }
+  return turns;
+}
+
+/** A new patronage as a term: the bonus, for the part of the plan the seat is likely to hold it. */
+function patronTerm(state: GameState, ctx: ValueContext, town: IndependentTown, gain: number): ValueTerm {
+  const { name } = independentDef(town.row);
+  const plan = Math.max(1, planTurns(ctx));
+  const held = Math.min(plan, patronTurns(state, town, ctx.playerId, envoysIn(state, town, ctx.playerId) + gain));
+  const terms: ValueTerm[] = [nest(`what ${name} gives its patron`, explainPatronBonus(ctx, town))];
+  if (held < plan) {
+    terms.push({ label: `× ${round(held / plan)}: a rival may take the town in ${Math.round(held)} turns`, value: held / plan, op: 'mul' });
+  }
+  return nest(`the envoys would make this seat the patron of ${name}`, appraise(terms));
+}
+
+/** What an errand's envoys pay, and the patronage they win, or `null` when it brings none. */
+export function envoyTerm(
+  state: GameState,
+  ctx: ValueContext,
+  city: City,
+  source: 'post' | 'religion' = 'post',
+): ValueTerm | null {
+  const outcome = envoyOutcome(state, ctx.playerId, city, source);
   if (outcome === null) return null;
   const { town, gain, patron } = outcome;
   const { name, yield: voice } = independentDef(town.row);
@@ -51,9 +128,5 @@ export function envoyTerm(state: GameState, ctx: ValueContext, city: City): Valu
     explainYields({ [voice]: gain * INDEPENDENT_RULES.envoyYield }, ctx),
   );
   if (!patron) return envoys;
-  const bonus = ctx.ai.independents.patron;
-  return nest(
-    `the envoys would make this seat the patron of ${name}`,
-    appraise([envoys, { label: `the bonus of ${name}`, value: bonus }]),
-  );
+  return nest(`envoys in ${name}`, appraise([envoys, patronTerm(state, ctx, town, gain)]));
 }

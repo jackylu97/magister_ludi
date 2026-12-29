@@ -12,6 +12,7 @@ import {
   expectedBest,
   handFromBags,
   rerollGain,
+  sampleHand,
   weightedHand,
 } from '../../src/ai/handOdds';
 import { orderHand } from '../../src/ai/value';
@@ -27,6 +28,26 @@ import { doctrineDeal } from '../../src/sim/statecraft/draft';
 import { DECK_IDS, type DoctrineId, doctrineDef } from '../../src/sim/statecraftData';
 import { bumpRevision, type GameState, type Player } from '../../src/sim/state';
 import { recordedGame } from './recordedGameHelpers';
+
+it('draws distinct cards and removes a winner from every later position', () => {
+  const pool = [1, 2, 100];
+  const hand = handFromBags([pool, pool, [100, 2]], () => 'one', () => 1);
+  for (let path = 0; path < 6; path++) {
+    const held = new Set<number>();
+    let total = 0;
+    for (let round = 0; round < 3; round++) {
+      const options = sampleHand(hand, held, path + round * 6);
+      expect(new Set(options).size).toBe(options.length);
+      expect(options.every(card => !held.has(card))).toBe(true);
+      const winner = Math.max(...options);
+      total += winner;
+      held.add(winner);
+    }
+    expect(total).toBe(103);
+    expect(sampleHand(hand, held, path)).toEqual([]);
+  }
+  expect(pool).toEqual([1, 2, 100]);
+});
 
 /** The mean best over every hand a weighted dealer can deal, by walking them all. */
 function walked(cards: readonly number[], weights: readonly number[], count: number, best = -Infinity): number {

@@ -2222,7 +2222,13 @@ export interface TechCostLine {
  * never falls below one beaker: a free node would complete the turn it was
  * chosen, every turn.
  */
-export function explainTechCost(state: GameState, player: Player, tech: TechId): TechCostLine[] {
+export function explainTechCost(
+  state: GameState,
+  player: Player,
+  tech: TechId,
+  // A proposal can compare a specific partner with no alliance before either side signs.
+  learningPartner: number | null = allyBy(state, player.id, 'learning') ?? null,
+): TechCostLine[] {
   const def = techDef(tech);
   const repeats = player.researchRepeats?.[tech] ?? 0;
   const column = def.cost * (def.repeatCostMultiplier ?? 1) ** repeats;
@@ -2266,8 +2272,7 @@ export function explainTechCost(state: GameState, player: Player, tech: TechId):
   // here, as less science still to pay. The percentages are added before the one
   // division, and each line shows what its own percentage takes off.
   const helps = cardPartnerScience(state, player.id, tech);
-  const ally = allyBy(state, player.id, 'learning');
-  if (ally !== undefined && playerById(state, ally)?.techsResearched.includes(tech) === true) {
+  if (learningPartner !== null && playerById(state, learningPartner)?.techsResearched.includes(tech) === true) {
     helps.unshift({
       source: 'Learning alliance',
       percent: RULES.pacts.learningSciencePercent * alliancePayTimes(state, player.id),

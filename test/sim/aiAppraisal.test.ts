@@ -1851,11 +1851,10 @@ describe('the tech chain', () => {
     // (`docs/audit/bot-pass-2.md`), and **again on 2026-09-09, batch X1d**: the
     // chain walks the whole road now, so a goal's worth includes every node
     // behind it and every table on every held set re-ranked. The sweep was run
-    // once more over every one- and two-node held set on this bench (six produce
-    // a straddling pair) and the fixture is Agriculture with Mining held —
-    // Sailing leads at 840, The Wheel holds the plan at 647 and Stonecraft
-    // yields at 676 despite the higher score, because installing a plan re-scores
-    // the table it is being compared against.
+    // once more on 2026-12-29 over every one- and two-node held set on this bench
+    // (four produce a straddling pair) and the fixture is Bronze Working with
+    // Stonecraft held: Epic Poetry leads at 710, The Long Count holds the plan at
+    // 665 and Letters yields at 608.
     //
     // **And that re-scoring is why the boundary is no longer asserted off the
     // no-incumbent scores.** It used to be: a challenger held iff its printed
@@ -1868,8 +1867,8 @@ describe('the tech chain', () => {
     // nothing to defend against. The margin's arithmetic — that it is a term of
     // the incumbent's own fold, at exactly `priorities.switchMargin` — is pinned
     // exactly by the case below this one.
-    const { state, player } = chained(3, 'agriculture');
-    for (const tech of ['mining'] as const) {
+    const { state, player } = chained(3, 'bronzeWorking');
+    for (const tech of ['stonecraft'] as const) {
       for (const step of researchExpansion(state, 0, tech)) {
         if (!player.techsResearched.includes(step)) player.techsResearched.push(step);
         bumpRevision(state);

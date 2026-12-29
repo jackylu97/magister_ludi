@@ -44,6 +44,47 @@ export interface HandOdds<Card> {
   draws: readonly HandDraw[];
 }
 
+/**
+ * One possible hand for a sequence of drafts. Use the same sample index for
+ * competing plans. This keeps their draws comparable without reading game RNG.
+ * The Halton sequence spreads a short run of samples across each position.
+ */
+export function sampleHand<Card>(hand: HandOdds<Card>, held: ReadonlySet<Card>, index: number): Card[] {
+  const groups = hand.groups.map(group => group.cards.filter(card => !held.has(card)));
+  const left = groups.map(group => group.length);
+  const cards: Card[] = [];
+  for (const [position, draw] of hand.draws.entries()) {
+    const weights = draw(left);
+    let at = fraction(index + 1, DRAW_BASES[position % DRAW_BASES.length]!) * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < groups.length; i++) {
+      const weight = weights[i]!;
+      if (at < weight) {
+        const group = groups[i]!;
+        const slot = Math.min(group.length - 1, Math.floor(at * group.length / weight));
+        cards.push(group[slot]!);
+        group.splice(slot, 1);
+        left[i]--;
+        break;
+      }
+      at -= weight;
+    }
+  }
+  return cards;
+}
+
+// Each position uses a different prime base so that two positions do not
+// consistently draw cards from the same part of their pools.
+const DRAW_BASES = [2, 3, 5, 7, 11, 13, 17, 19];
+
+function fraction(index: number, base: number): number {
+  let result = 0;
+  for (let unit = 1 / base; index > 0; unit /= base) {
+    result += (index % base) * unit;
+    index = Math.floor(index / base);
+  }
+  return result;
+}
+
 /** The chance that one value is the best of the hand. */
 export interface BestChance {
   value: number;

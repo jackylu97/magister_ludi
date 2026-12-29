@@ -233,7 +233,7 @@ import {
   rankWorkSites,
   reachableGroundOn,
 } from './plan';
-import { NO_ROUTES, explainRoutePay, routeOutlook } from './routes';
+import { NO_ROUTES, explainRouteWorth, routeOutlook, routeSwap } from './routes';
 import {
   type SittingKey,
   type ValueContext,
@@ -2228,7 +2228,8 @@ function ask(name: string, arm: () => BotDecision | null): BotDecision | null {
  *     arrangement of the chairs.
  *   · **spending**: arrears first (`disbandCommand`: a seat under water stops
  *     paying a wage before it buys anything), then the banks (`spendCommand`).
- *   · **housekeeping**: a surplus soldier retired for a citizen, a town building
+ *   · **housekeeping**: a trade route ended for a better one (`routeSwapCommand`),
+ *     a surplus soldier retired for a citizen, a town building
  *     a project when something else is worth more, a town held back from growth or let grow again when the seat
  *     has no spare happiness (`happinessHoldCommand`), and where a town's people
  *     stand (`focusCommand`).
@@ -2281,6 +2282,8 @@ function askPhase(
     case 'housekeeping': {
       const workFunding = ask('greatWorkFunding', () => greatWorkFunding(state, player, aiFor(player)));
       if (workFunding !== null) return workFunding;
+      const ended = ask('routeSwap', () => routeSwapCommand(state, player, sitting));
+      if (ended !== null) return ended;
       const retired = ask('retire', () => retireCommand(state, player, sitting));
       if (retired !== null) return retired;
       const idle = ask('projectIdle', () => projectIdleCommand(state, player, sitting));
@@ -2682,9 +2685,10 @@ function housekeeping(
   const retired = retireCommand(state, player, sitting);
   if (retired !== null) return retired;
 
-  // A route has no term since batch TR2, so there is no renewal to decide here
-  // and no route this seat would cancel: a hired route runs until something
-  // ends it, and an idle cart is re-sent through the `idleTrader` blocker.
+  // A route has no term, so there is no renewal to decide. A route is ended only
+  // for a better one (`routeSwap`), and the `idleTrader` blocker sends the cart.
+  const ended = routeSwapCommand(state, player, sitting);
+  if (ended !== null) return ended;
 
   // **Where a town's people stand** — the hammer price's own arm (batch 6). It
   // blocks nothing, so `firstBlocker` cannot see it, which is what makes it
@@ -13142,7 +13146,7 @@ const HOLY_SITE: ImprovementId | null = workForFamily('prophet');
  * which cuts both ways — a foreign partner is neither preferred nor avoided, and
  * the only thing that decides is what the route pays. So own and foreign towns
  * are enumerated in one sweep of `state.cities` and every legal pair is priced
- * by `explainRoutePay`, which asks the simulation's own fold.
+ * by `explainRouteWorth`, the reading the seat hires a route by.
  *
  * Ties keep the pair the sweep met first (strictly-greater replaces), and the
  * sweep is `state.cities` in array order twice over — founding order, a fact
@@ -13181,7 +13185,7 @@ function traderCommand(
       // Priced in the mode it would actually run in (batch R1): a sea leg pays
       // `seaYieldPercent` more, and a table that ranked every pair by the land
       // reading would send the wagon the wrong way.
-      const pay = explainRoutePay(state, from, to, ctx, mode);
+      const pay = explainRouteWorth(state, from, to, ctx, mode);
       const at = tried.length;
       tried.push({ label: `${label} by ${mode}`, score: pay.total, chosen: false, terms: pay.terms });
       if (best === null || pay.total > best.score) best = { from, to, mode, score: pay.total, at };
@@ -13208,6 +13212,26 @@ function traderCommand(
       (abroad ? ', and it happens to end abroad.' : ', and it happens to stay at home.'),
     candidates: tried,
     focus: { col: best.to.col, row: best.to.row },
+  };
+}
+
+/** Ends a route for a better one, when `routeSwap` finds it. */
+function routeSwapCommand(state: GameState, player: Player, sitting?: BotSitting): BotDecision | null {
+  const swap = routeSwap(state, player, seatContext(state, player, sitting));
+  if (swap === null) return null;
+  const { unit, from, to, now, next } = swap;
+  const old = `${from.name} → ${to.name}`;
+  const better = `${next.from.name} → ${next.to.name} by ${next.mode}`;
+  return {
+    kind: 'unitOrder',
+    command: { type: 'cancelRoute', playerId: player.id, unitId: unit.id },
+    subject: `${unitDef(unit.type).name} on ${old}`,
+    summary: `Ends ${old}, worth ${round1(now.total)} a turn, so its caravan can run ${better}, worth ${round1(next.pay.total)}.`,
+    candidates: [
+      { label: `end it for ${better}`, score: next.pay.total, chosen: true, terms: next.pay.terms },
+      { label: `keep ${old}`, score: now.total, chosen: false, terms: now.terms },
+    ],
+    focus: { col: unit.col, row: unit.row },
   };
 }
 

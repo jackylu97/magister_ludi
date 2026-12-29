@@ -427,7 +427,11 @@ export function cityPostPays(state: GameState, city: City, playerId: number): bo
  * (`explainEmpireGold`).
  */
 export function postGold(state: GameState, city: City, playerId: number): number {
-  if (!cityPostPays(state, city, playerId)) return 0;
+  return cityPostPays(state, city, playerId) ? postGoldOnceHeld(city) : 0;
+}
+
+/** What a paying post in this town is worth in gold a turn, whoever would hold it. See `postGold`. */
+export function postGoldOnceHeld(city: City): number {
   const per = Math.max(1, Math.floor(RULES.trade.connectionPerPop));
   const connection = Math.floor(city.population / per);
   return RULES.trade.postGold + (connection * RULES.trade.postConnectionPercent) / 100;

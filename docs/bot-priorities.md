@@ -114,8 +114,8 @@ more to do; then it is closed for the sitting.
    - **The council**: an offer on the empire (a discovery, an Order or
      Doctrine draft, a belief, a great person), the wager, the census, a banked
      charter, a levy, an Order into an empty chair, a better arrangement.
-   - **Housekeeping**: a surplus soldier retired, a town idling on a
-     conversion, and each town's focus. The focus waits while a town of the
+   - **Housekeeping**: a trade route ended for a better one, a surplus soldier
+     retired, a town idling on a conversion, and each town's focus. The focus waits while a town of the
      seat has no build, because a focus is chosen for a build.
    After a last phase answers, the next decision asks the loop again first: a
    card seated or a town pointed can change what a piece would do.
@@ -1340,9 +1340,8 @@ used to be priced at nothing. Five forecasts replace those prices.
   from any bank.
 - **Spreading the religion has a value of its own**, `religion.spreadValue`: points
   a turn for each citizen won. `missions.ts` holds the one price of a mission. It
-  adds what the mission pays, the founder's faith for one more following town, and
-  the envoy of an independent town. A town that does not follow yet counts those at
-  `religion.tideShare`. The price falls with the walk and the turns to open.
+  compares the town with the mission and without it (step 7, the section
+  "Patronage, conversion, routes and alliances").
 - **A preacher is bought for the towns that are left.** The missions that preachers
   in hand can still open are taken first (`missionsInHand`), so the seat stops
   buying when every town has one. The preacher then picks its town by the same
@@ -1535,15 +1534,64 @@ Step 6 of `docs/plans/bot-decision-forecasts.md`.
 - **A Reform is a plan, not a count of hands** (`reformPlan`). The bot compares a
   Reform now, a Reform after one to five more hands, and no Reform, each to the end
   of the plan horizon. A plan pays for every hand and tier from the culture income,
-  which grows by `reform.incomeGrowth` a turn. After the first Reform the plan
-  Reforms again each `reform.cardsPerTier` hands. That count also decides alone when
-  the seat has no culture income.
+  which grows by `reform.incomeGrowth` a turn. After an upgrade the bot compares
+  staying in the next tier with advancing every `reform.cardsPerTier` hands. A
+  seat with no culture income still uses the hand count.
+- The plan averages six deterministic sequences of hands. Each sequence credits
+  the Order it takes, keeps it for later councils and removes it from every draw.
+  The first choice uses the real draft decision and includes the costs and rewards
+  of a reroll. Tier V keeps the government and the Tier IV hand count. Its first
+  Order opens the Great Work if the age is still closed.
+- A preview uses the seal length after the outgoing card leaves. It records the
+  incoming Order in a copy of the tallies, including first-time seating rewards.
 - **Uncertain:** later hands are priced on today's board, and the plan does not read
   the research age that a tier needs.
 
 In 14 paired games to turn 110, bots with this change held about twice as many Orders
 (37 against 18). Their total yields were 15% higher at turn 80 and 38% higher at turn
 100. Gold income at turn 80 was 22% lower.
+
+## Patronage, conversion, routes and alliances (2026-12-29)
+
+Step 7 of `docs/plans/bot-decision-forecasts.md`. Four fixed settings are gone:
+`independents.patron`, `religion.tideShare`, `pacts.defenceWorth`, and the
+`score.ruleShare` credit of The Excommunications ("While an empire is at war with you,
+its towns that follow your religion make half as much production").
+
+- **A patronage is worth what the town's bonus adds** (`explainPatronBonus`,
+  `envoys.ts`): the empire's books as the patron, less the books when it is not, and
+  the Harbours or other things the seat is expected to build. It counts only for the
+  turns the seat is likely to keep the town (`patronTurns`), from the pace at which
+  each rival has sent envoys. The seat that is patron already gets nothing twice. The
+  envoys' own yield is a separate line.
+- **A conversion is a forecast** (`forecastTide`, `religion.ts`). It runs the game's own
+  converter on a copy of the town, with the pressure on it now, the missions already
+  placed, and its growth. A mission is worth the difference it makes
+  (`explainMission`, `missions.ts`): the citizens won, the extra turns with a majority,
+  and what the mission pays on turns when it is open and the town follows.
+  A town that would convert anyway
+  earns only the turns gained. In a town of the seat's own, it is worth what the
+  beliefs would pay there.
+- A learning alliance saves science only on technologies the partner knows.
+  The bot uses the engine's price with and without that partner. It counts the
+  current research and queue up to one term, or less if notice ends the pact.
+- **A new religion counts the towns it would hold** (`foundingReach`), by the same
+  forecast, from the best of the seat's towns for a holy site.
+- **One worth for a route** (`explainRouteWorth`, `routes.ts`): its yields, the posts and
+  connections it would open, and the envoy. The gold list, the idle caravan and the
+  route swap all ask it. Before, the caravan's own choice read the yields alone.
+- **A running route may be ended for a better one** (`routeSwap`), when every slot is in
+  use. Both routes are priced on a copy with the route ended, so a post that was not
+  established yet counts as a loss. The bot keeps the route if the better one does not
+  win by `priorities.switchMargin`, if a town would go short of food, or if an enemy
+  it can see stands near the new road. A new route must arrive once before it can be
+  cancelled, so a bot cannot switch back and forth.
+- **Alliances are priced in the same points as everything else** (`allianceWorth`,
+  `pacts.ts`). A defence alliance is worth the part of the ally's army that could reach a
+  rival likely to attack, less the wars the ally would bring (`defenceWorth`).
+- **Uncertain:** the forecast holds the other towns still, so it does not see a neighbour
+  that converts first and then presses too. A bonus that counts luxuries counts one
+  that a deal lends for as long as the plan, even if the deal ends sooner.
 
 ## Personas and tuning
 

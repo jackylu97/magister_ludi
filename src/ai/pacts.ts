@@ -23,6 +23,7 @@ import {
   type AllianceType,
   type PactAsk,
   type PactProposal,
+  areFriends,
   pactBetween,
   pactProposal,
   pactsOf,
@@ -31,36 +32,103 @@ import {
 import { answerPactError, noticeError, proposePactError } from '../sim/pactVerbs';
 import { readEmpireRates } from '../sim/readings';
 import { RULES } from '../sim/rulesData';
-import { alliancePayTimes } from '../sim/statecraft/evaluator';
-import { type GameState, type Player, playerById } from '../sim/state';
+import { explainTechCost, foldTechCost, researchPlan } from '../sim/tech';
+import { declareWarError } from '../sim/diplomacy';
+import { type GameState, type Player, bankedTowardTech, playerById, realPlayers } from '../sim/state';
+import { highestAge } from '../sim/techData';
+import { atWar } from '../sim/wars';
 import { type AiConfig, aiConfigFor } from './aiConfig';
 import type { BotDecision } from './decision';
-import { hasWarInReach, warLean } from './diplomacy';
+import { canMarchOn, declarationLean, hasWarInReach, marchingStrength, warLean } from './diplomacy';
+import { type Voice, turnsLeft, yieldWeight } from './prices';
 
-/** What an alliance would bring this seat, in yield a turn. Nought is a type it has no use for. */
-function allianceWorth(state: GameState, player: Player, other: Player, type: AllianceType, ai: AiConfig): number {
+/**
+ * **What an alliance would bring this seat**, in points a turn. Yields are
+ * weighed by the seat's own sheet for its age (`yieldWeight`), so gold, culture,
+ * science and faith compare as they do in its other decisions. The sheet, and
+ * not the live prices, because each side also asks what the other would answer.
+ */
+export function allianceWorth(state: GameState, player: Player, other: Player, type: AllianceType, ai: AiConfig): number {
+  const age = highestAge(player.techsResearched);
+  const points = (voice: Voice, amount: number): number => amount * yieldWeight(ai, voice, age);
   switch (type) {
     case 'trade':
     case 'culture': {
       const gain = allianceGain(state, player.id, other.id, type);
-      return gain.gold + gain.culture;
+      return points('gold', gain.gold) + points('culture', gain.culture);
     }
     case 'learning': {
-      const teaches = other.techsResearched.some((tech) => !player.techsResearched.includes(tech));
-      return teaches ? ((readEmpireRates(state, player.id).sciencePerTurn ?? 0) * RULES.pacts.learningSciencePercent * alliancePayTimes(state, player.id)) / 100 : 0;
+      // Pacts renew unless someone gives notice. Count one term and only the
+      // research the seat can finish while it has the discount.
+      const pact = pactBetween(state, player.id, other.id);
+      const term = pact?.notice === undefined ? RULES.pacts.friendshipTurns : pact.untilTurn - state.turn;
+      const turns = Math.min(term, turnsLeft(ai, state.turn));
+      if (turns <= 0) return 0;
+      const rate = readEmpireRates(state, player.id).sciencePerTurn ?? 0;
+      let budget = rate * turns;
+      let saved = 0;
+      for (const tech of researchPlan(player)) {
+        const cost = foldTechCost(explainTechCost(state, player, tech, null));
+        const price = other.techsResearched.includes(tech)
+          ? foldTechCost(explainTechCost(state, player, tech, other.id))
+          : cost;
+        budget += bankedTowardTech(player, tech) - price;
+        if (budget < 0) break;
+        saved += cost - price;
+      }
+      return points('science', saved / turns);
     }
     case 'faith': {
-      let paid = 0;
+      let worth = 0;
       for (const { city, mission } of missionsOf(state, player.id)) {
         if (city.ownerId !== other.id) continue;
         const pay = missionPay(state, city, mission);
-        paid += pay.faith + pay.culture;
+        worth += points('faith', pay.faith) + points('culture', pay.culture);
       }
-      return paid * (faithAllianceMultiple(state, player.id) - 1);
+      return worth * (faithAllianceMultiple(state, player.id) - 1);
     }
     case 'defence':
-      return ai.pacts.defenceWorth;
+      return defenceWorth(state, player, other, ai);
   }
+}
+
+/**
+ * **What a defence alliance is worth**: the help it is likely to bring, less the
+ * wars it is likely to bring.
+ *
+ * The ally joins only a war that a third empire declares. So for each third
+ * empire:
+ *
+ *   - **help**: how near it stands to declaring on this seat, times the ally's
+ *     army that could march on it, and no more than it could march itself. An
+ *     ally with no way there helps with nothing;
+ *   - **cost**: how near it stands to declaring on the ally, times the army this
+ *     seat would then face, if that army can reach this seat. A war this seat
+ *     wants anyway costs nothing.
+ *
+ * Strength is weighed as every soldier is (`weights.military`).
+ */
+function defenceWorth(state: GameState, player: Player, other: Player, ai: AiConfig): number {
+  let worth = 0;
+  for (const third of realPlayers(state)) {
+    if (third.id === player.id || third.id === other.id || third.eliminated) continue;
+    const theirs = aiConfigFor(third.persona, third.id);
+    const reachesUs = hasWarInReach(state, third, player, theirs);
+    if (reachesUs && !atWar(state, third.id, player.id) && !areFriends(state, third.id, other.id)) {
+      const danger = declarationLean(state, third, player);
+      if (danger > 0 && canMarchOn(state, other, third)) {
+        worth += danger * Math.min(marchingStrength(state, other), marchingStrength(state, third));
+      }
+    }
+    // Only a war this seat could declare itself would draw it in.
+    if (atWar(state, third.id, other.id) || declareWarError(state, player.id, third.id) !== null) continue;
+    if (!hasWarInReach(state, third, other, theirs)) continue;
+    const called = declarationLean(state, third, other);
+    if (called <= 0 || !reachesUs) continue;
+    const unwanted = 1 - Math.min(1, declarationLean(state, player, third));
+    worth -= called * unwanted * marchingStrength(state, third);
+  }
+  return worth * ai.weights.military;
 }
 
 /** Is the other so far ahead on the Great Work that a friendship would hand it the game? */

@@ -16,18 +16,20 @@ import {
   adoptionTable,
   councilWith,
   orderDecision,
+  reformPlan,
   pickPricer,
   explainDraftCard,
+  explainCard,
   reslotDecision,
   slottingDecision,
 } from '../../src/ai/council';
 import { type PricedCard, displacedBy, seatBest } from '../../src/ai/councilPlan';
 import { foldTerms } from '../../src/ai/decision';
-import { explainCouncilChange } from '../../src/ai/value';
+import { explainCardEffects, explainCouncilChange, orderPaysOffItsChair } from '../../src/ai/value';
 import { applyCommand, type Command } from '../../src/sim/commands';
 import { restoreState, snapshotState } from '../../src/sim/game';
 import { type GameState, type Player, bumpRevision, playerById } from '../../src/sim/state';
-import { neverSeatedError, slotTypesOf, unslotOrderError } from '../../src/sim/statecraft';
+import { chairFitFor, expectedHandBags, neverSeatedError, slotTypesOf, unslotOrderError } from '../../src/sim/statecraft';
 import {
   type ChairType,
   type OrderId,
@@ -39,6 +41,8 @@ import {
   orderFitsSlot,
   orderType,
 } from '../../src/sim/statecraftData';
+import { greatWorkOpen } from '../../src/sim/greatWorkGate';
+import { deckUpgradePrice, draftCostAfterReform, nextDraftCost, nextTierOf, reformError, settleDraft } from '../../src/sim/statecraft/draft';
 import { readEmpire } from '../../src/sim/readings';
 import { recordedGame } from './recordedGameHelpers';
 
@@ -149,6 +153,37 @@ describe('a previewed swap', () => {
     expect(checked).toBeGreaterThan(5);
   });
 
+  it('records each new Order once and checks the seal after The Changing Council leaves', () => {
+    const changing = 'theChangingCouncil';
+    const { state, player } = seatAt(81, 1, [changing]);
+    const sc = player.statecraft;
+    const old = sc.slots[5]!.card;
+    const other = sc.slots[1]!.card;
+    const remove = (slotIndex: number) => send(state, { type: 'unslotOrder', playerId: player.id, slotIndex });
+    const put = (slotIndex: number, cardId: OrderId) => send(state, { type: 'slotOrder', playerId: player.id, slotIndex, cardId });
+    const compare = (index: number, card: OrderId) => {
+      const before = snapshotState(state);
+      const after = councilWith(state, player, index, card)!;
+      expect(snapshotState(state)).toBe(before);
+      const board = { ...state, players: state.players.map(p => p.id === player.id ? after : p) };
+      const income = readEmpire(board, player.id).totals;
+      if (sc.slots[index]) remove(index);
+      put(index, card);
+      expect(after.statecraft.slots).toEqual(sc.slots);
+      expect(after.statecraft.tallies).toEqual(sc.tallies);
+      expect(income).toEqual(readEmpire(state, player.id).totals);
+    };
+    compare(5, changing);
+    remove(1);
+    compare(1, other);
+    const first = sc.tallies.find(row => row.card === changing)!.count;
+    state.turn += 5;
+    bumpRevision(state);
+    compare(1, other);
+    expect(sc.tallies.find(row => row.card === changing)!.count).toBe(first);
+    compare(5, old);
+  });
+
   it('moves the council as the rules do when the card that widened the fit leaves', () => {
     const { state, player } = seatAt(81, 0, [MIXED]);
     const sc = player.statecraft;
@@ -255,6 +290,85 @@ describe('a pick', () => {
 });
 
 describe('a hand and a Reform', () => {
+  it('can choose Tier V without a new government and opens the age on the pick', () => {
+    const { state } = recordedGame('six-standard', 114);
+    const rival = playerById(state, 0)!.statecraft;
+    const player = playerById(state, 1)!;
+    const sc = player.statecraft;
+    expect(nextTierOf(state, player)).toBeNull();
+    rival.orders = rival.orders.filter(id => orderDef(id).band < 5);
+    rival.slots = rival.slots.map(slot => slot && orderDef(slot.card).band === 5 ? null : slot);
+    state.turnEnded[player.id] = false;
+    player.culturePool = nextDraftCost(state, player);
+    bumpRevision(state);
+    settleDraft(state, player);
+    const cost = draftCostAfterReform(state, player);
+    const government = sc.government;
+    const count = sc.tierPicks;
+    player.culturePool = deckUpgradePrice(5) + cost;
+    bumpRevision(state);
+    expect(reformError(state, player.id)).toBeNull();
+    const before = snapshotState(state);
+    const choice = orderDecision(state, player, () => valueContext(state, player));
+    expect(snapshotState(state)).toBe(before);
+    expect(choice.command.type).toBe('reform');
+    expect(choice.candidates[0]!.score).toBeGreaterThan(0);
+    send(state, choice.command);
+    expect(sc.tierPicks).toBe(count);
+    expect(sc.government).toBe(government);
+    expect(sc.pendingGovernment).toBeUndefined();
+    expect(greatWorkOpen(state)).toBe(false);
+    expect(nextDraftCost(state, player)).toBe(cost);
+    settleDraft(state, player);
+    expect(player.culturePool).toBe(0);
+    send(state, { type: 'chooseOrder', playerId: player.id, optionIndex: 0 });
+    expect(greatWorkOpen(state)).toBe(true);
+  });
+
+  it('cannot get more from keeping Tier 0 than its whole pool given for free', () => {
+    const { state } = recordedGame('six-standard', 21);
+    const player = playerById(state, 2)!;
+    const ctx = valueContext(state, player);
+    const options = player.statecraft.pendingOrder!.options;
+    const priced = pickPricer(player, ctx);
+    const card = options.filter((id): id is OrderId => id !== undefined)
+      .reduce((a, b) => priced(a).total >= priced(b).total ? a : b);
+    const { keep } = reformPlan(state, player, ctx, { card })!;
+    // The upper bound uses the same static effect prices. Count every
+    // non-chair reward once, and give the bot its best council immediately.
+    const chairs = slotTypesOf(player.statecraft);
+    const fit = chairFitFor(state, player.id);
+    const held = player.statecraft.orders.filter(id => neverSeatedError(player.statecraft, id) === null)
+      .map(id => ({ id, worth: explainCard(player, id, ctx, 'walk').total - orderPaysOffItsChair(id, ctx) }));
+    const all = [...held];
+    let gifts = 0;
+    for (const id of new Set([card, ...expectedHandBags(state, player).flat()])) {
+      const chair = neverSeatedError(player.statecraft, id) === null
+        ? explainCardEffects(id, orderDef(id).effects, ctx, 'walk').total - orderPaysOffItsChair(id, ctx)
+        : 0;
+      gifts += Math.max(0, explainDraftCard(player, id, ctx, 'walk').total - chair);
+      all.push({ id, worth: chair });
+    }
+    expect(keep.score).toBeGreaterThan(0);
+    expect(keep.score).toBeLessThanOrEqual(gifts + seatBest(chairs, all, fit).total - seatBest(chairs, held, fit).total);
+  });
+
+  it('charges for a reroll once and leaves the source position unchanged', () => {
+    const { state } = recordedGame('six-standard', 21);
+    const player = playerById(state, 2)!;
+    const sc = player.statecraft;
+    const card = sc.pendingOrder!.options[0]!;
+    const ctx = valueContext(state, player);
+    const before = snapshotState(state);
+    const priced = pickPricer(player, ctx);
+    const plan = (adjust: number) => reformPlan(state, player, ctx, { card, redraw: { adjust, priced } })!;
+    const free = plan(0);
+    const paid = plan(-5);
+    expect(paid.wait.score).toBeCloseTo(free.wait.score - 5, 8);
+    expect(paid.now.score).toBe(free.now.score);
+    expect(snapshotState(state)).toBe(before);
+  });
+
   it('is decided by what each is worth, and not by a count of hands', () => {
     const { state, player } = seatAt(81, 1);
     const sc = player.statecraft;

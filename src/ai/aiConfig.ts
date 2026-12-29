@@ -71,15 +71,11 @@ export interface AiConfig {
     noticeLean: number;
     /** It asks each other empire once in this many turns. */
     askEveryTurns: number;
-    /** What a defence alliance is worth, in yield a turn. */
-    defenceWorth: number;
     /** It has no friend who is this many stages ahead on the Great Work. */
     workLead: number;
   };
-  /** What the independent towns are worth to a bot, and how it weighs a war on one. */
+  /** How a bot weighs a war on an independent town. A town's bonus is read (`envoys.ts`). */
   independents: {
-    /** What a town's bonus is worth to the seat that would become its patron. */
-    patron: number;
     /** The town's own strength counts this many times beside its two units. */
     townStrength: number;
     /** How near a piece must stand for the war to be fought before the town makes peace. */
@@ -2384,25 +2380,6 @@ export interface AiConfig {
      * god and no faith wants the door open at all.
      */
     prophetTechValue: number;
-    /**
-     * **What share of the foreign towns inside a holy site's reach this bot
-     * expects actually to follow it** — the tide, as one number (batch H12).
-     *
-     * The founder's trickle pays per *following* foreign city, and nothing on a
-     * board with no religion on it can say how many of the neighbours a faith
-     * founded today would end up converting: the tide is a race between two
-     * empires' sites, their temples halve what reaches them, and a town that
-     * follows this year may not next. What the bot *can* count is the reach —
-     * the foreign towns inside `rules.religion.siteRange` of one of its own,
-     * through its own fog — and this is the share of that count the trickle is
-     * priced on.
-     *
-     * At a half it says *some of your neighbours, not all of them*, which is
-     * what two hundred turns of the arena look like. Zero withdraws the trickle
-     * from the prophet's price entirely (the stones and the rungs still stand);
-     * one is an empire that expects to convert the world.
-     */
-    tideShare: number;
     /**
      * **What one more citizen of this seat's religion is worth**, in points a
      * turn (the user, 2026-12-28: *"the bot should also have some intrinsic value

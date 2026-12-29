@@ -47,11 +47,11 @@
  *
  * **The connection is the half `routeYields.ts` does not answer.** A route, by
  * land or by sea, opens this empire's trading post at each of its ends, and a
- * town that holds that post is connected (the ruling of 2026-12-26). A connected
- * town pays its empire gold every turn for ever through `explainEmpireGold`. That
- * is a standing income the flat weight was partly standing in for, and an
- * offer's `pay` carries it as a term of its own (`connectionTerm`). Without it the
- * honest price stopped this bot sending caravans at all; see the batch's measurement.
+ * town that holds that post is connected (the ruling of 2026-12-26). The post and
+ * the connection both pay gold every turn through `explainEmpireGold`, from the
+ * turn the post is established, and `postTerm` prices them. `explainRouteWorth` is
+ * the whole: every reader that ranks routes asks it, so the route the seat hires,
+ * the route an idle caravan takes and the route worth changing agree.
  *
  * Hoisted once per sitting onto `ValueContext.routes` (the batch-6 bargain): a
  * per-candidate reading would be an empire sweep and a pathfind for every row of
@@ -64,7 +64,7 @@ import {
   type ValueContext,
   foodCarriedTerm,
 } from './value';
-import { explainYields } from './prices';
+import { delayTerm, explainYields } from './prices';
 
 import { BUILDING_IDS, buildingDef } from '../sim/buildingData';
 import {
@@ -72,18 +72,27 @@ import {
   foldRouteYield,
   routeIsInternational,
 } from '../sim/routeYields';
-import { postSince } from '../sim/routes';
-import { type City, type GameState, type Player, capitalCityOf } from '../sim/state';
+import { growthSurplus } from '../sim/cities';
+import type { Hex } from '../sim/hex';
+import { getTileAt, tileHex, wrappedDistance } from '../sim/map';
+import { liveRouteCities, postGoldOnceHeld, postSince, postTermTurns, postTurnsLeft } from '../sim/routes';
+import { slateMemo } from '../sim/slate';
+import { type City, type GameState, type Player, type Unit, capitalCityOf, cityById } from '../sim/state';
+import { isVisibleTo } from '../sim/visibility';
+import { atWar } from '../sim/wars';
 import {
   type RouteMode,
+  cancelRouteError,
+  endRoute,
   foreignRouteBan,
+  routePreviewHexes,
   routeModesAvailable,
   routeSlotOpen,
   routeSlots,
   usedRouteSlots,
 } from '../sim/trade';
 import { RULES } from '../sim/rulesData';
-import { trades, unitDef } from '../sim/unitData';
+import { isCombatant, trades, unitDef } from '../sim/unitData';
 
 const TRADE = RULES.trade;
 
@@ -244,9 +253,8 @@ export function routeOutlook(state: GameState, player: Player, ctx: ValueContext
   if (pairs.length === 0) return outlook;
 
   const probes = Math.max(1, ctx.ai.search.routeGateProbes);
-  const unposted = unpostedTowns(state, player);
   if (!bound) {
-    outlook.open = firstLegal(state, player.id, pairs, probes, ctx, unposted);
+    outlook.open = firstLegal(state, player.id, pairs, probes, ctx);
     // While a slot is free the two readings are the same board asked the same
     // question, so the hypothetical is not built at all.
     outlook.next = outlook.open;
@@ -254,9 +262,9 @@ export function routeOutlook(state: GameState, player: Player, ctx: ValueContext
   }
   // The Grand Canal: a full empire may still start the first domestic route of a town.
   const uncounted = pairs.filter((pair) => routeSlotOpen(state, player.id, pair.from, pair.to));
-  if (uncounted.length > 0) outlook.open = firstLegal(state, player.id, uncounted, probes, ctx, unposted);
+  if (uncounted.length > 0) outlook.open = firstLegal(state, player.id, uncounted, probes, ctx);
   const spare = withSpareSlot(state, player.id);
-  outlook.next = spare === null ? null : firstLegal(spare, player.id, pairs, probes, ctx, unposted);
+  outlook.next = spare === null ? null : firstLegal(spare, player.id, pairs, probes, ctx);
   return outlook;
 }
 
@@ -277,9 +285,7 @@ function pricedPairs(
     for (const to of state.cities) {
       if (to.id === from.id) continue;
       if (banned && to.ownerId !== player.id) continue;
-      const pay = explainRoutePay(state, from, to, ctx);
-      const envoy = to.ownerId === player.id ? null : envoyTerm(state, ctx, to);
-      pairs.push({ from, to, pay: envoy === null ? pay : appraise([...pay.terms, envoy]) });
+      pairs.push({ from, to, pay: explainRouteWorth(state, from, to, ctx) });
     }
   }
   // Richest first, ties by the two towns' ids — founding order, a fact about
@@ -307,7 +313,6 @@ function firstLegal(
   pairs: readonly { from: City; to: City; pay: Appraisal }[],
   probes: number,
   ctx: ValueContext,
-  unposted: ReadonlySet<number>,
 ): RouteOffer | null {
   let asked = 0;
   for (const pair of pairs) {
@@ -321,57 +326,179 @@ function firstLegal(
     // pair that turns out to be a sea lane pays `seaYieldPercent` more and the
     // offer must say so, or the want book ranks a route by a figure the
     // simulation would not bank.
-    const paid = mode === 'land' ? pair.pay : explainRoutePay(state, pair.from, pair.to, ctx, mode);
-    const connection = connectionTerm([pair.from, pair.to], ctx, unposted);
-    const envoy = mode === 'land' || pair.to.ownerId === playerId ? null : envoyTerm(state, ctx, pair.to);
-    const more = [connection, envoy].filter((term): term is ValueTerm => term !== null);
-    const pay = more.length === 0 ? paid : appraise([nest('what it pays', paid), ...more]);
+    const pay = mode === 'land' ? pair.pay : explainRouteWorth(state, pair.from, pair.to, ctx, mode);
     return { from: pair.from, to: pair.to, mode, pay };
   }
   return null;
 }
 
 /**
- * **The towns a route would connect**, as a term: the half of a caravan's worth
- * `routeYields.ts` does not answer, because it is not what the route *pays*.
+ * **What a route is worth to this empire**, a turn: what it pays
+ * (`explainRoutePay`), the posts and connections it would open (`postTerm`), and
+ * the envoy it would bring from an independent town (`envoyTerm`).
  *
- * A route opens this empire's trading post at both of its ends, by land or by
- * sea. A town of this empire's that holds the post is connected, and pays
- * `floor(pop ÷ connectionPerPop)` gold a turn for ever through
- * `explainEmpireGold`. So each end that would get its first post is credited with
- * that gold.
- *
- * Two stated simplifications: the turns until the post is established are not
- * discounted, and the gold the post itself pays is left out.
+ * `ripens` is the turns until this route would establish a post at an end. A new
+ * route needs the whole term. A running one asked about by `routeSwap` needs only
+ * what is left of it.
  */
-function connectionTerm(
-  ends: readonly City[],
+export function explainRouteWorth(
+  state: GameState,
+  from: City,
+  to: City,
   ctx: ValueContext,
-  unposted: ReadonlySet<number>,
-): ValueTerm | null {
-  const towns = ends.filter((city) => unposted.has(city.id));
-  let gold = 0;
-  for (const city of towns) gold += Math.floor(city.population / Math.max(1, TRADE.connectionPerPop));
-  if (gold <= 0) return null;
-  return nest(
-    `its trading post would connect ${towns.map((city) => city.name).join(' and ')}: ${gold} gold a turn`,
-    explainYields({ gold }, ctx),
-  );
+  mode?: RouteMode,
+  ripens: (city: City) => number = postTermTurns,
+): Appraisal {
+  const pay = explainRoutePay(state, from, to, ctx, mode);
+  const more = [from, to]
+    .map((city) => postTerm(state, city, ctx, ripens(city)))
+    .filter((term): term is ValueTerm => term !== null);
+  const envoy = to.ownerId === ctx.playerId ? null : envoyTerm(state, ctx, to);
+  if (envoy !== null) more.push(envoy);
+  return more.length === 0 ? pay : appraise([nest('what it pays', pay), ...more]);
 }
 
 /**
- * This empire's towns, less the capital, with no trading post of its own, read
- * once per sitting. A town whose post a running route is already opening has a
- * record (`postSince`), so it is not in the set.
+ * **The trading post a route would open at one of its ends**, as a term, or
+ * `null` where this empire already has a record. The post pays gold
+ * (`postGoldOnceHeld`). In a town of this empire's, less the capital, it also
+ * connects the town, which pays `floor(pop ÷ connectionPerPop)` gold a turn. Both
+ * begin when the post is established.
  */
-function unpostedTowns(state: GameState, player: Player): ReadonlySet<number> {
-  const capital = capitalCityOf(state, player.id);
-  const ids = new Set<number>();
-  for (const city of state.cities) {
-    if (city.ownerId !== player.id || city.id === capital?.id) continue;
-    if (postSince(city, player.id) === undefined) ids.add(city.id);
+function postTerm(state: GameState, city: City, ctx: ValueContext, ripens: number): ValueTerm | null {
+  if (postSince(city, ctx.playerId) !== undefined) return null;
+  const connects = city.ownerId === ctx.playerId && city.id !== capitalCityOf(state, ctx.playerId)?.id;
+  const connection = connects ? Math.floor(city.population / Math.max(1, TRADE.connectionPerPop)) : 0;
+  const gold = postGoldOnceHeld(city) + connection;
+  if (gold <= 0) return null;
+  const label =
+    connection > 0
+      ? `its trading post would connect ${city.name}: ${gold} gold a turn`
+      : `its trading post in ${city.name}: ${gold} gold a turn`;
+  return nest(
+    label,
+    appraise([...explainYields({ gold }, ctx).terms, delayTerm(ripens, ctx, 'the post has to be established first')]),
+  );
+}
+
+/** A running route the seat would end, and the better one its caravan would take. */
+export interface RouteSwap {
+  unit: Unit;
+  from: City;
+  to: City;
+  now: Appraisal;
+  next: RouteOffer;
+}
+
+/**
+ * **A running route worth ending for a better one**, or `null` (step 7 of
+ * `docs/plans/bot-decision-forecasts.md`).
+ *
+ * Asked only while every slot is in use and no caravan stands idle, because a
+ * seat with a free slot can hire the better route and keep this one. The board
+ * is first copied with the route ended (`endRoute`), so the loss of a post that
+ * was not established yet is on it, and both routes are priced on that copy. A
+ * new route must arrive once before it may be cancelled, so a seat cannot go
+ * back and forth.
+ *
+ * The seat keeps its route when:
+ *
+ *   - the simulation refuses the cancel (`cancelRouteError`);
+ *   - no legal route beats it by `priorities.switchMargin`;
+ *   - one of the seat's towns has enough food now and would not without it;
+ *   - an enemy the seat can see stands near the better route.
+ *
+ * A route with an enemy near it counts for nothing, because the caravan may be
+ * plundered.
+ */
+export function routeSwap(state: GameState, player: Player, ctx: ValueContext): RouteSwap | null {
+  const { bound, idle, next } = ctx.routes;
+  if (!bound || idle > 0 || next === null) return null;
+  return slateMemo(state, 'revision', 'botRouteSwap', String(player.id), () => readRouteSwap(state, player, ctx, next));
+}
+
+function readRouteSwap(state: GameState, player: Player, ctx: ValueContext, next: RouteOffer): RouteSwap | null {
+  const margin = Math.max(1, ctx.ai.priorities.switchMargin);
+  const enemies = enemiesInSight(state, player.id);
+  const running: { unit: Unit; from: City; to: City; mode: RouteMode; worth: number; danger: boolean }[] = [];
+  for (const unit of state.units) {
+    if (unit.ownerId !== player.id || unit.trade === undefined) continue;
+    if (cancelRouteError(state, player.id, unit.id) !== null) continue;
+    const pair = liveRouteCities(state, unit);
+    if (pair === null) continue;
+    const mode: RouteMode = unit.trade.sea === true ? 'sea' : 'land';
+    const worth = explainRouteWorth(state, pair.from, pair.to, ctx, mode).total;
+    const danger = nearAny(state, enemies, unit.trade.hexes ?? []);
+    // A quick test before the copy: the best route one more slot would open.
+    if (!danger && next.pay.total <= worth * margin) continue;
+    running.push({ unit, ...pair, mode, worth: danger ? 0 : worth, danger });
   }
-  return ids;
+  running.sort((a, b) => a.worth - b.worth || a.unit.id - b.unit.id);
+  for (const { unit, from, to, mode, danger } of running) {
+    const board = withRouteEnded(state, unit);
+    const now = danger
+      ? appraise([{ label: 'an enemy stands near the road, and may plunder the caravan', value: 0 }])
+      : explainRouteWorth(board, cityById(board, from.id)!, cityById(board, to.id)!, ctx, mode, (city) => {
+          // The copy may have lost the post, so what is left of its term is read off the real town.
+          return postTurnsLeft(state, cityById(state, city.id)!, player.id) ?? postTermTurns();
+        });
+    const probes = Math.max(1, ctx.ai.search.routeGateProbes);
+    const better = firstLegal(board, player.id, pricedPairs(board, player, ctx), probes, ctx);
+    if (better === null || better.pay.total <= Math.max(0, now.total) * margin) continue;
+    if (better.from.id === from.id && better.to.id === to.id) continue;
+    if (starvesWithout(state, board, player.id, [from, to])) continue;
+    const road = enemies.length === 0 ? [] : routePreviewHexes(state, player.id, better.from, better.to, better.mode);
+    if (nearAny(state, enemies, road ?? [])) continue;
+    return { unit, from, to, now, next: better };
+  }
+  return null;
+}
+
+/**
+ * The board with this caravan's route ended. `endRoute` writes the caravan, the
+ * posts of the towns and their citizens, so those are copied first.
+ */
+function withRouteEnded(state: GameState, unit: Unit): GameState {
+  const caravan: Unit = { ...unit };
+  const board: GameState = {
+    ...state,
+    units: state.units.map((one) => (one.id === unit.id ? caravan : one)),
+    cities: state.cities.map((city) =>
+      city.ownerId === unit.ownerId || city.posts !== undefined ? structuredClone(city) : city,
+    ),
+  };
+  endRoute(board, caravan);
+  return board;
+}
+
+/** Would one of these towns of ours that grows enough food now go short without the route? */
+function starvesWithout(state: GameState, board: GameState, playerId: number, ends: readonly City[]): boolean {
+  return ends.some((city) => {
+    if (city.ownerId !== playerId) return false;
+    const after = cityById(board, city.id);
+    return after !== undefined && growthSurplus(state, city) >= 0 && growthSurplus(board, after) < 0;
+  });
+}
+
+/** The hexes of the enemy soldiers this seat can see: the wild always, an empire only in a war. */
+function enemiesInSight(state: GameState, playerId: number): Hex[] {
+  const seen: Hex[] = [];
+  for (const unit of state.units) {
+    if (unit.ownerId === playerId || !isCombatant(unitDef(unit.type))) continue;
+    if (!atWar(state, playerId, unit.ownerId) || !isVisibleTo(state, playerId, unit.col, unit.row)) continue;
+    const tile = getTileAt(state.map, unit.col, unit.row);
+    if (tile) seen.push(tileHex(tile));
+  }
+  return seen;
+}
+
+/** Does an enemy stand on one of these hexes or beside it? */
+function nearAny(state: GameState, enemies: readonly Hex[], hexes: readonly number[]): boolean {
+  if (enemies.length === 0) return false;
+  return hexes.some((index) => {
+    const tile = state.map.tiles[index];
+    return tile !== undefined && enemies.some((enemy) => wrappedDistance(state.map, enemy, tileHex(tile)) <= 1);
+  });
 }
 
 /**

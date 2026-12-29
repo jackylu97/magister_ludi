@@ -76,6 +76,8 @@ import { decisionMemoShadow, decisionMemoTally, keepingEpoch, keepingScope, with
 // runtime; this module only needs to *name* the book its context carries. The
 // import is erased at build, so the leaf stays a leaf — `statecraft.ts`'
 // documented exception one system over.
+import { declarationLean } from './diplomacy';
+import { followShare } from './missions';
 import type { WantBook } from './wants';
 import { tilePurchaseForecast } from './tilePurchaseForecast';
 // Type-only for the same reason: `chain.ts` reads this module's folds at
@@ -3314,8 +3316,9 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
     case 'spendingCallsMerchants':
     case 'bordersWound':
     case 'bordersAreRoads':
-    case 'faithfulEnemiesSlow':
       return ruleShareWorth(rule, ctx);
+    case 'faithfulEnemiesSlow': // The Excommunications
+      return excommunicationWorth(effect.percent ?? 0, ctx);
     // The Court of Rudolf II and The Inward Roads: one for each town they reach.
     case 'techStartsSymposium':
     case 'capitalSharesBuildings':
@@ -3353,6 +3356,38 @@ function realmWorth(ctx: ValueContext): number {
 function ruleShareWorth(rule: RuleShareId, ctx: ValueContext): number {
   const table = ctx.ai.score.ruleShare;
   return Math.max(ctx.ai.score.unknownEffect, (table[rule] ?? table.other) * realmWorth(ctx));
+}
+
+/**
+ * **The Excommunications**: the production that enemy towns lose while they
+ * follow the seat's religion. It needs both a war and a following town, so each
+ * rival counts by the war there is, or by how near either side stands to
+ * declaring one (`declarationLean`), and each of its towns by the part of the
+ * plan's turns on which it is likely to follow (`followShare`). A hammer that one
+ * of several rivals loses helps the seat only against that rival, so the sum is
+ * shared by the number of rivals.
+ */
+function excommunicationWorth(percent: number, ctx: ValueContext): number {
+  const { state, playerId } = ctx;
+  const player = playerById(state, playerId);
+  const faiths = heldReligions(state, playerId);
+  if (player === undefined || faiths.length === 0) return 0;
+  const rivals = realPlayers(state).filter((rival) => rival.id !== playerId && !rival.eliminated);
+  let lost = 0;
+  for (const rival of rivals) {
+    const war = atWar(state, playerId, rival.id)
+      ? 1
+      : Math.max(declarationLean(state, rival, player), declarationLean(state, player, rival));
+    if (war <= 0) continue;
+    for (const city of citiesOf(state, rival.id)) {
+      let share = 0;
+      for (const faith of faiths) share += followShare(state, ctx, city, faith.id);
+      if (share <= 0) continue;
+      const made = foldCity(state, city, [], null, readCity(state, city)).production;
+      lost += war * Math.min(1, share) * made;
+    }
+  }
+  return (lost * Math.abs(percent) * voiceWeight(ctx, 'production')) / (100 * Math.max(1, rivals.length));
 }
 
 /**
@@ -6091,6 +6126,8 @@ export function explainCouncilChange(ctx: ValueContext, after: Player): Appraisa
     now.id,
     sc.government,
     sc.slots.map((slot) => slot?.card ?? '-').join(','),
+    // The same arrangement can earn different rewards on the way there.
+    sc.tallies.map(row => `${row.card}=${row.count}`).join(','),
     sc.orders.length,
     sc.orders[sc.orders.length - 1] ?? '-',
   ].join(':');
@@ -6125,6 +6162,32 @@ export function explainCouncilChange(ctx: ValueContext, after: Player): Appraisa
     const value = unseen(sc.government, 1) - unseen(old.government, 1);
     if (value !== 0) terms.push({ label: 'the governments: what the books cannot show', value });
   }
+  return appraise(terms);
+}
+
+/**
+ * **What the empire's books gain between two boards that share its cards**: the
+ * reading for a change that is no card, such as a patronage or a town that turns
+ * to the seat's religion (step 7 of `docs/plans/bot-decision-forecasts.md`).
+ *
+ * `with` and `without` build the two boards, and one of them is usually the real
+ * one. The difference is read once for a stamp of the economy clock, and `key`
+ * names the change.
+ */
+export function explainBooksGain(
+  ctx: ValueContext,
+  key: string,
+  without: () => GameState,
+  withIt: () => GameState,
+): Appraisal {
+  const { state, playerId } = ctx;
+  const read = slateMemo(state, 'economy', 'botBooksGain', `${playerId}:${key}`, () => ({
+    before: booksOf(without(), state, playerId),
+    after: booksOf(withIt(), state, playerId),
+  }));
+  const terms = readingTerms(read.before, read.after, ctx);
+  const hammers = hammerTerm(read.after.production - read.before.production, ctx);
+  if (hammers !== null) terms.push(hammers);
   return appraise(terms);
 }
 

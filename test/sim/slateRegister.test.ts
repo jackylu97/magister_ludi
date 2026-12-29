@@ -431,6 +431,7 @@ const ANNOUNCING = new Set([
 const EXCUSED = new Map<string, string>([
   ['independentSeats.ts#seatTown', 'builds the board inside `newGame`, before any tenant exists'],
   ['ledgerFold.ts#nonDeckSources', 'The Ledger adds signed gold payments to a fresh set of source rows.'],
+  ['religion.ts#forecastTide', 'The forecast grows a copy of the town and converts only the copied followers and pressure bank.'],
   ['cardImpact.ts#ghostPair', 'The card preview copies the council slots before changing its own board.'],
   // Batch P3: these two folds name the six voices rather than walk a key list.
   ['hex.ts#foldTileLines', 'writes the fold’s own local total, a new object on each ask, and never a bank'],

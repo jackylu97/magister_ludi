@@ -1723,6 +1723,18 @@ export function declarationLean(state: GameState, rival: Player, target: Player)
   return warLean(state, rival, target);
 }
 
+/** The strength this seat could march with, past the garrisons its towns are owed. */
+export function marchingStrength(state: GameState, player: Player): number {
+  return fieldedStrength(strikeForce(state, player, aiConfigFor(player.persona, player.id)));
+}
+
+/** Could this seat's army walk or sail to a town of the other's that is near it? */
+export function canMarchOn(state: GameState, player: Player, other: Player): boolean {
+  const ai = aiConfigFor(player.persona, player.id);
+  const target = nearestTownInReach(state, player, other, ai);
+  return target !== null && campaignRoad(state, strikeForce(state, player, ai), target.city, ai) !== null;
+}
+
 /** Has this seat a town of the other's near enough to attack? */
 export function hasWarInReach(state: GameState, player: Player, other: Player, ai: AiConfig): boolean {
   return nearestTownInReach(state, player, other, ai) !== null;
