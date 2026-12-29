@@ -30,12 +30,12 @@ The generic Orders, by tier: name, rarity, status, ability and type. They belong
 | Tier | Military | Economic | Civic | Wildcard |
 |---|---|---|---|---|
 | Tier 0 | 4 | 2 | 3 | 0 |
-| Tier I | 0 | 4 | 4 | 2 |
+| Tier I | 0 | 5 | 3 | 2 |
 | Tier II | 1 | 2 | 2 | 3 |
 | Tier III | 2 | 2 | 2 | 1 |
 | Tier IV | 1 | 1 | 1 | 2 |
 | Tier V | 0 | 0 | 0 | 3 |
-| **All** | **8** | **11** | **12** | **11** |
+| **All** | **8** | **12** | **11** | **11** |
 
 If you draft The Office of Works with a great-person offer open, you keep that offer. The grant fills your renown pool to the current threshold. Choosing the waiting person raises the threshold, so you can still need more renown for your next offer. If all engineers have been recruited and you can call a great person, the grant can open an ordinary offer from the remaining families.
 
@@ -62,7 +62,7 @@ If you draft The Office of Works with a great-person offer open, you keep that o
 | **The Hall of Fame** | common | implemented | +30% renown in your capital. | Civic |  | G1-3 |
 | **The Gilded Country** | common | implemented | Every tile that makes at least 1 gold gains 1 more. | Economic |  | G1-4 |
 | **Cistern Works** | common | implemented | Unlocks the Cistern: +2 food, and its town counts as standing on fresh water. | Economic | Charter | G1-5 |
-| **The Brick Kilns** | uncommon | implemented | Gains +1 science and +1 gold for your empire each time you finish a building, at most +20. | Civic | Scaler | G1-6 |
+| **The Brick Kilns** | uncommon | implemented | Gains +1 science and +1 gold for your empire each time you finish a building, at most +20. | Economic | Scaler | G1-6 |
 | **Commission: The Land Register** | uncommon | implemented | Goal: have 30 citizens. Reward: every town gains +2 food and +2 production. | Wildcard | Commission | G1-8 |
 | **The Liturgies** | common | implemented | On draft: every town gains production equal to ten times its citizens. | Economic | Boon | G1-9 |
 | **The Builders' Lodge** | rare | implemented | Orders that add yields to buildings pay double. | Wildcard |  | G1-10 |

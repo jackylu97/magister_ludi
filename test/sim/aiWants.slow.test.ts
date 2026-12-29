@@ -235,11 +235,24 @@ describe('the draft plan, over a played duel', () => {
 });
 
 describe('the chain in the book, over a played duel', () => {
-  it('changes its mind about the plan far less often, now the margin defends it', () => {
-    // The shared stepper run already plans these same turns. Parity with the
-    // regular driver is checked independently in aiDecision.slow.test.ts.
-    const aims = playedDuel().filter(step => step.sitting < 40 && step.decision.command.type === 'chooseResearch').length;
-    expect(aims).toBeLessThanOrEqual(19);
+  it('limits research plan replacements and appends at most one further goal per seat per turn', () => {
+    // The bot can add its long-term goal without changing the current plan.
+    const appended = new Set<string>();
+    let replacements = 0;
+    for (const step of playedDuel()) {
+      const command = step.decision.command;
+      if (step.sitting >= 40 || command.type !== 'chooseResearch') continue;
+      expect(step.ok).toBe(true);
+      if (command.queue === 'append') {
+        const key = `${step.turn}/${command.playerId}`;
+        expect(appended.has(key), key).toBe(false);
+        appended.add(key);
+      } else {
+        replacements++;
+      }
+    }
+    expect(replacements).toBeGreaterThan(0);
+    expect(replacements).toBeLessThanOrEqual(19);
   });
 });
 

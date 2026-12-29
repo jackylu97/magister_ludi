@@ -556,7 +556,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The garrison eats first, and the town sleeps sound for it.",
       "text": "Each garrisoned unit grants its city +2 happiness and +4 food.",
       "effects": [
@@ -1843,7 +1843,7 @@
       "band": 2,
       "line": "none",
       "rarity": "rare",
-      "type": "economic",
+      "type": "military",
       "flavor": "The army eats what the enemy sowed.",
       "text": "At the end of your turn, each of your units in enemy territory yields you its hex's yields.",
       "effects": [

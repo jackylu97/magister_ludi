@@ -17,12 +17,12 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 21 Do
 | --- | --- | --- | --- | --- |
 | Tier 0 | 1 | 3 | 4 | 0 |
 | Tier I | 1 | 6 | 10 | 1 |
-| Tier II | 3 | 5 | 12 | 2 |
+| Tier II | 4 | 5 | 11 | 2 |
 | Tier III | 3 | 6 | 11 | 2 |
 | Tier IV | 1 | 2 | 3 | 1 |
 | Tier V | 0 | 0 | 0 | 1 |
-| All | 9 | 22 | 40 | 7 |
-| Shared | 5 | 3 | 20 | 1 |
+| All | 10 | 22 | 39 | 7 |
+| Shared | 6 | 3 | 19 | 1 |
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
@@ -87,7 +87,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 21 Do
 
 | Card | Rarity | Status | Ability | Type |
 | --- | --- | --- | --- | --- |
-| **Mission Houses** | common | implemented | Your missions open in five turns instead of ten, and press 50% harder in foreign towns. | Civic |
+| **Mission Houses** | common | implemented | Your missions open in five turns instead of ten, and press 50% harder in foreign towns. | Military |
 | **Temple Estates** | common | implemented | A holy site gains +2 food and +2 production for each improved hex beside it. | Economic |
 | **The Anchorites** | common | implemented | Your prophets raise a further holy site for one charge instead of two. | Civic |
 | **The Deaconries** | common | implemented | Devout towns gain +1 happiness for every three citizens. | Civic |
@@ -184,7 +184,7 @@ The deck has 78 Orders of its own, 29 Orders shared with another deck, and 21 Do
 
 | Card | Rarity | Also in | Tier | Status | Ability | Type |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Rites of Passage** | common | Dominion | 0 | implemented | Gaining a military unit grants 12 faith. | Civic |
+| **Rites of Passage** | common | Dominion | 0 | implemented | Gaining a military unit grants 12 faith. | Military |
 | **Sacred Groves** | uncommon | Expansionist | 0 | implemented | Worked forests gain +1 food and +1 faith. | Civic |
 | **The Ambarvalia** | common | Expansionist | 0 | implemented | Each town gains +1 faith for every two improved tiles. | Civic |
 | **The Holy Spring** | common | Expansionist | 0 | implemented | Towns beside a mountain or a lake gain +2 faith and +1 culture. | Civic |

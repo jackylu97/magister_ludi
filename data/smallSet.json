@@ -35,7 +35,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The furnace burned day and night, and the bellows ran on water.",
       "text": "Strategic resources gain +1 science for each military building in their town.",
       "effects": [
@@ -92,7 +92,7 @@
       "band": 3,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "Paper went west with the caravans, one town at a time.",
       "text": "Your trade routes to your allies pay +6 science and +4 gold.",
       "effects": [
@@ -201,7 +201,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "economic",
+      "type": "military",
       "flavor": "A day apart along the road, each with a well and a gate.",
       "text": "Your trade routes pay their origin +2 gold for each public work there.",
       "effects": [
@@ -430,7 +430,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The escort was paid before the caravan left.",
       "text": "Your trade routes pay +3 gold for each garrisoned town of yours they pass. The two ends count.",
       "effects": [
@@ -479,7 +479,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "Every road was measured from one gilded stone.",
       "text": "Your capital gains +2 production and +2 culture for each connected town.",
       "effects": [
@@ -517,7 +517,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The legion that built the road also guarded it.",
       "text": "Garrisoned connected towns gain +3 food and +3 production.",
       "effects": [
@@ -1465,7 +1465,7 @@
       "flavor": "The villagers planted their fields beside the dye garden.",
       "band": 1,
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "effects": [
         {
           "kind": "windfallRider",
@@ -1628,7 +1628,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "The pilgrims wore the path before anyone paved it.",
       "text": "Your towns that follow your religion count as connected for your cards.",
       "effects": [
@@ -2090,7 +2090,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The masons set boundary stones around the new monument, and the town grew out to meet them.",
       "text": "Laying a great-person work claims every unowned hex beside it.",
       "effects": [
@@ -2497,7 +2497,7 @@
       ],
       "band": 3,
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "line": "none",
       "flavor": "Put two masters on one street and watch.",
       "text": "A great-person work beside another great-person work gives +4 culture and +4 production.",
@@ -2620,7 +2620,7 @@
       "band": 1,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "Nothing was decided until the old men had spoken.",
       "text": "Your capital gains +1 science and +1 production for each Order you hold.",
       "effects": [
@@ -3226,7 +3226,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The spade was blessed on a Tuesday and has not stopped since.",
       "text": "Towns with a Shrine may buy settlers and workers with faith.",
       "effects": [
@@ -3382,7 +3382,7 @@
       "band": 0,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "Travellers left a coin at each one.",
       "text": "Claiming a discovery grants 15 faith and 15 gold.",
       "effects": [
@@ -3823,7 +3823,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The pilots knew the month the wind would turn.",
       "text": "Your sea trade routes pay +3 gold and +3 science.",
       "effects": [
@@ -4777,7 +4777,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "Each company kept its own hall, its own plate and its own feast days.",
       "text": "Gold buildings provide +2 culture and +2 production.",
       "effects": [
@@ -5468,7 +5468,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "Fresh horses every twenty miles, and the king's letter never sleeps.",
       "text": "+1 authority for each connected town.",
       "effects": [
@@ -5781,7 +5781,7 @@
       "band": 3,
       "line": "none",
       "rarity": "rare",
-      "type": "economic",
+      "type": "military",
       "flavor": "The charter came with plans for the granary and the baths.",
       "text": "Towns you found start with each public work your capital holds.",
       "effects": [
@@ -5874,7 +5874,7 @@
       "band": 3,
       "line": "none",
       "rarity": "rare",
-      "type": "civic",
+      "type": "military",
       "flavor": "One road, one gauge, and the carts ran from town to town without stopping.",
       "text": "Each public work also pays its yields to every other connected town within six hexes.",
       "effects": [
@@ -5998,7 +5998,7 @@
       "band": 0,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "News travels with the cargo, and is worth more.",
       "text": "Your capital gains +2 science for each empire you have met.",
       "effects": [
@@ -6057,7 +6057,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The pack train stopped where the tea was weighed.",
       "text": "Your trade routes give +2 gold and +1 culture for every six hexes they travel.",
       "effects": [
@@ -6082,7 +6082,7 @@
       "band": 0,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "Each worker drew a measure of barley, and the clerk pressed the count into clay.",
       "text": "Every town gains +2 food.",
       "effects": [
@@ -6156,7 +6156,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "economic",
+      "type": "military",
       "flavor": "The crowded town sends its younger sons to found a new one.",
       "text": "Towns of at least eight citizens may spend a citizen to raise a settler.",
       "effects": [
@@ -7076,7 +7076,7 @@
       "band": 0,
       "line": "none",
       "rarity": "rare",
-      "type": "civic",
+      "type": "economic",
       "flavor": "A baker dusted the flour from her hands before tracing a line on the bronze.",
       "text": "Your capital gains +1 production and +1 gold for each card you have seated.",
       "effects": [
@@ -7141,7 +7141,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "The tombs are in the capital because the capital insisted.",
       "text": "Starts at +6 science and +6 production in your capital. Gains +6 of each every time you gain a great person.",
       "effects": [
@@ -7188,7 +7188,7 @@
       "band": 1,
       "line": "none",
       "rarity": "uncommon",
-      "type": "economic",
+      "type": "military",
       "flavor": "High inside the stonework, a crew left its name in red paint.",
       "text": "A town building a wonder may spend a citizen for production equal to 25% of the wonder's cost. Once every five turns.",
       "effects": [
@@ -7259,7 +7259,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "The goldsmiths paid the rent on the workshop.",
       "text": "Great-person works gain +2 gold and +1 culture for each gold building in their town.",
       "effects": [
@@ -7289,7 +7289,7 @@
       "band": 1,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "Every campaign is a lecture somebody survived.",
       "text": "Gaining a military unit grants science equal to half its strength.",
       "effects": [
@@ -7344,7 +7344,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "Weigh it, burn it, then believe it.",
       "text": "Hexes with a strategic resource gain +2 production and +1 science.",
       "effects": [
@@ -7454,7 +7454,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "Every ship brought back a letter on prices, roads and who was at war.",
       "text": "Each town holding your trading post gives you +3 science.",
       "effects": [
@@ -7787,7 +7787,7 @@
       "band": 0,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "Nine parts copper, one part tin, and a good fire.",
       "text": "Hexes with a strategic resource gain +1 production and +1 science.",
       "effects": [
@@ -7812,7 +7812,7 @@
       "band": 0,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "Pebbles in columns, and the sum at the bottom.",
       "text": "Completing a technology grants 15 production in your capital.",
       "effects": [
@@ -8028,7 +8028,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "A plan on paper costs less than a mistake in stone.",
       "text": "Towns with an empire building build buildings and wonders 50% faster.",
       "effects": [
@@ -8201,7 +8201,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "Ten men to a gang, and the foreman carries the water.",
       "text": "Workers you gain have two more charges.",
       "effects": [
@@ -8280,7 +8280,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "He settles the quarrel, and he knows whose cow it was.",
       "text": "Towns of 9 or fewer citizens gain +2 science and +3 production.",
       "effects": [
@@ -8596,7 +8596,7 @@
       "band": 0,
       "line": "none",
       "rarity": "rare",
-      "type": "civic",
+      "type": "military",
       "flavor": "Nobody sailed to found a town before the oracle had named the shore.",
       "text": "Your capital may buy settlers and workers with faith.",
       "effects": [
@@ -8766,7 +8766,7 @@
       "band": 0,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "A cut branch, carried in the open hand.",
       "text": "While you are at war with nobody, your capital gains +2 culture and +2 gold.",
       "effects": [
@@ -8905,7 +8905,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "economic",
+      "type": "military",
       "flavor": "They had a charter, two ships and a great many samples.",
       "text": "Your trade routes to an independent town you are the patron of pay their origin +3 food and +3 production.",
       "effects": [
@@ -9035,7 +9035,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "They taught in the shade, beside the painting of the battle.",
       "text": "Celebrating towns gain +4 production and +2 culture.",
       "effects": [
@@ -9223,7 +9223,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "A friend in the city who knows which door to knock on.",
       "text": "Your first envoy in each independent town counts as two.",
       "effects": [
@@ -9271,7 +9271,7 @@
       "band": 0,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "A chest of cups, each wrapped by a different hand.",
       "text": "Completing an independent town's quest grants 30 culture and 30 gold.",
       "effects": [
@@ -9323,7 +9323,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "Half a clay token each, so that the grandchildren will know.",
       "text": "Your capital gains +3 culture and +3 gold for each empire you are friends with.",
       "effects": [
@@ -9360,7 +9360,7 @@
       "band": 2,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The queue begins at dawn and ends at the throne.",
       "text": "Completing an independent town's quest grants 60 renown.",
       "effects": [
@@ -9406,7 +9406,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "A house by the harbour, a flag, and a letter home each week.",
       "text": "Your capital gains +2 culture and +2 science for each envoy you have.",
       "effects": [
@@ -9540,7 +9540,7 @@
       "band": 2,
       "line": "none",
       "rarity": "uncommon",
-      "type": "economic",
+      "type": "military",
       "flavor": "The smiths took part of the price in iron.",
       "text": "Your gold buys 100% more melee units. While this card is seated, units you have bought have +1 movement.",
       "effects": [
@@ -10064,7 +10064,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The quartermaster sent the bill to the other side.",
       "text": "Your units outside your borders cost no upkeep.",
       "effects": [
@@ -10178,7 +10178,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The type was cut for a language that its printer was still learning.",
       "text": "Your empire gains +5 science and +4 gold for each town abroad that holds your mission.",
       "effects": [
@@ -10209,7 +10209,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "They mended the roof, counted the candles and kept the peace in the back pews.",
       "text": "Devout towns gain +6 production and +2 happiness.",
       "effects": [
@@ -10263,7 +10263,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "Nine flags on one street, and nine good cooks.",
       "text": "Your capital gains +6 culture and +6 gold for each empire you are friends with.",
       "effects": [
@@ -10324,7 +10324,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "The order of the seats took longer to settle than the treaty.",
       "text": "Your capital gains +3 production and +3 faith for each card you have seated.",
       "effects": [
@@ -10579,7 +10579,7 @@
       "band": 3,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "Translate everything, and argue afterwards.",
       "text": "Towns working an Academy build wonders 30% faster.",
       "effects": [
@@ -10646,7 +10646,7 @@
       "band": 3,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "Every empire building adds its name to the crown's.",
       "text": "+4% production and culture for each empire building you hold.",
       "effects": [
@@ -10787,7 +10787,7 @@
       "band": 3,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "The soldiers have been here so long they are townsfolk.",
       "text": "Towns with a garrison gain +10% production and +10% science.",
       "effects": [
@@ -11209,7 +11209,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "Show the tablet at any post station and they bring you a fresh horse.",
       "text": "Your trade routes of 12 or more hexes pay +6 gold and +4 science.",
       "effects": [
@@ -11327,7 +11327,7 @@
       "band": 3,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "They came each spring with horses, and went home with silk.",
       "text": "Your capital gains +8 science and +8 culture for each independent town you are the patron of.",
       "effects": [
@@ -11396,7 +11396,7 @@
       "band": 3,
       "line": "none",
       "rarity": "rare",
-      "type": "economic",
+      "type": "military",
       "flavor": "The students drew the bridge first, and then they were sent to build it.",
       "text": "Completing a technology grants 40 production to every connected town.",
       "effects": [
@@ -11471,7 +11471,7 @@
       "band": 3,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "Two emperors and four kings came, and each one brought a gift.",
       "text": "Your capital gains science and culture equal to 4% of what each of your allies makes.",
       "effects": [
@@ -11533,7 +11533,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The price of pepper came first, and the news of the war came under it.",
       "text": "You always see the land within two hexes of every town that holds your trading post.",
       "effects": [
@@ -11553,7 +11553,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "He was sent for a month and stayed for twenty years, and he wrote home every week.",
       "text": "You see everything that the units and towns of your friends and allies see.",
       "effects": [
@@ -11573,7 +11573,7 @@
       "band": 3,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "From Wednesday night to Monday morning, no man may draw a sword.",
       "text": "Towns that keep a rite take half damage.",
       "effects": [
@@ -11758,7 +11758,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The company painted its own flag on every stern.",
       "text": "Your trade routes pay +4 gold and +3 culture.",
       "effects": [
@@ -12133,7 +12133,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The coach changed horses every ten miles and never waited for a passenger.",
       "text": "Connected towns gain +7 gold and +5 culture.",
       "effects": [
@@ -12157,7 +12157,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The fort came down, and its timber became a school.",
       "text": "Towns of 9 or fewer citizens gain +7 science and +7 production.",
       "effects": [
@@ -12341,7 +12341,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The army burned the mill and kept the miller's books.",
       "text": "Pillaging a hex grants 100 science and 100 culture.",
       "effects": [
@@ -12462,7 +12462,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The fathers taught grammar in the morning and learned the local grammar at night.",
       "text": "Your empire gains +12 science for each town abroad that holds your mission.",
       "effects": [
@@ -12485,7 +12485,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "When one choir stopped to sleep, the next one was already singing.",
       "text": "Towns keeping a rite gain +7 production and +4 food.",
       "effects": [
@@ -12548,7 +12548,7 @@
       "band": 4,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "The mission had a square, a workshop and an orchestra.",
       "text": "You gain +3 happiness and +1 authority for each foreign town that follows your religion.",
       "effects": [
@@ -12627,7 +12627,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "economic",
       "flavor": "The clerk wrote down what was said, and sometimes what was meant.",
       "text": "Your capital gains +6 science and +6 production for each card you have seated.",
       "effects": [
@@ -12664,7 +12664,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The ambassadors waited in a long room built to make them feel small.",
       "text": "Your capital gains +20 culture and +20 science for each of your allies.",
       "effects": [
@@ -12701,7 +12701,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "Each town sent one envoy, and each envoy sent for his family.",
       "text": "Your capital gains +15 gold and +10 production for each independent town you are the patron of.",
       "effects": [
@@ -12738,7 +12738,7 @@
       "band": 4,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "Visitors counted the towers from the road and lost count before the gate.",
       "text": "Your capital gains +4% culture and +4% production for each culture building and wonder it holds.",
       "effects": [
@@ -12978,7 +12978,7 @@
       "band": 4,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "All roads lead home.",
       "text": "Your capital gains +1 production and +1 culture for every three citizens in your connected towns.",
       "effects": [
@@ -13058,7 +13058,7 @@
       "band": 4,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "Every regiment sends its reports to the capital.",
       "text": "Your capital gains +9 science and +9 culture for each town with a garrison.",
       "effects": [
@@ -13538,7 +13538,7 @@
       "band": 4,
       "line": "none",
       "rarity": "uncommon",
-      "type": "economic",
+      "type": "military",
       "flavor": "Their contract had forty clauses, and the last one was about the loot.",
       "text": "When a unit you have bought kills a unit, gain gold equal to ten times the strength of the dead unit.",
       "effects": [
@@ -13565,7 +13565,7 @@
       "band": 4,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "He wrote to forty scholars, and thirty of them wrote back.",
       "text": "+30% science toward a technology that an empire you trade with already knows.",
       "effects": [
@@ -13759,7 +13759,7 @@
       "band": 4,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "The bells stopped in every town of the king's, and nobody would light a forge.",
       "text": "While an empire is at war with you, its towns that follow your religion make half as much production.",
       "effects": [

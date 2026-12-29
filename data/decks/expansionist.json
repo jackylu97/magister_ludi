@@ -210,7 +210,7 @@
       "band": 2,
       "text": "Connected towns gain +2 culture for each public work.",
       "rarity": "common",
-      "type": "civic"
+      "type": "military"
     },
     "commissionBreadAndWater": {
       "name": "Commission: Bread and Water",
@@ -629,7 +629,7 @@
       "band": 0,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "Every new town is one road away from the old ones.",
       "text": "Each town you found is joined to your nearest town by road and gains a trading post.",
       "effects": [
@@ -727,7 +727,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The field gives up a son and calls it a harvest.",
       "text": "A town may spend a citizen for production equal to the food it took to grow. Once every five turns.",
       "effects": [
@@ -905,7 +905,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "The road brings the trade, and the trade brings the town.",
       "text": "Connected towns gain +4 production and +1 happiness.",
       "effects": [
@@ -1021,7 +1021,7 @@
       "band": 1,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "Their towns fill the valley. Ours will fill the next one.",
       "text": "Towns build settlers 50% faster. Your gold buys 50% more settlers.",
       "effects": [
@@ -1864,7 +1864,7 @@
       "lastBand": 3,
       "line": "none",
       "rarity": "rare",
-      "type": "economic",
+      "type": "military",
       "flavor": "A stake at every corner, and a name on every stake.",
       "text": "Each town you found claims every unowned hex within two hexes of it.",
       "effects": [
@@ -2130,7 +2130,7 @@
       "band": 4,
       "line": "none",
       "rarity": "common",
-      "type": "economic",
+      "type": "military",
       "flavor": "Every road in the empire leads to the great work.",
       "text": "+3% to Great Work points sent by your towns per connected town (at most +45%).",
       "effects": [

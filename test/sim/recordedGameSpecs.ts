@@ -53,8 +53,11 @@ export interface RecordedGameSpec { config: GameConfig; turns: number[]; rules?:
  * With the rest of the Tier III cards (the same day), seat 2 wins on turn 128, so
  * its Projection begins on turn 121, the turn moved from 125 to 119 and the
  * window is turns 119 to 123.
+ * With the revised Order types, the first Projections start on turn 116
+ * and seat 0 wins on turn 123. Turns 114 to 118 cover the start of Projection
+ * and keep all four turns playable.
  */
-export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 119 } as const;
+export const LATE_BOT_TURN = { 'six-duel': 97, 'six-standard': 114 } as const;
 
 function sixSeats(size: string): GameConfig {
   const spec = sixSeatSpec(size);

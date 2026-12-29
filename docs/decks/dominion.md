@@ -29,12 +29,12 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | Tier | Military | Economic | Civic | Wildcard |
 |---|---|---|---|---|
 | Tier 0 | 4 | 4 | 2 | 0 |
-| Tier I | 5 | 5 | 8 | 2 |
-| Tier II | 11 | 7 | 5 | 3 |
+| Tier I | 6 | 5 | 7 | 2 |
+| Tier II | 12 | 6 | 5 | 3 |
 | Tier III | 4 | 5 | 8 | 2 |
 | Tier IV | 5 | 1 | 3 | 4 |
-| **All** | **29** | **22** | **26** | **11** |
-| Shared | 15 | 5 | 6 | 1 |
+| **All** | **31** | **21** | **25** | **11** |
+| Shared | 18 | 5 | 3 | 1 |
 
 ## Tier 0
 
@@ -70,7 +70,7 @@ The deck's cards, by tier: name, rarity, status and ability. This sheet is the s
 | **The Quartermasters** | common | implemented | Worked strategic resources gain +3 food and +3 production. | Economic |
 | **War Foundries** | rare | implemented | Towns with a Barracks gain gold equal to 30% of their production. | Economic |
 | **Horse Lords** | rare | implemented | Mounted units gain +3 strength and +1 movement. | Military |
-| **Martial Law** | common | implemented | Each garrisoned unit grants its city +2 happiness and +4 food. | Civic |
+| **Martial Law** | common | implemented | Each garrisoned unit grants its city +2 happiness and +4 food. | Military |
 | **The General Staff** | common | implemented | Each Barracks gives +5 production and +2 general renown. | Economic |
 | **Honours of the Legion** | uncommon | implemented | Each time one of your units earns a rank, gain science and culture equal to its strength. | Civic |
 | **The Pacified Marches** | uncommon | implemented | +1 authority and +5 culture for each barbarian camp you have cleared, at most +8 and +40. | Civic |
@@ -115,7 +115,7 @@ The Muster Charter is uncommon in Tier I so a Dominion player can recruit cheape
 | **The Serried Ranks** | rare | implemented | Melee units beside another melee unit gain +10 strength when defending. | Military |
 | **The Veterans' Roll** | uncommon | implemented | +1% science and culture for every rank your units have earned this game, at most +30%. | Civic |
 | **The Tactica** | uncommon | implemented | Great generals give 1 experience each turn to units beside them. | Military |
-| **War Feeds Itself** | rare | implemented | At the end of your turn, each of your units in enemy territory yields you its hex's yields. | Economic |
+| **War Feeds Itself** | rare | implemented | At the end of your turn, each of your units in enemy territory yields you its hex's yields. | Military |
 | **The Taker of Cities** | uncommon | implemented | Your units beside one of your great generals gain +5 strength against towns. | Military |
 | **Siege Works** | common | implemented | Siege units gain +1 movement and +4 strength against towns. | Military |
 | **Conquered Archives** | common | implemented | Captured cities gain +5 science and +5 culture, and +5 more of each for each science building they hold. | Civic |
@@ -221,7 +221,7 @@ These rows live in `data/decks/common.json`. A seat holding Dominion or the deck
 
 | Card | Rarity | Also in | Tier | Status | Ability | Type |
 |---|---|---|---|---|---|---|
-| **Rites of Passage** | common | Devotion | 0 | implemented | Gaining a military unit grants 12 faith. | Civic |
+| **Rites of Passage** | common | Devotion | 0 | implemented | Gaining a military unit grants 12 faith. | Military |
 | **The Shrine Guards** | common | Devotion | I | implemented | Towns with a Shrine may buy melee units with faith. | Military |
 | **The Standing Army** | uncommon | Commerce | I | implemented | Garrisoned units cost no upkeep. | Military |
 | **The Barbarian Frontier** | uncommon | Expansionist | I | implemented | Clearing a barbarian camp claims its hex and the unowned hexes around it. | Economic |
@@ -233,7 +233,7 @@ These rows live in `data/decks/common.json`. A seat holding Dominion or the deck
 | **The Missi Dominici** | uncommon | Expansionist | II | implemented | Each of your towns gains +1 science and +1 culture for each point of spare authority. | Civic |
 | **The Hillforts** | uncommon | Expansionist | II | implemented | Workers may build one hillfort in each town, on a hill: +2 production, and +1 production more for each farm, pasture or camp beside it. A unit on it gains +5 strength when it defends. | Military |
 | **The Farming Garrisons** | common | Expansionist | I | implemented | Hexes with a fortified unit gain +1 food and +1 production. | Economic |
-| **Examinations of State** | rare | Magisterial | II | implemented | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Civic |
+| **Examinations of State** | rare | Magisterial | II | implemented | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Military |
 | **The Crusader Orders** | uncommon | Devotion | II | implemented | Military units gain +3 strength in land that does not follow your religion. | Military |
 | **Looted Art** | uncommon | Magisterial | II | implemented | Capturing a city grants 50 culture for each wonder and great-person work you hold. | Civic |
 | **Professional Soldiers** | uncommon | Commerce | III | implemented | Units you purchase gain +3 combat strength. | Military |
@@ -245,7 +245,7 @@ These rows live in `data/decks/common.json`. A seat holding Dominion or the deck
 | **The Army Contractors** | uncommon | Commerce | II | implemented | Buying a military unit grants its town production equal to a quarter of the gold paid. | Economic |
 | **Field Academies** | uncommon | Scientific | I | implemented | Your first kill each turn grants 25 science for each age you have reached. | Civic |
 | **The Soldier-Scholars** | uncommon | Scientific | II | implemented | Each military unit in your towns gives +2 science. | Military |
-| **Carried-Off Scholars** | uncommon | Scientific | III | implemented | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Civic |
+| **Carried-Off Scholars** | uncommon | Scientific | III | implemented | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Military |
 | **The Field Mass** | uncommon | Devotion | III | implemented | Capturing a town turns it to your religion. | Military |
 | **The Provincial Caravans** | uncommon | Commerce | III | implemented | Your trade routes to towns you captured pay twice as much. | Economic |
 

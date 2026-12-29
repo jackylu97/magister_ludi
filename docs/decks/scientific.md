@@ -24,7 +24,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | Tier IV | 1 | 3 | 2 | 0 |
 | Tier V | 0 | 0 | 0 | 1 |
 | All | 12 | 17 | 36 | 4 |
-| Shared | 1 | 1 | 21 | 1 |
+| Shared | 2 | 1 | 20 | 1 |
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
@@ -192,7 +192,7 @@ The deck connects research, charter works, scholars and army upgrades. The appro
 | **The Cloister** | rare | Devotion | II | implemented | Towns with an Altar gain science equal to 30% of their faith. | Civic |
 | **The Hanlin Academy** | uncommon | Magisterial | II | implemented | +20% renown toward scholars. Great-person works give +2 science. | Civic |
 | **The Lodge Books** | rare | Magisterial | II | implemented | Completing a wonder completes the technology you are researching. | Civic |
-| **Carried-Off Scholars** | uncommon | Dominion | III | implemented | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Civic |
+| **Carried-Off Scholars** | uncommon | Dominion | III | implemented | Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population. | Military |
 | **The House of Wisdom** | uncommon | Magisterial | III | implemented | Towns working an Academy build wonders 30% faster. | Civic |
 | **The Royal Patents** | uncommon | Commerce | III | implemented | Researching a technology grants 100 gold for each age you have reached. | Economic |
 | **The Monastic University** | rare | Devotion | III | implemented | Your Holy Sites count as Academies for your cards, and your Academies count as Holy Sites. | Civic |

@@ -20,10 +20,10 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | Tier 0 | 1 | 7 | 7 | 0 |
 | Tier I | 2 | 9 | 7 | 1 |
 | Tier II | 0 | 9 | 9 | 1 |
-| Tier III | 3 | 11 | 7 | 3 |
+| Tier III | 3 | 12 | 6 | 3 |
 | Tier IV | 0 | 4 | 2 | 2 |
 | Tier V | 0 | 0 | 0 | 1 |
-| All | 6 | 40 | 32 | 8 |
+| All | 6 | 41 | 31 | 8 |
 | Shared | 5 | 11 | 10 | 2 |
 ## Tier 0
 
@@ -151,7 +151,7 @@ The deck has 86 private Orders, 28 shared Orders and 19 Doctrines. Inland empire
 | **The Return Leg** | rare | implemented | Your trade routes between your own towns also pay their origin everything they pay their destination. | Economic |
 | **The Monopoly** | rare | implemented | For each luxury that only you hold, every town gains +5 gold and +3 culture. | Economic |
 | **A Court of Merchants** | rare | implemented | Gain +50% renown, but great-person offers contain only Great Merchants. | Civic |
-| **Merchant Princes** | rare | implemented | You may buy great-person drafts with gold. | Civic |
+| **Merchant Princes** | rare | implemented | You may buy great-person drafts with gold. | Economic |
 | **The Company of the Staple** | rare | implemented | Your great merchants may act twice. | Civic |
 | **The Grain Barges** | uncommon | implemented | Your domestic trade routes pay their destination +1 food and +1 production for every three citizens of their origin. | Economic |
 | **The Goldsmiths' Charter** | uncommon | implemented | Unlocks the Gilded Hall, a building you buy with gold. It gives +6 gold, +2 culture and +1 merchant renown a turn. | Economic |

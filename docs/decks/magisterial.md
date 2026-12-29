@@ -52,7 +52,7 @@ The deck's cards, by tier: name, rarity, status, ability and type. This sheet is
 | Tier IV | 0 | 3 | 5 | 4 |
 | Tier V | 0 | 0 | 0 | 1 |
 | All | 3 | 18 | 35 | 17 |
-| Shared | 1 | 2 | 15 | 5 |
+| Shared | 2 | 2 | 14 | 5 |
 
 The deck has 69 Orders. Boons pay on draft, and the Charter opens a building. Both take no chair.
 ## Tier 0
@@ -229,7 +229,7 @@ These rows live in `data/decks/common.json`. A seat holding Magisterial or the d
 | **The Painted Chapels** | uncommon | Devotion | I | implemented | Finishing or buying a faith building gives you one free reroll. | Civic |
 | **The Casting of Lots** | uncommon | Devotion | II | implemented | When you reroll a hand, gain 25 renown. | Civic |
 | **Commission: The Apocrypha** | uncommon | Devotion | II | implemented | Goal: reroll six times. Reward: a hand you reroll deals one extra card. | Wildcard |
-| **Examinations of State** | rare | Dominion | II | implemented | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Civic |
+| **Examinations of State** | rare | Dominion | II | implemented | Garrisoned towns gain +1 science and +1 culture for every three citizens. | Military |
 | **Garden Provinces** | common | Expansionist | II | implemented | Connected cities with a Monument gain +3 food and +3 culture. | Civic |
 | **Looted Art** | uncommon | Dominion | II | implemented | Capturing a city grants 50 culture for each wonder and great-person work you hold. | Civic |
 | **The Brokers' Redraw** | rare | Commerce | II | implemented | You may reroll any hand with gold. | Wildcard |

@@ -868,7 +868,10 @@ import {
 // `OrderOffer.picksLeft`. New command: `passOrderHand`. The commands `buyRoute`,
 // `buyResearch` and `purchaseGreatPersonOffer` may name a `currency`.
 // An earlier log replays differently. Start a new game. Nothing is migrated.
-export const SCHEMA_VERSION = 303;
+// Version 304. Ninety Orders change chair type. An older log can seat an Order
+// in a chair it no longer fits or apply a different government bonus.
+// Start a new game. Nothing is migrated.
+export const SCHEMA_VERSION = 304;
 
 /**
  * One effect that expires on a city or a unit

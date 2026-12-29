@@ -713,7 +713,8 @@ describe("the research queue field", () => {
     // 300: a Reform opens a tier at most one above the research age.
     // 301: Tiers III to V have a price in culture.
     // 302: Tiers I and II have a price too, and the Tier III cards.
-    expect(SCHEMA_VERSION).toBe(303);
+    // 304: revised Order types change legal chairs and government bonuses.
+    expect(SCHEMA_VERSION).toBe(304);
   });
 });
 

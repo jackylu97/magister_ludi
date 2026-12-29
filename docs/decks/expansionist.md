@@ -17,19 +17,19 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Tier | Military | Economic | Civic | Wildcard |
 |---|---|---|---|---|
-| Tier 0 | 1 | 7 | 3 | 0 |
-| Tier I | 1 | 12 | 3 | 1 |
-| Tier II | 1 | 12 | 9 | 2 |
+| Tier 0 | 2 | 6 | 3 | 0 |
+| Tier I | 4 | 9 | 3 | 1 |
+| Tier II | 3 | 11 | 8 | 2 |
 | Tier III | 1 | 12 | 9 | 0 |
-| Tier IV | 0 | 3 | 2 | 2 |
+| Tier IV | 1 | 2 | 2 | 2 |
 | Tier V | 0 | 0 | 0 | 1 |
-| All | 4 | 46 | 26 | 6 |
+| All | 11 | 40 | 25 | 6 |
 | Shared | 3 | 8 | 12 | 0 |
 ## Tier 0
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Road Home** | common | implemented | Each town you found is joined to your nearest town by road and gains a trading post. | Economic |
+| **The Road Home** | common | implemented | Each town you found is joined to your nearest town by road and gains a trading post. | Military |
 | **Smallholdings** | common | implemented | Worked farms and pastures gain +1 food and +1 gold. | Economic |
 | **Granary Levies** | common | implemented | When a city grows in population, gain 15 production | Economic |
 | **The Patient Harvest** | rare | implemented | Towns keep 30% of their food when they grow. | Economic |
@@ -56,7 +56,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **Levy of the Land** | common | implemented | A town may spend a citizen for production equal to the food it took to grow. Once every five turns. | Economic |
+| **Levy of the Land** | common | implemented | A town may spend a citizen for production equal to the food it took to grow. Once every five turns. | Military |
 | **The Local Census** | common | implemented | A town working four improved tiles costs 1 less authority. | Civic |
 | **Dark Earth** | uncommon | implemented | Farms that have stood 20 turns gain +2 food. | Economic |
 | **The Three Sisters** | common | implemented | Farms beside a plantation or pasture gain +2 food and +2 production. | Economic |
@@ -64,9 +64,9 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **Outposts** | uncommon | implemented | Workers may plant one outpost for each town, on an unowned hex within three hexes of its border. It claims its hex and the ring around it. | Economic |
 | **Commission: Break the Sod** | common | implemented | Goal: work 12 improved tiles. Reward: farms gain +1 food. | Wildcard |
 | **The Grain Census** | uncommon | implemented | Gains +1 production and +1 gold each time a town grows past its largest size. | Economic |
-| **The Road Towns** | common | implemented | Connected towns gain +4 production and +1 happiness. | Economic |
+| **The Road Towns** | common | implemented | Connected towns gain +4 production and +1 happiness. | Military |
 | **The Aediles** | uncommon | implemented | Gains +1 production and +1 culture each time you finish a public work. | Civic |
-| **The Land Hunger** | common | implemented | Towns build settlers 50% faster. Your gold buys 50% more settlers. | Economic |
+| **The Land Hunger** | common | implemented | Towns build settlers 50% faster. Your gold buys 50% more settlers. | Military |
 | **The Desert and the Snow** | uncommon | implemented | Workers may draw Nazca lines on flat desert (+2 faith, +2 culture, and +2 faith more for each Nazca line beside it) and raise inuksuit on tundra and snow (+1 food, +2 culture, and +1 culture more for each inuksuk beside it). | Economic |
 | **The Makers of Land** | uncommon | implemented | Gains +1 science and +1 culture for every 3 improvements you build. | Civic |
 | **The Totem Poles** | uncommon | implemented | Workers may raise one totem pole in each town, in a forest or jungle: +3 culture, and each forest or jungle hex beside it gains +1 culture and +1 production. | Economic |
@@ -90,7 +90,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 
 | Card | Rarity | Status | Ability | Type |
 |---|---|---|---|---|
-| **The Staked Claims** | rare | implemented | Each town you found claims every unowned hex within two hexes of it. | Economic |
+| **The Staked Claims** | rare | implemented | Each town you found claims every unowned hex within two hexes of it. | Military |
 | **The Watercourses** | uncommon | implemented | Irrigated farms gain +2 production. | Economic |
 | **The Highlands** | common | implemented | Mines and quarries on hills gain +2 science and +1 production. | Civic |
 | **The Coast** | common | implemented | Worked fishing boats gain +3 food and +3 culture. | Civic |
@@ -110,7 +110,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Seven Fat Years** | uncommon | implemented | On draft: each of your towns gains a citizen. | Economic |
 | **Commission: The Reclaimed Lands** | uncommon | implemented | Goal: build 8 unique improvements. Reward: unique improvements gain +1 food and +1 production. | Wildcard |
 | **Commission: Bread and Water** | uncommon | implemented | Goal: hold 12 public works. Reward: each public work gives its town +1 food and +1 production. | Wildcard |
-| **The Mansiones** | common | implemented | Connected towns gain +2 culture for each public work. | Civic |
+| **The Mansiones** | common | implemented | Connected towns gain +2 culture for each public work. | Military |
 | **The Stepwells** | uncommon | implemented | Workers may dig one stepwell in each town, on flat land with no fresh water: +2 food and +1 renown toward great engineers, and the hexes beside it have fresh water. | Economic |
 | **The Fyrd** | common | implemented | Military units gain +1 combat strength in your territory for every 2 yields on the tile they occupy, up to +6 strength. | Military |
 | **The Kermis** | common | implemented | Each town gains +1 food and +1 production for every three points of spare happiness. | Economic |
@@ -174,7 +174,7 @@ The Gathering Grounds and The Road Home appear in Tiers 0 and I. Levy of the Lan
 | **The Keeps** | uncommon | implemented | Workers may build one Keep in each town. A Keep gains the yields of every tile around it. | Economic |
 | **Commission: The Measure of the Land** | uncommon | implemented | Goal: own 120 hexes. Reward: every town gains +1 science for every 30 hexes your empire owns. | Civic |
 | **The Domesday Survey** | uncommon | implemented | Goal: own 120 hexes and work 40 improved tiles. Reward: each town gains +1 science for each improved tile it works. | Wildcard |
-| **The Imperial Highways** | common | implemented | +3% to Great Work points sent by your towns per connected town (at most +45%). | Economic |
+| **The Imperial Highways** | common | implemented | +3% to Great Work points sent by your towns per connected town (at most +45%). | Military |
 | **The Age of Improvement** | rare | implemented | The bonuses your cards give to improved tiles are doubled. This includes Doctrines, wonders and great people. | Wildcard |
 
 ## Tier V

@@ -8,31 +8,46 @@ import { botSitting, researchCommand, techGoalTable, valueContext } from '../../
 import { techChain } from '../../src/ai/chain';
 import { armyAfter, touchesArmy, upgradeTerm } from '../../src/ai/upgradePlan';
 import type { BotCandidate } from '../../src/ai/decision';
+import { foundCityAt } from '../../src/sim/cities';
 import { applyCommand } from '../../src/sim/commands';
-import { bumpRevision, type GameState } from '../../src/sim/state';
-import { completeCurrentResearch, grantCapturedTechnology, previewUpgrades, researchPlan } from '../../src/sim/tech';
+import { bumpRevision, createUnit, type GameState } from '../../src/sim/state';
+import {
+  chooseResearchFor, completeCurrentResearch, explainTechCost, foldTechCost, grantCapturedTechnology,
+  previewUpgrades, researchExpansion, researchPlan,
+} from '../../src/sim/tech';
 import type { TechId } from '../../src/sim/techData';
+import { at, bareState } from './improvementHelpers';
 import { recordedGame } from './recordedGameHelpers';
 
 const PANOPLY = 'bronzePanoply' as TechId;
-const SEAT = 4;
+const SEAT = 0;
 
-/** The audit's board: twelve Warriors, and obsidian for nine of them. */
-function board(): GameState {
-  return recordedGame('driver-standard', 51).state;
+/** Fix the army and supply so later changes to the recorded trades cannot change either. */
+function board(copies = 9): GameState {
+  const state = bareState(18, 10);
+  const player = state.players[SEAT]!;
+  player.techsResearched = ['agriculture'];
+  player.techsResearched.push(...researchExpansion(state, SEAT, PANOPLY).slice(0, -1));
+  const tile = at(state, 7, 5);
+  if (copies > 0) {
+    tile.resource = 'obsidian';
+    tile.resourceCopies = copies;
+  }
+  foundCityAt(state, SEAT, tile);
+  for (let col = 1; col <= 12; col++) createUnit(state, SEAT, 'warrior', col, 4);
+  player.sciencePool = foldTechCost(explainTechCost(state, player, PANOPLY)) - 1;
+  bumpRevision(state);
+  return state;
 }
 
-/** Gives every obsidian and copper hex this many copies, or takes them away at nought. A Swordsman needs one. */
-function ore(state: GameState, copies: number): void {
-  for (const tile of state.map.tiles) {
-    if (tile.resource !== 'obsidian' && tile.resource !== 'copper') continue;
-    if (copies > 0) tile.resourceCopies = copies;
-    else {
-      delete tile.resource;
-      delete tile.resourceCopies;
-    }
-  }
+/** Keep the developed empire and put Philosophy one science point from completion. */
+function researchBoard() {
+  const { state } = recordedGame('driver-standard', 61);
+  const player = state.players[4]!;
+  chooseResearchFor(state, player.id, 'philosophy', 'replace');
+  player.sciencePool = foldTechCost(explainTechCost(state, player, 'philosophy')) - 1;
   bumpRevision(state);
+  return { state, player };
 }
 
 function armyOf(state: GameState): Map<number, string> {
@@ -74,11 +89,9 @@ describe('the preview of an army’s upgrades', () => {
 
   it('stops where the obsidian stops', () => {
     for (const [copies, wanted] of [[50, 12], [1, 1], [0, 0]] as const) {
-      const state = board();
-      ore(state, copies);
+      const state = board(copies);
       const preview = listed(state);
-      if (copies === 1) expect(preview.length).toBeLessThan(9);
-      else expect(preview).toHaveLength(wanted);
+      expect(preview).toHaveLength(wanted);
       const before = armyOf(state);
       grantCapturedTechnology(state, state.players[SEAT]!, PANOPLY);
       expect(changed(before, armyOf(state))).toEqual(preview);
@@ -125,8 +138,7 @@ describe('the order of technologies', () => {
   const placed = (row: BotCandidate): boolean => row.terms.some((term) => term.label.startsWith('(before '));
 
   it('finishes a technology that is nearly done before it starts a long road', () => {
-    const { state } = recordedGame('driver-standard', 61);
-    const player = state.players[SEAT]!;
+    const { state, player } = researchBoard();
     expect(player.researching).toBe('philosophy');
     const table = techGoalTable(state, player);
     expect(table.goal).toBe('philosophy');
@@ -136,10 +148,8 @@ describe('the order of technologies', () => {
   });
 
   it('leaves a technology under way when a better one is as near', () => {
-    const { state } = recordedGame('driver-standard', 61);
-    const player = state.players[SEAT]!;
-    // The science spent on Rhetoric stays there, but Rhetoric now gives nothing sooner:
-    // the seat aims at it with nothing banked.
+    const { state, player } = researchBoard();
+    // Without the banked science, Philosophy loses its timing advantage.
     player.sciencePool = 0;
     bumpRevision(state);
     const table = techGoalTable(state, player);
@@ -150,14 +160,13 @@ describe('the order of technologies', () => {
 
 describe('the plan holds the short road and the goal behind it', () => {
   it('sends the short road, then queues the goal, then sends nothing', () => {
-    const { state } = recordedGame('driver-standard', 61);
-    const player = state.players[SEAT]!;
-    const sitting = botSitting(SEAT);
+    const { state, player } = researchBoard();
+    const sitting = botSitting(player.id);
     const table = techGoalTable(state, player, sitting);
     expect(table.aim).not.toBe(table.goal);
     const sent: string[] = [];
     for (;;) {
-      const decision = researchCommand(state, SEAT, sitting);
+      const decision = researchCommand(state, player.id, sitting);
       if (decision === null) break;
       expect(applyCommand(state, decision.command).ok).toBe(true);
       sent.push((decision.command as { techId: string }).techId);

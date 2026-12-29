@@ -7,10 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { type Game } from '../../src/sim/game';
 import { type GameConfig, normalizeConfig } from '../../src/sim/state';
 import { eligibleFor } from '../../src/sim/statecraft/draft';
-import { type DeckId, ORDER_IDS, SMALL_SET_ORDER_IDS, orderDef } from '../../src/sim/statecraftData';
+import { neverSeatedError } from '../../src/sim/statecraft/council';
+import { type DeckId, DECK_IDS, ORDER_IDS, SMALL_SET_ORDER_IDS, orderDef, orderFitsSlot, orderType } from '../../src/sim/statecraftData';
 import { createGame } from './newGameHelpers';
-
-const DECKS: DeckId[] = ['commerce', 'magisterial', 'expansionist', 'dominion', 'devotion', 'scientific'];
 
 function duel(decks: DeckId[], smallDecks: boolean): Game {
   const config: GameConfig = {
@@ -47,7 +46,7 @@ describe('the small decks option', () => {
   });
 
   it('gives every deck some small cards in every tier from 0 to 4', () => {
-    for (const deck of DECKS) {
+    for (const deck of DECK_IDS) {
       for (let band = 0; band <= 4; band++) {
         const rows = [...ORDER_IDS, ...SMALL_SET_ORDER_IDS].filter((id) => {
           const def = orderDef(id);
@@ -56,6 +55,39 @@ describe('the small decks option', () => {
         expect(rows.length, `${deck} tier ${band}`).toBeGreaterThanOrEqual(3);
       }
     }
+  });
+
+  it('offers a seatable Order of each type for every deck pair at each ordinary tier', () => {
+    // Devotion and Magisterial used to offer no Military Order at Tier IV.
+    // Reuse one opening position since only the decks and draft tier vary.
+    const { state } = duel(['devotion', 'magisterial'], true);
+    const player = state.players[0]!;
+    for (const [i, first] of DECK_IDS.entries()) {
+      for (const second of DECK_IDS.slice(i + 1)) {
+        player.decks = [first, second];
+        for (let tier = 0; tier <= 4; tier++) {
+          const pool = eligibleFor(state, player, tier)
+            .filter(id => neverSeatedError(player.statecraft, id) === null);
+          const types = new Set(pool.map(orderType));
+          for (const type of ['military', 'economic', 'civic'] as const) {
+            expect(types, `${first} + ${second} at tier ${tier}`).toContain(type);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps Dominion rewards for Civic and Economic chairs alongside Military Orders', () => {
+    for (const id of [
+      'smallTheCapturedArms', 'smallTheWarHallSchools', 'theCaptiveCraftsmen',
+      'smallThePacifiedMarches', 'smallTheRegimentalSchools', 'theFortressAcademies',
+    ] as const) {
+      expect(orderType(id), id).toBe('civic');
+    }
+    expect(orderType('smallDominionTheGeneralStaff')).toBe('economic');
+    expect(orderFitsSlot('martialLaw', 'military')).toBe(true);
+    expect(orderFitsSlot('martialLaw', 'civic')).toBe(false);
+    expect(orderFitsSlot('martialLaw', 'wildcard')).toBe(true);
   });
 
   it('marks no retired row', () => {

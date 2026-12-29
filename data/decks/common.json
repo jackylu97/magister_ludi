@@ -238,7 +238,7 @@
       "band": 0,
       "line": "none",
       "rarity": "common",
-      "type": "civic",
+      "type": "military",
       "flavor": "The boy kneels, the soldier stands.",
       "text": "Gaining a military unit grants 12 faith.",
       "effects": [
@@ -317,7 +317,7 @@
       "band": 2,
       "line": "none",
       "rarity": "rare",
-      "type": "civic",
+      "type": "military",
       "flavor": "The realm asks its questions in writing, and keeps the answers.",
       "text": "Garrisoned towns gain +1 science and +1 culture for every three citizens.",
       "effects": [
@@ -1147,7 +1147,7 @@
       "band": 1,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "economic",
       "flavor": "The last load dries while the next wall goes up.",
       "text": "Gains +1 science and +1 gold for your empire each time you finish a building, at most +20.",
       "effects": [
@@ -1745,7 +1745,7 @@
       "band": 3,
       "line": "none",
       "rarity": "uncommon",
-      "type": "civic",
+      "type": "military",
       "flavor": "The conqueror carried the scholars home with the treasure.",
       "text": "Capturing a city grants a technology that its owner knows and you do not. If there is none, it grants science equal to thirty times its population.",
       "effects": [

@@ -298,7 +298,12 @@ The user added a direction on 2026-12-24: *(ruled)*
 | **Levy** | A town spends a citizen for something. |
 | **Shared card** | Belongs to two decks. It must be useful to a seat that holds only one, because the game deals it to both. |
 
-Types (Military, Economic, Civic, Wildcard) follow what a card pays or does, not what it reads. The sorting rules are in the `card-design` skill.
+Start with what the Order pays or does. A Military Order can also reward a
+decision about recruitment, defence, scouting, logistics, territory or foreign
+policy. A garrison can earn science, for example. Keep some Civic and Economic
+rewards for these same strategies so that several governments can support them.
+Check the choices each pair of decks has at each tier. See the
+[approved Order review](plans/military-order-proposal.md) for the exceptions.
 
 ## 9. How to propose cards
 
@@ -311,7 +316,7 @@ Types (Military, Economic, Civic, Wildcard) follow what a card pays or does, not
 
 An example of one entry:
 
-> **The Paiza** (new, Commerce, Tier III, common, Civic or Economic by its larger half). "Your trade routes of 12 or more hexes pay +6 gold and +4 science." **Build:** trading posts, long routes. **What the player does:** sends a caravan to a far town. **Gives up:** a short, safe route. **Without the build:** any seat with one far neighbour gets something.
+> **The Paiza** (Commerce, Tier III, common, Military). "Your trade routes of 12 or more hexes pay +6 gold and +4 science." **Build:** trading posts, long routes. **What the player does:** sends a caravan to a far town. **Gives up:** a short, safe route. **Without the build:** any seat with one far neighbour gets something.
 
 ## 10. Checklist
 

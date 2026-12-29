@@ -142,6 +142,10 @@ offer of the same tier (see Doctrines below). Until 2026-12-23 a tier opened at 
 - **Which chair a card fits:** a Military, Economic or Civic chair takes a card of its own
   type or an unsorted card; a Wildcard chair takes any card; a Wildcard card fits only a
   Wildcard chair. A card from a deck not sorted yet is unsorted.
+- **Military Orders** include recruitment, defence, scouting, border claims,
+  logistics and foreign policy. The printed type decides which chair a card fits
+  even when it pays a different yield. The [Order review](plans/military-order-proposal.md)
+  lists the changes and the Dominion exceptions for save version 304.
 - **Every chair beyond a government's mix** (a leader's, a card's) is a Wildcard chair.
 - **Adopting a government re-seats the seated cards** and keeps as many as possible in the
   same chair: a card whose chair still exists and still fits it stays there. The rest move

@@ -125,9 +125,9 @@ describe('the governments offered', () => {
     expect(slotLayout('councilOfElders')).toEqual(['military', 'economic', 'economic', 'civic', 'wildcard']);
     expect(slotLayout('republic')).toEqual(['military', 'economic', 'economic', 'economic', 'civic', 'wildcard']);
     const soldier = BLOODED_SPEARS;
-    const priest = RITES_OF_PASSAGE;
+    const scholar = SCHOLARS_ROADS;
     const wild = 'theGrandVizier' as OrderId;
-    expect([orderDef(soldier).type, orderDef(priest).type, orderDef(wild).type]).toEqual([
+    expect([orderDef(soldier).type, orderDef(scholar).type, orderDef(wild).type]).toEqual([
       'military',
       'civic',
       'wildcard',
@@ -136,7 +136,7 @@ describe('the governments offered', () => {
       [soldier, 'military'],
       [GRAIN_TRIBUTE, 'economic'],
       [PRYTANEION, 'economic'],
-      [priest, 'civic'],
+      [scholar, 'civic'],
       [wild, 'wildcard'],
     ]);
     sc.pendingGovernment = { tier: 2, options: ['republic'] };
@@ -149,7 +149,7 @@ describe('the governments offered', () => {
       GRAIN_TRIBUTE,
       PRYTANEION,
       null,
-      priest,
+      scholar,
       wild,
     ]);
   });
@@ -199,7 +199,7 @@ describe('the card-type amplifier (the tier-26 governments)', () => {
       [PRYTANEION, 'economic'],
       [GRAIN_TRIBUTE, 'economic'],
       [BLOODED_SPEARS, 'military'],
-      [RITES_OF_PASSAGE, 'civic'],
+      [SCHOLARS_ROADS, 'civic'],
     ]);
     const own = explainCardCityYields(state, city).find((line) => line.card === PRYTANEION)!;
     expect(own.food).toBe(4);
@@ -319,26 +319,30 @@ describe('the card-type amplifier (the tier-26 governments)', () => {
     const { state } = board();
     // Common Rites of Passage: +12 faith each time a military unit is
     // completed. 30% of 12 is 3.6, which rounds to 4.
-    council(state, 'theCuria', [[RITES_OF_PASSAGE, 'civic']]);
+    council(state, 'theSultanate', [[RITES_OF_PASSAGE, 'military']]);
     const payout = windfallPayout(state, 0, 'unitCompletion', 0, 0, { actor: 'warrior' });
     expect(payout.grants.map((grant) => [grant.card, grant.yield, grant.amount])).toEqual([
       [RITES_OF_PASSAGE, 'faith', 12],
-      ['theCuria', 'faith', 4],
+      ['theSultanate', 'faith', 4],
+    ]);
+    council(state, 'theCuria', [[RITES_OF_PASSAGE, 'military']]);
+    const plain = windfallPayout(state, 0, 'unitCompletion', 0, 0, { actor: 'warrior' });
+    expect(plain.grants.map((grant) => [grant.card, grant.yield, grant.amount])).toEqual([
+      [RITES_OF_PASSAGE, 'faith', 12],
     ]);
   });
 });
 
 describe('the card-type amplifier on a periodic boon', () => {
   it('pays the rise of the boon’s own figure, as a grant of its own', () => {
-    // No live Civic card pays a flat boon, so one is lent to Common Rites of
-    // Passage for the length of this test and handed straight back.
-    const def = orderDef(RITES_OF_PASSAGE) as { effects: readonly CardEffect[] };
+    // Give a Civic Order a fixed payment to test the Curia's bonus.
+    const def = orderDef(SCHOLARS_ROADS) as { effects: readonly CardEffect[] };
     const held = def.effects;
     def.effects = [{ kind: 'periodic', everyTurns: 5, pays: 'gold', amount: 10 }];
     try {
       const { state } = board();
       const player = playerById(state, 0)!;
-      council(state, 'theCuria', [[RITES_OF_PASSAGE, 'civic']]);
+      council(state, 'theCuria', [[SCHOLARS_ROADS, 'civic']]);
       state.turn = 1;
       runPeriodicBoons(state);
       const gold = player.gold;
