@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../../src/ai/bot';
-import { explainYields } from '../../../src/ai/prices';
-import { boonTurns, onDraftWorth } from '../../../src/ai/value';
+import { explainLump } from '../../../src/ai/gifts';
+import { onDraftWorth } from '../../../src/ai/value';
 import { buildingProductionCost, foundCityAt, growthThreshold, refreshCityDerived } from '../../../src/sim/cities';
 import { applyCommand } from '../../../src/sim/commands';
 import { addBuilding, bumpRevision, type GameState } from '../../../src/sim/state';
@@ -113,7 +113,7 @@ describe('Generic Boons that pay a scaled grant on draft', () => {
     bumpRevision(state);
     const ctx = valueContext(state, state.players[0]!);
     const science = foldEmpireRates(state, 0).sciencePerTurn;
-    expect(onDraftWorth(LITURGIES, ctx)).toBe(explainYields({ production: 70 }, ctx).total / boonTurns(ctx));
-    expect(onDraftWorth(EMBASSY, ctx)).toBe(explainYields({ science: 8 * science }, ctx).total / boonTurns(ctx));
+    expect(onDraftWorth(LITURGIES, ctx)).toBe(explainLump({ production: 70 }, ctx).total);
+    expect(onDraftWorth(EMBASSY, ctx)).toBe(explainLump({ science: 8 * science }, ctx).total);
   });
 });

@@ -9062,6 +9062,58 @@ export function buildingProductionBonusMatches(
 }
 
 /**
+ * **Does this production bonus reach this row, raised in this town?** Every test a
+ * bonus can carry, asked once for the town's own production and once by the bot,
+ * which prices a bonus on the rows it plans to build (`buildPlan.ts`).
+ */
+export function productionBonusReaches(
+  state: GameState,
+  city: City,
+  effect: Extract<CardEffect, { kind: 'productionBonus' }>,
+  category: ProductionCategory | 'project',
+  unitType?: UnitTypeId,
+  building?: BuildingId,
+  project?: ProjectId,
+): boolean {
+  if (effect.category !== category) return false;
+  if (!buildingProductionBonusMatches(state, city, effect, building, project)) return false;
+  // The Academy of Gondishapur (batch DT3): not the rows that grant a bead.
+  // See `CardProductionBonusEffect.skipsBeadRows`.
+  if (effect.skipsBeadRows === true && building !== undefined && grantsABead(building)) return false;
+  // The Great Designs (Scientific batch S3): only while no empire this one
+  // has met knows the technology that names the row in its unlocks. A row no
+  // technology opens never matches (the triage's reading 46).
+  if (effect.aheadOfMet === true) {
+    const gate =
+      building !== undefined
+        ? BUILDING_UNLOCK_TECH.get(building)
+        : unitType !== undefined
+          ? UNIT_UNLOCK_TECH.get(unitType)
+          : undefined;
+    if (gate === undefined || !aheadOfMet(state, city.ownerId, gate)) return false;
+  }
+  // *Where* the hammers land, where `modelClass` is *what* they land on. The
+  // town is already in hand — a production modifier is asked of one city's
+  // queue — so the scope is the ordinary one and needs no second reading.
+  if (!cityScopeAdmits(state, city, effect.scope)) return false;
+  if (effect.modelClass !== undefined) {
+    if (unitType === undefined) return false;
+    if (unitDef(unitType).modelClass !== effect.modelClass) return false;
+  }
+  // The ordinary filter, beside the silhouette shorthand and never instead of
+  // it — a row carrying both must satisfy both. "Ships" is three model classes
+  // and one filter, which is the whole reason the field exists. The owner's
+  // age travels with it for The Armoury Patterns' "newest age you know"
+  // (Scientific batch S9).
+  if (effect.class !== undefined) {
+    if (unitType === undefined) return false;
+    const age = effect.class.newestAge === true ? ownerAgeOf(state, city.ownerId) : undefined;
+    if (!unitMatches(unitType, effect.class, age)) return false;
+  }
+  return true;
+}
+
+/**
  * The hammers this empire's cards put behind `category` — and behind *this
  * unit*, when the row narrows to one silhouette.
  *
@@ -9080,41 +9132,7 @@ export function cardProduction(
   const list: CardProductionLine[] = [];
   const targeted = targetedYieldRises<CardProductionLine>(state, city.ownerId, scaleYieldPercent);
   for (const { source, card, effect } of cityEffectsOfKind(state, city, 'productionBonus')) {
-    if (effect.category !== category) continue;
-    if (!buildingProductionBonusMatches(state, city, effect, building, project)) continue;
-    // The Academy of Gondishapur (batch DT3): not the rows that grant a bead.
-    // See `CardProductionBonusEffect.skipsBeadRows`.
-    if (effect.skipsBeadRows === true && building !== undefined && grantsABead(building)) continue;
-    // The Great Designs (Scientific batch S3): only while no empire this one
-    // has met knows the technology that names the row in its unlocks. A row no
-    // technology opens never matches (the triage's reading 46).
-    if (effect.aheadOfMet === true) {
-      const gate =
-        building !== undefined
-          ? BUILDING_UNLOCK_TECH.get(building)
-          : unitType !== undefined
-            ? UNIT_UNLOCK_TECH.get(unitType)
-            : undefined;
-      if (gate === undefined || !aheadOfMet(state, city.ownerId, gate)) continue;
-    }
-    // *Where* the hammers land, where `modelClass` is *what* they land on. The
-    // town is already in hand — a production modifier is asked of one city's
-    // queue — so the scope is the ordinary one and needs no second reading.
-    if (!cityScopeAdmits(state, city, effect.scope)) continue;
-    if (effect.modelClass !== undefined) {
-      if (unitType === undefined) continue;
-      if (unitDef(unitType).modelClass !== effect.modelClass) continue;
-    }
-    // The ordinary filter, beside the silhouette shorthand and never instead of
-    // it — a row carrying both must satisfy both. "Ships" is three model classes
-    // and one filter, which is the whole reason the field exists. The owner's
-    // age travels with it for The Armoury Patterns' "newest age you know"
-    // (Scientific batch S9).
-    if (effect.class !== undefined) {
-      if (unitType === undefined) continue;
-      const age = effect.class.newestAge === true ? ownerAgeOf(state, city.ownerId) : undefined;
-      if (!unitMatches(unitType, effect.class, age)) continue;
-    }
+    if (!productionBonusReaches(state, city, effect, category, unitType, building, project)) continue;
     const percent = effect.percent;
     if (percent === 0) continue;
     // **A share per helping**, where the row counts (The Great Consecration's

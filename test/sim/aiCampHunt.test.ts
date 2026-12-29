@@ -17,7 +17,7 @@ import { botSitting, nextBotDecision, valueContext } from '../../src/ai/bot';
 import { withAiTuning } from '../../src/ai/aiConfig';
 import { type BotDecision, foldTerms } from '../../src/ai/decision';
 import { buildImprovementPlan, explainWorkerCraving } from '../../src/ai/plan';
-import { explainLump } from '../../src/ai/prices';
+import { explainLump } from '../../src/ai/gifts';
 import { explainCamp } from '../../src/ai/value';
 import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
 import { applyCommand } from '../../src/sim/commands';

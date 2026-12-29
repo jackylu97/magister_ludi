@@ -13,7 +13,10 @@
     "routeGateProbes": 24
   },
   "priorities": {
-    "horizonTurns": 60,
+    "horizonFloor": 10,
+    "buildPlanTurns": 10,
+    "buildPlanUnitShare": 0.25,
+    "buildPlanProjectShare": 0.4,
     "switchMargin": 1.1,
     "priceBandLow": 0.5,
     "priceBandHigh": 3,
@@ -29,6 +32,7 @@
     ],
     "typicalGround": 140,
     "sitesPriced": 3,
+    "firstTownHaste": 3,
     "hexOffersPriced": 4,
     "escortWaitTurns": 2,
     "escortCallTurns": 6,
@@ -279,7 +283,8 @@
       "sharePerCard": 0,
       "shareCap": 0.5
     },
-    "gameTurns": 200,
+    "gameTurns": 120,
+    "forecastTurns": 60,
     "combatScale": 7.5,
     "patienceTurns": 10,
     "queueLookaheadTurns": 1,

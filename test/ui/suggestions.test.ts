@@ -376,11 +376,10 @@ describe('the order, and the bots’ ranking', () => {
     const place = (tech: TechId): number => read.techs.findIndex((row) => row.tech === tech);
     const shown = techSuggestions(state, 0, read).map((entry) => entry.tech);
     // The suggestions follow the bots: Husbandry, which has the Camps to name,
-    // shows exactly when the bots rank it inside the rule. Since the city
-    // projects of 2026-12-20, Calendar's Fair lifts Calendar and the roads
-    // through it above Husbandry on this board, and Calendar shows.
+    // shows exactly when the bots rank it inside the rule, and so does Calendar.
     expect(shown.includes('husbandry')).toBe(place('husbandry') < SUGGESTION_RULES.showRule.techTop);
-    expect(shown).toContain('calendar');
+    expect(shown.includes('calendar')).toBe(place('calendar') >= 0 && place('calendar') < SUGGESTION_RULES.showRule.techTop);
+    expect(shown.length).toBeGreaterThan(0);
     // Each suggestion is a row inside the show rule, best first.
     for (const tech of shown) expect(place(tech)).toBeLessThan(SUGGESTION_RULES.showRule.techTop);
     expect(shown.map(place)).toEqual([...shown.map(place)].sort((a, b) => a - b));

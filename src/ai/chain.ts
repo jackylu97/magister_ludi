@@ -226,6 +226,7 @@ import {
   explainMeterCall,
   explainYields,
   yieldDelta,
+  planTurns,
 } from './prices';
 // **The town folds** (batch X1d) — the standing and hypothetical folds of every
 // town, shared with the build arm and both banks. A leaf, so the chain may stand
@@ -944,7 +945,7 @@ export function researchRoad(
  * division; the *payoff* is a hypothetical `explainCity` over the town's worked
  * hexes, which is the dearest question this module asks. Most copies never need
  * it: a road of six nodes and eight towns is forty-eight copies, and the ones
- * whose landing is past `priorities.horizonTurns` fold to nought whatever they
+ * whose landing is past `planTurns` fold to nought whatever they
  * would have paid. So the fold is asked on first use and remembered on the record
  * (`priceCopy`), and a copy nobody reaches is never folded at all.
  */
@@ -2428,7 +2429,7 @@ export interface BeadChain {
 }
 
 export function beadChain(state: GameState, player: Player, ctx: ValueContext): BeadChain {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const progress = greatWorkProgress(state, player.id);
   // Projection needs no beads since 2026-12-15, so missing beads delay nothing.
   // The bot still wants `greatWork.beadsWanted` of them, since each bead adds

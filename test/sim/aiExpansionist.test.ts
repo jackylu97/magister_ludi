@@ -1,3 +1,4 @@
+import { SPAN, planAt } from './planTurnsHelpers';
 import { useFixtures } from './aiExpansionistFixtures';
 useFixtures();
 /**
@@ -41,10 +42,10 @@ import {
   explainCounted,
   scoreEffects,
 } from '../../src/ai/value';
+import { explainLump } from '../../src/ai/gifts';
 import {
   buildTurns,
   delayDiscount,
-  explainLump,
   meterWeight,
   valueOfYields,
 } from '../../src/ai/prices';
@@ -80,7 +81,6 @@ import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibilit
 import { foldCity } from '../../src/sim/yields/town';
 import { newGame } from './newGameHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const EXPANSIONIST = aiJson.score.expansionist;
 
 // --- the bench ---------------------------------------------------------------
@@ -306,7 +306,7 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     // reading at the lump exchange read the other way (bot batch BP4).
     const firing =
       valueOfYields({ food: 2 * (EXPANSIONIST.markBesideRing / owned) }, ctx) * aiJson.score.lumpTurns;
-    const rate = 1 / HORIZON;
+    const rate = 1 / planAt(state.turn);
     const pits = orderDef('theMineralTrade' as OrderId).effects;
     expect(scoreEffects([pits[0]!], ctx)).toBe(firing * rate);
     expect(scoreEffects(pits, ctx)).toBe(firing * rate + firing * rate);
@@ -357,7 +357,7 @@ describe('a price for each Expansionist shape of E9 to E12 (E13)', () => {
     // The Aediles' count of public works finished: the forecast table's figure.
     const aediles = effectOf('theAediles', 2) as CardPaysEffect;
     const tally = explainCounted(aediles, ctx, 'theAediles' as OrderId);
-    expect(tally.terms[1]!.value).toBe(aiJson.score.tallyForecast.publicWorkCompleted);
+    expect(tally.terms[1]!.value).toBeCloseTo((aiJson.score.tallyForecast.publicWorkCompleted / SPAN) * planAt(state.turn), 10);
     expect(tally.terms[1]!.value).toBeGreaterThan(0);
   });
 });
@@ -600,7 +600,7 @@ describe('town counts on a hex, and the census (batch DT13)', () => {
     // No census led, so nothing has been banked yet. The figure is the calendar's
     // censuses over the horizon, an even share of two seats, in two towns.
     const censuses =
-      (2 / (RULES.census.min + RULES.census.max)) * aiJson.priorities.horizonTurns;
+      (2 / (RULES.census.min + RULES.census.max)) * planAt(state.turn);
     const happiness = meterWeight(ctx, 'happiness');
     expect(scoreEffects([line], ctx)).toBeCloseTo(censuses * (1 / 2) * 2 * happiness, 8);
   });
@@ -618,7 +618,7 @@ describe('town counts on a hex, and the census (batch DT13)', () => {
     // One census counts, the one led on turn 32, and it pays in both towns. Two of
     // the three were led by this seat, so its share is three of five.
     const censuses =
-      (2 / (RULES.census.min + RULES.census.max)) * aiJson.priorities.horizonTurns;
+      (2 / (RULES.census.min + RULES.census.max)) * planAt(state.turn);
     const happiness = meterWeight(ctx, 'happiness');
     expect(scoreEffects([line], ctx)).toBeCloseTo((2 + censuses * (3 / 5) * 2) * happiness, 8);
   });

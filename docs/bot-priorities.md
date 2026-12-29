@@ -198,7 +198,8 @@ every arm in the old order (`theOldPass`).
 worth(chain) = payoff_rate × max(0, H − delay) + lump_payoffs − Σ_c invest_c × price_c
 ```
 
-- `H` = `priorities.horizonTurns` (40).
+- `H` = the turns the game has left (`planTurns`): `score.gameTurns` (120) less the
+  turn now, and never under `priorities.horizonFloor` (10).
 - `delay` = turns until the chain starts paying: beakers ÷ science rate + build
   turns + walk turns + wait-for-meter turns, per template.
 - `invest_c` = remaining spend in currency `c` (hammers, gold, faith, beakers)
@@ -276,7 +277,8 @@ price(c) = clamp( max over wants of marginal_worth_per_unit(c),
 ## Knobs
 
 `data/ai.json`'s `priorities` block, typed in `aiConfig.ts`:
-`horizonTurns 60 · switchMargin 1.1 · priceBandLow 0.5 · priceBandHigh 3.0`.
+`horizonFloor 10 · buildPlanTurns 10 · buildPlanUnitShare 0.25 ·
+buildPlanProjectShare 0.4 · switchMargin 1.1 · priceBandLow 0.5 · priceBandHigh 3.0`.
 The old threshold knobs the system replaced (gold/faith spend floors and
 reserves, the settler gates, the site-score minimum) are gone; the audit's
 inventory of them is `docs/history/bot-audit.md`.
@@ -650,10 +652,8 @@ calls P9):
   - a trader is the best route a new caravan could run today
     (`RouteOutlook.open`), as a rate, while a route slot is free; nought with no
     slot free;
-  - the lump is spread over the turns the game has left (`boonTurns`):
-    `score.gameTurns` (200, new) less the turn now, at least one and at most the
-    one horizon (`priorities.horizonTurns`). Before, every Boon was spread over
-    `score.lumpTurns` (20). The Cabinet of Curiosities' card is held, so it is a
+  - the lump was spread over the turns the game has left. Since 2026-12-28 it is
+    worth what it buys (see "Plan length, gifts and planned builds"). The Cabinet of Curiosities' card is held, so it is a
     rate and is not spread.
 - **The Grain Census** (B10): its tally (`sizeRecord`) is forecast at the seat's
   pace of growth over the horizon, never below `score.tallyForecast.sizeRecord`
@@ -1451,6 +1451,47 @@ The first part of step 5 of `docs/plans/bot-decision-forecasts.md`.
 - A town with no fresh water grows slower in the forecast, as in the game.
 - Still to do in step 5: a Worker's walk before an improvement stands, and the ground
   of a captured town.
+
+## Plan length, gifts and planned builds (2026-12-28)
+
+Step 4 of `docs/plans/bot-decision-forecasts.md`. The rulings are in `docs/flags.md`,
+"How bots price gifts, bonuses and cards".
+
+- **The plan counts down** (`planTurns`, `prices.ts`): 120 less the turn now, floor
+  10. It was 60 turns all game. Forecasts that the settings write as "this many in 60
+  turns" keep that span (`score.forecastTurns`).
+- **The first town is in a hurry.** A plan of 119 turns makes a turn of waiting cheap,
+  so the first Settlers walked a turn longer for better ground. A seat with no town
+  now counts each turn of the walk `expansion.firstTownHaste` (3) times.
+- **A gift is worth what it buys** (`explainLump`, `gifts.ts`). Gold, faith and
+  culture go down the seat's own shopping list twice, with the gift and without it.
+  The gift is worth the turns by which each purchase comes sooner. Science is worth
+  the turns it takes off the research plan. A price is a gift with the sign turned
+  round.
+- **Food and production gifts** still use the table price over `incomeTurns`:
+  `score.lumpTurns` (20), or half of what the plan has left if that is shorter.
+- **A "build X faster" bonus is worth the hammers it reaches** (`bonusHammers`,
+  `value.ts`; `buildPlan.ts`). The plan covers the next ten turns of each town: its
+  queue, then the soldiers and the settler the seat is short of, then buildings and
+  wonders in order of worth for a hammer, until a city project pays more. The towns
+  are planned with the bonus and without it. Hammers that only the bonus brings in
+  count for half, because the row they replace paid nearly as well. Before, every such
+  bonus acted on a flat 6 hammers in every town.
+- **One test decides what a bonus reaches**, for play and for the price
+  (`productionBonusReaches`, `statecraft/evaluator.ts`).
+- **Coins held back stop only a purchase that would use them** (`readBankSpend`,
+  `bot.ts`). Before, the best hold row stopped every purchase worth less for a coin.
+  A seat with 2,700 gold that held 6 for its wages bought nothing. The culture held
+  for the next draft still stops every other use of culture.
+- **Two purchases that no town makes are in the book** (`personWants` and
+  `researchWant`, `wants.ts`): a great person's offer, and the rest of the technology
+  under way. An offer is worth the best name it is expected to deal, less the renown
+  already banked, which the choice spends, and less what it adds to later calls. The
+  cards that open them (Merchant Princes, The Longitude Prize) are still priced at
+  their `score.ruleShare`, which a later step removes.
+- Not planned, and still forecast on their own: the Magnum Opus, a bonus toward one
+  project, and a wonder that no town has queued. A bonus on a building that the plan
+  is ranking takes the flat reading, because the plan is not finished at that moment.
 
 ## Personas and tuning
 

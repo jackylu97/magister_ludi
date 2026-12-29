@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { fillPurchaseRing } from '../purchaseHelpers';
 
 import { valueContext } from '../../../src/ai/bot';
-import { explainYields } from '../../../src/ai/prices';
-import { boonTurns, explainCardEffects, onDraftWorth } from '../../../src/ai/value';
+import { explainLump } from '../../../src/ai/gifts';
+import { explainCardEffects, onDraftWorth } from '../../../src/ai/value';
 import { buildingProductionCost, foundCityAt, planProduction, unitProductionCost } from '../../../src/sim/cities';
 import { applyCommand } from '../../../src/sim/commands';
 import { raiseImprovement } from '../../../src/sim/map';
@@ -43,6 +43,8 @@ function queue(state: GameState, town: City, ...items: QueueItem[]): void {
 describe('The Long Memory', () => {
   it('requires an owned Scaler and doubles only future gains from seated Scalers', () => {
     const state = bareState();
+    // Late enough that the forecast does not already fill the Scaler's count.
+    state.turn = 80;
     const home = foundCityAt(state, 0, at(state, 5, 5));
     const player = state.players[0]!;
     const sc = player.statecraft;
@@ -204,7 +206,7 @@ describe('The Great Raising', () => {
     expect(planProduction(state, blocked, Infinity)).toBeNull();
     const ctx = valueContext(state, player);
     expect(onDraftWorth(RAISING, ctx)).toBeCloseTo(
-      explainYields({ production: workerCost - 2 }, ctx).total / boonTurns(ctx),
+      explainLump({ production: workerCost - 2 }, ctx).total,
     );
 
     draft(state, RAISING);

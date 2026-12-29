@@ -58,6 +58,7 @@
  * it is counted by `countOf`, the simulation's own.
  */
 
+import { SPAN, planAt } from './planTurnsHelpers';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -99,11 +100,11 @@ import {
   siteRefusal,
 } from '../../src/ai/value';
 import { townsAdmitting, workedHexesAdmitting } from '../../src/ai/scopeReach';
+import { explainLump } from '../../src/ai/gifts';
 import {
   delayDiscount,
   delayTerm,
   explainYields,
-  explainLump,
   faithPrice,
   meterWeight,
   sciencePrice,
@@ -216,10 +217,9 @@ const SIM_LINES_SOURCE = Object.values(
  * here off `data/ai.json` rather than imported, so a change to the formula fails
  * these pins instead of moving with them.
  */
-const HORIZON = aiJson.priorities.horizonTurns;
 
-function discountFor(delay: number): number {
-  return Math.max(0, (HORIZON - delay) / HORIZON);
+function discountFor(delay: number, turn: number): number {
+  return Math.max(0, (planAt(turn) - delay) / planAt(turn));
 }
 
 
@@ -885,12 +885,14 @@ describe('the wanted army reads what the seat has sighted', () => {
     // hexes off, on ground no piece and no town of this empire has ever lit.
     const dark = levy([[18, 11]]);
     expect(isExploredBy(dark, 0, 18, 11)).toBe(false);
-    // The charge is the *unsighted* levy's — a full one, exactly as the quiet
-    // world's above, and strictly heavier than the charge the same camp in
-    // sight would earn (the next assertion is that comparison, made by hand).
+    // The army it wants is the quiet world's, and smaller than the army it wants
+    // with the same camp in sight. The army is compared and not the two rows: with
+    // the camp in sight the seat buys the soldier before it queues anything.
     const row = soldierRow(dark)!;
     expect(labelsOf(row.terms)).toMatch(/0 camps charted and 0 hostile pieces in sight/);
-    expect(row.score).toBeLessThan(soldierRow(levy([[5, 7]]))!.score);
+    const wanted = (state: GameState): number => levyReading(valueContext(state, seat(state, 0))).wanted;
+    expect(wanted(dark)).toBe(wanted(levy([])));
+    expect(wanted(dark)).toBeLessThan(wanted(levy([[5, 7]])));
     // And the omniscient reading would have counted it: the camp is on the
     // board, it is simply not on this seat's map.
     expect(dark.camps).toHaveLength(1);
@@ -993,7 +995,7 @@ describe('the levy craves the trade it lacks', () => {
 /**
  * **The delay discount** (`docs/bot-priorities.md`, batch 2, 2026-09-05):
  * `max(0, (H − delay) / H)` at every site that used to multiply a promise by the
- * flat potential weight, `H` being `priorities.horizonTurns`.
+ * flat potential weight, `H` being `planTurns`.
  *
  * The ruling's emphasis is unchanged and the arithmetic underneath it is not:
  * the seat is still allowed to want what it cannot yet collect, a reader of the
@@ -1066,10 +1068,10 @@ describe('the delay discount', () => {
     expect(discount).toBeDefined();
     expect(discount!.op).toBe('mul');
     expect(discount!.label).toMatch(/to raise it/);
-    const printed = Number(
-      /some ([\d.]+) turns against a (\d+)-turn horizon/.exec(discount!.label)![1],
-    );
-    expect(discount!.value).toBeCloseTo(discountFor(printed), 2);
+    const read = /some ([\d.]+) turns against a (\d+)-turn horizon/.exec(discount!.label)!;
+    const [printed, ahead] = [Number(read[1]), Number(read[2])];
+    expect(ahead).toBe(planAt(state.turn));
+    expect(discount!.value).toBeCloseTo(Math.max(0, (ahead - printed) / ahead), 2);
     // At least the row's own raising in *that* town: the chain charges that and
     // the research wait besides. The town is named in the copy's own label.
     const named = state.cities.find((town) => copy.label.endsWith(` at ${town.name}`))!;
@@ -1090,9 +1092,9 @@ describe('the delay discount', () => {
     // could finish, and the claim is about the formula rather than about a seat.
     const { state, player } = towns(1);
     const ctx = valueContext(state, player);
-    const far = delayTerm(HORIZON * 3, ctx, 'nobody alive will see it');
+    const far = delayTerm(planAt(state.turn) * 3, ctx, 'nobody alive will see it');
     expect(far.value).toBe(0);
-    expect(far.label).toMatch(/^× 0 — nobody alive will see it, some \d+ turns against a 60-turn horizon$/);
+    expect(far.label).toMatch(/^× 0 — nobody alive will see it, some \d+ turns against a \d+-turn horizon$/);
     // And a promise that lands this very turn is worth the whole of itself.
     expect(delayTerm(0, ctx, 'it is already here').value).toBe(1);
   });
@@ -1132,7 +1134,7 @@ describe('the delay discount', () => {
     expect(labelsOf([appraisal.terms[0]!])).toMatch(/2 buildingsOfKind today/);
     // The folded price (H10's age band), which is what the arm raises against.
     const turns = raisingTurns(buildingProductionCost('monument'), state, 0);
-    const discount = discountFor(turns);
+    const discount = discountFor(turns, ctx.state.turn);
     expect(discount).toBeGreaterThan(0);
     expect(appraisal.terms[1]!.value).toBeCloseTo(4 * discount, 10);
     expect(labelsOf([appraisal.terms[1]!])).toMatch(/4 more the towns could raise/);
@@ -1190,7 +1192,8 @@ describe('the delay discount', () => {
     // is a partial record; Dominion batch D1's `rankEarned` has no entry), so it
     // is read through that type.
     const forecasts: Partial<Record<TallyOccasion, number>> = aiJson.score.tallyForecast;
-    const forecast = forecasts[known] ?? 0;
+    // Written as a count over a fixed span, and read over the turns still planned.
+    const forecast = ((forecasts[known] ?? 0) / SPAN) * planAt(state.turn);
     expect(forecast).toBeGreaterThan(0);
     const appraisal = explainCounted(
       {
@@ -1207,8 +1210,8 @@ describe('the delay discount', () => {
     );
     expect(appraisal.terms[0]!.value).toBe(0);
     const promise = appraisal.terms[1]!;
-    expect(promise.value).toBe(forecast);
-    expect(labelsOf([promise])).toMatch(new RegExp(`${forecast} more ${known} to come, over the horizon`));
+    expect(promise.value).toBeCloseTo(forecast, 10);
+    expect(labelsOf([promise])).toMatch(new RegExp(`more ${known} to come, over the horizon`));
     // Nothing multiplies the promise but the payout itself.
     const pays = appraisal.terms[appraisal.terms.length - 1]!;
     expect(pays.op).toBe('mul');
@@ -1299,7 +1302,7 @@ describe('the delay discount', () => {
 
     // And the horizon is the whole of the bound: the same hex with the pool
     // emptied owes the node its whole cost, which a one-town bench banking a
-    // beaker a turn cannot reach inside `priorities.horizonTurns` — so the hex is
+    // beaker a turn cannot reach inside `planTurns` — so the hex is
     // worth what it pays today and no more.
     player.sciencePool = 0;
     const plain = entryFor();
@@ -1696,9 +1699,11 @@ describe('the tech chain', () => {
     expect(after.steps.find((step) => step.id === 'university')!.towns).toBe(2);
     expect(after.stepsRemaining).toBe(before.stepsRemaining - 1);
     expect(after.hammers).toBe(before.hammers - buildingProductionCost('university'));
-    // The whole of the difference is that one copy: the other two towns raise on
-    // their own cursors and neither was waiting on this one.
-    expect(before.worth - after.worth).toBeCloseTo(raised.value, 6);
+    // The other two towns raise on their own cursors and neither was waiting on
+    // this one. The rows this town still owes behind the university do move up.
+    const paid = (chain: typeof before): number =>
+      chain.steps.find((step) => step.id === 'university')!.copies.reduce((sum, copy) => sum + copy.value, 0);
+    expect(paid(before) - paid(after)).toBeCloseTo(raised.value, 6);
   });
 
   /**
@@ -2870,7 +2875,7 @@ describe('the whole deck, priced (batch H2)', () => {
     const prior = aiJson.score.commission.priorTurns;
     const fallback =
       (aiJson.score.tallyForecast.hexClaimed * aiJson.score.commission.priorShare) /
-      aiJson.priorities.horizonTurns;
+      SPAN;
     expect(
       scoreEffects(
         [{ kind: 'windfallRider', occasion: 'tilePurchase', grant: { yield: 'gold', amount: 5 } }],
@@ -4464,7 +4469,7 @@ describe('the ground nobody works (batch X1d-ground)', () => {
    *
    * The horizon is the lever rather than the tree, because the tree is a fixed
    * chart and Sailing is one technology from the root on it: the reading with
-   * `priorities.horizonTurns` cut short is the reading of a seat that cannot get
+   * `score.gameTurns` cut short is the reading of a seat that cannot get
    * there in time, which is the bound the batch is written around. (The ruling's
    * word is "equal"; two different terrains are never exactly equal, so the
    * claim is the ordering, which is what a settler acts on.)
@@ -4511,7 +4516,7 @@ describe('the ground nobody works (batch X1d-ground)', () => {
     expect(read(coast)).toBeGreaterThan(read(meadow));
     // A horizon too short to reach Sailing at all, and the same two sites read
     // as they lie: the fed meadow is the better ground.
-    withAiTuning({ priorities: { horizonTurns: 1 } }, () => {
+    withAiTuning({ priorities: { horizonFloor: 1 }, score: { gameTurns: 1 } }, () => {
       expect(read(coast)).toBeLessThan(read(meadow));
     });
   });

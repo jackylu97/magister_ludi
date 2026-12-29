@@ -69,13 +69,15 @@ import {
   claimedHexWorth,
   workPlacementTerms,
 } from './value';
+import { explainLump } from './gifts';
 import {
   type YieldBag,
   delayTerm,
-  explainLump,
   explainYields,
   hammerTerm,
   newResourceTerms,
+  planTurns,
+  incomeTurns,
 } from './prices';
 
 import {
@@ -647,7 +649,7 @@ function seamOpeningTerms(
  *     tree might one day grant would price every hex the same. The bound that
  *     actually says that is the *horizon* rather than the plan:
  *     `reachableTechs` walks the tree once per sitting and keeps only the nodes
- *     whose own road lands inside `priorities.horizonTurns`, so a node the seat
+ *     whose own road lands inside `planTurns`, so a node the seat
  *     has declared for is priced at when the plan will pay for it, a node one
  *     re-aim away is priced at what its own road costs, and a node six rungs out
  *     is not priced at all;
@@ -753,7 +755,7 @@ function techYieldDelta(
  *     `researchExpansion` less progress saved on those nodes, over the science rate.
  *     That is the earliest it could arrive, which is the honest reading of a
  *     suspicion — the seat would have to re-aim, and re-aiming is free;
- *   · a node landing past `priorities.horizonTurns` is **absent**, not zero. The
+ *   · a node landing past `planTurns` is **absent**, not zero. The
  *     horizon is the whole bound: `delayTerm` already prices a node at the edge
  *     of it at nothing, and dropping it here keeps the walks that read this map
  *     from asking about ground no arm will ever pay for.
@@ -769,7 +771,7 @@ export function reachableTechs(ctx: ValueContext): ReadonlyMap<TechId, number> {
   if (memo.reachable !== null) return memo.reachable;
   const player = playerById(ctx.state, ctx.playerId);
   if (player === undefined) return new Map<TechId, number>();
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const planned = researchPathForecast(ctx, researchPlan(player)).landings;
   const landings = new Map<TechId, number>();
   // A charter technology this seat has not drafted never lands: the reducer
@@ -1796,7 +1798,7 @@ export function rankChops(
       const paid = windfallPayout(state, player.id, 'chop', base, 0, {}, 'fixedGrantsOnly').amount;
       const terms: ValueTerm[] = [nest(`${paid} hammers for ${city.name}, once`, explainLump({ production: paid }, ctx))];
       // The same premium a mine's hammers carry: they shorten what the town is raising.
-      const premium = hammerTerm(paid / Math.max(1, ctx.ai.score.lumpTurns), ctx, city);
+      const premium = hammerTerm(paid / incomeTurns(ctx), ctx, city);
       if (premium !== null) terms.push(premium);
       const bare: Tile = { ...tile, feature: 'none' };
       const was = foldTile(tile, ground(tile));

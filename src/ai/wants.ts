@@ -127,20 +127,24 @@ import {
   ordinaryBuildingPullTerm,
   surplusPointWorth,
   holdsHexPurchaseRider,
+  expectedGreatPersonWorth,
+  personRate,
 } from './value';
+import { explainLump, lumpOfPoints } from './gifts';
 import {
   type PricedMeter,
   VOICES,
   deficitPointLoss,
   delayDiscount,
   delayTerm,
-  explainLump,
   explainUpkeepCost,
   explainYields,
   bagOfTileYield,
   newResourceTerms,
   yieldDelta,
   yieldWeight,
+  planTurns,
+  incomeTurns,
 } from './prices';
 
 import { BUILDING_IDS, type BuildingId, buildingDef, isWonder } from '../sim/buildingData';
@@ -189,6 +193,15 @@ import {
   purchaseHexBlocker,
 } from '../sim/purchase';
 import {
+  OFFER_PURCHASE_IDS,
+  type OfferPurchaseId,
+  greatPersonOfferPrice,
+  greatPersonPurchaseError,
+  greatPersonPurchaseOpen,
+} from '../sim/greatPeople';
+import { renownThreshold } from '../sim/renown';
+import { explainResearchPurchase, researchPurchaseError } from '../sim/tech';
+import {
   LIVE_RITE_IDS,
   RELIGION,
   type RiteId,
@@ -236,7 +249,7 @@ import { cardBuysProject, effectsOfKind, faithMayBuyHexes, faithPaysForGold } fr
 import { type OrderId } from '../sim/statecraftData';
 import { PROJECT_IDS, type ProjectId, projectDef } from '../sim/projectData';
 import { authorityOf } from '../sim/meters';
-import { techDef } from '../sim/techData';
+import { type TechId, techDef } from '../sim/techData';
 import {
   UNIT_TYPE_IDS,
   type UnitTypeId,
@@ -353,6 +366,17 @@ export interface Want {
    * now a thing the treasury buys instead of a thing a town's hammers make.
    */
   route?: { fromCityId: number; toCityId: number; mode: RouteMode };
+  /**
+   * **The great person's offer this empire could buy this turn** (Merchant Princes,
+   * Sacred Patronage and the scholar draft): `purchaseGreatPersonOffer`, held to
+   * `greatPersonPurchaseError`. The offer arm then chooses the name.
+   */
+  person?: OfferPurchaseId;
+  /**
+   * **The technology under way, finished for coins** (The Longitude Prize):
+   * `buyResearch`, held to `researchPurchaseError`.
+   */
+  research?: TechId;
   /** True when the bank cannot pay the price today. Saving rows come of these. */
   outOfReach: boolean;
   /**
@@ -604,6 +628,9 @@ function purchasingPlan(
   // exactly what the build arm used to say a caravan was worth.
   const route = routeWant(state, player, ctx);
   if (route !== null) wants.push(route);
+  wants.push(...personWants(state, player, ctx, 'gold'));
+  const research = researchWant(state, player, ctx, 'gold');
+  if (research !== null) wants.push(research);
 
   const reserve = wageReserveRow(ctx, inputs.wageReserve);
   if (reserve !== null) wants.push(reserve);
@@ -706,6 +733,79 @@ export function routeWant(
 }
 
 /**
+ * **A great person's offer, bought** (step 4 of `docs/plans/bot-decision-forecasts.md`):
+ * one want for each purchase the seat's cards open in this bank.
+ *
+ * It is worth the best name the offer is expected to deal, less two costs. The
+ * purchase fills the renown pool to the next call and the choice empties it, so the
+ * renown already banked is spent too. That is why it pays to buy soon after a call
+ * and to wait just before one. And every name taken makes the later calls dearer.
+ */
+export function personWants(state: GameState, player: Player, ctx: ValueContext, currency: 'gold' | 'faith'): Want[] {
+  const wants: Want[] = [];
+  for (const id of OFFER_PURCHASE_IDS) {
+    if (!greatPersonPurchaseOpen(state, player.id, id)) continue;
+    const refusal = greatPersonPurchaseError(state, player.id, id, currency);
+    const price = greatPersonOfferPrice(state, player.id, id, currency);
+    // Refused for a reason that is not the bank: no want at all. The gate names one
+    // reason, so it is asked again of the same board with a full bank.
+    if (refusal !== null) {
+      const rich = { ...player, gold: player.gold + price, faithPool: player.faithPool + price };
+      const board = { ...state, players: state.players.map((seat) => (seat.id === player.id ? rich : seat)) };
+      if (greatPersonPurchaseError(board, player.id, id, currency) !== null) continue;
+    }
+    const narrow = id === 'scholarDraft';
+    const terms: ValueTerm[] = [
+      nest('the great person it is expected to call', expectedGreatPersonWorth(ctx, narrow ? 'scholar' : undefined)),
+    ];
+    if (!narrow && player.renownPool > 0) {
+      terms.push(nest('the renown already banked, which the choice spends', lumpOfPoints(player.renownPool * ctx.ai.weights.renown, ctx), 'sub'));
+    }
+    const dearer = renownThreshold(state, { ...player, greatPeopleRecruited: player.greatPeopleRecruited + 1 }) -
+      renownThreshold(state, player);
+    const later = Math.max(0, dearer) * personRate(ctx) * ctx.ai.weights.renown;
+    if (later > 0) terms.push({ label: 'the later calls it makes dearer', value: -later });
+    const folded = appraise(terms);
+    wants.push({
+      label: narrow ? 'a draft of great scholars' : 'a great person’s offer',
+      currency,
+      price,
+      worth: folded.total,
+      delay: 0,
+      terms: folded.terms,
+      outOfReach: refusal !== null,
+      ...(refusal === null ? { person: id } : {}),
+    });
+  }
+  return wants;
+}
+
+/**
+ * **The technology under way, bought** (The Longitude Prize): the science it still
+ * needs, priced as a gift of science (`explainLump`), which is worth the turns it
+ * takes off every road the seat is on.
+ */
+export function researchWant(state: GameState, player: Player, ctx: ValueContext, currency: 'gold' | 'faith'): Want | null {
+  const quote = explainResearchPurchase(state, player);
+  if (quote === null || quote.science <= 0) return null;
+  if (currency === 'faith' && !faithPaysForGold(state, player.id, 'goldBuysResearch')) return null;
+  const folded = appraise([
+    nest(`the ${Math.round(quote.science)} science it still needs`, explainLump({ science: quote.science }, ctx)),
+  ]);
+  const outOfReach = researchPurchaseError(state, player.id, currency) !== null;
+  return {
+    label: `finish ${techDef(quote.techId).name}`,
+    currency,
+    price: quote.gold,
+    worth: folded.total,
+    delay: 0,
+    terms: folded.terms,
+    outOfReach,
+    ...(outOfReach ? {} : { research: quote.techId }),
+  };
+}
+
+/**
  * **The hexes a town could buy, as wants** — batch 8 of
  * `docs/bot-priorities.md`, and the game's first gold sink joins the book.
  *
@@ -795,7 +895,7 @@ function tileWants(
   // its own preference order, so a coin spent on the hex at the head of that
   // order is a coin spent on *sooner*, and a coin spent anywhere else is a coin
   // spent on *more*.
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const wait = borderGrowth(state, city, standing).turns;
   const next = bestExpansionTile(state, city);
   const soonShare = wait === null ? 1 : Math.min(1, wait / horizon);
@@ -1161,7 +1261,7 @@ function armyWageRow(ctx: ValueContext, inputs: WantInputs): Want | null {
       op: 'mul',
     },
   ];
-  const lump = Math.max(1, ctx.ai.score.lumpTurns);
+  const lump = incomeTurns(ctx);
   return {
     label: `the wage of a ${recruit.name} the levy wants and the gold cannot pay: ${recruit.wage} gold a turn`,
     currency: 'gold',
@@ -1336,6 +1436,11 @@ function faithPlan(
       wants.push(want(`${buildingDef(id).name} at ${city.name}`, 'faith', reach, city, item, terms));
     }
   }
+
+  // The great people and the technology faith may buy (Sacred Patronage, The Commendams).
+  wants.push(...personWants(state, player, ctx, 'faith'));
+  const research = researchWant(state, player, ctx, 'faith');
+  if (research !== null) wants.push(research);
 
   // **The hexes faith may buy** (The Temenos, The Commendams), as the gold book prices them.
   if (faithMayBuyHexes(state, player.id)) {
@@ -2295,8 +2400,8 @@ function turnsToFirstGod(
   rate: number,
   ctx: ValueContext,
 ): number {
-  if (!hasOpenBeliefSlot(state, player.id)) return ctx.ai.priorities.horizonTurns;
-  if (beliefPool(state, player).length === 0) return ctx.ai.priorities.horizonTurns;
+  if (!hasOpenBeliefSlot(state, player.id)) return planTurns(ctx);
+  if (beliefPool(state, player).length === 0) return planTurns(ctx);
   const cost = nextFaithRungCost(player);
   return Math.max(0, cost - bankOf(player, 'faith')) / Math.max(1, rate);
 }
@@ -2487,7 +2592,7 @@ function replacementCost(
  *     worth = want.worth × (H − turnsToAfford) ÷ H
  *     turnsToAfford = (price − held) ÷ max(1, rate)
  *
- * `H` is `priorities.horizonTurns`. A want a whole horizon out discounts to
+ * `H` is `planTurns`. A want a whole horizon out discounts to
  * nothing and drops out of the book rather than folding to a negative, which is
  * the spec's own `max(0, H − delay)` said as a filter. The `max(1, rate)` is
  * the brief's: an empire whose books are flat is treated as making a coin a
@@ -2502,7 +2607,7 @@ function replacementCost(
  * sixty-coin trinket now") is a claim about this function.
  */
 export function savingRows(wants: readonly Want[], ctx: ValueContext, held: number, rate: number): Want[] {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const rows: Want[] = [];
   for (const wanted of wants) {
     if (!wanted.outOfReach || wanted.holding !== undefined) continue;
@@ -2706,7 +2811,7 @@ function priceOf(
   currency: WantCurrency,
 ): { price: number; note: string } {
   const prior = priorPrice(ctx, currency);
-  const lump = Math.max(1, ctx.ai.score.lumpTurns);
+  const lump = incomeTurns(ctx);
   const low = prior * ctx.ai.priorities.priceBandLow;
   const high = prior * ctx.ai.priorities.priceBandHigh;
   let best = 0;

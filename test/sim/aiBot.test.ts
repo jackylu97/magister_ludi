@@ -199,7 +199,8 @@ describe('the bot', () => {
     const game = createGame(CONFIG);
     for (const player of realPlayers(game.state)) player.gold = 5000;
     bumpRevision(game.state);
-    for (let turn = 0; turn < 4; turn++) driveBots(game, { warn: () => {} });
+    // Long enough for both capitals to be founded, which takes up to six turns here.
+    for (let turn = 0; turn < 9; turn++) driveBots(game, { warn: () => {} });
     const bought = game.log.filter((command) => command.type === 'purchaseItem');
     expect(bought.length).toBeGreaterThan(0);
     // And the reserve is kept: the bot never empties a treasury it owes upkeep
@@ -657,11 +658,18 @@ describe('the beeline', () => {
     // The road to the wartime goal unlocks something that fights. That is the
     // claim — not that the goal *changed*, because a peacetime goal that already
     // unlocked a soldier would make this test lie about a bot that was right.
-    const road = researchExpansion(game.state, 0, wartime!);
+    // The technology under way may be finished first, so the plan is read twice.
+    const road = [...researchExpansion(game.state, 0, wartime!)];
+    for (const step of road) player.techsResearched.push(step);
+    player.researching = null;
+    player.researchQueue = [];
+    bumpRevision(game.state);
+    const next = bestTechGoal(game.state, player)!;
+    road.push(...researchExpansion(game.state, 0, next));
     const arms = road.some((step) =>
       (techDef(step).unlocks.units ?? []).some((unit) => isCombatant(unitDef(unit))),
     );
-    expect({ goal: wartime, arms }).toEqual({ goal: wartime, arms: true });
+    expect({ goal: wartime, next, arms }).toEqual({ goal: wartime, next, arms: true });
   });
 
   it('says nothing when the plan is already the goal it wants', () => {
@@ -1348,6 +1356,8 @@ describe('the bot module', () => {
       'pacts.ts',
       'armySupport.ts',
       'bot.ts',
+      // What the towns will build next, for the "build X faster" cards (2026-12-28).
+      'buildPlan.ts',
       'campaign.ts',
       'chain.ts',
       'citizen.ts',
@@ -1359,6 +1369,8 @@ describe('the bot module', () => {
       'driver.ts',
       'focusRoll.ts',
       'frozenBoard.ts',
+      // What a one-time gift buys (2026-12-28).
+      'gifts.ts',
       'greatWork.ts',
       'ground.ts',
       // The expected best card of a hand that is not dealt yet (2026-12-28).

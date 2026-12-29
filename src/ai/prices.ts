@@ -81,8 +81,51 @@ export function onContext<T>(
 // --- the prices --------------------------------------------------------------
 
 /**
- * **The delay discount** — `max(0, (H − delay) / H)`, `H` being
- * `priorities.horizonTurns` (batch 2 of `docs/bot-priorities.md`).
+ * **How many turns the seat plans for**: the turns the game has left, which is
+ * `score.gameTurns` less the turn now, and never fewer than
+ * `priorities.horizonFloor`. The user's ruling of 2026-12-28: *"the average game
+ * lasts 120, so this value should just be 120 - currentTurn, maybe with a floor
+ * of 10"*. It replaced a fixed plan of 60 turns, which was too short at the start
+ * and ran past the end of the game later on.
+ *
+ * `turnsLeft` is the same answer for a caller that holds no context.
+ */
+export function planTurns(ctx: ValueContext): number {
+  return turnsLeft(ctx.ai, ctx.state.turn);
+}
+
+export function turnsLeft(ai: AiConfig, turn: number): number {
+  return Math.max(1, ai.priorities.horizonFloor, Math.floor(ai.score.gameTurns) - turn);
+}
+
+/**
+ * **The turns an income is counted for against something paid once**:
+ * `score.lumpTurns`, and never more than half the turns that are left. Coins that
+ * arrive evenly over the plan buy things that have, on average, half of it left to
+ * pay in.
+ */
+export function incomeTurns(ctx: ValueContext): number {
+  return Math.max(1, Math.min(ctx.ai.score.lumpTurns, planTurns(ctx) / 2));
+}
+
+/**
+ * **A forecast from the settings, as a count a turn.** `score.tallyForecast` and
+ * the settings beside it say how often something happens in `score.forecastTurns`
+ * turns. That is a fixed span, so the pace they give does not change as the plan
+ * grows shorter.
+ */
+export function forecastRate(count: number | undefined, ctx: ValueContext): number {
+  return Math.max(0, count ?? 0) / Math.max(1, ctx.ai.score.forecastTurns);
+}
+
+/** The same forecast over the turns the seat still plans for. */
+export function forecastAhead(count: number | undefined, ctx: ValueContext): number {
+  return forecastRate(count, ctx) * planTurns(ctx);
+}
+
+/**
+ * **The delay discount** — `max(0, (H − delay) / H)`, `H` being `planTurns`
+ * (batch 2 of `docs/bot-priorities.md`).
  *
  * What the flat potential weight of 2026-09-04 was approximating, and the reason
  * that knob is gone: a promise is not worth four tenths of a fact, it is worth
@@ -96,7 +139,7 @@ export function onContext<T>(
  * floored at one so a sheet that sets it to nought cannot divide by it.
  */
 export function delayDiscount(delay: number, ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   return Math.max(0, (horizon - delay) / horizon);
 }
 
@@ -110,7 +153,7 @@ export function delayDiscount(delay: number, ctx: ValueContext): number {
  * towns, the node.
  */
 export function delayTerm(delay: number, ctx: ValueContext, why: string): ValueTerm {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const discount = delayDiscount(delay, ctx);
   return {
     label: `× ${round(discount)} — ${why}, some ${round(delay)} turns against a ${horizon}-turn horizon`,
@@ -432,7 +475,7 @@ export function hammerTerm(
  *
  * The second factor is what a turn of that wait is worth, taken through
  * `delayDiscount` itself rather than through its slope. The discount is linear,
- * so the two agree to `drop ÷ horizonTurns` in the middle of the range — but the
+ * so the two agree to `drop ÷ planTurns` in the middle of the range — but the
  * function knows two things a slope does not: a step already past the horizon is
  * worth nothing however much sooner it arrives, and one that *crosses* the
  * horizon gains only the part of the drop that lands inside it. Reading the
@@ -1037,46 +1080,6 @@ export function weightWords(ctx: ValueContext, voice: Voice): string {
   if (voice !== 'gold' && voice !== 'culture') return 'age weight';
   const note = ctx.priceNotes[voice];
   return `the ${voice} price` + (note === '' ? '' : ` (${note})`);
-}
-
-/**
- * What a **one-time gift** of a bag of yields is worth beside a per-turn one.
- *
- * A farm pays every turn until the world ends; a merchant's purse pays once.
- * Everything else in this file is a rate, so a lump has to be converted into one
- * before it can be compared — `score.lumpTurns` is that exchange rate, and it is
- * the only reason "act now" and "plant the work" can sit in one scored table
- * (see the great person's arm in `bot.ts`).
- */
-export function explainLump(bag: YieldBag, ctx: ValueContext): Appraisal {
-  const turns = Math.max(1, ctx.ai.score.lumpTurns);
-  const weighted = explainYields(bag, ctx);
-  if (weighted.terms.length === 0) return appraise([]);
-  return appraise([
-    nest('what it pays, weighted', weighted),
-    { label: `÷ ${round(turns)} — a gift paid once, not every turn`, value: turns, op: 'div' },
-  ]);
-}
-
-/**
- * **`explainLump` for a gift that is already points** — the same exchange for the
- * three one-time grants that are not a bag of voices (batch X12): a bead, a free
- * technology, the renown a capstone pays when its stones go up.
- *
- * Not folded into `explainLump` because that one's argument is a `YieldBag` and a
- * bead is not a voice — the weight table prices it directly. What the two share
- * is the only thing that matters here, `score.lumpTurns`: **one exchange rate
- * between a stock and a flow in the whole bot**, so a completion grant and a
- * merchant's purse are converted by the same twenty turns and a reader of the
- * feed sees the same division in both.
- */
-export function lumpOfPoints(points: number, ctx: ValueContext): Appraisal {
-  const turns = Math.max(1, ctx.ai.score.lumpTurns);
-  if (points === 0) return appraise([]);
-  return appraise([
-    { label: `${round(points)} points, once`, value: points },
-    { label: `÷ ${round(turns)} — a gift paid once, not every turn`, value: turns, op: 'div' },
-  ]);
 }
 
 /**

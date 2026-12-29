@@ -1,3 +1,4 @@
+import { planAt } from './planTurnsHelpers';
 import { useFixtures } from './aiMagisterialFixtures';
 useFixtures();
 /**
@@ -38,17 +39,15 @@ import {
   explainCommission,
   explainCounted,
   explainEffects,
-  boonTurns,
   onDraftWorth,
   scoreEffects,
 } from '../../src/ai/value';
+import { explainLump } from '../../src/ai/gifts';
 import {
   bagOfTileYield,
   delayDiscount,
-  explainLump,
-  explainYields,
   valueOfYields,
-  voiceWeight,
+  voiceWeight, incomeTurns
 } from '../../src/ai/prices';
 import { draftPlan, expectedBestOrder } from '../../src/ai/wants';
 import aiJson from '../../data/ai.json';
@@ -110,7 +109,6 @@ import { foldCity } from '../../src/sim/yields/town';
 import { grownGames } from './grownGameHelpers';
 import { newGame } from './newGameHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const MAGISTERIAL = aiJson.score.magisterial;
 const TALLY = aiJson.score.tallyForecast;
 
@@ -400,7 +398,7 @@ describe('the moments', () => {
     const { state, player } = board([6]);
     const ctx = valueContext(state, player);
     const worth = renownThreshold(state, player) * aiJson.weights.renown;
-    expect(onDraftWorth(SED_FESTIVAL, ctx)).toBeCloseTo(worth / boonTurns(ctx), 10);
+    expect(onDraftWorth(SED_FESTIVAL, ctx)).toBeCloseTo(worth / incomeTurns(ctx), 10);
   });
 
   describe('The Peregrini (batch DT16)', () => {
@@ -480,7 +478,7 @@ describe('the moments', () => {
     bumpRevision(state);
     const standing = valueContext(state, player);
     expect(scoreEffects(effectsOf(LAST_COMMISSION), standing)).toBeCloseTo(
-      (personRateOf(state, player) + 1 / HORIZON) * valueOfYields({ production: 600 }, standing),
+      (personRateOf(state, player) + 1 / planAt(state.turn)) * valueOfYields({ production: 600 }, standing),
       10,
     );
   });
@@ -514,7 +512,7 @@ describe('the moments', () => {
     const culture = Math.max(0, foldEmpireRates(state, 0).culturePerTurn ?? 0);
     const after = draftCostFor(state, player, player.statecraft.tier, player.statecraft.tierPicks + 1);
     // The hand's culture in full, times the pace of drafting (bot batch BP4).
-    const hand = valueOfYields({ culture: nextDraftCost(state, player) }, ctx);
+    const hand = explainLump({ culture: nextDraftCost(state, player) }, ctx).total * incomeTurns(ctx);
     expect(scoreEffects(effectsOf(SECOND_SITTING), ctx)).toBeCloseTo((culture / after) * hand, 10);
   });
 });
@@ -608,7 +606,7 @@ describe('the rules', () => {
       );
       roster += kept.length === 0 ? 0 : explainEffects(kept, ctx).total;
     }
-    const later = (personRateOf(state, player) * HORIZON * (roster / LIVE_GREAT_PERSON_IDS.length)) / 2;
+    const later = (personRateOf(state, player) * planAt(state.turn) * (roster / LIVE_GREAT_PERSON_IDS.length)) / 2;
     expect(again).toBeGreaterThan(0);
     expect(scoreEffects(effectsOf(IMMORTALS), ctx)).toBeCloseTo(again + later, 10);
     player.legacies = [{ id: named, age: 1, revoked: true } as never];
@@ -740,9 +738,9 @@ describe('the grants', () => {
   it('prices The Wandering Muse’s great person at the renown the next one costs', () => {
     const { state, player } = board([6]);
     const ctx = valueContext(state, player);
-    // Spread over the turns the game has left since bot batch BP7 (`boonTurns`).
+    // At the exchange every gift that is already points takes.
     expect(onDraftWorth(WANDERING_MUSE, ctx)).toBeCloseTo(
-      (renownThreshold(state, player) * aiJson.weights.renown) / boonTurns(ctx),
+      (renownThreshold(state, player) * aiJson.weights.renown) / incomeTurns(ctx),
       10,
     );
   });
@@ -757,15 +755,15 @@ describe('the grants', () => {
     refreshCityDerived(state, towns[0]!);
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const counts = [1, 1, player.statecraft.orders.length + 1];
+    // The work and the wonder are one count, and gifts do not simply add up.
+    const counts = [2, player.statecraft.orders.length + 1];
     let expected = 0;
     for (const found of counts) {
       for (const voice of ['culture', 'science', 'production'] as const) {
-        expected += explainYields({ [voice]: 40 * found }, ctx).total;
+        expected += explainLump({ [voice]: 40 * found }, ctx).total;
       }
     }
-    // The lump spread over the turns the game has left (bot batch BP7, `boonTurns`).
-    expect(onDraftWorth(RETROSPECTIVE, ctx)).toBeCloseTo(expected / boonTurns(ctx), 8);
+    expect(onDraftWorth(RETROSPECTIVE, ctx)).toBeCloseTo(expected, 8);
   });
 
   it('prices The Cabinet of Curiosities at the mean card of the bag it draws from', () => {
@@ -873,8 +871,8 @@ describe('the commissions', () => {
     const ctx = valueContext(state, player);
     const appraisal = explainCommission(ROLL_OF_THE_SENATE, ctx)!;
     const remaining = 8 - player.statecraft.orders.length;
-    const rate = paceAheadOf(state, player).drafts / HORIZON;
-    const turns = Math.min(HORIZON, Math.max(1, Math.ceil(remaining / rate)));
+    const rate = paceAheadOf(state, player).drafts / planAt(state.turn);
+    const turns = Math.min(planAt(state.turn), Math.max(1, Math.ceil(remaining / rate)));
     expect(appraisal.terms[1]!.value).toBeCloseTo(delayDiscount(turns, ctx), 10);
     expect(appraisal.terms[1]!.label).toContain('more Orders');
   });
@@ -889,7 +887,7 @@ describe('the commissions', () => {
     const appraisal = explainCommission(EIGHTH_WONDER, ctx)!;
     const made = Math.max(1, foldCity(state, towns[0]!, [], null, readCity(state, towns[0]!)).production);
     const turns = Math.min(
-      HORIZON,
+      planAt(state.turn),
       Math.max(1, Math.ceil((buildingProductionCost(WONDER, state, 0) - 30) / made)),
     );
     expect(appraisal.terms[1]!.value).toBeCloseTo(delayDiscount(turns, ctx), 10);
@@ -904,7 +902,7 @@ describe('the commissions', () => {
     const ctx = valueContext(state, player);
     const made = (city: City): number => Math.max(0, foldCity(state, city, [], null, readCity(state, city)).production);
     const rate = made(towns[0]!) + made(towns[1]!) * MAGISTERIAL.wonderFrontShare;
-    const turns = Math.min(HORIZON, Math.max(1, Math.ceil(1500 / rate)));
+    const turns = Math.min(planAt(state.turn), Math.max(1, Math.ceil(1500 / rate)));
     expect(explainCommission(WONDER_OF_THE_AGE, ctx)!.terms[1]!.value).toBeCloseTo(delayDiscount(turns, ctx), 10);
   });
 
@@ -914,8 +912,8 @@ describe('the commissions', () => {
     player.statecraft.orders.push(POLEMARCH);
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const rate = paceAheadOf(state, player).drafts / HORIZON;
-    const turns = Math.min(HORIZON, Math.max(1, Math.ceil((20 - player.statecraft.orders.length) / rate)));
+    const rate = paceAheadOf(state, player).drafts / planAt(state.turn);
+    const turns = Math.min(planAt(state.turn), Math.max(1, Math.ceil((20 - player.statecraft.orders.length) / rate)));
     const waiting = explainCommission(GOLDEN_BULL, ctx)!.terms[1]!;
     expect(waiting.label).toContain('more Orders');
     expect(waiting.value).toBeCloseTo(delayDiscount(turns, ctx), 10);
@@ -936,8 +934,8 @@ describe('the commissions', () => {
     const ctx = valueContext(state, player);
     // The Golden Bull is a Wildcard card, so it fills no typed chair, and the
     // Economic chair still waits for a new card at the drafting pace.
-    const rate = paceAheadOf(state, player).drafts / HORIZON;
-    const turns = Math.min(HORIZON, Math.max(1, Math.ceil((20 - player.statecraft.orders.length) / rate)));
+    const rate = paceAheadOf(state, player).drafts / planAt(state.turn);
+    const turns = Math.min(planAt(state.turn), Math.max(1, Math.ceil((20 - player.statecraft.orders.length) / rate)));
     const waiting = explainCommission(GOLDEN_BULL, ctx)!.terms[1]!;
     expect(waiting.label).toContain('more Orders');
     expect(waiting.value).toBeCloseTo(delayDiscount(turns, ctx), 10);
@@ -958,7 +956,7 @@ describe('the commissions', () => {
     // work with half its people.
     const rate = personRateOf(state, player) * (1 / 2);
     expect(rate).toBeGreaterThan(0);
-    const turns = Math.min(HORIZON, Math.max(1, Math.ceil(2 / rate)));
+    const turns = Math.min(planAt(state.turn), Math.max(1, Math.ceil(2 / rate)));
     expect(explainCommission(PATRONS_GALLERY, ctx)!.terms[1]!.value).toBeCloseTo(delayDiscount(turns, ctx), 10);
   });
 
@@ -977,7 +975,7 @@ describe('the commissions', () => {
       bumpRevision(state);
       const ctx = valueContext(state, player);
       const rate = personRateOf(state, player) * (1 / 2) * MAGISTERIAL.workBesideShare;
-      const turns = Math.min(HORIZON, Math.max(1, Math.ceil(3 / rate)));
+      const turns = Math.min(planAt(state.turn), Math.max(1, Math.ceil(3 / rate)));
       const forecast = explainCommission(PARADISE_GARDEN, ctx)!.terms[1]!;
       expect(forecast.label).toContain('more works beside a work');
       expect(forecast.value).toBeCloseTo(delayDiscount(turns, ctx), 10);

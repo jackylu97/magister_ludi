@@ -25,6 +25,7 @@
  * gold price is the rate itself.
  */
 
+import { SPAN } from './planTurnsHelpers';
 import { describe, expect, it } from 'vitest';
 
 import { valueContext } from '../../src/ai/bot';
@@ -47,7 +48,6 @@ import type { CardEffect } from '../../src/sim/statecraftData';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const PACE = aiJson.score.warPace;
 const RECENT = aiJson.score.recentTurns;
 
@@ -120,7 +120,7 @@ function rate(ctx: ValueContext, occasion: string, extra: Record<string, unknown
 
 /** The seat's own record over the turns played, never below the table's figure over the horizon. */
 function recordPace(record: number, forecast: number, turn: number): number {
-  return Math.max(record / turn, forecast / HORIZON);
+  return Math.max(record / turn, forecast / SPAN);
 }
 
 describe('a kill rider follows the seat’s war plans', () => {
@@ -211,7 +211,7 @@ describe('a death rider reads the seat’s losses', () => {
     player.unitsLost = 0;
     bumpRevision(state);
     expect(rate(valueContext(state, player), 'death')).toBeCloseTo(
-      aiJson.score.tallyForecast.unitLost / HORIZON,
+      aiJson.score.tallyForecast.unitLost / SPAN,
       10,
     );
     player.unitsLost = 4;

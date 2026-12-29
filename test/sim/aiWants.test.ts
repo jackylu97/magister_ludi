@@ -1,3 +1,4 @@
+import { planAt } from './planTurnsHelpers';
 import { useFixtures } from './aiWantsFixtures';
 useFixtures();
 /**
@@ -298,7 +299,7 @@ describe('the knobs the book replaced', () => {
       // chain whose realised steps drop out are what stop a ninth settler now;
       // a caravan's wage is what stops a fifth caravan), the last hard income
       // floor (every candidate and every want charges upkeep at gold's shadow
-      // price), and the two merges — one horizon (`priorities.horizonTurns`) and
+      // price), and the two merges — one plan length (`planTurns`) and
       // one nominal stand-in (`score.unknownEffect × nominalCount`).
       'settlerCap',
       'traderCap',
@@ -482,12 +483,13 @@ describe('saving is a row', () => {
   it('beats a trinket bought now when a big want is three turns out', () => {
     // **The spec's own case, with the arithmetic written out.** A four-hundred
     // coin want worth eight hundred, sixty coins short at twenty a turn, is
-    // three turns away; over the horizon (60 since the 2026-09-05 retune) that
-    // discounts it to 800 × 57/60 = 760, which is 1.9 a coin. A sixty-coin
+    // three turns away. With 60 turns of the game left, that discounts it to
+    // 800 × 57/60 = 760, which is 1.9 a coin. A sixty-coin
     // trinket worth sixty is 1.0 a coin. The bot holds.
     const game = grownGame(6);
+    game.state.turn = AI.score.gameTurns - 60;
     const ctx = valueContext(game.state, seat(game.state, 0));
-    expect(ctx.ai.priorities.horizonTurns).toBe(60); // retuned 2026-09-05, the OFAT pass
+    expect(planAt(ctx.state.turn)).toBe(60);
     const big: Want = {
       label: 'a big want',
       currency: 'gold',

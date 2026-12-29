@@ -288,13 +288,22 @@ export interface AiConfig {
      * paying today, so a want a whole horizon away is worth nothing and a want
      * in hand is worth all of itself.
      *
-     * It started beside `score.maxTurns`' forty and, since batch 7, **is** it:
-     * the two were the same number saying the same thing from two ends — how
-     * long a town will spend building, and how long an empire will plan — and
-     * an arena that swept them apart would be sweeping one horizon against
-     * itself. `push`' build-effort cap reads this now, so there is one H.
+     * H is not a setting any more. It is the turns the game has left
+     * (`score.gameTurns` less the turn now; `planTurns`, `prices.ts`), and this
+     * setting is the least it can be, so a game that runs past the expected end
+     * still plans a little way ahead.
      */
-    horizonTurns: number;
+    horizonFloor: number;
+    /** How many turns of each town's building a "build X faster" card is priced on (`buildPlan.ts`). */
+    buildPlanTurns: number;
+    /** The most of the unqueued hammers that plan gives to soldiers and settlers. */
+    buildPlanUnitShare: number;
+    /**
+     * What a city project counts for in that plan's ranking, against a building. The
+     * plan's quick price of a building leaves out what it adds to the rest of its
+     * town. Set by comparing the plan with what bots then built.
+     */
+    buildPlanProjectShare: number;
     /**
      * **The switching margin** — how much better a challenger chain must be
      * than the incumbent before the empire changes its mind (1.1 = ten per
@@ -377,6 +386,11 @@ export interface AiConfig {
     typicalGround: number;
     /** How many free sites a town compares, by route, before it raises a settler. */
     sitesPriced: number;
+    /**
+     * How many turns each turn of walking counts as while a seat has no town. At 3,
+     * 48 measured capitals were founded on turn 1.7 on average, and at 1 on turn 2.9.
+     */
+    firstTownHaste: number;
     /**
      * How many of a town's frontier hexes are put to the purchase rule each
      * sitting — `siteSearchRadius`' sentence about compute, said about ground
@@ -1498,14 +1512,20 @@ export interface AiConfig {
      * `docs/flags.md` (ooooooo) B10). The game sets no last turn, so the bot
      * keeps this one figure for it.
      *
-     * A Boon pays once, when it is drafted, and takes no chair, while a card it
-     * is set against pays every turn for the rest of the game. So the Boon's lump
-     * is spread over the turns the game has left, this less the turn now, and
-     * never over more than the one horizon (`priorities.horizonTurns`)
-     * (`boonTurns`, `value.ts`). Before this batch every Boon was spread over
-     * `score.lumpTurns`, so it read too dear early and too cheap late.
+     * Every plan reads the turns the game has left from it: how far ahead a
+     * chain is worth making, how much a wait costs, how long an income is
+     * counted, and how many turns a Boon's one payment is spread over
+     * (`planTurns`, `prices.ts`).
      */
     gameTurns: number;
+    /**
+     * **The span the forecasts below are written over.** `tallyForecast`,
+     * `commission.metOverHorizon`, `commerce.postsOverHorizon`,
+     * `devotion.sitesOverHorizon` and the `countForecast` tables each say "this
+     * many in 60 turns". The plan's own length changes every turn, so the span
+     * has a setting of its own.
+     */
+    forecastTurns: number;
     /** Soldiers a completion grant of one unit is worth. */
     combatScale: number;
     /**

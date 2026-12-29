@@ -15,7 +15,7 @@
  */
 
 import { round } from './decision';
-import { type Voice, type YieldBag, VOICES, delayDiscount, onContext, voiceWeight } from './prices';
+import { type Voice, type YieldBag, VOICES, delayDiscount, onContext, voiceWeight, planTurns } from './prices';
 import type { ValueContext } from './value';
 
 import { type BuildingId, buildingDef, isBuildingOfCategory } from '../sim/buildingData';
@@ -135,7 +135,7 @@ export function scopePromisesABuilding(scope?: CityScope): boolean {
  * the chain discounted its payoff by.
  *
  * `discount` is therefore between nought and one: a copy landing next turn is
- * very nearly a shelf standing, and a copy past `priorities.horizonTurns` is
+ * very nearly a shelf standing, and a copy past `planTurns` is
  * dropped rather than kept at nothing.
  */
 interface PromisedBuilding {
@@ -346,7 +346,7 @@ export function townsAtWar(ctx: ValueContext): number {
 
 /** The towns this seat is expected to take over the horizon, by its war plans. */
 export function capturesAhead(ctx: ValueContext): number {
-  return warIntent(ctx) * townsAtWar(ctx) * Math.max(1, ctx.ai.priorities.horizonTurns);
+  return warIntent(ctx) * townsAtWar(ctx) * planTurns(ctx);
 }
 
 /**
@@ -358,7 +358,7 @@ export function capturesAhead(ctx: ValueContext): number {
 export function townAhead(ctx: ValueContext, city: City, scope?: CityScope): City {
   if (ctx.today === true || scope === undefined || !scopeAsks(scope, asksSize)) return city;
   const age = Math.max(ctx.ai.score.recentTurns, ctx.state.turn - city.foundedTurn);
-  const half = Math.max(1, ctx.ai.priorities.horizonTurns) / 2;
+  const half = planTurns(ctx) / 2;
   const more = Math.floor(((city.population / Math.max(1, age)) * half) / 2);
   return more <= 0 ? city : { ...city, population: city.population + more };
 }
@@ -395,7 +395,7 @@ export function improvedHexesAhead(ctx: ValueContext, effect: CardPaysEffect): n
   const ground = groundFactsFor(ctx.state, ctx.playerId);
   const holds = (tile: Tile): boolean =>
     tileConditionHolds(tile, on, undefined, () => tileNeighbors(ctx.state.map, tile), ctx.state.turn, ground);
-  const half = Math.max(1, ctx.ai.priorities.horizonTurns) / 2;
+  const half = planTurns(ctx) / 2;
   let hexes = 0;
   for (const city of citiesOf(ctx.state, ctx.playerId)) {
     if (effect.scope !== undefined && !cityScopeAdmits(ctx.state, city, effect.scope, ctx.playerId)) continue;

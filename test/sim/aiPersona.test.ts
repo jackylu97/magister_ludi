@@ -228,8 +228,9 @@ describe('the persona sheet', () => {
         // Bot batch BP12 added `escortCallTurns`, how far off a soldier may be
         // when a settler already waiting in its town calls one. The decision
         // forecasts of 2026-12-28 added `typicalGround`, the ground's part of a
-        // town's worth, and `sitesPriced`, a bound on compute.
-        gates: ['cityValueFalloffByAge', 'escortCallTurns', 'escortWaitTurns', 'hexOffersPriced', 'roadDangerRadius', 'siteSearchRadius', 'sitesPriced', 'typicalGround'],
+        // town's worth, `sitesPriced`, a bound on compute,
+        // and `firstTownHaste`, what a turn's walk costs a seat with no town.
+        gates: ['cityValueFalloffByAge', 'escortCallTurns', 'escortWaitTurns', 'firstTownHaste', 'hexOffersPriced', 'roadDangerRadius', 'siteSearchRadius', 'sitesPriced', 'typicalGround'],
       });
     }
   });

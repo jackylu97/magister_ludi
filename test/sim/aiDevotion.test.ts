@@ -1,3 +1,4 @@
+import { SPAN, planAt } from './planTurnsHelpers';
 import { useFixtures } from './aiDevotionFixtures';
 useFixtures();
 /**
@@ -38,9 +39,9 @@ import {
   explainEffects,
   scoreEffects,
 } from '../../src/ai/value';
+import { explainLump } from '../../src/ai/gifts';
 import {
   delayDiscount,
-  explainLump,
   hammerPrice,
   meterWeight,
   valueOfYields,
@@ -83,7 +84,6 @@ import { unitDef } from '../../src/sim/unitData';
 import { grownGames } from './grownGameHelpers';
 import { newGame } from './newGameHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const LUMP = aiJson.score.lumpTurns;
 const DEVOTION = aiJson.score.devotion;
 const COMMISSION = aiJson.score.commission;
@@ -261,7 +261,7 @@ function allTerms(terms: readonly ValueTerm[]): ValueTerm[] {
 
 /** The seat's conversion rate, as `conversionRate` reads it: record over the faith's life, smoothed. */
 function conversionRate(record: number, age: number): number {
-  const fallback = TALLY.foreignCityConverted / HORIZON;
+  const fallback = TALLY.foreignCityConverted / SPAN;
   return (record + fallback * COMMISSION.priorTurns) / (age + COMMISSION.priorTurns);
 }
 
@@ -329,7 +329,7 @@ describe('The Book of Life', () => {
     const [science] = effectsOf(BOOK_OF_LIFE) as CardPaysEffect[];
     const counted = explainCounted(science!, ctx, BOOK_OF_LIFE);
     expect(counted.terms[0]!.value).toBe(300);
-    expect(counted.terms[1]!.value).toBeCloseTo(income * HORIZON * DEVOTION.faithSpentShare, 10);
+    expect(counted.terms[1]!.value).toBeCloseTo(income * planAt(state.turn) * DEVOTION.faithSpentShare, 10);
     expect(counted.total).toBeGreaterThan(0);
   });
 });
@@ -480,17 +480,18 @@ describe('the season rule', () => {
     hold(state, 0, ROGATIONS);
     const [, faith] = effectsOf(ROGATIONS) as CardPaysEffect[];
     const quiet = explainCounted(faith!, valueContext(state, player), ROGATIONS);
-    expect(quiet.terms[1]!.value).toBe(TALLY.riteStarted);
+    const table = (TALLY.riteStarted / SPAN) * planAt(state.turn);
+    expect(quiet.terms[1]!.value).toBeCloseTo(table, 10);
     // Votive Offering now runs for ten turns and counts like the other rites.
     keep(state, towns[0]!, 'riteOfTheHarvest');
     const offered = explainCounted(faith!, valueContext(state, player), ROGATIONS);
-    expect(offered.terms[1]!.value).toBe(Math.max(HORIZON / 10, TALLY.riteStarted));
+    expect(offered.terms[1]!.value).toBeCloseTo(Math.max(planAt(state.turn) / 10, table), 10);
     towns[0]!.timed = [];
     // Each town now keeps one rite.
     keep(state, towns[0]!, 'riteOfTheHarvest');
     keep(state, towns[1]!, 'omenReading');
     const busy = explainCounted(faith!, valueContext(state, player), ROGATIONS);
-    expect(busy.terms[1]!.value).toBeCloseTo(Math.max((2 / 10) * HORIZON, TALLY.riteStarted), 10);
+    expect(busy.terms[1]!.value).toBeCloseTo(Math.max((2 / 10) * planAt(state.turn), table), 10);
   });
 
   it('forecasts The Founding Vows at the seat’s pace of seasons', () => {
@@ -502,7 +503,7 @@ describe('the season rule', () => {
     const appraisal = explainCommission(FOUNDING_VOWS, ctx)!;
     // Two seasons over ten turns is a fifth a turn, above the cautious
     // default, so the goal's three starts take fifteen turns.
-    const fallback = (TALLY.riteStarted * COMMISSION.priorShare) / HORIZON;
+    const fallback = (TALLY.riteStarted * COMMISSION.priorShare) / SPAN;
     const rate = Math.max(2 / 10, fallback);
     expect(appraisal.terms[1]!.value).toBeCloseTo(delayDiscount(Math.ceil(3 / rate), ctx), 10);
   });
@@ -515,7 +516,7 @@ describe('The Psalter', () => {
     religionAt(state, towns[0]!, [towns[0]!]);
     keep(state, towns[1]!, 'riteOfTheHarvest');
     const ctx = valueContext(state, player);
-    const rate = Math.max(1 / 10, TALLY.riteStarted / HORIZON);
+    const rate = Math.max(1 / 10, TALLY.riteStarted / SPAN);
     const [science] = effectsOf(PSALTER);
     expect(scoreEffects([science!], ctx)).toBeCloseTo(rate * valueOfYields({ science: 5 * 5 }, ctx), 10);
   });
@@ -616,7 +617,7 @@ describe('Rule input 3', () => {
     expect(scoreEffects(effectsOf(CONFESSORS), valueContext(state, player))).toBe(0);
     religionAt(state, towns[0]!, [towns[0]!, theirs]);
     const ctx = valueContext(state, player);
-    const more = conversionRate(1, 20) * HORIZON;
+    const more = conversionRate(1, 20) * planAt(state.turn);
     expect(scoreEffects(effectsOf(CONFESSORS), ctx)).toBeCloseTo((1 + more) * DEVOTION.followerSight, 10);
   });
 });
@@ -715,7 +716,7 @@ describe('The Anchorites and Rule input 4', () => {
     const { state, player } = founded();
     const ctx = valueContext(state, player);
     // The second town holds no site: one site over the horizon, at the knob.
-    const rate = Math.min(1, DEVOTION.sitesOverHorizon) / HORIZON;
+    const rate = Math.min(1, (DEVOTION.sitesOverHorizon * planAt(state.turn)) / SPAN) / planAt(state.turn);
     const charge = 120 / 2;
     const expected = rate * explainLump({ faith: (2 - 1) * charge }, ctx).total;
     expect(scoreEffects(effectsOf(ANCHORITES), ctx)).toBeCloseTo(expected, 10);
@@ -731,7 +732,7 @@ describe('The Anchorites and Rule input 4', () => {
   it('saves the difference between a prophet’s charges and an apostle’s on each further site', () => {
     const { state, player } = founded();
     const ctx = valueContext(state, player);
-    const rate = Math.min(1, DEVOTION.sitesOverHorizon) / HORIZON;
+    const rate = Math.min(1, (DEVOTION.sitesOverHorizon * planAt(state.turn)) / SPAN) / planAt(state.turn);
     const saved = (120 / 2 - 90 / 2) * 2;
     expect(scoreEffects(effectsOf(ABBEYS), ctx)).toBeCloseTo(rate * explainLump({ faith: saved }, ctx).total, 10);
   });

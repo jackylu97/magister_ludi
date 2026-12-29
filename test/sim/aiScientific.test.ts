@@ -1,3 +1,4 @@
+import { SPAN, planAt } from './planTurnsHelpers';
 import { useFixtures } from './aiScientificFixtures';
 useFixtures();
 /**
@@ -44,12 +45,12 @@ import {
   techCostFor,
   researchPathForecast,
 } from '../../src/ai/value';
+import { explainLump } from '../../src/ai/gifts';
 import {
   bagOfTileYield,
   buildTurns,
   delayDiscount,
   meterWeight,
-  explainLump,
   explainYields,
   valueOfYields,
   voiceWeight,
@@ -92,7 +93,6 @@ import { foldCity } from '../../src/sim/yields/town';
 import { newGame } from './newGameHelpers';
 import { lendDoctrineEffects } from './statecraftHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const COMMISSION = aiJson.score.commission;
 const SCIENTIFIC = aiJson.score.scientific;
 
@@ -165,7 +165,7 @@ function foldedRoad(state: GameState, player: Player, tech: TechId): number {
 
 /** The forecast rate of a counted occasion, written out off the sheet. */
 function smoothed(record: number, forecastOverHorizon: number, turn: number): number {
-  const fallback = (forecastOverHorizon * COMMISSION.priorShare) / HORIZON;
+  const fallback = (forecastOverHorizon * COMMISSION.priorShare) / SPAN;
   return (record + fallback * COMMISSION.priorTurns) / (turn + COMMISSION.priorTurns);
 }
 
@@ -509,7 +509,7 @@ describe('a Scientific commission is forecast from the research itself (S13)', (
       foldedRoad(state, player, 'casting' as TechId),
       foldedRoad(state, player, 'herbals' as TechId),
     );
-    const turns = Math.min(HORIZON, Math.max(1, Math.ceil(beakers / Math.max(1, ctx.scienceRate))));
+    const turns = Math.min(planAt(state.turn), Math.max(1, Math.ceil(beakers / Math.max(1, ctx.scienceRate))));
     expect(waitOf(id, ctx)).toBe(delayDiscount(turns, ctx));
   });
 
@@ -517,7 +517,7 @@ describe('a Scientific commission is forecast from the research itself (S13)', (
     const { state, player } = board(1, 20);
     const ctx = valueContext(state, player);
     const rate = smoothed(0, aiJson.score.tallyForecast.charterTechCompleted, 20);
-    const turns = Math.min(HORIZON, Math.ceil(1 / rate));
+    const turns = Math.min(planAt(state.turn), Math.ceil(1 / rate));
     expect(waitOf('theRoyalCharterCommission' as OrderId, ctx)).toBe(delayDiscount(turns, ctx));
   });
 
@@ -525,7 +525,7 @@ describe('a Scientific commission is forecast from the research itself (S13)', (
     const { state, player } = board(1);
     const ctx = valueContext(state, player);
     const beakers = foldedRoad(state, player, 'alchemy' as TechId);
-    const turns = Math.min(HORIZON, Math.max(1, Math.ceil(beakers / Math.max(1, ctx.scienceRate))));
+    const turns = Math.min(planAt(state.turn), Math.max(1, Math.ceil(beakers / Math.max(1, ctx.scienceRate))));
     expect(waitOf('commerceOpenMarket' as OrderId, ctx)).toBe(delayDiscount(turns, ctx));
   });
 });
@@ -824,7 +824,7 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
       for (const family of FAMILIES) {
         gain += pays(state, player, city, 'academy') - pays(state, player, city, workForFamily(family)!);
       }
-      return (pace * share * HORIZON * (gain / FAMILIES.length)) / 2;
+      return (pace * share * planAt(state.turn) * (gain / FAMILIES.length)) / 2;
     }
 
     it('reads nothing for a seat that earns no renown', () => {
@@ -989,8 +989,8 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
     const ctx = valueContext(state, player);
     const lead = player.techsResearched.length;
     expect(lead).toBeGreaterThan(0);
-    const points = Math.min(1 * ((lead + SCIENTIFIC.countForecast.techLead) / 1), 8);
-    expect(scoreEffects([proving], ctx)).toBe(strength(ctx, points) * 1 * 1);
+    const points = Math.min(1 * ((lead + (SCIENTIFIC.countForecast.techLead / SPAN) * planAt(state.turn)) / 1), 8);
+    expect(scoreEffects([proving], ctx)).toBeCloseTo(strength(ctx, points), 10);
     // The Hoplite's line counted the citizens of the town it stood in until
     // batch DS6 made it a plain +2, which is priced at its amount whatever the
     // town's size.
@@ -1035,17 +1035,17 @@ describe('a price for each Scientific shape of S0 to S9 (S13)', () => {
     };
     // Technologies known: this seat's pace of research.
     expect(potential('techsKnown')).toBe(
-      smoothed(player.techsResearched.length, aiJson.score.tallyForecast.techCompleted, 20) * HORIZON,
+      smoothed(player.techsResearched.length, aiJson.score.tallyForecast.techCompleted, 20) * planAt(state.turn),
     );
     // Charters drafted: the knob, smoothed with the seat's record (none).
     const drafted =
-      ((0 + (SCIENTIFIC.countForecast.chartersDrafted / HORIZON) * COMMISSION.priorTurns) /
+      ((0 + (SCIENTIFIC.countForecast.chartersDrafted / SPAN) * COMMISSION.priorTurns) /
         (20 + COMMISSION.priorTurns)) *
-      HORIZON;
+      planAt(state.turn);
     expect(potential('chartersDrafted')).toBe(drafted);
     // The lead and the guildsmen: the knob alone.
-    expect(potential('techLead')).toBe(SCIENTIFIC.countForecast.techLead);
-    expect(potential('guildsmen')).toBe(SCIENTIFIC.countForecast.guildsmen);
+    expect(potential('techLead')).toBeCloseTo((SCIENTIFIC.countForecast.techLead / SPAN) * planAt(state.turn), 10);
+    expect(potential('guildsmen')).toBeCloseTo((SCIENTIFIC.countForecast.guildsmen / SPAN) * planAt(state.turn), 10);
   });
 
   it('prices the Scientific grants: a great person, renown by price, a grant by citizens', () => {

@@ -1628,6 +1628,9 @@ describe('the original policy combat tactics', () => {
     const bow = state.units.find(unit => unit.type === 'archer')!;
     bow.fortified = true;
     bow.dugIn = 'awake';
+    // The seat spends its gold before its pieces move, and this is about the pieces:
+    // enough for the wages, and too little to buy anything.
+    seat(state, 0).gold = 40;
     bumpRevision(state);
     const decision = nextBotDecision(state, 0);
     expect(decision?.command).toMatchObject({ type: 'attack', unitId: bow.id });

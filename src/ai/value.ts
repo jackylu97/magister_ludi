@@ -122,6 +122,7 @@ import {
 // raised here is a rebate *on*. The import is safe in this direction: that
 // module names this one's context as a **type** and nothing else, so it is a
 // leaf and this is not a cycle.
+import { type PlannedRow, buildPlan, fillPlan, plainRows } from './buildPlan';
 import { levyReading } from './campaign';
 // The citizen levy (the bot levy batch) reads the same leaf for the garrison a
 // town is owed, whether a war is on, and which pieces are field soldiers.
@@ -398,7 +399,7 @@ import {
   yieldAmplifierReads,
   heldReligions,
   buildingPassesTest,
-  buildingProductionBonusMatches,
+  productionBonusReaches,
   buildingUpkeepRebateMatches,
   cardTierBoost,
   isCityScopedCount,
@@ -514,6 +515,7 @@ import { round } from './decision';
 import { signed } from './decision';
 // The prices every reading here is quoted in (`prices.ts`). That file imports
 // only the `ValueContext` type back, so this value import is not a cycle.
+import { explainLump, lumpOfPoints } from './gifts';
 import {
   type Voice,
   type YieldBag,
@@ -524,12 +526,10 @@ import {
   costOfUpkeep,
   delayDiscount,
   delayTerm,
-  explainLump,
   explainUpkeepCost,
   explainYields,
   hammerPrice,
   hammerTerm,
-  lumpOfPoints,
   meterWeight,
   meterWords,
   onContext,
@@ -539,6 +539,10 @@ import {
   voiceWeight,
   weightWords,
   yieldWeight,
+  planTurns,
+  forecastRate,
+  forecastAhead,
+  incomeTurns,
 } from './prices';
 // How far a card's scope reaches (`scopeReach.ts`). That file imports only the
 // `ValueContext` type back, so this value import is not a cycle.
@@ -1178,9 +1182,9 @@ export function explainBuildingRow(
     } else if (grant.grant === 'freeRerolls') {
       terms.push(nest('free draft rerolls', explainLump({ faith: grant.amount * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total }, ctx)));
     } else if (grant.grant === 'windfall') {
-      terms.push(nest(`${grant.yield} on completion, paid once`, lumpOfPoints(magisterialDraftGrantWorth(grant, ctx), ctx)));
+      terms.push(nest(`${grant.yield} on completion, paid once`, magisterialDraftGrantWorth(grant, ctx)));
     } else if (grant.grant === 'greatPerson') {
-      terms.push(nest('a great person on completion', lumpOfPoints(magisterialDraftGrantWorth(grant, ctx), ctx)));
+      terms.push(nest('a great person on completion', magisterialDraftGrantWorth(grant, ctx)));
     } else if (grant.grant === 'tech') {
       terms.push(
         // Priced at this age's band of `weights.techByAge` (E1a): a free node
@@ -1981,9 +1985,7 @@ function productionOf(effect: CardEffect, ctx: ValueContext, town?: City): numbe
       // S13), so the premium is claimed on the hammers the arm believes in.
       return (
         (effect.percent / 100) *
-        nominal *
-        townsAdmitting(ctx, effect.scope) *
-        scientificBonusShare(effect, ctx)
+        bonusHammers(effect, ctx)
       );
     case 'percentYields':
       if (effect.yield !== 'production' && effect.yield !== 'all') return 0;
@@ -2185,7 +2187,7 @@ function worksAheadWorth(effect: CardPaysEffect, ctx: ValueContext): number {
   const work = effect.on.improvement;
   if (improvementDef(work).greatPerson === undefined) return 0;
   const kinds = IMPROVEMENT_IDS.filter((id) => improvementDef(id).greatPerson !== undefined).length;
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const works = (personRate(ctx) * workLaidShare(ctx) * horizon) / Math.max(1, kinds);
   if (works <= 0) return 0;
   // What the work itself pays, which is most of what its hex pays.
@@ -2279,9 +2281,7 @@ function scoreEffect(effect: CardEffect, ctx: ValueContext, town?: City): number
       return (
         voiceWeight(ctx, 'production') *
         (effect.percent / 100) *
-        nominal *
-        townsAdmitting(ctx, effect.scope) *
-        scientificBonusShare(effect, ctx)
+        bonusHammers(effect, ctx)
       );
     // The three constraint arms read the **live** meter price (batch 4), so a
     // card that supplies writ is worth more to an empire whose next town is
@@ -3036,7 +3036,7 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
       return sites.length * scientific.worksCountAs;
     }
     case 'convertCapturedTown':
-      return holdsFaith(ctx) ? occasionRate('capture', ctx) * devoutTownWorth(ctx, meanPopulation(ctx)) * ctx.ai.score.lumpTurns : 0;
+      return holdsFaith(ctx) ? occasionRate('capture', ctx) * devoutTownWorth(ctx, meanPopulation(ctx)) * incomeTurns(ctx) : 0;
     case 'empireBuildingCountsAsWonderCompletion': {
       const towns = citiesOf(ctx.state, ctx.playerId);
       const queued = towns.filter(town => {
@@ -3048,7 +3048,7 @@ function ruleWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueCont
         if (rider.occasion !== 'buildingCompletion' || !rider.wonder || !rider.grant) continue;
         worth += firingPoints(windfallGrantWorth(rider.grant, ctx));
       }
-      return queued * worth / Math.max(1, ctx.ai.priorities.horizonTurns);
+      return queued * worth / planTurns(ctx);
     }
     case 'doubleCapturedDestinationRoutes': {
       let gain = 0;
@@ -3518,7 +3518,7 @@ function wildKillRate(ctx: ValueContext): number {
 function recordPace(occasion: TallyOccasion, ctx: ValueContext): number {
   const record = occasionRecord(occasion, ctx) ?? 0;
   const floor =
-    (ctx.ai.score.tallyForecast[occasion] ?? 0) / Math.max(1, ctx.ai.priorities.horizonTurns);
+    forecastRate(ctx.ai.score.tallyForecast[occasion], ctx);
   return Math.max(Math.max(0, record) / Math.max(1, ctx.state.turn), floor);
 }
 
@@ -3591,7 +3591,7 @@ function classShare(filter: UnitFilter, ctx: ValueContext): number {
  * the seat does not have (`seasonRate`).
  */
 function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const turns = Math.max(1, ctx.state.turn);
   const player = ctx.state.players[ctx.playerId];
   const tempo = boardTempo(ctx);
@@ -3690,7 +3690,7 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
       // A row that names a family divides this by the roster — see
       // `scoreWindfallRider`, which is where the narrowing belongs because it is
       // the only reader holding the row.
-      return 1 / Math.max(1, ctx.ai.score.lumpTurns);
+      return 1 / incomeTurns(ctx);
     case 'rankEarned':
       // **Ranks earned over turns played** (Dominion batch D1): the seat's own
       // record (`Player.ranksEarned`), read the way `unitCompletion` reads the
@@ -3712,7 +3712,7 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
     case 'greatPersonGained':
       // Dominion batch D5. A great person is gained about as rarely as one is
       // spent, so this is `greatPersonAct`'s reading.
-      return 1 / Math.max(1, ctx.ai.score.lumpTurns);
+      return 1 / incomeTurns(ctx);
     case 'peace':
       // Dominion batch D6. A war ends about as often as one is fought, so a
       // peace is read at the declaration's rate (bot batch BP4).
@@ -3808,7 +3808,7 @@ function occasionRate(occasion: WindfallOccasion, ctx: ValueContext): number {
         const row = unitDef(unit.type);
         return unit.ownerId === ctx.playerId && (row.proclaims || row.prophesies) ? sum + (unit.chargesLeft ?? 0) : sum;
       }, 0);
-      return charges / Math.max(1, ctx.ai.priorities.horizonTurns);
+      return charges / planTurns(ctx);
     }
     case 'riteCompleted':
       // A rite that a town keeps completes once in its ten turns, so the rate is
@@ -4083,7 +4083,7 @@ function finishedRowRate(
   if (effect.oncePerBuildingKind) {
     const already = new Set(ctx.state.firsts.filter(first => first.kind === 'buildingKind' && first.playerId === ctx.playerId).map(first => first.key));
     const remaining = openRows(ctx).filter(row => passes(row.id) && !already.has(row.id));
-    const rate = remaining.length / Math.max(1, ctx.ai.priorities.horizonTurns);
+    const rate = remaining.length / planTurns(ctx);
     memo.set(effect, rate);
     return rate;
   }
@@ -4102,7 +4102,7 @@ function finishedRowRate(
   const rate = Math.max(
     standing / Math.max(1, ctx.state.turn),
     recent / span,
-    open / Math.max(1, ctx.ai.priorities.horizonTurns),
+    open / planTurns(ctx),
   );
   memo.set(effect, rate);
   return rate;
@@ -4164,10 +4164,11 @@ function grantCountNow(ctx: ValueContext, spec: GrantCount): number {
  *   · **a unit is the hammers it would cost** (`unitProductionCost`), as a lump,
  *     in place of a twentieth of a soldier's worth. A trader is the route it
  *     would run (`draftedUnitWorth`);
- *   · **the lump is spread over the turns the game has left** (`boonTurns`), at
- *     most the one horizon, in place of `score.lumpTurns`. A card set
- *     against the Boon pays every turn for the rest of the game, so the Boon's
- *     one payment is set against that many turns.
+ *   · **a payment of yields is worth what it buys** (`explainLump`, `gifts.ts`,
+ *     the user's ruling of 2026-12-28), and any other payment takes the same
+ *     exchange as every other gift (`incomeTurns`). BP7 spread a Boon over all
+ *     the turns the game had left, which read a gift made now as if it were paid
+ *     out a little each turn.
  *
  * A card drawn from another deck (The Cabinet of Curiosities) is held, so it is
  * a rate already and is not spread.
@@ -4213,21 +4214,21 @@ export function onDraftWorth(id: CardId, ctx: ValueContext): number {
         break;
       }
       case 'freeRerolls':
-        once += grant.amount * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total * voiceWeight(ctx, 'faith');
+        rate += explainLump({ faith: grant.amount * explainRerollCost(ctx.state, ctx.playerId, 'order', 'faith', true).total }, ctx).total;
         break;
       case 'doctrineOffer':
         rate += doctrineOfferWorth(ctx).worth;
         break;
       case 'effects':
         rate += explainEffects(grant.effects, ctx, id).total *
-          (grant.turns === undefined ? 1 : Math.min(grant.turns, boonTurns(ctx)) / boonTurns(ctx));
+          (grant.turns === undefined ? 1 : Math.min(grant.turns, planTurns(ctx)) / planTurns(ctx));
         break;
       case 'greatPerson':
       case 'windfall':
-        once += magisterialDraftGrantWorth(grant, ctx);
+        rate += magisterialDraftGrantWorth(grant, ctx).total;
         break;
       case 'citizensInEveryTown':
-        once += explainYields({ food: citiesOf(ctx.state, ctx.playerId).length * grant.amount * growthThreshold(ctx) }, ctx).total;
+        rate += explainLump({ food: citiesOf(ctx.state, ctx.playerId).length * grant.amount * growthThreshold(ctx) }, ctx).total;
         break;
       case 'tech':
         once += currentResearchWorth(ctx);
@@ -4239,19 +4240,19 @@ export function onDraftWorth(id: CardId, ctx: ValueContext): number {
         const rates = foldEmpireRates(ctx.state, ctx.playerId);
         const voices = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
         const best = voices.reduce((held, voice) => (rates[`${voice}PerTurn`] ?? 0) > (rates[`${held}PerTurn`] ?? 0) ? voice : held);
-        once += grant.turns * (rates[`${best}PerTurn`] ?? 0) * voiceWeight(ctx, best);
+        rate += explainLump({ [best]: grant.turns * (rates[`${best}PerTurn`] ?? 0) }, ctx).total;
         break;
       }
       case 'technologyChoice': {
         const player = playerById(ctx.state, ctx.playerId)!;
         const options = ALL_TECH_IDS.filter(tech => techDef(tech).age === grant.age && !techDef(tech).repeatCostMultiplier && !player.techsResearched.includes(tech));
-        once += Math.max(0, ...options.map(tech => foldTechCost(explainTechCost(ctx.state, player, tech)))) * voiceWeight(ctx, 'science');
+        rate += explainLump({ science: Math.max(0, ...options.map(tech => foldTechCost(explainTechCost(ctx.state, player, tech)))) }, ctx).total;
         break;
       }
       case 'completeQueues': {
         const hammers = citiesOf(ctx.state, ctx.playerId)
           .reduce((sum, city) => sum + draftCompletionHammers(ctx.state, city), 0);
-        once += explainYields({ production: hammers }, ctx).total;
+        rate += explainLump({ production: hammers }, ctx).total;
         break;
       }
       case 'foreignCard': {
@@ -4265,18 +4266,7 @@ export function onDraftWorth(id: CardId, ctx: ValueContext): number {
       }
     }
   }
-  return rate + once / boonTurns(ctx);
-}
-
-/**
- * **The turns a Boon's one payment is spread over** (bot batch BP7, B10): the
- * turns the game has left (`score.gameTurns` less the turn now), at least one and
- * at most the one horizon (`priorities.horizonTurns`), over which every rate in
- * the bot is read.
- */
-export function boonTurns(ctx: ValueContext): number {
-  const left = Math.floor(ctx.ai.score.gameTurns) - ctx.state.turn;
-  return Math.max(1, Math.min(Math.max(1, ctx.ai.priorities.horizonTurns), left));
+  return rate + once / incomeTurns(ctx);
 }
 
 /**
@@ -4389,7 +4379,7 @@ function windfallGrantWorth(
   inTown?: true | CityScope,
   captureAmplifier = false,
 ): FiringWorth {
-  const lumpTurns = Math.max(1, ctx.ai.score.lumpTurns);
+  const lumpTurns = incomeTurns(ctx);
   let once = 0;
   let flat = 0;
   // Average over met rivals. Only the fallback science grows under a capture reward bonus.
@@ -4656,7 +4646,7 @@ function firingPoints(worth: FiringWorth): number {
  * stand-ins as they are.
  */
 function firingPerTurn(worth: FiringWorth, ctx: ValueContext): number {
-  return worth.once / Math.max(1, ctx.ai.score.lumpTurns) + worth.flat;
+  return worth.once / incomeTurns(ctx) + worth.flat;
 }
 
 /**
@@ -4888,7 +4878,8 @@ function ruleRewriteValue(
       // with the sign turned round.
       if (share <= -1) return ctx.ai.score.unknownEffect;
       const bonus = -share / (1 + share);
-      return voiceWeight(ctx, 'production') * bonus * nominalRate(ctx) * ctx.cities;
+      const planned = { kind: 'productionBonus', category: 'unit', percent: 100, class: effect.class } as const;
+      return voiceWeight(ctx, 'production') * bonus * bonusHammers(planned, ctx);
     }
     case 'charterTechCost':
       // **The beakers it saves on the charter technologies this seat will
@@ -5046,7 +5037,7 @@ function scoreAmplifier(
       const fair = actProjectOf('merchant');
       const burst = fair === null ? null : projectBurstHere(ctx.state, ctx.playerId, fair, projectCost(ctx.state, ctx.playerId, fair));
       const gold = burst === null ? 0 : burst.amount * citiesOf(ctx.state, ctx.playerId).length;
-      return share * (people / boonTurns(ctx) + occasionForecastRate('greatPersonGained', ctx)) *
+      return share * (people / planTurns(ctx) + occasionForecastRate('greatPersonGained', ctx)) *
         gold * voiceWeight(ctx, 'gold');
     }
     case 'projectBurst': {
@@ -5064,7 +5055,7 @@ function scoreAmplifier(
       const kinds = PROJECT_IDS.filter((id) => !isGreatWorkProject(id));
       const citizens = Math.floor(meanPopulation(ctx));
       const lump = kinds.reduce((sum, id) => sum + explainProjectEffect(id, ctx, citizens, RULES.production.projects.effectTurns).total, 0);
-      return share * projectHeldRate(ctx) * (lump / Math.max(1, kinds.length)) * Math.max(1, ctx.ai.score.lumpTurns);
+      return share * projectHeldRate(ctx) * (lump / Math.max(1, kinds.length)) * incomeTurns(ctx);
     }
     case 'greatPersonAct':
     case 'riteDuration':
@@ -5394,7 +5385,7 @@ function scoreFoundingRider(
 ): number {
   const rate = occasionRate('found', ctx);
   if (rate <= 0) return 0;
-  const lumpTurns = Math.max(1, ctx.ai.score.lumpTurns);
+  const lumpTurns = incomeTurns(ctx);
   let each = 0;
   if (effect.population !== undefined) {
     each += explainYields({ food: effect.population * growthThreshold(ctx) }, ctx).total;
@@ -7264,7 +7255,7 @@ function potentialTerms(effect: CardPaysEffect, ctx: ValueContext): ValueTerm[] 
       // table keeps no forecast, so the pace is the purchase moment's own
       // reading over the horizon: what the purse turns over against the
       // cheapest thing it is saving for (`occasionRate`).
-      const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+      const horizon = planTurns(ctx);
       const more = occasionRate('purchase', ctx) * horizon;
       return [
         {
@@ -7273,9 +7264,10 @@ function potentialTerms(effect: CardPaysEffect, ctx: ValueContext): ValueTerm[] 
         },
       ];
     }
-    const forecast = occasion === undefined ? undefined : ctx.ai.score.tallyForecast[occasion];
+    const perSpan = occasion === undefined ? undefined : ctx.ai.score.tallyForecast[occasion];
+    const forecast = perSpan === undefined ? undefined : forecastAhead(perSpan, ctx);
     if (occasion === 'buildingCompleted') {
-      const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+      const horizon = planTurns(ctx);
       const more = Math.max(ordinaryBuildingPace(ctx) * horizon, forecast ?? 0);
       return [{ label: `+ ${round(more)} more buildings finished over the horizon`, value: more }];
     }
@@ -7297,7 +7289,7 @@ function potentialTerms(effect: CardPaysEffect, ctx: ValueContext): ValueTerm[] 
       // turns played) over the horizon, and never fewer than the table's figure,
       // because a whole-game pace reads low once the empire is bigger than its
       // average (`docs/plans/performance-pass-2026-11-06.md`, BP4's rates).
-      const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+      const horizon = planTurns(ctx);
       const more = Math.max(occasionRate('sizeRecord', ctx) * horizon, forecast);
       return [
         {
@@ -7313,7 +7305,7 @@ function potentialTerms(effect: CardPaysEffect, ctx: ValueContext): ValueTerm[] 
       // length are this seat's pace. The table's figure is the floor. See
       // `seasonPace`.
       const pace = seasonPace(ctx);
-      const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+      const horizon = planTurns(ctx);
       const more = Math.max(pace.rate * horizon, forecast);
       return [
         {
@@ -7335,7 +7327,7 @@ function potentialTerms(effect: CardPaysEffect, ctx: ValueContext): ValueTerm[] 
     // is a record rather than a card's own counter: this seat's rate of
     // meeting commissions over the horizon, with no discount, because the
     // rate is the estimate already (see `commissionMetRate`).
-    const more = commissionMetRate(ctx) * Math.max(1, ctx.ai.priorities.horizonTurns);
+    const more = commissionMetRate(ctx) * planTurns(ctx);
     return [{ label: `+ ${round(more)} more commissions met, over the horizon`, value: more }];
   }
   if (effect.count === 'censusesLed') {
@@ -7356,7 +7348,7 @@ function potentialTerms(effect: CardPaysEffect, ctx: ValueContext): ValueTerm[] 
     // rate this seat expects, over the horizon, with no discount, because the
     // rate is the estimate already (see `levyOutlook`).
     const outlook = levyOutlook(ctx);
-    const more = outlook.rate * Math.max(1, ctx.ai.priorities.horizonTurns);
+    const more = outlook.rate * planTurns(ctx);
     return [
       {
         label: `+ ${round(more)} more citizens levied over the horizon, at about ${round(outlook.rate)} a turn (${outlook.why})`,
@@ -7435,7 +7427,7 @@ function recordCountAhead(
   effect: Pick<CardPaysEffect, 'count' | 'within' | 'where'>,
   ctx: ValueContext,
 ): { more: number; why: string } | null {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   switch (effect.count) {
     case 'questsCompleted':
     // A finished quest pays an envoy, so both grow at the pace of quests.
@@ -7483,7 +7475,7 @@ function censusLeadOutlook(effect: CardPaysEffect, ctx: ValueContext): { more: n
   }
   const seats = Math.max(1, realPlayers(ctx.state).length);
   const share = (led + 1) / (taken.length + seats);
-  const censuses = occasionRate('census', ctx) * Math.max(1, ctx.ai.priorities.horizonTurns);
+  const censuses = occasionRate('census', ctx) * planTurns(ctx);
   const towns = effect.within === 'city' ? ctx.cities : 1;
   return {
     more: censuses * share * towns,
@@ -7995,7 +7987,7 @@ function readCamp(ctx: ValueContext, camp: { col: number; row: number }): Apprai
     if (chain !== null && chain.refused === null) {
       const site = getTileAt(state.map, chain.site.tile.col, chain.site.tile.row);
       if (site !== undefined && wrappedDistance(state.map, here, tileHex(site)) <= rules.campUnitRadius) {
-        const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+        const horizon = planTurns(ctx);
         const share = Math.max(0, ctx.ai.camps.siteShare);
         terms.push({
           label:
@@ -8029,7 +8021,7 @@ function readCamp(ctx: ValueContext, camp: { col: number; row: number }): Apprai
  *     default behind it.
  */
 function commissionForecast(id: OrderId, ctx: ValueContext): { turns: number; why: string } {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   let turns = 1;
   let why = 'the goal is met, and pays at the end of the turn';
   for (const part of commissionProgress(ctx.state, ctx.playerId, id)) {
@@ -8100,7 +8092,7 @@ function reachedGoalFloor(goal: Extract<CommissionGoal, { kind: 'reached' }>, ct
   // A goal on every town reads the towns it has already (`everyTownProgress`).
   if (goal.every === true) return 0;
   if (scopeAsks(goal.admits, (part) => part.test === 'captured')) return occasionRate('capture', ctx);
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   return goal.count / (horizon * Math.max(0.01, ctx.ai.score.commission.goalShare));
 }
 
@@ -8113,13 +8105,13 @@ function buildingGoalRate(goal: Extract<CommissionGoal, { kind: 'counted' }>, ct
   if (goal.building === undefined || goal.occasion !== 'buildingCompleted') return 0;
   const open = openRows(ctx).find((row) => row.id === goal.building)?.towns.length ?? 0;
   if (open < goal.count) return 0;
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   return goal.count / (horizon * Math.max(0.01, ctx.ai.score.commission.goalShare));
 }
 
 /** Count only growth that crosses the card's floor and the town's existing size record. */
 function qualifyingGrowthRecords(minPopulation: number, ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const state = ctx.state;
   const read = (town: City): CityYields => foldCity(state, town, [], null, readCity(state, town));
   let records = 0;
@@ -8146,7 +8138,7 @@ function qualifyingGrowthRecords(minPopulation: number, ctx: ValueContext): numb
 function townPopulationGoalForecast(goal: CommissionGoal, ctx: ValueContext): { turns: number; why: string } | null {
   if (goal.kind !== 'reached' || goal.figure !== 'townsAtPopulation' || goal.populationAtLeast === undefined) return null;
   const population = goal.populationAtLeast;
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const towns = citiesOf(ctx.state, ctx.playerId);
   if (towns.length < goal.count) return { turns: horizon, why: `${goal.count} towns are needed for the goal` };
 
@@ -8232,10 +8224,8 @@ function ordinaryBuildingPace(ctx: ValueContext): number {
  * default.
  */
 function occasionForecastRate(occasion: TallyOccasion, ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
-  const forecast = ctx.ai.score.tallyForecast[occasion];
   const fallback =
-    forecast === undefined ? 0 : (forecast * ctx.ai.score.commission.priorShare) / horizon;
+    forecastRate(ctx.ai.score.tallyForecast[occasion], ctx) * ctx.ai.score.commission.priorShare;
   // **Seasons are read off the towns** (Devotion batch DV9, The Founding
   // Vows): the board keeps no record of rites started, but the seasons the
   // seat's towns keep now are its recent pace (`seasonPace`). The cautious
@@ -8404,10 +8394,9 @@ export function unitsGainedMatching(ctx: ValueContext, filter?: UnitFilter): num
  * The Ovation's moment and The Res Gestae's count both read it.
  */
 function commissionMetRate(ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
   const sc = statecraftOf(ctx.state, ctx.playerId);
   const record = sc?.commissionsFulfilled?.length ?? 0;
-  return smoothedRate(record, ctx.ai.score.commission.metOverHorizon / horizon, ctx);
+  return smoothedRate(record, forecastRate(ctx.ai.score.commission.metOverHorizon, ctx), ctx);
 }
 
 /**
@@ -8484,7 +8473,7 @@ function rewardTerms(
     // The timed grant's reading in `windfallGrantWorth`: the effects for as
     // many turns as they hold, as a share of the lump's turns.
     const turns = Math.max(0, reward.timed.turns);
-    const share = turns / Math.max(1, ctx.ai.score.lumpTurns);
+    const share = turns / incomeTurns(ctx);
     terms.push({
       label: `its effects for ${turns} turns`,
       value: scoreEffects(reward.timed.effects, ctx) * share,
@@ -9382,7 +9371,7 @@ function scientificCountAhead(
   count: NonNullable<CardPaysEffect['count']>,
   ctx: ValueContext,
 ): { more: number; why: string } | null {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const table = ctx.ai.score.scientific.countForecast;
   switch (count) {
     case 'techsKnown':
@@ -9401,16 +9390,16 @@ function scientificCountAhead(
     case 'chartersDrafted': {
       const held = countProbe(ctx, 'chartersDrafted');
       return {
-        more: smoothedRate(held, table.chartersDrafted / horizon, ctx) * horizon,
+        more: smoothedRate(held, forecastRate(table.chartersDrafted, ctx), ctx) * horizon,
         why: 'at this seat’s pace of drafting charters',
       };
     }
     case 'techLead':
-      return { more: table.techLead, why: 'score.scientific.countForecast.techLead' };
+      return { more: forecastAhead(table.techLead, ctx), why: 'score.scientific.countForecast.techLead' };
     case 'techGap':
-      return { more: table.techGap, why: 'score.scientific.countForecast.techGap' };
+      return { more: forecastAhead(table.techGap, ctx), why: 'score.scientific.countForecast.techGap' };
     case 'guildsmen':
-      return { more: table.guildsmen, why: 'score.scientific.countForecast.guildsmen' };
+      return { more: forecastAhead(table.guildsmen, ctx), why: 'score.scientific.countForecast.guildsmen' };
     default:
       return null;
   }
@@ -9424,30 +9413,79 @@ function openedCharterTechs(ctx: ValueContext): TechId[] {
 }
 
 /**
- * **A Scientific production bonus's share** (The Great Catalogue, The Great
- * Designs). A bonus counted per charter technology known pays its percent for
- * each one known or expected (`scientificCountAhead`), up to its cap. A bonus
- * held only while no met empire knows the row's technology is taken at
- * `score.scientific.aheadOfMet`. Every other bonus answers one.
+ * **The hammers a turn a production bonus would act on** (step 4 of
+ * `docs/plans/bot-decision-forecasts.md`): the rows the seat's towns are about to
+ * raise that the bonus reaches (`buildPlan`), at the simulation's own test
+ * (`productionBonusReaches`). So a bonus toward soldiers is worth the soldiers this
+ * seat plans, and a bonus toward a kind of building that no town may raise is worth
+ * nothing.
  *
- * Batch DT6 adds two readings. A bonus counted per hex in the borders (The
- * Gobelins) pays for the hexes that pass its test today, up to its cap. A bonus
- * toward public works (The Curator of Waters) is priced by `buildingBonusReach`, as
- * is any other bonus that names buildings (batch DT19b).
+ * Three kinds of row are not planned, and keep their own forecast:
+ *
+ *   · **the Magnum Opus**, raised once and late (`opusRaisingShare`);
+ *   · **a project** (The Grove of Academus), at the turns a town gives to it;
+ *   · **a wonder** nobody has queued yet: the hammers the seat's pace puts into
+ *     wonders (`wonderHammerRate`), in the towns the bonus admits.
+ *
+ * A bonus that grows with a count takes the count it is expected to reach
+ * (`countedBonusShare`).
  */
-function scientificBonusShare(
-  effect: Extract<CardEffect, { kind: 'productionBonus' }>,
-  ctx: ValueContext,
-): number {
+function bonusHammers(effect: Extract<CardEffect, { kind: 'productionBonus' }>, ctx: ValueContext): number {
+  const counted = countedBonusShare(effect, ctx);
+  const plan = effect.category === 'project' || (OPUS_ID !== undefined && effect.building === OPUS_ID)
+    ? null
+    : buildPlan(ctx, (city) => townHammers(ctx, city), (id) => plannedWorth(id, ctx), (id, city) => explainProjectRow(id, ctx, city).total);
+  if (plan === null) {
+    // The plan is being made, and this bonus is on a building it is ranking.
+    return nominalRate(ctx) * townsAdmitting(ctx, effect.scope) * unplannedShare(effect, ctx) * counted;
+  }
+  const reached = (rows: readonly PlannedRow[]): number => {
+    let hammers = 0;
+    for (const row of rows) {
+      if (productionBonusReaches(ctx.state, row.city, effect, row.category, row.unit, row.building, row.project)) {
+        hammers += row.hammers;
+      }
+    }
+    return hammers;
+  };
+  // The towns are planned twice, because a bonus also changes what they pick. A row
+  // the bonus brings forward takes the place of one that paid nearly as well, so its
+  // hammers count for half.
+  const without = reached(plainRows(ctx, plan));
+  const lift = 1 + Math.max(0, effect.percent * counted) / 100;
+  // Only the building and wonder rows are chosen, so a bonus toward units moves nothing.
+  const withIt = effect.category === 'unit' || lift === 1 ? without : reached(fillPlan(ctx, plan, (city, choice) =>
+    choice.category === effect.category &&
+    productionBonusReaches(ctx.state, city, effect, choice.category, undefined, choice.id) ? lift : 1));
+  let hammers = without + Math.max(0, withIt - without) / 2;
+  if (effect.category === 'wonder') {
+    const ahead = effect.aheadOfMet === true ? ctx.ai.score.scientific.aheadOfMet : 1;
+    hammers = Math.max(hammers, (wonderHammerRate(ctx) * ahead * townsAdmitting(ctx, effect.scope)) / Math.max(1, ctx.cities));
+  }
+  // A context may ask for fewer towns than the seat holds: a rite is priced for one
+  // (`cities: 1`). The plan is the whole seat's, so it is read at that share.
+  const held = Math.max(1, citiesOf(ctx.state, ctx.playerId).length);
+  return hammers * counted * Math.min(1, ctx.cities / held);
+}
+
+/** What a building pays one town, near enough to rank it: its printed yields and its effects. */
+function plannedWorth(id: BuildingId, ctx: ValueContext): number {
+  const def = buildingDef(id);
+  const bag: YieldBag = {};
+  for (const voice of VOICES) bag[voice] = def[voice] ?? 0;
+  return valueOfYields(bag, ctx) + explainBuildingRow(id, ctx).total;
+}
+
+/** The share of a town's hammers a bonus reaches where the plan does not say. */
+function unplannedShare(effect: Extract<CardEffect, { kind: 'productionBonus' }>, ctx: ValueContext): number {
   // The Grove of Academus: only the turns a town spends on that project.
   if (effect.category === 'project') {
     const cost = effect.project === undefined ? 0 : projectCost(ctx.state, ctx.playerId, effect.project);
     const made = Math.max(1, ratesOf(ctx).productionPerTurn ?? 0);
     return Math.min(1, (projectHeldRate(ctx, effect.project) * cost) / made);
   }
-  let share = 1;
-  if (effect.aheadOfMet === true) share *= ctx.ai.score.scientific.aheadOfMet;
-  return share * countedBonusShare(effect, ctx) * buildingBonusReach(effect, ctx);
+  if (OPUS_ID !== undefined && effect.building === OPUS_ID) return opusRaisingShare(ctx) / Math.max(1, ctx.cities);
+  return 1;
 }
 
 /** Both production and Work bonuses use the same forecast for counted cards. */
@@ -9472,47 +9510,6 @@ function workFundingShare(ctx: ValueContext): number {
   if (!ctx.race?.live) return 0;
   if (ctx.race.open) return 1;
   return Math.max(0, Math.min(1, ctx.ai.score.magisterial.workFundingShare));
-}
-
-/**
- * **The share of this seat's hammers a bonus on named buildings reaches** (batch
- * DT19b; batch DT6 read public works this way first). The arm prices a bonus as a
- * share of every town's hammers, which is fair for a bonus on every building and
- * reads The Gobelins as if every town were raising the Opus.
- *
- * The Opus is raised in one town at a time, and only for the part of the horizon the
- * seat raises it (`opusRaisingShare`). Any other named row, shelf or class reaches the
- * hammers its open rows cost, over the hammers all this seat's open buildings cost. A
- * row with nothing left to raise reaches nothing. Units and wonders are not narrowed
- * here: their rows do not name a building.
- */
-function buildingBonusReach(
-  effect: Extract<CardEffect, { kind: 'productionBonus' }>,
-  ctx: ValueContext,
-): number {
-  if (effect.category !== 'building') return 1;
-  if (OPUS_ID !== undefined && effect.building === OPUS_ID) {
-    return opusRaisingShare(ctx) / Math.max(1, ctx.cities);
-  }
-  const narrowed =
-    effect.building !== undefined ||
-    effect.buildingCategory !== undefined ||
-    effect.empireBuilding !== undefined ||
-    effect.publicWork === true ||
-    effect.buildingFilter !== undefined;
-  if (!narrowed) return 1;
-  let reached = 0;
-  let every = 0;
-  for (const { id, hammers, towns } of openRows(ctx)) {
-    every += hammers;
-    if (effect.buildingFilter === 'capitalHas') {
-      const eligible = towns.filter((city) => buildingProductionBonusMatches(ctx.state, city, effect, id));
-      reached += (hammers / towns.length) * eligible.length;
-    } else if (buildingProductionBonusMatches(ctx.state, towns[0]!, effect, id)) {
-      reached += hammers;
-    }
-  }
-  return every === 0 ? 0 : reached / every;
 }
 
 /** One building row this seat could raise now: in how many towns, and at what cost in all. */
@@ -9586,7 +9583,7 @@ function scientificLinePoints(
     case 'wonders': {
       // The Carroccio (batch DT6): the wonders held, and those this seat's own
       // pace promises over the horizon.
-      const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+      const horizon = planTurns(ctx);
       const ahead = occasionForecastRate('wonderCompleted', ctx) * horizon;
       helpings = (countProbe(ctx, 'wonders') + ahead) / per;
       break;
@@ -9853,7 +9850,7 @@ function everyWorkIsAcademyWorth(ctx: ValueContext): number {
       const own = workForFamily(family);
       if (own !== null) gain += academyPays - pays(own);
     }
-    const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+    const horizon = planTurns(ctx);
     return (pace * horizon * (gain / Math.max(1, FAMILIES.length))) / 2;
   }
   return 0;
@@ -9899,7 +9896,7 @@ function techCountsTwiceWorth(value: number, ctx: ValueContext): number {
     }
     if (held.kind !== 'pays' || held.basis !== 'count' || held.count !== 'tally') continue;
     if (held.tally !== 'techCompleted' && held.tally !== 'charterTechCompleted') continue;
-    const forecast = ctx.ai.score.tallyForecast[held.tally] ?? 0;
+    const forecast = forecastAhead(ctx.ai.score.tallyForecast[held.tally], ctx);
     const per = held.per === undefined || held.per <= 0 ? 1 : held.per;
     again += (forecast / per) * scorePayout(held, ctx);
   }
@@ -9939,7 +9936,7 @@ function charterBeakersAhead(ctx: ValueContext): number {
   const opened = openedCharterTechs(ctx);
   let folded = 0;
   for (const tech of opened) folded += techCostFor(ctx, tech);
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const future = occasionForecastRate('charterTechCompleted', ctx) * horizon - opened.length;
   if (future > 0) {
     const open = ALL_TECH_IDS.filter((tech) => {
@@ -10014,7 +10011,7 @@ function techsWithinHorizon(ctx: ValueContext): readonly TechId[] {
     const soon: TechId[] = [];
     if (player !== undefined) {
       const income = Math.max(0, ratesOf(ctx).sciencePerTurn ?? 0);
-      let budget = Math.max(0, player.sciencePool) + income * Math.max(1, ctx.ai.priorities.horizonTurns);
+      let budget = Math.max(0, player.sciencePool) + income * planTurns(ctx);
       const shut = techsShutByCharter(player);
       const open = ALL_TECH_IDS.filter((tech) => !player.techsResearched.includes(tech) && !shut.includes(tech));
       // `sort` keeps table order between equal prices.
@@ -10152,7 +10149,7 @@ function researchGoalForecast(
 ): { turns: number; why: string } | null {
   const player = playerById(ctx.state, ctx.playerId);
   if (player === undefined) return null;
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const rate = Math.max(1, ctx.scienceRate);
   const turnsFor = (beakers: number): number =>
     Math.min(horizon, Math.max(1, Math.ceil(beakers / rate)));
@@ -10612,9 +10609,9 @@ function postRecords(ctx: ValueContext): { pending: City[]; established: City[] 
  *     pace at which its later routes open new posts.
  */
 function postEstablishedRate(ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const posts = postRecords(ctx);
-  const fallback = Math.max(0, ctx.ai.score.commerce.postsOverHorizon) / horizon;
+  const fallback = forecastRate(ctx.ai.score.commerce.postsOverHorizon, ctx);
   return posts.pending.length / horizon + smoothedRate(posts.established.length, fallback, ctx);
 }
 
@@ -10836,7 +10833,7 @@ export function hexPurchaseRiderTerm(
   // One purchase pays once, beside a hex that pays a turn: the lump exchange.
   return {
     label: `what this seat’s cards pay once when it buys (${tile.col},${tile.row})`,
-    value: worth / Math.max(1, ctx.ai.score.lumpTurns),
+    value: worth / incomeTurns(ctx),
   };
 }
 
@@ -11083,7 +11080,7 @@ function creditWorth(credit: number | undefined, ctx: ValueContext): number {
   const line = Math.max(0, credit ?? 0);
   const player = playerById(ctx.state, ctx.playerId);
   if (line === 0 || player === undefined) return 0;
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const rate = Math.max(1, ratesOf(ctx).goldPerTurn ?? 0);
   let best = 0;
   for (const want of ctx.wants.gold) {
@@ -11383,7 +11380,7 @@ function merchantPostsWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: 
       unit.ownerId === ctx.playerId && unit.person !== undefined && isGreatPersonId(unit.person) &&
       greatPersonDef(unit.person).family === 'merchant',
   );
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const chance = standing ? 1 : Math.min(1, (personRate(ctx) * horizon) / Math.max(1, FAMILIES.length));
   let worth = 0;
   for (const city of towns) {
@@ -11577,7 +11574,7 @@ function leviedArmyShare(levied: true | LevyUse, ctx: ValueContext): number {
     if (levied !== true && unit.levied !== levied) continue;
     standing += 1;
   }
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const coming = leviedSoldierRate(levied, levyOutlook(ctx)) * horizon;
   const army = Math.max(1, soldiers.length, levyReading(ctx).wanted);
   return Math.min(1, (standing + coming) / army);
@@ -11608,7 +11605,7 @@ function leviedRecruitShare(levied: true | LevyUse, ctx: ValueContext): number {
  * (`score.citizenLevy.retireShare`).
  */
 function retireRate(ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const army = levyReading(ctx);
   const surplus = Math.max(0, army.held - army.wanted);
   return (
@@ -11681,7 +11678,7 @@ function levyCardWorth(effect: CardLevyEffect, ctx: ValueContext): number {
     const turns = Math.max(0, effect.after.turns);
     const hung =
       (scoreEffects(effect.after.effects, ctx) / Math.max(1, ctx.cities)) *
-      (turns / Math.max(1, ctx.ai.score.lumpTurns));
+      (turns / incomeTurns(ctx));
     worth += outlook.towns * Math.min(perTown, 1 / every) * hung;
   }
   if (effect.use === undefined && effect.returnsAfter !== undefined) {
@@ -11756,7 +11753,7 @@ export function explainRite(id: RiteId, ctx: ValueContext, city?: City): Apprais
     if (def.unitBlessing) {
       const soldiers = units.filter(unit => unitDef(unit.type).combatStrength > 0 || (unitDef(unit.type).rangedStrength ?? 0) > 0);
       return appraise([{ label: `${soldiers.length} units gain strength for ${turns} turns`,
-        value: soldiers.length * def.unitBlessing.strength * force * turns / (divisor * Math.max(1, ctx.ai.score.lumpTurns)) }]);
+        value: soldiers.length * def.unitBlessing.strength * force * turns / (divisor * incomeTurns(ctx)) }]);
     }
     const healing = def.healing!;
     const capBonus = unitHealthBonus(ctx.state, ctx.playerId);
@@ -11764,7 +11761,7 @@ export function explainRite(id: RiteId, ctx: ValueContext, city?: City): Apprais
     return appraise([{ label: `${Math.max(0, hp)} health recovered by units in range`,
       value: Math.max(0, hp) * force / (divisor * Math.max(1, RULES.healing.perTurnIfRested)) }]);
   }
-  const lumpTurns = Math.max(1, ctx.ai.score.lumpTurns);
+  const lumpTurns = incomeTurns(ctx);
   return appraise([
     {
       label: `its blessing, for ${turns} turn${turns === 1 ? '' : 's'}`,
@@ -11946,7 +11943,7 @@ function explainLevyGain(
       if (!after) return appraise([]);
       const expires = city.timed?.find(entry => entry.card === action?.card && timedEffectIsLive(ctx.state, entry, city.ownerId))?.expiresTurn;
       const addedTurns = Math.max(0, after.turns - Math.max(0, (expires ?? ctx.state.turn) - ctx.state.turn));
-      const value = scoreEffects(after.effects, ctx) * addedTurns / Math.max(1, ctx.cities * ctx.ai.score.lumpTurns);
+      const value = scoreEffects(after.effects, ctx) * addedTurns / Math.max(1, ctx.cities * incomeTurns(ctx));
       return appraise([{ label: `Gold buying power in ${city.name} for ${addedTurns} additional turns`, value }]);
     }
     case 'scholar':
@@ -12093,7 +12090,7 @@ function explainLevyCitizen(city: City, hammers: number, ctx: ValueContext): App
   // the citizen back. So each is taken for that share of a lump's turns
   // (`score.lumpTurns`), and never for more than a whole lump.
   const away = regrowTurns(city, hammers, ctx);
-  const lump = Math.max(1, ctx.ai.score.lumpTurns);
+  const lump = incomeTurns(ctx);
   const share = Math.min(1, away / lump);
   const regrow = `for the ${round(away)} turns the town takes to grow it back (at most ${lump})`;
   // The town as the levy leaves it, against this age's band of what this seat
@@ -12134,7 +12131,7 @@ function explainLevyCitizen(city: City, hammers: number, ctx: ValueContext): App
  * that is not growing.
  */
 function regrowTurns(city: City, hammers: number, ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const state = ctx.state;
   const read = (town: City): CityYields => foldCity(state, town, [], null, readCity(state, town));
   const surplus = growthSurplus(state, city, read(city), explainFoodCarried(state, city, read));
@@ -12158,7 +12155,7 @@ function explainLevyCards(
 ): Appraisal {
   const state = ctx.state;
   const terms: ValueTerm[] = [];
-  const lump = Math.max(1, ctx.ai.score.lumpTurns);
+  const lump = incomeTurns(ctx);
   // What a card hangs on the town after a levy, at most once every so many
   // turns a town (`hangAftermaths`, `levies.ts`).
   for (const { card, after } of cardLevyAftermaths(state, ctx.playerId)) {
@@ -12517,7 +12514,7 @@ function followerLinesAbroadWorth(ctx: ValueContext): number {
   // it knows of to turn, so a seat with a religion and no followers abroad yet does not
   // read the card at nothing (batch DT19b). Each pays from the turn it turns, so the
   // mean over the horizon is half of them. A seat paid by no religion reads nothing.
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const more = Math.min(conversionRate(ctx) * horizon, turnableTowns(ctx).length) / 2;
   return now + more * followerLinesInOneTown(ctx);
 }
@@ -12537,7 +12534,7 @@ function devotionCountAhead(
 ): { more: number; why: string } | null {
   switch (effect.count) {
     case 'faithSpent': {
-      const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+      const horizon = planTurns(ctx);
       const income = Math.max(0, ratesOf(ctx).faithPerTurn ?? 0);
       const share = Math.max(0, ctx.ai.score.devotion.faithSpentShare);
       return {
@@ -12657,7 +12654,7 @@ function readFaithShelf(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: Valu
  * (The Double Feast's second rites).
  */
 function faithElsewhere(ctx: ValueContext, skip?: (want: WantBook['faith'][number]) => boolean): number {
-  const lump = Math.max(1, ctx.ai.score.lumpTurns);
+  const lump = incomeTurns(ctx);
   let best = (yieldWeight(ctx.ai, 'faith', ctx.age) * ctx.ai.priorities.priceBandLow) / lump;
   for (const want of ctx.wants.faith) {
     if (want.rite === undefined && want.greatRite === undefined && want.buy?.item.kind !== 'unit') continue;
@@ -12877,8 +12874,7 @@ function riteTempo(ctx: ValueContext): number {
 function seasonRate(ctx: ValueContext): number {
   const known = availableRites(ctx.state, ctx.playerId).some((id) => riteDef(id).atOnce === undefined);
   if (!known) return 0;
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
-  const floor = Math.max(0, ctx.ai.score.tallyForecast.riteStarted ?? 0) / horizon;
+  const floor = forecastRate(ctx.ai.score.tallyForecast.riteStarted, ctx);
   return Math.max(seasonPace(ctx).rate, floor);
 }
 
@@ -12973,7 +12969,7 @@ function secondRiteWorth(ctx: ValueContext): number {
   if (known.length < 2) return 0;
   const price = riteCostFor(ctx.state, ctx.playerId);
   if (price <= 0) return 0;
-  const lump = Math.max(1, ctx.ai.score.lumpTurns);
+  const lump = incomeTurns(ctx);
   // One town's context, as the rite plan's `townScoped` builds it.
   const here: ValueContext = { ...ctx, cities: 1 };
   const keeping: number[] = [];
@@ -13015,8 +13011,7 @@ function secondRiteWorth(ctx: ValueContext): number {
  */
 function conversionRate(ctx: ValueContext): number {
   if (!holdsFaith(ctx)) return 0;
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
-  const fallback = Math.max(0, ctx.ai.score.tallyForecast.foreignCityConverted ?? 0) / horizon;
+  const fallback = forecastRate(ctx.ai.score.tallyForecast.foreignCityConverted, ctx);
   const firsts = countFirsts(ctx.state, ctx.playerId, 'conversion');
   let abroad = 0;
   for (const city of ctx.state.cities) {
@@ -13140,7 +13135,7 @@ function parishWorth(
   const share = turnShare(converts, population);
   if (share <= 0) return 0;
   const turns = Math.max(0, ctx.ai.score.devotion.parishTurns);
-  return (share * devoutTownWorth(ctx, population) * turns) / Math.max(1, ctx.ai.score.lumpTurns);
+  return (share * devoutTownWorth(ctx, population) * turns) / incomeTurns(ctx);
 }
 
 /**
@@ -13318,7 +13313,7 @@ function followerSightWorth(ctx: ValueContext): number {
   for (const city of ctx.state.cities) {
     if (city.ownerId !== ctx.playerId && followsSeatFaith(ctx, city)) abroad += 1;
   }
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const more = conversionRate(ctx) * horizon;
   return (abroad + more) * Math.max(0, ctx.ai.score.devotion.followerSight);
 }
@@ -13458,7 +13453,7 @@ function followingShareOf(ctx: ValueContext, owners: readonly number[]): number 
  */
 function turningWorth(ctx: ValueContext): number {
   if (!holdsFaith(ctx)) return 0;
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const player = playerById(ctx.state, ctx.playerId);
   const record = (player?.unitsKilled ?? 0) / Math.max(1, ctx.state.turn);
   const enemies = enemiesOf(ctx);
@@ -13467,7 +13462,7 @@ function turningWorth(ctx: ValueContext): number {
   const sides = enemies.length > 0 ? enemies : metRivals(ctx.state, ctx.playerId).map((rival) => rival.id);
   const share = followingShareOf(ctx, sides);
   if (share <= 0) return 0;
-  const piece = (ctx.ai.weights.military * ctx.ai.score.combatScale) / Math.max(1, ctx.ai.score.lumpTurns);
+  const piece = (ctx.ai.weights.military * ctx.ai.score.combatScale) / incomeTurns(ctx);
   return Math.min(1, kills * share) * piece;
 }
 
@@ -13492,8 +13487,8 @@ function furtherSiteRate(ctx: ValueContext): number {
   for (const city of citiesOf(ctx.state, ctx.playerId)) {
     if (!sited.includes(city.id)) open += 1;
   }
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
-  return Math.min(open, Math.max(0, ctx.ai.score.devotion.sitesOverHorizon)) / horizon;
+  const horizon = planTurns(ctx);
+  return Math.min(open, forecastAhead(ctx.ai.score.devotion.sitesOverHorizon, ctx)) / horizon;
 }
 
 /**
@@ -13665,7 +13660,7 @@ interface DraftPace {
 const DRAFT_PACE_MEMO = new WeakMap<ValueContext, DraftPace>();
 function draftsAhead(ctx: ValueContext): DraftPace {
   return onContext(DRAFT_PACE_MEMO, ctx, () => {
-    const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+    const horizon = planTurns(ctx);
     const player = playerById(ctx.state, ctx.playerId);
     let pace: DraftPace = { drafts: 0, reforms: [], why: 'no seat to draft for' };
     if (player !== undefined) {
@@ -13718,7 +13713,7 @@ function draftsAhead(ctx: ValueContext): DraftPace {
 
 /** Hands a turn, over the horizon. See `draftsAhead`. */
 function draftsPerTurn(ctx: ValueContext): number {
-  return draftsAhead(ctx).drafts / Math.max(1, ctx.ai.priorities.horizonTurns);
+  return draftsAhead(ctx).drafts / planTurns(ctx);
 }
 
 /**
@@ -13750,7 +13745,7 @@ function adoptionsAhead(ctx: ValueContext): { tiers: DraftPace['reforms']; banke
 function adoptionRate(ctx: ValueContext): number {
   const ahead = adoptionsAhead(ctx);
   const count = ahead.tiers.length + (ahead.banked ? 1 : 0);
-  return count / Math.max(1, ctx.ai.priorities.horizonTurns);
+  return count / planTurns(ctx);
 }
 
 /**
@@ -13791,7 +13786,7 @@ export function explainDoctrineProgress(id: OrderId, ctx: ValueContext): Apprais
   if (sc.orders.includes(id)) return null;
   const tiers = adoptionsAhead(ctx).tiers;
   // Buys a turn, Reforms included, because `at` counts both.
-  const pace = draftsPerTurn(ctx) + tiers.length / Math.max(1, ctx.ai.priorities.horizonTurns);
+  const pace = draftsPerTurn(ctx) + tiers.length / planTurns(ctx);
   if (tiers.length === 0 || pace <= 0) return null;
   const seatable = neverSeatedError(sc, id) === null;
   const terms: ValueTerm[] = [];
@@ -14000,14 +13995,14 @@ export function extraChairsWorth(chairs: number, ctx: ValueContext): number {
   const count = Math.max(0, Math.floor(chairs));
   let worth = 0;
   for (let at = 0; at < count; at++) {
-    const held = reading.bench[at];
-    if (held !== undefined) {
-      worth += Math.max(0, held);
-      continue;
-    }
-    if (reading.pace <= 0 || reading.card <= 0) continue;
-    const drafts = reading.free + (at - reading.bench.length) + 1;
-    worth += reading.card * delayDiscount(drafts / reading.pace, ctx);
+    const held = Math.max(0, reading.bench[at] ?? 0);
+    // A card still to be drafted may be better than the one on the bench, even
+    // after the wait, so a chair is worth the better of the two.
+    const drafts = reading.free + Math.max(0, at - reading.bench.length) + 1;
+    const coming = reading.pace <= 0 || reading.card <= 0
+      ? 0
+      : reading.card * delayDiscount(drafts / reading.pace, ctx);
+    worth += Math.max(held, coming);
   }
   return worth;
 }
@@ -14309,7 +14304,7 @@ function scutageWorth(effect: Extract<CardEffect, { kind: 'rule' }>, ctx: ValueC
   // cards to come are half of the hands it takes by the horizon, less the ones its
   // empty chairs seat, each at the mean of the cards on the bench now.
   if (ctx.today === true || bench === 0) return worth;
-  const hands = (draftsPerTurn(ctx) * Math.max(1, ctx.ai.priorities.horizonTurns)) / 2;
+  const hands = (draftsPerTurn(ctx) * planTurns(ctx)) / 2;
   const more = Math.max(0, hands - sc.slots.filter((slot) => slot === null).length);
   return worth * (1 + more / bench);
 }
@@ -14421,7 +14416,7 @@ function handPriceForecast(ctx: ValueContext): number {
  * pace The Royal Readers reads. Remembered for the sitting.
  */
 const PERSON_RATE_MEMO = new WeakMap<ValueContext, number>();
-function personRate(ctx: ValueContext): number {
+export function personRate(ctx: ValueContext): number {
   return onContext(PERSON_RATE_MEMO, ctx, () => {
     const player = playerById(ctx.state, ctx.playerId);
     const rate =
@@ -14439,7 +14434,7 @@ function personRate(ctx: ValueContext): number {
  * is one more moment over the horizon.
  */
 function greatPersonSpentRate(ctx: ValueContext): number {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   let standing = 0;
   for (const unit of ctx.state.units) {
     if (unit.ownerId === ctx.playerId && unit.person !== undefined) standing += 1;
@@ -14816,7 +14811,7 @@ function immortalsWorth(value: number, ctx: ValueContext, read: LinesReading = w
     if (legacy.revoked === true) continue;
     held += legacyAgain(legacy.id, ctx, read);
   }
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const later = (personRate(ctx) * horizon * meanRosterLegacy(ctx)) / 2;
   return extra * (held + later);
 }
@@ -15011,7 +15006,7 @@ export function explainActFor(
   const people = RULES.greatPeople;
   const era = highestAge(player.techsResearched);
   const aged = agedActFactor(player);
-  const lumpTurns = Math.max(1, ctx.ai.score.lumpTurns);
+  const lumpTurns = incomeTurns(ctx);
 
   switch (family) {
     case 'scholar':
@@ -15132,11 +15127,13 @@ function actThenWorkWorth(ctx: ValueContext): number {
  * for the sitting.
  */
 const NEXT_PERSON_MEMO = new WeakMap<ValueContext, Appraisal>();
-export function expectedGreatPersonWorth(ctx: ValueContext): Appraisal {
-  return onContext(NEXT_PERSON_MEMO, ctx, () => {
+const NEXT_SCHOLAR_MEMO = new WeakMap<ValueContext, Appraisal>();
+/** `family` is the scholar draft's own hand, which deals only great scholars. */
+export function expectedGreatPersonWorth(ctx: ValueContext, family?: 'scholar'): Appraisal {
+  return onContext(family === undefined ? NEXT_PERSON_MEMO : NEXT_SCHOLAR_MEMO, ctx, () => {
     const player = playerById(ctx.state, ctx.playerId);
     if (player === undefined) return appraise([]);
-    const bag = greatPersonBag(ctx.state, player);
+    const bag = greatPersonBag(ctx.state, player, family);
     if (bag.wanted === 0) {
       return appraise([{ label: 'nobody is left on the roster to call', value: 0 }]);
     }
@@ -15314,8 +15311,7 @@ function widerFitReading(ctx: ValueContext): number {
 
 /**
  * **What drafting an Order hands over**, for two grants of Magisterial batches
- * MG6 and MG14, as points paid once. `onDraftWorth` spreads them over the turns
- * the game has left (bot batch BP7, `boonTurns`):
+ * MG6 and MG14, as a gift paid once (`gifts.ts`):
  *
  *   · a great person (The Wandering Muse): at the renown the seat's next one
  *     costs, as a commission's great person is priced
@@ -15331,12 +15327,12 @@ function widerFitReading(ctx: ValueContext): number {
 function magisterialDraftGrantWorth(
   grant: Extract<NonNullable<ReturnType<typeof orderDef>['onDraft']>[number], { grant: 'greatPerson' | 'windfall' }>,
   ctx: ValueContext,
-): number {
+): Appraisal {
   const player = playerById(ctx.state, ctx.playerId);
-  if (player === undefined) return 0;
+  if (player === undefined) return appraise([]);
   switch (grant.grant) {
     case 'greatPerson':
-      return renownThreshold(ctx.state, player) * ctx.ai.weights.renown;
+      return lumpOfPoints(renownThreshold(ctx.state, player) * ctx.ai.weights.renown, ctx);
     case 'windfall': {
       let found = 0;
       if (grant.perCount !== undefined) {
@@ -15346,7 +15342,7 @@ function magisterialDraftGrantWorth(
       } else {
         found = 1;
       }
-      if (found <= 0) return 0;
+      if (found <= 0) return appraise([]);
       const bag: YieldBag = {};
       const rate = grant.fromRate === undefined ? 1 : rateSourceValue(grant.fromRate, ctx);
       // A scoped grant pays each town its scope admits, as the delivery does.
@@ -15363,12 +15359,12 @@ function magisterialDraftGrantWorth(
           ? towns.reduce((sum, town) => sum + town.population, 0)
           : towns.length;
       bag[grant.yield as Voice] = grant.amount * found * rate * recipients;
-      return explainYields(bag, ctx).total;
+      return explainLump(bag, ctx);
     }
     default: {
       const unhandled: never = grant;
       void unhandled;
-      return ctx.ai.score.unknownEffect;
+      return appraise([]);
     }
   }
 }
@@ -15459,7 +15455,7 @@ function magisterialGoalForecast(
   need: number,
   ctx: ValueContext,
 ): { turns: number; why: string } | null {
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const remaining = Math.max(0, need - have);
   const at = (count: number, rate: number): number =>
     count <= 0 ? 1 : rate > 0 ? Math.min(horizon, Math.max(1, Math.ceil(count / rate))) : horizon;

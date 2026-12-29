@@ -17,7 +17,8 @@
 
 import type { ValueContext } from './value';
 import { type ValueTerm, foldTerms, nest } from './decision';
-import { explainLump } from './prices';
+import { explainLump } from './gifts';
+import { } from './prices';
 import { resourceDef, resourcesOfKind } from '../sim/resourceData';
 import type { GameState } from '../sim/state';
 import { type UnitUpgrade, previewUpgrades } from '../sim/tech';

@@ -59,7 +59,11 @@ describe('The Capital’s Example', () => {
     state.players[0]!.statecraft.doctrines.push('theTwoCapitals');
     bumpRevision(state);
     expect(secondCapitalCity(state, 0)).toBe(second);
+    // The card is priced on what the towns plan to build, and the third plans a Library.
+    third.queue = [{ kind: 'building', id: 'library' }];
+    bumpRevision(state);
     expect(price(state, EXAMPLE)).toBeGreaterThan(0);
+    third.queue = [];
     seat(state, EXAMPLE);
 
     const bonus = (city: City, id: BuildingId) =>

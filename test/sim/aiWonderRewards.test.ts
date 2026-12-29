@@ -24,7 +24,7 @@ import { describe, expect, it } from 'vitest';
 import { valueContext } from '../../src/ai/bot';
 import { slottingDecision } from '../../src/ai/council';
 import { explainBuildingRow, explainCardEffects, explainCommission, extraChairsWorth } from '../../src/ai/value';
-import { explainLump } from '../../src/ai/prices';
+import { explainLump } from '../../src/ai/gifts';
 import aiJson from '../../data/ai.json';
 import { buildingProductionCost, foundCityAt, realiseItem, refreshCityDerived } from '../../src/sim/cities';
 import { type GameMap, type Tile, createMap, getTileAt } from '../../src/sim/map';

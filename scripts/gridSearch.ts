@@ -178,7 +178,7 @@ const DIALS: readonly Dial[] = [
   leaf('military.mixBonus', [20, 45, 70]),
   leaf('weights.city', [80, 110, 150, 200]),
   leaf('weights.happiness', [8, 12, 18]),
-  leaf('priorities.horizonTurns', [30, 40, 60]),
+  leaf('score.gameTurns', [100, 120, 140]),
   leaf('priorities.priceBandHigh', [2, 3, 5]),
 ];
 

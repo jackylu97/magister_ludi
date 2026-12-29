@@ -31,7 +31,8 @@ import {
   round as round1,
   unweighed,
 } from './decision';
-import { explainLump, hammerTerm, lumpOfPoints } from './prices';
+import { explainLump, lumpOfPoints } from './gifts';
+import { hammerTerm, incomeTurns } from './prices';
 import {
   type CardReading,
   type ValueContext,
@@ -912,7 +913,7 @@ function boonWorth(
       : nest(`${payoff.amount} ${voice}, once`, explainLump({ [voice]: payoff.amount }, ctx)),
   ];
   // Hammers shorten what the towns are raising, as a mine's do.
-  const premium = hammerTerm(hammers / Math.max(1, ctx.ai.score.lumpTurns), ctx);
+  const premium = hammerTerm(hammers / incomeTurns(ctx), ctx);
   if (premium !== null) terms.push(premium);
   return appraise(terms);
 }

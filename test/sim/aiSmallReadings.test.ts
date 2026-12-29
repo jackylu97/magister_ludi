@@ -19,9 +19,9 @@ import { bestTechGoal, valueContext } from '../../src/ai/bot';
 import { appraise } from '../../src/ai/decision';
 import { inDecision } from '../../src/ai/decisionMemo';
 import { techChain } from '../../src/ai/chain';
-import { explainYields } from '../../src/ai/prices';
+import { explainLump } from '../../src/ai/gifts';
+import { planTurns } from '../../src/ai/prices';
 import {
-  boonTurns,
   explainCharter,
   explainCharterKnowledge,
   explainCounted,
@@ -41,7 +41,6 @@ import { type TechId, techDef } from '../../src/sim/techData';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 
 function at(map: GameMap, col: number, row: number): Tile {
   const tile = getTileAt(map, col, row);
@@ -135,13 +134,13 @@ describe('a charter that opens no technology', () => {
 });
 
 describe('a Boon', () => {
-  it('spreads its lump over the turns the game has left, never over more than the horizon', () => {
+  it('spreads its lump over the turns the game has left, and never over fewer than the floor', () => {
     const early = bench(30);
-    expect(boonTurns(valueContext(early.state, early.player))).toBe(Math.min(HORIZON, aiJson.score.gameTurns - 30));
+    expect(planTurns(valueContext(early.state, early.player))).toBe(aiJson.score.gameTurns - 30);
     const late = bench(aiJson.score.gameTurns - 12);
-    expect(boonTurns(valueContext(late.state, late.player))).toBe(12);
+    expect(planTurns(valueContext(late.state, late.player))).toBe(12);
     const past = bench(aiJson.score.gameTurns + 40);
-    expect(boonTurns(valueContext(past.state, past.player))).toBe(1);
+    expect(planTurns(valueContext(past.state, past.player))).toBe(aiJson.priorities.horizonFloor);
   });
 
   it('prices The Sword of State’s piece at the hammers it would cost', () => {
@@ -151,8 +150,8 @@ describe('a Boon', () => {
     const ctx = valueContext(state, player);
     const type = bestMeleeFor(state, 0)!;
     expect(type).toBeDefined();
-    const lump = explainYields({ production: unitProductionCost(state, 0, type) }, ctx).total;
-    expect(onDraftWorth('theSwordOfState' as OrderId, ctx)).toBeCloseTo(lump / boonTurns(ctx), 8);
+    const lump = explainLump({ production: unitProductionCost(state, 0, type) }, ctx).total;
+    expect(onDraftWorth('theSwordOfState' as OrderId, ctx)).toBeCloseTo(lump, 8);
   });
 
   it.each([0, 1, 2, 3] as const)('prices the units placed by The General Summons with %s', (spaces) => {
@@ -168,7 +167,7 @@ describe('a Boon', () => {
     player.statecraft.pendingOrder = { options: [id] };
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const lump = explainYields({ production: unitProductionCost(state, player.id, type) }, ctx).total;
+    const lump = explainLump({ production: unitProductionCost(state, player.id, type) }, ctx).total;
     const before = state.units.length;
     const nextEntityId = state.nextEntityId;
     const price = withFieldsHeld(() => inDecision(() => onDraftWorth(id, ctx)));
@@ -178,7 +177,7 @@ describe('a Boon', () => {
     expect(applyCommand(state, { type: 'chooseOrder', playerId: player.id, optionIndex: 0 }).ok).toBe(true);
     const placed = state.units.slice(before);
     expect(placed).toHaveLength(available);
-    expect(price).toBeCloseTo(placed.length * lump / boonTurns(ctx), 8);
+    expect(price).toBeCloseTo(placed.length * lump, 8);
   });
 
   it('prices no free units when the player has no capital', () => {

@@ -1,3 +1,4 @@
+import { SPAN, planAt } from './planTurnsHelpers';
 import { useFixtures } from './aiCommissionsFixtures';
 useFixtures();
 /**
@@ -34,7 +35,8 @@ import {
   explainEffects,
   scoreEffects,
 } from '../../src/ai/value';
-import { explainLump, meterWeight, valueOfYields } from '../../src/ai/prices';
+import { explainLump } from '../../src/ai/gifts';
+import { meterWeight, valueOfYields } from '../../src/ai/prices';
 import aiJson from '../../data/ai.json';
 
 import { foundCityAt } from '../../src/sim/cities';
@@ -60,7 +62,6 @@ import { writeEstablishedPost } from '../../src/sim/posts';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const COMMISSION = aiJson.score.commission;
 const DOMINION = aiJson.score.dominion;
 
@@ -114,13 +115,13 @@ function board(towns = 1, turn = 20): { state: GameState; player: Player; cities
 }
 
 /** The `(H − delay) / H` discount, off the sheet. */
-function discountFor(delay: number): number {
-  return Math.max(0, (HORIZON - delay) / HORIZON);
+function discountFor(delay: number, turn: number): number {
+  return Math.max(0, (planAt(turn) - delay) / planAt(turn));
 }
 
 /** The forecast rate of a counted goal, written out off the sheet. */
 function smoothed(record: number, forecastOverHorizon: number, turn: number): number {
-  const fallback = (forecastOverHorizon * COMMISSION.priorShare) / HORIZON;
+  const fallback = (forecastOverHorizon * COMMISSION.priorShare) / SPAN;
   return (record + fallback * COMMISSION.priorTurns) / (turn + COMMISSION.priorTurns);
 }
 
@@ -180,9 +181,9 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const id = 'commerceOpenMarket' as OrderId;
-    expect(waitOf(id, ctx)).toBe(discountFor(1));
+    expect(waitOf(id, ctx)).toBe(discountFor(1, state.turn));
     expect(rewardOf(id, ctx)).toBe(explainLump({ production: 30 * 3 }, ctx).total);
-    expect(explainCommission(id, ctx)!.total).toBe(rewardOf(id, ctx) * discountFor(1));
+    expect(explainCommission(id, ctx)!.total).toBe(rewardOf(id, ctx) * discountFor(1, state.turn));
   });
 
   it('forecasts a counted goal off the seat’s own record, with a cautious default', () => {
@@ -194,7 +195,7 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
     const bare = board(1, 4);
     const fresh = valueContext(bare.state, bare.player);
     const freshRate = smoothed(0, forecast, 4);
-    expect(waitOf(id, fresh)).toBe(discountFor(Math.min(HORIZON, Math.ceil(2 / freshRate))));
+    expect(waitOf(id, fresh)).toBe(discountFor(Math.min(planAt(4), Math.ceil(2 / freshRate)), 4));
     // The cautious default alone still prices a young seat's commission.
     expect(explainCommission(id, fresh)!.total).toBeGreaterThan(0);
 
@@ -203,7 +204,7 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
     bumpRevision(hunter.state);
     const ctx = valueContext(hunter.state, hunter.player);
     const rate = smoothed(6, forecast, 20);
-    expect(waitOf(id, ctx)).toBe(discountFor(Math.ceil(2 / rate)));
+    expect(waitOf(id, ctx)).toBe(discountFor(Math.ceil(2 / rate), 20));
     // A seat that burns camps is nearer the goal, so the same reward is worth more.
     expect(waitOf(id, ctx)).toBeGreaterThan(waitOf(id, fresh));
   });
@@ -220,7 +221,7 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
     bumpRevision(state);
     const ctx = valueContext(state, player);
     const rate = smoothed(4, aiJson.score.tallyForecast.unitKilled, 20);
-    expect(waitOf(id, ctx)).toBe(discountFor(Math.ceil(1 / rate)));
+    expect(waitOf(id, ctx)).toBe(discountFor(Math.ceil(1 / rate), state.turn));
     expect(waitOf(id, ctx)).toBeGreaterThan(empty);
   });
 
@@ -234,7 +235,7 @@ describe('a commission is priced as its reward, discounted by the wait (D16)', (
     const ctx = valueContext(state, player);
     const chosen = 'dominionTheChosenMen' as OrderId;
     const rate = (9 / (30 + COMMISSION.priorTurns)) * COMMISSION.floorShare;
-    expect(waitOf(chosen, ctx)).toBe(discountFor(Math.min(HORIZON, Math.ceil(3 / rate))));
+    expect(waitOf(chosen, ctx)).toBe(discountFor(Math.min(planAt(state.turn), Math.ceil(3 / rate)), state.turn));
 
     const peace = 'dominionAVictorsPeace' as OrderId;
     expect(waitOf(peace, ctx)).toBe(0);
@@ -312,9 +313,9 @@ describe('the commission moment and count, and the military tally (D16)', () => 
     const ctx = valueContext(state, player);
     const appraisal = explainCounted(effect, ctx);
     expect(appraisal.terms[0]!.value).toBe(1);
-    const prior = COMMISSION.metOverHorizon / HORIZON;
+    const prior = COMMISSION.metOverHorizon / SPAN;
     const rate = (1 + prior * COMMISSION.priorTurns) / (20 + COMMISSION.priorTurns);
-    expect(appraisal.terms[1]!.value).toBe(rate * HORIZON);
+    expect(appraisal.terms[1]!.value).toBe(rate * planAt(state.turn));
     expect(appraisal.terms[1]!.label).toMatch(/more commissions met, over the horizon/);
   });
 
@@ -323,7 +324,7 @@ describe('the commission moment and count, and the military tally (D16)', () => 
     const { state, player } = board(1, 20);
     const ctx = valueContext(state, player);
     const appraisal = explainCounted(effect, ctx, 'theGatheringHost' as OrderId);
-    expect(appraisal.terms[1]!.value).toBe(aiJson.score.tallyForecast.militaryGained);
+    expect(appraisal.terms[1]!.value).toBeCloseTo((aiJson.score.tallyForecast.militaryGained / SPAN) * planAt(state.turn), 10);
   });
 });
 

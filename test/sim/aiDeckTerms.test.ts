@@ -20,6 +20,7 @@
  *     card's own price for each held card of its deck, capped, and nothing for
  *     a card worth nothing.
  */
+import { planAt } from './planTurnsHelpers';
 import { paceAheadOf } from './draftPaceHelpers';
 import { describe, expect, it } from 'vitest';
 
@@ -49,7 +50,6 @@ import {
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { newGame } from './newGameHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const DECK = aiJson.score.deck;
 const MAGNAURA = 'theMagnaura' as DoctrineId;
 
@@ -201,9 +201,9 @@ describe('the progress toward a Doctrine still to come', () => {
     const onePays = explainForecastCount([line!], 1, 'one', ctx).total;
     // The Reform is the next draft the seat pays for, and every one after it counts
     // into the pace.
-    const pace = paceAheadOf(state, player).buys / HORIZON;
+    const pace = paceAheadOf(state, player).buys / planAt(state.turn);
     const delay = 1 / pace;
-    const discount = Math.max(0, (HORIZON - delay) / HORIZON);
+    const discount = Math.max(0, (planAt(state.turn) - delay) / planAt(state.turn));
     const magnaura = progress.terms.find((term) => term.label.startsWith(doctrineDef(MAGNAURA).name))!;
     expect(magnaura.value).toBeCloseTo((onePays * discount) / bag.length, 9);
     // The pick carries it beside the tie-break.

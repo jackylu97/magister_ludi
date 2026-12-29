@@ -1,3 +1,4 @@
+import aiJson from '../../../data/ai.json';
 import { cardGreatWorkBonuses } from '../../../src/sim/statecraft/evaluator';
 import { useFixtures } from '../magisterialDoctrinesFixtures';
 useFixtures();
@@ -1235,6 +1236,9 @@ describe('The Arthashastra (batch DT9)', () => {
 
   it('prices its chair by the best card the seat holds, read again', () => {
     const { state, player } = capital();
+    // Late in the game, so that no card still to be drafted is worth the chair.
+    state.turn = aiJson.score.gameTurns;
+    bumpRevision(state);
     const worth = (): number => scoreCard(player, 'theArthashastra' as never, valueContext(state, player));
     const empty = worth();
     lendOrder(CARD, [{ kind: 'pays', where: 'empire', gold: 4 } as CardEffect]);

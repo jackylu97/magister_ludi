@@ -117,14 +117,13 @@ describe('Generic Orders that count finished buildings', () => {
     const home = foundCityAt(state, 0, at(state, 3, 5));
     const player = state.players[0]!;
     player.statecraft.orders.push(PROGRAMME);
-    state.turn += 2;
+    // Late enough that the forecast does not already fill the Order's count.
+    state.turn = 80;
     const before = valueContext(state, player);
     const kilnsBefore = explainCardEffects(KILNS, orderDef(KILNS).effects, before).total;
     const programmeBefore = explainCommission(PROGRAMME, before)!.total;
 
-    finish(state, home, 'monument');
-    finish(state, home, 'granary');
-    finish(state, home, 'library');
+    for (const id of ['monument', 'granary', 'library', 'shrine', 'well', 'kiln'] as const) finish(state, home, id);
     const benched = valueContext(state, player);
     expect(explainCardEffects(KILNS, orderDef(KILNS).effects, benched).total).toBeGreaterThan(kilnsBefore);
     expect(explainCommission(PROGRAMME, benched)!.total).toBeGreaterThan(programmeBefore);

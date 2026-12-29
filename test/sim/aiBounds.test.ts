@@ -65,7 +65,8 @@ const SENTINEL_LEAVES = ['meters.happinessFloor', 'meters.authorityFloor'];
  * they have no row to mark.
  */
 const INTEGER_LEAVES = [
-  'priorities.horizonTurns',
+  'priorities.horizonFloor',
+  'priorities.buildPlanTurns',
   'tactics.enabled', 'tactics.radius', 'tactics.units', 'tactics.enemies', 'tactics.choices',
   'tactics.perUnit', 'tactics.finalists', 'tactics.attacks',
   'tactics.moveRadius', 'tactics.replyOrigins',
@@ -123,6 +124,7 @@ const INTEGER_LEAVES = [
   // Batch BP7: the turn a game is expected to end on, and the turns a held
   // charter's technology is researched within.
   'score.gameTurns',
+  'score.forecastTurns',
   'research.charterTurns',
   // Batch BP8: hexes a piece walks to join a camp's force, and the turns a new
   // worker's craving looks ahead.

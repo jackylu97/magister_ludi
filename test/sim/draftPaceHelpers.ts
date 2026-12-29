@@ -3,6 +3,7 @@
  * by hand from the rule in `docs/plans/draft-reform-2026-12-23.md` section 5, so
  * that a test can hold `draftsAhead` (`src/ai/value.ts`) to it.
  */
+import { planAt } from './planTurnsHelpers';
 import { AI } from '../../src/ai/aiConfig';
 import { foldEmpireRates } from '../../src/sim/yields/empire';
 import type { GameState, Player } from '../../src/sim/state';
@@ -19,7 +20,7 @@ export interface PaceAhead {
 }
 
 export function paceAheadOf(state: GameState, player: Player): PaceAhead {
-  const horizon = AI.priorities.horizonTurns;
+  const horizon = planAt(state.turn);
   const income = Math.max(0, foldEmpireRates(state, player.id).culturePerTurn ?? 0);
   let budget = Math.max(0, player.culturePool) + income * horizon;
   let tier: number = player.statecraft.tier;

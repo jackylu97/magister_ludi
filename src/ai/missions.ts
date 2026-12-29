@@ -11,7 +11,7 @@
  */
 import { type Appraisal, type ValueTerm, appraise, nest, round } from './decision';
 import { envoyOutcome } from './envoys';
-import { delayTerm, explainYields } from './prices';
+import { delayTerm, explainYields, planTurns } from './prices';
 import { type ValueContext, explainForecastCount } from './value';
 import { INDEPENDENT_RULES, independentDef } from '../sim/independentData';
 import { type Tile, getTileAt, tileHex, wrappedDistance } from '../sim/map';
@@ -47,7 +47,7 @@ export function missionProspects(
   if (religion === undefined) return [];
   const ai = ctx.ai;
   const wait = missionOpenTurns(state, player.id);
-  const open = Math.max(0, ai.priorities.horizonTurns - wait);
+  const open = Math.max(0, planTurns(ctx) - wait);
   const found: MissionProspect[] = [];
   for (const city of state.cities) {
     if (missionTownError(state, player.id, city, unitId) !== null) continue;

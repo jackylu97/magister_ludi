@@ -1,3 +1,4 @@
+import { SPAN, planAt } from './planTurnsHelpers';
 import { useFixtures } from './aiCommerceFixtures';
 useFixtures();
 /**
@@ -49,9 +50,9 @@ import {
   hexPurchaseRiderTerm,
   scoreEffects,
 } from '../../src/ai/value';
+import { incomeTurns } from '../../src/ai/prices';
 import {
   costOfUpkeep,
-  explainLump,
   meterWeight,
   ratesOf,
   routeSlotTerm,
@@ -88,7 +89,6 @@ import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibilit
 import { newGame } from './newGameHelpers';
 import { lendDoctrineEffects } from './statecraftHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const COMMERCE = aiJson.score.commerce;
 const COMMISSION = aiJson.score.commission;
 
@@ -307,7 +307,7 @@ describe('Rule input 2', () => {
     towns[0]!.posts = [{ by: 0, since: state.turn - 30 }];
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const rate = 1 / HORIZON + smoothed(1, COMMERCE.postsOverHorizon / HORIZON, state.turn);
+    const rate = 1 / planAt(state.turn) + smoothed(1, COMMERCE.postsOverHorizon / SPAN, state.turn);
     // The grant reads the citizens of the town the next post is established in,
     // and each firing is priced in full, times the rate (bot batch BP4).
     const [science, culture] = effectsOf(FONDACI);
@@ -324,7 +324,7 @@ describe('Rule input 2', () => {
   it('still forecasts a moment for a seat with no post, from the knob', () => {
     const { state, player } = board([6]);
     const ctx = valueContext(state, player);
-    const rate = smoothed(0, COMMERCE.postsOverHorizon / HORIZON, state.turn);
+    const rate = smoothed(0, COMMERCE.postsOverHorizon / SPAN, state.turn);
     const [science] = effectsOf(FONDACI);
     expect(scoreEffects([science!], ctx)).toBeCloseTo(
       rate * valueOfYields({ science: 20 * 6 }, ctx),
@@ -391,7 +391,7 @@ describe('Land Speculation', () => {
     state.tileOwner[tileIndex(state.map, silk.col, silk.row)] = null;
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const want = explainLump({ culture: 5 }, ctx).total;
+    const want = valueOfYields({ culture: 5 }, ctx) / incomeTurns(ctx);
     const term = hexPurchaseRiderTerm(ctx, silk, 75)!;
     expect(term).not.toBeNull();
     expect(term.value).toBe(want);
@@ -449,7 +449,7 @@ describe('Land Speculation', () => {
     const prior = aiJson.score.commission.priorTurns;
     const fallback =
       (aiJson.score.tallyForecast.hexClaimed * aiJson.score.commission.priorShare) /
-      aiJson.priorities.horizonTurns;
+      SPAN;
     const rate = (4 + fallback * prior) / (state.turn + prior) + (owned - 1) / state.turn;
     // Batch DS4 removed the tile test, so every owned hex is admitted and the
     // share is the whole.
@@ -481,7 +481,7 @@ describe('The Strongbox', () => {
     const income = Math.max(0, ratesOf(ctx).goldPerTurn ?? 0);
     expect(income).toBeGreaterThan(0);
     const more = explainCounted(science, ctx, STRONGBOX).terms[1]!.value;
-    expect(more).toBeCloseTo((income / 80) * HORIZON, 10);
+    expect(more).toBeCloseTo((income / 80) * planAt(state.turn), 10);
   });
 });
 

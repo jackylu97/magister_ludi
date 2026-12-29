@@ -8,6 +8,7 @@
  * choices can move these.
  */
 
+import { SPAN, planAt } from './planTurnsHelpers';
 import { tilePurchaseForecast } from '../../src/ai/tilePurchaseForecast';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -25,16 +26,14 @@ import {
   scoreEffects,
 } from '../../src/ai/value';
 import { townsAdmitting } from '../../src/ai/scopeReach';
+import { explainLump } from '../../src/ai/gifts';
 import {
-  explainLump,
   meterWeight,
   valueOfYields,
   voiceWeight,
 } from '../../src/ai/prices';
 import aiJson from '../../data/ai.json';
 
-import { BUILDING_IDS, isWonder } from '../../src/sim/buildingData';
-import { buildError } from '../../src/sim/tech';
 import {
   buildingProductionCost,
   foundCityAt,
@@ -80,9 +79,10 @@ import {
 import { type RiteId, riteDef } from '../../src/sim/religionData';
 import { recomputeAllVisibility, resetVisibility } from '../../src/sim/visibility';
 import { foldTile, cityContext } from '../../src/sim/yields/hex';
+import { readCity } from '../../src/sim/readings';
+import { foldCity } from '../../src/sim/yields/town';
 import { lendDoctrineEffects } from './statecraftHelpers';
 
-const HORIZON = aiJson.priorities.horizonTurns;
 const PRIOR_TURNS = aiJson.score.commission.priorTurns;
 const PRIOR_SHARE = aiJson.score.commission.priorShare;
 const LUMP = aiJson.score.lumpTurns;
@@ -295,7 +295,7 @@ describe('a completion rider fires at the pace of its own rows', () => {
   const worth = (ctx: ValueContext): number => valueOfYields({ gold: 40 }, ctx);
   /** `occasionForecastRate('wonderCompleted')` for a seat that has finished `done` wonders. */
   const wonderRate = (done: number, turn: number): number =>
-    (done + ((aiJson.score.tallyForecast.wonderCompleted * PRIOR_SHARE) / HORIZON) * PRIOR_TURNS) /
+    (done + ((aiJson.score.tallyForecast.wonderCompleted * PRIOR_SHARE) / SPAN) * PRIOR_TURNS) /
     (turn + PRIOR_TURNS);
 
   it('reads a wonder rider at the wonders finished, however many other rows stand', () => {
@@ -341,7 +341,7 @@ describe('a completion rider fires at the pace of its own rows', () => {
     bumpRevision(state);
     const ctx = valueContext(state, player);
     // After Calendar, both towns can build their first Monument.
-    expect(scoreEffects([named], ctx)).toBeCloseTo((2 / HORIZON) * worth(ctx), 10);
+    expect(scoreEffects([named], ctx)).toBeCloseTo((2 / planAt(state.turn)) * worth(ctx), 10);
   });
 });
 
@@ -473,28 +473,25 @@ describe('a bonus on named buildings reaches the hammers those rows cost', () =>
     expect(ownPrice(row, ctx)).toBeCloseTo(0.20 * towns.length * NOMINAL * voiceWeight(ctx, 'production'), 10);
   });
 
-  it('reads a bonus on one row at that row’s share of what the seat could still raise', () => {
+  it('reads a bonus at the hammers the towns plan to put into the rows it reaches', () => {
     const { state, player, towns } = board([6, 6]);
     player.techsResearched.push('stonecraft' as never, 'calendar' as never, 'writing' as never);
+    towns[0]!.queue = [{ kind: 'building', id: 'monument' as never }];
     bumpRevision(state);
     const ctx = valueContext(state, player);
-    const row: CardEffect = { kind: 'productionBonus', category: 'building', building: 'monument' as never, percent: 100 };
-    const every: CardEffect = { kind: 'productionBonus', category: 'building', percent: 100 };
-    const open = explainEffects([every], ctx).terms[0]!.value;
-    const reached = explainEffects([row], ctx).terms[0]!.value;
-    expect(open).toBeCloseTo(2 * NOMINAL * voiceWeight(ctx, 'production'), 10);
-    // The two towns may each raise a Monument. Its hammers are the numerator, and the
-    // hammers of every row either town may raise are the denominator.
-    const monuments = 2 * buildingProductionCost('monument' as never, state, 0);
-    let all = 0;
-    for (const town of towns) {
-      for (const id of BUILDING_IDS) {
-        if (isWonder(id) || town.buildings.includes(id)) continue;
-        if (buildError(state, 0, 'building', id, town) === null) all += buildingProductionCost(id, state, 0);
-      }
-    }
-    expect(all).toBeGreaterThan(monuments);
-    expect(reached).toBeCloseTo((open * monuments) / all, 8);
+    const bonus = (building?: string): CardEffect =>
+      ({ kind: 'productionBonus', category: 'building', percent: 100, ...(building === undefined ? {} : { building }) }) as CardEffect;
+    const every = ownPrice(bonus(), ctx);
+    const monument = ownPrice(bonus('monument'), ctx);
+    // The queued Monument takes what the town makes, or what the Monument costs if
+    // that is less, over the turns of the plan.
+    const turns = ctx.ai.priorities.buildPlanTurns;
+    const made = foldCity(state, towns[0]!, [], null, readCity(state, towns[0]!)).production;
+    const queued = Math.min(made, buildingProductionCost('monument' as never, state, 0) / turns);
+    expect(monument).toBeGreaterThanOrEqual(queued * voiceWeight(ctx, 'production') - 1e-9);
+    expect(every).toBeGreaterThanOrEqual(monument);
+    // No town may raise a University yet, so a bonus on it is worth nothing.
+    expect(ownPrice(bonus('university'), ctx)).toBe(0);
   });
 });
 
@@ -513,7 +510,7 @@ describe('The Laurion Leases, its old row', () => {
     // No hex bought, so the rate is the table's cautious default over the prior's turns.
     // The old rate was nought, so the card read nothing for a seat that had bought none.
     const rate =
-      (((aiJson.score.tallyForecast.hexClaimed * PRIOR_SHARE) / HORIZON) * PRIOR_TURNS) / (40 + PRIOR_TURNS);
+      (((aiJson.score.tallyForecast.hexClaimed * PRIOR_SHARE) / SPAN) * PRIOR_TURNS) / (40 + PRIOR_TURNS);
     const ring = RULES.cities.tilePurchase.ringBase[0]!;
     const frontier = tilePurchaseForecast(ctx);
     const passing = frontier.filter(({ tile }) => tile.resource !== undefined).length / frontier.length;
@@ -678,7 +675,7 @@ describe('a levy’s regrowth', () => {
     bumpRevision(state);
     const plain = growthSurplus(state, market);
     expect(plain).toBeGreaterThan(0);
-    const horizon = HORIZON;
+    const horizon = planAt(state.turn);
     expect(regrowLabel(market, state)).toBeCloseTo(Math.min(horizon, levyHammers(market) / plain), 1);
     // The line The Grand Canal held before the deck rework of 2026-12-24.
     lent.push(lendDoctrineEffects('theGrandCanal' as DoctrineId, [{ kind: 'pays', where: 'route', crossing: 'domestic', basis: 'count', count: 'routeLength', per: 2, food: 1 }] as CardEffect[]));
@@ -809,7 +806,7 @@ describe('The Apostolic Camera, its old row lent', () => {
     // town turned: 3 / horizon over the prior's turns, over the same turns. A town turned
     // pays a turn for the rest of the game, so one firing in full is that reading at the
     // lump exchange read the other way (bot batch BP4).
-    const rate = aiJson.score.tallyForecast.foreignCityConverted / HORIZON;
+    const rate = aiJson.score.tallyForecast.foreignCityConverted / SPAN;
     expect(scoreEffects([rider], ctx) - plain).toBeCloseTo(rate * 2 * (voiceWeight(ctx, 'gold') + voiceWeight(ctx, 'culture')) * LUMP, 8);
   });
 });
@@ -850,7 +847,7 @@ describe('The Martyr’s Crown', () => {
     // over the horizon (bot batch BP4). Under the Camera a town turned also pays two gold,
     // so that is what the card adds beside the trickle, for the rest of the game: one
     // firing in full is that reading at the lump exchange read the other way.
-    const deaths = Math.max(player.unitsLost / state.turn, aiJson.score.tallyForecast.unitLost / HORIZON);
+    const deaths = Math.max(player.unitsLost / state.turn, aiJson.score.tallyForecast.unitLost / SPAN);
     expect(scoreEffects(row, ctx) - plain).toBeCloseTo(deaths * share * 2 * (voiceWeight(ctx, 'gold') + voiceWeight(ctx, 'culture')) * LUMP, 8);
   });
 });

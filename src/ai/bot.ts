@@ -274,6 +274,8 @@ import {
   yieldDelta,
   yieldWeight,
   ageBand,
+  planTurns,
+  turnsLeft,
 } from './prices';
 import { citizenKeepTerm, happinessRoom, hasSpareHappiness } from './citizen';
 import {
@@ -374,6 +376,7 @@ import {
   familyOf,
   greatPersonActError,
   greatPersonChoiceError,
+  greatPersonPurchaseError,
   greatPersonBag,
   greatPersonWorkError,
   workOf,
@@ -434,6 +437,7 @@ import { ALL_TECH_IDS, type TechId, highestAge, techDef } from '../sim/techData'
 import {
   availableTechs,
   buildError,
+  researchPurchaseError,
   researchExpansion,
   researchPlan,
   techsShutByCharter,
@@ -3522,7 +3526,7 @@ function growthTerm(
   // whose arrival the horizon cannot price.
   if (worth.total === 0) return null;
   const remaining = Math.max(0, growthThreshold(city.population) - city.foodBasket);
-  const horizon = Math.max(1, ctx.ai.priorities.horizonTurns);
+  const horizon = planTurns(ctx);
   const upkeep = foodUpkeep(city);
   const turnsAt = (food: number): number => {
     const rate = food - upkeep;
@@ -5470,7 +5474,11 @@ function readBankSpend(
     currency === 'gold' ? ctx.wants.gold : currency === 'faith' ? ctx.wants.faith : ctx.wants.culture;
   const candidates: BotCandidate[] = [];
 
-  let bar: Want | null = null;
+  // The rows that hold coins back. Each one stops a purchase only when the purchase
+  // would leave fewer coins than it holds (2026-12-28). Before, the best of them
+  // stopped every purchase that was worth less for a coin, so a seat with 2,700 gold
+  // bought nothing while it held 6 gold for its wages.
+  const holds: { want: Want; always: boolean; candidate: BotCandidate }[] = [];
   // The buyable rows the treasury still covers, each beside the candidate row it
   // is printed as — so a row the live gate strikes below is marked refused in
   // place rather than printed twice.
@@ -5481,8 +5489,10 @@ function readBankSpend(
     // hand no longer has, so the draft plan's row is what holding it is worth.
     const draftRow = currency === 'culture' && want.buy === undefined;
     if (want.holding !== undefined || draftRow) {
-      if (bar === null || worthPerCoin(want) > worthPerCoin(bar)) bar = want;
-      candidates.push(wantCandidate(want, currency, false));
+      // Culture is spent by the draft itself, so any other use of it delays the draft.
+      const candidate = wantCandidate(want, currency, false);
+      holds.push({ want, always: draftRow, candidate });
+      candidates.push(candidate);
       continue;
     }
     if (
@@ -5490,7 +5500,9 @@ function readBankSpend(
       want.ground === undefined &&
       want.rite === undefined &&
       want.greatRite === undefined &&
-      want.route === undefined
+      want.route === undefined &&
+      want.person === undefined &&
+      want.research === undefined
     ) {
       continue;
     }
@@ -5553,9 +5565,20 @@ function readBankSpend(
       if (best === null || worthPerCoin(offer.want) > worthPerCoin(best.want)) best = offer;
     }
     if (best === null) return { decision: null, quiet: !struck };
+    let bar: Want | null = null;
+    for (const hold of holds) {
+      if (!hold.always && purse - best.want.price >= hold.want.price) continue;
+      if (bar === null || worthPerCoin(hold.want) > worthPerCoin(bar)) bar = hold.want;
+    }
     if (bar !== null && worthPerCoin(best.want) < worthPerCoin(bar)) {
-      candidates.push(refused(best.want.label, `holding beats it: ${bar.label}`));
-      return { decision: null, quiet: !struck };
+      // A cheaper row may still leave the held coins alone, so the next is asked.
+      best.candidate.rejected = `holding beats it: ${bar.label}`;
+      continue;
+    }
+    for (const hold of holds) {
+      if (worthPerCoin(hold.want) > worthPerCoin(best.want)) {
+        hold.candidate.rejected = `${best.want.label} leaves these coins untouched`;
+      }
     }
     struck = true;
     // **The rules are asked of the verb the want would fire** — the two gold
@@ -5611,6 +5634,33 @@ function readBankSpend(
         continue;
       }
       return sent(routeDecision(state, player, best.want, bar, candidates));
+    }
+    // **A great person's offer and a technology**, each with its own verb and gate.
+    const person = best.want.person;
+    if (person !== undefined) {
+      const refusal = greatPersonPurchaseError(state, player.id, person, currency === 'faith' ? 'faith' : 'gold');
+      if (refusal !== null) {
+        best.candidate.rejected = refusal;
+        continue;
+      }
+      const command: Command = {
+        type: 'purchaseGreatPersonOffer', playerId: player.id, buys: person, currency: currency === 'faith' ? 'faith' : 'gold',
+      };
+      return sent(empirePurchaseDecision(state, player, best.want, bar, command, candidates));
+    }
+    const research = best.want.research;
+    if (research !== undefined) {
+      const refusal = player.researching !== research
+        ? 'the seat is researching something else now'
+        : researchPurchaseError(state, player.id, currency === 'faith' ? 'faith' : 'gold');
+      if (refusal !== null) {
+        best.candidate.rejected = refusal;
+        continue;
+      }
+      const command: Command = {
+        type: 'buyResearch', playerId: player.id, ...(currency === 'faith' ? { currency: 'faith' as const } : {}),
+      };
+      return sent(empirePurchaseDecision(state, player, best.want, bar, command, candidates));
     }
     const bought = best.want.buy!;
     // **A project the town now holds** (The Choregia): the gate would sell it a
@@ -5756,6 +5806,31 @@ function greatRiteDecision(
       (bar === null
         ? 'and this empire has nothing it would rather hold for.'
         : `against ${round1(worthPerCoin(bar))} for ${bar.label}.`),
+    candidates,
+    ...(capital === undefined ? {} : { focus: { col: capital.col, row: capital.row } }),
+  };
+}
+
+/** A purchase that names no town: a great person's offer, or the technology under way. */
+function empirePurchaseDecision(
+  state: GameState,
+  player: Player,
+  best: Want,
+  bar: Want | null,
+  command: Command,
+  candidates: BotCandidate[],
+): BotDecision {
+  const capital = capitalCityOf(state, player.id);
+  for (const candidate of candidates) {
+    if (candidate.label === best.label && candidate.rejected === undefined) candidate.chosen = true;
+  }
+  return {
+    kind: 'purchase',
+    command,
+    subject: capital?.name ?? seatName(state, player.id),
+    summary:
+      `Buys ${best.label} for ${best.price} ${best.currency}: ${round1(worthPerCoin(best))} a coin` +
+      (bar === null ? '.' : `, against ${round1(worthPerCoin(bar))} for ${bar.label}.`),
     candidates,
     ...(capital === undefined ? {} : { focus: { col: capital.col, row: capital.row } }),
   };
@@ -6064,7 +6139,7 @@ function explainHurry(
     {
       label:
         `× ${round1(sooner)} — it lands in ${after} turn${after === 1 ? '' : 's'} instead of ` +
-        `${before}, against a ${ctx.ai.priorities.horizonTurns}-turn horizon`,
+        `${before}, against a ${planTurns(ctx)}-turn horizon`,
       value: sooner,
       op: 'mul',
     },
@@ -6875,11 +6950,11 @@ function push(
   const atFront = front !== undefined && front.kind === item.kind && front.id === item.id;
   const turns = turnsToBuild(state, city, item, atFront ? 0 : city.queue.length, standing);
   if (turns === null) return;
-  // **One H** (batch 7): `score.maxTurns` is retired into `priorities.horizonTurns`.
+  // **One H** (batch 7): `score.maxTurns` is retired into the one plan length (`planTurns`).
   // Both were forty and both meant the same thing — how far ahead this bot will
   // look — one said as a town's patience and the other as an empire's, and an
   // arena sweeping them apart would have been sweeping a horizon against itself.
-  const horizon = Math.max(1, ai.priorities.horizonTurns);
+  const horizon = turnsLeft(ai, state.turn);
   const capped = Math.max(1, Math.min(horizon, turns));
   // **Wonder patience.** See `isPatientRow`: a row there is only one of is
   // amortised over at most `score.patienceTurns`, because dividing a
@@ -8306,6 +8381,9 @@ function marchToSite(
   const hereScore = foldTerms(hereTerms);
   const bar = legalHere ? hereScore * ctx.ai.priorities.switchMargin : -Infinity;
   const stride = Math.max(1, unitDef(unit.type).movement);
+  // With no town yet, a turn of walking holds back the whole empire and not one
+  // town, so it counts for more.
+  const haste = citiesOf(state, player.id).length === 0 ? Math.max(1, ai.expansion.firstTownHaste) : 1;
   const from = tileHex(getTileAt(state.map, unit.col, unit.row) ?? state.map.tiles[0]!);
   for (const tile of only === undefined ? mapRange(state.map, from, ai.expansion.siteSearchRadius) : [only]) {
     if (tile.col === unit.col && tile.row === unit.row) continue;
@@ -8327,9 +8405,11 @@ function marchToSite(
     // hex in eight rings for a point of ground, which is how a capital came to be
     // founded on turn six instead of turn one.
     const walk = delayTerm(
-      Math.ceil(distance / stride),
+      Math.ceil(distance / stride) * haste,
       ctx,
-      'the settler has still to walk there',
+      haste === 1
+        ? 'the settler has still to walk there'
+        : `the settler has still to walk there, and with no town yet each turn counts as ${haste}`,
     );
     const scored: ValueTerm[] = [...town.terms, walk];
     // **The score is the fold**, never a second computation beside it

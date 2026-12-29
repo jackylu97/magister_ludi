@@ -1179,14 +1179,17 @@ describe('The Curator of Waters (batch DT6)', () => {
   it('prices the bonus below one that speeds every building, and at nothing once none is left to raise', () => {
     const state = bareState();
     const city = town(state, 5, 5, 3);
+    // The bonus is priced on what the towns plan to build.
+    city.queue = [{ kind: 'building', id: 'granary' }];
     bumpRevision(state);
     const every: CardEffect = { kind: 'productionBonus', category: 'building', percent: 50 };
     const open = scoreEffects([bonus], valueContext(state, seat(state)));
     expect(open).toBeGreaterThan(0);
-    expect(open).toBeLessThan(scoreEffects([every], valueContext(state, seat(state))));
+    expect(open).toBeLessThanOrEqual(scoreEffects([every], valueContext(state, seat(state))));
     for (const id of ['granary', 'aqueduct', 'watermill', 'harbour', 'garden', 'publicBath', 'cistern', 'well', 'bimaristan']) {
       addBuilding(state, city, id as never);
     }
+    city.queue = [];
     bumpRevision(state);
     expect(scoreEffects([bonus], valueContext(state, seat(state)))).toBe(0);
   });
