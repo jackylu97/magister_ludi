@@ -1,0 +1,8 @@
+/* Keep the base and its overrides in one CSS entry. With separate JS imports,
+   Vite can emit the base last when other pages share it. */
+@import './style.css';
+@import './ui/draftTable.css';
+@import './field.css';
+@import './ui/boardControls.css';
+@import './ui/objectHover.css';
+@import './ui/ivoryControls.css';
