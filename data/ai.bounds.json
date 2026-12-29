@@ -6,6 +6,8 @@
   "priorities.raceLiveHorizons": { "min": 0.5, "max": 5 },
   "expansion.siteSearchRadius": { "min": 4, "max": 14, "integer": true },
   "expansion.cityValueFalloffByAge": { "min": 0.4, "max": 1.1 },
+  "expansion.typicalGround": { "min": 30, "max": 180 },
+  "expansion.sitesPriced": { "min": 1, "max": 8, "integer": true },
   "expansion.hexOffersPriced": { "min": 1, "max": 10, "integer": true },
   "expansion.escortWaitTurns": { "min": 0, "max": 6, "integer": true },
   "expansion.escortCallTurns": { "min": 0, "max": 12, "integer": true },

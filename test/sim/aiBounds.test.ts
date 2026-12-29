@@ -72,6 +72,8 @@ const INTEGER_LEAVES = [
   'tactics.beam', 'tactics.depth', 'tactics.replies', 'tactics.projections',
   'expansion.siteSearchRadius',
   'expansion.hexOffersPriced',
+  // The decision forecasts of 2026-12-28: sites a town compares by route.
+  'expansion.sitesPriced',
   // Bot batch BP11: turns a settler waits for an escort.
   'expansion.escortWaitTurns',
   // Bot batch BP12: turns off a soldier may be when a waiting settler calls one.

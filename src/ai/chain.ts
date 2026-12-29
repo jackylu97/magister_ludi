@@ -449,8 +449,26 @@ export function incumbentGoal(player: Player): TechId | null {
  */
 export function liveChains(state: GameState, player: Player, ctx: ValueContext): TechChain[] {
   const goals: TechId[] = [];
+  const chains: TechChain[] = [];
   const incumbent = incumbentGoal(player);
-  if (incumbent !== null) goals.push(incumbent);
+  if (incumbent !== null) {
+    // **The plan can hold a short road before the goal** (`firstOnTheWay`,
+    // `bot.ts`). Each is a chain, and the goal's own road waits for the other.
+    const plan = researchPlan(player);
+    const road = researchExpansion(state, player.id, incumbent);
+    const before = plan.filter((node) => !road.includes(node));
+    const first = before[before.length - 1];
+    if (first !== undefined) {
+      const head = researchExpansion(state, player.id, first);
+      const rest = road.filter((node) => !head.includes(node));
+      chains.push(techChain(state, player, ctx, first), techChain(state, player, ctx, incumbent, false, rest, head));
+      goals.push(first, incumbent);
+    } else {
+      chains.push(techChain(state, player, ctx, incumbent));
+      goals.push(incumbent);
+    }
+  }
+  const planned = goals.length;
   for (const id of BUILDING_IDS) {
     const tech = gatingTech('building', id);
     if (tech === null || goals.includes(tech)) continue;
@@ -458,17 +476,12 @@ export function liveChains(state: GameState, player: Player, ctx: ValueContext):
     if (!someTownCouldRaise(state, player, id)) continue;
     goals.push(tech);
   }
-  const chains: TechChain[] = [];
-  for (let index = 0; index < goals.length; index++) {
+  for (let index = planned; index < goals.length; index++) {
     const chain = techChain(state, player, ctx, goals[index]!);
-    if (chain.stepsRemaining <= 0) continue;
-    // Index 0 is the incumbent when there is one (it is pushed first, above),
-    // which is the plan the margin defends and the one chain allowed a negative.
-    const plan = incumbent !== null && index === 0;
-    if (!plan && chain.worth <= 0) continue;
-    chains.push(chain);
+    // The plan's own chains, above, are the only ones allowed a negative worth.
+    if (chain.worth > 0) chains.push(chain);
   }
-  return chains;
+  return chains.filter((chain) => chain.stepsRemaining > 0);
 }
 
 /** The chain among these that owes this row, or `null`. First match, in order. */
@@ -1754,6 +1767,10 @@ export interface SiteProbe {
   score: number;
   /** Hexes from the nearest town of this empire to the site. */
   distance: number;
+  /** Turns the walk takes on the board's own route, when the caller has asked for one. */
+  turns?: number;
+  /** What the town's ground would make a turn (`explainSiteOutput`, `bot.ts`). */
+  output?: Appraisal;
   /** True when the walk to it is the one an unescorted settler refuses. */
   dangerous: boolean;
   /** What founding there would cost, per meter, as a positive number of points. */
@@ -1921,7 +1938,7 @@ export function expansionChain(
   const price = unitProductionCost(state, player.id, settler.id);
   const hammers = settler.walking ? 0 : price;
   const buildDelay = settler.walking ? 0 : buildTurns(price, ctx);
-  const walkDelay = Math.ceil(probe.distance / Math.max(1, def.movement));
+  const walkDelay = probe.turns ?? Math.ceil(probe.distance / Math.max(1, def.movement));
   const delay = buildDelay + walkDelay;
 
   // **The floor, before the price** (E1a): a founding that would sink a meter
@@ -1949,7 +1966,7 @@ export function expansionChain(
   }
 
   const town = appraise([
-    nest('a town, before the engines it would join', explainNextTown(state, player, ctx, settler.coming ?? 0)),
+    nest('a town, before the engines it would join', explainTownAt(state, player, ctx, settler.coming ?? 0, probe.output)),
     nest('and the engines it would join', townChainShare(ctx)),
   ]);
   // **The walk is discounted and the raising is not**, and that is not an
@@ -2248,6 +2265,8 @@ export function foundingHoldBack(
   player: Player,
   ctx: ValueContext,
   costs: { authority: number; happiness: number },
+  /** What the ground there would make a turn, when the caller knows the hex. */
+  output?: Appraisal,
 ): string | null {
   const authority = authorityOf(state, player.id);
   const happiness = happinessOf(state, player.id);
@@ -2257,7 +2276,7 @@ export function foundingHoldBack(
   ]);
   if (loss.terms.length === 0) return null;
   const town = appraise([
-    nest('a town, before the engines it would join', explainNextTown(state, player, ctx, 0)),
+    nest('a town, before the engines it would join', explainTownAt(state, player, ctx, 0, output)),
     nest('and the engines it would join', townChainShare(ctx)),
   ]).total;
   if (town + loss.total > 0) return null;
@@ -2322,6 +2341,39 @@ export function explainNextTown(
     });
   }
   return appraise(terms);
+}
+
+/**
+ * **What the next town is worth on one piece of ground.**
+ *
+ * `weights.city` is the worth of a town on ordinary ground, and
+ * `expansion.typicalGround` is the part of it that the ground makes. A caller that
+ * knows the hex replaces that part with what this ground would make
+ * (`explainSiteOutput`, `bot.ts`), so rich ground is worth more than poor ground
+ * and no hex is counted twice. The rest of a town is what it has anywhere: its
+ * borders, its place on a trade route, its own queue.
+ *
+ * The whole falls off with the number of towns, so a town on ordinary ground is
+ * worth what it was worth before. A version that spared the ground raised the price
+ * of authority and happiness for every other decision, because those prices are read
+ * off the next town (`meterPrices`). In 20 measured games it did no better
+ * (2026-12-28).
+ */
+export function explainTownAt(
+  state: GameState,
+  player: Player,
+  ctx: ValueContext,
+  coming: number,
+  output: Appraisal | undefined,
+): Appraisal {
+  const town = explainNextTown(state, player, ctx, coming);
+  if (output === undefined) return town;
+  const rest = Math.max(0, ctx.ai.weights.city - ctx.ai.expansion.typicalGround);
+  return appraise([
+    { label: 'a town, before its ground and before what this empire already holds', value: rest },
+    nest('and what this ground would make', output),
+    ...town.terms.slice(1),
+  ]);
 }
 
 // --- the bead race ------------------------------------------------------------

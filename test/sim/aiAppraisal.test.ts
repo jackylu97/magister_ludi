@@ -64,6 +64,7 @@ import {
   bestTechGoal,
   explainCitizen,
   explainSiteValue,
+  focusReading,
   isPatientRow,
   nextBotDecision,
   valueContext,
@@ -4088,23 +4089,23 @@ describe('the growth channel charged (batch X5b)', () => {
   /** The sheet that makes all three arms speak on one board. See the docblock. */
   const SHEET = { weights: { food: [1, 1, 1, 1], happiness: 2 } } as never;
 
-  /** The focus decision this bench's town raises, with the state left as it was. */
-  function focusDecision(state: GameState): BotDecision {
-    const decision = decisionOfType(state, 0, 'setCitizenFocus');
-    expect(decision).not.toBeNull();
-    return decision!;
-  }
-
-  function leanTerms(decision: BotDecision): ValueTerm[] {
-    return candidate(decision, 'work the hammers').terms;
+  /**
+   * The focus arm's table for this bench's town. It is read and not waited for as
+   * an order, because an order is sent only when a change wins by the margin, and
+   * these tests are about the terms (2026-12-28).
+   */
+  function hammersRow(state: GameState): BotCandidate {
+    const city = state.cities.find((row) => row.ownerId === 0)!;
+    const table = focusReading(state, city, valueContext(state, seat(state, 0)));
+    return table.candidates.find((row) => row.label.startsWith('work the hammers'))!;
   }
 
   it('charges the focus arm’s next citizen the marginal demand, at the live price', () => {
     withAiTuning(SHEET, () => {
       const { state, player, city } = keepBench();
-      const decision = focusDecision(state);
+      const lean = hammersRow(state);
       const ctx = valueContext(state, player);
-      const growth = findTerm(leanTerms(decision), /the next citizen arrives in/);
+      const growth = findTerm(lean.terms, /the next citizen arrives in/);
       expect(growth).not.toBeNull();
       const keep = findTerm(growth!.parts ?? [], KEEP);
       expect(keep).not.toBeNull();
@@ -4119,7 +4120,6 @@ describe('the growth channel charged (batch X5b)', () => {
       const worth = findTerm(growth!.parts ?? [], /what the next citizen is worth/)!;
       expect(foldTerms(worth.parts!)).toBe(worth.value);
       expect(foldTerms(growth!.parts!)).toBe(growth!.value);
-      const lean = candidate(decision, 'work the hammers');
       expect(foldTerms(lean.terms)).toBe(lean.score);
     });
   });
@@ -4141,9 +4141,8 @@ describe('the growth channel charged (batch X5b)', () => {
     // about one town's next citizen, and they may not come to three answers.
     withAiTuning(SHEET, () => {
       const { state, player, city } = keepBench();
-      const decision = focusDecision(state);
       const ctx = valueContext(state, player);
-      const growth = findTerm(leanTerms(decision), /the next citizen arrives in/)!;
+      const growth = findTerm(hammersRow(state).terms, /the next citizen arrives in/)!;
       const inGrowth = findTerm(growth.parts ?? [], KEEP)!;
       const inCitizen = findTerm(explainCitizen(state, city, ctx).terms, KEEP)!;
       const helper = citizenKeepTerm(ctx, city.population)!;
@@ -4161,10 +4160,10 @@ describe('the growth channel charged (batch X5b)', () => {
     // arm's own order cannot move the appraisal that produced it.
     withAiTuning(SHEET, () => {
       const { state, player, city } = keepBench();
-      const decision = focusDecision(state);
-      const before = findTerm(leanTerms(decision), KEEP)!;
+      const before = findTerm(hammersRow(state).terms, KEEP)!;
       const population = city.population;
-      expect(applyCommand(state, decision.command).ok).toBe(true);
+      const order = { type: 'setCitizenFocus', playerId: 0, cityId: city.id, focus: 'default' } as const;
+      expect(applyCommand(state, order).ok).toBe(true);
       expect(city.population).toBe(population);
       const after = citizenKeepTerm(valueContext(state, player), city.population)!;
       expect(after.value).toBe(before.value);
@@ -4181,18 +4180,11 @@ describe('the growth channel charged (batch X5b)', () => {
     // leans on its hammers where the contented one goes back to the fields.
     const cheap = withAiTuning(SHEET, () => {
       const { state } = keepBench();
-      return findTerm(leanTerms(focusDecision(state)), /the next citizen arrives in/)!.value;
+      return findTerm(hammersRow(state).terms, /the next citizen arrives in/)!.value;
     });
     const dear = withAiTuning({ weights: { food: [1, 1, 1, 1], happiness: 60 } } as never, () => {
-      const { state, city } = keepBench();
-      // Since the city projects of 2026-12-20, this seat's roads hold dearer
-      // rows, so its hammers are dear, and the town keeps the lean it stands
-      // on and sends no order. It starts on the balanced ordering here, so
-      // that the lean is a change and the order carries the table.
-      city.focus = 'default';
-      refreshCityDerived(state, city);
-      bumpRevision(state);
-      return findTerm(leanTerms(focusDecision(state)), /the next citizen arrives in/)!.value;
+      const { state } = keepBench();
+      return findTerm(hammersRow(state).terms, /the next citizen arrives in/)!.value;
     });
     expect(cheap).toBeLessThan(0);
     expect(dear).toBeGreaterThan(0);

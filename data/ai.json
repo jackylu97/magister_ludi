@@ -27,6 +27,8 @@
       0.9,
       0.9
     ],
+    "typicalGround": 140,
+    "sitesPriced": 3,
     "hexOffersPriced": 4,
     "escortWaitTurns": 2,
     "escortCallTurns": 6,

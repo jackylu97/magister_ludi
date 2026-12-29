@@ -1416,8 +1416,41 @@ Step 2 of `docs/plans/bot-decision-forecasts.md`.
   always compared, and `research.orderChecks` others are. This replaced
   `research.strandWeight`, which charged a switch as if the science already spent
   were partly lost. The simulation keeps it.
+- **The research plan holds both roads**: the short road and then the goal
+  (`researchCommand` sends two orders). `TechGoalTable.goal` is what comes next and
+  `TechGoalTable.aim` is the goal behind it. Both are live chains. This matters
+  because the price of science reads how much research the plan has ahead
+  (`sciencePrice`). A first version kept only the short road. Towns then built half
+  as many Tablet Houses, and science at turn 80 fell by a quarter.
 - Not read: whether an upgraded soldier can walk to a fight, and what more
   buildings and citizens will do to the science rate on a long road.
+
+## New towns: the ground decides (2026-12-28)
+
+The first part of step 5 of `docs/plans/bot-decision-forecasts.md`.
+
+- **A new town is priced by its ground** (`explainSiteOutput`, `bot.ts`). The
+  reading follows the town's citizens as they are born, gives each the best hex
+  left, takes off the food it eats, and adds the improvement that a technology in
+  reach would let a Worker build. The figure is points a turn, averaged over the
+  horizon, with the weights that price a building.
+- **The ground replaces a part of the old flat worth** (`explainTownAt`,
+  `chain.ts`). `weights.city` is a town on ordinary ground, and
+  `expansion.typicalGround` is the ground's part of it, so a town on ordinary
+  ground is worth what it was before. The whole falls off with the number of towns.
+- **A town compares several free sites** before it raises a Settler
+  (`freeSitesFor`): the `expansion.sitesPriced` that pay most after the walk, and the
+  nearest one. Each needs a route from the town, and the walk is the route's own
+  turns. A site with an enemy near it is left out while no soldier can go along.
+- **Two towns do not raise Settlers for one site.** A queued Settler claims the site
+  its town would choose (`siteClaims`).
+- **A Settler on the map uses the same reading**, to choose its site
+  (`explainSettlement`) and to decide whether to found (`foundingHoldBack`). The
+  first Settler of a seat still ranks ground by the settle table, because each turn
+  it walks holds back the whole empire.
+- A town with no fresh water grows slower in the forecast, as in the game.
+- Still to do in step 5: a Worker's walk before an improvement stands, and the ground
+  of a captured town.
 
 ## Personas and tuning
 

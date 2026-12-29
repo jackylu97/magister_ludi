@@ -32,7 +32,7 @@
  *      while it waits for a soldier to walk with it (`settlerCommand`, `bot.ts`);
  *      a settler with no site at all finds no free site here and claims nothing;
  *   3. a settler in a town's queue claims the free site nearest to that town
- *      within the search radius.
+ *      within the search radius, or the one the caller's pricing picks.
  *
  * A site is **free** when it is legal now (`foundingErrorAt`) and at least
  * `minCitySpacing` hexes from every claim, because a town founded on a claim
@@ -173,6 +173,13 @@ export function siteClaims(
   sites: readonly FoundingSite[],
   radius: number,
   queued = true,
+  /**
+   * The site a town's queued settler is for, when the caller prices the ground
+   * (`rankedSites`, `bot.ts`). Without it, the nearest free site. A town that
+   * raises a settler for rich ground must claim that ground, or the next town
+   * would raise one for it too.
+   */
+  choose?: (from: Tile, claims: readonly SiteClaim[]) => Tile | null,
 ): SiteClaim[] {
   const claims: SiteClaim[] = [];
   const standing: Unit[] = [];
@@ -203,7 +210,10 @@ export function siteClaims(
     if (centre === undefined) continue;
     for (const item of city.queue) {
       if (item.kind !== 'unit' || unitDef(item.id).foundsCity !== true) continue;
-      const site = nearestFreeSite(state, playerId, sites, claims, centre, radius);
+      const site =
+        choose === undefined
+          ? nearestFreeSite(state, playerId, sites, claims, centre, radius)
+          : choose(centre, claims);
       if (site !== null) claims.push({ col: site.col, row: site.row, by: 'queued', unitId: null, cityId: city.id });
     }
   }

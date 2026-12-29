@@ -4,12 +4,13 @@
  * Step 2 of `docs/plans/bot-decision-forecasts.md`.
  */
 import { describe, expect, it } from 'vitest';
-import { techGoalTable, valueContext } from '../../src/ai/bot';
+import { botSitting, researchCommand, techGoalTable, valueContext } from '../../src/ai/bot';
 import { techChain } from '../../src/ai/chain';
 import { armyAfter, touchesArmy, upgradeTerm } from '../../src/ai/upgradePlan';
 import type { BotCandidate } from '../../src/ai/decision';
+import { applyCommand } from '../../src/sim/commands';
 import { bumpRevision, type GameState } from '../../src/sim/state';
-import { completeCurrentResearch, grantCapturedTechnology, previewUpgrades } from '../../src/sim/tech';
+import { completeCurrentResearch, grantCapturedTechnology, previewUpgrades, researchPlan } from '../../src/sim/tech';
 import type { TechId } from '../../src/sim/techData';
 import { recordedGame } from './recordedGameHelpers';
 
@@ -144,5 +145,31 @@ describe('the order of technologies', () => {
     const table = techGoalTable(state, player);
     expect(table.goal).not.toBe('philosophy');
     expect(placed(table.candidates.find((row) => row.chosen)!)).toBe(true);
+  });
+});
+
+describe('the plan holds the short road and the goal behind it', () => {
+  it('sends the short road, then queues the goal, then sends nothing', () => {
+    const { state } = recordedGame('driver-standard', 61);
+    const player = state.players[SEAT]!;
+    const sitting = botSitting(SEAT);
+    const table = techGoalTable(state, player, sitting);
+    expect(table.aim).not.toBe(table.goal);
+    const sent: string[] = [];
+    for (;;) {
+      const decision = researchCommand(state, SEAT, sitting);
+      if (decision === null) break;
+      expect(applyCommand(state, decision.command).ok).toBe(true);
+      sent.push((decision.command as { techId: string }).techId);
+      expect(sent.length).toBeLessThan(4);
+    }
+    const plan = researchPlan(player);
+    expect(plan[0]).toBe('philosophy');
+    expect(plan[plan.length - 1]).toBe(table.aim);
+    // Both are live chains, the short road first, and the goal's waits for it.
+    const chains = valueContext(state, player).chains;
+    const first = chains.find((row) => row.goal === table.goal);
+    const aim = chains.find((row) => row.goal === table.aim)!;
+    expect(aim.researchDelay).toBeGreaterThan(first?.researchDelay ?? 0);
   });
 });

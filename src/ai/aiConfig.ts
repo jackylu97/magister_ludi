@@ -368,6 +368,16 @@ export interface AiConfig {
      */
     cityValueFalloffByAge: number[];
     /**
+     * The part of `weights.city` that a town's ground makes, on ordinary ground. A
+     * town priced at a known hex swaps it for what that hex's ground would make
+     * (`explainTownAt`, `chain.ts`). Set to the middle of the ground that bots
+     * settled in 24 measured games. Half of all the legal sites near a seat make
+     * less than about 80.
+     */
+    typicalGround: number;
+    /** How many free sites a town compares, by route, before it raises a settler. */
+    sitesPriced: number;
+    /**
      * How many of a town's frontier hexes are put to the purchase rule each
      * sitting — `siteSearchRadius`' sentence about compute, said about ground
      * already owned (batch X6).

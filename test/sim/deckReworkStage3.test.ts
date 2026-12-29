@@ -687,6 +687,12 @@ describe('Magisterial', () => {
     player.techsResearched.push('kingship' as TechId);
     player.gold = 5_000;
     hold(state, 'theChoregia');
+    // Good ground beyond the town's own. Happiness is worth what the next town
+    // would be worth, and a town on this board's bare grass is worth little.
+    for (const tile of state.map.tiles) {
+      if (Math.abs(tile.col - 5) > 3 || Math.abs(tile.row - 5) > 3) tile.resource = 'wheat';
+    }
+    bumpRevision(state);
     expect(botPlays(state, (command) => command.type === 'purchaseItem' && command.item.kind === 'project')).not.toBeNull();
   });
 

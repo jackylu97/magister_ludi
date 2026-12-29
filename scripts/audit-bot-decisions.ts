@@ -10,7 +10,7 @@
  * technology on its own copy of the board.
  */
 import { expansionChain } from '../src/ai/chain';
-import { explainSiteValue, nextBotDecision, techGoalTable, valueContext } from '../src/ai/bot';
+import { explainSiteOutput, explainSiteValue, nextBotDecision, techGoalTable, valueContext } from '../src/ai/bot';
 import { grantCapturedTechnology } from '../src/sim/tech';
 import { foldCity } from '../src/sim/yields/town';
 import { explainGreatWorkContribution, foldGreatWorkContribution } from '../src/sim/greatWork';
@@ -99,7 +99,7 @@ for (const [name, id, turn, playerId] of [
       state,
       player,
       ctx,
-      { tile: { col, row: hexRow }, score: read.value.total, distance: 4, dangerous: false, costs: { authority: 3, happiness: 1 } },
+      { tile: { col, row: hexRow }, score: read.value.total, output: explainSiteOutput(state, ctx, tile), distance: 4, dangerous: false, costs: { authority: 3, happiness: 1 } },
       { id: ctx.expansion!.settler, walking: false, coming: 0, ahead: 0 },
     );
     row(`town site (${col}, ${hexRow})`, read.ms, {

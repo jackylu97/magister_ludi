@@ -85,7 +85,7 @@ import { BEAD_GRANT_IDS, BEAD_RULES, beadGrantDef } from '../../src/sim/beadData
 import { BUILDING_IDS, buildingDef } from '../../src/sim/buildingData';
 import { GREAT_PERSON_IDS, greatPersonDef } from '../../src/sim/greatPeopleData';
 import { UNIT_UNLOCK_TECH, techDef } from '../../src/sim/techData';
-import { gatingTech, researchExpansion } from '../../src/sim/tech';
+import { gatingTech, researchExpansion, researchPlan } from '../../src/sim/tech';
 import { BELIEF_IDS, poolBeliefs } from '../../src/sim/religionData';
 import {
   beliefPool,
@@ -1167,7 +1167,9 @@ describe('the negative-chain floor', () => {
       const first = ctx.chains[0];
       if (first === undefined) continue;
       // The plan is always first in the book when there is one, negative or not.
-      expect(first.goal).toBe(incumbent);
+      // It can hold a short road before its goal, and that road's chain leads.
+      expect(researchPlan(player)).toContain(first.goal);
+      if (first.goal !== incumbent) expect(ctx.chains[1]?.goal ?? incumbent).toBe(incumbent);
     }
   });
 });
